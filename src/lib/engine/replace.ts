@@ -1,0 +1,596 @@
+// Replacement and prevention effects (614-616).
+//
+// Every event that replacement effects can change goes through `replaceEvent` before it happens: moving an
+// object to another zone (and entering the battlefield), destroying, drawing, damage, gaining life, putting
+// counters on, and creating tokens. The function finds every effect that applies, lets the affected player
+// choose one when several do (616.1, self-replacement effects first, 614.15), applies it, and repeats with
+// the effects that now apply (616.1f), each effect at most once (614.5). What's left happens; an event
+// replaced by nothing never happens (614.6).
+//
+// Effects come from three places: replacement abilities printed on objects (a permanent's apply while it's
+// on the battlefield; "As this enters" and other abilities about the object itself apply as it moves,
+// 614.12), shields made by resolving spells and abilities (`state.replacements`: regeneration, "prevent the
+// next 3 damage", 614.3), and the Commander rule 903.9b.
+//
+// Asking in the middle of an event. A question here can come up anywhere: in a state-based action, in
+// combat damage, while a land is played. Rather than stop halfway, the engine throws `NeedChoice` back to
+// `step`, which keeps the state from before the action and asks. The answer replays the whole action from
+// that state with the answers so far (`withAnswers`). Everything is deterministic, so the replay reaches the
+// same question and takes the answer, then carries on. A decision on this tape is still a normal decision
+// in the log, so replays and rewinds work as before.
+/* eslint-disable @typescript-eslint/no-explicit-any -- scripts are checked by validate.ts before they get here */
+
+import { chars } from "./chars";
+import { printedAbilities } from "./lang/abilities";
+import { matches, test, type EvalCtx } from "./lang/eval";
+import { execute } from "./lang/run";
+import type { Json, JsonObject, Step } from "./lang/script-types";
+import { createObject, freshStatus, maybeObj, obj, placeObject, setObj, setSeat } from "./state";
+import type {
+  CardDef,
+  Choice,
+  Decision,
+  GameEvent,
+  GameObject,
+  GameState,
+  MoveOptions,
+  ObjectId,
+  ProposedEvent,
+  Ref,
+  ReplacementInstance,
+  Resolution,
+  Seat,
+  Task,
+  Val,
+  ZoneName,
+} from "./types";
+
+// ---------------------------------------------------------------- the answer tape
+
+/** Thrown when a replacement effect needs an answer the tape doesn't have yet. `step` catches it and asks. */
+export class NeedChoice {
+  constructor(readonly decision: Omit<Decision, "id">) {}
+}
+
+/** Thrown when the newest answer on the tape isn't a legal answer. `step` refuses the action. */
+export class BadAnswer {
+  constructor(readonly message: string) {}
+}
+
+type Tape = { answers: Choice[]; used: number };
+let tape: Tape | null = null;
+let dry = 0;
+
+/** Runs `f` with these answers for the replacement questions it reaches, in order. */
+export function withAnswers<T>(answers: Choice[], f: () => T): T {
+  const prev = tape;
+  tape = { answers, used: 0 };
+  try {
+    return f();
+  } finally {
+    tape = prev;
+  }
+}
+
+/** Runs a look-ahead (a state computed only to compare): questions take their default and nothing is asked. */
+export function dryRun<T>(f: () => T): T {
+  dry++;
+  try {
+    return f();
+  } finally {
+    dry--;
+  }
+}
+
+/**
+ * The answer to a replacement question. Outside `step` (setting up a game, test tools) and in a look-ahead,
+ * the default. `check` returns why an answer isn't legal, or null.
+ */
+function takeAnswer(d: Omit<Decision, "id">, check: (c: Choice) => string | null): Choice {
+  if (!tape || dry > 0) return d.default!;
+  if (tape.used < tape.answers.length) {
+    const c = tape.answers[tape.used++];
+    const why = check(c);
+    if (why) throw new BadAnswer(why);
+    return c;
+  }
+  throw new NeedChoice(d);
+}
+
+// ---------------------------------------------------------------- finding the effects that apply
+
+type Candidate = {
+  key: string; // 614.5: each effect gets one chance at an event and the events that replace it
+  name: string;
+  source: ObjectId | null;
+  controller: Seat;
+  vars: Record<string, Val>;
+  moved: Record<number, number>;
+  with: Json;
+  /** 616.1a-e: 0 self-replacement, 2 copy as it enters, 4 any other. The lowest present must be chosen first. */
+  rank: number;
+  /** Two effects with the same `same` give the same result in either order, so no one is asked. */
+  same: string;
+  /** "May" effects: who decides (903.9b: the commander's owner). */
+  optional?: Seat;
+  builtin?: "commander";
+  instance?: ReplacementInstance;
+};
+
+const hasReplacement = new WeakMap<CardDef, boolean>();
+function mayReplace(def: CardDef): boolean {
+  let v = hasReplacement.get(def);
+  if (v === undefined) {
+    v = (def.script?.faces ?? []).some((f) => f.abilities.some((a) => a.kind === "replacement"));
+    hasReplacement.set(def, v);
+  }
+  return v;
+}
+
+/** The object an event is about, if any. */
+function subjectOf(p: ProposedEvent): ObjectId | null {
+  return p.kind === "move" || p.kind === "destroy" ? p.object : null;
+}
+
+/** 616.1: who chooses: the affected object's controller (its owner if it has none), or the affected player. */
+function affected(s: GameState, p: ProposedEvent): Seat {
+  const holder = (id: ObjectId) => {
+    const o = obj(s, id);
+    return o.zone === "battlefield" || o.zone === "stack" ? chars(s, id).controller : o.owner;
+  };
+  switch (p.kind) {
+    case "move":
+    case "destroy":
+      return holder(p.object);
+    case "draw":
+    case "gainLife":
+      return p.seat;
+    case "tokens":
+      return p.controller;
+    case "damage":
+      return "p" in p.to ? p.to.p : maybeObj(s, p.to.o) ? holder(p.to.o) : p.source;
+    case "counters":
+      return "p" in p.on ? p.on.p : maybeObj(s, p.on.o) ? holder(p.on.o) : 0;
+  }
+}
+
+const isRel = (v: unknown) => v === "you" || v === "opponent" || v === "notYou" || v === "any" || v === "each";
+
+function playerIs(ctx: EvalCtx, seat: Seat, rel: Json | undefined): boolean {
+  if (rel === undefined || rel === "any" || rel === "each") return true;
+  if (rel === "you") return seat === ctx.controller;
+  if (rel === "opponent" || rel === "notYou") return seat !== ctx.controller;
+  return false;
+}
+
+function objectIs(s: GameState, ctx: EvalCtx, id: ObjectId, spec: Json | undefined): boolean {
+  if (spec === undefined) return true;
+  if (spec === "self" || spec === "it") return id === ctx.self;
+  if (typeof spec === "string" && spec.startsWith("$")) {
+    const v = ctx.vars[spec.slice(1)];
+    return Array.isArray(v) && (v as Ref[]).some((r) => "o" in r && (r.o === id || ctx.moved?.[r.o] === id));
+  }
+  if (typeof spec === "object" && !Array.isArray(spec)) return !!maybeObj(s, id) && matches(s, ctx, { o: id }, spec);
+  return false;
+}
+
+function refIs(s: GameState, ctx: EvalCtx, r: Ref, spec: Json | undefined): boolean {
+  if (spec === undefined) return true;
+  if (typeof spec === "string" && spec.startsWith("$")) {
+    const v = ctx.vars[spec.slice(1)];
+    if (!Array.isArray(v)) return false;
+    return "p" in r ? (v as Ref[]).some((x) => "p" in x && x.p === r.p) : objectIs(s, ctx, r.o, spec);
+  }
+  if ("p" in r) return isRel(spec) ? playerIs(ctx, r.p, spec) : typeof spec === "object" && spec !== null && !Array.isArray(spec) && "player" in spec ? playerIs(ctx, r.p, spec.player) : false;
+  if (isRel(spec)) return false;
+  return objectIs(s, ctx, r.o, spec);
+}
+
+/** Whether an event fits a replacement's event pattern; the values its `as:` can bind, or null. */
+function matchEvent(s: GameState, ctx: EvalCtx, w: Record<string, any>, p: ProposedEvent): Record<string, Val> | null {
+  switch (w.event) {
+    case "zoneChange": {
+      if (p.kind !== "move" || p.created) return null;
+      const o = obj(s, p.object);
+      if (w.from !== undefined && w.from !== o.zone) return null;
+      if (w.to !== undefined && w.to !== p.to) return null;
+      if (!objectIs(s, ctx, p.object, w.object)) return null;
+      return { object: [{ o: p.object }], player: [{ p: o.owner }] };
+    }
+    case "dies": {
+      if (p.kind !== "move" || p.created || p.to !== "graveyard") return null;
+      const o = obj(s, p.object);
+      if (o.zone !== "battlefield") return null;
+      const typed = typeof w.object === "object" && w.object !== null && "type" in w.object;
+      if (!typed && w.object !== "self" && !chars(s, p.object).types.includes("Creature")) return null;
+      if (!objectIs(s, ctx, p.object, w.object)) return null;
+      return { object: [{ o: p.object }], player: [{ p: chars(s, p.object).controller }] };
+    }
+    case "enters": {
+      if (p.kind !== "move" || p.to !== "battlefield") return null;
+      const o = obj(s, p.object);
+      const controller = p.created ? o.controller : p.opts.controller ?? o.controller;
+      // 614.12: the object is checked as it would exist on the battlefield ("permanents enter tapped")
+      const there = o.zone === "battlefield" ? s : setObj(s, asEntering(o, p));
+      if (!objectIs(there, ctx, p.object, w.object)) return null;
+      if (w.controller !== undefined && !playerIs(ctx, controller, w.controller)) return null;
+      return { object: [{ o: p.object }], player: [{ p: controller }] };
+    }
+    case "destroy": {
+      if (p.kind !== "destroy" || !objectIs(s, ctx, p.object, w.object)) return null;
+      return { object: [{ o: p.object }], player: [{ p: chars(s, p.object).controller }] };
+    }
+    case "draw": {
+      if (p.kind !== "draw" || !playerIs(ctx, p.seat, w.player)) return null;
+      return { player: [{ p: p.seat }] };
+    }
+    case "damage": {
+      if (p.kind !== "damage") return null;
+      if (w.combat !== undefined && p.combat !== w.combat) return null;
+      if (w.source !== undefined && !objectIs(s, ctx, p.source, w.source)) return null;
+      if (w.to !== undefined && !refIs(s, ctx, p.to, w.to)) return null;
+      return { source: [{ o: p.source }], target: [p.to], amount: p.amount };
+    }
+    case "lifeChange": {
+      if (p.kind !== "gainLife" || w.change === "loss" || !playerIs(ctx, p.seat, w.player)) return null;
+      return { player: [{ p: p.seat }], amount: p.amount };
+    }
+    case "putCounters": {
+      if (p.kind !== "counters") return null;
+      if (w.kind !== undefined && w.kind !== p.counter) return null;
+      if (!refIs(s, ctx, p.on, w.on)) return null;
+      return { object: [p.on], amount: p.amount };
+    }
+    case "createTokens": {
+      if (p.kind !== "tokens" || !playerIs(ctx, p.controller, w.controller)) return null;
+      return { player: [{ p: p.controller }], amount: p.count };
+    }
+    default:
+      return null;
+  }
+}
+
+/** The values the pattern's `as:` asks for, under the names it gives them. */
+function bindings(w: JsonObject, hit: Record<string, Val>): Record<string, Val> {
+  const out: Record<string, Val> = {};
+  for (const [field, name] of Object.entries((w.as ?? {}) as Record<string, string>)) if (hit[field] !== undefined) out[name] = hit[field];
+  return out;
+}
+
+const rankOf = (w: Json, self: boolean) => (self ? 0 : JSON.stringify(w ?? null).includes('"copyOf"') ? 2 : 4);
+
+/** An object as it would be on the battlefield (614.12: its own "as this enters" abilities apply as it moves). */
+function asEntering(o: GameObject, p: Extract<ProposedEvent, { kind: "move" }>): GameObject {
+  return { ...o, zone: "battlefield", status: freshStatus(p.opts.upFace ?? 0), controller: p.opts.controller ?? o.controller };
+}
+
+function candidates(s: GameState, p: ProposedEvent): Candidate[] {
+  const out: Candidate[] = [];
+  const subject = subjectOf(p);
+  const entering = p.kind === "move" && p.to === "battlefield" && !p.created;
+
+  const consider = (o: GameObject, zone: ZoneName, asItEnters: boolean) => {
+    if (!mayReplace(o.def)) return;
+    for (const { ability: a, face, index } of printedAbilities(o)) {
+      if (a.kind !== "replacement") continue;
+      const w = a.replaces as JsonObject;
+      const selfPattern = w.object === "self";
+      if (asItEnters) {
+        if (!selfPattern || (w.event !== "enters" && !(w.event === "zoneChange" && w.to === "battlefield"))) continue;
+      } else {
+        const az = (a.zone as ZoneName | undefined) ?? "battlefield";
+        // An object on its way to the battlefield is checked as it will be there (below), not as it is now.
+        if (entering && o.id === subject && o.zone !== "battlefield") continue;
+        if (zone !== az && !(selfPattern && o.id === subject)) continue;
+      }
+      const controller = zone === "battlefield" || zone === "stack" ? (asItEnters ? o.controller : chars(s, o.id).controller) : o.owner;
+      const ctx: EvalCtx = { controller, self: o.id, vars: {}, x: 0, castWith: [], moved: {} };
+      const hit = matchEvent(s, ctx, w, p);
+      if (!hit) continue;
+      const vars = bindings(w, hit);
+      if (a.if !== undefined && !test(s, { ...ctx, vars }, a.if)) continue;
+      out.push({
+        key: `p${o.cardId}:${face}:${index}`,
+        name: o.def.faces[face]?.name ?? o.def.faces[0].name,
+        source: o.id,
+        controller,
+        vars,
+        moved: {},
+        with: a.with,
+        rank: rankOf(a.with, a.self === true),
+        same: `${o.def.oracleId}:${face}:${index}`,
+      });
+    }
+  };
+
+  for (const id of s.zones.battlefield) consider(obj(s, id), "battlefield", false);
+  const z = s.zones;
+  const other: [ZoneName, ObjectId[]][] = [
+    ["stack", z.stack],
+    ["command", z.command],
+    ["exile", z.exile],
+    ...s.seatOrder.flatMap((seat): [ZoneName, ObjectId[]][] => [
+      ["graveyard", z.graveyard[seat] ?? []],
+      ["hand", z.hand[seat] ?? []],
+      ["library", z.library[seat] ?? []],
+    ]),
+  ];
+  for (const [zone, ids] of other) for (const id of ids) consider(obj(s, id), zone, false);
+  if (entering) consider(asEntering(obj(s, subject!), p), "battlefield", true);
+
+  for (const r of s.replacements) {
+    const ctx: EvalCtx = { controller: r.controller, self: r.source, vars: r.vars, x: 0, castWith: [], moved: r.moved };
+    const hit = matchEvent(s, ctx, r.replaces as Record<string, any>, p);
+    if (!hit) continue;
+    out.push({
+      key: `r${r.id}`,
+      name: r.name,
+      source: r.source,
+      controller: r.controller,
+      vars: { ...r.vars, ...bindings(r.replaces, hit) },
+      moved: r.moved,
+      with: r.with,
+      rank: rankOf(r.with, false),
+      same: `r${JSON.stringify([r.replaces, r.with, r.uses ?? null, r.shield ?? null])}`,
+      instance: r,
+    });
+  }
+
+  // 903.9b: a commander that would go to its owner's hand or library may go to the command zone instead.
+  if (p.kind === "move" && (p.to === "hand" || p.to === "library")) {
+    const o = obj(s, p.object);
+    if (o.isCommander) {
+      out.push({ key: "903.9b", name: `${o.def.faces[0].name} to the command zone (903.9b)`, source: null, controller: o.owner, vars: {}, moved: {}, with: null, rank: 4, same: "903.9b", optional: o.owner, builtin: "commander" });
+    }
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------- applying them
+
+/** Effects applied to the event being changed right now, so the events that replace it skip them (614.5). */
+let applying: Set<string>[] = [];
+
+/**
+ * 614-616: applies replacement and prevention effects to an event about to happen. Returns the event as it
+ * will happen, or null when it was replaced by nothing.
+ */
+export function replaceEvent(s0: GameState, ev: GameEvent[], p0: ProposedEvent): [GameState, ProposedEvent | null] {
+  let s = s0;
+  let p: ProposedEvent | null = p0;
+  const applied = new Set<string>(applying.length ? applying[applying.length - 1] : []);
+  for (let guard = 0; guard < 100 && p; guard++) {
+    const now: ProposedEvent = p;
+    const found = candidates(s, now).filter((c) => !applied.has(c.key));
+    if (!found.length) break;
+    const rank = Math.min(...found.map((c) => c.rank));
+    const pool = found.filter((c) => c.rank === rank);
+    let c = pool[0];
+    if (pool.length > 1 && new Set(pool.map((x) => x.same)).size > 1) {
+      const seat = affected(s, now);
+      const choice = takeAnswer(
+        {
+          seat,
+          kind: "orderReplacements",
+          prompt: `Choose which effect applies first (616.1): ${pool.map((x) => x.name).join(", ")}`,
+          options: [],
+          replacements: pool.map((x) => ({ name: x.name, source: x.source })),
+          default: { replacement: 0 },
+          hiddenFromOthers: false,
+        },
+        (ch) => ("replacement" in ch && Number.isInteger(ch.replacement) && ch.replacement >= 0 && ch.replacement < pool.length ? null : `choose one of the ${pool.length} effects (0 to ${pool.length - 1})`),
+      );
+      c = pool[(choice as { replacement: number }).replacement];
+    }
+    applied.add(c.key);
+    if (c.optional !== undefined) {
+      const commander = c.builtin === "commander";
+      const yes = takeAnswer(
+        {
+          seat: c.optional,
+          kind: commander ? "commanderToCommandZone" : "yesNo",
+          ...(commander ? {} : { purpose: "may" as const }),
+          prompt: commander ? `Put ${c.name.replace(/ to the command zone.*/, "")} into the command zone instead? (903.9b)` : `Apply ${c.name}?`,
+          options: [],
+          ...(commander && subjectOf(now) !== null ? { source: subjectOf(now)!, candidates: [subjectOf(now)!] } : {}),
+          default: { yes: true },
+          hiddenFromOthers: false,
+        },
+        (ch) => ("yes" in ch ? null : "answer yes or no"),
+      );
+      if (!(yes as { yes: boolean }).yes) continue;
+    }
+    ev.push({ type: "replaced", event: now.kind, by: c.name, source: c.source });
+    if (c.builtin === "commander" && now.kind === "move") {
+      p = { ...now, to: "command", opts: { ...now.opts, bottom: false } };
+      continue;
+    }
+    applying = [...applying, applied];
+    try {
+      [s, p] = runWith(s, ev, c, now);
+    } finally {
+      applying = applying.slice(0, -1);
+    }
+  }
+  return [s, p];
+}
+
+/** The steps of a replacement's `with`: a list, or an object of modifiers ({ enterTapped: true }). */
+function withSteps(w: Json): Step[] {
+  if (Array.isArray(w)) return w as Step[];
+  if (w && typeof w === "object") return Object.entries(w).map(([k, v]) => ({ [k]: v }));
+  return [];
+}
+
+/** Runs one effect's steps against the event. Questions go to the tape; nothing waits. */
+function runWith(s0: GameState, ev: GameEvent[], c: Candidate, p: ProposedEvent): [GameState, ProposedEvent | null] {
+  const outer = s0.resolving;
+  const self = c.source ?? -1;
+  const r0: Resolution = {
+    object: self,
+    controller: c.controller,
+    self,
+    todo: withSteps(c.with).map((step): Task => ({ step })),
+    vars: c.vars,
+    castWith: [],
+    x: 0,
+    divide: {},
+    moved: { ...c.moved },
+    waiting: null,
+    replacing: { event: p, ...(c.instance?.shield !== undefined ? { shield: c.instance.shield } : {}), prevented: 0 },
+  };
+  let s: GameState = { ...s0, resolving: r0 };
+  for (let guard = 0; guard < 1000; guard++) {
+    const r = s.resolving!;
+    if (!r.todo.length) break;
+    const [task, ...rest] = r.todo;
+    s = { ...s, resolving: { ...r, todo: rest } };
+    if ("bind" in task) {
+      s = { ...s, resolving: { ...s.resolving!, vars: { ...s.resolving!.vars, [task.bind]: task.value } } };
+      continue;
+    }
+    const local: GameEvent[] = [];
+    let out = execute(s, local, task.step, undefined, null);
+    if (typeof out === "string") throw new Error(`replacement step refused: ${out}`);
+    if (out.ask) {
+      const answer = takeAnswer(out.ask.decision, () => null);
+      const again = execute(s, local, task.step, answer, out.ask.data);
+      if (typeof again === "string") throw new BadAnswer(again);
+      out = again;
+    }
+    ev.push(...local);
+    // the steps ended the game (Laboratory Maniac's "you win the game instead")
+    if (out.s.over || !out.s.resolving) return [{ ...out.s, resolving: out.s.over ? null : outer }, null];
+    let next = out.s.resolving;
+    const moved = { ...next.moved };
+    for (const e of local) if (e.type === "zoneChange") moved[e.oldId] = e.newId;
+    next = { ...next, moved };
+    if (out.bind) next = { ...next, vars: { ...next.vars, ...out.bind } };
+    if (out.push?.length) next = { ...next, todo: [...out.push.map((st): Task => ({ step: st })), ...next.todo] };
+    s = { ...out.s, resolving: next };
+  }
+  const rep = s.resolving!.replacing!;
+  s = { ...s, resolving: outer };
+  // A shield from a resolving spell or ability is used up (614.8, 615.7, 615.8).
+  const inst = c.instance;
+  if (inst) {
+    const uses = inst.uses === undefined ? undefined : inst.uses - 1;
+    const shield = rep.shield;
+    const gone = uses === 0 || shield === 0;
+    s = { ...s, replacements: gone ? s.replacements.filter((x) => x.id !== inst.id) : s.replacements.map((x) => (x.id === inst.id ? { ...x, ...(uses !== undefined ? { uses } : {}), ...(shield !== undefined ? { shield } : {}) } : x)) };
+  }
+  return [s, rep.event];
+}
+
+// ---------------------------------------------------------------- the events
+
+/**
+ * Moves an object to another zone, after replacement effects (614). Returns the new object's id, or the
+ * old id if the move was replaced by nothing. Moves to the stack (casting) aren't replaced.
+ */
+export function moveObject(s0: GameState, ev: GameEvent[], id: ObjectId, to: ZoneName, opts: MoveOptions = {}): [GameState, ObjectId] {
+  if (to === "stack") return placeObject(s0, ev, id, to, opts);
+  const [s, p] = replaceEvent(s0, ev, { kind: "move", object: id, to, opts, counters: {} });
+  if (!p || p.kind !== "move" || !maybeObj(s, id)) return [s, id];
+  const entering = p.to === "battlefield";
+  const [s1, nid] = placeObject(s, ev, id, p.to, entering ? { ...p.opts, noLoyalty: true } : p.opts);
+  return entering ? [enterWithCounters(s1, ev, nid, p.counters), nid] : [s1, nid];
+}
+
+/** Counters a permanent enters with (614.1c), and a planeswalker's loyalty (306.5b): each is a "put counters" event (122.6). */
+function enterWithCounters(s0: GameState, ev: GameEvent[], id: ObjectId, counters: Record<string, number>): GameState {
+  let s = s0;
+  const all = { ...counters };
+  const c = chars(s, id);
+  if (c.types.includes("Planeswalker") && c.loyalty !== null) all.loyalty = (all.loyalty ?? 0) + c.loyalty;
+  for (const [kind, n] of Object.entries(all)) s = putCounters(s, ev, { o: id }, kind, n);
+  return s;
+}
+
+/** 701.8: destroys a permanent (after replacement effects such as regeneration, 614.8). Returns its new id, or null. */
+export function destroyObject(s0: GameState, ev: GameEvent[], id: ObjectId): [GameState, ObjectId | null] {
+  const [s, p] = replaceEvent(s0, ev, { kind: "destroy", object: id });
+  if (!p || !maybeObj(s, id) || obj(s, id).zone !== "battlefield") return [s, null];
+  return moveObject(s, ev, id, "graveyard");
+}
+
+/** 121.1: a player draws a card (after replacement effects, which apply even with an empty library, 614.11). */
+export function drawCard(s0: GameState, ev: GameEvent[], seat: Seat): GameState {
+  const [s1, p] = replaceEvent(s0, ev, { kind: "draw", seat });
+  if (!p || s1.seats[seat].lost) return s1;
+  const lib = s1.zones.library[seat];
+  if (lib.length === 0) return setSeat(s1, seat, { drewFromEmpty: true }); // 704.5b at the next check
+  const top = lib[lib.length - 1];
+  const card = obj(s1, top).cardId;
+  const [s, newId] = moveObject(s1, ev, top, "hand");
+  if (maybeObj(s, newId)?.zone === "hand") ev.push({ type: "draw", seat, card, object: newId });
+  return s;
+}
+
+/** 119.3: a player gains life (after replacement effects). */
+export function gainLife(s0: GameState, ev: GameEvent[], seat: Seat, amount: number): GameState {
+  if (amount <= 0 || s0.seats[seat]?.lost) return s0;
+  const [s, p] = replaceEvent(s0, ev, { kind: "gainLife", seat, amount });
+  if (!p || p.kind !== "gainLife" || p.amount <= 0 || s.seats[p.seat]?.lost) return s;
+  ev.push({ type: "lifeGain", seat: p.seat, amount: p.amount });
+  return setSeat(s, p.seat, { life: s.seats[p.seat].life + p.amount });
+}
+
+/** 122.1: puts counters on a permanent or a player (after replacement effects, 614.16). */
+export function putCounters(s0: GameState, ev: GameEvent[], on: Ref, kind: string, amount: number): GameState {
+  if (amount <= 0) return s0;
+  if ("o" in on && maybeObj(s0, on.o)?.zone !== "battlefield") return s0;
+  const [s, p] = replaceEvent(s0, ev, { kind: "counters", on, counter: kind, amount });
+  if (!p || p.kind !== "counters" || p.amount <= 0) return s;
+  const n = p.amount;
+  if ("p" in on) {
+    const s1 = kind === "poison" ? setSeat(s, on.p, { poison: s.seats[on.p].poison + n }) : s;
+    ev.push({ type: "counters", object: null, seat: on.p, kind, amount: n });
+    return s1;
+  }
+  const o = maybeObj(s, on.o);
+  if (!o || o.zone !== "battlefield") return s;
+  ev.push({ type: "counters", object: o.id, kind, amount: n });
+  return setObj(s, { ...o, counters: { ...o.counters, [kind]: (o.counters[kind] ?? 0) + n } });
+}
+
+/** 111.2, 701.7: creates tokens (after replacement effects on the creating, 614.16, then on each one entering, 616.1g). */
+export function createTokens(s0: GameState, ev: GameEvent[], seat: Seat, def: CardDef, count: number, tapped: boolean): [GameState, ObjectId[]] {
+  if (count <= 0) return [s0, []];
+  const [s1, p] = replaceEvent(s0, ev, { kind: "tokens", controller: seat, count, tapped, name: def.faces[0].name });
+  let s = s1;
+  if (!p || p.kind !== "tokens") return [s, []];
+  const out: ObjectId[] = [];
+  for (let i = 0; i < p.count; i++) {
+    let id: ObjectId;
+    [s, id] = createObject(s, ev, def, p.controller, { tapped: p.tapped, token: true });
+    let e: ProposedEvent | null;
+    [s, e] = replaceEvent(s, ev, { kind: "move", object: id, to: "battlefield", opts: { tapped: p.tapped }, counters: {}, created: true });
+    if (e?.kind === "move" && maybeObj(s, id)) {
+      const o = obj(s, id);
+      if (!!e.opts.tapped !== o.status.tapped) s = setObj(s, { ...o, status: { ...o.status, tapped: !!e.opts.tapped } });
+      s = enterWithCounters(s, ev, id, e.counters);
+    }
+    out.push(id);
+  }
+  return [s, out];
+}
+
+// ---------------------------------------------------------------- shields from spells and abilities (614.3)
+
+/** Adds a replacement effect made by a resolving spell or ability. */
+export function addShield(s: GameState, ev: GameEvent[], r: Omit<ReplacementInstance, "id">): GameState {
+  ev.push({ type: "replacementCreated", seat: r.controller, source: r.source });
+  return { ...s, nextTimestamp: s.nextTimestamp + 1, replacements: [...s.replacements, { ...r, id: s.nextTimestamp }] };
+}
+
+/** 514.2: "this turn" effects end in the cleanup step. */
+export function endTurnShields(s: GameState): GameState {
+  return s.replacements.some((r) => r.until === "endOfTurn") ? { ...s, replacements: s.replacements.filter((r) => r.until !== "endOfTurn") } : s;
+}
+
+/** "Until your next turn" effects end as that player's turn begins (611.2b). */
+export function nextTurnShields(s: GameState, seat: Seat): GameState {
+  const ends = (r: ReplacementInstance) => r.until === "yourNextTurn" && r.controller === seat;
+  return s.replacements.some(ends) ? { ...s, replacements: s.replacements.filter((r) => !ends(r)) } : s;
+}

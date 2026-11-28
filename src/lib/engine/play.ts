@@ -15,7 +15,8 @@ import { activatedAbilitiesOf, costAbilities, costParts, faceKeyword, manaAbilit
 import { charsOf, matches, numberOf, refKey, selectAll, test, valRefs, type EvalCtx } from "./lang/eval";
 import { protectedFrom, tapPlan } from "./lang/run";
 import type { Json, Step } from "./lang/script-types";
-import { freshStatus, maybeObj, moveObject, nextDecisionId, obj, setObj, setSeat, setTapped } from "./state";
+import { freshStatus, maybeObj, nextDecisionId, obj, setObj, setSeat, setTapped } from "./state";
+import { moveObject } from "./replace";
 import type { Action, CastInProgress, Choice, Decision, GameEvent, GameObject, GameState, ManaType, ObjectId, Ref, Seat } from "./types";
 
 const isMain = (s: GameState) => s.turn.step === "main1" || s.turn.step === "main2";

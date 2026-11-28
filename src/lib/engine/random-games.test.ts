@@ -15,7 +15,7 @@ import type { GameState } from "./types";
 const GAMES = 1000;
 const MAX_ACTIONS = 600;
 
-type Played = { log: GameLog; end: GameState; problems: string[]; rollbacks: number; badRollbacks: number; actions: number; triggers: number; ordered: number };
+type Played = { log: GameLog; end: GameState; problems: string[]; rollbacks: number; badRollbacks: number; actions: number; triggers: number; ordered: number; replaced: number; asked: number };
 
 function playRandom(seed: number): Played {
   const players = 2 + (seed % 3);
@@ -36,6 +36,8 @@ function playRandom(seed: number): Played {
   let badRollbacks = 0;
   let triggers = 0;
   let ordered = 0;
+  let replaced = 0;
+  let asked = 0;
   while (!s.over && log.actions.length < MAX_ACTIONS) {
     const pick = randomAction(s, rng, { concedeChance: 0.0005 })!;
     rng = pick.rng;
@@ -47,11 +49,13 @@ function playRandom(seed: number): Played {
     }
     triggers += r.events.filter((e) => e.type === "trigger").length;
     if (s.pendingDecision?.kind === "orderTriggers") ordered++;
+    replaced += r.events.filter((e) => e.type === "replaced" || e.type === "prevented" || e.type === "regenerated").length;
+    if (s.pendingDecision?.kind === "orderReplacements") asked++;
     s = deepFreeze(r.state); // a stray mutation in the engine throws in the next step
     for (const p of checkInvariants(s)) problems.push(`seed ${seed}, action ${log.actions.length}: ${p}`);
     if (r.error) problems.push(`seed ${seed}, action ${log.actions.length}: random player sent a refused action: ${r.error}`);
   }
-  return { log, end: s, problems, rollbacks, badRollbacks, actions: log.actions.length, triggers, ordered };
+  return { log, end: s, problems, rollbacks, badRollbacks, actions: log.actions.length, triggers, ordered, replaced, asked };
 }
 
 describe(`${GAMES} random games`, { timeout: 120_000 }, () => {
@@ -99,5 +103,17 @@ describe(`${GAMES} random games`, { timeout: 120_000 }, () => {
     expect(results.filter((r) => r.triggers > 0).length).toBeGreaterThan(300);
     expect(results.reduce((n, r) => n + r.triggers, 0)).toBeGreaterThan(800);
     expect(results.filter((r) => r.ordered > 0).length).toBeGreaterThan(50); // a player put two or more in order
+  });
+
+  it("cover replacement and prevention effects (PR 4b)", () => {
+    const games = results.filter((r) => r.replaced > 0).length;
+    const total = results.reduce((n, r) => n + r.replaced, 0);
+    const asked = results.filter((r) => r.asked > 0).length;
+    console.log(`replacement effects: ${games} games, ${total} events replaced, prevented or regenerated; ${asked} games asked a player to order them`);
+    // Nov 28, 2026: 75 games, 156 events; 1 game asked for an order (two different effects on one event is rare
+    // at random; replace.test.ts plays both orders on purpose).
+    expect(games).toBeGreaterThan(50);
+    expect(total).toBeGreaterThan(100);
+    expect(asked).toBeGreaterThan(0);
   });
 });

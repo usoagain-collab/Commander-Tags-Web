@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { step } from "./engine";
 import { deepFreeze } from "./freeze";
-import { moveObject } from "./state";
+import { placeObject as moveObject } from "./state";
 import { act, answer, byId, onField, pass, passTo, passUntil, refusal, table } from "./test-helpers";
 import { BEARS, BRUTE, DRAKE, DUELIST, GUARD, HILL_GIANT, LEECH, PLANESWALKER, RHINO, RUNNER, SPIDER, STINGER, TWIN, WALL, WHITE_KNIGHT } from "./test-cards";
 import type { GameEvent, GameState, Ref } from "./types";

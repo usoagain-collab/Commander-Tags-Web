@@ -32,7 +32,7 @@ export type Field = { kind: FieldKind; required?: boolean; values?: readonly str
 
 export type BlockDef = {
   name: string;
-  group: "cards" | "moving" | "making" | "numbers" | "state" | "game" | "choices" | "flow" | "lasting" | "delayed" | "structure";
+  group: "cards" | "moving" | "making" | "numbers" | "state" | "game" | "choices" | "flow" | "lasting" | "replace" | "delayed" | "structure";
   rule: string; // Comprehensive Rules number(s), June 19, 2026 rules
   runs: Runs;
   /** Part of the PR 2 core set: run now, and the hand-written cards must use every one (PR 2 gate). */
@@ -172,9 +172,23 @@ export const BLOCKS: BlockDef[] = [
   }),
   block("ruleEffect", "lasting", "613.10", "PR 4c", { any: f("any") }),
   block("grantPermission", "lasting", "601.3", "PR 4c", { any: f("any") }),
-  block("addReplacement", "lasting", "614", "PR 4b", { any: f("any") }),
-  block("enterTapped", "lasting", "614.1c", "PR 4b", { any: f("any") }),
-  block("multiplyCount", "lasting", "614.1a", "PR 4b", { any: f("any") }),
+  block("addReplacement", "lasting", "614.3, 615.3", "now", {
+    replaces: f("any", true),
+    with: f("any", true),
+    uses: f("number"),
+    shield: f("number"),
+    duration: f("string", false, ["endOfTurn", "untilYourNextTurn", "forever"]),
+  }),
+  block("regenerate", "state", "701.19, 614.8", "now", { ...OBJ }, { shorthand: "object", oneOf: ["object", "objects", "select"] }),
+
+  // ---- inside a replacement's `with` (614, 615): what happens to the event instead
+  block("enterTapped", "replace", "614.1c", "now", { tapped: f("bool") }, { shorthand: "tapped" }),
+  block("enterWithCounters", "replace", "614.1c", "now", { kind: f("string", true), amount: f("number") }),
+  block("multiplyCount", "replace", "614.1a", "now", { by: f("number", true) }, { shorthand: "by" }),
+  block("addCount", "replace", "614.1a", "now", { amount: f("number", true) }, { shorthand: "amount" }),
+  block("prevent", "replace", "615", "now", { amount: f("any") }, { shorthand: "amount" }),
+  block("moveTo", "replace", "614.1a", "now", { to: f("zone", true), position: f("string", false, ["top", "bottom"]) }, { shorthand: "to" }),
+  block("instead", "replace", "614.1a, 616.2", "now", { do: f("steps", true) }, { shorthand: "do" }),
   block("delayed", "delayed", "603.7", "now", { when: f("any", true), effect: f("steps", true) }, { core: false }),
   block("link", "delayed", "607", "now", { name: f("string", true), objects: f("objects", true) }, { core: false }),
 
@@ -212,7 +226,7 @@ export const ABILITY_KINDS: Record<string, AbilityKindDef> = {
     fields: { when: f("any", true), if: f("condition"), effect: f("steps"), modes: f("any"), optional: f("bool"), link: f("string"), ...TARGETS },
   },
   static: { rule: "604", runs: "PR 4c", fields: { effects: f("any", true) } },
-  replacement: { rule: "614", runs: "PR 4b", fields: { replaces: f("any", true), with: f("any", true), self: f("bool") } },
+  replacement: { rule: "614", runs: "now", fields: { replaces: f("any", true), with: f("any", true), self: f("bool"), if: f("condition") } },
   cda: { rule: "604.3", runs: "PR 4c", fields: { do: f("any", true) } },
   cost: {
     rule: "118.9, 601.2f",

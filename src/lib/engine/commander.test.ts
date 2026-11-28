@@ -59,8 +59,17 @@ describe("commander tax (903.8) and returns (903.9a, 903.9b)", () => {
     };
 
     castCommander(); // cast 1: {1}{G}
-    // 903.9b: bounced, it goes straight to the command zone; it never touches the hand.
+    // 903.9b: bounced, the owner is asked (a replacement effect); yes sends it straight to the command zone.
     let events = remove("Test Bounce");
+    expect(s.pendingDecision).toMatchObject({ kind: "commanderToCommandZone", seat: 0, default: { yes: true } });
+    const bounce = step(s, 0, { kind: "answer", decision: s.pendingDecision!.id, choice: { yes: true } });
+    s = bounce.state;
+    events = bounce.events;
+    while (s.zones.stack.length && s.pendingDecision?.kind === "priority") {
+      const r = step(s, s.pendingDecision.seat, { kind: "pass" });
+      events.push(...r.events);
+      s = r.state;
+    }
     const moves = events.filter((e) => e.type === "zoneChange" && e.from === "battlefield");
     expect(moves).toMatchObject([{ to: "command" }]);
     expect(commanderIn(s, 0)).toBeDefined();
@@ -107,11 +116,13 @@ describe("commander tax (903.8) and returns (903.9a, 903.9b)", () => {
     expect(Object.values(s.gameMemory.commanderCasts)).toEqual([5]);
   });
 
-  it("903.9b can be turned off: the commander goes to hand like any card", () => {
+  it("903.9b is asked each time (PR 4b): answering no sends the commander to hand like any card", () => {
     let s = table([{ battlefield: lands, hand: [BOUNCE], commanders: [RAVAGER] }, {}]);
-    s = { ...s, seats: { ...s.seats, 0: { ...s.seats[0], commanderToCommandZone: false } } };
     s = resolveAll(castAndPay(s, commanderIn(s, 0)!).s);
-    s = resolveAll(castAndPay(s, s.zones.hand[0][0], [{ o: onField(s, "Ravager of the Wilds", 0) }]).s);
+    s = castAndPay(s, s.zones.hand[0][0], [{ o: onField(s, "Ravager of the Wilds", 0) }]).s;
+    s = passUntil(s, (x) => x.pendingDecision?.kind === "commanderToCommandZone");
+    expect(s.pendingDecision).toMatchObject({ seat: 0, default: { yes: true } });
+    s = answer(s, { yes: false });
     expect(s.zones.hand[0].map((id) => byId(s, id).def.faces[0].name)).toEqual(["Ravager of the Wilds"]);
   });
 

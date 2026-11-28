@@ -4,7 +4,7 @@
 
 import type { PMap } from "./pmap";
 import type { RngState } from "./rng";
-import type { CardScript, JsonObject, Ref, Step as ScriptStep, Val } from "./lang/script-types";
+import type { CardScript, Json, JsonObject, Ref, Step as ScriptStep, Val } from "./lang/script-types";
 
 export type { Ref, Val } from "./lang/script-types";
 
@@ -169,11 +169,6 @@ export type PlayerState = {
   pool: ManaPool;
   commanderDamage: Record<CardInstanceId, number>;
   drewFromEmpty: boolean; // 704.5b, checked at the next state check
-  /**
-   * 903.9b: put this player's commander into the command zone instead of their hand or library. A standing
-   * choice for now (default yes); PR 4b, replacement effects, turns it into a question each time.
-   */
-  commanderToCommandZone: boolean;
   lost: boolean;
   lossReason: string | null;
   maxHandSize: number;
@@ -272,9 +267,65 @@ export type TableRules = {
   freeMulligan?: boolean;
 };
 
-/** Shape only: filled by later PRs (resolved effects 611 in PR 4c, replacements 614 in PR 4b). */
+/** Shape only: filled by PR 4c (resolved effects, 611). */
 export type ContinuousEffect = { readonly kind: "notYet" };
-export type ReplacementInstance = { readonly kind: "notYet" };
+
+/**
+ * A replacement or prevention effect made by a resolving spell or ability (614.3, 615.3): a shield such as
+ * "the next time ... would" (regeneration, 614.8), "prevent the next 3 damage" (615.7), or "this turn".
+ * Printed replacement abilities aren't stored here; they're read from the objects that have them.
+ */
+export type ReplacementInstance = {
+  id: number;
+  controller: Seat;
+  source: ObjectId;
+  sourceCard: CardInstanceId;
+  name: string; // the source's name, for prompts
+  replaces: JsonObject; // event pattern
+  with: Json; // a replacement object or a list of steps
+  vars: Record<string, Val>; // captured from the resolution that made it
+  moved: Record<number, number>;
+  /** "The next time": uses left; the shield goes at 0 (614.8, 615.8). Absent: no limit. */
+  uses?: number;
+  /** "Prevent the next N damage": damage left to prevent (615.7). */
+  shield?: number;
+  /** When it ends: in the cleanup step (514.2), as its controller's next turn begins, or never. */
+  until: "endOfTurn" | "yourNextTurn" | "never";
+};
+
+/** Options for moving an object to another zone. */
+export type MoveOptions = {
+  controller?: Seat;
+  bottom?: boolean; // library bottom instead of top
+  upFace?: number;
+  castInfo?: GameObject["castInfo"];
+  tapped?: boolean; // enters the battlefield tapped
+  faceDown?: boolean;
+  onAdventure?: boolean; // 715.4: exiled by its own Adventure
+  /** Keep these fields from the old object (a spell's targets travel with it onto the stack and off it). */
+  keep?: Partial<Pick<GameObject, "targets" | "divide">>;
+  /** Don't give a planeswalker its loyalty counters here (the caller puts them on as an event, 306.5b). */
+  noLoyalty?: boolean;
+};
+
+/**
+ * An event about to happen, as replacement and prevention effects see it (614.1). Effects change it, or
+ * replace it with nothing (614.6); what's left then happens.
+ */
+export type ProposedEvent =
+  | { kind: "move"; object: ObjectId; to: ZoneName; opts: MoveOptions; counters: Record<string, number>; created?: boolean }
+  | { kind: "destroy"; object: ObjectId }
+  | { kind: "draw"; seat: Seat }
+  | { kind: "damage"; source: ObjectId; to: Ref; amount: number; combat: boolean }
+  | { kind: "gainLife"; seat: Seat; amount: number }
+  | { kind: "counters"; on: Ref; counter: string; amount: number }
+  | { kind: "tokens"; controller: Seat; count: number; tapped: boolean; name: string };
+
+/**
+ * A replacement effect's question in the middle of an action (616.1: which effect applies first; "you may").
+ * The action is replayed from `base` with every answer so far, so the engine never has to stop halfway.
+ */
+export type ReplacementChoice = { base: GameState; seat: Seat; action: Action; answers: Choice[] };
 
 /** A delayed triggered ability (603.7), made while a spell or ability resolved. It triggers once (603.7b). */
 export type DelayedTrigger = {
@@ -342,6 +393,8 @@ export type Resolution = {
   /** Objects that moved during this resolution: old id -> new id (for `follow`). */
   moved: Record<number, number>;
   waiting: { step: ScriptStep; data: Val | null } | null;
+  /** While a replacement effect's steps run (614): the event it is changing, and a prevention shield's damage left. */
+  replacing?: { event: ProposedEvent | null; shield?: number; prevented?: number };
 };
 
 export type Task = { step: ScriptStep } | { bind: string; value: Val };
@@ -380,6 +433,8 @@ export type GameState = {
   casting: CastInProgress | null;
   resolving: Resolution | null;
   pendingDecision: Decision | null;
+  /** A replacement effect is asking something mid-action; answering replays the action (see ReplacementChoice). */
+  replacementChoice?: ReplacementChoice | null;
   combat: Combat | null;
   mulligan: MulliganState | null;
   loopGuard: { seen: string[] };
@@ -422,6 +477,7 @@ export type Choice =
   | { player: Seat }
   | { attacks: { attacker: ObjectId; target: Ref }[] } // 508.1
   | { blocks: { blocker: ObjectId; attacker: ObjectId }[] } // 509.1
+  | { replacement: number } // orderReplacements: the index of the effect to apply first (616.1)
   | { order: number[] }; // orderTriggers: pending trigger ids, the first goes on the stack first (603.3b)
 
 export type Action =
@@ -499,6 +555,8 @@ export type Decision = {
   trample?: boolean;
   /** orderTriggers: the triggered abilities to put in order (603.3b). */
   triggers?: { id: number; source: ObjectId; name: string }[];
+  /** orderReplacements: the effects that could apply; answer with the index of the one to apply (616.1). */
+  replacements?: { name: string; source: ObjectId | null }[];
 };
 
 // ---------- events ----------
@@ -550,6 +608,10 @@ export type GameEvent =
   | { type: "triggerRemoved"; source: ObjectId; reason: string } // 603.3c-d, 603.4: removed without resolving
   | { type: "targeted"; object: ObjectId; target: ObjectId; seat: Seat } // a spell or ability chose a target (for ward, 702.21a)
   | { type: "delayedCreated"; seat: Seat; source: ObjectId } // 603.7
+  | { type: "replaced"; event: ProposedEvent["kind"]; by: string; source: ObjectId | null } // 614: a replacement effect applied
+  | { type: "prevented"; source: ObjectId; to: Ref; amount: number } // 615: damage prevented (615.13 triggers)
+  | { type: "regenerated"; object: ObjectId } // 701.19
+  | { type: "replacementCreated"; seat: Seat; source: ObjectId } // 614.3: a shield from a resolving spell or ability
   | { type: "notYet"; block: string; runs: string; object: ObjectId }; // a step this engine version doesn't run yet
 
 export type StepResult = {

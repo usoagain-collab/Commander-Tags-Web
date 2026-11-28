@@ -8,7 +8,8 @@
 
 import { RULES } from "./rules-refs";
 import { shuffled } from "./rng";
-import { drawCard, moveObject, nextDecisionId } from "./state";
+import { nextDecisionId } from "./state";
+import { drawCard, moveObject } from "./replace";
 import type { Choice, Decision, GameEvent, GameState, MulliganState, Seat } from "./types";
 
 type Then = (s: GameState) => GameState;
