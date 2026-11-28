@@ -153,6 +153,11 @@ export type PlayerState = {
   pool: ManaPool;
   commanderDamage: Record<CardInstanceId, number>;
   drewFromEmpty: boolean; // 704.5b, checked at the next state check
+  /**
+   * 903.9b: put this player's commander into the command zone instead of their hand or library. A standing
+   * choice for now (default yes); PR 4b, replacement effects, turns it into a question each time.
+   */
+  commanderToCommandZone: boolean;
   lost: boolean;
   lossReason: string | null;
   maxHandSize: number;
@@ -178,7 +183,43 @@ export type TurnState = {
   number: number; // 1-based, counts every player's turns
   activeSeat: Seat;
   step: Step;
-  attackersDeclared: boolean; // PR 3; while false, blockers and damage are skipped (508.8)
+  attackersDeclared: boolean; // while false, blockers and damage are skipped (508.8)
+};
+
+/** The combat phase in progress (506-511). Ids are battlefield objects; one that leaves is out of combat (506.4). */
+export type Combat = {
+  /** 508.1k: each attacking creature and the player or planeswalker it attacks. */
+  attackers: { id: ObjectId; target: Ref }[];
+  /** 509.1g: each blocking creature and the attacker it blocks (one each in Phase 1). */
+  blockers: { id: ObjectId; attacker: ObjectId }[];
+  /** 509.1h: attackers that became blocked. They stay blocked even if their blockers leave. */
+  blocked: ObjectId[];
+  /** Defending players still to declare blockers, in APNAP order (802.4). Null until the step begins. */
+  toBlock: Seat[] | null;
+  /** 510.4: creatures with first strike or double strike as the first damage step began; null = one step. */
+  firstStrikers: ObjectId[] | null;
+  /** Which combat damage step this is: 0 not yet, 1 the first-strike step, 2 the regular one. */
+  damageStep: 0 | 1 | 2;
+  /** 510.1: damage assigned so far in this step, by the creature assigning it. */
+  assigned: { source: ObjectId; to: Ref; amount: number }[];
+  /** Attackers whose controller still has to divide their damage (several blockers, or trample). */
+  toAssign: ObjectId[] | null;
+};
+
+/** London mulligan in progress (103.5). */
+export type MulliganState = {
+  /** Mulligans taken so far, by seat. */
+  taken: Record<Seat, number>;
+  /** Seats that kept: their hand is their opening hand (no more mulligans). */
+  kept: Seat[];
+  /** Seats still to declare this round, in turn order from the starting player. */
+  toDeclare: Seat[];
+  /** Seats that declared a mulligan this round. */
+  going: Seat[];
+  /** Seats that took a mulligan and still have to put cards on the bottom, in turn order. */
+  toBottom: Seat[];
+  /** 103.5c: the first mulligan is free (multiplayer and Brawl). */
+  freeFirst: boolean;
 };
 
 export type TurnMemory = {
@@ -191,7 +232,12 @@ export type TurnMemory = {
 };
 
 export type GameMemory = {
-  commanderCasts: Record<CardInstanceId, number>; // shape for PR 3 (tax)
+  /** 903.8: times each commander card has been cast from the command zone (the tax is {2} for each). */
+  commanderCasts: Record<CardInstanceId, number>;
+  /** 903.9a: commander objects in a graveyard or exile that were already offered the command zone. */
+  commanderOffered: ObjectId[];
+  /** 702.139a: each seat's companion, outside the game until the {3} special action (116.2g). */
+  companions: Record<Seat, CardDef>;
   firstSeat: Seat;
   turnsTaken: Record<Seat, number>;
   /** Extra turns to take, next first (500.7: the most recently created is taken first). */
@@ -204,6 +250,8 @@ export type TableRules = {
   mode: "solo" | "private" | "strict" | "loose";
   startingLife: number;
   startingHand: number;
+  /** 103.5c: is the first mulligan free? Left out, it is in multiplayer games and not in two-player ones. */
+  freeMulligan?: boolean;
 };
 
 /** Shape only: filled by later PRs (resolved effects 611, replacements 614, delayed and pending triggers 603). */
@@ -214,7 +262,7 @@ export type PendingTrigger = { readonly kind: "notYet" };
 
 /**
  * A spell being cast (601.2) or an ability being activated (602.2). Choices are made one decision at a
- * time; if it can't finish, the game goes back to `checkpoint` exactly (733).
+ * time; if it can't finish, the game goes back to `checkpoint` exactly (734).
  */
 export type CastInProgress = {
   kind: "spell" | "ability";
@@ -285,6 +333,8 @@ export type GameState = {
   casting: CastInProgress | null;
   resolving: Resolution | null;
   pendingDecision: Decision | null;
+  combat: Combat | null;
+  mulligan: MulliganState | null;
   loopGuard: { seen: string[] };
   table: TableRules;
   winner: Seat | null;
@@ -322,7 +372,9 @@ export type Choice =
   | { pile: number }
   | { top: ObjectId[]; bottom: ObjectId[] } // scry, surveil: top first
   | { color: ManaType }
-  | { player: Seat };
+  | { player: Seat }
+  | { attacks: { attacker: ObjectId; target: Ref }[] } // 508.1
+  | { blocks: { blocker: ObjectId; attacker: ObjectId }[] }; // 509.1
 
 export type Action =
   | { kind: "pass" }
@@ -359,6 +411,7 @@ export type DecisionKind =
   | "declareAttackers"
   | "declareBlockers"
   | "orderBlockers"
+  | "assignCombatDamage"
   | "commanderToCommandZone"
   | "legendRule"
   | "arrange"
@@ -388,6 +441,14 @@ export type Decision = {
   total?: number;
   /** crew: total power needed. */
   power?: number;
+  /** declareBlockers: which attackers each creature may block (flying, protection checked). */
+  blockOptions?: { blocker: ObjectId; attackers: ObjectId[] }[];
+  /** declareBlockers: attackers that can only be blocked by two or more creatures (menace). */
+  needsTwo?: ObjectId[];
+  /** assignCombatDamage: the least each recipient must get before the next may get any (trample, 702.19b). */
+  lethal?: number[];
+  /** assignCombatDamage: the attacker has trample (excess may go to the last recipient, the player or planeswalker). */
+  trample?: boolean;
 };
 
 // ---------- events ----------
@@ -420,7 +481,13 @@ export type GameEvent =
   | { type: "reveal"; seat: Seat; objects: ObjectId[] }
   | { type: "look"; seat: Seat; objects: ObjectId[] } // seen only by `seat` (views, PR 5)
   | { type: "searched"; seat: Seat; library: Seat; found: number }
-  | { type: "damage"; source: ObjectId; to: Ref; amount: number }
+  | { type: "damage"; source: ObjectId; to: Ref; amount: number; combat?: boolean }
+  | { type: "attack"; object: ObjectId; target: Ref }
+  | { type: "block"; object: ObjectId; attacker: ObjectId }
+  | { type: "commanderDamage"; seat: Seat; card: CardInstanceId; total: number }
+  | { type: "mulligan"; seat: Seat; count: number }
+  | { type: "keep"; seat: Seat; cards: number }
+  | { type: "companion"; seat: Seat; object: ObjectId }
   | { type: "lifeGain"; seat: Seat; amount: number }
   | { type: "lifeLoss"; seat: Seat; amount: number }
   | { type: "counters"; object: ObjectId | null; seat?: Seat; kind: string; amount: number } // amount < 0: removed

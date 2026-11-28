@@ -9,7 +9,7 @@ import { newLog, replay, type GameLog } from "./log";
 import { randomAction } from "./random-player";
 import { seedRng } from "./rng";
 import { createGame, type GameSetup } from "./setup";
-import { mixedDeck } from "./test-cards";
+import { COMPANION, PARTNER_A, PARTNER_B, RAVAGER, combatDeck, mixedDeck } from "./test-cards";
 import type { GameState } from "./types";
 
 const GAMES = 1000;
@@ -19,7 +19,14 @@ type Played = { log: GameLog; end: GameState; problems: string[]; rollbacks: num
 
 function playRandom(seed: number): Played {
   const players = 2 + (seed % 3);
-  const setup: GameSetup = { seed, seats: Array.from({ length: players }, (_, i) => ({ deck: mixedDeck(24 + ((seed + i) % 17)) })) };
+  // Odd seeds: plain decks. Even seeds (PR 3): combat creatures, a commander or two partners, sometimes a companion.
+  const seat = (i: number) => {
+    const size = 24 + ((seed + i) % 17);
+    if (seed % 2 === 1) return { deck: mixedDeck(size) };
+    const commanders = (seed + i) % 3 === 0 ? [PARTNER_A, PARTNER_B] : [RAVAGER];
+    return { deck: combatDeck(size), commanders, ...((seed + i) % 5 === 0 ? { companion: COMPANION } : {}) };
+  };
+  const setup: GameSetup = { seed, seats: Array.from({ length: players }, (_, i) => seat(i)) };
   const log = newLog(setup);
   let s = deepFreeze(createGame(setup).state);
   const problems = checkInvariants(s).map((p) => `start: ${p}`);
@@ -72,5 +79,13 @@ describe(`${GAMES} random games`, { timeout: 120_000 }, () => {
     expect(finished).toBeGreaterThan(50);
     expect(actions).toBeGreaterThan(GAMES * 100);
     expect(results.some((r) => r.end.turn.number > 20)).toBe(true);
+  });
+
+  it("cover combat and Commander (PR 3)", () => {
+    const losses = results.flatMap((r) => Object.values(r.end.seats).map((p) => p.lossReason ?? ""));
+    expect(losses.filter((x) => x.includes("704.6c")).length).toBeGreaterThan(0);
+    expect(results.filter((r) => Object.values(r.end.gameMemory.commanderCasts).some((n) => n >= 1)).length).toBeGreaterThan(100);
+    expect(results.some((r) => Object.values(r.end.gameMemory.commanderCasts).some((n) => n >= 2))).toBe(true); // a recast, with tax
+    expect(results.filter((r) => Object.values(r.end.seats).some((p) => Object.keys(p.commanderDamage).length > 0)).length).toBeGreaterThan(50);
   });
 });

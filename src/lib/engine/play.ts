@@ -1,6 +1,6 @@
 // Casting spells (601.2) and activating abilities (602.2), one decision at a time, with mana abilities
 // (605) and the mana sources auto-pay may tap. Every choice made while casting can be undone: when a cast
-// can't finish, the game goes back to the checkpoint taken before it began (733).
+// can't finish, the game goes back to the checkpoint taken before it began (734).
 //
 // Order of choices, as 601.2b-h lays it out: modes, then kicker (an optional additional cost) and X, then
 // targets and how to divide, then the objects that pay non-mana costs, then the mana. Costs are paid at the
@@ -108,6 +108,9 @@ export function activateManaAbility(s0: GameState, ev: GameEvent[], seat: Seat, 
   return s;
 }
 
+/** 903.8: how many times this commander card has been cast from the command zone so far. */
+export const commanderTax = (s: GameState, card: number): number => s.gameMemory.commanderCasts[card] ?? 0;
+
 // ---------------------------------------------------------------- what can be cast and activated
 
 /** The ways a card can be cast now (601.3), as actions. Payment isn't checked: an unpayable cast rolls back. */
@@ -132,6 +135,11 @@ export function castActions(s: GameState, seat: Seat): Action[] {
     const o = obj(s, id);
     if (o.onAdventure && o.owner === seat) tryCast(id, 0);
   }
+  // 903.8: a player may cast a commander they own from the command zone.
+  for (const id of s.zones.command) {
+    const o = obj(s, id);
+    if (o.isCommander && o.owner === seat) for (const face of castableFaces(o.def)) tryCast(id, face);
+  }
   return out;
 }
 
@@ -149,6 +157,9 @@ export function castRefusal(s: GameState, seat: Seat, id: ObjectId, face?: numbe
     if (!faceKeyword(o, fi, "flashback")) return "that card has no flashback";
   } else if (o.zone === "exile") {
     if (!o.onAdventure || o.owner !== seat || fi !== 0) return "that card can't be cast from exile";
+  } else if (o.zone === "command") {
+    if (!o.isCommander || o.owner !== seat) return "only a commander's owner can cast it from the command zone (903.8)";
+    if (via) return "a commander is cast from the command zone for its mana cost plus the tax";
   } else if (o.zone !== "hand" || o.owner !== seat) return "that card isn't in your hand";
   if (via === "overload" && !faceKeyword(o, fi, "overload")) return "that card has no overload";
   if (via && via !== "flashback" && via !== "overload") {
@@ -446,6 +457,10 @@ function costPartsOf(s: GameState, c: CastInProgress, o: GameObject): CostPart[]
 function manaCostOf(s: GameState, c: CastInProgress, o: GameObject, parts: CostPart[]): string {
   let cost = manaPart(parts);
   if (parseCost(cost).x) cost = costWithX(cost, c.x ?? 0);
+  if (!o.ability && o.castInfo?.fromZone === "command") {
+    // 903.8: {2} more for each earlier time its owner cast it from the command zone.
+    cost = addGeneric(cost, 2 * commanderTax(s, o.cardId));
+  }
   if (!o.ability) {
     // 702.41a: affinity for [text] costs {1} less for each one you control.
     const aff = faceKeyword(o, c.face, "affinity");
@@ -588,7 +603,7 @@ function paySources(s: GameState, c: CastInProgress): ManaSource[] {
 export function rollback(s: GameState, ev: GameEvent[], reason: string): GameState {
   const c = s.casting;
   if (!c) throw new Error("rollback without a spell being cast");
-  // 733: everything goes back to how it was before the cast began, including mana abilities used during it.
+  // 734: everything goes back to how it was before the cast began, including mana abilities used during it.
   // Their events were already sent with earlier steps; castRolledBack tells a screen to drop them.
   ev.push({ type: "castRolledBack", seat: c.seat, reason });
   return c.checkpoint;
@@ -647,6 +662,10 @@ export function completeCast(s0: GameState, ev: GameEvent[], plan: ReturnType<ty
   } else {
     const spellsCast = { ...s.turnMemory.spellsCast, [c.seat]: (s.turnMemory.spellsCast[c.seat] ?? 0) + 1 };
     s = { ...s, turnMemory: { ...s.turnMemory, spellsCast } };
+    if (o.castInfo?.fromZone === "command") {
+      const gm = s.gameMemory;
+      s = { ...s, gameMemory: { ...gm, commanderCasts: { ...gm.commanderCasts, [o.cardId]: commanderTax(s, o.cardId) + 1 } } };
+    }
     ev.push({ type: "cast", seat: c.seat, object: o.id, face: o.castInfo?.face ?? 0 });
   }
   return s;

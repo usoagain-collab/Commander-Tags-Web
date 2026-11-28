@@ -202,7 +202,7 @@ The June 19, 2026 Comprehensive Rules list **twelve** (116.2a-k and 116.2m; ther
 
 ### What a priority decision offers
 
-When a seat has priority, the decision lists every legal starting action: pass, each land it may play, each card it may begin to cast (with each face and each permission that allows it, such as Muldrotha's or Bolas's Citadel's), each ability it may activate, each special action. "May begin to cast" is checked cheaply (timing, zone, permission); whether the cost can actually be paid is found out during casting, and a cast that can't finish rolls back (601.2e, 733).
+When a seat has priority, the decision lists every legal starting action: pass, each land it may play, each card it may begin to cast (with each face and each permission that allows it, such as Muldrotha's or Bolas's Citadel's), each ability it may activate, each special action. "May begin to cast" is checked cheaply (timing, zone, permission); whether the cost can actually be paid is found out during casting, and a cast that can't finish rolls back (601.2e, 734 in the Nov 2026 rules).
 
 ---
 
@@ -283,7 +283,7 @@ Proof (PR 5): every view after every action of 1,000 random games is scanned for
 
 ## 7. Undo: reversible and irreversible
 
-There's no Comprehensive Rules rule for undo; it's our own policy. The closest rules are **733 "Handling Illegal Actions"** (rewinding an illegal action, used for mid-cast rollback) and **732 "Taking Shortcuts"**. The plan's citations of 729 and 730 are out of date: in the June 19, 2026 rules, 729 is Subgames and 730 is Merging with Permanents.
+There's no Comprehensive Rules rule for undo; it's our own policy. The closest rules are **734 "Handling Illegal Actions"** (rewinding an illegal action, used for mid-cast rollback) and **733 "Taking Shortcuts"** (733 and 732 in the June 2026 rules; Day and Night became 732 in Nov 2026). The plan's citations of 729 and 730 are out of date: in the June 19, 2026 rules, 729 is Subgames and 730 is Merging with Permanents.
 
 Every action records whether it **revealed hidden information to any seat that didn't have it**: drawing, shuffling, looking at or revealing cards, searching, random choices, a face-down card turned up. That action is an **information boundary**.
 
@@ -367,7 +367,7 @@ Readable by everyone (the coverage meter shows on any deck), written only with t
 - Matched triggers wait in `pendingTriggers` and go on the stack the next time a player would get priority, in APNAP order, each player ordering their own (603.3b). Panharmonicon-style effects add copies at match time.
 - State-based actions run as a set whenever a player would get priority, repeated until none apply (704.3), then triggers are put on the stack.
 - Commander returns: graveyard or exile to command zone is a **state-based action** (903.9a), so "dies" triggers still fire; hand or library is a **replacement** (903.9b).
-- A player leaving (800.4a, Nov 2026 rules): the objects they own leave the game and effects giving them control of objects or players end; then their objects on the stack that aren't cards (abilities, copies) cease to exist; then anything still under their control is exiled. It happens at once, not as a state-based action, and if they had priority it passes to the next player. If they leave during their own turn, that turn finishes with no active player (800.4j): PR 1 starts the next turn at once instead, a simplification to replace in PR 3.
+- A player leaving (800.4a, Nov 2026 rules): the objects they own leave the game and effects giving them control of objects or players end; then their objects on the stack that aren't cards (abilities, copies) cease to exist; then anything still under their control is exiled. It happens at once, not as a state-based action, and if they had priority it passes to the next player. If they leave during their own turn, that turn finishes with no active player (800.4j), built in PR 3: the remaining steps happen (no untap or draw for them, no attackers, no cleanup discard), priority starts with the next player in turn order, and then the next player's turn begins (800.4k).
 
 ## 11. What the engine promises (invariants checked in every random-game test)
 

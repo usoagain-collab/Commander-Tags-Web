@@ -62,6 +62,44 @@ export function randomAction(s: GameState, rng0: RngState, opts: { concedeChance
     return answer({ pay: f < 0.5 ? "auto" : "decline" });
   }
 
+  if (d.kind === "declareAttackers") {
+    // Each possible attacker attacks with even odds, at a random target.
+    const attacks = [];
+    for (const attacker of d.candidates ?? []) {
+      [f, rng] = nextFloat(rng);
+      if (f < 0.5) attacks.push({ attacker, target: pick(d.refs ?? []) });
+    }
+    return answer({ attacks });
+  }
+
+  if (d.kind === "declareBlockers") {
+    let blocks: { blocker: number; attacker: number }[] = [];
+    for (const row of d.blockOptions ?? []) {
+      [f, rng] = nextFloat(rng);
+      if (f < 0.5) blocks.push({ blocker: row.blocker, attacker: pick(row.attackers) });
+    }
+    // Menace (702.111b): one blocker alone isn't allowed, so drop it.
+    for (const a of d.needsTwo ?? []) if (blocks.filter((b) => b.attacker === a).length === 1) blocks = blocks.filter((b) => b.attacker !== a);
+    return answer({ blocks });
+  }
+
+  if (d.kind === "mulligan") {
+    [f, rng] = nextFloat(rng);
+    return answer({ yes: f < 0.3 });
+  }
+
+  if (d.kind === "bottomCards" || d.kind === "legendRule") {
+    const pool = (d.candidates ?? []).slice();
+    const chosen: number[] = [];
+    while (chosen.length < (d.min ?? 0) && pool.length) chosen.push(pool.splice(pool.indexOf(pick(pool)), 1)[0]);
+    return answer({ objects: chosen });
+  }
+
+  if (d.kind === "commanderToCommandZone") {
+    [f, rng] = nextFloat(rng);
+    return answer({ yes: f < 0.8 });
+  }
+
   if (d.kind !== "priority") return answer(d.default ?? { cancel: true });
 
   // Priority: pass about half the time, otherwise any legal starting action.

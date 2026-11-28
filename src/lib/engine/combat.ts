@@ -1,0 +1,363 @@
+// Combat (506-511) with the attack multiple players option (802), the Commander default (903.2).
+// Every turn-based action here is a Decision for one seat at a time: the active player declares attackers
+// (508.1), each defending player in APNAP order declares blockers (509.1, 802.4), the active player divides
+// damage where a choice exists (510.1), then all combat damage is dealt at once (510.2). A first-strike
+// damage step comes first when any attacker or blocker has first strike or double strike (510.4).
+//
+// The engine owns priority, so each function here takes `then`: what to do once the turn-based action is
+// over (give the active player priority). Nothing here mutates; every function returns a new state.
+
+import { chars, hasKeyword } from "./chars";
+import { apnap } from "./lang/eval";
+import { dealDamage, protectedFrom } from "./lang/run";
+import { RULES } from "./rules-refs";
+import { maybeObj, nextDecisionId, obj, setTapped } from "./state";
+import type { Choice, Combat, Decision, GameEvent, GameState, ObjectId, Ref, Seat } from "./types";
+
+type Then = (s: GameState) => GameState;
+
+export const emptyCombat = (): Combat => ({ attackers: [], blockers: [], blocked: [], toBlock: null, firstStrikers: null, damageStep: 0, assigned: [], toAssign: null });
+
+const combatOf = (s: GameState): Combat => s.combat ?? emptyCombat();
+const withCombat = (s: GameState, patch: Partial<Combat>): GameState => ({ ...s, combat: { ...combatOf(s), ...patch } });
+
+/** 506.4: a creature that left the battlefield or stopped being a creature is out of combat. */
+export function inPlayCreature(s: GameState, id: ObjectId): boolean {
+  const o = maybeObj(s, id);
+  return !!o && o.zone === "battlefield" && chars(s, id).types.includes("Creature");
+}
+
+const refKey = (r: Ref) => ("o" in r ? `o${r.o}` : `p${r.p}`);
+
+function ask(s0: GameState, d: Omit<Decision, "id">): GameState {
+  const [s, id] = nextDecisionId(s0);
+  return { ...s, pendingDecision: { ...d, id } };
+}
+
+// ---------------------------------------------------------------- declaring attackers (508.1)
+
+/** Creatures the active player could attack with (508.1a, 302.6, 702.3b defender). */
+export function attackCandidates(s: GameState): ObjectId[] {
+  const seat = s.turn.activeSeat;
+  if (s.seats[seat].lost) return [];
+  return s.zones.battlefield.filter((id) => {
+    const o = obj(s, id);
+    if (o.controller !== seat || o.status.tapped || !chars(s, id).types.includes("Creature")) return false;
+    if (o.summoningSick && !hasKeyword(s, id, "haste")) return false;
+    return !hasKeyword(s, id, "defender");
+  });
+}
+
+/** 802.2, 506.3: every opponent still in the game, and the planeswalkers they control. */
+export function attackTargets(s: GameState): Ref[] {
+  const seat = s.turn.activeSeat;
+  const out: Ref[] = apnap(s)
+    .filter((p) => p !== seat)
+    .map((p) => ({ p }));
+  for (const id of s.zones.battlefield) {
+    const c = chars(s, id);
+    if (c.types.includes("Planeswalker") && c.controller !== seat && !s.seats[c.controller].lost) out.push({ o: id });
+  }
+  return out;
+}
+
+/** The declare attackers step begins: ask the active player, or move on when nothing can attack. */
+export function beginDeclareAttackers(s0: GameState, ev: GameEvent[], then: Then): GameState {
+  const s = { ...s0, combat: emptyCombat() };
+  const candidates = attackCandidates(s);
+  const refs = attackTargets(s);
+  if (candidates.length === 0 || refs.length === 0) return then(s);
+  return ask(s, {
+    seat: s.turn.activeSeat,
+    kind: "declareAttackers",
+    prompt: "Declare attackers",
+    options: [],
+    candidates,
+    refs,
+    default: { attacks: [] },
+    hiddenFromOthers: false,
+  });
+}
+
+export function answerAttackers(s0: GameState, ev: GameEvent[], d: Decision, choice: Choice, then: Then): GameState | string {
+  if (!("attacks" in choice)) return "declare attackers: send { attacks: [...] } (an empty list attacks with nothing)";
+  const attacks = choice.attacks;
+  const ids = attacks.map((a) => a.attacker);
+  if (new Set(ids).size !== ids.length) return "a creature can attack only once";
+  const legal = new Set(attackCandidates(s0));
+  const targets = new Set(attackTargets(s0).map(refKey));
+  for (const a of attacks) {
+    if (!legal.has(a.attacker)) return `that creature can't attack (it must be an untapped creature you control that has been there since the turn began, or has haste, and doesn't have defender: ${RULES.declareAttackers})`;
+    if (!a.target || !targets.has(refKey(a.target))) return "a creature can attack only an opponent or a planeswalker an opponent controls";
+  }
+  let s: GameState = { ...s0, pendingDecision: null };
+  for (const a of attacks) {
+    // 508.1f, 702.20b: attacking taps the creature unless it has vigilance.
+    if (!hasKeyword(s, a.attacker, "vigilance")) s = setTapped(s, ev, a.attacker, true);
+    ev.push({ type: "attack", object: a.attacker, target: a.target });
+  }
+  s = withCombat(s, { attackers: attacks.map((a) => ({ id: a.attacker, target: a.target })) });
+  s = { ...s, turn: { ...s.turn, attackersDeclared: attacks.length > 0 } };
+  void d;
+  return then(s);
+}
+
+// ---------------------------------------------------------------- declaring blockers (509.1, 802.4)
+
+/** The seat being attacked by this attack: the player, or the planeswalker's controller. */
+function defenderOf(s: GameState, target: Ref): Seat | null {
+  if ("p" in target) return target.p;
+  const o = maybeObj(s, target.o);
+  return o && o.zone === "battlefield" ? chars(s, target.o).controller : null;
+}
+
+/** Can this creature block that attacker? (702.9b flying and 702.17b reach, 702.16f protection.) */
+export function canBlock(s: GameState, blocker: ObjectId, attacker: ObjectId): boolean {
+  const a = chars(s, attacker);
+  const b = chars(s, blocker);
+  const has = (k: string) => b.keywords.some((x) => x.keyword === k);
+  if (a.keywords.some((x) => x.keyword === "flying") && !has("flying") && !has("reach")) return false;
+  if (protectedFrom(a.keywords, b.colors)) return false;
+  return true;
+}
+
+function blockOptionsFor(s: GameState, seat: Seat): { blocker: ObjectId; attackers: ObjectId[] }[] {
+  const c = combatOf(s);
+  const attacking = c.attackers.filter((a) => inPlayCreature(s, a.id) && defenderOf(s, a.target) === seat).map((a) => a.id);
+  if (attacking.length === 0) return [];
+  const out: { blocker: ObjectId; attackers: ObjectId[] }[] = [];
+  for (const id of s.zones.battlefield) {
+    const o = obj(s, id);
+    if (o.controller !== seat || o.status.tapped || !chars(s, id).types.includes("Creature")) continue;
+    const can = attacking.filter((a) => canBlock(s, id, a));
+    if (can.length) out.push({ blocker: id, attackers: can });
+  }
+  return out;
+}
+
+/** The declare blockers step begins: each defending player, in APNAP order, declares (802.4). */
+export function beginDeclareBlockers(s: GameState, ev: GameEvent[], then: Then): GameState {
+  const c = combatOf(s);
+  const attacked = new Set(c.attackers.filter((a) => inPlayCreature(s, a.id)).map((a) => defenderOf(s, a.target)));
+  const toBlock = apnap(s).filter((p) => p !== s.turn.activeSeat && attacked.has(p));
+  return nextBlocker(withCombat(s, { toBlock }), ev, then);
+}
+
+function nextBlocker(s0: GameState, ev: GameEvent[], then: Then): GameState {
+  let s = s0;
+  for (;;) {
+    const c = combatOf(s);
+    const [seat, ...rest] = (c.toBlock ?? []).filter((p) => !s.seats[p].lost);
+    if (seat === undefined) break;
+    const options = blockOptionsFor(s, seat);
+    if (options.length === 0) {
+      s = withCombat(s, { toBlock: rest });
+      continue;
+    }
+    const attackers = [...new Set(options.flatMap((o) => o.attackers))];
+    return ask(s, {
+      seat,
+      kind: "declareBlockers",
+      prompt: "Declare blockers",
+      options: [],
+      candidates: options.map((o) => o.blocker),
+      refs: attackers.map((o) => ({ o })),
+      blockOptions: options,
+      needsTwo: attackers.filter((a) => hasKeyword(s, a, "menace")),
+      default: { blocks: [] },
+      hiddenFromOthers: false,
+    });
+  }
+  // 509.1h: attackers with blockers are blocked; the rest are unblocked.
+  const c = combatOf(s);
+  const blocked = c.attackers.filter((a) => c.blockers.some((b) => b.attacker === a.id)).map((a) => a.id);
+  return then(withCombat(s, { toBlock: [], blocked }));
+}
+
+export function answerBlockers(s0: GameState, ev: GameEvent[], d: Decision, choice: Choice, then: Then): GameState | string {
+  if (!("blocks" in choice)) return "declare blockers: send { blocks: [...] } (an empty list blocks with nothing)";
+  const blocks = choice.blocks;
+  const ids = blocks.map((b) => b.blocker);
+  if (new Set(ids).size !== ids.length) return "a creature can block only one attacker";
+  const options = d.blockOptions ?? [];
+  for (const b of blocks) {
+    const row = options.find((o) => o.blocker === b.blocker);
+    if (!row) {
+      const o = maybeObj(s0, b.blocker);
+      const could = !!o && o.zone === "battlefield" && o.controller === d.seat && !o.status.tapped && chars(s0, b.blocker).types.includes("Creature");
+      return could
+        ? `that creature can't block any creature attacking you (flying needs flying or reach to block, ${RULES.flying}; protection, ${RULES.protectionBlock})`
+        : "that creature can't block (it must be an untapped creature you control)";
+    }
+    if (!row.attackers.includes(b.attacker)) return `that creature can't block that attacker (flying needs flying or reach to block, ${RULES.flying}; protection, ${RULES.protectionBlock})`;
+  }
+  for (const a of d.needsTwo ?? []) {
+    const n = blocks.filter((b) => b.attacker === a).length;
+    if (n === 1) return `a creature with menace can't be blocked except by two or more creatures (${RULES.menace})`;
+  }
+  let s: GameState = { ...s0, pendingDecision: null };
+  for (const b of blocks) ev.push({ type: "block", object: b.blocker, attacker: b.attacker });
+  const c = combatOf(s);
+  s = withCombat(s, { blockers: [...c.blockers, ...blocks.map((b) => ({ id: b.blocker, attacker: b.attacker }))], toBlock: (c.toBlock ?? []).filter((p) => p !== d.seat) });
+  return nextBlocker(s, ev, then);
+}
+
+// ---------------------------------------------------------------- combat damage (510)
+
+const strikes = (s: GameState, id: ObjectId) => hasKeyword(s, id, "first strike") || hasKeyword(s, id, "double strike");
+
+function liveAttackers(s: GameState) {
+  return combatOf(s).attackers.filter((a) => inPlayCreature(s, a.id));
+}
+
+function blockersOf(s: GameState, attacker: ObjectId): ObjectId[] {
+  return combatOf(s)
+    .blockers.filter((b) => b.attacker === attacker && inPlayCreature(s, b.id))
+    .map((b) => b.id);
+}
+
+/** Does this creature assign combat damage in the current damage step? (510.4, 702.4b, 702.7b) */
+function dealsNow(s: GameState, id: ObjectId): boolean {
+  const c = combatOf(s);
+  if (c.firstStrikers === null) return true;
+  const first = c.firstStrikers.includes(id);
+  return c.damageStep === 1 ? first : !first || hasKeyword(s, id, "double strike");
+}
+
+const power = (s: GameState, id: ObjectId) => Math.max(0, chars(s, id).power ?? 0);
+
+/** 510.1b, 506.4c: the attack's target, if it can still be dealt damage. */
+function liveTarget(s: GameState, target: Ref): Ref | null {
+  if ("p" in target) return s.seats[target.p].lost ? null : target; // 800.4e
+  const o = maybeObj(s, target.o);
+  return o && o.zone === "battlefield" && chars(s, target.o).types.includes("Planeswalker") ? target : null;
+}
+
+/** Damage still needed for lethal (702.19b), counting damage already assigned this step; deathtouch makes 1 enough (702.2c). */
+function lethalFor(s: GameState, source: ObjectId, blocker: ObjectId): number {
+  const c = combatOf(s);
+  const already = c.assigned.filter((x) => "o" in x.to && x.to.o === blocker).reduce((n, x) => n + x.amount, 0);
+  const need = Math.max(0, (chars(s, blocker).toughness ?? 0) - obj(s, blocker).damage - already);
+  return hasKeyword(s, source, "deathtouch") ? Math.min(need, 1) : need;
+}
+
+/** Who an attacker may assign damage to, if its controller has a choice to make (510.1c, 702.19b). */
+function choiceFor(s: GameState, attacker: { id: ObjectId; target: Ref }): { refs: Ref[]; trample: boolean } | null {
+  if (!combatOf(s).blocked.includes(attacker.id)) return null;
+  const blockers = blockersOf(s, attacker.id);
+  const trample = hasKeyword(s, attacker.id, "trample");
+  const target = trample ? liveTarget(s, attacker.target) : null;
+  const refs: Ref[] = [...blockers.map((o) => ({ o })), ...(target ? [target] : [])];
+  if (refs.length < 2) return null;
+  return { refs, trample: !!target };
+}
+
+/** A combat damage step begins (510.1): work out who deals damage, then ask for each choice. */
+export function beginCombatDamage(s0: GameState, ev: GameEvent[], then: Then): GameState {
+  let s = s0;
+  const c = combatOf(s);
+  if (c.damageStep === 0) {
+    const all = [...liveAttackers(s).map((a) => a.id), ...c.blockers.filter((b) => inPlayCreature(s, b.id)).map((b) => b.id)];
+    const first = all.filter((id) => strikes(s, id));
+    s = withCombat(s, first.length ? { firstStrikers: first, damageStep: 1 } : { firstStrikers: null, damageStep: 2 });
+  }
+  const toAssign = s.seats[s.turn.activeSeat].lost ? [] : liveAttackers(s).filter((a) => dealsNow(s, a.id) && power(s, a.id) > 0 && choiceFor(s, a)).map((a) => a.id);
+  return nextAssignment(withCombat(s, { assigned: [], toAssign }), ev, then);
+}
+
+/** True when there will be a regular damage step after this first-strike step (510.4). */
+export const secondDamageStep = (s: GameState) => combatOf(s).damageStep === 1;
+
+function nextAssignment(s: GameState, ev: GameEvent[], then: Then): GameState {
+  const c = combatOf(s);
+  const next = (c.toAssign ?? []).find((id) => inPlayCreature(s, id));
+  if (next === undefined) return dealCombatDamage(s, ev, then);
+  const attack = c.attackers.find((a) => a.id === next)!;
+  const choice = choiceFor(s, attack);
+  if (!choice) return nextAssignment(withCombat(s, { toAssign: (c.toAssign ?? []).filter((x) => x !== next) }), ev, then);
+  const total = power(s, next);
+  const lethal = choice.refs.map((r) => ("o" in r && !(choice.trample && r === choice.refs[choice.refs.length - 1]) ? lethalFor(s, next, r.o) : 0));
+  // Default: lethal damage to each blocker in order, the rest to the player (trample) or the first blocker.
+  const amounts = lethal.map(() => 0);
+  let left = total;
+  lethal.forEach((n, i) => {
+    const give = Math.min(n, left);
+    amounts[i] += give;
+    left -= give;
+  });
+  if (left > 0) amounts[choice.trample ? amounts.length - 1 : 0] += left;
+  return ask(s, {
+    seat: s.turn.activeSeat,
+    kind: "assignCombatDamage",
+    prompt: `Assign ${total} combat damage from ${chars(s, next).name}`,
+    source: next,
+    options: [],
+    refs: choice.refs,
+    total,
+    lethal,
+    trample: choice.trample,
+    default: { amounts },
+    hiddenFromOthers: false,
+  });
+}
+
+export function answerAssignment(s0: GameState, ev: GameEvent[], d: Decision, choice: Choice, then: Then): GameState | string {
+  if (!("amounts" in choice)) return "assign damage: send { amounts: [...] }, one number for each choice";
+  const a = choice.amounts;
+  const refs = d.refs ?? [];
+  if (a.length !== refs.length || a.some((n) => !Number.isInteger(n) || n < 0)) return "give a whole number, 0 or more, for each choice";
+  if (a.reduce((x, y) => x + y, 0) !== d.total) return `the amounts must add up to ${d.total} (${RULES.assignDamage})`;
+  if (d.trample && a[a.length - 1] > 0) {
+    const lethal = d.lethal ?? [];
+    if (a.slice(0, -1).some((n, i) => n < (lethal[i] ?? 0))) return `trample: each blocker must be assigned lethal damage before any goes to the player or planeswalker (${RULES.trample})`;
+  }
+  const source = d.source!;
+  const c = combatOf(s0);
+  const assigned = [...c.assigned, ...refs.map((to, i) => ({ source, to, amount: a[i] })).filter((x) => x.amount > 0)];
+  const s = withCombat({ ...s0, pendingDecision: null }, { assigned, toAssign: (c.toAssign ?? []).filter((x) => x !== source) });
+  return nextAssignment(s, ev, then);
+}
+
+/** 510.1-510.2: every remaining assignment is automatic; then all combat damage is dealt at once. */
+function dealCombatDamage(s0: GameState, ev: GameEvent[], then: Then): GameState {
+  let s = s0;
+  const c = combatOf(s);
+  const plan = [...c.assigned];
+  const chose = new Set(plan.map((x) => x.source));
+  for (const at of liveAttackers(s)) {
+    if (chose.has(at.id) || !dealsNow(s, at.id)) continue;
+    const n = power(s, at.id);
+    if (n === 0) continue;
+    if (!c.blocked.includes(at.id)) {
+      const t = liveTarget(s, at.target);
+      if (t) plan.push({ source: at.id, to: t, amount: n });
+      continue;
+    }
+    const blockers = blockersOf(s, at.id);
+    if (blockers.length === 1) plan.push({ source: at.id, to: { o: blockers[0] }, amount: n });
+    else if (blockers.length === 0 && hasKeyword(s, at.id, "trample")) {
+      // 702.19d: blocked, but nothing is blocking it now: all of it goes to the player or planeswalker.
+      const t = liveTarget(s, at.target);
+      if (t) plan.push({ source: at.id, to: t, amount: n });
+    }
+  }
+  // 510.1d: each blocker deals its damage to the attacker it blocks (Phase 1 blockers block one attacker).
+  for (const b of c.blockers) {
+    if (!inPlayCreature(s, b.id) || !dealsNow(s, b.id) || !inPlayCreature(s, b.attacker)) continue;
+    const n = power(s, b.id);
+    if (n > 0) plan.push({ source: b.id, to: { o: b.attacker }, amount: n });
+  }
+  // 510.2: dealt simultaneously; no state-based actions until all of it is dealt.
+  for (const x of plan) [s] = dealDamage(s, ev, x.source, x.to, x.amount, { combat: true });
+  return then(withCombat(s, { assigned: [], toAssign: null }));
+}
+
+/** Rejoins the combat procedure after a player left mid-declaration (800.4a): asks whoever is next. */
+export function resumeCombat(s: GameState, ev: GameEvent[], then: Then): GameState | null {
+  const c = s.combat;
+  if (!c) return null;
+  if (s.turn.step === "declareAttackers" && c.attackers.length === 0 && !s.turn.attackersDeclared && s.priority.seat === null) return then(s);
+  if (s.turn.step === "declareBlockers" && c.toBlock && c.toBlock.length) return nextBlocker(s, ev, then);
+  if (s.turn.step === "combatDamage" && c.toAssign) return nextAssignment(s, ev, then);
+  return null;
+}

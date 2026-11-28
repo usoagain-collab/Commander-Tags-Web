@@ -279,11 +279,12 @@ describe("cleanup", () => {
 });
 
 describe("conceding", () => {
-  it("a player can concede at any time; the turn moves on if it was theirs", () => {
+  it("a player can concede at any time; their turn goes on without them (800.4j)", () => {
     let s = stacked([forests(20), forests(20), forests(20)]);
     s = act(s, { kind: "concede" }, 0); // active player concedes during their upkeep
     expect(s.seats[0].lost).toBe(true);
-    expect(s.turn.activeSeat).toBe(1);
+    expect(s.turn).toMatchObject({ activeSeat: 0, step: "upkeep" });
+    expect(s.pendingDecision).toMatchObject({ kind: "priority", seat: 1 });
     s = act(s, { kind: "concede" }, 2); // not deciding; still allowed
     expect(s.over).toBe(true);
     expect(s.winner).toBe(1);

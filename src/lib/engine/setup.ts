@@ -1,15 +1,24 @@
 // Starting a game: objects for every card, shuffled libraries, opening hands, the first turn.
-// Mulligans (London, first one free) are PR 3; PR 1 deals seven and starts.
+// Then the London mulligan (103.5, first one free in multiplayer, 103.5c), and the first turn.
 
 import { emptyPool } from "./mana";
 import { pmapEmpty, pmapSet } from "./pmap";
 import { nextInt, seedRng, shuffled } from "./rng";
 import { freshStatus, drawCard } from "./state";
-import { startTurn } from "./engine";
+import { firstTurn, startTurn } from "./engine";
+import { startMulligans } from "./mulligan";
 import { ENGINE_VERSION } from "./version";
 import type { CardDef, GameEvent, GameObject, GameState, ObjectId, Seat, StepResult, TableRules } from "./types";
 
-export type SeatSetup = { deck: CardDef[]; commanders?: CardDef[] };
+export type SeatSetup = {
+  deck: CardDef[];
+  /** 903.6: put into the command zone before the game. Two for partners (702.124). */
+  commanders?: CardDef[];
+  /** 702.139a: a companion, revealed from outside the game; the {3} special action puts it into hand. */
+  companion?: CardDef;
+  /** 903.9b: send the commander to the command zone instead of hand or library. Default true. */
+  commanderToCommandZone?: boolean;
+};
 
 export type GameSetup = {
   seed: number | string;
@@ -20,6 +29,8 @@ export type GameSetup = {
   firstSeat?: Seat;
   /** "asListed" skips the opening shuffle and puts deck[0] on top: for scripted tests and puzzles. */
   libraryOrder?: "shuffle" | "asListed";
+  /** Offer mulligans before the first turn (103.5). Default true; scripted tests turn it off. */
+  mulligans?: boolean;
 };
 
 const DEFAULT_TABLE: TableRules = { mode: "solo", startingLife: 40, startingHand: 7 };
@@ -95,6 +106,7 @@ export function createGame(setup: GameSetup): StepResult {
           pool: emptyPool(),
           commanderDamage: {},
           drewFromEmpty: false,
+          commanderToCommandZone: setup.seats[seat].commanderToCommandZone ?? true,
           lost: false,
           lossReason: null,
           maxHandSize: 7,
@@ -109,10 +121,19 @@ export function createGame(setup: GameSetup): StepResult {
     delayedTriggers: [],
     pendingTriggers: [],
     turnMemory: { landsPlayed: {}, spellsCast: {}, loyaltyUsed: [], activated: [] },
-    gameMemory: { commanderCasts: {}, firstSeat, turnsTaken: {}, extraTurns: [] },
+    gameMemory: {
+      commanderCasts: {},
+      commanderOffered: [],
+      companions: Object.fromEntries(setup.seats.flatMap((x, seat) => (x.companion ? [[seat, x.companion]] : []))),
+      firstSeat,
+      turnsTaken: {},
+      extraTurns: [],
+    },
     casting: null,
     resolving: null,
     pendingDecision: null,
+    combat: null,
+    mulligan: null,
     loopGuard: { seen: [] },
     table,
     winner: null,
@@ -127,6 +148,6 @@ export function createGame(setup: GameSetup): StepResult {
   // Opening hands are dealt, not "drawn" for the rules (no 704.5b loss for a short deck at the start).
   for (const seat of seatOrder) if (s.seats[seat].drewFromEmpty) s = { ...s, seats: { ...s.seats, [seat]: { ...s.seats[seat], drewFromEmpty: false } } };
 
-  s = startTurn(s, ev, firstSeat);
+  s = setup.mulligans === false ? startTurn(s, ev, firstSeat) : startMulligans(s, ev, firstTurn(ev));
   return { state: s, events: ev, decision: s.pendingDecision };
 }
