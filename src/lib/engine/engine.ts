@@ -47,7 +47,8 @@ import { flushTriggers } from "./triggers";
 import { answerOrder, placeNextTrigger } from "./trigger-stack";
 import { RULES } from "./rules-refs";
 import { specialRefusal } from "./special";
-import { ceaseToExist, drawCard, emptyPools, living, maybeObj, moveObject, nextDecisionId, nextLiving, obj, setObj, setTapped } from "./state";
+import { BadAnswer, destroyObject, drawCard, dryRun, endTurnShields, moveObject, NeedChoice, nextTurnShields, withAnswers } from "./replace";
+import { ceaseToExist, emptyPools, living, maybeObj, nextDecisionId, nextLiving, obj, setObj, setTapped } from "./state";
 import type { Action, Choice, Decision, GameEvent, GameState, ObjectId, Seat, Step, StepResult } from "./types";
 
 export { manaSources } from "./play";
@@ -84,6 +85,36 @@ const isMain = (step: Step) => step === "main1" || step === "main2";
 // ---------------------------------------------------------------- public entry point
 
 export function step(state: GameState, seat: Seat, action: Action): StepResult {
+  const rc = state.replacementChoice;
+  if (rc) {
+    // A replacement effect asked mid-action (616.1, 903.9b). Conceding drops the action; an answer replays it.
+    if (action.kind === "concede") return run(rc.base, seat, action, [], state);
+    const d = state.pendingDecision!;
+    if (seat !== d.seat) return { state, events: [], decision: d, error: `waiting for seat ${d.seat}` };
+    if (action.kind !== "answer" || action.decision !== d.id) return { state, events: [], decision: d, error: "answer the pending choice first" };
+    return run(rc.base, rc.seat, rc.action, [...rc.answers, action.choice], state);
+  }
+  return run(state, seat, action, [], state);
+}
+
+/**
+ * Plays an action with these answers for the replacement questions it reaches. A question with no answer
+ * yet comes back as the pending decision, with the state as it was before the action (nothing happened yet).
+ */
+function run(base: GameState, seat: Seat, action: Action, answers: Choice[], shown: GameState): StepResult {
+  try {
+    return withAnswers(answers, () => stepNow(base, seat, action));
+  } catch (e) {
+    if (e instanceof BadAnswer) return { state: shown, events: [], decision: shown.pendingDecision, error: e.message };
+    if (!(e instanceof NeedChoice)) throw e;
+    const id = base.nextDecisionId;
+    const b: GameState = { ...base, nextDecisionId: id + 1 };
+    const decision: Decision = { ...e.decision, id };
+    return { state: { ...b, pendingDecision: decision, replacementChoice: { base: b, seat, action, answers } }, events: [], decision };
+  }
+}
+
+function stepNow(state: GameState, seat: Seat, action: Action): StepResult {
   const refuse = (error: string): StepResult => ({ state, events: [], decision: state.pendingDecision, error });
   if (state.over) return refuse("the game is over");
   if (!state.seats[seat]) return refuse(`no seat ${seat}`);
@@ -300,7 +331,7 @@ function givePriorityKeepPasses(s: GameState, ev: GameEvent[], seat: Seat): Game
 // ---------------------------------------------------------------- turns and steps
 
 export function startTurn(s1: GameState, ev: GameEvent[], seat: Seat): GameState {
-  const s0 = flushTriggers(s1, ev); // before last turn's look-back information goes
+  const s0 = nextTurnShields(flushTriggers(s1, ev), seat); // before last turn's look-back information goes
   const number = s0.turn.number + 1;
   const s: GameState = {
     ...s0,
@@ -430,10 +461,11 @@ function finishCleanup(s0: GameState, ev: GameEvent[]): GameState {
     }
   }
   if (any) ev.push({ type: "damageRemoved" });
+  s = endTurnShields(s);
   // 514.3: normally no player gets priority in cleanup. 514.3a: if a state-based action would happen or
   // something triggered, they do, and then another cleanup step follows.
   s = flushTriggers({ ...s, pendingDecision: null }, ev);
-  if (s.pendingTriggers.length || stateBasedActions(s, []) !== s) return givePriority({ ...s, turn: { ...s.turn, cleanupAgain: true } }, ev, s.turn.activeSeat);
+  if (s.pendingTriggers.length || dryRun(() => stateBasedActions(s, [])) !== s) return givePriority({ ...s, turn: { ...s.turn, cleanupAgain: true } }, ev, s.turn.activeSeat);
   return advanceStep(s, ev);
 }
 
@@ -558,6 +590,8 @@ export function stateBasedActions(s0: GameState, ev: GameEvent[]): GameState {
       else if (Object.values(p.commanderDamage).some((n) => n >= 21)) losers.push([seat, `21 or more combat damage from one commander (${RULES.sbaCommanderDamage})`]);
     }
     const dying: ObjectId[] = [];
+    const destroyed: ObjectId[] = []; // 704.5g-h destroy (regeneration can replace it, 614.8); the rest just go
+
     const unattach: ObjectId[] = [];
     const annihilate: ObjectId[] = [];
     // 704.5d: a token that has left the battlefield ceases to exist.
@@ -570,16 +604,17 @@ export function stateBasedActions(s0: GameState, ev: GameEvent[]): GameState {
       const indestructible = hasKeyword(s, id, "indestructible");
       if (c.types.includes("Creature") && c.toughness !== null) {
         if (c.toughness <= 0) dying.push(id); // 704.5f
-        else if (o.damage >= c.toughness && !indestructible) dying.push(id); // 704.5g, 702.12b
-        else if (o.deathtouchHit && o.damage > 0 && !indestructible) dying.push(id); // 704.5h
+        else if (o.damage >= c.toughness && !indestructible) destroyed.push(id); // 704.5g, 702.12b
+        else if (o.deathtouchHit && o.damage > 0 && !indestructible) destroyed.push(id); // 704.5h
       } else if (c.types.includes("Planeswalker") && (o.counters.loyalty ?? 0) <= 0) dying.push(id); // 704.5i
       const host = typeof o.attachedTo === "number" ? maybeObj(s, o.attachedTo) : undefined;
       if (c.subtypes.includes("Aura") && (!host || host.zone !== "battlefield")) dying.push(id); // 704.5m
       if (c.subtypes.includes("Equipment") && o.attachedTo !== null && (!host || host.zone !== "battlefield" || !chars(s, host.id).types.includes("Creature"))) unattach.push(id); // 704.5n
       if ((o.counters["+1/+1"] ?? 0) > 0 && (o.counters["-1/-1"] ?? 0) > 0) annihilate.push(id); // 704.5q
     }
-    if (losers.length === 0 && dying.length === 0 && gone.length === 0 && unattach.length === 0 && annihilate.length === 0) return s;
-    for (const id of new Set(dying)) [s] = moveObject(s, ev, id, "graveyard");
+    if (losers.length === 0 && dying.length === 0 && destroyed.length === 0 && gone.length === 0 && unattach.length === 0 && annihilate.length === 0) return s;
+    for (const id of new Set(dying)) if (maybeObj(s, id)?.zone === "battlefield") [s] = moveObject(s, ev, id, "graveyard");
+    for (const id of new Set(destroyed)) if (!dying.includes(id) && maybeObj(s, id)?.zone === "battlefield") [s] = destroyObject(s, ev, id);
     for (const id of gone) if (maybeObj(s, id)) s = ceaseToExist(s, ev, id);
     for (const id of unattach) if (maybeObj(s, id)) s = setObj(s, { ...obj(s, id), attachedTo: null });
     for (const id of annihilate) {

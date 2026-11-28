@@ -124,8 +124,16 @@ function usage(script: CardScript): { blocks: Set<string>; keywords: Set<string>
       const [k] = Object.keys(st);
       blocks.add(k);
       const a = st[k];
-      if (a && typeof a === "object") for (const f of ["do", "then", "else"]) steps(a[f]);
+      if (a && typeof a === "object") {
+        for (const f of ["do", "then", "else"]) steps(a[f]);
+        if (k === "addReplacement") withSteps(a.with);
+      }
     }
+  };
+  // a replacement's `with`: a list of steps or an object of replace steps
+  const withSteps = (w: Json | undefined) => {
+    if (Array.isArray(w)) steps(w);
+    else if (w && typeof w === "object") steps(Object.entries(w).map(([k, x]) => ({ [k]: x })) as Json);
   };
   const cost = (c: Json | undefined) => {
     for (const p of (Array.isArray(c) ? c : [c]) as any[]) {
@@ -141,6 +149,7 @@ function usage(script: CardScript): { blocks: Set<string>; keywords: Set<string>
   for (const f of script.faces) {
     for (const a of f.abilities as any[]) {
       steps(a.effect);
+      if (a.kind === "replacement") withSteps(a.with);
       cost(a.cost);
       cost(a.alternative);
       cost(a.additional);

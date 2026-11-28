@@ -115,8 +115,17 @@ export const COMBAT_CARDS: CardDef[] = [DRAKE, SPIDER, DUELIST, TWIN, STINGER, L
 export function combatDeck(size: number): CardDef[] {
   const lands = [FOREST, MOUNTAIN, PLAINS, ISLAND, SWAMP];
   // Half the spells are combat keyword creatures; of the rest, three in four have triggered abilities (PR 4a).
+  // One land slot in four holds a card with a replacement or prevention effect instead (PR 4b).
   return Array.from({ length: size }, (_, i) =>
-    i % 2 === 0 ? lands[(i / 2) % lands.length] : i % 4 === 1 ? COMBAT_CARDS[Math.floor(i / 4) % COMBAT_CARDS.length] : i % 16 === 15 ? mixedDeck(26)[i % 26] : TRIGGER_CARDS[Math.floor(i / 4) % TRIGGER_CARDS.length],
+    i % 8 === 6
+      ? REPLACEMENT_CARDS[(Math.floor(i / 8) + size) % REPLACEMENT_CARDS.length]
+      : i % 2 === 0
+        ? lands[(i / 2) % lands.length]
+        : i % 4 === 1
+          ? COMBAT_CARDS[Math.floor(i / 4) % COMBAT_CARDS.length]
+          : i % 16 === 15
+            ? mixedDeck(26)[i % 26]
+            : TRIGGER_CARDS[Math.floor(i / 4) % TRIGGER_CARDS.length],
   );
 }
 
@@ -168,3 +177,27 @@ export const TWIN_OMEN = scripted("Twin Omen", "Creature — Bird", "{1}", [trig
 
 /** Trigger cards for random games (PR 4a). Their costs are generic, so any land pays for them. */
 export const TRIGGER_CARDS: CardDef[] = [HEALER, MOURNER, DRAINER, SOUL_JAR, STRIKER, SMASHER, TWIN_OMEN];
+
+// ---------------------------------------------------------------- PR 4b: replacement and prevention effects
+
+const replacement = (replaces: Record<string, unknown>, w: unknown, extra: Record<string, unknown> = {}) => ({ kind: "replacement", replaces, with: w, ...extra });
+
+/** Doubling Season's counters half, for any counters on your permanents. */
+export const COUNTER_DOUBLER = scripted("Counter Doubler", "Enchantment", "{2}", [replacement({ event: "putCounters", on: { kind: "permanent", controller: "you" } }, { multiplyCount: 2 })]);
+/** Hardened Scales' shape. */
+export const SCALES = scripted("Test Scales", "Enchantment", "{1}", [replacement({ event: "putCounters", kind: "+1/+1", on: { type: "creature", controller: "you" } }, { addCount: 1 })]);
+/** Furnace of Rath's shape, for damage to you only. */
+export const PAIN_DOUBLER = scripted("Pain Doubler", "Enchantment", "{2}", [replacement({ event: "damage", to: "you" }, { multiplyCount: 2 })]);
+/** Rest in Peace's replacement half. */
+export const EXILE_FIELD = scripted("Exile Field", "Enchantment", "{2}", [replacement({ event: "zoneChange", to: "graveyard" }, { moveTo: "exile" })]);
+/** "{1}: Regenerate this creature." */
+export const REGENERATOR = scripted("Test Skeleton", "Creature — Skeleton", "{1}", [{ kind: "activated", cost: ["{1}"], effect: [{ regenerate: "self" }] }], "1/1");
+/** "This creature enters with two +1/+1 counters on it." (a self-replacement, 614.15) */
+export const GROWER = scripted("Test Hydra", "Creature — Hydra", "{2}", [replacement({ event: "enters", object: "self" }, { enterWithCounters: { kind: "+1/+1", amount: 2 } }, { self: true })], "0/0");
+/** "Prevent the next 2 damage that would be dealt to you this turn." */
+export const SMALL_SHIELD = scripted("Small Shield", "Instant", "{1}", [{ kind: "spell", effect: [{ addReplacement: { replaces: { event: "damage", to: "you" }, with: { prevent: "all" }, shield: 2 } }] }]);
+/** "Creatures your opponents control enter tapped." */
+export const TAPPER = scripted("Test Tapper", "Artifact", "{2}", [replacement({ event: "enters", object: { type: "creature", controller: "opponent" } }, { enterTapped: true })]);
+
+/** Replacement cards for random games (PR 4b). Generic costs, like the trigger cards. */
+export const REPLACEMENT_CARDS: CardDef[] = [COUNTER_DOUBLER, SCALES, PAIN_DOUBLER, EXILE_FIELD, REGENERATOR, GROWER, SMALL_SHIELD, TAPPER];

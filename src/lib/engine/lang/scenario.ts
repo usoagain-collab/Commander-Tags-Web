@@ -10,7 +10,7 @@ import { checkInvariants } from "../invariants";
 import { pmapGet } from "../pmap";
 import { activatedAbilitiesOf } from "./abilities";
 import { createGame } from "../setup";
-import { moveObject, setObj, setSeat } from "../state";
+import { placeObject as moveObject, setObj, setSeat } from "../state";
 import type { Action, CardDef, Choice, GameEvent, GameObject, GameState, ObjectId, Ref, Seat } from "../types";
 
 export type CardTests = { card: string; tests: Scenario[] };
@@ -198,6 +198,13 @@ function answerOf(s: GameState, m: Move): Choice | null {
   if ("color" in m) return { color: m.color };
   if ("player" in m) return { player: m.player };
   if ("cancel" in m) return { cancel: true };
+  // { replacement: 1 } or { replacement: "Hardened Scales" }: which replacement effect applies first (616.1)
+  if ("replacement" in m) {
+    if (typeof m.replacement === "number") return { replacement: m.replacement };
+    const i = (d.replacements ?? []).findIndex((r) => r.name === m.replacement);
+    if (i < 0) throw new Error(`${m.replacement} isn't offered (${(d.replacements ?? []).map((r) => r.name).join(", ")})`);
+    return { replacement: i };
+  }
   if ("default" in m) return d.default ?? null;
   return null;
 }
@@ -249,10 +256,12 @@ function play(s0: GameState, m: Move, events: GameEvent[], failures: string[], w
 
   if (m.passTo) {
     // { passTo: { seat, step } } stops when that seat's step gives priority; with `decision`, at that question
-    const want = m.passTo as { seat: Seat; step: string; decision?: string };
+    const want = m.passTo as { seat?: Seat; step?: string; decision?: string };
     for (let i = 0; i < 200; i++) {
       const p = s.pendingDecision;
       if (!p || (s.turn.activeSeat === want.seat && s.turn.step === want.step && p.kind === (want.decision ?? "priority"))) break;
+      // { passTo: { decision } } with no step: the first such question, wherever it comes
+      if (want.step === undefined && p.kind === want.decision) break;
       if (p.kind === "chooseObjects" && p.purpose === "discard" && !s.resolving) s = send(s, p.seat, { kind: "answer", decision: p.id, choice: p.default ?? { objects: (p.candidates ?? []).slice(0, p.min) } }, events, where);
       else if (TURN_ACTIONS.has(p.kind)) s = send(s, p.seat, { kind: "answer", decision: p.id, choice: p.default! }, events, where);
       else if (p.kind === "priority") s = send(s, p.seat, { kind: "pass" }, events, where);

@@ -43,6 +43,7 @@ const EVENTS = [
   "damage",
   "tapForMana",
   "becomesTarget",
+  "destroy",
 ];
 
 export function validateScript(input: unknown, printed?: PrintedFacts): ValidateResult {
@@ -205,11 +206,22 @@ class Checker {
     }
     if (a.effect !== undefined) this.steps(`${path}.effect`, a.effect, scope);
     if (kind === "static") this.staticEffects(`${path}.effects`, a.effects, scope);
-    if (kind === "replacement" && a.with !== undefined) {
-      if (Array.isArray(a.with)) this.steps(`${path}.with`, a.with, scope);
-      else if (!isObj(a.with)) this.err(`${path}.with`, "should be a list of steps or a replacement object");
-    }
+    if (kind === "replacement" && a.if !== undefined) this.condition(`${path}.if`, a.if, scope);
+    if (kind === "replacement" && a.with !== undefined) this.replacementWith(`${path}.with`, a.with, scope);
     if ("zone" in a) this.value(`${path}.zone`, a.zone, { kind: "zone" }, scope);
+  }
+
+  /** A replacement's `with`: a list of steps, or an object of replace steps ({ enterTapped: true }). */
+  private withDepth = 0;
+  private replacementWith(path: string, v: Json, scope: Scope) {
+    this.withDepth++;
+    try {
+      if (Array.isArray(v)) this.steps(path, v, scope);
+      else if (isObj(v)) this.steps(path, Object.entries(v).map(([k, x]) => ({ [k]: x })), scope);
+      else this.err(path, "should be a list of steps or a replacement object like { enterTapped: true }");
+    } finally {
+      this.withDepth--;
+    }
   }
 
   private keyword(path: string, a: JsonObject, scope: Scope) {
@@ -358,6 +370,18 @@ class Checker {
       return;
     }
     if (name === "targets") return this.targets(p, args, scope);
+    if (def.group === "replace" && this.withDepth === 0) this.err(p, `${name} changes the event being replaced, so it only goes in a replacement's "with" (614)`);
+    // 615.5: the steps after a prevent step can use the amount it prevented
+    if (name === "prevent") scope.add("prevented");
+    if (name === "addReplacement" && isObj(args)) {
+      const inner = new Set(scope);
+      if (args.replaces !== undefined) this.eventPattern(`${p}.replaces`, args.replaces, inner);
+      if (args.with !== undefined) this.replacementWith(`${p}.with`, args.with, inner);
+      for (const k of ["uses", "shield"]) if (args[k] !== undefined) this.number(`${p}.${k}`, args[k], scope);
+      for (const k of Object.keys(args)) if (!(k in def.fields)) this.err(`${p}.${k}`, `unknown field "${k}" in addReplacement (allowed: ${Object.keys(def.fields).join(", ")})`);
+      if (args.replaces === undefined || args.with === undefined) this.err(p, 'addReplacement needs "replaces" and "with"');
+      return;
+    }
     if (!isObj(args)) {
       if (!def.shorthand) return this.err(p, `${name} takes an object of fields (${Object.keys(def.fields).join(", ")})`);
       args = { [def.shorthand]: args };

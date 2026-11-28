@@ -108,6 +108,12 @@ export function randomAction(s: GameState, rng0: RngState, opts: { concedeChance
     return answer({ order });
   }
 
+  if (d.kind === "orderReplacements") {
+    // 616.1: the affected player picks any one of the effects that apply
+    [f, rng] = nextFloat(rng);
+    return answer({ replacement: Math.floor(f * (d.replacements?.length ?? 1)) });
+  }
+
   if (d.kind !== "priority") return answer(d.default ?? { cancel: true });
 
   // Priority: pass about half the time, otherwise any legal starting action. A land is played when one can be,

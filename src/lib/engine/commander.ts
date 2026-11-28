@@ -12,7 +12,8 @@ import { tapPlan } from "./lang/run";
 import { parseCost, payFromPool, planAutoPay } from "./mana";
 import { manaSources } from "./play";
 import { RULES } from "./rules-refs";
-import { createInHand, maybeObj, moveObject, nextDecisionId, obj, setSeat } from "./state";
+import { createInHand, maybeObj, nextDecisionId, obj, setSeat } from "./state";
+import { moveObject } from "./replace";
 import type { Choice, Decision, GameEvent, GameState, ObjectId, Seat } from "./types";
 
 // ---------------------------------------------------------------- choices inside state-based actions

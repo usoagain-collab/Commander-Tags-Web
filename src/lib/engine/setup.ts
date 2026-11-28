@@ -4,7 +4,8 @@
 import { emptyPool } from "./mana";
 import { pmapEmpty, pmapSet } from "./pmap";
 import { nextInt, seedRng, shuffled } from "./rng";
-import { freshStatus, drawCard } from "./state";
+import { freshStatus } from "./state";
+import { drawCard } from "./replace";
 import { firstTurn, startTurn } from "./engine";
 import { startMulligans } from "./mulligan";
 import { ENGINE_VERSION } from "./version";
@@ -16,8 +17,6 @@ export type SeatSetup = {
   commanders?: CardDef[];
   /** 702.139a: a companion, revealed from outside the game; the {3} special action puts it into hand. */
   companion?: CardDef;
-  /** 903.9b: send the commander to the command zone instead of hand or library. Default true. */
-  commanderToCommandZone?: boolean;
 };
 
 export type GameSetup = {
@@ -106,7 +105,6 @@ export function createGame(setup: GameSetup): StepResult {
           pool: emptyPool(),
           commanderDamage: {},
           drewFromEmpty: false,
-          commanderToCommandZone: setup.seats[seat].commanderToCommandZone ?? true,
           lost: false,
           lossReason: null,
           maxHandSize: 7,

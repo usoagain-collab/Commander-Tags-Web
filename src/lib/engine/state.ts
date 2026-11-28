@@ -4,7 +4,9 @@
 import { chars } from "./chars";
 import { emptyPool } from "./mana";
 import { pmapDelete, pmapGet, pmapSet } from "./pmap";
-import type { GameEvent, GameObject, GameState, ObjectId, PlayerState, Seat, ZoneName } from "./types";
+import type { GameEvent, GameObject, GameState, MoveOptions, ObjectId, PlayerState, Seat, ZoneName } from "./types";
+
+export type { MoveOptions } from "./types";
 
 export function obj(s: GameState, id: ObjectId): GameObject {
   const o = pmapGet(s.objects, id);
@@ -72,27 +74,15 @@ export function freshStatus(upFace = 0): GameObject["status"] {
   return { tapped: false, flipped: false, faceDown: null, phasedOut: false, upFace, transformed: false };
 }
 
-export type MoveOptions = {
-  controller?: Seat;
-  bottom?: boolean; // library bottom instead of top
-  upFace?: number;
-  castInfo?: GameObject["castInfo"];
-  tapped?: boolean; // enters the battlefield tapped
-  faceDown?: boolean;
-  onAdventure?: boolean; // 715.4: exiled by its own Adventure
-  /** Keep these fields from the old object (a spell's targets travel with it onto the stack and off it). */
-  keep?: Partial<Pick<GameObject, "targets" | "divide">>;
-};
-
 /**
- * Moves an object to another zone. Rule 400.7: it becomes a new object with a new id; the card behind it
- * keeps its cardId. Leaving the battlefield or stack stores its last known characteristics (LKI).
+ * Puts an object into another zone with no replacement effects (tests and setup use it directly; the game
+ * moves things with `moveObject` in replace.ts, which applies replacement effects first, 614).
+ * Rule 400.7: it becomes a new object with a new id; the card behind it keeps its cardId. Leaving the
+ * battlefield or stack stores its last known characteristics (LKI).
  */
-export function moveObject(s0: GameState, ev: GameEvent[], id: ObjectId, dest: ZoneName, opts: MoveOptions = {}): [GameState, ObjectId] {
+export function placeObject(s0: GameState, ev: GameEvent[], id: ObjectId, to: ZoneName, opts: MoveOptions = {}): [GameState, ObjectId] {
   let s = s0;
   const o = obj(s, id);
-  // 903.9b: a commander that would go to its owner's hand or library may go to the command zone instead.
-  const to: ZoneName = o.isCommander && (dest === "hand" || dest === "library") && s.seats[o.owner]?.commanderToCommandZone ? "command" : dest;
   // Last known information (113.7a, 608.2h): kept for every object that changes zones, until the turn ends.
   s = { ...s, lki: pmapSet(s.lki, id, chars(s, id)) };
   // 603.10a: a permanent as it last existed on the battlefield, for abilities that look back in time.
@@ -126,7 +116,7 @@ export function moveObject(s0: GameState, ev: GameEvent[], id: ObjectId, dest: Z
   s = { ...s, nextObjectId: newId + 1, nextTimestamp: s.nextTimestamp + 1, objects: pmapSet(s.objects, newId, moved) };
 
   // 306.5b: a planeswalker enters with its printed loyalty in loyalty counters.
-  if (to === "battlefield") {
+  if (to === "battlefield" && !opts.noLoyalty) {
     const loyalty = chars(s, newId).loyalty;
     if (loyalty !== null && chars(s, newId).types.includes("Planeswalker")) s = setObj(s, { ...moved, counters: { loyalty } });
   }
@@ -136,16 +126,6 @@ export function moveObject(s0: GameState, ev: GameEvent[], id: ObjectId, dest: Z
   s = withZoneList(s, to, toSeat, opts.bottom ? [newId, ...list] : [...list, newId]);
   ev.push({ type: "zoneChange", card: o.cardId, oldId: id, newId, from: o.zone, to, owner: o.owner });
   return [s, newId];
-}
-
-export function drawCard(s0: GameState, ev: GameEvent[], seat: Seat): GameState {
-  const lib = s0.zones.library[seat];
-  if (lib.length === 0) return setSeat(s0, seat, { drewFromEmpty: true }); // 704.5b at the next check
-  const top = lib[lib.length - 1];
-  const card = obj(s0, top).cardId;
-  const [s, newId] = moveObject(s0, ev, top, "hand");
-  if (pmapGet(s.objects, newId)?.zone === "hand") ev.push({ type: "draw", seat, card, object: newId });
-  return s;
 }
 
 export function setTapped(s: GameState, ev: GameEvent[], id: ObjectId, tapped: boolean): GameState {

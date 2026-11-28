@@ -8,9 +8,10 @@ import { chars, hasKeyword } from "../chars";
 import { planAutoPay, parseCost, payFromPool, addToPool, bundleOf, COLORS, type PayStep } from "../mana";
 import { eliminate } from "../players";
 import { nextFloat, shuffled } from "../rng";
-import { ceaseToExist, createObject, drawCard, maybeObj, moveObject, nextDecisionId, obj, setObj, setSeat, setTapped } from "../state";
+import { ceaseToExist, maybeObj, nextDecisionId, obj, setObj, setSeat, setTapped } from "../state";
+import { addShield, createTokens, destroyObject, drawCard, gainLife, moveObject, putCounters, replaceEvent } from "../replace";
 import { flushTriggers } from "../triggers";
-import type { Choice, Decision, DelayedTrigger, GameEvent, GameState, ManaType, ObjectId, Resolution, Seat, Task } from "../types";
+import type { Choice, Decision, DelayedTrigger, GameEvent, GameState, ManaType, ObjectId, ProposedEvent, ReplacementInstance, Resolution, Seat, Task } from "../types";
 import { BLOCK_BY_NAME } from "./blocks";
 import { cantBeCountered, costParts, manaPart } from "./abilities";
 import { apnap, charsOf, isObjRef, matches, numberOf, objIds, refKey, refsOf, seatOf, seatsOf, selectAll, test, topOfLibrary, valRefs, type EvalCtx } from "./eval";
@@ -20,7 +21,7 @@ import type { TokenScript } from "./script-types";
 
 type A = Record<string, any>;
 type Ask = { decision: Omit<Decision, "id">; data: Val | null };
-type Out = { s: GameState; push?: Step[]; bind?: Record<string, Val>; ask?: Ask };
+export type Out = { s: GameState; push?: Step[]; bind?: Record<string, Val>; ask?: Ask };
 type Handler = (s: GameState, ev: GameEvent[], ctx: EvalCtx & { r: Resolution }, args: A, answer: Choice | undefined, data: Val | null) => Out | string;
 
 /** Mana sources a seat can tap without sacrificing anything (set by the engine, which owns that logic). */
@@ -99,7 +100,8 @@ function apply(out: Out, step: Step, ev: GameEvent[], local?: GameEvent[]): Game
   return s;
 }
 
-function execute(s: GameState, ev: GameEvent[], step: Step, answer: Choice | undefined, data: Val | null): Out | string {
+/** Runs one effect step. With no answer a step that needs a choice returns `ask`; called again with the answer, it finishes. */
+export function execute(s: GameState, ev: GameEvent[], step: Step, answer: Choice | undefined, data: Val | null): Out | string {
   const ctx = ctxOf(s.resolving!);
   if ("if" in step) {
     const branch = test(s, ctx, step.if as Json) ? step.then : step.else;
@@ -226,6 +228,22 @@ export function dealDamage(s0: GameState, ev: GameEvent[], source: ObjectId, to:
     if (!o || o.zone !== "battlefield") return [s, 0];
     const c = chars(s, to.o);
     if (src && protectedFrom(c.keywords, src.colors)) return [s, 0]; // 702.16e: damage is prevented
+  } else if (s.seats[to.p]?.lost) return [s, 0];
+  // 614, 615: replacement and prevention effects (doubling, "prevent the next 3", Fog) see the damage first.
+  const [s1, p] = replaceEvent(s, ev, { kind: "damage", source, to, amount, combat: !!opts.combat });
+  s = s1;
+  if (!p || p.kind !== "damage" || p.amount <= 0) return [s, 0];
+  return dealDamageNow(s, ev, p.source, p.to, p.amount, opts);
+}
+
+/** The damage itself, once replacement and prevention effects are done. */
+function dealDamageNow(s0: GameState, ev: GameEvent[], source: ObjectId, to: Ref, amount: number, opts: { combat?: boolean }): [GameState, number] {
+  let s = s0;
+  const src = charsOf(s, source);
+  if ("o" in to) {
+    const o = maybeObj(s, to.o);
+    if (!o || o.zone !== "battlefield") return [s, 0];
+    const c = chars(s, to.o);
     if (c.types.includes("Creature")) {
       const deathtouch = !!src?.keywords.some((k) => k.keyword === "deathtouch");
       s = setObj(s, { ...o, damage: o.damage + amount, deathtouchHit: o.deathtouchHit || deathtouch });
@@ -262,12 +280,6 @@ function protectedFrom(keywords: { keyword: string; [k: string]: unknown }[], co
 }
 
 export { protectedFrom };
-
-function gainLife(s: GameState, ev: GameEvent[], seat: Seat, amount: number): GameState {
-  if (amount <= 0 || s.seats[seat]?.lost) return s;
-  ev.push({ type: "lifeGain", seat, amount });
-  return setSeat(s, seat, { life: s.seats[seat].life + amount });
-}
 
 function arrange(s0: GameState, ev: GameEvent[], seat: Seat, amount: number, answer: Choice | undefined, data: Val | null, bottomZone: "library" | "graveyard", purpose: "scry" | "surveil"): Out | string {
   if (!answer) {
@@ -485,8 +497,14 @@ const HANDLERS: Record<string, Handler> = {
 
   destroy(s0, ev, ctx, a) {
     // 702.12b: indestructible permanents can't be destroyed.
-    const ids = onField(s0, objectsArg(s0, ctx, a)).filter((id) => !hasKeyword(s0, id, "indestructible"));
-    const [s, moved] = moveAll(s0, ev, ids, "graveyard");
+    let s = s0;
+    const moved: ObjectId[] = [];
+    for (const id of onField(s0, objectsArg(s0, ctx, a))) {
+      if (!maybeObj(s, id) || hasKeyword(s, id, "indestructible")) continue;
+      let nid: ObjectId | null;
+      [s, nid] = destroyObject(s, ev, id);
+      if (nid !== null) moved.push(nid);
+    }
     return { s, bind: bindAs(a, asRefs(moved)) };
   },
 
@@ -549,17 +567,11 @@ const HANDLERS: Record<string, Handler> = {
 
   // ---- making
   createToken(s0, ev, ctx, a) {
-    let s = s0;
-    const t = tokenScript(s, ctx, a.token);
-    if (!t) return { s };
-    const seat = seatOf(s, ctx, a.controller) ?? ctx.controller;
-    const n = a.count === undefined ? 1 : numberOf(s, ctx, a.count);
-    const out: ObjectId[] = [];
-    for (let i = 0; i < n; i++) {
-      let id: ObjectId;
-      [s, id] = createObject(s, ev, tokenDef(t), seat, { tapped: !!a.tapped, token: true });
-      out.push(id);
-    }
+    const t = tokenScript(s0, ctx, a.token);
+    if (!t) return { s: s0 };
+    const seat = seatOf(s0, ctx, a.controller) ?? ctx.controller;
+    const n = a.count === undefined ? 1 : numberOf(s0, ctx, a.count);
+    const [s, out] = createTokens(s0, ev, seat, tokenDef(t), n, !!a.tapped);
     return { s, bind: bindAs(a, asRefs(out)) };
   },
 
@@ -602,17 +614,7 @@ const HANDLERS: Record<string, Handler> = {
     let s = s0;
     const n = a.amount === undefined ? 1 : numberOf(s, ctx, a.amount);
     if (n <= 0) return { s };
-    for (const r of refsOf(s, ctx, a.on)) {
-      if ("p" in r) {
-        if (a.kind === "poison") s = setSeat(s, r.p, { poison: s.seats[r.p].poison + n });
-        ev.push({ type: "counters", object: null, seat: r.p, kind: a.kind, amount: n });
-        continue;
-      }
-      const o = maybeObj(s, r.o);
-      if (!o || o.zone !== "battlefield") continue;
-      s = setObj(s, { ...o, counters: { ...o.counters, [a.kind]: (o.counters[a.kind] ?? 0) + n } });
-      ev.push({ type: "counters", object: o.id, kind: a.kind, amount: n });
-    }
+    for (const r of refsOf(s, ctx, a.on)) s = putCounters(s, ev, r, a.kind, n);
     return { s };
   },
 
@@ -911,6 +913,136 @@ HANDLERS.__castFree = (s, ev, ctx, a) => {
   return { s: castFree(s, ev, ctx.controller, id) };
 };
 for (const name of ["__cascade", "__castFree"]) BLOCK_BY_NAME[name] = { name, group: "structure", rule: "702.85a", runs: "now", core: false, fields: {} };
+
+// ---------------------------------------------------------------- replacement effects (614, 615)
+// These steps only mean something inside a replacement's `with`: they change the event being replaced,
+// which the replacement runner keeps in `resolving.replacing` (replace.ts). Anywhere else they do nothing.
+
+type Rep = NonNullable<Resolution["replacing"]>;
+
+/** Changes the event being replaced. `f` returns the new event (null: replaced by nothing) and anything to bind. */
+function editEvent(s: GameState, ctx: { r: Resolution }, f: (e: ProposedEvent, rep: Rep) => { event: ProposedEvent | null; rep?: Partial<Rep>; bind?: Record<string, Val>; push?: Step[] } | null): Out {
+  const rep = s.resolving?.replacing;
+  if (!rep || !rep.event) return { s };
+  const out = f(rep.event, rep);
+  if (!out) return { s };
+  void ctx;
+  return { s: { ...s, resolving: { ...s.resolving!, replacing: { ...rep, ...(out.rep ?? {}), event: out.event } } }, bind: out.bind, push: out.push };
+}
+
+const entersField = (e: ProposedEvent) => e.kind === "move" && e.to === "battlefield";
+
+// 614.1c-d: "enters tapped".
+HANDLERS.enterTapped = (s, ev, ctx, a) =>
+  editEvent(s, ctx, (e) => {
+    const tapped = a.tapped === undefined ? true : !!a.tapped;
+    if (e.kind === "tokens") return { event: { ...e, tapped } };
+    if (e.kind === "move" && entersField(e)) return { event: { ...e, opts: { ...e.opts, tapped } } };
+    return null;
+  });
+
+// 614.1c: "enters with N counters".
+HANDLERS.enterWithCounters = (s, ev, ctx, a) =>
+  editEvent(s, ctx, (e) => {
+    if (e.kind !== "move" || !entersField(e)) return null;
+    const n = a.amount === undefined ? 1 : numberOf(s, ctx, a.amount);
+    return { event: { ...e, counters: { ...e.counters, [a.kind]: (e.counters[a.kind] ?? 0) + n } } };
+  });
+
+/** The number an event is about: tokens to create, counters to put, damage, life. */
+function scaled(e: ProposedEvent, f: (n: number) => number): ProposedEvent | null {
+  if (e.kind === "tokens") return { ...e, count: f(e.count) };
+  if (e.kind === "counters" || e.kind === "damage" || e.kind === "gainLife") return { ...e, amount: f(e.amount) };
+  return null;
+}
+
+// 614.1a: "twice that many ... instead" (Doubling Season, Furnace of Rath).
+HANDLERS.multiplyCount = (s, ev, ctx, a) => editEvent(s, ctx, (e) => ({ event: scaled(e, (n) => n * numberOf(s, ctx, a.by)) ?? e }));
+
+// 614.1a: "that many plus one ... instead" (Hardened Scales).
+HANDLERS.addCount = (s, ev, ctx, a) => editEvent(s, ctx, (e) => ({ event: scaled(e, (n) => Math.max(0, n + numberOf(s, ctx, a.amount))) ?? e }));
+
+// 615: prevent some or all of the damage. A shield from a resolving spell prevents at most what it has left
+// (615.7). The amount prevented is bound as `prevented` for an effect that follows (615.5).
+HANDLERS.prevent = (s, ev, ctx, a) =>
+  editEvent(s, ctx, (e, rep) => {
+    if (e.kind !== "damage") return null;
+    let n = a.amount === undefined || a.amount === "all" ? e.amount : numberOf(s, ctx, a.amount);
+    if (rep.shield !== undefined) n = Math.min(n, rep.shield);
+    n = Math.max(0, Math.min(n, e.amount));
+    if (n > 0) ev.push({ type: "prevented", source: e.source, to: e.to, amount: n });
+    const prevented = (rep.prevented ?? 0) + n;
+    const left = e.amount - n;
+    return { event: left > 0 ? { ...e, amount: left } : null, rep: { prevented, ...(rep.shield !== undefined ? { shield: rep.shield - n } : {}) }, bind: { prevented } };
+  });
+
+// 614.1a: "put it into [zone] instead" (Rest in Peace: exile instead of the graveyard).
+HANDLERS.moveTo = (s, ev, ctx, a) =>
+  editEvent(s, ctx, (e) => (e.kind === "move" && !e.created ? { event: { ...e, to: a.to, opts: { ...e.opts, bottom: a.position === "bottom" } } } : null));
+
+// 614.1a, 616.2: the event doesn't happen; these steps happen instead (they are events of their own).
+HANDLERS.instead = (s, ev, ctx, a) => editEvent(s, ctx, () => ({ event: null, push: (a.do as Step[]) ?? [] }));
+
+// 701.19, 614.8: regenerate. "The next time [it] would be destroyed this turn, instead remove all damage
+// marked on it and its controller taps it. If it's an attacking or blocking creature, remove it from combat."
+HANDLERS.regenerate = (s0, ev, ctx, a) => {
+  let s = s0;
+  for (const id of onField(s, objectsArg(s, ctx, a))) {
+    s = addShield(s, ev, {
+      controller: ctx.controller,
+      source: id,
+      sourceCard: obj(s, id).cardId,
+      name: `regeneration of ${chars(s, id).name}`,
+      replaces: { event: "destroy", object: "$__regen" },
+      with: [{ __regenerated: {} }],
+      vars: { __regen: [{ o: id }] },
+      moved: {},
+      uses: 1,
+      until: "endOfTurn",
+    });
+  }
+  return { s };
+};
+HANDLERS.__regenerated = (s0, ev, ctx) =>
+  editEvent(s0, ctx, (e) => {
+    if (e.kind !== "destroy") return null;
+    return { event: null, push: [{ __regen: { object: e.object } }] };
+  });
+HANDLERS.__regen = (s0, ev, ctx, a) => {
+  const o = maybeObj(s0, a.object as ObjectId);
+  if (!o || o.zone !== "battlefield") return { s: s0 };
+  let s = setObj(s0, { ...o, damage: 0, deathtouchHit: false });
+  s = setTapped(s, ev, o.id, true);
+  if (s.combat) {
+    const c = s.combat;
+    s = { ...s, combat: { ...c, attackers: c.attackers.filter((x) => x.id !== o.id), blockers: c.blockers.filter((x) => x.id !== o.id) } };
+  }
+  ev.push({ type: "regenerated", object: o.id });
+  return { s };
+};
+for (const name of ["__regenerated", "__regen"]) BLOCK_BY_NAME[name] = { name, group: "structure", rule: "701.19", runs: "now", core: false, fields: {} };
+
+// 614.3, 615.3: a replacement or prevention effect made by a resolving spell or ability: "the next time",
+// "prevent the next N damage", "this turn". It keeps the resolution's variables, like a delayed trigger.
+HANDLERS.addReplacement = (s, ev, ctx, a) => {
+  const src = maybeObj(s, ctx.self) ?? maybeObj(s, ctx.r.object);
+  const until: ReplacementInstance["until"] = a.duration === "untilYourNextTurn" ? "yourNextTurn" : a.duration === "forever" ? "never" : "endOfTurn";
+  return {
+    s: addShield(s, ev, {
+      controller: ctx.controller,
+      source: ctx.self,
+      sourceCard: src?.cardId ?? -1,
+      name: src ? chars(s, src.id).name : "an effect",
+      replaces: a.replaces,
+      with: a.with,
+      vars: { ...ctx.r.vars },
+      moved: { ...ctx.r.moved },
+      ...(a.uses !== undefined ? { uses: numberOf(s, ctx, a.uses) } : {}),
+      ...(a.shield !== undefined ? { shield: numberOf(s, ctx, a.shield) } : {}),
+      until,
+    }),
+  };
+};
 
 function dividedAmounts(ctx: EvalCtx & { r: Resolution }, to: Json): Map<string, number> {
   const out = new Map<string, number>();

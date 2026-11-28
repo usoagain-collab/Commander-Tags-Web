@@ -6,7 +6,7 @@ import { checkInvariants } from "./invariants";
 import { createGame, type GameSetup } from "./setup";
 import { deepFreeze } from "./freeze";
 import { pmapGet } from "./pmap";
-import { moveObject, setObj, setSeat } from "./state";
+import { placeObject as moveObject, setObj, setSeat } from "./state";
 import { FOREST as FOREST_CARD } from "./test-cards";
 import type { Action, CardDef, Choice, GameEvent, GameState, ObjectId, Seat } from "./types";
 
