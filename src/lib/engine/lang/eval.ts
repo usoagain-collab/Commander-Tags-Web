@@ -165,7 +165,8 @@ export function matches(s: GameState, ctx: EvalCtx, ref: Ref, sel: any): boolean
         if (!objIds(refsOf(s, ctx, v as Json)).includes(ref.o)) return false;
         break;
       case "linked":
-        return false; // linked abilities arrive with triggers (PR 4a)
+        if (!linkedIds(s, ctx, v as string).includes(ref.o)) return false;
+        break;
     }
   }
   return true;
@@ -302,6 +303,20 @@ export function refsOf(s: GameState, ctx: EvalCtx, expr: Json | undefined): Ref[
       .map((o) => ({ o }));
   }
   if ("first" in e) return refsOf(s, ctx, e.first).slice(0, 1);
+  if ("linked" in e) return linkedIds(s, ctx, e.linked).filter((id) => maybeObj(s, id)).map((o) => ({ o }));
+  return [];
+}
+
+/** 607.2a: the objects a linked ability of `self` noted under this name (looking back if `self` has left). */
+function linkedIds(s: GameState, ctx: EvalCtx, name: string): ObjectId[] {
+  // The source may have moved since (a leaves-the-battlefield ability whose source is now in the graveyard,
+  // 400.7e): the note is on the object it was, which `moved` leads back to.
+  const was = [ctx.self, ...Object.entries(ctx.moved ?? {}).filter(([, to]) => to === ctx.self).map(([from]) => Number(from))];
+  for (const id of was) {
+    const o = maybeObj(s, id) ?? pmapGet(s.lastKnown, id);
+    const ids = o?.linked?.[name];
+    if (ids) return ids.map((x) => followId(ctx, x));
+  }
   return [];
 }
 

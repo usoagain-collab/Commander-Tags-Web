@@ -26,6 +26,9 @@
         },
         {
           "resolve": true
+        },
+        {
+          "resolve": true
         }
       ],
       "expect": [
@@ -103,14 +106,106 @@
       "do": [
         {
           "cast": "Bloodbraid Elf"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            },
+            {
+              "event": "trigger"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo",
+              "purpose": "may"
+            }
+          ]
+        },
+        {
+          "yes": true
         }
       ],
       "expect": [
         {
           "stack": 2
+        },
+        {
+          "zone": "stack",
+          "has": [
+            "Grizzly Bears",
+            "Bloodbraid Elf"
+          ]
+        },
+        {
+          "event": "cast",
+          "times": 2
+        },
+        {
+          "zone": "library",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "cascade: the cards it skipped go to the bottom, and declining leaves the hit there too",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bloodbraid Elf"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Forest",
+              "Mountain",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bloodbraid Elf"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
         }
       ],
-      "pending": "PR 4a"
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "zone": "library",
+          "seat": 0,
+          "count": 3
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "bottom": "Grizzly Bears",
+          "seat": 0
+        }
+      ]
     }
   ]
 }

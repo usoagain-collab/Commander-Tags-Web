@@ -11,7 +11,7 @@ import { castableFaces } from "./cards";
 import { chars, hasKeyword } from "./chars";
 import { addGeneric, costWithX, isFreeCost, parseCost, payFromPool, planAutoPay, poolTotal, type ManaSource } from "./mana";
 import { pmapSet } from "./pmap";
-import { activatedAbilitiesOf, costAbilities, costParts, faceKeyword, manaAbilitiesOf, manaPart, spellAbility, type Activatable, type CostPart } from "./lang/abilities";
+import { activatedAbilitiesOf, costAbilities, costParts, faceKeyword, manaAbilitiesOf, manaPart, spellAbility, triggerAt, type Activatable, type CostPart, type TriggerDef } from "./lang/abilities";
 import { charsOf, matches, numberOf, refKey, selectAll, test, valRefs, type EvalCtx } from "./lang/eval";
 import { protectedFrom, tapPlan } from "./lang/run";
 import type { Json, Step } from "./lang/script-types";
@@ -224,7 +224,7 @@ const crewCandidates = (s: GameState, seat: Seat, self: ObjectId) =>
 
 // ---------------------------------------------------------------- beginning a cast or an activation
 
-export function beginCast(s0: GameState, ev: GameEvent[], seat: Seat, id: ObjectId, face: number, via?: string): GameState {
+export function beginCast(s0: GameState, ev: GameEvent[], seat: Seat, id: ObjectId, face: number, via?: string, preset: Partial<CastInProgress> = {}): GameState {
   const o = obj(s0, id);
   // 601.2a: the card moves to the stack. Its upFace says which face is being cast (712.8f).
   const [s, spell] = moveObject({ ...s0, pendingDecision: null }, ev, id, "stack", {
@@ -232,7 +232,7 @@ export function beginCast(s0: GameState, ev: GameEvent[], seat: Seat, id: Object
     upFace: o.def.layout === "modal_dfc" ? face : 0,
     castInfo: { face, fromZone: o.zone, turn: s0.turn.number, ...(via ? { via } : {}) },
   });
-  const casting: CastInProgress = { kind: "spell", object: spell, seat, cost: "", checkpoint: s0, face, targets: {}, divide: {}, ...(via ? { via } : {}) };
+  const casting: CastInProgress = { kind: "spell", object: spell, seat, cost: "", checkpoint: s0, face, targets: {}, divide: {}, ...(via ? { via } : {}), ...preset };
   return nextCastStep({ ...s, casting }, ev);
 }
 
@@ -275,10 +275,21 @@ type TargetSpec = { id: string; select: any; min: number; max: number; divide?: 
 
 /** The activated ability behind a stack ability, from its source's script. */
 export function stackActivatable(o: GameObject): Activatable | null {
-  if (!o.ability) return null;
+  if (!o.ability || o.ability.trigger) return null;
   const all = activatedAbilitiesOf({ ...o, zone: "battlefield", status: { ...o.status, faceDown: null } });
   return all.find((a) => a.face === o.ability!.face && a.index === o.ability!.index) ?? null;
 }
+
+/** The triggered ability behind a stack object (603.3): its printed text, or a delayed trigger's own effect. */
+export function stackTrigger(o: GameObject): TriggerDef | null {
+  const t = o.ability?.trigger;
+  if (!t || !o.ability) return null;
+  if (o.ability.index < 0) return { face: 0, index: -1, when: {}, effect: t.effect ?? [], optional: false, zone: "battlefield", from: "delayed" };
+  return triggerAt(o.def, o.ability.face, o.ability.index) ?? null;
+}
+
+/** The modes chosen for a spell (601.2b) or a triggered ability (603.3c). */
+export const modesOf = (o: GameObject): number[] | undefined => o.ability?.trigger?.modes ?? o.castInfo?.modes;
 
 /** What "self" means for a stack object: the spell itself, or the ability's source (602.2a, 113.7a). */
 export const selfOf = (o: GameObject): ObjectId => o.ability?.source ?? o.id;
@@ -307,7 +318,18 @@ export function planFor(s: GameState, o: GameObject, c: { seat: Seat; face: numb
   let modes: Plan["modes"];
   let kicker: Json | undefined;
   let hasX = false;
-  if (o.ability) {
+  const trig = stackTrigger(o);
+  if (trig) {
+    if (trig.modes) {
+      const m = trig.modes as any;
+      const n = m.count;
+      const min = typeof n === "object" ? numberOf(s, ctx, n.min ?? 1) : numberOf(s, ctx, n ?? 1);
+      const max = typeof n === "object" ? numberOf(s, ctx, n.max ?? n.min ?? 1) : min;
+      modes = { min, max, options: m.options };
+      effect = (c.modes ?? []).flatMap((i) => (m.options[i]?.effect as Step[]) ?? []);
+    } else effect = trig.effect;
+    topTargets = trig.targets;
+  } else if (o.ability) {
     const a = stackActivatable(o);
     effect = a?.effect ?? [];
     topTargets = a?.targets;
@@ -382,7 +404,9 @@ function ask(s0: GameState, d: Omit<Decision, "id" | "seat" | "hiddenFromOthers"
   const c = s0.casting!;
   const [s, id] = nextDecisionId(s0);
   const options: Action[] = d.options ?? [];
-  return { ...s, pendingDecision: { hiddenFromOthers: false, ...d, options: [...options, { kind: "answer", decision: id, choice: { cancel: true } }], id, seat: c.seat, source: c.object } };
+  // A triggered ability can't be taken back (603.3): its choices have no cancel.
+  const cancel: Action[] = c.kind === "trigger" ? [] : [{ kind: "answer", decision: id, choice: { cancel: true } }];
+  return { ...s, pendingDecision: { hiddenFromOthers: false, ...d, options: [...options, ...cancel], id, seat: c.seat, source: c.object } };
 }
 
 function castCtx(s: GameState, c: CastInProgress): EvalCtx {
@@ -405,7 +429,8 @@ export function nextCastStep(s: GameState, ev: GameEvent[]): GameState {
   for (const spec of plan.specs) {
     if (!(spec.id in c.targets)) {
       const refs = legalTargets(s, ctx, c.object, spec);
-      // 601.2c: a spell needs legal targets; with too few, the cast can't be made.
+      // 601.2c: a spell needs legal targets; with too few, the cast can't be made. 603.3d: a triggered
+      // ability without the targets it needs is removed from the stack (rollback does that for triggers).
       if (refs.length < spec.min) return rollback(s, ev, `no legal target for ${name}`);
       return ask(s, { kind: "chooseTargets", prompt: spec.prompt ?? `Choose ${spec.min === spec.max ? spec.min : `${spec.min} to ${spec.max}`} target${spec.max === 1 ? "" : "s"} for ${name}`, refs, min: spec.min, max: Math.min(spec.max, refs.length), default: { targets: refs.slice(0, Math.max(spec.min, 1)) } });
     }
@@ -511,7 +536,7 @@ export const isCastDecision = (s: GameState) => !!s.casting && !!s.pendingDecisi
 export function answerCast(s0: GameState, ev: GameEvent[], choice: Choice): GameState | string {
   const c = s0.casting!;
   const d = s0.pendingDecision!;
-  if ("cancel" in choice) return rollback(s0, ev, "cancelled");
+  if ("cancel" in choice) return c.kind === "trigger" ? "a triggered ability can't be cancelled (603.3)" : rollback(s0, ev, "cancelled");
   const s = { ...s0, pendingDecision: null };
   const go = (patch: Partial<CastInProgress>) => nextCastStep({ ...s, casting: { ...c, ...patch } }, ev);
   switch (d.kind) {
@@ -603,6 +628,12 @@ function paySources(s: GameState, c: CastInProgress): ManaSource[] {
 export function rollback(s: GameState, ev: GameEvent[], reason: string): GameState {
   const c = s.casting;
   if (!c) throw new Error("rollback without a spell being cast");
+  if (c.kind === "trigger") {
+    // 603.3d: a triggered ability that can't be put on the stack legally is simply removed.
+    const o = obj(s, c.object);
+    ev.push({ type: "triggerRemoved", source: o.ability!.source, reason });
+    return c.checkpoint;
+  }
   // 734: everything goes back to how it was before the cast began, including mana abilities used during it.
   // Their events were already sent with earlier steps; castRolledBack tells a screen to drop them.
   ev.push({ type: "castRolledBack", seat: c.seat, reason });
@@ -645,6 +676,13 @@ export function completeCast(s0: GameState, ev: GameEvent[], plan: ReturnType<ty
   s = payNonMana(s, ev, c);
   let o = obj(s, c.object);
   o = { ...o, targets: c.targets, divide: c.divide };
+  // 702.21a (ward) and other "becomes the target" triggers watch for this.
+  for (const refs of Object.values(c.targets)) for (const r of refs) if ("o" in r) ev.push({ type: "targeted", object: o.id, target: r.o, seat: c.seat });
+  if (c.kind === "trigger") {
+    o = { ...o, ability: { ...o.ability!, trigger: { ...o.ability!.trigger!, ...(c.modes ? { modes: c.modes } : {}) } } };
+    ev.push({ type: "trigger", object: o.id, source: o.ability!.source, seat: c.seat });
+    return { ...setObj(s, o), casting: null, pendingDecision: null };
+  }
   if (!o.ability) o = { ...o, castInfo: { ...o.castInfo!, ...(c.modes ? { modes: c.modes } : {}), ...(c.kicked ? { kicked: true } : {}), ...(c.x !== undefined ? { x: c.x } : {}) } };
   s = { ...setObj(s, o), casting: null, pendingDecision: null };
   if (o.ability) {
@@ -726,7 +764,7 @@ function payNonMana(s0: GameState, ev: GameEvent[], c: CastInProgress): GameStat
 export function recheckTargets(s: GameState, o: GameObject): { vars: Record<string, Ref[]>; had: boolean; anyLegal: boolean } {
   const chosen = o.targets ?? {};
   const info = o.castInfo;
-  const plan = planFor(s, o, { seat: o.controller, face: o.ability ? o.ability.face : info?.face ?? 0, via: info?.via, modes: info?.modes, kicked: info?.kicked, x: info?.x, targets: chosen });
+  const plan = planFor(s, o, { seat: o.controller, face: o.ability ? o.ability.face : info?.face ?? 0, via: info?.via, modes: modesOf(o), kicked: info?.kicked, x: info?.x, targets: chosen });
   const ctx: EvalCtx = { controller: o.controller, self: selfOf(o), vars: { ...chosen }, x: info?.x ?? 0, castWith: castWords(info) };
   const vars: Record<string, Ref[]> = {};
   let had = false;

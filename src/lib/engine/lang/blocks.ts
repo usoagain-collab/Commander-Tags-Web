@@ -175,8 +175,8 @@ export const BLOCKS: BlockDef[] = [
   block("addReplacement", "lasting", "614", "PR 4b", { any: f("any") }),
   block("enterTapped", "lasting", "614.1c", "PR 4b", { any: f("any") }),
   block("multiplyCount", "lasting", "614.1a", "PR 4b", { any: f("any") }),
-  block("delayed", "delayed", "603.7", "PR 4a", { when: f("any", true), effect: f("steps", true) }),
-  block("link", "delayed", "607", "PR 4a", { name: f("string", true), objects: f("objects", true) }),
+  block("delayed", "delayed", "603.7", "now", { when: f("any", true), effect: f("steps", true) }, { core: false }),
+  block("link", "delayed", "607", "now", { name: f("string", true), objects: f("objects", true) }, { core: false }),
 
   // ---- structure (not effects; never counted in the core set)
   block("let", "structure", "608.2", "now", {}, { core: false }),
@@ -208,7 +208,7 @@ export const ABILITY_KINDS: Record<string, AbilityKindDef> = {
   loyalty: { rule: "606", runs: "now", fields: { loyalty: f("number", true), effect: f("steps", true), ...TARGETS } },
   triggered: {
     rule: "603",
-    runs: "PR 4a",
+    runs: "now",
     fields: { when: f("any", true), if: f("condition"), effect: f("steps"), modes: f("any"), optional: f("bool"), link: f("string"), ...TARGETS },
   },
   static: { rule: "604", runs: "PR 4c", fields: { effects: f("any", true) } },
@@ -252,7 +252,7 @@ export const KEYWORDS: Record<string, KeywordDef> = {
   indestructible: kw("702.12", "now", "destroy and lethal damage don't put it in the graveyard"),
   flash: kw("702.8", "now", "cast any time you could cast an instant"),
   defender: kw("702.3", "now", "can't attack (702.3b)"),
-  ward: kw("702.21", "PR 4a", "a triggered counter-unless-pay", { cost: f("cost", true) }),
+  ward: kw("702.21", "now", "a triggered counter-unless-pay", { cost: f("cost", true) }),
   protection: kw("702.16", "now", "can't be targeted by, and damage is prevented from, what it has protection from and blocking (702.16f); enchanting and attaching: PR 4c", {
     from: f("any", true),
   }),
@@ -261,12 +261,12 @@ export const KEYWORDS: Record<string, KeywordDef> = {
   kicker: kw("702.33", "now", "optional additional cost the effect can check", { cost: f("cost", true) }),
   convoke: kw("702.51", "now", "creatures you tap help pay"),
   overload: kw("702.96", "now", "alternative cost that changes target to each", { cost: f("cost", true) }),
-  cascade: kw("702.85", "PR 4a", "a cast trigger"),
+  cascade: kw("702.85", "now", "a cast trigger"),
   equip: kw("702.6", "now", "sorcery-speed: attach to a creature you control", { cost: f("cost", true) }),
   enchant: kw("702.5", "now", "an Aura spell targets what it can enchant; it falls off otherwise (704.5m)", { select: f("selector", true) }),
-  landfall: kw("207.2c", "PR 4a", "ability word: a trigger when a land enters under your control", { effect: f("steps", true), targets: f("any") }),
+  landfall: kw("207.2c", "now", "ability word: a trigger when a land enters under your control", { effect: f("steps", true), targets: f("any") }),
   affinity: kw("702.41", "now", "costs {1} less for each matching permanent you control", { for: f("selector") }),
-  storm: kw("702.40", "PR 4a", "a cast trigger that copies the spell"),
+  storm: kw("702.40", "now", "a cast trigger that copies the spell (the trigger runs now; copying a spell is PR 4c)"),
   crew: kw("702.122", "now", "tap creatures with total power N (the cost runs now; becoming a creature is a layer 4 effect, PR 4c)", {
     amount: f("number", true),
   }),

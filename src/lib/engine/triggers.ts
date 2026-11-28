@@ -1,0 +1,347 @@
+// Triggered abilities (603): watching events and noting what triggered.
+//
+// The engine pushes events as things happen. Every so often (after each step of a resolution, between
+// state-based action passes, as a step begins, before a player would get priority) `flushTriggers` reads
+// the events it hasn't read yet and matches them against every triggered ability that could see them.
+// What triggered waits in `state.pendingTriggers` until the next time a player would receive priority,
+// when `trigger-stack.ts` puts it on the stack (603.3).
+//
+// Leaves-the-battlefield abilities look back in time (603.10a): for an event that took something off the
+// battlefield, the abilities checked are those of the permanents as they were just before, including the
+// ones that left. `state.lastKnown` keeps each permanent as it last was on the battlefield for that.
+/* eslint-disable @typescript-eslint/no-explicit-any -- scripts are checked by validate.ts before they get here */
+
+import { chars } from "./chars";
+import { objectTriggers, type TriggerDef } from "./lang/abilities";
+import { matches, test, type EvalCtx } from "./lang/eval";
+import type { Json, JsonObject, Ref, Val } from "./lang/script-types";
+import { pmapGet, pmapSet } from "./pmap";
+import { maybeObj } from "./state";
+import type { DelayedTrigger, GameEvent, GameObject, GameState, ObjectId, PendingTrigger, Seat } from "./types";
+
+/** Events already matched against triggers. Each event object is read once, wherever it was pushed. */
+const scanned = new WeakSet<GameEvent>();
+
+/** Event types a trigger can watch. Anything else (priority, mana emptied...) is skipped at once. */
+const WATCHED = new Set<GameEvent["type"]>([
+  "zoneChange",
+  "tokenCreated",
+  "cast",
+  "draw",
+  "discard",
+  "stepBegin",
+  "attack",
+  "block",
+  "lifeGain",
+  "lifeLoss",
+  "damage",
+  "counters",
+  "targeted",
+]);
+
+/** What one event showed a trigger: the values its `as:` can bind, and objects that moved (old id -> new id). */
+type Seen = { bind: Record<string, Val>; moved: Record<number, number>; key: string };
+
+/**
+ * Reads the events not read yet and notes every triggered ability they trigger (603.2), in the order
+ * they triggered. Returns the same state when nothing triggered.
+ */
+export function flushTriggers(s0: GameState, ev: GameEvent[]): GameState {
+  const fresh: GameEvent[] = [];
+  for (const e of ev) {
+    if (scanned.has(e)) continue;
+    scanned.add(e);
+    if (WATCHED.has(e.type)) fresh.push(e);
+  }
+  if (fresh.length === 0 || s0.over) return s0;
+
+  // 603.10a: the permanents that left in these events, put back as they were, for looking back in time.
+  const left = fresh.filter((e): e is Extract<GameEvent, { type: "zoneChange" }> => e.type === "zoneChange" && e.from === "battlefield").map((e) => e.oldId);
+  const look = left.length ? lookBack(s0, left) : s0;
+
+  const found: Omit<PendingTrigger, "id">[] = [];
+  // Printed triggered abilities, source by source in a stable order (battlefield, then the other zones).
+  for (const holder of holders(look, s0)) {
+    for (const t of objectTriggers(holder.o)) {
+      if (t.zone !== holder.zone) continue;
+      const hits: Seen[] = [];
+      for (const e of fresh) {
+        // A look-back state only for events that took something off the battlefield (603.10a); otherwise
+        // the ability must exist after the event (603.6a, 603.10).
+        const leaving = e.type === "zoneChange" && e.from === "battlefield";
+        if (!leaving && holder.past) continue;
+        const sx = leaving ? look : s0;
+        const ctx = ctxFor(sx, holder.o);
+        const seen = matchEvent(s0, sx, ctx, t.when, e);
+        if (seen) hits.push(seen);
+      }
+      for (const hit of group(t.when, hits)) {
+        const p = pending(s0, look, holder.o, t, hit, fresh);
+        if (p) found.push(p);
+      }
+    }
+  }
+  // Delayed triggered abilities (603.7): each triggers once, the first time its event happens (603.7c).
+  let delayed = s0.delayedTriggers;
+  for (const d of s0.delayedTriggers) {
+    const ctx: EvalCtx = { controller: d.controller, self: d.source, vars: d.vars, x: 0, castWith: [], moved: d.moved };
+    const hits: Seen[] = [];
+    for (const e of fresh) {
+      const seen = matchEvent(s0, e.type === "zoneChange" && e.from === "battlefield" ? look : s0, ctx, d.when, e);
+      if (seen) hits.push(seen);
+    }
+    const [hit] = group(d.when, hits);
+    if (!hit) continue;
+    delayed = delayed.filter((x) => x.id !== d.id);
+    found.push(fromDelayed(s0, d, hit));
+  }
+  if (found.length === 0 && delayed === s0.delayedTriggers) return s0;
+  let next = s0.nextTimestamp;
+  const added: PendingTrigger[] = found.map((p) => ({ ...p, id: next++ }));
+  return { ...s0, nextTimestamp: next, pendingTriggers: [...s0.pendingTriggers, ...added], delayedTriggers: delayed };
+}
+
+/** The state with permanents that just left put back on the battlefield as they last were. */
+function lookBack(s: GameState, ids: ObjectId[]): GameState {
+  let objects = s.objects;
+  const back: ObjectId[] = [];
+  for (const id of ids) {
+    const o = pmapGet(s.lastKnown, id);
+    if (!o || pmapGet(objects, id)) continue;
+    objects = pmapSet(objects, id, o);
+    back.push(id);
+  }
+  if (!back.length) return s;
+  return { ...s, objects, zones: { ...s.zones, battlefield: [...s.zones.battlefield, ...back] } };
+}
+
+type Holder = { o: GameObject; zone: string; past: boolean };
+
+/** Every object whose triggered abilities might see these events: on the battlefield (now or just before), and in other zones. */
+function holders(look: GameState, now: GameState): Holder[] {
+  const out: Holder[] = [];
+  for (const id of look.zones.battlefield) {
+    const o = pmapGet(look.objects, id)!;
+    if (!objectTriggers(o).length) continue;
+    out.push({ o, zone: "battlefield", past: !maybeObj(now, id) });
+  }
+  const z = now.zones;
+  const other: [string, ObjectId[]][] = [
+    ["stack", z.stack],
+    ["command", z.command],
+    ["exile", z.exile],
+    ...now.seatOrder.flatMap((seat): [string, ObjectId[]][] => [
+      ["graveyard", z.graveyard[seat] ?? []],
+      ["hand", z.hand[seat] ?? []],
+    ]),
+  ];
+  for (const [zone, ids] of other) {
+    for (const id of ids) {
+      const o = pmapGet(now.objects, id)!;
+      if (!o.ability && objectTriggers(o).some((t) => t.zone === zone)) out.push({ o, zone, past: false });
+    }
+  }
+  return out;
+}
+
+function ctxFor(s: GameState, o: GameObject): EvalCtx {
+  const controller = o.zone === "battlefield" || o.zone === "stack" ? chars(s, o.id).controller : o.owner;
+  return { controller, self: o.id, vars: {}, x: 0, castWith: [] };
+}
+
+// ---------------------------------------------------------------- matching one event (603.2)
+
+const isRel = (v: unknown) => v === "you" || v === "opponent" || v === "notYou" || v === "any" || v === "each";
+
+function playerIs(ctx: EvalCtx, seat: Seat, rel: Json | undefined): boolean {
+  if (rel === undefined || rel === "any" || rel === "each") return true;
+  if (rel === "you") return seat === ctx.controller;
+  if (rel === "opponent" || rel === "notYou") return seat !== ctx.controller;
+  return false;
+}
+
+/** Does the object fit the pattern's object part? `self`, a `$variable`, or a selector. */
+function objectIs(s: GameState, ctx: EvalCtx, id: ObjectId, spec: Json | undefined): boolean {
+  if (spec === undefined) return true;
+  if (spec === "self" || spec === "it") return id === ctx.self;
+  if (typeof spec === "string" && spec.startsWith("$")) {
+    const v = ctx.vars[spec.slice(1)];
+    return Array.isArray(v) && (v as Ref[]).some((r) => "o" in r && (r.o === id || ctx.moved?.[r.o] === id));
+  }
+  if (typeof spec === "object" && !Array.isArray(spec)) return !!maybeObj(s, id) && matches(s, ctx, { o: id }, spec);
+  return false;
+}
+
+function refIs(s: GameState, ctx: EvalCtx, r: Ref, spec: Json | undefined): boolean {
+  if (spec === undefined) return true;
+  if ("p" in r) return isRel(spec) ? playerIs(ctx, r.p, spec) : typeof spec === "object" && spec !== null && matches(s, ctx, r, spec);
+  return objectIs(s, ctx, r.o, spec);
+}
+
+const seen = (bind: Record<string, Val>, key: string, moved: Record<number, number> = {}): Seen => ({ bind, moved, key });
+
+/**
+ * Whether one event matches a trigger's event pattern. `now` is the state after the event; `sx` is the
+ * state the ability looks from (the look-back state for leaves-the-battlefield events, 603.10a).
+ */
+function matchEvent(now: GameState, sx: GameState, ctx: EvalCtx, when: JsonObject, e: GameEvent): Seen | null {
+  const w = when as Record<string, any>;
+  switch (w.event) {
+    case "zoneChange": {
+      if (e.type !== "zoneChange") return null;
+      if (w.from !== undefined && w.from !== e.from) return null;
+      if (w.to !== undefined && w.to !== e.to) return null;
+      const id = e.from === "battlefield" ? e.oldId : e.newId;
+      const where = e.from === "battlefield" ? sx : now;
+      if (!objectIs(where, ctx, id, w.object)) return null;
+      return seen({ object: [{ o: e.oldId }], player: [{ p: e.owner }] }, `z${e.oldId}`, { [e.oldId]: e.newId });
+    }
+    case "enters": {
+      const id = e.type === "zoneChange" && e.to === "battlefield" ? e.newId : e.type === "tokenCreated" ? e.object : null;
+      if (id === null || !maybeObj(now, id)) return null;
+      if (!objectIs(now, ctx, id, w.object)) return null;
+      if (w.controller !== undefined && !playerIs(ctx, chars(now, id).controller, w.controller)) return null;
+      return seen({ object: [{ o: id }], player: [{ p: chars(now, id).controller }] }, `e${id}`);
+    }
+    case "dies": {
+      // 700.4: "dies" means put into a graveyard from the battlefield (a creature, unless it says otherwise).
+      if (e.type !== "zoneChange" || e.from !== "battlefield" || e.to !== "graveyard") return null;
+      const was = maybeObj(sx, e.oldId) ? chars(sx, e.oldId) : null;
+      if (!was) return null;
+      // Only a creature "dies" unless the pattern names other types ("whenever a permanent you control dies").
+      const typed = typeof w.object === "object" && w.object !== null && "type" in w.object;
+      if (!typed && w.object !== "self" && !was.types.includes("Creature")) return null;
+      if (!objectIs(sx, ctx, e.oldId, w.object)) return null;
+      return seen({ object: [{ o: e.oldId }], player: [{ p: was.controller }] }, `d${e.oldId}`, { [e.oldId]: e.newId });
+    }
+    case "cast": {
+      if (e.type !== "cast") return null;
+      if (!playerIs(ctx, e.seat, w.by)) return null;
+      if (!objectIs(now, ctx, e.object, w.object)) return null;
+      return seen({ spell: [{ o: e.object }], object: [{ o: e.object }], player: [{ p: e.seat }] }, `c${e.object}`);
+    }
+    case "draw":
+    case "discard": {
+      if (e.type !== w.event) return null;
+      const ev = e as Extract<GameEvent, { type: "draw" | "discard" }>;
+      if (!playerIs(ctx, ev.seat, w.player)) return null;
+      return seen({ player: [{ p: ev.seat }], object: [{ o: ev.object }] }, `${e.type}${ev.object}`);
+    }
+    case "beginStep": {
+      if (e.type !== "stepBegin" || e.step !== w.step) return null;
+      const active = now.turn.activeSeat;
+      if (!playerIs(ctx, active, w.player ?? w.turnOf)) return null;
+      return seen({ player: [{ p: active }] }, `s${now.turn.number}${e.step}`);
+    }
+    case "attacks":
+    case "blocks":
+    case "attacksOrBlocks": {
+      const ok = (e.type === "attack" && w.event !== "blocks") || (e.type === "block" && w.event !== "attacks");
+      if (!ok) return null;
+      const id = (e as { object: ObjectId }).object;
+      if (!objectIs(now, ctx, id, w.object)) return null;
+      const bind: Record<string, Val> = { object: [{ o: id }] };
+      if (e.type === "attack") bind.target = [e.target];
+      if (e.type === "block") bind.attacker = [{ o: e.attacker }];
+      return seen(bind, `${e.type}${id}`);
+    }
+    case "lifeChange": {
+      if (e.type !== "lifeGain" && e.type !== "lifeLoss") return null;
+      if (w.change === "gain" && e.type !== "lifeGain") return null;
+      if (w.change === "loss" && e.type !== "lifeLoss") return null;
+      if (!playerIs(ctx, e.seat, w.player)) return null;
+      return seen({ player: [{ p: e.seat }], amount: e.amount }, `${e.type}${e.seat}`);
+    }
+    case "damage": {
+      if (e.type !== "damage" || e.amount <= 0) return null;
+      if (w.combat !== undefined && !!e.combat !== w.combat) return null;
+      if (w.source !== undefined && !objectIs(maybeObj(now, e.source) ? now : sx, ctx, e.source, w.source)) return null;
+      if (w.to !== undefined && !refIs(now, ctx, e.to, w.to)) return null;
+      return seen({ source: [{ o: e.source }], target: [e.to], amount: e.amount }, `dmg${e.source}`);
+    }
+    case "putCounters": {
+      if (e.type !== "counters" || e.amount <= 0) return null;
+      if (w.kind !== undefined && w.kind !== e.kind) return null;
+      const r: Ref | null = e.object !== null ? { o: e.object } : e.seat !== undefined ? { p: e.seat } : null;
+      if (!r || !refIs(now, ctx, r, w.on)) return null;
+      return seen({ object: [r], amount: e.amount }, `n${"o" in r ? r.o : `p${r.p}`}`);
+    }
+    case "createTokens": {
+      if (e.type !== "tokenCreated" || !maybeObj(now, e.object)) return null;
+      if (!playerIs(ctx, chars(now, e.object).controller, w.controller)) return null;
+      return seen({ object: [{ o: e.object }] }, `t${e.object}`);
+    }
+    case "becomesTarget": {
+      if (e.type !== "targeted") return null;
+      if (!playerIs(ctx, e.seat, w.by)) return null;
+      if (!objectIs(now, ctx, e.target, w.object)) return null;
+      return seen({ spell: [{ o: e.object }], object: [{ o: e.target }], player: [{ p: e.seat }] }, `tg${e.object}:${e.target}`);
+    }
+    default:
+      // tapForMana triggers (605.1b) are mana abilities; they arrive with the mana ability rework.
+      return null;
+  }
+}
+
+/**
+ * 603.2c: an ability triggers once each time its event happens. A pattern that binds `count`
+ * ("whenever you discard one or more cards ... that many") triggers once for all the matching events at once.
+ */
+function group(when: JsonObject, hits: Seen[]): Seen[] {
+  if (!hits.length) return [];
+  const as = (when.as ?? {}) as Record<string, string>;
+  if (!("count" in as)) return hits;
+  const objects = hits.flatMap((h) => (Array.isArray(h.bind.object) ? (h.bind.object as Ref[]) : []));
+  const moved = Object.assign({}, ...hits.map((h) => h.moved)) as Record<number, number>;
+  return [{ bind: { ...hits[0].bind, object: objects, count: hits.length }, moved, key: "group" }];
+}
+
+/** The values a pattern's `as:` asks for, under the names it gives them. */
+function bindings(when: JsonObject, hit: Seen): Record<string, Val> {
+  const out: Record<string, Val> = {};
+  for (const [field, name] of Object.entries((when.as ?? {}) as Record<string, string>)) if (hit.bind[field] !== undefined) out[name] = hit.bind[field];
+  return out;
+}
+
+function pending(now: GameState, look: GameState, o: GameObject, t: TriggerDef, hit: Seen, fresh: GameEvent[]): Omit<PendingTrigger, "id"> | null {
+  const sx = maybeObj(now, o.id) ? now : look;
+  const ctx: EvalCtx = { ...ctxFor(sx, o), vars: bindings(t.when, hit), moved: hit.moved };
+  // 603.4: an intervening "if" clause: the ability triggers only if the condition is true now.
+  if (t.if !== undefined && !test(sx, ctx, t.if)) return null;
+  // 400.7e: an ability that triggers on its own source moving to a public zone can find the new object.
+  let source = o.id;
+  const own = fresh.find((e): e is Extract<GameEvent, { type: "zoneChange" }> => e.type === "zoneChange" && e.oldId === o.id);
+  if (own && own.to !== "hand" && own.to !== "library" && maybeObj(now, own.newId)) source = own.newId;
+  const name = chars(sx, o.id).name;
+  return {
+    controller: ctx.controller,
+    source,
+    sourceCard: o.cardId,
+    def: o.def,
+    face: t.face,
+    index: t.index,
+    name,
+    trigger: { vars: ctx.vars, moved: { ...hit.moved, ...(source !== o.id ? { [o.id]: source } : {}) } },
+  };
+}
+
+function fromDelayed(s: GameState, d: DelayedTrigger, hit: Seen): Omit<PendingTrigger, "id"> {
+  return {
+    controller: d.controller,
+    source: d.source,
+    sourceCard: d.sourceCard,
+    def: d.def,
+    face: 0,
+    index: -1,
+    name: d.def.faces[0].name,
+    trigger: { vars: { ...d.vars, ...bindings(d.when, hit) }, moved: { ...d.moved, ...hit.moved }, effect: d.effect },
+  };
+}
+
+/** 800.4a: a player who leaves takes their waiting and delayed triggered abilities with them. */
+export function dropTriggersOf(s: GameState, seat: Seat): GameState {
+  const p = s.pendingTriggers.filter((t) => t.controller !== seat);
+  const d = s.delayedTriggers.filter((t) => t.controller !== seat);
+  if (p.length === s.pendingTriggers.length && d.length === s.delayedTriggers.length) return s;
+  return { ...s, pendingTriggers: p, delayedTriggers: d };
+}

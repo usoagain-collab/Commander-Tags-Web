@@ -114,7 +114,10 @@ export const COMBAT_CARDS: CardDef[] = [DRAKE, SPIDER, DUELIST, TWIN, STINGER, L
 /** A mixed deck with combat keyword creatures mixed in (PR 3 random games). */
 export function combatDeck(size: number): CardDef[] {
   const lands = [FOREST, MOUNTAIN, PLAINS, ISLAND, SWAMP];
-  return Array.from({ length: size }, (_, i) => (i % 2 === 0 ? lands[(i / 2) % lands.length] : i % 4 === 1 ? COMBAT_CARDS[Math.floor(i / 4) % COMBAT_CARDS.length] : mixedDeck(26)[i % 26]));
+  // Half the spells are combat keyword creatures; of the rest, three in four have triggered abilities (PR 4a).
+  return Array.from({ length: size }, (_, i) =>
+    i % 2 === 0 ? lands[(i / 2) % lands.length] : i % 4 === 1 ? COMBAT_CARDS[Math.floor(i / 4) % COMBAT_CARDS.length] : i % 16 === 15 ? mixedDeck(26)[i % 26] : TRIGGER_CARDS[Math.floor(i / 4) % TRIGGER_CARDS.length],
+  );
 }
 
 /** Simple targeted instants (tiny card scripts) for Commander tests. */
@@ -130,3 +133,38 @@ export const KILL = targetSpell("Test Kill", "{B}", "destroy");
 export const BOUNCE = targetSpell("Test Bounce", "{U}", "bounce");
 export const BANISH = targetSpell("Test Banish", "{W}", "exile");
 export const DEATHTOUCH_TRAMPLER = creature("Venom Rhino", "{2}{B}{G}", "5/5", ["deathtouch", "trample"]);
+
+// ---------------------------------------------------------------- PR 4a: triggered abilities
+
+/** A card with a small hand-written script (abilities as the card language writes them). */
+export function scripted(name: string, typeLine: string, manaCost: string | null, abilities: Record<string, unknown>[], pt?: string): CardDef {
+  const [power, toughness] = pt ? pt.split("/") : [null, null];
+  const oracleId = `test-${name.toLowerCase().replace(/[^a-z]+/g, "-")}`;
+  return {
+    oracleId,
+    layout: "normal",
+    faces: [face({ name, typeLine, manaCost, power, toughness })],
+    script: { schema: "dg-card/1", oracleId, name, faces: [{ abilities }] } as unknown as CardDef["script"],
+  };
+}
+
+const trig = (when: Record<string, unknown>, effect: Record<string, unknown>[], extra: Record<string, unknown> = {}) => ({ kind: "triggered", when, effect, ...extra });
+
+/** "When this enters, you gain 2 life." */
+export const HEALER = scripted("Gentle Healer", "Creature — Cleric", "{1}", [trig({ event: "enters", object: "self" }, [{ gainLife: 2 }])], "1/2");
+/** "When this dies, draw a card." */
+export const MOURNER = scripted("Grave Mourner", "Creature — Spirit", "{1}", [trig({ event: "dies", object: "self" }, [{ draw: 1 }])], "2/1");
+/** "At the beginning of your upkeep, each opponent loses 1 life." */
+export const DRAINER = scripted("Slow Drainer", "Creature — Vampire", "{2}", [trig({ event: "beginStep", step: "upkeep", player: "you" }, [{ loseLife: { players: "opponent", amount: 1 } }])], "2/2");
+/** "Whenever a creature dies, you gain 1 life." (603.10a's example artifact) */
+export const SOUL_JAR = scripted("Soul Jar", "Artifact", "{1}", [trig({ event: "dies" }, [{ gainLife: 1 }])]);
+/** "Whenever this attacks, put a +1/+1 counter on it." */
+export const STRIKER = scripted("Eager Striker", "Creature — Warrior", "{1}", [trig({ event: "attacks", object: "self" }, [{ addCounters: { on: "self", kind: "+1/+1" } }])], "2/2");
+/** "When this enters, destroy target artifact." */
+export const SMASHER = scripted("Relic Smasher", "Creature — Ogre", "{2}", [trig({ event: "enters", object: "self" }, [{ destroy: "$t" }], { targets: [{ id: "t", select: { type: "artifact" } }] })], "3/2");
+
+/** "When this enters, you gain 1 life. When this enters, draw a card." Two triggers at once: its controller orders them (603.3b). */
+export const TWIN_OMEN = scripted("Twin Omen", "Creature — Bird", "{1}", [trig({ event: "enters", object: "self" }, [{ gainLife: 1 }]), trig({ event: "enters", object: "self" }, [{ draw: 1 }])], "1/1");
+
+/** Trigger cards for random games (PR 4a). Their costs are generic, so any land pays for them. */
+export const TRIGGER_CARDS: CardDef[] = [HEALER, MOURNER, DRAINER, SOUL_JAR, STRIKER, SMASHER, TWIN_OMEN];

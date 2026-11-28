@@ -238,18 +238,21 @@ function play(s0: GameState, m: Move, events: GameEvent[], failures: string[], w
   }
 
   if (m.resolve) {
-    // everyone passes until the top of the stack resolves (or something asks a question)
+    // everyone passes until the top of the stack resolves (or something asks a question); triggered
+    // abilities that go on the stack meanwhile stay there
     const n = s.zones.stack.length;
     if (n === 0) throw new Error("the stack is empty");
-    for (let i = 0; i < 20 && s.zones.stack.length >= n && s.pendingDecision?.kind === "priority"; i++) s = send(s, s.pendingDecision.seat, { kind: "pass" }, events, where);
+    const top = s.zones.stack[n - 1];
+    for (let i = 0; i < 20 && s.zones.stack.includes(top) && s.pendingDecision?.kind === "priority"; i++) s = send(s, s.pendingDecision.seat, { kind: "pass" }, events, where);
     return s;
   }
 
   if (m.passTo) {
-    const want = m.passTo as { seat: Seat; step: string };
+    // { passTo: { seat, step } } stops when that seat's step gives priority; with `decision`, at that question
+    const want = m.passTo as { seat: Seat; step: string; decision?: string };
     for (let i = 0; i < 200; i++) {
       const p = s.pendingDecision;
-      if (!p || (s.turn.activeSeat === want.seat && s.turn.step === want.step && p.kind === "priority")) break;
+      if (!p || (s.turn.activeSeat === want.seat && s.turn.step === want.step && p.kind === (want.decision ?? "priority"))) break;
       if (p.kind === "chooseObjects" && p.purpose === "discard" && !s.resolving) s = send(s, p.seat, { kind: "answer", decision: p.id, choice: p.default ?? { objects: (p.candidates ?? []).slice(0, p.min) } }, events, where);
       else if (TURN_ACTIONS.has(p.kind)) s = send(s, p.seat, { kind: "answer", decision: p.id, choice: p.default! }, events, where);
       else if (p.kind === "priority") s = send(s, p.seat, { kind: "pass" }, events, where);
