@@ -45,7 +45,7 @@ function legendGroups(s: GameState): { seat: Seat; ids: ObjectId[] }[] {
  * The next choice a state-based action needs, as a pending decision, or null when there's none. Asked in
  * APNAP order (101.4): the active player's choices first.
  */
-export function sbaChoice(s0: GameState): GameState | null {
+export function sbaChoice(s0: GameState, ev: GameEvent[]): GameState | null {
   const order = apnap(s0);
   const rank = (seat: Seat) => {
     const i = order.indexOf(seat);
@@ -78,6 +78,11 @@ export function sbaChoice(s0: GameState): GameState | null {
   if (offer !== undefined) {
     const o = obj(s, offer);
     if (s.seats[o.owner].lost) return { ...s, gameMemory: { ...s.gameMemory, commanderOffered: [...s.gameMemory.commanderOffered, offer] } };
+    // The owner chose "always": it goes to the command zone without a question.
+    if (s.seats[o.owner].commanderAlways) {
+      const marked: GameState = { ...s, gameMemory: { ...s.gameMemory, commanderOffered: [...s.gameMemory.commanderOffered, offer] } };
+      return moveObject(marked, ev, offer, "command")[0];
+    }
     const [s1, id] = nextDecisionId(s);
     const d: Decision = {
       id,
@@ -107,6 +112,10 @@ export function answerSbaChoice(s0: GameState, ev: GameEvent[], d: Decision, cho
     if (!("yes" in choice)) return "answer yes or no";
     const id = d.source!;
     s = { ...s, gameMemory: { ...s.gameMemory, commanderOffered: [...s.gameMemory.commanderOffered, id] } };
+    if (choice.yes && choice.always) {
+      s = { ...s, seats: { ...s.seats, [d.seat]: { ...s.seats[d.seat], commanderAlways: true } } };
+      ev.push({ type: "preferenceSet", seat: d.seat, commanderAlways: true });
+    }
     if (choice.yes && maybeObj(s, id)) [s] = moveObject(s, ev, id, "command");
     return s;
   }

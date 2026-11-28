@@ -189,7 +189,7 @@ function answerOf(s: GameState, m: Move): Choice | null {
   if ("modes" in m) return { modes: m.modes };
   if ("x" in m) return { number: m.x };
   if ("number" in m) return { number: m.number };
-  if ("yes" in m) return { yes: m.yes };
+  if ("yes" in m) return { yes: m.yes, ...(m.always ? { always: true } : {}) };
   if ("pay" in m) return { pay: m.pay };
   if ("divide" in m) return { amounts: m.divide };
   if ("piles" in m) return { piles: (m.piles as string[][]).map((p) => idsFor(s, p, d.candidates ?? [])) };
