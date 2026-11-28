@@ -97,7 +97,8 @@ export function randomAction(s: GameState, rng0: RngState, opts: { concedeChance
 
   if (d.kind === "commanderToCommandZone") {
     [f, rng] = nextFloat(rng);
-    return answer({ yes: f < 0.8 });
+    const yes = f < 0.8;
+    return answer({ yes, ...(yes && f < 0.2 ? { always: true } : {}) }); // sometimes "always" (stop asking)
   }
 
   if (d.kind === "orderTriggers") {

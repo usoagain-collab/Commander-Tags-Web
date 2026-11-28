@@ -67,7 +67,7 @@ export const names = (s: GameState, ids: ObjectId[]) => ids.map((id) => objName(
 
 // ---------------------------------------------------------------- PR 3: tables set up directly
 
-export type TableSeat = { battlefield?: CardDef[]; hand?: CardDef[]; library?: CardDef[]; commanders?: CardDef[]; life?: number; sick?: boolean };
+export type TableSeat = { battlefield?: CardDef[]; hand?: CardDef[]; library?: CardDef[]; commanders?: CardDef[]; life?: number; sick?: boolean; commanderAlways?: boolean };
 
 /**
  * A game with cards already in place (battlefield cards have been there since the turn began unless
@@ -78,7 +78,7 @@ export function table(seats: TableSeat[], extra: Partial<GameSetup> = {}): GameS
   const decks = seats.map((t) => [...(t.hand ?? []), ...(t.battlefield ?? []), ...(t.library ?? Array<CardDef>(10).fill(forest))]);
   let s = createGame({
     seed: 1,
-    seats: seats.map((t, i) => ({ deck: decks[i], commanders: t.commanders })),
+    seats: seats.map((t, i) => ({ deck: decks[i], commanders: t.commanders, commanderAlways: t.commanderAlways })),
     firstSeat: 0,
     libraryOrder: "asListed",
     mulligans: false,

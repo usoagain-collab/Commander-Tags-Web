@@ -17,6 +17,8 @@ export type SeatSetup = {
   commanders?: CardDef[];
   /** 702.139a: a companion, revealed from outside the game; the {3} special action puts it into hand. */
   companion?: CardDef;
+  /** Send this player's commander to the command zone without asking (903.9a, 903.9b). Default: ask each time. */
+  commanderAlways?: boolean;
 };
 
 export type GameSetup = {
@@ -108,6 +110,7 @@ export function createGame(setup: GameSetup): StepResult {
           lost: false,
           lossReason: null,
           maxHandSize: 7,
+          commanderAlways: !!setup.seats[seat].commanderAlways,
         },
       ]),
     ),
