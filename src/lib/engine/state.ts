@@ -95,6 +95,8 @@ export function moveObject(s0: GameState, ev: GameEvent[], id: ObjectId, dest: Z
   const to: ZoneName = o.isCommander && (dest === "hand" || dest === "library") && s.seats[o.owner]?.commanderToCommandZone ? "command" : dest;
   // Last known information (113.7a, 608.2h): kept for every object that changes zones, until the turn ends.
   s = { ...s, lki: pmapSet(s.lki, id, chars(s, id)) };
+  // 603.10a: a permanent as it last existed on the battlefield, for abilities that look back in time.
+  if (o.zone === "battlefield") s = { ...s, lastKnown: pmapSet(s.lastKnown, id, o) };
   const fromSeat = zoneSeat(o);
   s = withZoneList(s, o.zone, fromSeat, zoneList(s, o.zone, fromSeat).filter((x) => x !== id));
   s = { ...s, objects: pmapDelete(s.objects, id) };

@@ -15,11 +15,12 @@ import type { GameState } from "./types";
 const GAMES = 1000;
 const MAX_ACTIONS = 600;
 
-type Played = { log: GameLog; end: GameState; problems: string[]; rollbacks: number; badRollbacks: number; actions: number };
+type Played = { log: GameLog; end: GameState; problems: string[]; rollbacks: number; badRollbacks: number; actions: number; triggers: number; ordered: number };
 
 function playRandom(seed: number): Played {
   const players = 2 + (seed % 3);
-  // Odd seeds: plain decks. Even seeds (PR 3): combat creatures, a commander or two partners, sometimes a companion.
+  // Odd seeds: plain decks. Even seeds (PR 3): combat creatures, a commander or two partners, sometimes a companion,
+  // and (PR 4a) creatures and artifacts with triggered abilities.
   const seat = (i: number) => {
     const size = 24 + ((seed + i) % 17);
     if (seed % 2 === 1) return { deck: mixedDeck(size) };
@@ -33,6 +34,8 @@ function playRandom(seed: number): Played {
   let rng = seedRng(`player-${seed}`);
   let rollbacks = 0;
   let badRollbacks = 0;
+  let triggers = 0;
+  let ordered = 0;
   while (!s.over && log.actions.length < MAX_ACTIONS) {
     const pick = randomAction(s, rng, { concedeChance: 0.0005 })!;
     rng = pick.rng;
@@ -42,11 +45,13 @@ function playRandom(seed: number): Played {
       rollbacks++;
       if (r.state !== s.casting?.checkpoint) badRollbacks++;
     }
+    triggers += r.events.filter((e) => e.type === "trigger").length;
+    if (s.pendingDecision?.kind === "orderTriggers") ordered++;
     s = deepFreeze(r.state); // a stray mutation in the engine throws in the next step
     for (const p of checkInvariants(s)) problems.push(`seed ${seed}, action ${log.actions.length}: ${p}`);
     if (r.error) problems.push(`seed ${seed}, action ${log.actions.length}: random player sent a refused action: ${r.error}`);
   }
-  return { log, end: s, problems, rollbacks, badRollbacks, actions: log.actions.length };
+  return { log, end: s, problems, rollbacks, badRollbacks, actions: log.actions.length, triggers, ordered };
 }
 
 describe(`${GAMES} random games`, { timeout: 120_000 }, () => {
@@ -87,5 +92,12 @@ describe(`${GAMES} random games`, { timeout: 120_000 }, () => {
     expect(results.filter((r) => Object.values(r.end.gameMemory.commanderCasts).some((n) => n >= 1)).length).toBeGreaterThan(100);
     expect(results.some((r) => Object.values(r.end.gameMemory.commanderCasts).some((n) => n >= 2))).toBe(true); // a recast, with tax
     expect(results.filter((r) => Object.values(r.end.seats).some((p) => Object.keys(p.commanderDamage).length > 0)).length).toBeGreaterThan(50);
+  });
+
+  it("cover triggered abilities (PR 4a)", () => {
+    // Nov 28, 2026: 372 games put 1,055 triggered abilities on the stack; 131 asked a player to order theirs.
+    expect(results.filter((r) => r.triggers > 0).length).toBeGreaterThan(300);
+    expect(results.reduce((n, r) => n + r.triggers, 0)).toBeGreaterThan(800);
+    expect(results.filter((r) => r.ordered > 0).length).toBeGreaterThan(50); // a player put two or more in order
   });
 });

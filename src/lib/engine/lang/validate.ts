@@ -42,6 +42,7 @@ const EVENTS = [
   "lifeChange",
   "damage",
   "tapForMana",
+  "becomesTarget",
 ];
 
 export function validateScript(input: unknown, printed?: PrintedFacts): ValidateResult {

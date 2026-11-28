@@ -100,11 +100,26 @@ export function randomAction(s: GameState, rng0: RngState, opts: { concedeChance
     return answer({ yes: f < 0.8 });
   }
 
+  if (d.kind === "orderTriggers") {
+    // Any order (603.3b): a random permutation of the waiting abilities.
+    const pool = (d.triggers ?? []).map((t) => t.id);
+    const order: number[] = [];
+    while (pool.length) order.push(pool.splice(pool.indexOf(pick(pool)), 1)[0]);
+    return answer({ order });
+  }
+
   if (d.kind !== "priority") return answer(d.default ?? { cancel: true });
 
-  // Priority: pass about half the time, otherwise any legal starting action.
+  // Priority: pass about half the time, otherwise any legal starting action. A land is played when one can be,
+  // most of the time, and spells and abilities are picked over tapping for mana nineteen times in twenty, so
+  // games reach more spells and permanents (PR 4a: more triggers).
   const nonPass = d.options.filter((o) => o.kind !== "pass");
   [f, rng] = nextFloat(rng);
   if (nonPass.length === 0 || f < 0.5) return { seat: d.seat, action: { kind: "pass" }, rng };
-  return { seat: d.seat, action: pick(nonPass), rng };
+  const lands = nonPass.filter((o) => o.kind === "playLand");
+  const plays = nonPass.filter((o) => o.kind !== "activateMana");
+  [f, rng] = nextFloat(rng);
+  if (lands.length && f < 0.7) return { seat: d.seat, action: pick(lands), rng };
+  [f, rng] = nextFloat(rng);
+  return { seat: d.seat, action: pick(plays.length && f < 0.95 ? plays : nonPass), rng };
 }

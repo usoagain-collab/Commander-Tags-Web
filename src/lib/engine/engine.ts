@@ -8,7 +8,10 @@
 // Auras, Equipment and counters. PR 3 adds combat (combat.ts), Commander rules (casting from the command
 // zone with tax, 21 commander damage, 903.9a/b returns, the legend rule, companions: commander.ts), the
 // London mulligan (mulligan.ts), and 800.4j: a turn whose player left goes on with no active player.
-// Triggers are PR 4a.
+// PR 4a adds triggered abilities: events are matched against triggers as they happen (triggers.ts), and
+// what triggered goes on the stack in APNAP order the next time a player would get priority
+// (trigger-stack.ts, 603.3), with state-based actions checked again after (117.5). Cleanup gives priority
+// when something triggers during it (514.3a).
 
 import { chars, hasKeyword } from "./chars";
 import { answerAssignment, answerAttackers, answerBlockers, beginCombatDamage, beginDeclareAttackers, beginDeclareBlockers, resumeCombat, secondDamageStep } from "./combat";
@@ -34,9 +37,14 @@ import {
   recheckTargets,
   selfOf,
   stackActivatable,
+  stackTrigger,
+  modesOf,
   planFor,
 } from "./play";
-import { answerResolution, leaveStack, newResolution, runResolution, setManaSourceProvider } from "./lang/run";
+import { answerResolution, leaveStack, newResolution, runResolution, setCastProvider, setManaSourceProvider } from "./lang/run";
+import { test } from "./lang/eval";
+import { flushTriggers } from "./triggers";
+import { answerOrder, placeNextTrigger } from "./trigger-stack";
 import { RULES } from "./rules-refs";
 import { specialRefusal } from "./special";
 import { ceaseToExist, drawCard, emptyPools, living, maybeObj, moveObject, nextDecisionId, nextLiving, obj, setObj, setTapped } from "./state";
@@ -45,6 +53,8 @@ import type { Action, Choice, Decision, GameEvent, GameState, ObjectId, Seat, St
 export { manaSources } from "./play";
 
 setManaSourceProvider((s, seat, convoke) => manaSources(s, seat, convoke));
+// 702.85a: cascade casts a card without paying its mana cost while its trigger resolves (X is 0, 107.3).
+setCastProvider((s, ev, seat, id) => beginCast(s, ev, seat, id, castableFaces(obj(s, id).def)[0] ?? 0, "free", { x: 0 }));
 
 export const STEP_ORDER: Step[] = [
   "untap",
@@ -79,7 +89,11 @@ export function step(state: GameState, seat: Seat, action: Action): StepResult {
   if (!state.seats[seat]) return refuse(`no seat ${seat}`);
   if (state.seats[seat].lost) return refuse(`seat ${seat} has left the game`);
   const ev: GameEvent[] = [];
-  const done = (s: GameState): StepResult => ({ state: s, events: ev, decision: s.pendingDecision });
+  const done = (s0: GameState): StepResult => {
+    // Every event is matched against triggers before the step ends; settle already did this for nearly all.
+    const s = s0.over ? s0 : flushTriggers(s0, ev);
+    return { state: s, events: ev, decision: s.pendingDecision };
+  };
 
   if (action.kind === "concede") return done(afterLoss(eliminate(state, ev, seat, "conceded"), ev));
   if (action.kind === "manual" || action.kind === "rewind") return refuse(`not yet: ${action.kind} actions arrive in PR 5`);
@@ -97,9 +111,10 @@ export function step(state: GameState, seat: Seat, action: Action): StepResult {
       return done(askPayment({ ...r, pendingDecision: null }));
     }
     if (action.kind !== "answer" || action.decision !== d.id) return refuse(d.kind === "payCost" ? "answer the payment first (pay, or cancel the spell)" : "answer the pending choice first (or cancel)");
+    const kind = state.casting!.kind;
     const r = answerCast(state, ev, action.choice);
     if (typeof r === "string") return refuse(r);
-    return done(afterCasting(r, ev, seat));
+    return done(afterCasting(r, ev, seat, kind));
   }
 
   if (action.kind !== "answer" || action.decision !== d.id) return refuse("answer the pending choice first");
@@ -132,6 +147,10 @@ function answerTurnAction(s: GameState, ev: GameEvent[], d: Decision, choice: Ch
   if (d.kind === "declareAttackers") return answerAttackers(s, ev, d, choice, priorityToActive(ev));
   if (d.kind === "declareBlockers") return answerBlockers(s, ev, d, choice, priorityToActive(ev));
   if (d.kind === "assignCombatDamage") return answerAssignment(s, ev, d, choice, priorityToActive(ev));
+  if (d.kind === "orderTriggers") {
+    const r = answerOrder(s, d, choice);
+    return typeof r === "string" ? r : settle(r, ev);
+  }
   if (SBA_CHOICES.has(d.kind)) {
     const r = answerSbaChoice(s, ev, d, choice);
     return typeof r === "string" ? r : settle(r, ev); // check state-based actions again (704.3)
@@ -139,9 +158,15 @@ function answerTurnAction(s: GameState, ev: GameEvent[], d: Decision, choice: Ch
   return null;
 }
 
-/** A cast or activation that just finished (or rolled back) hands priority back (601.2i, 117.3c). */
-function afterCasting(s: GameState, ev: GameEvent[], seat: Seat): GameState {
+/**
+ * A cast or activation that just finished (or rolled back) hands priority back (601.2i, 117.3c). A spell
+ * cast in the middle of a resolution (cascade) lets that resolution go on. A triggered ability that went on
+ * the stack lets the rest wait their turn, then the player who was about to get priority gets it (117.5).
+ */
+function afterCasting(s: GameState, ev: GameEvent[], seat: Seat, kind: "spell" | "ability" | "trigger" = "spell"): GameState {
   if (s.casting || s.pendingDecision || s.over) return s;
+  if (s.resolving && !s.resolving.waiting) return afterResolving(runResolution(s, ev), ev);
+  if (kind === "trigger") return settle(s, ev);
   return givePriority(s, ev, seat);
 }
 
@@ -215,19 +240,27 @@ function givePriority(s0: GameState, ev: GameEvent[], seat: Seat, resetPasses = 
 }
 
 /**
- * A player is about to get priority: run state-based actions (704.3, 117.5), handle anyone who lost, then
- * ask the priority holder.
+ * A player is about to get priority (117.5): run state-based actions (704.3), then put waiting triggered
+ * abilities on the stack (603.3), and repeat until neither happens. Then ask the priority holder.
+ * 903.9a is a state-based action, so a commander's "dies" abilities trigger before its owner is asked
+ * whether it goes to the command zone, and go on the stack after.
  */
 function settle(s0: GameState, ev: GameEvent[]): GameState {
-  let s = stateBasedActions(s0, ev);
-  if (s.over) return s;
-  // State-based actions with a choice (legend rule, commander to the command zone) ask before priority.
-  for (let guard = 0; guard < 1000; guard++) {
-    const c = sbaChoice(s);
-    if (!c) break;
-    if (c.pendingDecision) return c;
-    s = stateBasedActions(c, ev);
+  let s = s0;
+  for (let round = 0; ; round++) {
+    if (round > 1000) throw new Error(`state-based actions and triggers didn't settle (${RULES.loopGuard})`);
+    s = stateBasedActions(flushTriggers(s, ev), ev);
     if (s.over) return s;
+    // State-based actions with a choice (legend rule, commander to the command zone) ask before priority.
+    const c = sbaChoice(s);
+    if (c) {
+      if (c.pendingDecision) return c;
+      s = c;
+      continue;
+    }
+    if (!s.pendingTriggers.length) break;
+    s = placeNextTrigger({ ...s, pendingDecision: null }, ev);
+    if (s.pendingDecision || s.casting || s.over) return s;
   }
   const active = s.turn.activeSeat;
   // 800.4j: if the active player left, the turn goes on without them; whoever would be next gets priority.
@@ -266,7 +299,8 @@ function givePriorityKeepPasses(s: GameState, ev: GameEvent[], seat: Seat): Game
 
 // ---------------------------------------------------------------- turns and steps
 
-export function startTurn(s0: GameState, ev: GameEvent[], seat: Seat): GameState {
+export function startTurn(s1: GameState, ev: GameEvent[], seat: Seat): GameState {
+  const s0 = flushTriggers(s1, ev); // before last turn's look-back information goes
   const number = s0.turn.number + 1;
   const s: GameState = {
     ...s0,
@@ -275,6 +309,7 @@ export function startTurn(s0: GameState, ev: GameEvent[], seat: Seat): GameState
     pendingDecision: null,
     turnMemory: { landsPlayed: {}, spellsCast: {}, loyaltyUsed: [], activated: [] },
     lki: pmapEmpty(), // LKI is kept for the turn only (PR 1)
+    lastKnown: pmapEmpty(),
     gameMemory: {
       ...s0.gameMemory,
       turnsTaken: { ...s0.gameMemory.turnsTaken, [seat]: (s0.gameMemory.turnsTaken[seat] ?? 0) + 1 },
@@ -326,6 +361,11 @@ function skipsDraw(s: GameState): boolean {
 export function advanceStep(s0: GameState, ev: GameEvent[]): GameState {
   let s = emptyPools(s0, ev); // 500.4
   const current = s.turn.step;
+  // 514.3a: players got priority during cleanup, so another cleanup step follows.
+  if (current === "cleanup" && s.turn.cleanupAgain) {
+    s = { ...s, turn: { ...s.turn, cleanupAgain: false }, priority: { seat: null, passedInRow: [] }, pendingDecision: null };
+    return beginStep(s, ev);
+  }
   if (current === "cleanup") {
     // 500.7: extra turns come right after this one, the most recently created first.
     // After them, play goes on from the player whose regular turn came before them.
@@ -390,7 +430,11 @@ function finishCleanup(s0: GameState, ev: GameEvent[]): GameState {
     }
   }
   if (any) ev.push({ type: "damageRemoved" });
-  return advanceStep({ ...s, pendingDecision: null }, ev); // 514.3: normally no priority in cleanup
+  // 514.3: normally no player gets priority in cleanup. 514.3a: if a state-based action would happen or
+  // something triggered, they do, and then another cleanup step follows.
+  s = flushTriggers({ ...s, pendingDecision: null }, ev);
+  if (s.pendingTriggers.length || stateBasedActions(s, []) !== s) return givePriority({ ...s, turn: { ...s.turn, cleanupAgain: true } }, ev, s.turn.activeSeat);
+  return advanceStep(s, ev);
 }
 
 function answerDiscard(
@@ -458,7 +502,14 @@ function resolveTop(s0: GameState, ev: GameEvent[]): GameState {
   }
   const info = o.castInfo;
   const face = o.ability ? o.ability.face : info?.face ?? 0;
-  const plan = planFor(s0, o, { seat: o.controller, face, via: info?.via, modes: info?.modes, kicked: info?.kicked, x: info?.x, targets: o.targets ?? {} });
+  const trig = stackTrigger(o);
+  const tv = o.ability?.trigger;
+  // 603.4: an intervening "if" is checked again on resolution; if it's false now, the ability does nothing.
+  if (trig?.if !== undefined && tv && !test(s0, { controller: o.controller, self: selfOf(o), vars: { ...tv.vars, ...vars }, x: 0, castWith: [], moved: tv.moved }, trig.if as never)) {
+    ev.push({ type: "triggerRemoved", source: selfOf(o), reason: "its condition is no longer true (603.4)" });
+    return leaveStack(s0, ev, top, "graveyard");
+  }
+  const plan = planFor(s0, o, { seat: o.controller, face, via: info?.via, modes: modesOf(o), kicked: info?.kicked, x: info?.x, targets: o.targets ?? {} });
   if (!o.ability && isPermanentFace(printedFace(o))) {
     // 608.3: a permanent spell enters the battlefield under its controller's control, as the face cast.
     const moved = moveObject(s0, ev, top, "battlefield", { controller: o.controller, upFace: o.status.upFace });
@@ -474,7 +525,9 @@ function resolveTop(s0: GameState, ev: GameEvent[]): GameState {
     }
     return s;
   }
-  if (o.ability && !stackActivatable(o)) return leaveStack(s0, ev, top, "graveyard");
+  if (o.ability && !stackActivatable(o) && !trig) return leaveStack(s0, ev, top, "graveyard");
+  // 603.5: an optional triggered ability ("you may") asks as it resolves.
+  const effect = trig?.optional ? [{ may: { prompt: `Use ${chars(s0, top).name}'s ability?`, do: plan.effect } }] : plan.effect;
   const resolution = newResolution({
     object: top,
     controller: o.controller,
@@ -482,11 +535,11 @@ function resolveTop(s0: GameState, ev: GameEvent[]): GameState {
     castWith: castWords(info),
     x: info?.x ?? 0,
     divide: o.divide ?? {},
-    effect: plan.effect,
-    vars,
+    effect: effect as typeof plan.effect,
+    vars: { ...(tv?.vars ?? {}), ...vars },
     chosen: o.targets ?? {},
   });
-  return runResolution({ ...s0, resolving: resolution }, ev);
+  return runResolution({ ...s0, resolving: tv ? { ...resolution, moved: { ...tv.moved } } : resolution }, ev);
 }
 
 // ---------------------------------------------------------------- state-based actions (704)
@@ -494,6 +547,8 @@ function resolveTop(s0: GameState, ev: GameEvent[]): GameState {
 export function stateBasedActions(s0: GameState, ev: GameEvent[]): GameState {
   let s = s0;
   for (let guard = 0; guard < 1000; guard++) {
+    // Events of the last pass trigger before the next (each pass's events are simultaneous, 704.3).
+    if (guard > 0) s = flushTriggers(s, ev);
     const losers: [Seat, string][] = [];
     for (const seat of living(s)) {
       const p = s.seats[seat];

@@ -9,7 +9,8 @@ import { planAutoPay, parseCost, payFromPool, addToPool, bundleOf, COLORS, type 
 import { eliminate } from "../players";
 import { nextFloat, shuffled } from "../rng";
 import { ceaseToExist, createObject, drawCard, maybeObj, moveObject, nextDecisionId, obj, setObj, setSeat, setTapped } from "../state";
-import type { Choice, Decision, GameEvent, GameState, ManaType, ObjectId, Resolution, Seat, Task } from "../types";
+import { flushTriggers } from "../triggers";
+import type { Choice, Decision, DelayedTrigger, GameEvent, GameState, ManaType, ObjectId, Resolution, Seat, Task } from "../types";
 import { BLOCK_BY_NAME } from "./blocks";
 import { cantBeCountered, costParts, manaPart } from "./abilities";
 import { apnap, charsOf, isObjRef, matches, numberOf, objIds, refKey, refsOf, seatOf, seatsOf, selectAll, test, topOfLibrary, valRefs, type EvalCtx } from "./eval";
@@ -26,6 +27,12 @@ type Handler = (s: GameState, ev: GameEvent[], ctx: EvalCtx & { r: Resolution },
 let manaSourcesFor: (s: GameState, seat: Seat, convoke: boolean) => import("../mana").ManaSource[] = () => [];
 export function setManaSourceProvider(f: typeof manaSourcesFor) {
   manaSourcesFor = f;
+}
+
+/** Casting a card without paying its mana cost in the middle of a resolution (cascade; set by the engine). */
+let castFree: (s: GameState, ev: GameEvent[], seat: Seat, id: ObjectId) => GameState = (s) => s;
+export function setCastProvider(f: typeof castFree) {
+  castFree = f;
 }
 
 // ---------------------------------------------------------------- the loop
@@ -50,6 +57,8 @@ export function runResolution(s0: GameState, ev: GameEvent[]): GameState {
     const out = execute(s, ev, task.step, undefined, null);
     if (typeof out === "string") throw new Error(`effect step refused without an answer: ${out}`);
     s = apply(out, task.step, ev);
+    // 603.2: abilities trigger as each step's events happen (they wait to go on the stack, 603.3).
+    s = flushTriggers(s, ev);
     if (s.pendingDecision) return s;
   }
   throw new Error("a resolution ran 10,000 steps (loop guard, 104.4b)");
@@ -63,7 +72,7 @@ export function answerResolution(s0: GameState, ev: GameEvent[], choice: Choice)
   const out = execute({ ...s0, resolving: { ...r, waiting: null }, pendingDecision: null }, local, r.waiting.step, choice, r.waiting.data);
   if (typeof out === "string") return out;
   ev.push(...local);
-  const s = apply(out, r.waiting.step, ev, local);
+  const s = flushTriggers(apply(out, r.waiting.step, ev, local), ev);
   if (s.pendingDecision) return s;
   return runResolution(s, ev);
 }
@@ -842,6 +851,66 @@ const HANDLERS: Record<string, Handler> = {
 // forEach binds its variable with an internal step; it never appears in scripts (the schema refuses it).
 HANDLERS.__bind = (s, ev, ctx, a) => ({ s, bind: a as Record<string, Val> });
 BLOCK_BY_NAME.__bind = { name: "__bind", group: "structure", rule: "", runs: "now", core: false, fields: {} };
+
+// 603.7: a delayed triggered ability. It captures the variables of the resolution that made it (603.7c),
+// and its controller and source are that spell's or ability's (603.7d-e).
+HANDLERS.delayed = (s, ev, ctx, a) => {
+  const made = maybeObj(s, ctx.r.object);
+  const card = made ?? maybeObj(s, ctx.self);
+  if (!card) return { s };
+  const d: DelayedTrigger = {
+    id: s.nextTimestamp,
+    controller: ctx.controller,
+    source: ctx.self,
+    sourceCard: card.cardId,
+    def: card.def,
+    when: a.when,
+    effect: a.effect,
+    vars: { ...ctx.r.vars },
+    moved: { ...ctx.r.moved },
+  };
+  ev.push({ type: "delayedCreated", seat: ctx.controller, source: ctx.self });
+  return { s: { ...s, nextTimestamp: s.nextTimestamp + 1, delayedTriggers: [...s.delayedTriggers, d] } };
+};
+
+// 607.2a: linked abilities. One ability notes objects on its source under a name; another reads them back.
+HANDLERS.link = (s, ev, ctx, a) => {
+  const src = maybeObj(s, ctx.self);
+  if (!src) return { s };
+  const ids = liveIds(s, refsOf(s, ctx, a.objects));
+  return { s: setObj(s, { ...src, linked: { ...(src.linked ?? {}), [a.name]: ids } }) };
+};
+
+// 702.85a: cascade. Exile from the top until a nonland card with a lower mana value; the controller may
+// cast it without paying its mana cost; the rest go on the bottom in a random order.
+HANDLERS.__cascade = (s0, ev, ctx) => {
+  let s = s0;
+  const seat = ctx.controller;
+  const mv = charsOf(s, ctx.self)?.manaValue ?? 0;
+  const exiled: ObjectId[] = [];
+  let hit: ObjectId | null = null;
+  while (s.zones.library[seat].length) {
+    const top = s.zones.library[seat][s.zones.library[seat].length - 1];
+    let nid: ObjectId;
+    [s, nid] = moveObject(s, ev, top, "exile");
+    exiled.push(nid);
+    const c = chars(s, nid);
+    if (!c.types.includes("Land") && c.manaValue < mv) {
+      hit = nid;
+      break;
+    }
+  }
+  const push: Step[] = [];
+  if (hit !== null) push.push({ may: { prompt: `Cast ${chars(s, hit).name} without paying its mana cost?`, do: [{ __castFree: { object: hit } }] } });
+  push.push({ putOnBottom: { objects: "$__cascaded", random: true } });
+  return { s, push, bind: { __cascaded: asRefs(exiled) } };
+};
+HANDLERS.__castFree = (s, ev, ctx, a) => {
+  const id = a.object as ObjectId;
+  if (maybeObj(s, id)?.zone !== "exile") return { s };
+  return { s: castFree(s, ev, ctx.controller, id) };
+};
+for (const name of ["__cascade", "__castFree"]) BLOCK_BY_NAME[name] = { name, group: "structure", rule: "702.85a", runs: "now", core: false, fields: {} };
 
 function dividedAmounts(ctx: EvalCtx & { r: Resolution }, to: Json): Map<string, number> {
   const out = new Map<string, number>();

@@ -4,7 +4,7 @@
 
 import type { PMap } from "./pmap";
 import type { RngState } from "./rng";
-import type { CardScript, Ref, Step as ScriptStep, Val } from "./lang/script-types";
+import type { CardScript, JsonObject, Ref, Step as ScriptStep, Val } from "./lang/script-types";
 
 export type { Ref, Val } from "./lang/script-types";
 
@@ -92,6 +92,20 @@ export type StackAbility = {
   sourceCard: CardInstanceId;
   face: number;
   index: number; // index into that face's script abilities
+  /** A triggered ability (603.3): what it saw when it triggered. Absent for activated abilities. */
+  trigger?: StackTrigger;
+};
+
+/** What a triggered ability on the stack carries from the moment it triggered (603.2, 603.3). */
+export type StackTrigger = {
+  /** Bindings from the trigger event (`as:`) and, for a delayed trigger, the variables it captured (603.7c). */
+  vars: Record<string, Val>;
+  /** Objects that moved, old id -> new id, so the effect can find them (400.7e, `follow`). */
+  moved: Record<number, number>;
+  /** A delayed trigger's own effect (603.7); printed triggers read theirs from the card script. */
+  effect?: ScriptStep[];
+  /** Modes chosen as it was put on the stack (603.3c). */
+  modes?: number[];
 };
 
 export type GameObject = {
@@ -118,6 +132,8 @@ export type GameObject = {
   divide?: Record<string, number[]>;
   /** A card exiled by its own Adventure (715.4): its owner may cast the creature half from exile. */
   onAdventure?: boolean;
+  /** Linked abilities (607): objects one ability of this object noted for another, by link name. */
+  linked?: Record<string, ObjectId[]>;
 };
 
 // ---------- derived characteristics ----------
@@ -184,6 +200,8 @@ export type TurnState = {
   activeSeat: Seat;
   step: Step;
   attackersDeclared: boolean; // while false, blockers and damage are skipped (508.8)
+  /** 514.3a: something happened during cleanup, so players got priority and another cleanup step follows. */
+  cleanupAgain?: boolean;
 };
 
 /** The combat phase in progress (506-511). Ids are battlefield objects; one that leaves is out of combat (506.4). */
@@ -254,18 +272,45 @@ export type TableRules = {
   freeMulligan?: boolean;
 };
 
-/** Shape only: filled by later PRs (resolved effects 611, replacements 614, delayed and pending triggers 603). */
+/** Shape only: filled by later PRs (resolved effects 611 in PR 4c, replacements 614 in PR 4b). */
 export type ContinuousEffect = { readonly kind: "notYet" };
 export type ReplacementInstance = { readonly kind: "notYet" };
-export type DelayedTrigger = { readonly kind: "notYet" };
-export type PendingTrigger = { readonly kind: "notYet" };
+
+/** A delayed triggered ability (603.7), made while a spell or ability resolved. It triggers once (603.7b). */
+export type DelayedTrigger = {
+  id: number;
+  controller: Seat; // 603.7d-e: whoever controlled the spell or ability that made it
+  source: ObjectId; // 603.7d-e: that spell, or that ability's source
+  sourceCard: CardInstanceId;
+  def: CardDef;
+  when: JsonObject;
+  effect: ScriptStep[];
+  vars: Record<string, Val>; // captured from the resolution that made it (603.7c)
+  moved: Record<number, number>;
+};
+
+/** A triggered ability waiting to be put on the stack the next time a player would receive priority (603.3). */
+export type PendingTrigger = {
+  id: number; // in the order things triggered
+  controller: Seat; // 603.3a
+  source: ObjectId; // what "self" means for it (400.7e: the new object, for its own zone change to a public zone)
+  sourceCard: CardInstanceId;
+  def: CardDef; // the source's card: the ability's text (603.3)
+  face: number;
+  index: number; // the ability on that face; -1 for a delayed trigger
+  name: string; // the source's name, for prompts
+  trigger: StackTrigger;
+  /** Its controller has put their triggers in order (603.3b). */
+  ordered?: boolean;
+};
 
 /**
  * A spell being cast (601.2) or an ability being activated (602.2). Choices are made one decision at a
  * time; if it can't finish, the game goes back to `checkpoint` exactly (734).
  */
 export type CastInProgress = {
-  kind: "spell" | "ability";
+  /** "trigger": a triggered ability being put on the stack (603.3c-d): modes and targets, no costs, no rollback. */
+  kind: "spell" | "ability" | "trigger";
   object: ObjectId; // the spell or ability, already on the stack (601.2a, 602.2a)
   seat: Seat;
   cost: string; // the total mana cost, worked out once every choice is made (601.2f)
@@ -324,6 +369,8 @@ export type GameState = {
     command: ObjectId[];
   };
   lki: PMap<Characteristics>; // last known characteristics of objects that left the battlefield or stack
+  /** 603.10a: permanents as they last existed on the battlefield, for abilities that look back in time. Kept for the turn. */
+  lastKnown: PMap<GameObject>;
   effects: ContinuousEffect[];
   replacements: ReplacementInstance[];
   delayedTriggers: DelayedTrigger[];
@@ -374,7 +421,8 @@ export type Choice =
   | { color: ManaType }
   | { player: Seat }
   | { attacks: { attacker: ObjectId; target: Ref }[] } // 508.1
-  | { blocks: { blocker: ObjectId; attacker: ObjectId }[] }; // 509.1
+  | { blocks: { blocker: ObjectId; attacker: ObjectId }[] } // 509.1
+  | { order: number[] }; // orderTriggers: pending trigger ids, the first goes on the stack first (603.3b)
 
 export type Action =
   | { kind: "pass" }
@@ -449,6 +497,8 @@ export type Decision = {
   lethal?: number[];
   /** assignCombatDamage: the attacker has trample (excess may go to the last recipient, the player or planeswalker). */
   trample?: boolean;
+  /** orderTriggers: the triggered abilities to put in order (603.3b). */
+  triggers?: { id: number; source: ObjectId; name: string }[];
 };
 
 // ---------- events ----------
@@ -496,6 +546,10 @@ export type GameEvent =
   | { type: "transformed"; object: ObjectId; face: number }
   | { type: "extraTurn"; seat: Seat }
   | { type: "ceased"; object: ObjectId } // a token off the battlefield (704.5d) or an ability leaving the stack
+  | { type: "trigger"; object: ObjectId; source: ObjectId; seat: Seat } // a triggered ability put on the stack (603.3)
+  | { type: "triggerRemoved"; source: ObjectId; reason: string } // 603.3c-d, 603.4: removed without resolving
+  | { type: "targeted"; object: ObjectId; target: ObjectId; seat: Seat } // a spell or ability chose a target (for ward, 702.21a)
+  | { type: "delayedCreated"; seat: Seat; source: ObjectId } // 603.7
   | { type: "notYet"; block: string; runs: string; object: ObjectId }; // a step this engine version doesn't run yet
 
 export type StepResult = {

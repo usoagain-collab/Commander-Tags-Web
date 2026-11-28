@@ -2,6 +2,7 @@
 
 import { pmapDelete } from "./pmap";
 import { living, obj, setSeat } from "./state";
+import { dropTriggersOf } from "./triggers";
 import type { GameEvent, GameState, ObjectId, Seat } from "./types";
 
 /**
@@ -10,7 +11,7 @@ import type { GameEvent, GameState, ObjectId, Seat } from "./types";
  * changes exist before layers).
  */
 export function eliminate(s0: GameState, ev: GameEvent[], seat: Seat, reason: string): GameState {
-  let s = setSeat(s0, seat, { lost: true, lossReason: reason, drewFromEmpty: false });
+  let s = dropTriggersOf(setSeat(s0, seat, { lost: true, lossReason: reason, drewFromEmpty: false }), seat);
   ev.push({ type: "lose", seat, reason });
   const owned = (id: ObjectId) => obj(s0, id).owner === seat;
   const gone: ObjectId[] = [];

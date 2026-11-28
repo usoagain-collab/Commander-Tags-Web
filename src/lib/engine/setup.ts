@@ -116,6 +116,7 @@ export function createGame(setup: GameSetup): StepResult {
     objects,
     zones: { library, hand: empty(), graveyard: empty(), battlefield: [], stack: [], exile: [], command },
     lki: pmapEmpty(),
+    lastKnown: pmapEmpty(),
     effects: [],
     replacements: [],
     delayedTriggers: [],

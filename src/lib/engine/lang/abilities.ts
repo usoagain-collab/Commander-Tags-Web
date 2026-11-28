@@ -208,3 +208,98 @@ export function cantBeCountered(o: GameObject): boolean {
       (a.ability.effects as JsonObject[]).some((e) => !!e && typeof e === "object" && (e.ruleEffect as JsonObject | undefined)?.cantBeCountered === true),
   );
 }
+
+// ---------------------------------------------------------------- triggered abilities (603)
+
+/** A triggered ability ready to watch for its event: a `triggered` ability, or a keyword that is one. */
+export type TriggerDef = {
+  face: number;
+  index: number;
+  when: JsonObject;
+  if?: Json;
+  effect: Step[];
+  modes?: Json;
+  targets?: Json;
+  optional: boolean;
+  /** Where its source must be for it to trigger (113.6): the battlefield unless the ability says otherwise. */
+  zone: string;
+  from: string; // "triggered", or the keyword that made it
+};
+
+const triggerCache = new WeakMap<GameObject["def"], TriggerDef[]>();
+
+/** Every triggered ability on every face of a card's script (cached per card). */
+export function triggeredAbilitiesOf(def: GameObject["def"]): TriggerDef[] {
+  const hit = triggerCache.get(def);
+  if (hit) return hit;
+  const out: TriggerDef[] = [];
+  (def.script?.faces ?? []).forEach((f, face) =>
+    f.abilities.forEach((a, index) => {
+      const t = toTrigger(a, face, index);
+      if (t) out.push(t);
+    }),
+  );
+  triggerCache.set(def, out);
+  return out;
+}
+
+/** The triggered ability at a face and index (a triggered ability on the stack finds its text here). */
+export function triggerAt(def: GameObject["def"], face: number, index: number): TriggerDef | undefined {
+  return triggeredAbilitiesOf(def).find((t) => t.face === face && t.index === index);
+}
+
+/** The triggered abilities an object has right now: those of the face that counts, none face down. */
+export function objectTriggers(o: GameObject): TriggerDef[] {
+  const all = triggeredAbilitiesOf(o.def);
+  if (!all.length || o.status.faceDown) return [];
+  const idx = printedFaceIndex(o);
+  return idx === "all" ? all : all.filter((t) => t.face === idx);
+}
+
+function toTrigger(a: Ability, face: number, index: number): TriggerDef | null {
+  const base = { face, index, optional: false };
+  if (a.kind === "triggered") {
+    const when = a.when as JsonObject;
+    // "When you cast this spell" works from the stack (cascade, storm and their like).
+    const castSelf = when.event === "cast" && when.object === "self";
+    return {
+      ...base,
+      when,
+      ...(a.if !== undefined ? { if: a.if } : {}),
+      effect: (a.effect as Step[]) ?? [],
+      ...(a.modes !== undefined ? { modes: a.modes } : {}),
+      ...(a.targets !== undefined ? { targets: a.targets } : {}),
+      optional: a.optional === true,
+      zone: typeof a.zone === "string" ? a.zone : castSelf ? "stack" : "battlefield",
+      from: "triggered",
+    };
+  }
+  if (a.kind !== "keyword") return null;
+  switch (a.keyword) {
+    case "landfall":
+      // 207.2c ability word: "Whenever a land you control enters, ..."
+      return { ...base, when: { event: "enters", object: { type: "land", controller: "you" } }, effect: (a.effect as Step[]) ?? [], ...(a.targets !== undefined ? { targets: a.targets } : {}), zone: "battlefield", from: "landfall" };
+    case "ward":
+      // 702.21a: "Whenever this permanent becomes the target of a spell or ability an opponent controls,
+      // counter that spell or ability unless its controller pays [cost]."
+      return {
+        ...base,
+        when: { event: "becomesTarget", object: "self", by: "opponent", as: { spell: "wardSpell" } },
+        effect: [{ unless: { player: { controllerOf: "$wardSpell" }, pay: a.cost as Json, then: [{ counter: { object: "$wardSpell" } }] } }],
+        zone: "battlefield",
+        from: "ward",
+      };
+    case "cascade":
+      // 702.85a: "When you cast this spell, exile cards from the top of your library until you exile a nonland
+      // card whose mana value is less than this spell's. You may cast that card without paying its mana cost
+      // if the resulting spell's mana value is less than this spell's. Then put all cards exiled this way that
+      // weren't cast on the bottom of your library in a random order."
+      return { ...base, when: { event: "cast", object: "self" }, effect: [{ __cascade: {} }], zone: "stack", from: "cascade" };
+    case "storm":
+      // 702.40a: "When you cast this spell, copy it for each other spell that was cast before it this turn."
+      // Copying a spell (707.10) arrives with PR 4c; until then the copies are a notYet event.
+      return { ...base, when: { event: "cast", object: "self" }, effect: [{ copy: { object: "self", count: { stormCount: true } } }], zone: "stack", from: "storm" };
+    default:
+      return null;
+  }
+}

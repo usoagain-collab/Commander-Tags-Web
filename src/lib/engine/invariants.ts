@@ -60,8 +60,10 @@ export function checkInvariants(s: GameState): string[] {
     const castKinds = ["chooseModes", "yesNo", "chooseX", "chooseTargets", "divide", "chooseObjects", "payCost"];
     if (s.casting && !castKinds.includes(s.pendingDecision?.kind ?? "")) out.push("a spell is mid-cast but no casting choice is being asked");
     if (s.casting && s.pendingDecision && s.pendingDecision.seat !== s.casting.seat) out.push("a casting choice is asked of someone other than the caster");
-    if (s.casting && s.resolving) out.push("casting and resolving at once");
-    if (s.resolving && !s.resolving.waiting) out.push("a resolution stopped without waiting on a choice");
+    // A spell can be cast in the middle of a resolution (cascade, 702.85a): the resolution waits for it.
+    if (s.casting && s.resolving?.waiting) out.push("casting while a resolution waits on a choice");
+    if (s.resolving && !s.resolving.waiting && !s.casting) out.push("a resolution stopped without waiting on a choice");
+    if (s.pendingDecision?.kind === "priority" && s.pendingTriggers.length) out.push("priority was given with triggered abilities still waiting (117.5)");
     if (s.resolving?.waiting && s.pendingDecision?.kind === "priority") out.push("a resolution is waiting but priority was given");
   }
   return out;
