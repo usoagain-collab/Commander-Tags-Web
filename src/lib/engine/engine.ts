@@ -1,13 +1,19 @@
 // The engine: `step(state, seat, action) -> { state, events, decision }` (engine-design.md).
 // A pure function. It never waits for anyone: it returns the next Decision and stops.
 //
-// PR 1 built turn steps, priority, playing lands, casting with rollback (601.2, 733), the stack, basic
+// PR 1 built turn steps, priority, playing lands, casting with rollback (601.2, 734), the stack, basic
 // state-based actions and elimination. PR 2 adds the card language: spells and abilities with scripts,
 // activated and mana abilities, targets (and rechecking them, 608.2b), modes, kicker, X, alternative costs,
 // effects that ask questions mid-resolution, extra turns, and the state checks for tokens, deathtouch,
-// Auras, Equipment and counters. Combat, Commander rules and mulligans are PR 3; triggers PR 4a.
+// Auras, Equipment and counters. PR 3 adds combat (combat.ts), Commander rules (casting from the command
+// zone with tax, 21 commander damage, 903.9a/b returns, the legend rule, companions: commander.ts), the
+// London mulligan (mulligan.ts), and 800.4j: a turn whose player left goes on with no active player.
+// Triggers are PR 4a.
 
 import { chars, hasKeyword } from "./chars";
+import { answerAssignment, answerAttackers, answerBlockers, beginCombatDamage, beginDeclareAttackers, beginDeclareBlockers, resumeCombat, secondDamageStep } from "./combat";
+import { answerSbaChoice, companionRefusal, SBA_CHOICES, sbaChoice, takeCompanion } from "./commander";
+import { answerMulligan, resumeMulligans } from "./mulligan";
 import { castableFaces, isPermanentFace, playableLandFaces, printedFace } from "./cards";
 import { pmapEmpty } from "./pmap";
 import { eliminate } from "./players";
@@ -105,7 +111,32 @@ export function step(state: GameState, seat: Seat, action: Action): StepResult {
   }
 
   if (d.kind === "chooseObjects" && d.purpose === "discard") return answerDiscard(state, ev, d, action.choice, refuse, done);
-  return refuse(`not yet: ${d.kind} decisions`);
+  const answered = answerTurnAction(state, ev, d, action.choice);
+  if (answered === null) return refuse(`not yet: ${d.kind} decisions`);
+  if (typeof answered === "string") return refuse(answered);
+  return done(answered);
+}
+
+/** The active player gets priority once a turn-based action is done (507.2, 508.2, 509.2, 510.3). */
+const priorityToActive = (ev: GameEvent[]) => (s: GameState) => givePriority(s, ev, s.turn.activeSeat);
+
+/** Starts the first turn once every opening hand is kept (103.5, 103.8). */
+export const firstTurn = (ev: GameEvent[]) => (s: GameState) => {
+  const first = s.gameMemory.firstSeat;
+  return startTurn(s, ev, s.seats[first].lost ? nextLiving(s, first) : first); // 800.4k
+};
+
+/** Answers to mulligans, combat declarations and state-based action choices. Null: not one of those. */
+function answerTurnAction(s: GameState, ev: GameEvent[], d: Decision, choice: Choice): GameState | string | null {
+  if (s.mulligan && (d.kind === "mulligan" || d.kind === "bottomCards")) return answerMulligan(s, ev, d, choice, firstTurn(ev));
+  if (d.kind === "declareAttackers") return answerAttackers(s, ev, d, choice, priorityToActive(ev));
+  if (d.kind === "declareBlockers") return answerBlockers(s, ev, d, choice, priorityToActive(ev));
+  if (d.kind === "assignCombatDamage") return answerAssignment(s, ev, d, choice, priorityToActive(ev));
+  if (SBA_CHOICES.has(d.kind)) {
+    const r = answerSbaChoice(s, ev, d, choice);
+    return typeof r === "string" ? r : settle(r, ev); // check state-based actions again (704.3)
+  }
+  return null;
 }
 
 /** A cast or activation that just finished (or rolled back) hands priority back (601.2i, 117.3c). */
@@ -153,8 +184,12 @@ function priorityAction(
       if (why) return refuse(why);
       return done(afterCasting(beginActivation(s, ev, seat, action.object, action.ability), ev, seat));
     }
-    case "special":
-      return refuse(specialRefusal(action.special));
+    case "special": {
+      if (action.special !== "companion") return refuse(specialRefusal(action.special));
+      const why = companionRefusal(s, seat);
+      if (why) return refuse(why);
+      return done(givePriority(takeCompanion(s, ev, seat), ev, seat)); // 116.3c: the player keeps priority
+    }
     case "answer":
       return refuse("there's no question to answer; you have priority");
     default:
@@ -170,6 +205,7 @@ export function legalStartingActions(s: GameState, seat: Seat): Action[] {
     for (const face of playableLandFaces(o.def)) if (!landRefusal(s, seat, id, face)) out.push({ kind: "playLand", object: id, face });
   }
   out.push(...castActions(s, seat), ...activateActions(s, seat), ...manaActions(s, seat));
+  if (!companionRefusal(s, seat)) out.push({ kind: "special", special: "companion" });
   return out;
 }
 
@@ -185,8 +221,16 @@ function givePriority(s0: GameState, ev: GameEvent[], seat: Seat, resetPasses = 
 function settle(s0: GameState, ev: GameEvent[]): GameState {
   let s = stateBasedActions(s0, ev);
   if (s.over) return s;
+  // State-based actions with a choice (legend rule, commander to the command zone) ask before priority.
+  for (let guard = 0; guard < 1000; guard++) {
+    const c = sbaChoice(s);
+    if (!c) break;
+    if (c.pendingDecision) return c;
+    s = stateBasedActions(c, ev);
+    if (s.over) return s;
+  }
   const active = s.turn.activeSeat;
-  if (s.seats[active].lost) return startTurn(s, ev, nextLiving(s, active));
+  // 800.4j: if the active player left, the turn goes on without them; whoever would be next gets priority.
   let seat = s.priority.seat ?? active;
   if (s.seats[seat].lost) {
     seat = nextLiving(s, seat);
@@ -244,8 +288,11 @@ function beginStep(s0: GameState, ev: GameEvent[]): GameState {
   let s = s0;
   const { step: current, activeSeat } = s.turn;
   ev.push({ type: "stepBegin", step: current });
+  // 800.4j: a turn whose player has left goes on, but there's no one to take its turn-based actions.
+  const gone = s.seats[activeSeat].lost;
   switch (current) {
     case "untap": {
+      if (gone) return advanceStep(s, ev);
       // 502.2-502.3: the active player's permanents lose summoning sickness and untap. No priority (502.4).
       for (const id of s.zones.battlefield) {
         const o = obj(s, id);
@@ -256,8 +303,14 @@ function beginStep(s0: GameState, ev: GameEvent[]): GameState {
       return advanceStep(s, ev);
     }
     case "draw":
-      s = drawCard(s, ev, activeSeat);
+      if (!gone) s = drawCard(s, ev, activeSeat);
       return givePriority(s, ev, activeSeat);
+    case "declareAttackers":
+      return beginDeclareAttackers(s, ev, priorityToActive(ev));
+    case "declareBlockers":
+      return beginDeclareBlockers(s, ev, priorityToActive(ev));
+    case "combatDamage":
+      return beginCombatDamage(s, ev, priorityToActive(ev));
     case "cleanup":
       return cleanup(s, ev);
     default:
@@ -286,6 +339,13 @@ export function advanceStep(s0: GameState, ev: GameEvent[]): GameState {
     void _done;
     return startTurn({ ...s, gameMemory: memory }, ev, nextLiving(s, resume));
   }
+  // 510.4: after a first-strike damage step comes a second combat damage step.
+  if (current === "combatDamage" && secondDamageStep(s)) {
+    s = { ...s, combat: { ...s.combat!, damageStep: 2 }, priority: { seat: null, passedInRow: [] }, pendingDecision: null };
+    return beginStep(s, ev);
+  }
+  // 511.3: when the end of combat step ends, everything is removed from combat.
+  if (current === "endCombat") s = { ...s, combat: null, turn: { ...s.turn, attackersDeclared: false } };
   let next = STEP_ORDER[STEP_ORDER.indexOf(current) + 1];
   if (next === "draw" && skipsDraw(s)) next = "main1";
   // 508.8: with no attackers, the declare blockers and combat damage steps are skipped.
@@ -297,7 +357,7 @@ export function advanceStep(s0: GameState, ev: GameEvent[]): GameState {
 function cleanup(s0: GameState, ev: GameEvent[]): GameState {
   const seat = s0.turn.activeSeat;
   const hand = s0.zones.hand[seat];
-  const excess = hand.length - s0.seats[seat].maxHandSize;
+  const excess = s0.seats[seat].lost ? 0 : hand.length - s0.seats[seat].maxHandSize;
   if (excess > 0) {
     // 514.1: discard down to maximum hand size.
     const [s, id] = nextDecisionId(s0);
@@ -440,6 +500,7 @@ export function stateBasedActions(s0: GameState, ev: GameEvent[]): GameState {
       if (p.life <= 0) losers.push([seat, `life total 0 or less (${RULES.sbaLife})`]);
       else if (p.drewFromEmpty) losers.push([seat, `drew from an empty library (${RULES.sbaEmptyDraw})`]);
       else if (p.poison >= 10) losers.push([seat, `10 or more poison counters (${RULES.sbaPoison})`]);
+      else if (Object.values(p.commanderDamage).some((n) => n >= 21)) losers.push([seat, `21 or more combat damage from one commander (${RULES.sbaCommanderDamage})`]);
     }
     const dying: ObjectId[] = [];
     const unattach: ObjectId[] = [];
@@ -480,18 +541,24 @@ export function stateBasedActions(s0: GameState, ev: GameEvent[]): GameState {
   throw new Error(`state-based actions didn't settle (${RULES.loopGuard})`);
 }
 
-/** After a concession: keep the game moving if the leaver was the one deciding or the active player. */
+/**
+ * After a concession (800.4a): if the leaver was the one deciding, the game goes on from where it was.
+ * If they were the active player, their turn goes on without them (800.4j).
+ */
 function afterLoss(s0: GameState, ev: GameEvent[]): GameState {
   let s = s0;
-  if (s.over) return s;
+  if (s.over || s.pendingDecision) return s;
+  if (s.mulligan) return resumeMulligans(s, ev, firstTurn(ev));
   // A resolution waiting on the player who left goes on without that choice (800.4a simplification).
-  if (s.resolving && !s.resolving.waiting && !s.pendingDecision) {
+  if (s.resolving && !s.resolving.waiting) {
     s = runResolution(s, ev);
     if (s.pendingDecision || s.over) return s;
+    return afterResolving(s, ev);
   }
+  const combat = resumeCombat(s, ev, priorityToActive(ev));
+  if (combat) return combat;
+  if (s.turn.step === "cleanup" && s.priority.seat === null) return finishCleanup(s, ev);
   const active = s.turn.activeSeat;
-  if (s.seats[active].lost) return startTurn(s, ev, nextLiving(s, active));
-  if (s.pendingDecision) return s;
   const holder = s.priority.seat ?? active;
   return givePriorityKeepPasses(s, ev, s.seats[holder].lost ? nextLiving(s, holder) : holder);
 }

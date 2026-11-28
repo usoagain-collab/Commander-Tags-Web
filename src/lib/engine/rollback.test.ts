@@ -1,4 +1,4 @@
-// PR 1 gate: mid-cast rollback. A spell you can't pay for returns everything to exactly before the cast (601.2, 733).
+// PR 1 gate: mid-cast rollback. A spell you can't pay for returns everything to exactly before the cast (601.2, 734).
 import { describe, expect, it } from "vitest";
 import { stateDigest } from "./digest";
 import { step } from "./engine";
@@ -13,7 +13,7 @@ function mainWithForest(deck = deckOf([FOREST, 1], [COLOSSUS, 1], [FOREST, 18]))
   return act(s, { kind: "playLand", object: handCard(s, 0, "Forest") });
 }
 
-describe("mid-cast rollback (733)", () => {
+describe("mid-cast rollback (734)", () => {
   it("paying a spell you can't afford returns the exact earlier state", () => {
     const before = mainWithForest();
     let s = act(before, { kind: "cast", object: handCard(before, 0, "Big Colossus") });

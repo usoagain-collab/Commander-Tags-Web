@@ -238,22 +238,22 @@ const kw = (rule: string, runs: Runs, what: string, fields: Record<string, Field
 
 /** The 30 keywords of dg-card/1 v1 (docs/card-language.md, "Keywords"). */
 export const KEYWORDS: Record<string, KeywordDef> = {
-  flying: kw("702.9", "PR 3", "blocking restriction (combat)"),
-  "first strike": kw("702.7", "PR 3", "first-strike damage step (combat)"),
-  "double strike": kw("702.4", "PR 3", "deals damage in both damage steps (combat)"),
+  flying: kw("702.9", "now", "can be blocked only by creatures with flying or reach (702.9b)"),
+  "first strike": kw("702.7", "now", "deals combat damage in a first-strike damage step (510.4)"),
+  "double strike": kw("702.4", "now", "deals combat damage in both damage steps (702.4b)"),
   deathtouch: kw("702.2", "now", "any damage it deals to a creature destroys it (704.5h)"),
   lifelink: kw("702.15", "now", "damage it deals also gains its controller that much life"),
-  trample: kw("702.19", "PR 3", "excess combat damage to the player (combat)"),
-  vigilance: kw("702.20", "PR 3", "doesn't tap to attack (combat)"),
-  haste: kw("702.10", "now", "can use {T} abilities the turn it arrives (attacking is PR 3)"),
-  reach: kw("702.17", "PR 3", "can block flyers (combat)"),
-  menace: kw("702.110", "PR 3", "needs two blockers (combat)"),
+  trample: kw("702.19", "now", "damage beyond lethal to its blockers may go to the player or planeswalker (702.19b)"),
+  vigilance: kw("702.20", "now", "doesn't tap to attack (702.20b)"),
+  haste: kw("702.10", "now", "can attack and use {T} abilities the turn it arrives"),
+  reach: kw("702.17", "now", "can block creatures with flying (702.17b)"),
+  menace: kw("702.111", "now", "can't be blocked except by two or more creatures (702.111b)"),
   hexproof: kw("702.11", "now", "opponents' spells and abilities can't target it"),
   indestructible: kw("702.12", "now", "destroy and lethal damage don't put it in the graveyard"),
   flash: kw("702.8", "now", "cast any time you could cast an instant"),
-  defender: kw("702.3", "PR 3", "can't attack (combat)"),
+  defender: kw("702.3", "now", "can't attack (702.3b)"),
   ward: kw("702.21", "PR 4a", "a triggered counter-unless-pay", { cost: f("cost", true) }),
-  protection: kw("702.16", "now", "can't be targeted by, and damage is prevented from, what it has protection from (blocking and enchanting: PR 3 / 4c)", {
+  protection: kw("702.16", "now", "can't be targeted by, and damage is prevented from, what it has protection from and blocking (702.16f); enchanting and attaching: PR 4c", {
     from: f("any", true),
   }),
   flashback: kw("702.34", "now", "cast from your graveyard for its flashback cost, then exile it", { cost: f("cost", true) }),
@@ -270,11 +270,11 @@ export const KEYWORDS: Record<string, KeywordDef> = {
   crew: kw("702.122", "now", "tap creatures with total power N (the cost runs now; becoming a creature is a layer 4 effect, PR 4c)", {
     amount: f("number", true),
   }),
-  partner: kw("702.124", "PR 3", "two commanders (partner, partner with, friends forever, choose a Background, Doctor's companion)", {
+  partner: kw("702.124", "now", "two commanders (partner, partner with, friends forever, choose a Background, Doctor's companion)", {
     variant: f("string", false, ["partner", "with", "friendsForever", "chooseBackground", "doctorsCompanion", "background"]),
     with: f("string"),
   }),
-  companion: kw("702.139", "PR 3", "deck condition and the {3} special action (116.2g); the condition is written and schema-checked now", { condition: f("any", true) }),
+  companion: kw("702.139", "now", "deck condition and the {3} special action (116.2g); the condition is checked when the deck is built, not by the engine", { condition: f("any", true) }),
 };
 
 export const KEYWORD_NAMES = Object.keys(KEYWORDS);

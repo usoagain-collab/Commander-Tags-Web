@@ -208,7 +208,7 @@ const idsData = (ids: ObjectId[]): Val => ids.map((o) => ({ o }));
 const dataIds = (d: Val | null): ObjectId[] => objIds(valRefs(d ?? []));
 
 /** Damage (120.3): to a creature it's marked, to a planeswalker it removes loyalty, to a player it's life loss. */
-export function dealDamage(s0: GameState, ev: GameEvent[], source: ObjectId, to: Ref, amount: number): [GameState, number] {
+export function dealDamage(s0: GameState, ev: GameEvent[], source: ObjectId, to: Ref, amount: number, opts: { combat?: boolean } = {}): [GameState, number] {
   if (amount <= 0) return [s0, 0];
   let s = s0;
   const src = charsOf(s, source);
@@ -229,8 +229,15 @@ export function dealDamage(s0: GameState, ev: GameEvent[], source: ObjectId, to:
     if (s.seats[to.p]?.lost) return [s, 0];
     s = setSeat(s, to.p, { life: s.seats[to.p].life - amount });
     ev.push({ type: "lifeLoss", seat: to.p, amount });
+    // 903.10a, 704.6c: combat damage a commander deals to a player is counted, per commander card.
+    const from = maybeObj(s, source);
+    if (opts.combat && from?.isCommander) {
+      const total = (s.seats[to.p].commanderDamage[from.cardId] ?? 0) + amount;
+      s = setSeat(s, to.p, { commanderDamage: { ...s.seats[to.p].commanderDamage, [from.cardId]: total } });
+      ev.push({ type: "commanderDamage", seat: to.p, card: from.cardId, total });
+    }
   }
-  ev.push({ type: "damage", source, to, amount });
+  ev.push({ type: "damage", source, to, amount, ...(opts.combat ? { combat: true } : {}) });
   // 702.15b: lifelink. The source's controller gains that much life.
   if (src?.keywords.some((k) => k.keyword === "lifelink")) s = gainLife(s, ev, src.controller, amount);
   return [s, amount];

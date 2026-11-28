@@ -88,9 +88,11 @@ export type MoveOptions = {
  * Moves an object to another zone. Rule 400.7: it becomes a new object with a new id; the card behind it
  * keeps its cardId. Leaving the battlefield or stack stores its last known characteristics (LKI).
  */
-export function moveObject(s0: GameState, ev: GameEvent[], id: ObjectId, to: ZoneName, opts: MoveOptions = {}): [GameState, ObjectId] {
+export function moveObject(s0: GameState, ev: GameEvent[], id: ObjectId, dest: ZoneName, opts: MoveOptions = {}): [GameState, ObjectId] {
   let s = s0;
   const o = obj(s, id);
+  // 903.9b: a commander that would go to its owner's hand or library may go to the command zone instead.
+  const to: ZoneName = o.isCommander && (dest === "hand" || dest === "library") && s.seats[o.owner]?.commanderToCommandZone ? "command" : dest;
   // Last known information (113.7a, 608.2h): kept for every object that changes zones, until the turn ends.
   s = { ...s, lki: pmapSet(s.lki, id, chars(s, id)) };
   const fromSeat = zoneSeat(o);
@@ -140,7 +142,7 @@ export function drawCard(s0: GameState, ev: GameEvent[], seat: Seat): GameState 
   const top = lib[lib.length - 1];
   const card = obj(s0, top).cardId;
   const [s, newId] = moveObject(s0, ev, top, "hand");
-  ev.push({ type: "draw", seat, card, object: newId });
+  if (pmapGet(s.objects, newId)?.zone === "hand") ev.push({ type: "draw", seat, card, object: newId });
   return s;
 }
 
@@ -161,6 +163,35 @@ export function emptyPools(s0: GameState, ev: GameEvent[]): GameState {
     }
   }
   return s;
+}
+
+/** Creates a card object in a player's hand from outside the game (a companion, 116.2g). */
+export function createInHand(s0: GameState, def: GameObject["def"], owner: Seat): [GameState, ObjectId] {
+  const id = s0.nextObjectId;
+  const o: GameObject = {
+    id,
+    cardId: s0.nextCardId,
+    def,
+    owner,
+    controller: owner,
+    zone: "hand",
+    status: freshStatus(),
+    counters: {},
+    damage: 0,
+    deathtouchHit: false,
+    summoningSick: false,
+    attachedTo: null,
+    timestamp: s0.nextTimestamp,
+  };
+  const s: GameState = {
+    ...s0,
+    nextObjectId: id + 1,
+    nextCardId: s0.nextCardId + 1,
+    nextTimestamp: s0.nextTimestamp + 1,
+    objects: pmapSet(s0.objects, id, o),
+    zones: { ...s0.zones, hand: { ...s0.zones.hand, [owner]: [...s0.zones.hand[owner], id] } },
+  };
+  return [s, id];
 }
 
 /** Creates a new object directly on the battlefield (tokens, 111.1). */

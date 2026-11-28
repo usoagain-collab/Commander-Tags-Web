@@ -1,5 +1,5 @@
 // The special-action slot (rule 116.2). Special actions don't use the stack. Playing a land (116.2a) has its
-// own action kind and works in PR 1; every other one has its place here and is made to work only when a
+// own action kind and works in PR 1; the companion (116.2g) works since PR 3; every other one has its place here and is made to work only when a
 // top-500 card needs it (engine-design.md section 3).
 
 import type { SpecialKind } from "./types";
@@ -12,7 +12,7 @@ export const SPECIAL_ACTIONS: Record<SpecialKind, SpecialRow> = {
   ignoreStatic: { rule: "116.2d", what: "Take an action to ignore a static ability's effect for a while", phase1: "shape", works: false },
   circlingVultures: { rule: "116.2e", what: "Discard Circling Vultures", phase1: "no", works: false },
   suspend: { rule: "116.2f", what: "Exile a card with suspend from hand", phase1: "shape", works: false },
-  companion: { rule: "116.2g", what: "Pay {3} to put your companion into your hand", phase1: "yes", works: false }, // PR 3
+  companion: { rule: "116.2g", what: "Pay {3} to put your companion into your hand", phase1: "yes", works: true }, // PR 3: auto-pays {3}
   foretell: { rule: "116.2h", what: "Foretell", phase1: "shape", works: false },
   planarDie: { rule: "116.2i", what: "Roll the planar die", phase1: "no", works: false },
   conspiracy: { rule: "116.2j", what: "Turn a face-down conspiracy face up", phase1: "no", works: false },

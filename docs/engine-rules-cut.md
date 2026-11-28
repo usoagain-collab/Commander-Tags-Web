@@ -12,7 +12,7 @@ Written Nov 27, 2026. Status: **signed off by David, Nov 27, 2026 (8:26 PM HST).
 | Plan says | Rule | Checked | Result |
 | --- | --- | --- | --- |
 | Special actions | 116.2 | 2026 | **Correct.** "There are twelve special actions": 116.2a-k and 116.2m (no 116.2l). Listed in `engine-design.md` section 3. |
-| Casting steps | 601.2 | 2025 | Correct (601.2a-i). Rollback of an illegal cast points to "Handling Illegal Actions", which is **733** in 2026 (731 in 2025). |
+| Casting steps | 601.2 | 2025 | Correct (601.2a-i). Rollback of an illegal cast points to "Handling Illegal Actions", which is **734** in the Nov 6, 2026 rules (733 in June 2026, 731 in 2025). |
 | Triggers, APNAP | 603, 603.3b | 2025 | Correct. Also used: 603.2d (Panharmonicon), 603.4 (intervening if), 603.7 (delayed). |
 | Layers | 613, 613.1, 613.4 (7a-7d) | 2025 | Correct. Also used: 613.3 (CDAs first), **613.6 (an effect keeps applying once started; Humility)**, 613.10 (player effects). |
 | Dependency order | 613.8 | Nov 2026 | **Confirmed, unchanged.** 613.8a defines "depends on", 613.8b dependent effects wait and loops fall back to timestamps, 613.8c re-check after each effect. |
@@ -27,7 +27,7 @@ Written Nov 27, 2026. Status: **signed off by David, Nov 27, 2026 (8:26 PM HST).
 | Basic land mana | 305.6, 305.7 | 2025 | Correct (305.7 is Blood Moon's "loses all abilities from rules text"). |
 | Combat | 506-511 | 2025 | Correct: 506 combat phase, 507 beginning, 508 attackers, 509 blockers, 510 damage, 511 end. |
 | **Shortcuts** | plan says 730 | 2026 | **Wrong. Taking Shortcuts is 732** in the June 2026 rules (730 in 2025). |
-| **Undo** | plan says 729 | 2026 | **Wrong. 729 is Subgames in 2026.** There's no undo rule; the nearest is **733 Handling Illegal Actions**. Undo is our own policy (`engine-design.md` section 7). |
+| **Undo** | plan says 729 | 2026 | **Wrong. 729 is Subgames in 2026.** There's no undo rule; the nearest is **734 Handling Illegal Actions** (Nov 2026 numbering). Undo is our own policy (`engine-design.md` section 7). |
 | Monarch, initiative | not cited | 2026 contents | 2026 inserted **722 Preparation Cards** and moved the 72x rules up; 723 is Controlling Another Player, 724 Ending Turns and Phases, 727 Restarting the Game, 728 Rad Counters, 729 Subgames, 730 Merging, 731 Day and Night. Monarch and initiative are in that run; I'll confirm their numbers from the 2026 text. |
 
 **Lesson for later docs:** cite rule numbers with the CR date ("732, June 2026"), and the engine keeps them in one table (`src/lib/engine/rules-refs.ts`) so a renumbering is one edit.
@@ -56,7 +56,7 @@ Phase 1 = PRs 1 to 8: solo games against 1 to 3 Casual bots, the 500 most played
 | Multiplayer free-for-all, player leaving | 800, 806, 800.4a | 3, 4c |
 | Commander | 903 (not 903.12 Brawl) | 3 |
 | Mandatory loop detection | 104.4b | 4c |
-| Handling illegal actions (rollback) | 733 | 1 |
+| Handling illegal actions (rollback) | 734 | 1 |
 | Companion special action | 116.2g, 702 companion | 3 |
 
 ### Later (Phase 2 or when cards need it)

@@ -83,6 +83,7 @@ function build(pool: CardPool, setup: Setup): GameState {
     seats: plan.map((list) => ({ deck: list.map((x) => card(x.e)) })),
     firstSeat: setup.active ?? 0,
     libraryOrder: "asListed",
+    mulligans: false,
     table: { startingHand: 0 },
   }).state;
   const ev: GameEvent[] = [];
@@ -151,8 +152,35 @@ function idsFor(s: GameState, names: string[], candidates: ObjectId[]): ObjectId
   return names.map((n) => (ref(s, n, candidates.map((o) => ({ o })), used, 0) as { o: number }).o);
 }
 
+/** Turn-based questions `passTo` answers with their default (no attack, no blocks, the default split). */
+const TURN_ACTIONS = new Set(["declareAttackers", "declareBlockers", "assignCombatDamage", "commanderToCommandZone", "legendRule"]);
+
 function answerOf(s: GameState, m: Move): Choice | null {
   const d = s.pendingDecision!;
+  if ("attack" in m) {
+    // { attack: { "Grizzly Bears": "player:1" } }: each attacker by name, and what it attacks
+    const used = new Set<string>();
+    const pool = (d.candidates ?? []).map((o) => ({ o }));
+    return {
+      attacks: Object.entries(m.attack as Record<string, string>).map(([n, target]) => ({
+        attacker: (ref(s, n, pool, used, d.seat) as { o: number }).o,
+        target: target.startsWith("player:") ? { p: Number(target.slice(7)) } : ref(s, target, d.refs ?? [], new Set(), d.seat),
+      })),
+    };
+  }
+  if ("block" in m) {
+    // { block: [["Blue Drake", "Grizzly Bears@0"]] }: blocker, then the attacker it blocks
+    const used = new Set<string>();
+    const pool = (d.candidates ?? []).map((o) => ({ o }));
+    const attackers = (d.refs ?? []).slice();
+    return {
+      blocks: (m.block as [string, string][]).map(([b, a]) => ({
+        blocker: (ref(s, b, pool, used, d.seat) as { o: number }).o,
+        attacker: (ref(s, a, attackers, new Set(), d.seat) as { o: number }).o,
+      })),
+    };
+  }
+  if ("assign" in m) return { amounts: m.assign };
   if ("targets" in m) {
     const used = new Set<string>();
     return { targets: (m.targets as string[]).map((n) => ref(s, n, d.refs ?? [], used, d.seat)) };
@@ -223,6 +251,7 @@ function play(s0: GameState, m: Move, events: GameEvent[], failures: string[], w
       const p = s.pendingDecision;
       if (!p || (s.turn.activeSeat === want.seat && s.turn.step === want.step && p.kind === "priority")) break;
       if (p.kind === "chooseObjects" && p.purpose === "discard" && !s.resolving) s = send(s, p.seat, { kind: "answer", decision: p.id, choice: p.default ?? { objects: (p.candidates ?? []).slice(0, p.min) } }, events, where);
+      else if (TURN_ACTIONS.has(p.kind)) s = send(s, p.seat, { kind: "answer", decision: p.id, choice: p.default! }, events, where);
       else if (p.kind === "priority") s = send(s, p.seat, { kind: "pass" }, events, where);
       else throw new Error(`passTo stopped at a ${p.kind} decision`);
     }

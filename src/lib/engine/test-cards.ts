@@ -73,3 +73,60 @@ export function mixedDeck(size: number): CardDef[] {
   ];
   return Array.from({ length: size }, (_, i) => pool[i % pool.length]);
 }
+
+// ---------------------------------------------------------------- PR 3: combat keywords and commanders
+
+/** A plain creature with printed keywords (a tiny card script holding only keyword abilities). */
+export function creature(name: string, manaCost: string, pt: string, keywords: (string | Record<string, unknown>)[] = [], typeLine = "Creature — Test"): CardDef {
+  const [power, toughness] = pt.split("/");
+  const abilities = keywords.map((k) => (typeof k === "string" ? { kind: "keyword", keyword: k } : { kind: "keyword", ...k }));
+  return {
+    oracleId: `test-${name.toLowerCase().replace(/[^a-z]+/g, "-")}`,
+    layout: "normal",
+    faces: [face({ name, typeLine, manaCost, power, toughness })],
+    script: abilities.length ? ({ schema: "dg-card/1", oracleId: `test-${name}`, name, faces: [{ abilities }] } as unknown as CardDef["script"]) : null,
+  };
+}
+
+export const DRAKE = creature("Sky Drake", "{1}{U}", "2/2", ["flying"]);
+export const SPIDER = creature("Tall Spider", "{1}{G}", "1/3", ["reach"]);
+export const DUELIST = creature("Quick Duelist", "{1}{W}", "2/1", ["first strike"]);
+export const TWIN = creature("Twin Blade", "{R}", "3/3", ["double strike"]);
+export const STINGER = creature("Venom Stinger", "{B}", "1/1", ["deathtouch"]);
+export const LEECH = creature("Life Leech", "{1}{W}", "2/2", ["lifelink"]);
+export const RHINO = creature("Trample Rhino", "{2}{G}", "4/4", ["trample"]);
+export const GUARD = creature("Watch Guard", "{1}{W}", "2/3", ["vigilance"]);
+export const BRUTE = creature("Menace Brute", "{2}{B}", "3/3", ["menace"]);
+export const WALL = creature("Stone Wall", "{1}", "0/5", ["defender"], "Artifact Creature — Wall");
+export const RUNNER = creature("Hasty Runner", "{R}", "2/1", ["haste"]);
+export const WHITE_KNIGHT = creature("Pro-Black Knight", "{W}{W}", "2/2", [{ keyword: "protection", from: ["black"] }]);
+
+/** Commanders for tests: legendary creatures (903.3). */
+export const RAVAGER = creature("Ravager of the Wilds", "{1}{G}", "7/7", [], "Legendary Creature — Beast");
+export const PARTNER_A = creature("Partner Alpha", "{W}", "1/1", [{ keyword: "partner" }], "Legendary Creature — Human");
+export const PARTNER_B = creature("Partner Beta", "{U}", "1/1", [{ keyword: "partner" }], "Legendary Creature — Human");
+export const LEGEND = creature("Lone Legend", "{1}", "1/1", [], "Legendary Artifact Creature — Golem");
+export const COMPANION = creature("Faithful Companion", "{1}{G}", "3/3", [{ keyword: "companion", condition: "any" }]);
+
+/** Every combat keyword creature, for random games. */
+export const COMBAT_CARDS: CardDef[] = [DRAKE, SPIDER, DUELIST, TWIN, STINGER, LEECH, RHINO, GUARD, BRUTE, WALL, RUNNER, WHITE_KNIGHT, LEGEND];
+
+/** A mixed deck with combat keyword creatures mixed in (PR 3 random games). */
+export function combatDeck(size: number): CardDef[] {
+  const lands = [FOREST, MOUNTAIN, PLAINS, ISLAND, SWAMP];
+  return Array.from({ length: size }, (_, i) => (i % 2 === 0 ? lands[(i / 2) % lands.length] : i % 4 === 1 ? COMBAT_CARDS[Math.floor(i / 4) % COMBAT_CARDS.length] : mixedDeck(26)[i % 26]));
+}
+
+/** Simple targeted instants (tiny card scripts) for Commander tests. */
+function targetSpell(name: string, manaCost: string, step: string): CardDef {
+  return {
+    oracleId: `test-${name.toLowerCase().replace(/[^a-z]+/g, "-")}`,
+    layout: "normal",
+    faces: [face({ name, typeLine: "Instant", manaCost })],
+    script: { schema: "dg-card/1", oracleId: `test-${name}`, name, faces: [{ abilities: [{ kind: "spell", targets: [{ id: "t", select: { type: "creature" } }], effect: [{ [step]: "$t" }] }] }] } as unknown as CardDef["script"],
+  };
+}
+export const KILL = targetSpell("Test Kill", "{B}", "destroy");
+export const BOUNCE = targetSpell("Test Bounce", "{U}", "bounce");
+export const BANISH = targetSpell("Test Banish", "{W}", "exile");
+export const DEATHTOUCH_TRAMPLER = creature("Venom Rhino", "{2}{B}{G}", "5/5", ["deathtouch", "trample"]);
