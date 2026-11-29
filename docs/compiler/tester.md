@@ -34,6 +34,9 @@ A work packet `engine-cards/work/batch-NN.json` with each card's `oracleId`, `na
 - `{ "resolve": true }` passes priority until the top of the stack resolves.
 - `activate` takes `ability`: the index among the card's **activated** abilities in printed order (0 = first);
   mana abilities are used with `{ "mana": "Card", "ability": n, "color": "G" }`, indexed among its mana abilities.
+  A basic land type gives the land one fixed mana ability per type, in WUBRG order (305.6), before any printed mana
+  ability: Tundra (Plains Island) taps for {W} with ability 0 and {U} with ability 1. `color` only picks a color for an
+  ability that offers a choice ("one mana of any color", "{R} or {G}"); a fixed ability ignores it.
 - Answer questions with the moves in `scenario.ts` (`targets`, `choose`, `yes`, `modes`, `x`, `color`, ...).
   `{ "check": [...] }` mid-game runs checks without moving.
 

@@ -1,0 +1,226 @@
+{
+  "card": "4c6a0c30-b547-4eff-8ff4-0ca25803c076",
+  "name": "Urza's Saga",
+  "tests": [
+    {
+      "name": "enters with a lore counter; chapter I gives it {T}: Add {C}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Urza's Saga"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Urza's Saga"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "counters": "Urza's Saga",
+              "kind": "lore",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "mana": "Urza's Saga",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Urza's Saga"
+        }
+      ]
+    },
+    {
+      "name": "chapter II after the next draw step: {2}, {T} makes a Construct that counts artifacts",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Urza's Saga"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Urza's Saga"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "counters": "Urza's Saga",
+              "kind": "lore",
+              "is": 2
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Urza's Saga",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Construct",
+            "Urza's Saga"
+          ]
+        },
+        {
+          "chars": "Construct",
+          "power": 2,
+          "toughness": 2,
+          "types": [
+            "Artifact",
+            "Creature"
+          ]
+        },
+        {
+          "tapped": "Urza's Saga"
+        }
+      ]
+    },
+    {
+      "name": "chapter III finds a {0} or {1} artifact, then the Saga is sacrificed",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Urza's Saga",
+                "counters": {
+                  "lore": 2
+                }
+              }
+            ],
+            "library": [
+              "Island",
+              "Trinket",
+              "Big Colossus",
+              "Ornithopter",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "search"
+            },
+            {
+              "choices": [
+                "Trinket",
+                "Ornithopter"
+              ],
+              "notChoices": [
+                "Big Colossus",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Ornithopter"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ornithopter"
+          ],
+          "lacks": [
+            "Urza's Saga",
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Urza's Saga"
+          ]
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    }
+  ]
+}

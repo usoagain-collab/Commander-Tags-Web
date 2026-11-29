@@ -1,0 +1,134 @@
+{
+  "card": "67f43ac6-2a58-4b53-b5d7-0330e2a252e2",
+  "name": "Reflecting Pool",
+  "tests": [
+    {
+      "name": "adds a color another land of yours could produce",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Reflecting Pool",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Reflecting Pool",
+          "ability": 0,
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "tapped": "Reflecting Pool"
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "can't add a color none of your lands could produce (an opponent's Mountain doesn't count)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Reflecting Pool",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Reflecting Pool",
+            "ability": 0,
+            "color": "R"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Reflecting Pool",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "counts lands that are tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Reflecting Pool",
+              {
+                "card": "Swamp",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Reflecting Pool",
+          "ability": 0,
+          "color": "B"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "alone it produces nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Reflecting Pool"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Reflecting Pool",
+            "ability": 0,
+            "color": "U"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Reflecting Pool",
+          "is": false
+        }
+      ]
+    }
+  ]
+}
