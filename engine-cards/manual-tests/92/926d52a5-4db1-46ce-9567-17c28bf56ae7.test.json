@@ -1,0 +1,309 @@
+{
+  "card": "926d52a5-4db1-46ce-9567-17c28bf56ae7",
+  "name": "Weftstalker Ardent",
+  "tests": [
+    {
+      "name": "Weftstalker Ardent: another creature you control (Grizzly Bears) enters: 1 damage to each opponent",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Weftstalker Ardent",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39,
+            39
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Weftstalker Ardent: an artifact (Trinket) entering triggers it; an enchantment (Charm Bauble) doesn't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket",
+              "Charm Bauble"
+            ],
+            "battlefield": [
+              "Weftstalker Ardent",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                39
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Charm Bauble"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "life": [
+            40,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Weftstalker Ardent cast for {2}{R} doesn't trigger for itself entering",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Weftstalker Ardent"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Weftstalker Ardent"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Weftstalker Ardent"
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Weftstalker Ardent: an opponent's creature entering doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Weftstalker Ardent"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Weftstalker Ardent warp {R}: cast for one Mountain, exiled at the beginning of the next end step",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Weftstalker Ardent"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Weftstalker Ardent",
+          "via": "warp"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Weftstalker Ardent"
+              ]
+            },
+            {
+              "tapped": "Mountain"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Weftstalker Ardent"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Weftstalker Ardent"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Weftstalker Ardent warp can't be paid with no red mana (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Weftstalker Ardent"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Weftstalker Ardent",
+          "via": "warp"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Weftstalker Ardent"
+          ]
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

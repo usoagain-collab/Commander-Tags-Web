@@ -1,0 +1,208 @@
+{
+  "card": "df13dafb-f82e-42ac-b6dc-efe82af5db58",
+  "name": "Magus of the Wheel",
+  "tests": [
+    {
+      "name": "Magus of the Wheel: {1}{R},{T}, sacrifice it: each player discards their hand and draws seven",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Magus of the Wheel",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "hand": [
+              "Hill Giant",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Magus of the Wheel",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Magus of the Wheel"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 7,
+          "seat": 0
+        },
+        {
+          "handSize": 7,
+          "seat": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Magus of the Wheel",
+            "Grizzly Bears"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant",
+            "Forest"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 3,
+          "seat": 0
+        },
+        {
+          "librarySize": 3,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Magus of the Wheel: a tapped Magus can't activate (refused)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Magus of the Wheel",
+                "tapped": true
+              },
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Magus of the Wheel",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Magus of the Wheel"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Magus of the Wheel: a summoning-sick Magus can't activate (refused)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Magus of the Wheel",
+                "sick": true
+              },
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Magus of the Wheel",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Magus of the Wheel"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Magus of the Wheel: with only one Mountain the activation rolls back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Magus of the Wheel",
+              "Mountain"
+            ]
+          },
+          {
+            "hand": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Magus of the Wheel",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Magus of the Wheel"
+          ]
+        },
+        {
+          "tapped": "Magus of the Wheel",
+          "is": false
+        },
+        {
+          "handSize": 1,
+          "seat": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "78a48f4e-ba4c-4d8d-938a-9ddb342a885b",
+  "name": "Junji, the Midnight Sky",
+  "oracleHash": "64404fc02c338461",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "flying"
+        },
+        {
+          "kind": "keyword",
+          "keyword": "menace"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "dies",
+            "object": "self"
+          },
+          "modes": {
+            "count": 1,
+            "options": [
+              {
+                "text": "Each opponent discards two cards and loses 2 life.",
+                "effect": [
+                  {
+                    "forEach": {
+                      "player": "opponent",
+                      "as": "p",
+                      "do": [
+                        {
+                          "discard": {
+                            "amount": 2,
+                            "player": "$p"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "loseLife": {
+                      "amount": 2,
+                      "players": "opponent"
+                    }
+                  }
+                ]
+              },
+              {
+                "text": "Put target non-Dragon creature card from a graveyard onto the battlefield under your control. You lose 2 life.",
+                "targets": [
+                  {
+                    "id": "t",
+                    "select": {
+                      "zone": "graveyard",
+                      "kind": "card",
+                      "type": "creature",
+                      "not": {
+                        "subtype": "Dragon"
+                      }
+                    }
+                  }
+                ],
+                "effect": [
+                  {
+                    "returnToBattlefield": {
+                      "object": "$t",
+                      "underControlOf": "you"
+                    }
+                  },
+                  {
+                    "loseLife": {
+                      "amount": 2,
+                      "player": "you"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

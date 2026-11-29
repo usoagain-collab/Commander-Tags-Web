@@ -1,0 +1,220 @@
+{
+  "card": "dc600c06-8239-409e-b53d-20f813a3f5e7",
+  "name": "Grand Crescendo",
+  "tests": [
+    {
+      "name": "Grand Crescendo X=2: two 1/1 green and white Citizen tokens; your creatures gain indestructible",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grand Crescendo"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grand Crescendo"
+        },
+        {
+          "x": 2
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Citizen"
+          ],
+          "count": 7
+        },
+        {
+          "chars": "Citizen",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "G",
+            "W"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Citizen"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "Citizen",
+          "has": [
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Grand Crescendo X=0: no tokens, Grizzly Bears still gains indestructible",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grand Crescendo"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grand Crescendo"
+        },
+        {
+          "x": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Grand Crescendo: indestructible Grizzly Bears survives a Lightning Bolt",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grand Crescendo",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grand Crescendo"
+        },
+        {
+          "x": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "damage": "Grizzly Bears",
+          "is": 3
+        }
+      ]
+    },
+    {
+      "name": "Grand Crescendo X=3 can't be paid with four Plains: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grand Crescendo"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grand Crescendo"
+        },
+        {
+          "x": 3
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grand Crescendo"
+          ]
+        }
+      ]
+    }
+  ]
+}

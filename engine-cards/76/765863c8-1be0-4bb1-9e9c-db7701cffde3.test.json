@@ -1,0 +1,180 @@
+{
+  "card": "765863c8-1be0-4bb1-9e9c-db7701cffde3",
+  "name": "Lonely Sandbar",
+  "tests": [
+    {
+      "name": "Lonely Sandbar enters tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lonely Sandbar"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Lonely Sandbar"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Lonely Sandbar"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Lonely Sandbar"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lonely Sandbar entered tapped: next turn it taps for {U}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lonely Sandbar"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Lonely Sandbar"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Lonely Sandbar"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1,
+            "C": 0
+          }
+        },
+        {
+          "tapped": "Lonely Sandbar"
+        }
+      ]
+    },
+    {
+      "name": "Lonely Sandbar cycling {U}: discard it, draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lonely Sandbar"
+            ],
+            "battlefield": [
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Lonely Sandbar",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Lonely Sandbar"
+              ]
+            },
+            {
+              "tapped": "Island"
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Lonely Sandbar cycling can't be paid without {U} (only a Mountain)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lonely Sandbar"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Lonely Sandbar",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Lonely Sandbar"
+          ]
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

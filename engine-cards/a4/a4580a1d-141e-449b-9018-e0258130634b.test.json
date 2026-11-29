@@ -1,0 +1,153 @@
+{
+  "card": "a4580a1d-141e-449b-9018-e0258130634b",
+  "name": "Mikokoro, Center of the Sea",
+  "tests": [
+    {
+      "name": "Mikokoro taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mikokoro, Center of the Sea"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Mikokoro, Center of the Sea"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mikokoro {2},{T}: each player draws a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mikokoro, Center of the Sea",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "library": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mikokoro, Center of the Sea",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "tapped": "Mikokoro, Center of the Sea"
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Mikokoro {2} can't be paid with one other land",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mikokoro, Center of the Sea",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mikokoro, Center of the Sea",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Mikokoro, Center of the Sea",
+          "is": false
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "a tapped Mikokoro can't use its draw ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Mikokoro, Center of the Sea",
+                "tapped": true
+              },
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Mikokoro, Center of the Sea",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

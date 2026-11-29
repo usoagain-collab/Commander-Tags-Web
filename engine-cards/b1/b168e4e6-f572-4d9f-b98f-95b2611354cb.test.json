@@ -1,0 +1,234 @@
+{
+  "card": "b168e4e6-f572-4d9f-b98f-95b2611354cb",
+  "name": "Zopandrel, Hunger Dominus",
+  "tests": [
+    {
+      "name": "Zopandrel: at the beginning of your combat, your creatures' power and toughness double (Zopandrel 8/12, Grizzly Bears 4/4); the opponent's Hill Giant doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Zopandrel, Hunger Dominus",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Zopandrel, Hunger Dominus",
+          "power": 8,
+          "toughness": 12
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "keywords": "Zopandrel, Hunger Dominus",
+          "has": [
+            "reach"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Zopandrel: it triggers in an opponent's combat too, and the doubling ends at end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Zopandrel, Hunger Dominus"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Zopandrel, Hunger Dominus",
+              "power": 8,
+              "toughness": 12
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Zopandrel, Hunger Dominus",
+          "power": 4,
+          "toughness": 6
+        }
+      ]
+    },
+    {
+      "name": "Zopandrel: {G/P}{G/P} paid with two Forests, sacrifice Grizzly Bears and Savannah Lions: an indestructible counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Zopandrel, Hunger Dominus",
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Elvish Scout",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Zopandrel, Hunger Dominus",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "notChoices": [
+                "Zopandrel, Hunger Dominus"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Zopandrel, Hunger Dominus",
+          "kind": "indestructible",
+          "is": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "tapped": "Forest"
+        }
+      ]
+    },
+    {
+      "name": "Zopandrel: with only one other creature the indestructible ability rolls back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Zopandrel, Hunger Dominus",
+              "Grizzly Bears",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Zopandrel, Hunger Dominus",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "counters": "Zopandrel, Hunger Dominus",
+          "kind": "indestructible",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

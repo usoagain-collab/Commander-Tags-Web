@@ -1,0 +1,315 @@
+{
+  "card": "ee8c0b4c-03c5-4da5-b4f1-028c845384af",
+  "name": "Dreamtide Whale",
+  "tests": [
+    {
+      "name": "Dreamtide Whale enters with two time counters (vanishing 2)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dreamtide Whale"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Dreamtide Whale"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Dreamtide Whale"
+          ]
+        },
+        {
+          "counters": "Dreamtide Whale",
+          "kind": "time",
+          "is": 2
+        },
+        {
+          "chars": "Dreamtide Whale",
+          "power": 7,
+          "toughness": 5
+        }
+      ]
+    },
+    {
+      "name": "Dreamtide Whale vanishing: at your upkeep a time counter comes off (2 -> 1), it stays",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Dreamtide Whale",
+                "counters": {
+                  "time": 2
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Dreamtide Whale",
+          "kind": "time",
+          "is": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Dreamtide Whale"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Dreamtide Whale vanishing: removing the last time counter sacrifices it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Dreamtide Whale",
+                "counters": {
+                  "time": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Dreamtide Whale",
+              "kind": "time",
+              "is": 0
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Dreamtide Whale"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Dreamtide Whale: your second spell this turn proliferates (Grizzly Bears 1 -> 2 +1/+1 counters); the first spell doesn't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              {
+                "card": "Dreamtide Whale",
+                "counters": {
+                  "time": 2
+                }
+              },
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "counters": "Dreamtide Whale",
+          "kind": "time",
+          "is": 2
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Dreamtide Whale: an opponent casting their second spell also proliferates",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Dreamtide Whale",
+                "counters": {
+                  "time": 2
+                }
+              },
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Quick Thought",
+          "seat": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pass": true,
+          "seat": 0
+        },
+        {
+          "cast": "Quick Thought",
+          "seat": 1
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 2
+        }
+      ]
+    }
+  ]
+}

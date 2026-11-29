@@ -1,0 +1,310 @@
+{
+  "card": "acc9c16a-5e72-43bd-87e1-56a16aa892f5",
+  "name": "Haven of the Spirit Dragon",
+  "tests": [
+    {
+      "name": "Haven of the Spirit Dragon taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Haven of the Spirit Dragon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Haven of the Spirit Dragon",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Haven's colored mana pays the {R} of Ancient Dragon (a Dragon creature spell)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ancient Dragon"
+            ],
+            "battlefield": [
+              "Haven of the Spirit Dragon",
+              "Mountain",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ancient Dragon"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "tapped": "Haven of the Spirit Dragon"
+        }
+      ]
+    },
+    {
+      "name": "Haven's colored mana can't pay the {G} of Elvish Scout (not a Dragon)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Elvish Scout"
+            ],
+            "battlefield": [
+              "Haven of the Spirit Dragon",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Elvish Scout"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "tapped": "Haven of the Spirit Dragon",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Haven {2},{T}, sacrifice: return Ancient Dragon (not Grizzly Bears, not the opponent's Dragon) to hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Haven of the Spirit Dragon",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Ancient Dragon",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "graveyard": [
+              "Ancient Dragon"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Haven of the Spirit Dragon",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Ancient Dragon"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ],
+              "count": 1
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Ancient Dragon"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Haven of the Spirit Dragon",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Ancient Dragon"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Haven returns an Ugin planeswalker card (Ugin, the Ineffable)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Haven of the Spirit Dragon",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Ugin, the Ineffable"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Haven of the Spirit Dragon",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Ugin, the Ineffable"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Ugin, the Ineffable"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Haven with no Dragon or Ugin in the graveyard: the ability can't be activated",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Haven of the Spirit Dragon",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Haven of the Spirit Dragon",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Haven of the Spirit Dragon"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Haven's return ability can't be paid with one other land",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Haven of the Spirit Dragon",
+              "Island"
+            ],
+            "graveyard": [
+              "Ancient Dragon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Haven of the Spirit Dragon",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Ancient Dragon"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Haven of the Spirit Dragon"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Ancient Dragon"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,242 @@
+{
+  "card": "8ea46945-d5ab-4209-b473-4769e7b8b962",
+  "name": "Shrine of the Forsaken Gods",
+  "tests": [
+    {
+      "name": "Shrine of the Forsaken Gods taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shrine of the Forsaken Gods"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Shrine of the Forsaken Gods",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Shrine with seven lands (itself included): taps for {C}{C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shrine of the Forsaken Gods",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Shrine of the Forsaken Gods",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 2
+          }
+        },
+        {
+          "tapped": "Shrine of the Forsaken Gods"
+        }
+      ]
+    },
+    {
+      "name": "Shrine with six lands: the {C}{C} ability can't be activated",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shrine of the Forsaken Gods",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Shrine of the Forsaken Gods",
+            "ability": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Shrine of the Forsaken Gods",
+          "is": false
+        },
+        {
+          "pool": {
+            "C": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Shrine: an opponent's lands don't count toward seven",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shrine of the Forsaken Gods",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Shrine of the Forsaken Gods",
+            "ability": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Shrine of the Forsaken Gods",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Shrine's {C}{C} pays for a colorless spell (Big Colossus)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Big Colossus"
+            ],
+            "battlefield": [
+              "Shrine of the Forsaken Gods",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Shrine of the Forsaken Gods",
+          "ability": 1
+        },
+        {
+          "cast": "Big Colossus"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Big Colossus"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shrine's {C}{C} can't pay the {1} of Grizzly Bears (a green spell)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Shrine of the Forsaken Gods",
+              "Forest",
+              {
+                "card": "Island",
+                "tapped": true
+              },
+              {
+                "card": "Island",
+                "tapped": true
+              },
+              {
+                "card": "Island",
+                "tapped": true
+              },
+              {
+                "card": "Island",
+                "tapped": true
+              },
+              {
+                "card": "Island",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Shrine of the Forsaken Gods",
+          "ability": 1
+        },
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

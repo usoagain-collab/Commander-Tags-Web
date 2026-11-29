@@ -1,0 +1,227 @@
+{
+  "card": "8d286376-f386-43ab-a9bd-8478fb9e2497",
+  "name": "Light Up the Stage",
+  "tests": [
+    {
+      "name": "Light Up the Stage exiles the top two (Ornithopter, Plains); you can cast Ornithopter from exile",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Light Up the Stage"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Ornithopter",
+              "Plains",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Light Up the Stage"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Ornithopter",
+                "Plains"
+              ]
+            },
+            {
+              "librarySize": 1
+            }
+          ]
+        },
+        {
+          "cast": "Ornithopter"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Plains"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Light Up the Stage for its spectacle cost {R} after Lightning Bolt made the opponent lose life",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Light Up the Stage",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Ornithopter",
+              "Plains",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Light Up the Stage",
+          "via": "spectacle"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Ornithopter",
+            "Plains"
+          ]
+        },
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "tapped": "Mountain"
+        }
+      ]
+    },
+    {
+      "name": "Light Up the Stage's spectacle isn't available when no opponent lost life this turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Light Up the Stage"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "cast": "Light Up the Stage",
+            "via": "spectacle"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Light Up the Stage"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Light Up the Stage: the exiled Ornithopter can still be cast on your next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Light Up the Stage"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Ornithopter",
+              "Plains",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Light Up the Stage"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Ornithopter"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ornithopter"
+          ]
+        }
+      ]
+    }
+  ]
+}

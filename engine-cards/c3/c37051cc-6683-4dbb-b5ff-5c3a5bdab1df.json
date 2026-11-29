@@ -1,0 +1,71 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "c37051cc-6683-4dbb-b5ff-5c3a5bdab1df",
+  "name": "Painful Quandary",
+  "oracleHash": "87cc83a0b53e6afd",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "cast",
+            "by": "opponent",
+            "as": {
+              "player": "p"
+            }
+          },
+          "effect": [
+            {
+              "if": {
+                "exists": {
+                  "zone": "hand",
+                  "owner": "$p"
+                }
+              },
+              "then": [
+                {
+                  "may": {
+                    "player": "$p",
+                    "prompt": "Discard a card? If you don't, you lose 5 life.",
+                    "do": [
+                      {
+                        "discard": {
+                          "amount": 1,
+                          "player": "$p"
+                        }
+                      }
+                    ],
+                    "as": "d"
+                  }
+                },
+                {
+                  "if": {
+                    "not": "$d"
+                  },
+                  "then": [
+                    {
+                      "loseLife": {
+                        "amount": 5,
+                        "player": "$p"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "else": [
+                {
+                  "loseLife": {
+                    "amount": 5,
+                    "player": "$p"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": "\"Unless they discard a card\" (118.12): unless only pays mana and life, so it is a may for that player; a player with no cards in hand can't discard, so they lose 5 life."
+}

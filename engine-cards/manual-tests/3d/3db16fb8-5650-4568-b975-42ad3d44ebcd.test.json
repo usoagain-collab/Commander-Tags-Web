@@ -1,0 +1,287 @@
+{
+  "card": "3db16fb8-5650-4568-b975-42ad3d44ebcd",
+  "name": "Electro, Assaulting Battery",
+  "tests": [
+    {
+      "name": "Electro: casting Quick Thought (instant) adds {R}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Electro, Assaulting Battery",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Electro: casting Slow Thought (sorcery) adds {R}, a creature spell (Grizzly Bears) doesn't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Slow Thought",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Electro, Assaulting Battery",
+              "Swamp",
+              "Swamp",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "R": 0
+              }
+            }
+          ]
+        },
+        {
+          "cast": "Slow Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Electro: unspent red mana stays through combat to main phase 2, blue mana empties",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Electro, Assaulting Battery",
+              "Mountain",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Mountain",
+          "ability": 0
+        },
+        {
+          "mana": "Island",
+          "ability": 0
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1,
+            "U": 0
+          }
+        },
+        {
+          "keywords": "Electro, Assaulting Battery",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Electro leaves (Murder): pay X=2, he deals 2 damage to target player",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Electro, Assaulting Battery",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Electro, Assaulting Battery"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Electro, Assaulting Battery"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "x": 2
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "tapped": "Mountain"
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Electro leaves (Murder): declining to pay deals no damage",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Electro, Assaulting Battery",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Electro, Assaulting Battery"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

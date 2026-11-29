@@ -13,6 +13,7 @@ David's subscription. No Anthropic API use (David, Nov 29, 2026). Card rows come
 | Engine 0.8.0 (PR 192) | earlier manual | +19 | -19 | 568 of 875 (64.9%) |
 | B4 | 876-1000 | 66 | 59 | 634 of 1000 (63.4%) |
 | B5 | 1001-1125 | 73 | 52 | 707 of 1125 (62.8%) |
+| B6 | 1126-1250 | 62 | 63 | 769 of 1250 (61.5%) |
 
 ## Engine fixes found by the batches
 
@@ -33,6 +34,11 @@ David's subscription. No Anthropic API use (David, Nov 29, 2026). Card rows come
   they used to be skipped (Tezzeret, Cruel Captain). Engine 0.8.1.
 
 ## Known gaps to fix in a block PR
+
+- B6: a question inside a mana ability's effect is answered with its default (`runNow`), so "add two mana in any
+  combination" can't be written (Fire-Lit Thicket, Cascading Cataracts).
+- B6: a mana ability's amount must be a fixed number (Marwyn, Cabal Stronghold: "mana amount from a count").
+- B6: auto-pay sometimes taps a mana source whose other ability the player wants next (Dragon's Hoard, Homeward Path).
 
 - B5: player hexproof can be written (layer 6) but targeting never checks it for players (Shalai).
 - B5: `"defending"` passes the schema as a player but resolves to no one; use the attack target instead (Kozilek).

@@ -1,0 +1,370 @@
+{
+  "card": "69ddca4b-5cc0-45f3-b2e6-a047c8d601be",
+  "name": "Spymaster's Vault",
+  "tests": [
+    {
+      "name": "Spymaster's Vault with a Swamp: enters untapped, taps for {B}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Spymaster's Vault"
+            ],
+            "battlefield": [
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Spymaster's Vault"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Spymaster's Vault",
+              "is": false
+            }
+          ]
+        },
+        {
+          "mana": "Spymaster's Vault",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Spymaster's Vault without a Swamp (opponent's Swamp doesn't count): enters tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Spymaster's Vault"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Swamp"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Spymaster's Vault"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Spymaster's Vault"
+        }
+      ]
+    },
+    {
+      "name": "Spymaster's Vault entered tapped: next turn it taps for {B}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Spymaster's Vault"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Spymaster's Vault"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Spymaster's Vault",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Spymaster's Vault: one creature died (Bolted Savannah Lions); Grizzly Bears connives 1, discards the drawn Hill Giant, gets a +1/+1 counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Spymaster's Vault",
+              "Swamp",
+              "Mountain",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Dusk Imp"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Spymaster's Vault",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Dusk Imp"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Savannah Lions"
+          ]
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Spymaster's Vault: connive 1 discarding a land (drawn Island) gives no counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Spymaster's Vault",
+              "Swamp",
+              "Mountain",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ],
+            "library": [
+              "Island",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Spymaster's Vault",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Island"
+          ]
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Spymaster's Vault with no creature died this turn: connives 0, nothing drawn, no counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Spymaster's Vault",
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Spymaster's Vault",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Spymaster's Vault"
+        }
+      ]
+    },
+    {
+      "name": "Spymaster's Vault's connive ability can't be paid without {B} (only an Island)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Spymaster's Vault",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Spymaster's Vault",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Spymaster's Vault",
+          "is": false
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

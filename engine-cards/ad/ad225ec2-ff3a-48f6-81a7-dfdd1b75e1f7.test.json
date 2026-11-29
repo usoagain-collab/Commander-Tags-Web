@@ -1,0 +1,234 @@
+{
+  "card": "ad225ec2-ff3a-48f6-81a7-dfdd1b75e1f7",
+  "name": "Legion Leadership // Legion Stronghold",
+  "tests": [
+    {
+      "name": "Legion Leadership doubles Grizzly Bears' power (with a +1/+1 counter: 3 to 6) and gives it first strike",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Legion Leadership // Legion Stronghold"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Plains",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Legion Leadership"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 6,
+          "toughness": 3
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "first strike"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "first strike"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Legion Leadership: the doubling and first strike end at end of turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Legion Leadership // Legion Stronghold"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Legion Leadership"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "first strike"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Legion Stronghold enters tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Legion Leadership // Legion Stronghold"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Legion Leadership // Legion Stronghold",
+          "face": 1
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Legion Stronghold"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Legion Stronghold"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Legion Stronghold, after entering tapped, taps for {R} on your next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Legion Leadership // Legion Stronghold"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Legion Leadership // Legion Stronghold",
+          "face": 1
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Legion Stronghold",
+          "ability": 0,
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1,
+            "W": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Legion Stronghold, after entering tapped, taps for {W} on your next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Legion Leadership // Legion Stronghold"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Legion Leadership // Legion Stronghold",
+          "face": 1
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Legion Stronghold",
+          "ability": 0,
+          "color": "W"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "W": 1,
+            "R": 0
+          }
+        }
+      ]
+    }
+  ]
+}

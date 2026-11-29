@@ -1,0 +1,250 @@
+{
+  "card": "8c0520fa-276b-4d21-b4a9-dce1fce59f6b",
+  "name": "Shark Typhoon",
+  "tests": [
+    {
+      "name": "Shark Typhoon: casting Lightning Bolt (mana value 1) makes a 1/1 blue Shark with flying",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Shark Typhoon",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Shark"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Shark",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "U"
+          ],
+          "types": [
+            "Creature"
+          ]
+        },
+        {
+          "keywords": "Shark",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shark Typhoon: casting Charm Bauble (noncreature, mana value 1) also makes a 1/1 Shark",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Charm Bauble"
+            ],
+            "battlefield": [
+              "Shark Typhoon",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Charm Bauble"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Shark",
+          "power": 1,
+          "toughness": 1
+        }
+      ]
+    },
+    {
+      "name": "Shark Typhoon: casting Grizzly Bears (a creature) makes no Shark",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Shark Typhoon",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Shark"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shark Typhoon cycling with X=2 ({2}{1}{U}): draw a card and make a 2/2 flying Shark",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Shark Typhoon"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Shark Typhoon",
+          "ability": 0
+        },
+        {
+          "x": 2
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Shark Typhoon"
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "chars": "Shark",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "keywords": "Shark",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Shark Typhoon cycling can't be paid with one Island even at X=0 (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Shark Typhoon"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Shark Typhoon",
+          "ability": 0
+        },
+        {
+          "x": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Shark Typhoon"
+          ]
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

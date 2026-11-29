@@ -1,0 +1,275 @@
+{
+  "card": "8b21062e-97b0-4967-96df-30e8309f4fba",
+  "name": "Kogla, the Titan Ape",
+  "tests": [
+    {
+      "name": "Kogla enters and fights an opponent's Hill Giant: Hill Giant dies, Kogla has 3 damage; your own Elvish Scout isn't a choice",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Kogla, the Titan Ape"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Elvish Scout"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Kogla, the Titan Ape"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Elvish Scout"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "damage": "Kogla, the Titan Ape",
+          "is": 3
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kogla attacks: destroy target artifact or enchantment the defending player controls (Charm Bauble)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kogla, the Titan Ape",
+              "Ornithopter"
+            ]
+          },
+          {
+            "battlefield": [
+              "Charm Bauble",
+              "Trinket",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Kogla, the Titan Ape": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Charm Bauble",
+                "Trinket"
+              ],
+              "notChoices": [
+                "Ornithopter",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kogla {1}{G}: return target Human you control (Human Squire) to hand; Kogla gains indestructible until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kogla, the Titan Ape",
+              "Human Squire",
+              "Grizzly Bears",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Kogla, the Titan Ape",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Human Squire"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Savannah Lions"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Human Squire"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Kogla, the Titan Ape",
+              "has": [
+                "indestructible"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Human Squire"
+          ]
+        },
+        {
+          "keywords": "Kogla, the Titan Ape",
+          "lacks": [
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kogla's {1}{G} ability with no Human you control is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kogla, the Titan Ape",
+              "Grizzly Bears",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Human Squire"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Kogla, the Titan Ape",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Human Squire"
+          ]
+        }
+      ]
+    }
+  ]
+}

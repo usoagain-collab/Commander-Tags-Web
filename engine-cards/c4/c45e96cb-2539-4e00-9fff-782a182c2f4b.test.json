@@ -1,0 +1,381 @@
+{
+  "card": "c45e96cb-2539-4e00-9fff-782a182c2f4b",
+  "name": "Nezahal, Primal Tide",
+  "tests": [
+    {
+      "name": "Nezahal: the opponent casting Lightning Bolt (noncreature) draws Nezahal's controller a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nezahal, Primal Tide"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Nezahal: the opponent casting Grizzly Bears (a creature spell) draws nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nezahal, Primal Tide"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "handSize": 0,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Nezahal: its controller casting Quick Thought (own noncreature spell) draws nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Nezahal, Primal Tide",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Nezahal: no maximum hand size, its controller keeps 9 cards through cleanup",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "battlefield": [
+              "Nezahal, Primal Tide"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 9,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Nezahal: discard three cards to exile it; it returns tapped at the beginning of the next end step",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Island",
+              "Swamp",
+              "Forest",
+              "Plains"
+            ],
+            "battlefield": [
+              "Nezahal, Primal Tide"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Nezahal, Primal Tide",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Island",
+            "Swamp",
+            "Forest"
+          ]
+        },
+        {
+          "check": [
+            {
+              "handSize": 1
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Nezahal, Primal Tide"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Nezahal, Primal Tide"
+          ]
+        },
+        {
+          "tapped": "Nezahal, Primal Tide"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Island",
+            "Swamp",
+            "Forest"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Nezahal: with only two cards in hand the discard can't be paid: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Island",
+              "Swamp"
+            ],
+            "battlefield": [
+              "Nezahal, Primal Tide"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Nezahal, Primal Tide",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "handSize": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Nezahal, Primal Tide"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Nezahal can't be countered: Counterspell resolves and Nezahal still enters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Nezahal, Primal Tide"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Counterspell"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Nezahal, Primal Tide"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Counterspell",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Nezahal, Primal Tide"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "zone": "graveyard",
+              "seat": 1,
+              "has": [
+                "Counterspell"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Nezahal, Primal Tide"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Nezahal, Primal Tide"
+          ]
+        }
+      ]
+    }
+  ]
+}
