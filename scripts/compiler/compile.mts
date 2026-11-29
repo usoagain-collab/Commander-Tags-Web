@@ -11,7 +11,7 @@
 //                                         report; --push also upserts card_script_status (SUPABASE_DB_URL)
 //   npm run compiler -- tidy              after a batch: work/*.manual.json into manual.json, manual cards'
 //                                         tests to manual-tests/
-//   npm run compiler -- spot [N] [--seed S]  N random passing cards for the hands-on spot check
+//   npm run compiler -- spot [N] [--seed S] [--keep]  N random passing cards (--keep: same cards as the sheet) for the hands-on spot check
 //                                         (docs/compiler/spot-check.md)
 //   npm run compiler -- api [N]           writer and tester passes through the Anthropic API (ANTHROPIC_API_KEY);
 //                                         not for use until David approves the API bill (docs/engine-terms.md)
@@ -228,6 +228,35 @@ function tidy() {
   console.log(`manual.json: ${out.length} cards; ${moved} test files moved to manual-tests/`);
 }
 
+/** One ability's cost in plain words, so a reader doesn't have to know that "tap" means {T} or what cycling adds. */
+function costLine(a: Record<string, unknown>): string | null {
+  const part = (p: unknown): string => {
+    if (p === "tap") return "{T}";
+    if (p === "untap") return "{Q}";
+    if (typeof p === "string") return p.replace(/^tap$/, "{T}");
+    const o = p as Record<string, unknown>;
+    if ("payLife" in o) return `pay ${JSON.stringify(o.payLife)} life`;
+    const verb = Object.keys(o)[0];
+    const what = (o[verb] as { object?: string }) ?? {};
+    const it = what.object === "self" ? "this" : "a chosen " + JSON.stringify(what).replace(/[{}"]/g, "").slice(0, 60);
+    return `${verb} ${it}`;
+  };
+  const addWords = (x: unknown): string => {
+    const o = x as { oneOf?: string[] };
+    if (o && Array.isArray(o.oneOf)) return o.oneOf.map((c) => `{${c}}`).join(" or ");
+    return typeof x === "string" ? x : JSON.stringify(x).replace(/"/g, "");
+  };
+  const words = (c: unknown) => (Array.isArray(c) ? c : [c]).map(part).join(", ");
+  const KEYWORD_EXTRA: Record<string, string> = { cycling: "discard this card", ninjutsu: "return an unblocked attacker you control", equip: "(sorcery speed)" };
+  if (a.kind === "mana") return `Mana ability: ${a.cost === undefined ? "(no cost)" : words(a.cost)}: add ${addWords(a.add)}${a.if ? " (only while a condition holds)" : ", no condition"}`;
+  if (a.kind === "activated") return `Activated ability: ${a.cost === undefined ? "(no cost)" : words(a.cost)}${a.timing === "sorcery" ? " (sorcery speed)" : ""}`;
+  if (a.kind === "keyword" && a.cost !== undefined) {
+    const extra = KEYWORD_EXTRA[a.keyword as string];
+    return `${a.keyword} ${words(a.cost)}${extra ? (extra.startsWith("(") ? " " + extra : `: pay ${words(a.cost)} and ${extra}`) : ""}`;
+  }
+  return null;
+}
+
 /**
  * The hands-on gate (tab 7): N random automated cards from the queue (seeded, so the same sheet comes back), each
  * with its rules text, its script and the names of its test games, for a person to read against the rules and
@@ -243,7 +272,17 @@ function spot(args: string[]) {
   const passing = checkAll().filter((r) => r.status === "automated" && inQueue.has(r.oracleId));
   const picks: CardResult[] = [];
   const left = [...passing];
-  while (picks.length < n && left.length) picks.push(left.splice(Math.floor(rand() * left.length), 1)[0]);
+  const sheet = join(ROOT, "../docs/compiler/spot-check.md");
+  if (args.includes("--keep") && existsSync(sheet)) {
+    // the same cards as the sheet already there (after a fix, or to reprint it in a new layout)
+    const names = [...readFileSync(sheet, "utf8").matchAll(/^## \d+\. (.+)$/gm)].map((m) => m[1]);
+    for (const name of names) {
+      const r = passing.find((x) => x.name === name);
+      if (r) picks.push(r);
+      else console.log(`${name} no longer passes; left out`);
+    }
+  }
+  while (picks.length < n && left.length && !args.includes("--keep")) picks.push(left.splice(Math.floor(rand() * left.length), 1)[0]);
   picks.sort((a, b) => a.name.localeCompare(b.name));
   const byId = new Map(printed.map((p) => [p.oracleId, p]));
   const out = [
@@ -258,6 +297,9 @@ function spot(args: string[]) {
     const p = byId.get(r.oracleId)!;
     out.push(`## ${i + 1}. ${p.name}`, "", `Scryfall: https://scryfall.com/search?q=oracleid%3A${p.oracleId}`, "");
     for (const f of p.faces) out.push(`**${f.name}** ${f.manaCost ?? ""} · ${f.typeLine}`, "", "> " + (f.oracleText ?? "(no rules text)").replace(/\n/g, "\n> "), "");
+    const faces = (scripts.get(r.oracleId) as { faces: { abilities?: Record<string, unknown>[] }[] }).faces;
+    const costs = faces.flatMap((f) => (f.abilities ?? []).map(costLine).filter((x): x is string => !!x));
+    if (costs.length) out.push("Costs as the engine reads them:", ...costs.map((c) => `- ${c}`), "");
     out.push("Tests:", ...(suites.get(r.oracleId)?.tests ?? []).map((t) => `- ${t.name}${t.pending ? " (pending)" : ""}`), "");
     out.push("<details><summary>Script</summary>", "", "```json", JSON.stringify((scripts.get(r.oracleId) as { faces: unknown }).faces, null, 1), "```", "</details>", "", "Right / wrong: ____", "");
   });

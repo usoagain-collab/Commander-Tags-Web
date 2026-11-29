@@ -1,8 +1,19 @@
 # Card compiler spot check (PR 6)
 
-25 cards picked at random from the 301 that pass (seed 6). For each: read the
+25 cards picked at random from the 301 that passed (seed 6; reprinted with `spot --keep`). For each: read the
 rules text and the card's Scryfall rulings, then the script and the tests. Mark it right or wrong; a wrong card
 gets a test that would have caught it. Gate: at most 1 wrong.
+
+## Result (David, Nov 29, 2026)
+
+7 of 25 marked wrong (7, 9, 11, 16, 18, 23, 25); the gate allows 1. Rechecked each against the engine: the scripts
+for 7, 9, 11, 16, 18 and 25 already did what David expected, but the sheet didn't show it. The tests never tried a
+check land that entered tapped, a fetch land that was already tapped, or cycling without the mana, and the raw JSON
+writes {T} as `"tap"` and leaves cycling's {3} plus discard to the engine. Each now has a test that fails if the
+script is wrong (checked by breaking the script), and every card shows a "Costs as the engine reads them" line. A
+scan of all 409 scripts (tap costs, mana in costs, conditions on mana abilities, colors a land adds, keyword costs,
+additional costs) found no card with these faults. 23 (Sun Titan): no fault found; waiting on what David saw.
+
 
 ## 1. Bayou
 
@@ -29,7 +40,7 @@ Tests:
 ```
 </details>
 
-Right / wrong: ____
+Result: right (David).
 
 ## 2. Big Score
 
@@ -81,7 +92,7 @@ Tests:
 ```
 </details>
 
-Right / wrong: ____
+Result: right (David).
 
 ## 3. Brainstorm
 
@@ -130,7 +141,7 @@ Tests:
 ```
 </details>
 
-Right / wrong: ____
+Result: right (David).
 
 ## 4. Branching Evolution
 
@@ -171,7 +182,7 @@ Tests:
 ```
 </details>
 
-Right / wrong: ____
+Result: right (David).
 
 ## 5. Chaos Warp
 
@@ -261,7 +272,7 @@ Tests:
 ```
 </details>
 
-Right / wrong: ____
+Result: right (David).
 
 ## 6. Cinder Glade
 
@@ -313,7 +324,7 @@ Tests:
 ```
 </details>
 
-Right / wrong: ____
+Result: right (David).
 
 ## 7. Clifftop Retreat
 
@@ -324,11 +335,16 @@ Scryfall: https://scryfall.com/search?q=oracleid%3Ad7faa3c8-46cf-46b2-bfa4-89000
 > This land enters tapped unless you control a Mountain or a Plains.
 > {T}: Add {R} or {W}.
 
+Costs as the engine reads them:
+- Mana ability: {T}: add {R} or {W}, no condition
+
 Tests:
 - with a Mountain: enters untapped and taps for {R}
 - with a Plains: enters untapped and pays {W} for a spell
 - with only a Island: enters tapped
 - under Blood Moon it loses the ability before it enters (614.12): untapped, taps for {R}
+- entered tapped (only an Island): next turn it still taps for {W}
+- entered tapped (only an Island): next turn it still taps for {R}
 
 <details><summary>Script</summary>
 
@@ -378,7 +394,7 @@ Tests:
 ```
 </details>
 
-Right / wrong: ____
+Result: David: wrong, it needs to tap for either color whatever happened with the untapped condition. Checked: the condition only decides whether it enters tapped; the mana ability has no condition. New tests: it enters tapped with only an Island, then taps for {W}, and for {R}, the next turn.
 
 ## 8. Dispatch
 
@@ -441,7 +457,7 @@ Tests:
 ```
 </details>
 
-Right / wrong: ____
+Result: right (David).
 
 ## 9. Foreboding Ruins
 
@@ -452,11 +468,16 @@ Scryfall: https://scryfall.com/search?q=oracleid%3A5c87e2fa-77f1-4978-b25f-f14d2
 > As this land enters, you may reveal a Swamp or Mountain card from your hand. If you don't, this land enters tapped.
 > {T}: Add {B} or {R}.
 
+Costs as the engine reads them:
+- Mana ability: {T}: add {B} or {R}, no condition
+
 Tests:
 - reveal a Swamp: enters untapped, taps for B
 - reveal a Mountain: enters untapped, taps for R
 - choosing not to reveal: enters tapped
 - no Swamp or Mountain in hand: enters tapped
+- entered tapped (nothing revealed): next turn it still taps for {B}
+- entered tapped (nothing revealed): next turn it still taps for {R}
 
 <details><summary>Script</summary>
 
@@ -530,7 +551,7 @@ Tests:
 ```
 </details>
 
-Right / wrong: ____
+Result: David: wrong, same as 7. Checked: same as 7. New tests: nothing revealed, it enters tapped, then taps for {B}, and for {R}, the next turn.
 
 ## 10. Lightning Greaves
 
@@ -540,6 +561,9 @@ Scryfall: https://scryfall.com/search?q=oracleid%3Aca204b66-8d0c-431a-8d34-282f7
 
 > Equipped creature has haste and shroud. (It can't be the target of spells or abilities.)
 > Equip {0}
+
+Costs as the engine reads them:
+- equip {0} (sorcery speed)
 
 Tests:
 - equip {0} attaches it to a creature you control
@@ -587,7 +611,7 @@ Tests:
 ```
 </details>
 
-Right / wrong: ____
+Result: right (David).
 
 ## 11. Marsh Flats
 
@@ -597,11 +621,16 @@ Scryfall: https://scryfall.com/search?q=oracleid%3Adab520d0-20b4-4273-ba6b-eb07f
 
 > {T}, Pay 1 life, Sacrifice this land: Search your library for a Plains or Swamp card, put it onto the battlefield, then shuffle.
 
+Costs as the engine reads them:
+- Activated ability: {T}, pay 1 life, sacrifice this
+
 Tests:
 - pay 1 life, sacrifice: Plains onto the battlefield untapped
 - finds a Swamp card too
 - nothing to find: the life and the land are still paid
 - finds a nonbasic with the land type (Godless Shrine)
+- {T} is part of the cost: an already tapped one can't be activated
+- activating it taps it: it's in the graveyard and the life is paid
 
 <details><summary>Script</summary>
 
@@ -652,7 +681,7 @@ Tests:
 ```
 </details>
 
-Right / wrong: ____
+Result: David: wrong, {T} must be part of the cost. Checked: the cost is {T}, pay 1 life, sacrifice it ("tap" in the script is {T}). New tests: a tapped one can't be activated; activating an untapped one works.
 
 ## 12. Nature's Lore
 
@@ -702,7 +731,7 @@ Tests:
 ```
 </details>
 
-Right / wrong: ____
+Result: right (David).
 
 ## 13. Night's Whisper
 
@@ -742,7 +771,7 @@ Tests:
 ```
 </details>
 
-Right / wrong: ____
+Result: right (David).
 
 ## 14. Phyrexian Arena
 
@@ -788,7 +817,7 @@ Tests:
 ```
 </details>
 
-Right / wrong: ____
+Result: right (David).
 
 ## 15. Pongify
 
@@ -842,7 +871,7 @@ Tests:
 ```
 </details>
 
-Right / wrong: ____
+Result: right (David).
 
 ## 16. Prismatic Vista
 
@@ -852,10 +881,15 @@ Scryfall: https://scryfall.com/search?q=oracleid%3A032b8a0d-491a-4a12-ab9f-68901
 
 > {T}, Pay 1 life, Sacrifice this land: Search your library for a basic land card, put it onto the battlefield, then shuffle.
 
+Costs as the engine reads them:
+- Activated ability: {T}, pay 1 life, sacrifice this
+
 Tests:
 - pay 1 life, sacrifice: a basic land onto the battlefield untapped, then shuffle
 - finding nothing is allowed (no basic in the library)
 - it has no mana ability
+- {T} is part of the cost: an already tapped one can't be activated
+- activating it taps it: it's in the graveyard and the life is paid
 
 <details><summary>Script</summary>
 
@@ -904,7 +938,7 @@ Tests:
 ```
 </details>
 
-Right / wrong: ____
+Result: David: wrong, same as 11. Checked and tested the same way as 11.
 
 ## 17. Pyroblast
 
@@ -994,7 +1028,7 @@ Tests:
 ```
 </details>
 
-Right / wrong: ____
+Result: right (David).
 
 ## 18. Savai Triome
 
@@ -1006,11 +1040,16 @@ Scryfall: https://scryfall.com/search?q=oracleid%3A00625242-9348-4ef4-b975-f2ac8
 > This land enters tapped.
 > Cycling {3} ({3}, Discard this card: Draw a card.)
 
+Costs as the engine reads them:
+- cycling {3}: pay {3} and discard this card
+
 Tests:
 - enters tapped
 - has its land types: ability 0 is {W}, ability 2 is {R} (305.6)
 - ability 2 adds {R}
 - cycling {3}: discard it, draw a card
+- cycling costs {3} as well as the discard: with only two lands it can't be paid
+- cycling with no lands at all can't be paid
 
 <details><summary>Script</summary>
 
@@ -1040,7 +1079,7 @@ Tests:
 ```
 </details>
 
-Right / wrong: ____
+Result: David: wrong, cycling is pay {3} and discard, not just discard. Checked: the engine's cycling keyword pays {3} and discards the card. New tests: with two lands, or none, cycling can't be paid and the card stays in hand.
 
 ## 19. Seat of the Synod
 
@@ -1049,6 +1088,9 @@ Scryfall: https://scryfall.com/search?q=oracleid%3A39451b4d-cd7a-40da-b457-cb51b
 **Seat of the Synod**  · Artifact Land
 
 > {T}: Add {U}.
+
+Costs as the engine reads them:
+- Mana ability: {T}: add {U}, no condition
 
 Tests:
 - taps for {U}
@@ -1072,7 +1114,7 @@ Tests:
 ```
 </details>
 
-Right / wrong: ____
+Result: right (David).
 
 ## 20. Shamanic Revelation
 
@@ -1133,7 +1175,7 @@ Tests:
 ```
 </details>
 
-Right / wrong: ____
+Result: right (David).
 
 ## 21. Stomping Ground
 
@@ -1184,7 +1226,7 @@ Tests:
 ```
 </details>
 
-Right / wrong: ____
+Result: right (David).
 
 ## 22. Stormcarved Coast
 
@@ -1194,6 +1236,9 @@ Scryfall: https://scryfall.com/search?q=oracleid%3A4722105b-0085-4bb8-bca1-9de0d
 
 > This land enters tapped unless you control two or more other lands.
 > {T}: Add {U} or {R}.
+
+Costs as the engine reads them:
+- Mana ability: {T}: add {U} or {R}, no condition
 
 Tests:
 - with two other lands it enters untapped and taps for {U}
@@ -1246,7 +1291,7 @@ Tests:
 ```
 </details>
 
-Right / wrong: ____
+Result: right (David).
 
 ## 23. Sun Titan
 
@@ -1352,7 +1397,7 @@ Tests:
 ```
 </details>
 
-Right / wrong: ____
+Result: David: wrong, no reason given. Checked against the rules text and rulings (permanent card, mana value 3 or less, your graveyard only, the choice is made on resolution, triggers on entering and on attacking): no fault found. Waiting on David to say what he saw.
 
 ## 24. Underground Sea
 
@@ -1379,7 +1424,7 @@ Tests:
 ```
 </details>
 
-Right / wrong: ____
+Result: right (David).
 
 ## 25. Wooded Foothills
 
@@ -1389,10 +1434,15 @@ Scryfall: https://scryfall.com/search?q=oracleid%3A6587a463-a108-4854-b6d1-944e8
 
 > {T}, Pay 1 life, Sacrifice this land: Search your library for a Mountain or Forest card, put it onto the battlefield, then shuffle.
 
+Costs as the engine reads them:
+- Activated ability: {T}, pay 1 life, sacrifice this
+
 Tests:
 - pay 1 life, sacrifice: Mountain onto the battlefield untapped
 - finds a Forest card too
 - nothing to find: the life and the land are still paid
+- {T} is part of the cost: an already tapped one can't be activated
+- activating it taps it: it's in the graveyard and the life is paid
 
 <details><summary>Script</summary>
 
@@ -1443,4 +1493,4 @@ Tests:
 ```
 </details>
 
-Right / wrong: ____
+Result: David: wrong, same as 11. Checked and tested the same way as 11.
