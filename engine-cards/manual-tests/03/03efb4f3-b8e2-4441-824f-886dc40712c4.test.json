@@ -1,0 +1,207 @@
+{
+  "card": "03efb4f3-b8e2-4441-824f-886dc40712c4",
+  "name": "Mesmeric Orb",
+  "tests": [
+    {
+      "name": "Mesmeric Orb: the opponent's tapped Forest untaps in their untap step, so they mill a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mesmeric Orb"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Forest",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Island"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 9,
+          "seat": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Mesmeric Orb: two tapped permanents untapping mill two",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mesmeric Orb"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Forest",
+                "tapped": true
+              },
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "orderTriggers"
+          }
+        },
+        {
+          "default": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 2
+        },
+        {
+          "librarySize": 7,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Mesmeric Orb: Dramatic Reversal untapping your Trinket makes you mill one",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dramatic Reversal"
+            ],
+            "battlefield": [
+              "Mesmeric Orb",
+              {
+                "card": "Trinket",
+                "tapped": true
+              },
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Dramatic Reversal"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "tapped": "Trinket",
+              "is": false
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Dramatic Reversal",
+            "Island"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 9,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Mesmeric Orb: nothing tapped, nothing milled",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mesmeric Orb"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "librarySize": 10,
+          "seat": 1
+        }
+      ]
+    }
+  ]
+}

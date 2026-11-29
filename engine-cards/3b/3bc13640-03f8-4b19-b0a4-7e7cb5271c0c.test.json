@@ -1,0 +1,198 @@
+{
+  "card": "3bc13640-03f8-4b19-b0a4-7e7cb5271c0c",
+  "name": "Hour of Reckoning",
+  "tests": [
+    {
+      "name": "Hour of Reckoning destroys Rampaging Baloths and seat 1's Hill Giant but not the Beast token Baloths made",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hour of Reckoning",
+              "Forest"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Rampaging Baloths"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Beast"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Hour of Reckoning"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Beast"
+          ],
+          "lacks": [
+            "Rampaging Baloths"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Rampaging Baloths",
+            "Hour of Reckoning"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hour of Reckoning with convoke: four Plains plus tapping Grizzly Bears, Savannah Lions and Hill Giant pay {4}{W}{W}{W}; all three then die",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hour of Reckoning"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hour of Reckoning"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Savannah Lions",
+            "Hill Giant",
+            "Hour of Reckoning"
+          ],
+          "count": 4
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ],
+          "count": 4
+        }
+      ]
+    },
+    {
+      "name": "Hour of Reckoning can't be paid with four Plains and two creatures (6 of 7): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hour of Reckoning"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hour of Reckoning"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hour of Reckoning"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ]
+        }
+      ]
+    }
+  ]
+}

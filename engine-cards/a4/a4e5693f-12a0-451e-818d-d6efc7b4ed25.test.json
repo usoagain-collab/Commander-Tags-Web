@@ -1,0 +1,258 @@
+{
+  "card": "a4e5693f-12a0-451e-818d-d6efc7b4ed25",
+  "name": "Decimate",
+  "tests": [
+    {
+      "name": "Decimate destroys seat 1's Trinket, Grizzly Bears, Charm Bauble and Plains",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Decimate"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Grizzly Bears",
+              "Charm Bauble",
+              "Plains"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Decimate"
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "targets": [
+            "Plains"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket",
+            "Grizzly Bears",
+            "Charm Bauble",
+            "Plains"
+          ],
+          "count": 4
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Decimate"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Decimate with no enchantment on the battlefield can't be cast (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Decimate"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Grizzly Bears",
+              "Plains"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Decimate"
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Decimate"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket",
+            "Grizzly Bears",
+            "Plains"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Decimate may choose seat 1's Ornithopter as both the artifact and the creature (115.3)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Decimate"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ornithopter",
+              "Charm Bauble",
+              "Plains"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Decimate"
+        },
+        {
+          "targets": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "targets": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "targets": [
+            "Plains"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Ornithopter",
+            "Charm Bauble",
+            "Plains"
+          ],
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Decimate is a sorcery: refused on seat 1's turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Decimate"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Grizzly Bears",
+              "Charm Bauble",
+              "Plains"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "cast": "Decimate",
+            "seat": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Decimate"
+          ]
+        }
+      ]
+    }
+  ]
+}

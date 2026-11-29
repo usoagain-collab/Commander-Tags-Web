@@ -1,0 +1,259 @@
+{
+  "card": "d1a60f44-7696-49ee-91fb-cab5b3102962",
+  "name": "Wurmcoil Engine",
+  "tests": [
+    {
+      "name": "Wurmcoil Engine blocks Big Colossus: deathtouch kills it, lifelink gains 6, Wurmcoil dies and leaves two 3/3 Phyrexian Wurm artifact tokens",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wurmcoil Engine"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Big Colossus": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Wurmcoil Engine",
+              "Big Colossus"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Wurmcoil Engine"
+              ]
+            },
+            {
+              "zone": "graveyard",
+              "seat": 1,
+              "has": [
+                "Big Colossus"
+              ]
+            },
+            {
+              "life": [
+                46,
+                40
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Phyrexian Wurm"
+          ],
+          "count": 2
+        },
+        {
+          "chars": "Phyrexian Wurm",
+          "power": 3,
+          "toughness": 3,
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "colors": []
+        }
+      ]
+    },
+    {
+      "name": "Wurmcoil Engine destroyed by Murder dies: exactly two Phyrexian Wurm tokens are created",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Wurmcoil Engine",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Wurmcoil Engine"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Phyrexian Wurm"
+          ],
+          "count": 5
+        },
+        {
+          "event": "tokenCreated",
+          "times": 2
+        }
+      ]
+    },
+    {
+      "name": "Wurmcoil Engine attacks unblocked: 6 damage and its controller gains 6",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wurmcoil Engine"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Wurmcoil Engine": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            46,
+            34
+          ]
+        },
+        {
+          "keywords": "Wurmcoil Engine",
+          "has": [
+            "deathtouch",
+            "lifelink"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wurmcoil Engine exiled (Swords to Plowshares) doesn't die: no Wurm tokens",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Swords to Plowshares"
+            ],
+            "battlefield": [
+              "Wurmcoil Engine",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Swords to Plowshares"
+        },
+        {
+          "targets": [
+            "Wurmcoil Engine"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Wurmcoil Engine"
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Phyrexian Wurm"
+          ],
+          "count": 1
+        },
+        {
+          "life": [
+            46,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

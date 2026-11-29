@@ -1,0 +1,192 @@
+{
+  "card": "751f22bc-bcea-4213-a37b-b5f72448a4c4",
+  "name": "The Reality Chip",
+  "tests": [
+    {
+      "name": "The Reality Chip attached to Grizzly Bears: it isn't a creature, and the top card of the library (Savannah Lions) can be cast",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "The Reality Chip",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Plains"
+            ],
+            "library": [
+              "Savannah Lions",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "The Reality Chip",
+          "notTypes": [
+            "Creature"
+          ],
+          "types": [
+            "Artifact"
+          ]
+        },
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Savannah Lions"
+          }
+        }
+      ]
+    },
+    {
+      "name": "The Reality Chip attached: a land on top of the library (Forest) can be played",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "The Reality Chip",
+                "attachedTo": "Grizzly Bears"
+              }
+            ],
+            "library": [
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "legal": {
+            "kind": "playLand",
+            "card": "Forest"
+          }
+        }
+      ]
+    },
+    {
+      "name": "The Reality Chip unattached (a creature) doesn't let you cast the top card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Reality Chip",
+              "Plains"
+            ],
+            "library": [
+              "Savannah Lions",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "The Reality Chip",
+          "types": [
+            "Creature"
+          ]
+        },
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Savannah Lions"
+          },
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "The Reality Chip's reconfigure {2}{U} attaches it to Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Reality Chip",
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Reality Chip",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "The Reality Chip",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "The Reality Chip",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Reality Chip's reconfigure with only two Islands is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Reality Chip",
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Reality Chip",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "The Reality Chip",
+          "to": null
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

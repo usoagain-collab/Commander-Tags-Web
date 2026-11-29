@@ -1,0 +1,174 @@
+{
+  "card": "326ba371-124c-4949-a048-3a0c8962e567",
+  "name": "Barren Moor",
+  "tests": [
+    {
+      "name": "Barren Moor enters tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Barren Moor"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Barren Moor"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Barren Moor"
+        }
+      ]
+    },
+    {
+      "name": "Barren Moor entered tapped; next turn it taps for {B}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Barren Moor"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Barren Moor"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Barren Moor",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1
+          }
+        },
+        {
+          "tapped": "Barren Moor"
+        }
+      ]
+    },
+    {
+      "name": "Barren Moor cycling {B}: discard it, draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Barren Moor"
+            ],
+            "battlefield": [
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Barren Moor",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Barren Moor"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Island"
+          ],
+          "lacks": [
+            "Barren Moor"
+          ]
+        },
+        {
+          "librarySize": 9
+        },
+        {
+          "tapped": "Swamp"
+        }
+      ]
+    },
+    {
+      "name": "Barren Moor cycling {B} can't be paid with an Island (wrong color)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Barren Moor"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Barren Moor",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Barren Moor"
+          ]
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

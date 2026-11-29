@@ -1,0 +1,210 @@
+{
+  "card": "2550099d-b3e2-4eb6-9f36-0fc412828ca6",
+  "name": "Rivendell",
+  "tests": [
+    {
+      "name": "Rivendell enters untapped while you control a legendary creature (Lone Legend)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rivendell"
+            ],
+            "battlefield": [
+              "Lone Legend"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Rivendell"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Rivendell",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Rivendell enters tapped when only the opponent controls a legendary creature (Rivendell itself is a legendary land, not a creature)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rivendell"
+            ],
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ancient Dragon"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Rivendell"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Rivendell"
+        }
+      ]
+    },
+    {
+      "name": "Rivendell entered tapped; next turn it taps for {U}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rivendell"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Rivendell"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Rivendell",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1
+          }
+        },
+        {
+          "tapped": "Rivendell"
+        }
+      ]
+    },
+    {
+      "name": "Rivendell: {1}{U},{T} with a legendary creature scries 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rivendell",
+              "Island",
+              "Island",
+              "Lone Legend"
+            ],
+            "library": [
+              "Forest",
+              "Mountain",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Rivendell",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "tapped": "Rivendell"
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "arrange",
+              "purpose": "scry"
+            }
+          ]
+        },
+        {
+          "arrange": {
+            "top": [
+              "Mountain"
+            ],
+            "bottom": [
+              "Forest"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "top": [
+            "Mountain",
+            "Swamp"
+          ]
+        },
+        {
+          "bottom": "Forest"
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Rivendell: the scry ability can't be activated without a legendary creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rivendell",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ancient Dragon"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Rivendell",
+            "ability": 0
+          }
+        }
+      ]
+    }
+  ]
+}

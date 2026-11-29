@@ -1,0 +1,216 @@
+{
+  "card": "9b6d3dcf-aa5a-4516-bd48-a0723e86bfd1",
+  "name": "Door of Destinies",
+  "tests": [
+    {
+      "name": "Door of Destinies: choose Bear as it enters; casting Grizzly Bears adds a charge counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Door of Destinies",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "cast": "Door of Destinies"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "creatureType": "Bear"
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Door of Destinies",
+          "kind": "charge",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Door of Destinies (Bear, existing Grizzly Bears): casting another Bear makes your Bears 3/3, the opponent's Bear stays 2/2",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              {
+                "card": "Door of Destinies",
+                "chosenType": "Bear"
+              },
+              "Grizzly Bears",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Door of Destinies",
+              "kind": "charge",
+              "is": 1
+            },
+            {
+              "chars": "Grizzly Bears@0",
+              "power": 3,
+              "toughness": 3
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 5
+        },
+        {
+          "chars": "Grizzly Bears@1",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Door of Destinies (Bear): casting Savannah Lions (a Cat) adds no counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Savannah Lions"
+            ],
+            "battlefield": [
+              {
+                "card": "Door of Destinies",
+                "chosenType": "Bear"
+              },
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Savannah Lions"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Door of Destinies",
+          "kind": "charge",
+          "is": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Door of Destinies (Goblin, 2 charge counters): Goblin Raider is 4/4, Grizzly Bears stays 2/2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Door of Destinies",
+                "chosenType": "Goblin",
+                "counters": {
+                  "charge": 2
+                }
+              },
+              "Goblin Raider",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Goblin Raider",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    }
+  ]
+}

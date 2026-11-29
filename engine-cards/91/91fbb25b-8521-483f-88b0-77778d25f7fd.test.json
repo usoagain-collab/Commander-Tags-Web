@@ -1,0 +1,211 @@
+{
+  "card": "91fbb25b-8521-483f-88b0-77778d25f7fd",
+  "name": "Castle Embereth",
+  "tests": [
+    {
+      "name": "Castle Embereth enters untapped when you control a Mountain",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Castle Embereth"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Castle Embereth"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Castle Embereth",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Castle Embereth enters tapped without a Mountain (the opponent's doesn't count)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Castle Embereth"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Castle Embereth"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Castle Embereth"
+        }
+      ]
+    },
+    {
+      "name": "Castle Embereth entered tapped; next turn it taps for {R}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Castle Embereth"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Castle Embereth"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Castle Embereth",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "tapped": "Castle Embereth"
+        }
+      ]
+    },
+    {
+      "name": "Castle Embereth: {1}{R}{R},{T} gives your creatures +1/+0 until end of turn, not the opponent's",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Castle Embereth",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Castle Embereth",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 3,
+              "toughness": 2
+            },
+            {
+              "chars": "Savannah Lions",
+              "power": 3,
+              "toughness": 1
+            },
+            {
+              "chars": "Hill Giant",
+              "power": 3,
+              "toughness": 3
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "chars": "Savannah Lions",
+          "power": 2,
+          "toughness": 1
+        }
+      ]
+    },
+    {
+      "name": "Castle Embereth: {1}{R}{R} can't be paid with only one red source",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Castle Embereth",
+              "Mountain",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Castle Embereth",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Castle Embereth",
+          "is": false
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2
+        }
+      ]
+    }
+  ]
+}

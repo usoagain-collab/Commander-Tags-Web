@@ -1,0 +1,190 @@
+{
+  "card": "730e39e6-c61d-48b5-8827-bfd952bf1be7",
+  "name": "Omniscience",
+  "tests": [
+    {
+      "name": "Omniscience: cast Big Colossus from hand with no lands, without paying its mana cost",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Big Colossus"
+            ],
+            "battlefield": [
+              "Omniscience"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Big Colossus",
+          "via": "withoutPaying"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Big Colossus"
+          ]
+        }
+      ],
+      "pending": "the alternative cost's `via` name is the writer's choice; set it to the script's name for \"without paying its mana cost\""
+    },
+    {
+      "name": "Omniscience: an instant (Quick Thought) from hand is free too, Island stays untapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Omniscience",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought",
+          "via": "withoutPaying"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ],
+      "pending": "the alternative cost's `via` name is the writer's choice; set it to the script's name for \"without paying its mana cost\""
+    },
+    {
+      "name": "Omniscience: not from the graveyard (a flashback-less Hill Giant there can't be cast)",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Omniscience"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "cast": "Hill Giant",
+            "via": "withoutPaying"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "pending": "the alternative cost's `via` name is the writer's choice; set it to the script's name for \"without paying its mana cost\""
+    },
+    {
+      "name": "Omniscience: the opponent's spells still cost mana (Hill Giant with no lands rolls back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Omniscience"
+            ]
+          },
+          {
+            "hand": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Hill Giant"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Omniscience: you may still cast normally, paying the mana (four Mountains tapped for Hill Giant)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Omniscience",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Mountain"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,217 @@
+{
+  "card": "7b8528b0-71eb-4c9e-bed9-aa2d2e84038f",
+  "name": "Kozilek, Butcher of Truth",
+  "tests": [
+    {
+      "name": "Kozilek: casting it draws four cards before it resolves",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Kozilek, Butcher of Truth"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Kozilek, Butcher of Truth"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "handSize": 4
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Kozilek, Butcher of Truth"
+          ]
+        },
+        {
+          "handSize": 4
+        },
+        {
+          "librarySize": 6
+        }
+      ]
+    },
+    {
+      "name": "Kozilek's annihilator 4: the defending player sacrifices four permanents of their choice",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kozilek, Butcher of Truth"
+            ]
+          },
+          {
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Trinket",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Kozilek, Butcher of Truth": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains",
+            "Plains",
+            "Plains",
+            "Trinket"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 4
+        }
+      ]
+    },
+    {
+      "name": "Kozilek destroyed (Murder): its owner shuffles the whole graveyard, Kozilek and Murder included, into the library",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Kozilek, Butcher of Truth",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Kozilek, Butcher of Truth"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Kozilek, Butcher of Truth",
+                "Murder"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "librarySize": 14
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    }
+  ]
+}

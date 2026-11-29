@@ -1,0 +1,345 @@
+{
+  "card": "282dfeaa-6243-4f92-838a-5cb54fa85184",
+  "name": "Three Steps Ahead",
+  "tests": [
+    {
+      "name": "Three Steps Ahead, only the {2} mode: draw two cards, then discard one ({U}+{2} paid with three Islands)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Three Steps Ahead",
+              "Forest"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Hill Giant",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Three Steps Ahead"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseModes"
+            }
+          ]
+        },
+        {
+          "modes": [
+            2
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "discard"
+            },
+            {
+              "choices": [
+                "Forest",
+                "Hill Giant",
+                "Plains"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Plains"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Three Steps Ahead"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 0
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Three Steps Ahead, counter mode plus draw mode: counters seat 1's Quick Thought and draws two, discards one (five Islands pay {U}+{1}{U}+{2})",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Three Steps Ahead"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Hill Giant",
+              "Plains"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Three Steps Ahead"
+        },
+        {
+          "modes": [
+            0,
+            2
+          ]
+        },
+        {
+          "targets": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Plains",
+            "Three Steps Ahead"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Three Steps Ahead, copy mode: a token copy of your Grizzly Bears; seat 1's Hill Giant can't be the target",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Three Steps Ahead"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Three Steps Ahead"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 6
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Three Steps Ahead"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Three Steps Ahead: no mode is refused; copy + draw ({U}+{3}+{2}) can't be paid with four Islands (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Three Steps Ahead"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Three Steps Ahead"
+        },
+        {
+          "refused": {
+            "modes": []
+          }
+        },
+        {
+          "modes": [
+            1,
+            2
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Three Steps Ahead"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 5
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}
