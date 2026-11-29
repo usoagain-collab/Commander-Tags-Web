@@ -1,0 +1,303 @@
+// Which abilities an object has, read from its card script (docs/card-language.md, "Abilities").
+// Until the layer system (PR 4c) an object's abilities are its printed ones: the script of the face whose
+// printed characteristics apply (cards.ts `printedFaceIndex`). Keywords that are activated abilities in the
+// rules (cycling 702.29, equip 702.6, crew 702.122) become activated abilities here.
+
+import { printedFaceIndex } from "../cards";
+import { intrinsicMana, bundleOf, COLORS } from "../mana";
+import type { AbilityInstance, CardDef, GameObject, ManaType } from "../types";
+import type { Ability, Json, JsonObject, Step } from "./script-types";
+
+export type ScriptAbility = { ability: Ability; face: number; index: number };
+
+/** The printed abilities of the face that counts right now (both halves for a split card off the stack). */
+export function printedAbilities(o: GameObject): ScriptAbility[] {
+  const script = o.def.script;
+  if (!script || o.status.faceDown) return [];
+  const idx = printedFaceIndex(o);
+  const faces = idx === "all" ? script.faces.map((_, i) => i) : [idx];
+  return faces.flatMap((face) => (script.faces[face]?.abilities ?? []).map((ability, index) => ({ ability, face, index })));
+}
+
+export function abilityAt(o: GameObject, face: number, index: number): Ability | undefined {
+  return o.def.script?.faces[face]?.abilities[index];
+}
+
+// ---------------------------------------------------------------- costs
+
+export type CostPart =
+  | { mana: string }
+  | { tap: true }
+  | { untap: true }
+  | { payLife: Json }
+  | { sacrifice: JsonObject }
+  | { discard: JsonObject }
+  | { exile: JsonObject }
+  | { removeCounters: JsonObject }
+  | { tapCreatures: JsonObject };
+
+/** A cost as written in a script, as a list of parts. "{1}{T}" is { mana: "{1}" } and { tap }. */
+export function costParts(cost: Json | undefined): CostPart[] {
+  if (cost === undefined || cost === null || cost === "") return [];
+  if (Array.isArray(cost)) return cost.flatMap((c) => costParts(c));
+  if (typeof cost === "string") {
+    if (cost === "tap") return [{ tap: true }];
+    if (cost === "untap") return [{ untap: true }];
+    const out: CostPart[] = [];
+    if (cost.includes("{T}")) out.push({ tap: true });
+    if (cost.includes("{Q}")) out.push({ untap: true });
+    const mana = cost.replace(/\{[TQ]\}/g, "");
+    if (mana) out.unshift({ mana });
+    return out;
+  }
+  if (typeof cost === "object") {
+    const [k] = Object.keys(cost);
+    const v = (cost as JsonObject)[k];
+    if (k === "life") return [{ payLife: v }];
+    return [{ [k]: v } as CostPart];
+  }
+  return [];
+}
+
+export const manaPart = (parts: CostPart[]): string => parts.map((p) => ("mana" in p ? p.mana : "")).join("");
+
+// ---------------------------------------------------------------- mana abilities
+
+/** One mana ability an object has: intrinsic from a basic land type (305.6) or from its script (605). */
+export type ManaAbility = { index: number; parts: CostPart[]; options: ManaType[][]; fromScript: boolean };
+
+/** Mana abilities from an object's abilities after layers (`chars(s, id).abilities`) and its land types (305.6). */
+export function manaAbilitiesOf(abilities: AbilityInstance[], subtypes: string[]): ManaAbility[] {
+  const out: ManaAbility[] = intrinsicMana(subtypes).map((m, index) => ({ index, parts: [{ tap: true }], options: [[m]], fromScript: false }));
+  for (const a of abilities) {
+    if (a.ability.kind !== "mana") continue;
+    out.push({ index: out.length, parts: costParts(a.ability.cost), options: manaOptions(a.ability.add), fromScript: true });
+  }
+  return out;
+}
+
+function manaOptions(add: Json | undefined): ManaType[][] {
+  if (typeof add === "string") return [bundleOf(add)];
+  if (add && typeof add === "object" && !Array.isArray(add)) {
+    if ("anyColor" in add) {
+      const n = typeof add.anyColor === "number" ? add.anyColor : 1;
+      return COLORS.map((c) => Array<ManaType>(n).fill(c));
+    }
+    if (Array.isArray(add.oneOf)) {
+      const n = typeof add.amount === "number" ? add.amount : 1;
+      return (add.oneOf as string[]).map((c) => Array<ManaType>(n).fill(c as ManaType));
+    }
+  }
+  return [];
+}
+
+// ---------------------------------------------------------------- activated abilities
+
+/** An activated ability ready to use: its zone, cost, targets, effect and timing. */
+export type Activatable = {
+  def: CardDef; // the card whose script holds the ability (its own, a copied original's, or a granted one's)
+  face: number;
+  index: number;
+  kind: "activated" | "loyalty";
+  zone: "battlefield" | "hand" | "graveyard";
+  parts: CostPart[];
+  loyalty?: number;
+  targets?: Json;
+  effect: Step[];
+  sorcery: boolean;
+  oncePerTurn: boolean;
+  from: string; // "activated", "loyalty", or the keyword that made it
+};
+
+/** Activated abilities among an object's abilities after layers (`chars(s, id).abilities`), in order. */
+export function activatedAbilitiesOf(abilities: AbilityInstance[]): Activatable[] {
+  return abilities.flatMap(({ ability, def, face, index }) => {
+    const a = toActivatable(ability, def, face, index);
+    return a ? [a] : [];
+  });
+}
+
+/** The activated ability at a face and index of a card's script (an ability on the stack finds its effect here). */
+export function activatableAt(def: GameObject["def"], face: number, index: number): Activatable | null {
+  const a = def.script?.faces[face]?.abilities[index];
+  return a ? toActivatable(a, def, face, index) : null;
+}
+
+function toActivatable(a: Ability, def: CardDef, face: number, index: number): Activatable | null {
+  const base = { def, face, index };
+  if (a.kind === "activated") {
+    return {
+      ...base,
+      kind: "activated",
+      zone: (a.zone as Activatable["zone"]) ?? "battlefield",
+      parts: costParts(a.cost),
+      targets: a.targets,
+      effect: (a.effect as Step[]) ?? [],
+      sorcery: a.timing === "sorcery",
+      oncePerTurn: a.limit === "oncePerTurn",
+      from: "activated",
+    };
+  } else if (a.kind === "loyalty") {
+    // 606.3: sorcery timing, once per turn per planeswalker; the loyalty cost is part of the cost.
+    return { ...base, kind: "loyalty", zone: "battlefield", parts: [], loyalty: a.loyalty as number, targets: a.targets, effect: (a.effect as Step[]) ?? [], sorcery: true, oncePerTurn: false, from: "loyalty" };
+  } else if (a.kind === "keyword") {
+    const k = a.keyword;
+    if (k === "cycling") {
+      // 702.29a: "[Cost], Discard this card: Draw a card." Typecycling searches instead (702.29e).
+      const effect: Step[] = a.search
+        ? [
+            { search: { player: "you", select: a.search, max: 1, reveal: true, as: "found" } },
+            { move: { objects: "$found", to: "hand" } },
+            { shuffle: { player: "you" } },
+          ]
+        : [{ draw: 1 }];
+      return { ...base, kind: "activated", zone: "hand", parts: [...costParts(a.cost), { discard: { object: "self" } }], effect, sorcery: false, oncePerTurn: false, from: "cycling" };
+    } else if (k === "equip") {
+      // 702.6a: "[Cost]: Attach to target creature you control. Equip only as a sorcery."
+      return {
+        ...base,
+        kind: "activated",
+        zone: "battlefield",
+        parts: costParts(a.cost),
+        targets: [{ id: "equipTarget", select: { type: "creature", controller: "you", other: true } }],
+        effect: [{ attach: { object: "self", to: "$equipTarget" } }],
+        sorcery: true,
+        oncePerTurn: false,
+        from: "equip",
+      };
+    } else if (k === "crew") {
+      // 702.122a: "Tap any number of untapped creatures you control with total power N or more: This Vehicle
+      // becomes an artifact creature until end of turn." The cost runs now; the type change is layer 4 (PR 4c).
+      return {
+        ...base,
+        kind: "activated",
+        zone: "battlefield",
+        parts: [{ tapCreatures: { power: a.amount as Json } }],
+        effect: [{ continuous: { layer: "4", affects: "self", do: { addTypes: ["artifact", "creature"] }, duration: "endOfTurn" } }],
+        sorcery: false,
+        oncePerTurn: false,
+        from: "crew",
+      };
+    }
+  }
+  return null;
+}
+
+/** The face's spell ability (608): what an instant or sorcery does, or a permanent spell's targets (Auras). */
+export function spellAbility(o: GameObject, face: number): Ability | undefined {
+  return o.def.script?.faces[face]?.abilities.find((a) => a.kind === "spell");
+}
+
+export function faceKeyword(o: GameObject, face: number, name: string): (Ability & { keyword: string }) | undefined {
+  return o.def.script?.faces[face]?.abilities.find((a) => a.kind === "keyword" && a.keyword === name) as (Ability & { keyword: string }) | undefined;
+}
+
+export function costAbilities(o: GameObject, face: number): Ability[] {
+  return o.def.script?.faces[face]?.abilities.filter((a) => a.kind === "cost") ?? [];
+}
+
+/** "This spell can't be countered": a static the engine reads straight from the spell's own printed text. */
+export function cantBeCountered(abilities: AbilityInstance[]): boolean {
+  return abilities.some(
+    (a) =>
+      a.ability.kind === "static" &&
+      Array.isArray(a.ability.effects) &&
+      (a.ability.effects as JsonObject[]).some((e) => !!e && typeof e === "object" && (e.ruleEffect as JsonObject | undefined)?.cantBeCountered === true),
+  );
+}
+
+// ---------------------------------------------------------------- triggered abilities (603)
+
+/** A triggered ability ready to watch for its event: a `triggered` ability, or a keyword that is one. */
+export type TriggerDef = {
+  def: CardDef; // the card whose script holds it
+  face: number;
+  index: number;
+  when: JsonObject;
+  if?: Json;
+  effect: Step[];
+  modes?: Json;
+  targets?: Json;
+  optional: boolean;
+  /** Where its source must be for it to trigger (113.6): the battlefield unless the ability says otherwise. */
+  zone: string;
+  from: string; // "triggered", or the keyword that made it
+};
+
+const triggerCache = new WeakMap<GameObject["def"], TriggerDef[]>();
+
+/** Every triggered ability on every face of a card's script (cached per card). */
+export function triggeredAbilitiesOf(def: GameObject["def"]): TriggerDef[] {
+  const hit = triggerCache.get(def);
+  if (hit) return hit;
+  const out: TriggerDef[] = [];
+  (def.script?.faces ?? []).forEach((f, face) =>
+    f.abilities.forEach((a, index) => {
+      const t = toTrigger(a, def, face, index);
+      if (t) out.push(t);
+    }),
+  );
+  triggerCache.set(def, out);
+  return out;
+}
+
+/** The triggered ability at a face and index (a triggered ability on the stack finds its text here). */
+export function triggerAt(def: GameObject["def"], face: number, index: number): TriggerDef | undefined {
+  return triggeredAbilitiesOf(def).find((t) => t.face === face && t.index === index);
+}
+
+/** The triggered abilities among an object's abilities after layers (`chars(s, id).abilities`). */
+export function objectTriggers(abilities: AbilityInstance[]): TriggerDef[] {
+  return abilities.flatMap(({ ability, def, face, index }) => {
+    const t = toTrigger(ability, def, face, index);
+    return t ? [t] : [];
+  });
+}
+
+function toTrigger(a: Ability, def: CardDef, face: number, index: number): TriggerDef | null {
+  const base = { def, face, index, optional: false };
+  if (a.kind === "triggered") {
+    const when = a.when as JsonObject;
+    // "When you cast this spell" works from the stack (cascade, storm and their like).
+    const castSelf = when.event === "cast" && when.object === "self";
+    return {
+      ...base,
+      when,
+      ...(a.if !== undefined ? { if: a.if } : {}),
+      effect: (a.effect as Step[]) ?? [],
+      ...(a.modes !== undefined ? { modes: a.modes } : {}),
+      ...(a.targets !== undefined ? { targets: a.targets } : {}),
+      optional: a.optional === true,
+      zone: typeof a.zone === "string" ? a.zone : castSelf ? "stack" : "battlefield",
+      from: "triggered",
+    };
+  }
+  if (a.kind !== "keyword") return null;
+  switch (a.keyword) {
+    case "landfall":
+      // 207.2c ability word: "Whenever a land you control enters, ..."
+      return { ...base, when: { event: "enters", object: { type: "land", controller: "you" } }, effect: (a.effect as Step[]) ?? [], ...(a.targets !== undefined ? { targets: a.targets } : {}), zone: "battlefield", from: "landfall" };
+    case "ward":
+      // 702.21a: "Whenever this permanent becomes the target of a spell or ability an opponent controls,
+      // counter that spell or ability unless its controller pays [cost]."
+      return {
+        ...base,
+        when: { event: "becomesTarget", object: "self", by: "opponent", as: { spell: "wardSpell" } },
+        effect: [{ unless: { player: { controllerOf: "$wardSpell" }, pay: a.cost as Json, then: [{ counter: { object: "$wardSpell" } }] } }],
+        zone: "battlefield",
+        from: "ward",
+      };
+    case "cascade":
+      // 702.85a: "When you cast this spell, exile cards from the top of your library until you exile a nonland
+      // card whose mana value is less than this spell's. You may cast that card without paying its mana cost
+      // if the resulting spell's mana value is less than this spell's. Then put all cards exiled this way that
+      // weren't cast on the bottom of your library in a random order."
+      return { ...base, when: { event: "cast", object: "self" }, effect: [{ __cascade: {} }], zone: "stack", from: "cascade" };
+    case "storm":
+      // 702.40a: "When you cast this spell, copy it for each other spell that was cast before it this turn."
+      // Copying a spell (707.10) arrives with PR 4c; until then the copies are a notYet event.
+      return { ...base, when: { event: "cast", object: "self" }, effect: [{ copy: { object: "self", count: { stormCount: true } } }], zone: "stack", from: "storm" };
+    default:
+      return null;
+  }
+}

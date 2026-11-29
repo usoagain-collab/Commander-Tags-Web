@@ -1,0 +1,771 @@
+// The engine: `step(state, seat, action) -> { state, events, decision }` (engine-design.md).
+// A pure function. It never waits for anyone: it returns the next Decision and stops.
+//
+// PR 1 built turn steps, priority, playing lands, casting with rollback (601.2, 734), the stack, basic
+// state-based actions and elimination. PR 2 adds the card language: spells and abilities with scripts,
+// activated and mana abilities, targets (and rechecking them, 608.2b), modes, kicker, X, alternative costs,
+// effects that ask questions mid-resolution, extra turns, and the state checks for tokens, deathtouch,
+// Auras, Equipment and counters. PR 3 adds combat (combat.ts), Commander rules (casting from the command
+// zone with tax, 21 commander damage, 903.9a/b returns, the legend rule, companions: commander.ts), the
+// London mulligan (mulligan.ts), and 800.4j: a turn whose player left goes on with no active player.
+// PR 4a adds triggered abilities: events are matched against triggers as they happen (triggers.ts), and
+// what triggered goes on the stack in APNAP order the next time a player would get priority
+// (trigger-stack.ts, 603.3), with state-based actions checked again after (117.5). Cleanup gives priority
+// when something triggers during it (514.3a).
+
+import { chars, hasKeyword, rulesInForce } from "./chars";
+import { dropDeadEffects, endTurnEffects, nextTurnEffects, spendRuleEffect } from "./effects";
+import { needsLayers as needsLayersCheck } from "./layers";
+import { answerAssignment, answerAttackers, answerBlockers, beginCombatDamage, beginDeclareAttackers, beginDeclareBlockers, resumeCombat, secondDamageStep } from "./combat";
+import { answerSbaChoice, companionRefusal, SBA_CHOICES, sbaChoice, takeCompanion } from "./commander";
+import { answerMulligan, resumeMulligans } from "./mulligan";
+import { castableFaces, isPermanentFace, playableLandFaces, printedFace } from "./cards";
+import { pmapEmpty } from "./pmap";
+import { drawGame, eliminate } from "./players";
+import {
+  activateActions,
+  activateManaAbility,
+  activateRefusal,
+  askPayment,
+  beginActivation,
+  beginCast,
+  castActions,
+  castRefusal,
+  castWords,
+  isCastDecision,
+  answerCast,
+  manaActions,
+  manaSources,
+  recheckTargets,
+  selfOf,
+  stackActivatable,
+  stackTrigger,
+  modesOf,
+  planFor,
+} from "./play";
+import { answerResolution, leaveStack, newResolution, runResolution, setCastProvider, setManaSourceProvider } from "./lang/run";
+import { test } from "./lang/eval";
+import { flushTriggers } from "./triggers";
+import { answerOrder, placeNextTrigger } from "./trigger-stack";
+import { RULES } from "./rules-refs";
+import { specialRefusal } from "./special";
+import { applyManual, beginManualResolve, manualRefusal, resolvesByHand } from "./manual";
+import { noteKnowledge } from "./views";
+import { BadAnswer, destroyObject, drawCard, dryRun, endTurnShields, moveObject, NeedChoice, nextTurnShields, withAnswers } from "./replace";
+import { ceaseToExist, emptyPools, living, maybeObj, nextDecisionId, nextLiving, obj, setObj, setTapped } from "./state";
+import type { Action, Choice, Decision, GameEvent, GameState, ObjectId, Seat, Step, StepResult } from "./types";
+
+export { manaSources } from "./play";
+
+setManaSourceProvider((s, seat, convoke) => manaSources(s, seat, convoke));
+// 702.85a: cascade casts a card without paying its mana cost while its trigger resolves (X is 0, 107.3).
+setCastProvider((s, ev, seat, id) => beginCast(s, ev, seat, id, castableFaces(obj(s, id).def)[0] ?? 0, "free", { x: 0 }));
+
+export const STEP_ORDER: Step[] = [
+  "untap",
+  "upkeep",
+  "draw",
+  "main1",
+  "beginCombat",
+  "declareAttackers",
+  "declareBlockers",
+  "combatDamage",
+  "endCombat",
+  "main2",
+  "end",
+  "cleanup",
+];
+
+export function phaseOf(step: Step) {
+  if (step === "untap" || step === "upkeep" || step === "draw") return "beginning" as const;
+  if (step === "main1") return "precombatMain" as const;
+  if (step === "main2") return "postcombatMain" as const;
+  if (step === "end" || step === "cleanup") return "ending" as const;
+  return "combat" as const;
+}
+
+const isMain = (step: Step) => step === "main1" || step === "main2";
+
+// ---------------------------------------------------------------- public entry point
+
+export function step(state: GameState, seat: Seat, action: Action): StepResult {
+  const rc = state.replacementChoice;
+  if (rc) {
+    // A replacement effect asked mid-action (616.1, 903.9b). Conceding drops the action; an answer replays it.
+    if (action.kind === "concede") return run(rc.base, seat, action, [], state);
+    if (action.kind === "setPreference") return { state, events: [], decision: state.pendingDecision, error: "answer the pending choice first (it can say always)" };
+    const d = state.pendingDecision!;
+    if (seat !== d.seat) return { state, events: [], decision: d, error: `waiting for seat ${d.seat}` };
+    if (action.kind !== "answer" || action.decision !== d.id) return { state, events: [], decision: d, error: "answer the pending choice first" };
+    return run(rc.base, rc.seat, rc.action, [...rc.answers, action.choice], state);
+  }
+  return run(state, seat, action, [], state);
+}
+
+/**
+ * Plays an action with these answers for the replacement questions it reaches. A question with no answer
+ * yet comes back as the pending decision, with the state as it was before the action (nothing happened yet).
+ */
+function run(base: GameState, seat: Seat, action: Action, answers: Choice[], shown: GameState): StepResult {
+  try {
+    const r = withAnswers(answers, () => stepNow(base, seat, action));
+    // What each seat now knows (views.ts): revealed and looked-at cards, and a shuffle forgetting them.
+    if (r.error) return r;
+    const state = noteKnowledge(r.state, r.events);
+    return state === r.state ? r : { ...r, state };
+  } catch (e) {
+    if (e instanceof BadAnswer) return { state: shown, events: [], decision: shown.pendingDecision, error: e.message };
+    if (!(e instanceof NeedChoice)) throw e;
+    const id = base.nextDecisionId;
+    const b: GameState = { ...base, nextDecisionId: id + 1 };
+    const decision: Decision = { ...e.decision, id };
+    return { state: { ...b, pendingDecision: decision, replacementChoice: { base: b, seat, action, answers } }, events: [], decision };
+  }
+}
+
+function stepNow(state: GameState, seat: Seat, action: Action): StepResult {
+  const refuse = (error: string): StepResult => ({ state, events: [], decision: state.pendingDecision, error });
+  if (state.over) return refuse("the game is over");
+  if (!state.seats[seat]) return refuse(`no seat ${seat}`);
+  if (state.seats[seat].lost) return refuse(`seat ${seat} has left the game`);
+  const ev: GameEvent[] = [];
+  const done = (s0: GameState): StepResult => {
+    // Every event is matched against triggers before the step ends; settle already did this for nearly all.
+    const s = s0.over ? s0 : flushTriggers(s0, ev);
+    return { state: s, events: ev, decision: s.pendingDecision };
+  };
+
+  if (action.kind === "concede") return done(afterLoss(eliminate(state, ev, seat, "conceded"), ev));
+  if (action.kind === "setPreference") {
+    if (typeof action.commanderAlways !== "boolean") return refuse("commanderAlways is true or false");
+    ev.push({ type: "preferenceSet", seat, commanderAlways: action.commanderAlways });
+    return { state: { ...state, seats: { ...state.seats, [seat]: { ...state.seats[seat], commanderAlways: action.commanderAlways } } }, events: ev, decision: state.pendingDecision };
+  }
+  if (action.kind === "rewind") return refuse("undo goes through the game session (session.ts), which keeps the history");
+  if (action.kind === "manual") {
+    if (!action.edit || typeof action.edit !== "object") return refuse("say what to change");
+    const why = manualRefusal(state, seat, action.edit);
+    if (why) return refuse(why);
+    const s = applyManual(state, ev, seat, action.edit, !action.suppressTriggers);
+    // At priority: state-based actions and triggers, then the seat has priority again (and nothing is a
+    // loop of mandatory actions any more, 104.4b). While resolving or paying: they wait (608.2, 117.5).
+    if (state.pendingDecision!.kind === "priority") return done(givePriority({ ...s, loopGuard: { seen: [] } }, ev, seat));
+    return done(s);
+  }
+
+  const d = state.pendingDecision;
+  if (!d) return refuse("nothing to decide");
+  if (d.seat !== seat) return refuse(`waiting for seat ${d.seat}`);
+
+  if (d.kind === "priority") return priorityAction(state, ev, seat, action, refuse, done);
+
+  if (isCastDecision(state)) {
+    if (action.kind === "activateMana" && d.kind === "payCost") {
+      const r = activateManaAbility(state, ev, seat, action.object, action.ability, action.color);
+      if (typeof r === "string") return refuse(r);
+      return done(askPayment({ ...r, pendingDecision: null }));
+    }
+    if (action.kind !== "answer" || action.decision !== d.id) return refuse(d.kind === "payCost" ? "answer the payment first (pay, or cancel the spell)" : "answer the pending choice first (or cancel)");
+    const kind = state.casting!.kind;
+    const r = answerCast(state, ev, action.choice);
+    if (typeof r === "string") return refuse(r);
+    return done(afterCasting(r, ev, seat, kind));
+  }
+
+  if (action.kind !== "answer" || action.decision !== d.id) return refuse("answer the pending choice first");
+
+  if (d.kind === "manualResolve") {
+    if (!("done" in action.choice) || action.choice.done !== true) return refuse("press Done once the card's changes are made");
+    return done(finishManualResolve(state, ev));
+  }
+
+  if (state.resolving?.waiting) {
+    const r = answerResolution(state, ev, action.choice);
+    if (typeof r === "string") return refuse(r);
+    return done(afterResolving(r, ev));
+  }
+
+  if (d.kind === "chooseObjects" && d.purpose === "discard") return answerDiscard(state, ev, d, action.choice, refuse, done);
+  const answered = answerTurnAction(state, ev, d, action.choice);
+  if (answered === null) return refuse(`not yet: ${d.kind} decisions`);
+  if (typeof answered === "string") return refuse(answered);
+  return done(answered);
+}
+
+/** The active player gets priority once a turn-based action is done (507.2, 508.2, 509.2, 510.3). */
+const priorityToActive = (ev: GameEvent[]) => (s: GameState) => givePriority(s, ev, s.turn.activeSeat);
+
+/** Starts the first turn once every opening hand is kept (103.5, 103.8). */
+export const firstTurn = (ev: GameEvent[]) => (s: GameState) => {
+  const first = s.gameMemory.firstSeat;
+  return startTurn(s, ev, s.seats[first].lost ? nextLiving(s, first) : first); // 800.4k
+};
+
+/** Answers to mulligans, combat declarations and state-based action choices. Null: not one of those. */
+function answerTurnAction(s: GameState, ev: GameEvent[], d: Decision, choice: Choice): GameState | string | null {
+  if (s.mulligan && (d.kind === "mulligan" || d.kind === "bottomCards")) return answerMulligan(s, ev, d, choice, firstTurn(ev));
+  if (d.kind === "declareAttackers") return answerAttackers(s, ev, d, choice, priorityToActive(ev));
+  if (d.kind === "declareBlockers") return answerBlockers(s, ev, d, choice, priorityToActive(ev));
+  if (d.kind === "assignCombatDamage") return answerAssignment(s, ev, d, choice, priorityToActive(ev));
+  if (d.kind === "orderTriggers") {
+    const r = answerOrder(s, d, choice);
+    return typeof r === "string" ? r : settle(r, ev);
+  }
+  if (SBA_CHOICES.has(d.kind)) {
+    const r = answerSbaChoice(s, ev, d, choice);
+    return typeof r === "string" ? r : settle(r, ev); // check state-based actions again (704.3)
+  }
+  return null;
+}
+
+/**
+ * A cast or activation that just finished (or rolled back) hands priority back (601.2i, 117.3c). A spell
+ * cast in the middle of a resolution (cascade) lets that resolution go on. A triggered ability that went on
+ * the stack lets the rest wait their turn, then the player who was about to get priority gets it (117.5).
+ */
+function afterCasting(s: GameState, ev: GameEvent[], seat: Seat, kind: "spell" | "ability" | "trigger" = "spell"): GameState {
+  if (s.casting || s.pendingDecision || s.over) return s;
+  if (s.resolving && !s.resolving.waiting) return afterResolving(runResolution(s, ev), ev);
+  if (kind === "trigger") return settle(s, ev);
+  return givePriority(s, ev, seat);
+}
+
+/** A manual card's changes are made: it leaves the stack (to its owner's graveyard, unless it moved itself) and play goes on. */
+function finishManualResolve(s0: GameState, ev: GameEvent[]): GameState {
+  const id = s0.manualResolving?.object;
+  let s: GameState = { ...s0, manualResolving: null, pendingDecision: null };
+  if (id !== undefined && maybeObj(s, id)?.zone === "stack") s = leaveStack(s, ev, id, "graveyard");
+  return afterResolving(s, ev);
+}
+
+/** A resolution that finished: the active player gets priority (117.3b). */
+function afterResolving(s: GameState, ev: GameEvent[]): GameState {
+  if (s.pendingDecision || s.over) return s;
+  return givePriority(s, ev, s.turn.activeSeat);
+}
+
+// ---------------------------------------------------------------- priority
+
+function priorityAction(
+  s: GameState,
+  ev: GameEvent[],
+  seat: Seat,
+  action: Action,
+  refuse: (e: string) => StepResult,
+  settled: (s: GameState) => StepResult,
+): StepResult {
+  // 104.4b: a loop is mandatory only while no one does anything but pass; anything else breaks it.
+  // A cast that rolls back in the same step (601.2c, no legal target) leaves the game exactly as it was.
+  const before = s;
+  const done = (next: GameState): StepResult => {
+    if (next === before) return { state: before, events: ev, decision: before.pendingDecision };
+    if (action.kind === "pass" || !next.loopGuard.seen.length) return settled(next);
+    return settled({ ...next, loopGuard: { seen: [] } });
+  };
+  switch (action.kind) {
+    case "pass":
+      return done(pass(s, ev, seat));
+    case "playLand": {
+      const why = landRefusal(s, seat, action.object, action.face);
+      if (why) return refuse(why);
+      return done(playLand(s, ev, seat, action.object, resolveFace(s, action.object, action.face, "land")));
+    }
+    case "cast": {
+      const why = castRefusal(s, seat, action.object, action.face, action.via);
+      if (why) return refuse(why);
+      return done(afterCasting(beginCast(s, ev, seat, action.object, resolveFace(s, action.object, action.face, "cast"), action.via), ev, seat));
+    }
+    case "activateMana": {
+      const r = activateManaAbility(s, ev, seat, action.object, action.ability, action.color);
+      if (typeof r === "string") return refuse(r);
+      return done(givePriority(r, ev, seat)); // mana abilities don't use the stack; the player keeps priority
+    }
+    case "activate": {
+      const why = activateRefusal(s, seat, action.object, action.ability);
+      if (why) return refuse(why);
+      return done(afterCasting(beginActivation(s, ev, seat, action.object, action.ability), ev, seat));
+    }
+    case "special": {
+      if (action.special !== "companion") return refuse(specialRefusal(action.special));
+      const why = companionRefusal(s, seat);
+      if (why) return refuse(why);
+      return done(givePriority(takeCompanion(s, ev, seat), ev, seat)); // 116.3c: the player keeps priority
+    }
+    case "answer":
+      return refuse("there's no question to answer; you have priority");
+    default:
+      return refuse("not a legal action now");
+  }
+}
+
+/** Every legal starting action for the seat with priority (engine-design.md section 3). */
+export function legalStartingActions(s: GameState, seat: Seat): Action[] {
+  const out: Action[] = [{ kind: "pass" }];
+  for (const id of s.zones.hand[seat]) {
+    const o = obj(s, id);
+    for (const face of playableLandFaces(o.def)) if (!landRefusal(s, seat, id, face)) out.push({ kind: "playLand", object: id, face });
+  }
+  out.push(...castActions(s, seat), ...activateActions(s, seat), ...manaActions(s, seat));
+  if (!companionRefusal(s, seat)) out.push({ kind: "special", special: "companion" });
+  return out;
+}
+
+function givePriority(s0: GameState, ev: GameEvent[], seat: Seat, resetPasses = true): GameState {
+  const s: GameState = { ...s0, priority: { seat, passedInRow: resetPasses ? [] : s0.priority.passedInRow } };
+  return settle(s, ev);
+}
+
+/**
+ * A player is about to get priority (117.5): run state-based actions (704.3), then put waiting triggered
+ * abilities on the stack (603.3), and repeat until neither happens. Then ask the priority holder.
+ * 903.9a is a state-based action, so a commander's "dies" abilities trigger before its owner is asked
+ * whether it goes to the command zone, and go on the stack after.
+ */
+function settle(s0: GameState, ev: GameEvent[]): GameState {
+  let s = s0;
+  for (let round = 0; ; round++) {
+    if (round > 1000) return drawGame(s, ev, `state-based actions and triggers didn't settle (${RULES.loopGuard})`);
+    s = stateBasedActions(noticeControl(flushTriggers(s, ev), ev), ev);
+    if (s.over) return s;
+    // State-based actions with a choice (legend rule, commander to the command zone) ask before priority.
+    const c = sbaChoice(s, ev);
+    if (c) {
+      if (c.pendingDecision) return c;
+      s = c;
+      continue;
+    }
+    if (!s.pendingTriggers.length) break;
+    s = placeNextTrigger({ ...s, pendingDecision: null }, ev);
+    if (s.pendingDecision || s.casting || s.over) return s;
+  }
+  const active = s.turn.activeSeat;
+  // 800.4j: if the active player left, the turn goes on without them; whoever would be next gets priority.
+  let seat = s.priority.seat ?? active;
+  if (s.seats[seat].lost) {
+    seat = nextLiving(s, seat);
+    s = { ...s, priority: { ...s.priority, seat } };
+  }
+  const [s1, id] = nextDecisionId(s);
+  ev.push({ type: "priority", seat });
+  const decision: Decision = {
+    id,
+    seat,
+    kind: "priority",
+    prompt: "You have priority",
+    options: legalStartingActions(s1, seat),
+    default: undefined,
+    hiddenFromOthers: true,
+  };
+  return { ...s1, pendingDecision: decision };
+}
+
+function pass(s: GameState, ev: GameEvent[], seat: Seat): GameState {
+  const passed = [...s.priority.passedInRow, seat];
+  const everyone = living(s).every((x) => passed.includes(x));
+  if (!everyone) return givePriorityKeepPasses({ ...s, priority: { seat, passedInRow: passed } }, ev, nextLiving(s, seat));
+  // 117.4: all players passed in succession.
+  if (s.zones.stack.length === 0) return advanceStep({ ...s, pendingDecision: null }, ev);
+  const looped = mandatoryLoop(s);
+  if (looped.over) return drawGame(s, ev, `a loop of mandatory actions (${RULES.loopGuard})`);
+  const resolved = resolveTop({ ...looped, pendingDecision: null }, ev);
+  return afterResolving(resolved, ev); // 117.3b
+}
+
+/**
+ * 104.4b: the game as it stands before a resolution, without object ids (each loop makes new objects).
+ * The same position a third time with nothing but passes in between is a loop of mandatory actions.
+ */
+function mandatoryLoop(s: GameState): GameState {
+  const name = (id: ObjectId) => {
+    const o = obj(s, id);
+    return `${o.def.oracleId}:${o.ability ? `a${o.ability.index ?? ""}` : ""}`;
+  };
+  const field = s.zones.battlefield.map((id) => {
+    const o = obj(s, id);
+    return `${name(id)}|${chars(s, id).controller}|${o.status.tapped ? 1 : 0}|${JSON.stringify(o.counters)}|${o.damage}`;
+  });
+  const key = JSON.stringify([
+    s.turn.number,
+    s.turn.step,
+    s.zones.stack.map(name),
+    field.sort(),
+    s.seatOrder.map((x) => [s.seats[x].life, s.zones.hand[x].length, s.zones.library[x].length, s.zones.graveyard[x].length, s.seats[x].poison]),
+    s.zones.exile.length,
+  ]);
+  const seen = [...s.loopGuard.seen, key].slice(-200);
+  if (seen.filter((k) => k === key).length >= 3) return { ...s, over: true };
+  return { ...s, loopGuard: { seen } };
+}
+
+function givePriorityKeepPasses(s: GameState, ev: GameEvent[], seat: Seat): GameState {
+  return settle({ ...s, priority: { seat, passedInRow: s.priority.passedInRow } }, ev);
+}
+
+// ---------------------------------------------------------------- turns and steps
+
+/**
+ * A permanent whose controller changed is new to that player (302.6: it can't attack or {T} until it has been
+ * theirs since their turn began), and it leaves combat (506.4).
+ */
+function noticeControl(s0: GameState, ev: GameEvent[]): GameState {
+  if (!needsLayersCheck(s0) && !s0.zones.battlefield.some((id) => obj(s0, id).seenController !== undefined)) return s0;
+  let s = s0;
+  for (const id of s0.zones.battlefield) {
+    const o = obj(s, id);
+    const now = chars(s, id).controller;
+    const before = o.seenController ?? o.controller;
+    if (now === before) continue;
+    s = setObj(s, { ...o, seenController: now, summoningSick: true });
+    ev.push({ type: "controlChanged", object: id, from: before, to: now });
+    if (s.combat) s = { ...s, combat: { ...s.combat, attackers: s.combat.attackers.filter((x) => x.id !== id), blockers: s.combat.blockers.filter((x) => x.id !== id) } };
+  }
+  return s;
+}
+
+export function startTurn(s1: GameState, ev: GameEvent[], seat: Seat): GameState {
+  // "Until your next turn" ends as that turn begins; for players who left, as their turn would have begun (800.4m).
+  let s2 = flushTriggers(s1, ev);
+  const order = s2.seatOrder;
+  const from = order.indexOf(s2.turn.activeSeat);
+  for (let i = 1; i <= order.length && s2.turn.number > 0; i++) {
+    const x = order[(from + i) % order.length];
+    if (x === seat) break;
+    if (s2.seats[x].lost) s2 = nextTurnShields(nextTurnEffects(s2, ev, x), x);
+  }
+  const s0 = nextTurnShields(nextTurnEffects(s2, ev, seat), seat); // before last turn's look-back information goes
+  const number = s0.turn.number + 1;
+  const s: GameState = {
+    ...s0,
+    turn: { number, activeSeat: seat, step: "untap", attackersDeclared: false },
+    priority: { seat: null, passedInRow: [] },
+    pendingDecision: null,
+    turnMemory: { landsPlayed: {}, spellsCast: {}, loyaltyUsed: [], activated: [] },
+    lki: pmapEmpty(), // LKI is kept for the turn only (PR 1)
+    loopGuard: { seen: [] },
+    lastKnown: pmapEmpty(),
+    gameMemory: {
+      ...s0.gameMemory,
+      turnsTaken: { ...s0.gameMemory.turnsTaken, [seat]: (s0.gameMemory.turnsTaken[seat] ?? 0) + 1 },
+    },
+  };
+  ev.push({ type: "turnBegin", turn: number, seat });
+  return beginStep(s, ev);
+}
+
+function beginStep(s0: GameState, ev: GameEvent[]): GameState {
+  let s = s0;
+  const { step: current, activeSeat } = s.turn;
+  // 614.10: "skip your next [step]" and "skip your [step]" (rule changes, 613.11).
+  const skip = current === "cleanup" ? undefined : rulesInForce(s).find((r) => r.rule.skipStep === current && (r.effect ? r.rule.player === activeSeat : r.controller === activeSeat));
+  if (skip) {
+    if (skip.effect) s = spendRuleEffect(s, skip.effect.id);
+    ev.push({ type: "stepSkipped", step: current, seat: activeSeat });
+    return advanceStep(s, ev);
+  }
+  ev.push({ type: "stepBegin", step: current });
+  // 800.4j: a turn whose player has left goes on, but there's no one to take its turn-based actions.
+  const gone = s.seats[activeSeat].lost;
+  switch (current) {
+    case "untap": {
+      if (gone) return advanceStep(s, ev);
+      // 502.2-502.3: the active player's permanents lose summoning sickness and untap. No priority (502.4).
+      for (const id of s.zones.battlefield) {
+        const o = obj(s, id);
+        if (chars(s, id).controller !== activeSeat) continue; // after layer 2 (a stolen creature untaps for its new controller)
+        if (o.summoningSick) s = setObj(s, { ...o, summoningSick: false });
+        s = setTapped(s, ev, id, false);
+      }
+      return advanceStep(s, ev);
+    }
+    case "draw":
+      if (!gone) s = drawCard(s, ev, activeSeat);
+      return givePriority(s, ev, activeSeat);
+    case "declareAttackers":
+      return beginDeclareAttackers(s, ev, priorityToActive(ev));
+    case "declareBlockers":
+      return beginDeclareBlockers(s, ev, priorityToActive(ev));
+    case "combatDamage":
+      return beginCombatDamage(s, ev, priorityToActive(ev));
+    case "cleanup":
+      return cleanup(s, ev);
+    default:
+      return givePriority(s, ev, activeSeat);
+  }
+}
+
+/** 103.8a: in a two-player game the first player skips their first draw step; 103.8c: no one does in multiplayer. */
+function skipsDraw(s: GameState): boolean {
+  return s.seatOrder.length === 2 && s.turn.number === 1;
+}
+
+export function advanceStep(s0: GameState, ev: GameEvent[]): GameState {
+  let s = emptyPools(s0, ev); // 500.4
+  const current = s.turn.step;
+  // 514.3a: players got priority during cleanup, so another cleanup step follows.
+  if (current === "cleanup" && s.turn.cleanupAgain) {
+    s = { ...s, turn: { ...s.turn, cleanupAgain: false }, priority: { seat: null, passedInRow: [] }, pendingDecision: null };
+    return beginStep(s, ev);
+  }
+  if (current === "cleanup") {
+    // 500.7: extra turns come right after this one, the most recently created first.
+    // After them, play goes on from the player whose regular turn came before them.
+    const extra = s.gameMemory.extraTurns.filter((seat) => !s.seats[seat].lost);
+    const resume = s.gameMemory.resumeAfter ?? s.turn.activeSeat;
+    if (extra.length) {
+      const [seat, ...rest] = extra;
+      return startTurn({ ...s, gameMemory: { ...s.gameMemory, extraTurns: rest, resumeAfter: resume } }, ev, seat);
+    }
+    const { resumeAfter: _done, ...memory } = s.gameMemory;
+    void _done;
+    return startTurn({ ...s, gameMemory: memory }, ev, nextLiving(s, resume));
+  }
+  // 510.4: after a first-strike damage step comes a second combat damage step.
+  if (current === "combatDamage" && secondDamageStep(s)) {
+    s = { ...s, combat: { ...s.combat!, damageStep: 2 }, priority: { seat: null, passedInRow: [] }, pendingDecision: null };
+    return beginStep(s, ev);
+  }
+  // 511.3: when the end of combat step ends, everything is removed from combat.
+  if (current === "endCombat") s = { ...s, combat: null, turn: { ...s.turn, attackersDeclared: false } };
+  let next = STEP_ORDER[STEP_ORDER.indexOf(current) + 1];
+  if (next === "draw" && skipsDraw(s)) next = "main1";
+  // 508.8: with no attackers, the declare blockers and combat damage steps are skipped.
+  if (next === "declareBlockers" && !s.turn.attackersDeclared) next = "endCombat";
+  s = { ...s, turn: { ...s.turn, step: next }, priority: { seat: null, passedInRow: [] }, pendingDecision: null };
+  return beginStep(s, ev);
+}
+
+function cleanup(s0: GameState, ev: GameEvent[]): GameState {
+  const seat = s0.turn.activeSeat;
+  const hand = s0.zones.hand[seat];
+  const excess = s0.seats[seat].lost ? 0 : hand.length - s0.seats[seat].maxHandSize;
+  if (excess > 0) {
+    // 514.1: discard down to maximum hand size.
+    const [s, id] = nextDecisionId(s0);
+    const decision: Decision = {
+      id,
+      seat,
+      kind: "chooseObjects",
+      purpose: "discard",
+      prompt: `Discard ${excess} card${excess === 1 ? "" : "s"} (maximum hand size)`,
+      options: [],
+      candidates: hand.slice(),
+      min: excess,
+      max: excess,
+      hiddenFromOthers: true,
+    };
+    return { ...s, pendingDecision: decision };
+  }
+  return finishCleanup(s0, ev);
+}
+
+function finishCleanup(s0: GameState, ev: GameEvent[]): GameState {
+  // 514.2: damage wears off; "until end of turn" effects end (none yet in PR 1).
+  let s = s0;
+  let any = false;
+  for (const id of s.zones.battlefield) {
+    const o = obj(s, id);
+    if (o.damage || o.deathtouchHit) {
+      s = setObj(s, { ...o, damage: 0, deathtouchHit: false });
+      any = true;
+    }
+  }
+  if (any) ev.push({ type: "damageRemoved" });
+  s = dropDeadEffects(endTurnEffects(endTurnShields(s), ev));
+  // 514.3: normally no player gets priority in cleanup. 514.3a: if a state-based action would happen or
+  // something triggered, they do, and then another cleanup step follows.
+  s = flushTriggers({ ...s, pendingDecision: null }, ev);
+  if (s.pendingTriggers.length || dryRun(() => stateBasedActions(s, [])) !== s) return givePriority({ ...s, turn: { ...s.turn, cleanupAgain: true } }, ev, s.turn.activeSeat);
+  return advanceStep(s, ev);
+}
+
+function answerDiscard(
+  s0: GameState,
+  ev: GameEvent[],
+  d: Decision,
+  choice: Choice,
+  refuse: (e: string) => StepResult,
+  done: (s: GameState) => StepResult,
+): StepResult {
+  if (!("objects" in choice)) return refuse("choose the cards to discard");
+  const picked = choice.objects;
+  const unique = new Set(picked);
+  if (unique.size !== picked.length) return refuse("a card was chosen twice");
+  if (picked.length < (d.min ?? 0) || picked.length > (d.max ?? Infinity)) return refuse(`choose exactly ${d.min} card(s)`);
+  if (!picked.every((id) => d.candidates?.includes(id) && s0.zones.hand[d.seat].includes(id))) return refuse("you can only discard cards in your hand");
+  let s = s0;
+  for (const id of picked) {
+    [s] = moveObject(s, ev, id, "graveyard");
+    ev.push({ type: "discard", seat: d.seat, object: id });
+  }
+  return done(finishCleanup({ ...s, pendingDecision: null }, ev));
+}
+
+// ---------------------------------------------------------------- lands and mana
+
+function resolveFace(s: GameState, id: ObjectId, face: number | undefined, kind: "land" | "cast"): number {
+  if (face !== undefined) return face;
+  const def = obj(s, id).def;
+  return (kind === "land" ? playableLandFaces(def) : castableFaces(def))[0] ?? 0;
+}
+
+function landRefusal(s: GameState, seat: Seat, id: ObjectId, face?: number): string | null {
+  const o = maybeObj(s, id);
+  if (!o || o.zone !== "hand" || o.owner !== seat) return "that card isn't in your hand";
+  const faces = playableLandFaces(o.def);
+  if (faces.length === 0) return "that card isn't a land";
+  if (face !== undefined && !faces.includes(face)) return "that face isn't a land";
+  if (face === undefined && faces.length > 1) return "choose which face to play";
+  if (s.turn.activeSeat !== seat) return "you can only play a land on your own turn";
+  if (!isMain(s.turn.step) || s.zones.stack.length > 0) return "lands are played in a main phase with an empty stack";
+  if ((s.turnMemory.landsPlayed[seat] ?? 0) >= 1) return `you've already played a land this turn (${RULES.landPerTurn})`;
+  return null;
+}
+
+function playLand(s0: GameState, ev: GameEvent[], seat: Seat, id: ObjectId, face: number): GameState {
+  const [moved, newId] = moveObject(s0, ev, id, "battlefield", { controller: seat, upFace: face });
+  let s = moved;
+  s = { ...s, turnMemory: { ...s.turnMemory, landsPlayed: { ...s.turnMemory.landsPlayed, [seat]: (s.turnMemory.landsPlayed[seat] ?? 0) + 1 } } };
+  ev.push({ type: "landPlayed", seat, object: newId });
+  return givePriority(s, ev, seat); // 116.3c: after a special action the player receives priority
+}
+
+// ---------------------------------------------------------------- resolving (608)
+
+function resolveTop(s0: GameState, ev: GameEvent[]): GameState {
+  const top = s0.zones.stack[s0.zones.stack.length - 1];
+  const o = obj(s0, top);
+  ev.push({ type: "resolve", object: top });
+  // 608.2b: a spell or ability whose every target is now illegal doesn't resolve.
+  const { vars, had, anyLegal } = recheckTargets(s0, o);
+  if (had && !anyLegal) {
+    ev.push({ type: "fizzle", object: top });
+    return leaveStack(s0, ev, top, "graveyard");
+  }
+  const info = o.castInfo;
+  const face = o.ability ? o.ability.face : info?.face ?? 0;
+  const trig = stackTrigger(o);
+  const tv = o.ability?.trigger;
+  // 603.4: an intervening "if" is checked again on resolution; if it's false now, the ability does nothing.
+  if (trig?.if !== undefined && tv && !test(s0, { controller: o.controller, self: selfOf(o), vars: { ...tv.vars, ...vars }, x: 0, castWith: [], moved: tv.moved }, trig.if as never)) {
+    ev.push({ type: "triggerRemoved", source: selfOf(o), reason: "its condition is no longer true (603.4)" });
+    return leaveStack(s0, ev, top, "graveyard");
+  }
+  const permanent = !o.ability && isPermanentFace(printedFace(o));
+  // PR 5: a manual card (no script) with rules text, or an ability put on the stack by hand, resolves by hand.
+  if (!permanent && resolvesByHand(o)) return beginManualResolve(s0, ev, top);
+  const plan = planFor(s0, o, { seat: o.controller, face, via: info?.via, modes: modesOf(o), kicked: info?.kicked, x: info?.x, targets: o.targets ?? {} });
+  if (permanent) {
+    // 608.3: a permanent spell enters the battlefield under its controller's control, as the face cast.
+    const moved = moveObject(s0, ev, top, "battlefield", { controller: o.controller, upFace: o.status.upFace });
+    let s = moved[0];
+    const id = moved[1];
+    // 303.4f: an Aura spell enters attached to the object it targeted.
+    if (printedFace(o).subtypes.includes("Aura")) {
+      const target = (vars.enchant ?? Object.values(vars)[0] ?? [])[0];
+      if (target && "o" in target && maybeObj(s, target.o)) {
+        s = setObj(s, { ...obj(s, id), attachedTo: target.o });
+        ev.push({ type: "attached", object: id, to: target.o });
+      }
+    }
+    // PR 5: a manual permanent with rules text: its controller does what it says as it enters (counters it
+    // enters with, its power and toughness, "when this enters") before state-based actions look at it.
+    if (resolvesByHand(o)) return beginManualResolve(s, ev, id);
+    return s;
+  }
+  if (o.ability && !stackActivatable(o) && !trig) return leaveStack(s0, ev, top, "graveyard");
+  // 603.5: an optional triggered ability ("you may") asks as it resolves.
+  const effect = trig?.optional ? [{ may: { prompt: `Use ${chars(s0, top).name}'s ability?`, do: plan.effect } }] : plan.effect;
+  const resolution = newResolution({
+    object: top,
+    controller: o.controller,
+    self: selfOf(o),
+    castWith: castWords(info),
+    x: info?.x ?? 0,
+    divide: o.divide ?? {},
+    effect: effect as typeof plan.effect,
+    vars: { ...(tv?.vars ?? {}), ...vars },
+    chosen: o.targets ?? {},
+  });
+  return runResolution({ ...s0, resolving: tv ? { ...resolution, moved: { ...tv.moved } } : resolution }, ev);
+}
+
+// ---------------------------------------------------------------- state-based actions (704)
+
+export function stateBasedActions(s0: GameState, ev: GameEvent[]): GameState {
+  let s = s0;
+  for (let guard = 0; guard < 1000; guard++) {
+    // Events of the last pass trigger before the next (each pass's events are simultaneous, 704.3).
+    if (guard > 0) s = flushTriggers(s, ev);
+    const losers: [Seat, string][] = [];
+    for (const seat of living(s)) {
+      const p = s.seats[seat];
+      if (p.life <= 0) losers.push([seat, `life total 0 or less (${RULES.sbaLife})`]);
+      else if (p.drewFromEmpty) losers.push([seat, `drew from an empty library (${RULES.sbaEmptyDraw})`]);
+      else if (p.poison >= 10) losers.push([seat, `10 or more poison counters (${RULES.sbaPoison})`]);
+      else if (Object.values(p.commanderDamage).some((n) => n >= 21)) losers.push([seat, `21 or more combat damage from one commander (${RULES.sbaCommanderDamage})`]);
+    }
+    const dying: ObjectId[] = [];
+    const destroyed: ObjectId[] = []; // 704.5g-h destroy (regeneration can replace it, 614.8); the rest just go
+
+    const unattach: ObjectId[] = [];
+    const annihilate: ObjectId[] = [];
+    // 704.5d: a token that has left the battlefield ceases to exist.
+    const gone: ObjectId[] = [];
+    for (const zone of ["graveyard", "hand", "library"] as const) for (const seat of s.seatOrder) for (const id of s.zones[zone][seat] ?? []) if (obj(s, id).isToken) gone.push(id);
+    for (const id of [...s.zones.exile, ...s.zones.command]) if (obj(s, id).isToken) gone.push(id);
+    for (const id of s.zones.battlefield) {
+      const c = chars(s, id);
+      const o = obj(s, id);
+      const indestructible = hasKeyword(s, id, "indestructible");
+      if (c.types.includes("Creature") && c.toughness !== null) {
+        if (c.toughness <= 0) dying.push(id); // 704.5f
+        else if (o.damage >= c.toughness && !indestructible) destroyed.push(id); // 704.5g, 702.12b
+        else if (o.deathtouchHit && o.damage > 0 && !indestructible) destroyed.push(id); // 704.5h
+      } else if (c.types.includes("Planeswalker") && (o.counters.loyalty ?? 0) <= 0) dying.push(id); // 704.5i
+      const host = typeof o.attachedTo === "number" ? maybeObj(s, o.attachedTo) : undefined;
+      if (c.subtypes.includes("Aura") && (!host || host.zone !== "battlefield")) dying.push(id); // 704.5m
+      if (c.subtypes.includes("Equipment") && o.attachedTo !== null && (!host || host.zone !== "battlefield" || !chars(s, host.id).types.includes("Creature"))) unattach.push(id); // 704.5n
+      if ((o.counters["+1/+1"] ?? 0) > 0 && (o.counters["-1/-1"] ?? 0) > 0) annihilate.push(id); // 704.5q
+    }
+    if (losers.length === 0 && dying.length === 0 && destroyed.length === 0 && gone.length === 0 && unattach.length === 0 && annihilate.length === 0) return s;
+    for (const id of new Set(dying)) if (maybeObj(s, id)?.zone === "battlefield") [s] = moveObject(s, ev, id, "graveyard");
+    for (const id of new Set(destroyed)) if (!dying.includes(id) && maybeObj(s, id)?.zone === "battlefield") [s] = destroyObject(s, ev, id);
+    for (const id of gone) if (maybeObj(s, id)) s = ceaseToExist(s, ev, id);
+    for (const id of unattach) if (maybeObj(s, id)) s = setObj(s, { ...obj(s, id), attachedTo: null });
+    for (const id of annihilate) {
+      if (!maybeObj(s, id)) continue;
+      const o = obj(s, id);
+      const n = Math.min(o.counters["+1/+1"], o.counters["-1/-1"]);
+      const counters: Record<string, number> = { ...o.counters, "+1/+1": o.counters["+1/+1"] - n, "-1/-1": o.counters["-1/-1"] - n };
+      for (const k of ["+1/+1", "-1/-1"]) if (counters[k] === 0) delete counters[k];
+      s = setObj(s, { ...o, counters });
+    }
+    for (const [seat, reason] of losers) s = eliminate(s, ev, seat, reason);
+    if (s.over) return s;
+  }
+  return drawGame(s, ev, `state-based actions didn't settle (${RULES.loopGuard})`);
+}
+
+/**
+ * After a concession (800.4a): if the leaver was the one deciding, the game goes on from where it was.
+ * If they were the active player, their turn goes on without them (800.4j).
+ */
+function afterLoss(s0: GameState, ev: GameEvent[]): GameState {
+  let s = s0;
+  if (s.over || s.pendingDecision) return s;
+  if (s.mulligan) return resumeMulligans(s, ev, firstTurn(ev));
+  // A manual card that was resolving for the player who left: it's done (800.4a took their objects already).
+  if (s.manualResolving) return finishManualResolve(s, ev);
+  // A resolution waiting on the player who left goes on without that choice (800.4a simplification).
+  if (s.resolving && !s.resolving.waiting) {
+    s = runResolution(s, ev);
+    if (s.pendingDecision || s.over) return s;
+    return afterResolving(s, ev);
+  }
+  const combat = resumeCombat(s, ev, priorityToActive(ev));
+  if (combat) return combat;
+  if (s.turn.step === "cleanup" && s.priority.seat === null) return finishCleanup(s, ev);
+  const active = s.turn.activeSeat;
+  const holder = s.priority.seat ?? active;
+  return givePriorityKeepPasses(s, ev, s.seats[holder].lost ? nextLiving(s, holder) : holder);
+}

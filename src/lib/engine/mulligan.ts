@@ -1,0 +1,148 @@
+// The London mulligan (103.5), with the first mulligan free in multiplayer games (103.5c).
+//
+// The starting player declares first, then each other player in turn order. Everyone who chose to take a
+// mulligan then does it at the same time: shuffles their hand into their library, draws a new hand, and
+// puts one card on the bottom for each mulligan that counts. Players who kept are done; the rest declare
+// again, until nobody takes a mulligan. A player can't take another mulligan once their hand would be
+// zero cards.
+
+import { RULES } from "./rules-refs";
+import { shuffled } from "./rng";
+import { nextDecisionId } from "./state";
+import { drawCard, moveObject } from "./replace";
+import type { Choice, Decision, GameEvent, GameState, MulliganState, Seat } from "./types";
+
+type Then = (s: GameState) => GameState;
+
+/** Cards that go on the bottom for this many mulligans taken (103.5, 103.5c). */
+export function bottomCount(m: MulliganState, seat: Seat): number {
+  const n = m.taken[seat] ?? 0;
+  return Math.max(0, m.freeFirst ? n - 1 : n);
+}
+
+function inTurnOrder(s: GameState): Seat[] {
+  const first = s.gameMemory.firstSeat;
+  const order = s.seatOrder;
+  const i = order.indexOf(first);
+  return [...order.slice(i), ...order.slice(0, i)].filter((p) => !s.seats[p].lost);
+}
+
+export function startMulligans(s: GameState, ev: GameEvent[], then: Then): GameState {
+  const freeFirst = s.table.freeMulligan ?? s.seatOrder.length > 2;
+  const m: MulliganState = { taken: {}, kept: [], toDeclare: inTurnOrder(s), going: [], toBottom: [], freeFirst };
+  return next({ ...s, mulligan: m }, ev, then);
+}
+
+function ask(s0: GameState, d: Omit<Decision, "id">): GameState {
+  const [s, id] = nextDecisionId(s0);
+  return { ...s, pendingDecision: { ...d, id } };
+}
+
+/** Asks the next question, or does the simultaneous part of the mulligan, or ends it. */
+function next(s0: GameState, ev: GameEvent[], then: Then): GameState {
+  let s = s0;
+  for (let guard = 0; guard < 1000; guard++) {
+    const m = s.mulligan!;
+    const live = (p: Seat) => !s.seats[p].lost;
+    const toBottom = m.toBottom.filter(live);
+    if (toBottom.length) {
+      const seat = toBottom[0];
+      const n = Math.min(bottomCount(m, seat), s.zones.hand[seat].length);
+      if (n === 0) {
+        s = { ...s, mulligan: { ...m, toBottom: toBottom.slice(1) } };
+        continue;
+      }
+      return ask(s, {
+        seat,
+        kind: "bottomCards",
+        prompt: `Put ${n} card${n === 1 ? "" : "s"} on the bottom of your library (the first one chosen goes on the bottom first)`,
+        options: [],
+        candidates: s.zones.hand[seat].slice(),
+        min: n,
+        max: n,
+        ordered: true,
+        default: { objects: s.zones.hand[seat].slice(0, n) },
+        hiddenFromOthers: true,
+      });
+    }
+    const toDeclare = m.toDeclare.filter(live);
+    if (toDeclare.length) {
+      const seat = toDeclare[0];
+      const handLeft = s.table.startingHand - bottomCount(m, seat);
+      if (handLeft <= 0) {
+        // 103.5: no more mulligans once the hand would be zero cards.
+        s = keep(s, ev, seat);
+        continue;
+      }
+      return ask(s, {
+        seat,
+        kind: "mulligan",
+        prompt: (m.taken[seat] ?? 0) === 0 ? "Keep this hand, or take a mulligan?" : "Keep this hand, or take another mulligan?",
+        options: [],
+        default: { yes: false },
+        hiddenFromOthers: false,
+      });
+    }
+    const going = m.going.filter(live);
+    if (going.length) {
+      s = takeMulligans(s, ev, going);
+      continue;
+    }
+    // 103.5: nobody took a mulligan this round; every hand is an opening hand.
+    return then({ ...s, mulligan: null });
+  }
+  throw new Error(`mulligans didn't finish (${RULES.loopGuard})`);
+}
+
+function keep(s: GameState, ev: GameEvent[], seat: Seat): GameState {
+  const m = s.mulligan!;
+  ev.push({ type: "keep", seat, cards: s.zones.hand[seat].length });
+  return { ...s, mulligan: { ...m, kept: [...m.kept, seat], toDeclare: m.toDeclare.filter((p) => p !== seat) } };
+}
+
+/** Everyone who declared a mulligan takes it at once (103.5): hand into library, shuffle, draw a new hand. */
+function takeMulligans(s0: GameState, ev: GameEvent[], seats: Seat[]): GameState {
+  let s = s0;
+  const m = s.mulligan!;
+  const taken = { ...m.taken };
+  for (const seat of seats) {
+    for (const id of s.zones.hand[seat].slice()) [s] = moveObject(s, ev, id, "library");
+    const [order, rng] = shuffled(s.zones.library[seat], s.rng);
+    s = { ...s, rng, zones: { ...s.zones, library: { ...s.zones.library, [seat]: order } } };
+    ev.push({ type: "shuffle", seat });
+    for (let i = 0; i < s.table.startingHand; i++) s = drawCard(s, ev, seat);
+    taken[seat] = (taken[seat] ?? 0) + 1;
+    ev.push({ type: "mulligan", seat, count: taken[seat] });
+  }
+  // Opening hands are dealt, not drawn for 704.5b.
+  for (const seat of seats) if (s.seats[seat].drewFromEmpty) s = { ...s, seats: { ...s.seats, [seat]: { ...s.seats[seat], drewFromEmpty: false } } };
+  return { ...s, mulligan: { ...m, taken, going: [], toBottom: seats.slice(), toDeclare: seats.slice() } };
+}
+
+/** Takes an answer to a mulligan question. A string is a refusal. */
+export function answerMulligan(s0: GameState, ev: GameEvent[], d: Decision, choice: Choice, then: Then): GameState | string {
+  let s: GameState = { ...s0, pendingDecision: null };
+  const m = s.mulligan!;
+  if (d.kind === "mulligan") {
+    if (!("yes" in choice)) return "answer yes (take a mulligan) or no (keep)";
+    if (!choice.yes) s = keep(s, ev, d.seat);
+    else s = { ...s, mulligan: { ...m, going: [...m.going, d.seat], toDeclare: m.toDeclare.filter((p) => p !== d.seat) } };
+    return next(s, ev, then);
+  }
+  if (d.kind === "bottomCards") {
+    if (!("objects" in choice)) return "choose the cards to put on the bottom";
+    const picked = choice.objects;
+    if (new Set(picked).size !== picked.length) return "a card was chosen twice";
+    if (picked.length !== d.min) return `choose exactly ${d.min}`;
+    if (!picked.every((id) => s.zones.hand[d.seat].includes(id))) return "you can only put cards from your hand on the bottom";
+    for (const id of picked) [s] = moveObject(s, ev, id, "library", { bottom: true });
+    s = { ...s, mulligan: { ...m, toBottom: m.toBottom.filter((p) => p !== d.seat) } };
+    return next(s, ev, then);
+  }
+  return "not a mulligan question";
+}
+
+/** After a player left mid-mulligan: carry on with whoever is next. */
+export function resumeMulligans(s: GameState, ev: GameEvent[], then: Then): GameState {
+  return next(s, ev, then);
+}

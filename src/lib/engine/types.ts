@@ -1,0 +1,730 @@
+// The engine's data shapes (engine-design.md sections 1-4). Everything here is plain data: no classes,
+// no functions, nothing that can't go into JSON (the persistent map is plain nested arrays).
+// States are never changed in place; every step returns a new state that shares unchanged parts.
+
+import type { PMap } from "./pmap";
+import type { RngState } from "./rng";
+import type { CardScript, Json, JsonObject, Ref, Step as ScriptStep, Val } from "./lang/script-types";
+
+export type { Ref, Val } from "./lang/script-types";
+
+export type Seat = number;
+export type ObjectId = number;
+export type CardInstanceId = number;
+export type DecisionId = number;
+
+// ---------- printed cards ----------
+
+export type Layout =
+  | "normal"
+  | "split"
+  | "flip"
+  | "transform"
+  | "modal_dfc"
+  | "adventure"
+  | "room"
+  | "meld"
+  | "prototype"
+  | "saga"
+  | "class"
+  | "case"
+  | "leveler"
+  | "omen"
+  | "token"
+  | "emblem";
+
+export type Color = "W" | "U" | "B" | "R" | "G";
+
+/** One face's printed facts (from `card_faces` once that table exists). */
+export type FaceDef = {
+  name: string;
+  manaCost: string | null; // "{2}{W}{W}"; null when the face has no mana cost (lands, many back faces)
+  typeLine: string;
+  supertypes: string[]; // Legendary, Basic, Snow...
+  types: string[]; // Creature, Land, Instant...
+  subtypes: string[]; // Elf, Forest, Aura...
+  oracleText: string;
+  power: string | null; // text, because "*" and "1+*" exist
+  toughness: string | null;
+  loyalty: string | null;
+  defense: string | null;
+  colors: Color[];
+};
+
+/** Printed facts about a card, never changed by the game. */
+export type CardDef = {
+  oracleId: string;
+  layout: Layout;
+  faces: FaceDef[];
+  script: CardScript | null; // null = manual card (plays by hand, PR 5)
+};
+
+// ---------- game objects ----------
+
+export type ZoneName = "library" | "hand" | "graveyard" | "battlefield" | "stack" | "exile" | "command";
+
+export type FaceDownKind = "morph" | "manifest" | "cloak" | "disguise" | "foretell" | "other";
+
+export type ObjectStatus = {
+  tapped: boolean;
+  flipped: boolean;
+  faceDown: FaceDownKind | null;
+  phasedOut: boolean;
+  upFace: number; // which face is up (transform, modal DFC)
+  transformed: boolean;
+};
+
+/** How a spell was cast; stays on the permanent it becomes. */
+export type CastInfo = {
+  face: number; // face cast (MDFC back, adventure, split half)
+  fromZone: ZoneName;
+  turn: number;
+  /** How it was cast: "flashback", "overload", or a cost ability's name (an alternative cost, 118.9). */
+  via?: string;
+  kicked?: boolean;
+  x?: number;
+  modes?: number[];
+};
+
+/** An activated or loyalty ability on the stack (602.2a). It isn't a card; it ceases to exist when it leaves. */
+export type StackAbility = {
+  source: ObjectId; // the permanent (or card) it came from, as it was when activated
+  sourceCard: CardInstanceId;
+  face: number;
+  index: number; // index into that face's script abilities
+  /** A triggered ability (603.3): what it saw when it triggered. Absent for activated abilities. */
+  trigger?: StackTrigger;
+  /** An ability of a manual card, put on the stack by hand (PR 5): its controller resolves it with the manual tools. */
+  manual?: string;
+};
+
+/** What a triggered ability on the stack carries from the moment it triggered (603.2, 603.3). */
+export type StackTrigger = {
+  /** Bindings from the trigger event (`as:`) and, for a delayed trigger, the variables it captured (603.7c). */
+  vars: Record<string, Val>;
+  /** Objects that moved, old id -> new id, so the effect can find them (400.7e, `follow`). */
+  moved: Record<number, number>;
+  /** A delayed trigger's own effect (603.7); printed triggers read theirs from the card script. */
+  effect?: ScriptStep[];
+  /** Modes chosen as it was put on the stack (603.3c). */
+  modes?: number[];
+};
+
+export type GameObject = {
+  id: ObjectId;
+  cardId: CardInstanceId; // the physical card; stays the same across zone changes (400.7 gives a new id)
+  def: CardDef;
+  owner: Seat;
+  controller: Seat; // base controller, before layer 2
+  /** The controller after layer 2 the last time the engine looked; a change makes it new to its controller (302.6). */
+  seenController?: Seat;
+  zone: ZoneName;
+  status: ObjectStatus;
+  counters: Record<string, number>;
+  damage: number;
+  deathtouchHit: boolean;
+  summoningSick: boolean; // true until its controller's next turn starts (302.6)
+  attachedTo: ObjectId | Seat | null;
+  timestamp: number;
+  castInfo?: CastInfo;
+  isCommander?: boolean;
+  isToken?: boolean;
+  /** A copy of a spell (707.10). It is also a token-like object: it ceases to exist off the stack (704.5e). */
+  isCopy?: boolean;
+  ability?: StackAbility;
+  /** Chosen targets of a spell or ability on the stack, by target id (601.2c). */
+  targets?: Record<string, Ref[]>;
+  /** Divided amounts (601.2d), by target id, in the same order as `targets`. */
+  divide?: Record<string, number[]>;
+  /** A card exiled by its own Adventure (715.4): its owner may cast the creature half from exile. */
+  onAdventure?: boolean;
+  /** Linked abilities (607): objects one ability of this object noted for another, by link name. */
+  linked?: Record<string, ObjectId[]>;
+  /**
+   * Seats that have seen this hidden card (a revealed hand card, a looked-at library card) and still know it
+   * (views.ts). Only kept while it stays in a hidden zone; a zone change makes a new object (400.7), and a
+   * shuffle forgets it for that library.
+   */
+  knownTo?: Seat[];
+};
+
+// ---------- derived characteristics ----------
+
+/** What the game sees after the layer system (613): the printed face, then every continuous effect. */
+export type Characteristics = {
+  name: string;
+  manaCost: string | null;
+  manaValue: number;
+  colors: Color[];
+  supertypes: string[];
+  types: string[];
+  subtypes: string[];
+  power: number | null;
+  toughness: number | null;
+  loyalty: number | null;
+  controller: Seat;
+  /** Keyword abilities (702), as script keyword entries ({ keyword, cost?, from? ... }). Always the keywords among `abilities`. */
+  keywords: KeywordAbility[];
+  /** Every ability it has after layer 6: printed, copied (layer 1) and granted. */
+  abilities: AbilityInstance[];
+  /** 205.3m: it has every creature type (changeling, Omo's everything counter). */
+  allCreatureTypes?: boolean;
+};
+
+/**
+ * One ability an object has. `def`, `face` and `index` say where its text lives: the object's own card for
+ * printed abilities, the original for copied ones (707.2), and a small made-up card for granted ones, so a
+ * triggered or activated ability on the stack can always find its text the same way.
+ */
+export type AbilityInstance = {
+  ability: CardScript["faces"][number]["abilities"][number];
+  def: CardDef;
+  face: number;
+  index: number;
+  /** Stable within the object: "p:face:index" printed, "c:..." copied, "g<effect>:i" granted. */
+  key: string;
+  /** From the object's rules text (printed or copied), which 305.7 removes; granted abilities aren't. */
+  printed: boolean;
+};
+
+export type KeywordAbility = { keyword: string; [field: string]: unknown };
+
+// ---------- players and turns ----------
+
+export type ManaType = Color | "C";
+export type ManaPool = Record<ManaType, number>;
+
+export type PlayerState = {
+  seat: Seat;
+  life: number;
+  poison: number;
+  pool: ManaPool;
+  commanderDamage: Record<CardInstanceId, number>;
+  drewFromEmpty: boolean; // 704.5b, checked at the next state check
+  lost: boolean;
+  lossReason: string | null;
+  maxHandSize: number;
+  /** "Always send my commander to the command zone": 903.9a and 903.9b stop asking this player (default off). */
+  commanderAlways: boolean;
+};
+
+export type Step =
+  | "untap"
+  | "upkeep"
+  | "draw"
+  | "main1"
+  | "beginCombat"
+  | "declareAttackers"
+  | "declareBlockers"
+  | "combatDamage"
+  | "endCombat"
+  | "main2"
+  | "end"
+  | "cleanup";
+
+export type Phase = "beginning" | "precombatMain" | "combat" | "postcombatMain" | "ending";
+
+export type TurnState = {
+  number: number; // 1-based, counts every player's turns
+  activeSeat: Seat;
+  step: Step;
+  attackersDeclared: boolean; // while false, blockers and damage are skipped (508.8)
+  /** 514.3a: something happened during cleanup, so players got priority and another cleanup step follows. */
+  cleanupAgain?: boolean;
+};
+
+/** The combat phase in progress (506-511). Ids are battlefield objects; one that leaves is out of combat (506.4). */
+export type Combat = {
+  /** 508.1k: each attacking creature and the player or planeswalker it attacks. */
+  attackers: { id: ObjectId; target: Ref }[];
+  /** 509.1g: each blocking creature and the attacker it blocks (one each in Phase 1). */
+  blockers: { id: ObjectId; attacker: ObjectId }[];
+  /** 509.1h: attackers that became blocked. They stay blocked even if their blockers leave. */
+  blocked: ObjectId[];
+  /** Defending players still to declare blockers, in APNAP order (802.4). Null until the step begins. */
+  toBlock: Seat[] | null;
+  /** 510.4: creatures with first strike or double strike as the first damage step began; null = one step. */
+  firstStrikers: ObjectId[] | null;
+  /** Which combat damage step this is: 0 not yet, 1 the first-strike step, 2 the regular one. */
+  damageStep: 0 | 1 | 2;
+  /** 510.1: damage assigned so far in this step, by the creature assigning it. */
+  assigned: { source: ObjectId; to: Ref; amount: number }[];
+  /** Attackers whose controller still has to divide their damage (several blockers, or trample). */
+  toAssign: ObjectId[] | null;
+};
+
+/** London mulligan in progress (103.5). */
+export type MulliganState = {
+  /** Mulligans taken so far, by seat. */
+  taken: Record<Seat, number>;
+  /** Seats that kept: their hand is their opening hand (no more mulligans). */
+  kept: Seat[];
+  /** Seats still to declare this round, in turn order from the starting player. */
+  toDeclare: Seat[];
+  /** Seats that declared a mulligan this round. */
+  going: Seat[];
+  /** Seats that took a mulligan and still have to put cards on the bottom, in turn order. */
+  toBottom: Seat[];
+  /** 103.5c: the first mulligan is free (multiplayer and Brawl). */
+  freeFirst: boolean;
+};
+
+export type TurnMemory = {
+  landsPlayed: Record<Seat, number>;
+  spellsCast: Record<Seat, number>;
+  /** Planeswalkers that used a loyalty ability this turn (606.3). */
+  loyaltyUsed: ObjectId[];
+  /** "Activate only once each turn" uses, as "objectId:ability". */
+  activated: string[];
+};
+
+export type GameMemory = {
+  /** 903.8: times each commander card has been cast from the command zone (the tax is {2} for each). */
+  commanderCasts: Record<CardInstanceId, number>;
+  /** 903.9a: commander objects in a graveyard or exile that were already offered the command zone. */
+  commanderOffered: ObjectId[];
+  /** 702.139a: each seat's companion, outside the game until the {3} special action (116.2g). */
+  companions: Record<Seat, CardDef>;
+  firstSeat: Seat;
+  turnsTaken: Record<Seat, number>;
+  /** Extra turns to take, next first (500.7: the most recently created is taken first). */
+  extraTurns: Seat[];
+  /** While extra turns run: whose regular turn came before them, so play resumes after that seat. */
+  resumeAfter?: Seat;
+};
+
+export type TableRules = {
+  mode: "solo" | "private" | "strict" | "loose";
+  startingLife: number;
+  startingHand: number;
+  /** 103.5c: is the first mulligan free? Left out, it is in multiplayer games and not in two-player ones. */
+  freeMulligan?: boolean;
+};
+
+/** The layers and sublayers (613.1, 613.2, 613.4), plus "rule" for effects on the game's rules (613.11). */
+export type LayerName = "1" | "2" | "3" | "4" | "5" | "6" | "7a" | "7b" | "7c" | "7d" | "rule";
+
+/** One part of a continuous effect: what it does, in one layer (613.6: an effect can have parts in several). */
+export type EffectPart = { layer: LayerName; op: string; arg: Json };
+
+/**
+ * A continuous effect from a resolving spell or ability (611.2), a control change, a copy effect, or a
+ * rule change. Static abilities' effects aren't stored: they're read from the objects that have them.
+ */
+export type ContinuousEffect = {
+  id: number;
+  timestamp: number; // 613.7b
+  controller: Seat;
+  source: ObjectId;
+  sourceCard: CardInstanceId;
+  name: string;
+  parts: EffectPart[];
+  /** 611.2c: the objects it affects, fixed when it began. Absent: it reads `affects` each time (a rule change). */
+  objects?: ObjectId[];
+  /** What it affects when `objects` isn't fixed. */
+  affects?: Json;
+  /** 613.10: effects on players. */
+  players?: Seat[];
+  vars: Record<string, Val>;
+  /** When it ends (514.2 for end of turn; as its controller's next turn begins; never). */
+  until: "endOfTurn" | "yourNextTurn" | "never";
+  /** For rule effects that are used up ("skip your next draw step"). */
+  uses?: number;
+  /** 611.2b: "for as long as": the effect ends once this object is gone (left its zone, 400.7). */
+  whileExists?: ObjectId;
+};
+
+/**
+ * A replacement or prevention effect made by a resolving spell or ability (614.3, 615.3): a shield such as
+ * "the next time ... would" (regeneration, 614.8), "prevent the next 3 damage" (615.7), or "this turn".
+ * Printed replacement abilities aren't stored here; they're read from the objects that have them.
+ */
+export type ReplacementInstance = {
+  id: number;
+  controller: Seat;
+  source: ObjectId;
+  sourceCard: CardInstanceId;
+  name: string; // the source's name, for prompts
+  replaces: JsonObject; // event pattern
+  with: Json; // a replacement object or a list of steps
+  vars: Record<string, Val>; // captured from the resolution that made it
+  moved: Record<number, number>;
+  /** "The next time": uses left; the shield goes at 0 (614.8, 615.8). Absent: no limit. */
+  uses?: number;
+  /** "Prevent the next N damage": damage left to prevent (615.7). */
+  shield?: number;
+  /** When it ends: in the cleanup step (514.2), as its controller's next turn begins, or never. */
+  until: "endOfTurn" | "yourNextTurn" | "never";
+};
+
+/** Options for moving an object to another zone. */
+export type MoveOptions = {
+  controller?: Seat;
+  bottom?: boolean; // library bottom instead of top
+  upFace?: number;
+  castInfo?: GameObject["castInfo"];
+  tapped?: boolean; // enters the battlefield tapped
+  faceDown?: boolean;
+  onAdventure?: boolean; // 715.4: exiled by its own Adventure
+  /** Keep these fields from the old object (a spell's targets travel with it onto the stack and off it). */
+  keep?: Partial<Pick<GameObject, "targets" | "divide">>;
+  /** Don't give a planeswalker its loyalty counters here (the caller puts them on as an event, 306.5b). */
+  noLoyalty?: boolean;
+  /** 614.1c, 611.2e: continuous effects made while replacing this move ("enter as a copy of"), applied as it enters. */
+  effects?: Omit<ContinuousEffect, "id" | "timestamp" | "objects">[];
+};
+
+/**
+ * An event about to happen, as replacement and prevention effects see it (614.1). Effects change it, or
+ * replace it with nothing (614.6); what's left then happens.
+ */
+export type ProposedEvent =
+  | { kind: "move"; object: ObjectId; to: ZoneName; opts: MoveOptions; counters: Record<string, number>; created?: boolean }
+  | { kind: "destroy"; object: ObjectId }
+  | { kind: "draw"; seat: Seat }
+  | { kind: "damage"; source: ObjectId; to: Ref; amount: number; combat: boolean }
+  | { kind: "gainLife"; seat: Seat; amount: number }
+  | { kind: "counters"; on: Ref; counter: string; amount: number }
+  | { kind: "tokens"; controller: Seat; count: number; tapped: boolean; name: string };
+
+/**
+ * A replacement effect's question in the middle of an action (616.1: which effect applies first; "you may").
+ * The action is replayed from `base` with every answer so far, so the engine never has to stop halfway.
+ */
+export type ReplacementChoice = { base: GameState; seat: Seat; action: Action; answers: Choice[] };
+
+/** A delayed triggered ability (603.7), made while a spell or ability resolved. It triggers once (603.7b). */
+export type DelayedTrigger = {
+  id: number;
+  controller: Seat; // 603.7d-e: whoever controlled the spell or ability that made it
+  source: ObjectId; // 603.7d-e: that spell, or that ability's source
+  sourceCard: CardInstanceId;
+  def: CardDef;
+  when: JsonObject;
+  effect: ScriptStep[];
+  vars: Record<string, Val>; // captured from the resolution that made it (603.7c)
+  moved: Record<number, number>;
+};
+
+/** A triggered ability waiting to be put on the stack the next time a player would receive priority (603.3). */
+export type PendingTrigger = {
+  id: number; // in the order things triggered
+  controller: Seat; // 603.3a
+  source: ObjectId; // what "self" means for it (400.7e: the new object, for its own zone change to a public zone)
+  sourceCard: CardInstanceId;
+  def: CardDef; // the source's card: the ability's text (603.3)
+  face: number;
+  index: number; // the ability on that face; -1 for a delayed trigger
+  name: string; // the source's name, for prompts
+  trigger: StackTrigger;
+  /** Its controller has put their triggers in order (603.3b). */
+  ordered?: boolean;
+};
+
+/**
+ * A spell being cast (601.2) or an ability being activated (602.2). Choices are made one decision at a
+ * time; if it can't finish, the game goes back to `checkpoint` exactly (734).
+ */
+export type CastInProgress = {
+  /** "trigger": a triggered ability being put on the stack (603.3c-d): modes and targets, no costs, no rollback. */
+  kind: "spell" | "ability" | "trigger";
+  object: ObjectId; // the spell or ability, already on the stack (601.2a, 602.2a)
+  seat: Seat;
+  cost: string; // the total mana cost, worked out once every choice is made (601.2f)
+  checkpoint: GameState;
+  face: number;
+  via?: string;
+  modes?: number[];
+  kicked?: boolean;
+  x?: number;
+  targets: Record<string, Ref[]>;
+  divide: Record<string, number[]>;
+  /** Objects chosen to pay non-mana costs: sacrifice, discard, crew. */
+  costObjects?: ObjectId[];
+  /** Life and other non-mana costs, paid when the cast completes (601.2h). */
+  lifeCost?: number;
+  ready?: boolean; // every choice made; only payment is left
+};
+
+/** A spell or ability resolving (608.2), paused while someone answers a choice. */
+export type Resolution = {
+  object: ObjectId; // the stack object resolving
+  controller: Seat;
+  self: ObjectId; // what "self" means: the spell, or the ability's source
+  todo: Task[];
+  vars: Record<string, Val>;
+  castWith: string[];
+  x: number;
+  divide: Record<string, number[]>;
+  /** Objects that moved during this resolution: old id -> new id (for `follow`). */
+  moved: Record<number, number>;
+  waiting: { step: ScriptStep; data: Val | null } | null;
+  /** While a replacement effect's steps run (614): the event it is changing, and a prevention shield's damage left. */
+  replacing?: { event: ProposedEvent | null; shield?: number; prevented?: number };
+};
+
+export type Task = { step: ScriptStep } | { bind: string; value: Val };
+
+export type GameState = {
+  engineVersion: string;
+  scriptsManifest: string;
+  rng: RngState;
+  nextObjectId: number;
+  nextCardId: number;
+  nextTimestamp: number;
+  nextDecisionId: number;
+  seatOrder: Seat[]; // turn order
+  turn: TurnState;
+  priority: { seat: Seat | null; passedInRow: Seat[] };
+  seats: Record<Seat, PlayerState>;
+  objects: PMap<GameObject>;
+  zones: {
+    library: Record<Seat, ObjectId[]>; // top = last
+    hand: Record<Seat, ObjectId[]>;
+    graveyard: Record<Seat, ObjectId[]>; // top = last
+    battlefield: ObjectId[];
+    stack: ObjectId[]; // top = last
+    exile: ObjectId[];
+    command: ObjectId[];
+  };
+  lki: PMap<Characteristics>; // last known characteristics of objects that left the battlefield or stack
+  /** 603.10a: permanents as they last existed on the battlefield, for abilities that look back in time. Kept for the turn. */
+  lastKnown: PMap<GameObject>;
+  effects: ContinuousEffect[];
+  replacements: ReplacementInstance[];
+  delayedTriggers: DelayedTrigger[];
+  pendingTriggers: PendingTrigger[];
+  turnMemory: TurnMemory;
+  gameMemory: GameMemory;
+  casting: CastInProgress | null;
+  resolving: Resolution | null;
+  pendingDecision: Decision | null;
+  /** A manual card's spell or ability resolving by hand (PR 5, manual.ts): its controller makes the changes, then says done. */
+  manualResolving?: { object: ObjectId; controller: Seat } | null;
+  /** A replacement effect is asking something mid-action; answering replays the action (see ReplacementChoice). */
+  replacementChoice?: ReplacementChoice | null;
+  combat: Combat | null;
+  mulligan: MulliganState | null;
+  loopGuard: { seen: string[] };
+  table: TableRules;
+  winner: Seat | null;
+  over: boolean;
+};
+
+// ---------- actions ----------
+
+/** 116.2b-m. Only playLand (116.2a) works in PR 1; it has its own action kind. */
+export type SpecialKind =
+  | "turnFaceUp" // 116.2b
+  | "endEffect" // 116.2c
+  | "ignoreStatic" // 116.2d
+  | "circlingVultures" // 116.2e
+  | "suspend" // 116.2f
+  | "companion" // 116.2g
+  | "foretell" // 116.2h
+  | "planarDie" // 116.2i
+  | "conspiracy" // 116.2j
+  | "plot" // 116.2k
+  | "unlockRoom"; // 116.2m
+
+export type Choice =
+  | { pay: "auto" } // auto-pay: tap what's needed, then pay from the pool
+  | { pay: "pool" } // pay from the pool only
+  | { pay: "decline" } // "unless that player pays": don't pay
+  | { cancel: true }
+  | { objects: ObjectId[] } // in order, when the order matters
+  | { targets: Ref[] }
+  | { modes: number[] }
+  | { number: number }
+  | { yes: boolean; always?: boolean } // commanderToCommandZone: always = stop asking (yes only)
+  | { amounts: number[] }
+  | { piles: ObjectId[][] }
+  | { pile: number }
+  | { top: ObjectId[]; bottom: ObjectId[] } // scry, surveil: top first
+  | { color: ManaType }
+  | { player: Seat }
+  | { attacks: { attacker: ObjectId; target: Ref }[] } // 508.1
+  | { blocks: { blocker: ObjectId; attacker: ObjectId }[] } // 509.1
+  | { replacement: number } // orderReplacements: the index of the effect to apply first (616.1)
+  | { done: true } // manualResolve: the card's changes have been made by hand
+  | { order: number[] }; // orderTriggers: pending trigger ids, the first goes on the stack first (603.3b)
+
+export type Action =
+  | { kind: "pass" }
+  | { kind: "playLand"; object: ObjectId; face?: number }
+  | { kind: "cast"; object: ObjectId; face?: number; via?: string }
+  | { kind: "activate"; object: ObjectId; ability: number }
+  | { kind: "activateMana"; object: ObjectId; ability: number; color?: ManaType }
+  | { kind: "special"; special: SpecialKind; object?: ObjectId }
+  | { kind: "answer"; decision: DecisionId; choice: Choice }
+  | { kind: "concede" }
+  | { kind: "setPreference"; commanderAlways: boolean } // any time, any seat; doesn't use priority
+  /**
+   * A change made by hand (manual.ts), at solo, private and Loose tables. `suppressTriggers` is the
+   * "Don't apply card effects" box: no triggers and no replacement effects; state-based actions still run.
+   */
+  | { kind: "manual"; edit: ManualEdit; suppressTriggers?: boolean }
+  /** Back to the game as it was after `toAction` actions (session.ts keeps the history; step() refuses it). */
+  | { kind: "rewind"; toAction: number; agreed?: boolean };
+
+/** The free-form tools for manual cards (engine-design.md section 8). Object ids must be ones the seat can see. */
+export type ManualEdit =
+  | { op: "move"; object: ObjectId; to: Exclude<ZoneName, "stack">; bottom?: boolean; tapped?: boolean; faceDown?: boolean; controller?: Seat }
+  | { op: "draw"; count?: number }
+  | { op: "mill"; count?: number; seat?: Seat }
+  | { op: "shuffle"; seat?: Seat }
+  | { op: "search"; seat?: Seat } // look through a library (then move what you find, then shuffle)
+  | { op: "reveal"; object: ObjectId } // show a card in your hand (or one you know in your library) to everyone
+  | { op: "tap"; object: ObjectId; tapped: boolean }
+  | { op: "counters"; on: Ref; counter: string; amount: number } // amount < 0 removes
+  | { op: "life"; seat: Seat; amount: number } // amount < 0 is life lost
+  | { op: "mana"; mana: ManaType; amount: number } // to (or from) your own mana pool
+  | { op: "token"; name: string; typeLine: string; power?: string; toughness?: string; colors?: Color[]; count?: number; tapped?: boolean }
+  | { op: "attach"; object: ObjectId; to: ObjectId | null }
+  | { op: "control"; object: ObjectId; to: Seat }
+  | { op: "pt"; object: ObjectId; power: number; toughness: number; mode: "set" | "add"; endOfTurn?: boolean }
+  | { op: "faceUp"; object: ObjectId }
+  | { op: "transform"; object: ObjectId }
+  | { op: "ability"; object: ObjectId; text?: string } // put an ability of a manual card on the stack
+  | { op: "remove"; object: ObjectId }; // an ability or a token, gone from the game (countering an ability by hand)
+
+// ---------- decisions ----------
+
+export type DecisionKind =
+  | "priority"
+  | "mulligan"
+  | "bottomCards"
+  | "chooseFace"
+  | "chooseModes"
+  | "chooseX"
+  | "chooseTargets"
+  | "divide"
+  | "payCost"
+  | "orderTriggers"
+  | "orderReplacements"
+  | "chooseObjects"
+  | "chooseOpponent"
+  | "yesNo"
+  | "payOrNot"
+  | "splitPiles"
+  | "choosePile"
+  | "declareAttackers"
+  | "declareBlockers"
+  | "orderBlockers"
+  | "assignCombatDamage"
+  | "commanderToCommandZone"
+  | "legendRule"
+  | "arrange"
+  | "chooseColor"
+  | "chooseNumber"
+  | "manualResolve";
+
+export type Decision = {
+  id: DecisionId;
+  seat: Seat;
+  kind: DecisionKind;
+  prompt: string;
+  source?: ObjectId;
+  /** For priority: every legal starting action. For others: the choices that can be sent as an answer. */
+  options: Action[];
+  min?: number;
+  max?: number;
+  default?: Choice;
+  hiddenFromOthers: boolean;
+  /** chooseObjects / arrange / yesNo: what the choice is for. */
+  purpose?: "discard" | "sacrifice" | "search" | "choose" | "scry" | "surveil" | "kicker" | "may" | "crew" | "cost" | "unless";
+  candidates?: ObjectId[];
+  /** chooseTargets: every legal target (objects and players). */
+  refs?: Ref[];
+  /** chooseObjects: the order of the answer matters (first = top of library). */
+  ordered?: boolean;
+  /** chooseTargets with division (601.2d): the total to divide. */
+  total?: number;
+  /** crew: total power needed. */
+  power?: number;
+  /** declareBlockers: which attackers each creature may block (flying, protection checked). */
+  blockOptions?: { blocker: ObjectId; attackers: ObjectId[] }[];
+  /** declareBlockers: attackers that can only be blocked by two or more creatures (menace). */
+  needsTwo?: ObjectId[];
+  /** assignCombatDamage: the least each recipient must get before the next may get any (trample, 702.19b). */
+  lethal?: number[];
+  /** assignCombatDamage: the attacker has trample (excess may go to the last recipient, the player or planeswalker). */
+  trample?: boolean;
+  /** orderTriggers: the triggered abilities to put in order (603.3b). */
+  triggers?: { id: number; source: ObjectId; name: string }[];
+  /** orderReplacements: the effects that could apply; answer with the index of the one to apply (616.1). */
+  replacements?: { name: string; source: ObjectId | null }[];
+};
+
+// ---------- events ----------
+
+export type GameEvent =
+  | { type: "gameStart"; seats: Seat[] }
+  | { type: "shuffle"; seat: Seat }
+  | { type: "turnBegin"; turn: number; seat: Seat }
+  | { type: "stepBegin"; step: Step }
+  | { type: "zoneChange"; card: CardInstanceId; oldId: ObjectId; newId: ObjectId; from: ZoneName; to: ZoneName; owner: Seat }
+  | { type: "draw"; seat: Seat; card: CardInstanceId; object: ObjectId }
+  | { type: "tap"; object: ObjectId }
+  | { type: "untap"; object: ObjectId }
+  | { type: "manaAdded"; seat: Seat; mana: ManaType; amount: number }
+  | { type: "manaSpent"; seat: Seat; mana: Partial<ManaPool> }
+  | { type: "manaEmptied"; seat: Seat }
+  | { type: "landPlayed"; seat: Seat; object: ObjectId }
+  | { type: "cast"; seat: Seat; object: ObjectId; face: number }
+  | { type: "castRolledBack"; seat: Seat; reason: string }
+  | { type: "resolve"; object: ObjectId }
+  | { type: "priority"; seat: Seat }
+  | { type: "discard"; seat: Seat; object: ObjectId }
+  | { type: "damageRemoved" }
+  | { type: "lose"; seat: Seat; reason: string }
+  | { type: "gameOver"; winner: Seat | null }
+  | { type: "gameDrawn"; reason: string } // 104.4b: a loop of mandatory actions
+  | { type: "stepSkipped"; step: Step; seat: Seat } // 614.10
+  | { type: "effectCreated"; effect: number; source: ObjectId } // 611.2: a continuous effect began
+  | { type: "effectEnded"; effect: number } // its duration ran out, or its controller left (800.4a)
+  | { type: "controlChanged"; object: ObjectId; from: Seat; to: Seat }
+  | { type: "activate"; seat: Seat; object: ObjectId; source: ObjectId }
+  | { type: "fizzle"; object: ObjectId } // 608.2b: every target illegal
+  | { type: "countered"; object: ObjectId }
+  | { type: "cantBeCountered"; object: ObjectId }
+  | { type: "reveal"; seat: Seat; objects: ObjectId[] }
+  | { type: "look"; seat: Seat; objects: ObjectId[] } // seen only by `seat` (views, PR 5)
+  | { type: "searched"; seat: Seat; library: Seat; found: number }
+  | { type: "damage"; source: ObjectId; to: Ref; amount: number; combat?: boolean }
+  | { type: "attack"; object: ObjectId; target: Ref }
+  | { type: "block"; object: ObjectId; attacker: ObjectId }
+  | { type: "commanderDamage"; seat: Seat; card: CardInstanceId; total: number }
+  | { type: "mulligan"; seat: Seat; count: number }
+  | { type: "keep"; seat: Seat; cards: number }
+  | { type: "companion"; seat: Seat; object: ObjectId }
+  | { type: "lifeGain"; seat: Seat; amount: number }
+  | { type: "lifeLoss"; seat: Seat; amount: number }
+  | { type: "counters"; object: ObjectId | null; seat?: Seat; kind: string; amount: number } // amount < 0: removed
+  | { type: "tokenCreated"; object: ObjectId; name: string }
+  | { type: "copied"; original: ObjectId; object: ObjectId; controller: Seat } // 707.10
+  | { type: "emblemCreated"; object: ObjectId; seat: Seat } // 114
+  | { type: "attached"; object: ObjectId; to: ObjectId | null }
+  | { type: "transformed"; object: ObjectId; face: number }
+  | { type: "extraTurn"; seat: Seat }
+  | { type: "ceased"; object: ObjectId } // a token off the battlefield (704.5d) or an ability leaving the stack
+  | { type: "trigger"; object: ObjectId; source: ObjectId; seat: Seat } // a triggered ability put on the stack (603.3)
+  | { type: "triggerRemoved"; source: ObjectId; reason: string } // 603.3c-d, 603.4: removed without resolving
+  | { type: "targeted"; object: ObjectId; target: ObjectId; seat: Seat } // a spell or ability chose a target (for ward, 702.21a)
+  | { type: "delayedCreated"; seat: Seat; source: ObjectId } // 603.7
+  | { type: "preferenceSet"; seat: Seat; commanderAlways: boolean }
+  | { type: "replaced"; event: ProposedEvent["kind"]; by: string; source: ObjectId | null } // 614: a replacement effect applied
+  | { type: "prevented"; source: ObjectId; to: Ref; amount: number } // 615: damage prevented (615.13 triggers)
+  | { type: "regenerated"; object: ObjectId } // 701.19
+  | { type: "replacementCreated"; seat: Seat; source: ObjectId } // 614.3: a shield from a resolving spell or ability
+  | { type: "notYet"; block: string; runs: string; object: ObjectId } // a step this engine version doesn't run yet
+  | { type: "manual"; seat: Seat; op: ManualEdit["op"]; object?: ObjectId; effects: boolean } // a change made by hand (logged for everyone)
+  | { type: "manualResolve"; object: ObjectId; seat: Seat }; // a manual card resolving by hand
+
+export type StepResult = {
+  state: GameState;
+  events: GameEvent[];
+  decision: Decision | null;
+  /** Set when the action was refused; `state` is then the same object that came in. */
+  error?: string;
+};

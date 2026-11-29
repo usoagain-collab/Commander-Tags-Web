@@ -1,0 +1,145 @@
+{
+  "card": "cd0d7141-46d2-4aa3-bc77-6b3b4513803e",
+  "name": "Control Magic",
+  "tests": [
+    {
+      "name": "you control enchanted creature",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Control Magic"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Control Magic"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "controller": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "800.4a: when its owner leaves, the Aura leaves and the creature goes back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Control Magic",
+                "attachedTo": "Hill Giant"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Hill Giant",
+              "controller": 1
+            }
+          ]
+        },
+        {
+          "concede": true,
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "controller": 0
+        },
+        {
+          "lost": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "800.4a: a creature the leaver stole from someone still playing goes back; one they own leaves",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Control Magic",
+                "attachedTo": "Hill Giant"
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "concede": true,
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "controller": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 2,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}
