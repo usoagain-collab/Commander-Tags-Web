@@ -42,7 +42,7 @@ export function attackCandidates(s: GameState): ObjectId[] {
   if (s.seats[seat].lost) return [];
   return s.zones.battlefield.filter((id) => {
     const o = obj(s, id);
-    if (o.controller !== seat || o.status.tapped || !chars(s, id).types.includes("Creature")) return false;
+    if (chars(s, id).controller !== seat || o.status.tapped || !chars(s, id).types.includes("Creature")) return false;
     if (o.summoningSick && !hasKeyword(s, id, "haste")) return false;
     return !hasKeyword(s, id, "defender");
   });
@@ -128,7 +128,7 @@ function blockOptionsFor(s: GameState, seat: Seat): { blocker: ObjectId; attacke
   const out: { blocker: ObjectId; attackers: ObjectId[] }[] = [];
   for (const id of s.zones.battlefield) {
     const o = obj(s, id);
-    if (o.controller !== seat || o.status.tapped || !chars(s, id).types.includes("Creature")) continue;
+    if (chars(s, id).controller !== seat || o.status.tapped || !chars(s, id).types.includes("Creature")) continue;
     const can = attacking.filter((a) => canBlock(s, id, a));
     if (can.length) out.push({ blocker: id, attackers: can });
   }
@@ -184,7 +184,7 @@ export function answerBlockers(s0: GameState, ev: GameEvent[], d: Decision, choi
     const row = options.find((o) => o.blocker === b.blocker);
     if (!row) {
       const o = maybeObj(s0, b.blocker);
-      const could = !!o && o.zone === "battlefield" && o.controller === d.seat && !o.status.tapped && chars(s0, b.blocker).types.includes("Creature");
+      const could = !!o && o.zone === "battlefield" && chars(s0, b.blocker).controller === d.seat && !o.status.tapped && chars(s0, b.blocker).types.includes("Creature");
       return could
         ? `that creature can't block any creature attacking you (flying needs flying or reach to block, ${RULES.flying}; protection, ${RULES.protectionBlock})`
         : "that creature can't block (it must be an untapped creature you control)";

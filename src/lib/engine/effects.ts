@@ -1,0 +1,104 @@
+// Continuous effects from resolving spells and abilities (611.2): making them, and ending them when their
+// duration runs out (514.2, "until your next turn"), when a player leaves (800.4a), or when they're used up.
+// The layer system (layers.ts) reads them from `state.effects`.
+
+import { affectedNow, copiableValues, partsOf } from "./layers";
+import { pmapGet } from "./pmap";
+import { numberOf, objIds, refsOf, seatOf, seatsOf, type EvalCtx } from "./lang/eval";
+import type { Json, JsonObject } from "./lang/script-types";
+import type { ContinuousEffect, EffectPart, GameEvent, GameState, ObjectId, Seat } from "./types";
+
+export type NewEffect = Omit<ContinuousEffect, "id" | "timestamp">;
+
+/** Adds an effect with the next timestamp (613.7b). */
+export function addEffect(s: GameState, ev: GameEvent[], e: NewEffect): GameState {
+  const id = s.nextTimestamp;
+  ev.push({ type: "effectCreated", effect: id, source: e.source });
+  return { ...s, nextTimestamp: id + 1, effects: [...s.effects, { ...e, id, timestamp: id }] };
+}
+
+export function durationOf(d: Json | undefined): ContinuousEffect["until"] {
+  if (d === "endOfTurn" || d === "thisTurn") return "endOfTurn";
+  if (d === "untilYourNextTurn" || d === "yourNextTurn") return "yourNextTurn";
+  return "never";
+}
+
+/**
+ * A `continuous` step's parts with their values fixed now (611.2d: X and other numbers are worked out once,
+ * on resolution; a new controller is a player now; the object to copy is the one chosen now).
+ */
+export function frozenParts(s: GameState, ctx: EvalCtx, step: JsonObject): EffectPart[] {
+  return partsOf(step).map((p): EffectPart => {
+    switch (p.op) {
+      case "setBasePT":
+      case "modifyPT": {
+        const [a, b] = Array.isArray(p.arg) ? p.arg : [p.arg, p.arg];
+        return { ...p, arg: [a === null || a === undefined ? null : numberOf(s, ctx, a), b === null || b === undefined ? null : numberOf(s, ctx, b)] };
+      }
+      case "setController":
+        return { ...p, arg: seatOf(s, ctx, p.arg === true ? "you" : p.arg) };
+      case "copyOf": {
+        // 707.2: the copiable values as the effect begins; the copy keeps them if the original changes or leaves.
+        const id = objIds(refsOf(s, ctx, p.arg))[0];
+        return { ...p, arg: (id === undefined ? null : copiableValues(s, id)) as Json };
+      }
+      default:
+        return p;
+    }
+  });
+}
+
+/** 611.2b: "for as long as": `whileSource` (the source stays where it is) or `{ untilLeaves: $x }`. */
+function whileExistsOf(s: GameState, ctx: EvalCtx, d: Json | undefined): ObjectId | undefined {
+  if (d === "whileSource") return ctx.self;
+  if (d && typeof d === "object" && !Array.isArray(d) && "untilLeaves" in d) return objIds(refsOf(s, ctx, d.untilLeaves))[0] ?? -1;
+  return undefined;
+}
+
+/**
+ * Makes the effect of a `continuous` step (611.2). Effects that change objects affect the set of objects
+ * they found as they began (611.2c), unless the script says `lockSet: false`. `player:` makes an effect on
+ * players (613.10).
+ */
+export function continuousFrom(s: GameState, ctx: EvalCtx, step: JsonObject, name: string): NewEffect {
+  const parts = frozenParts(s, ctx, step);
+  const whileExists = whileExistsOf(s, ctx, step.duration);
+  const base: NewEffect = { controller: ctx.controller, source: ctx.self, sourceCard: sourceCardOf(s, ctx.self), name, parts, vars: { ...ctx.vars }, until: durationOf(step.duration), ...(whileExists !== undefined ? { whileExists } : {}) };
+  if (step.player !== undefined) return { ...base, players: seatsOf(s, ctx, step.player) };
+  if (step.lockSet === false) return { ...base, affects: step.affects };
+  return { ...base, objects: affectedNow(s, ctx, step.affects) };
+}
+
+function sourceCardOf(s: GameState, id: ObjectId): number {
+  return pmapGet(s.objects, id)?.cardId ?? -1;
+}
+
+function endWhere(s: GameState, ev: GameEvent[], ends: (e: ContinuousEffect) => boolean): GameState {
+  if (!s.effects.some(ends)) return s;
+  for (const e of s.effects) if (ends(e)) ev.push({ type: "effectEnded", effect: e.id });
+  return { ...s, effects: s.effects.filter((e) => !ends(e)) };
+}
+
+/** 514.2: "until end of turn" and "this turn" effects end in the cleanup step. */
+export const endTurnEffects = (s: GameState, ev: GameEvent[]) => endWhere(s, ev, (e) => e.until === "endOfTurn");
+
+/** "Until your next turn" effects end as that player's next turn begins. */
+export const nextTurnEffects = (s: GameState, ev: GameEvent[], seat: Seat) => endWhere(s, ev, (e) => e.until === "yourNextTurn" && e.controller === seat);
+
+/**
+ * 800.4a: when a player leaves, effects that give that player control of objects or players end. (Their
+ * "until your next turn" effects last until that turn would have begun, 800.4m; see startTurn.)
+ */
+export const leaverEffects = (s: GameState, ev: GameEvent[], seat: Seat) =>
+  endWhere(s, ev, (e) => e.parts.some((p) => p.op === "setController" && p.arg === seat) || (!!e.players && e.players.every((p) => p === seat)));
+
+/** Effects that no longer touch anything: every object they were fixed to is gone (keeps the list short). */
+export function dropDeadEffects(s: GameState): GameState {
+  const dead = (e: ContinuousEffect) => !!e.objects && e.objects.every((id) => !pmapGet(s.objects, id)) && !e.parts.some((p) => p.layer === "rule");
+  return s.effects.some(dead) ? { ...s, effects: s.effects.filter((e) => !dead(e)) } : s;
+}
+
+/** Uses up a rule effect that applies once ("skip your next draw step"). */
+export function spendRuleEffect(s: GameState, id: number): GameState {
+  return { ...s, effects: s.effects.flatMap((e) => (e.id !== id ? [e] : e.uses !== undefined && e.uses > 1 ? [{ ...e, uses: e.uses - 1 }] : e.uses !== undefined ? [] : [e])) };
+}

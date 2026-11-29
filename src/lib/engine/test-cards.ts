@@ -111,21 +111,27 @@ export const COMPANION = creature("Faithful Companion", "{1}{G}", "3/3", [{ keyw
 /** Every combat keyword creature, for random games. */
 export const COMBAT_CARDS: CardDef[] = [DRAKE, SPIDER, DUELIST, TWIN, STINGER, LEECH, RHINO, GUARD, BRUTE, WALL, RUNNER, WHITE_KNIGHT, LEGEND];
 
-/** A mixed deck with combat keyword creatures mixed in (PR 3 random games). */
-export function combatDeck(size: number): CardDef[] {
+/** A mixed deck with combat keyword creatures mixed in (PR 3 random games). With `layers` (PR 4c), one land slot
+ *  in four and one spell slot in eight hold a card with a continuous effect instead. */
+export function combatDeck(size: number, layers = false): CardDef[] {
   const lands = [FOREST, MOUNTAIN, PLAINS, ISLAND, SWAMP];
+  const layer = (i: number) => LAYER_CARDS[(i + size) % LAYER_CARDS.length];
   // Half the spells are combat keyword creatures; of the rest, three in four have triggered abilities (PR 4a).
   // One land slot in four holds a card with a replacement or prevention effect instead (PR 4b).
   return Array.from({ length: size }, (_, i) =>
     i % 8 === 6
       ? REPLACEMENT_CARDS[(Math.floor(i / 8) + size) % REPLACEMENT_CARDS.length]
-      : i % 2 === 0
-        ? lands[(i / 2) % lands.length]
-        : i % 4 === 1
-          ? COMBAT_CARDS[Math.floor(i / 4) % COMBAT_CARDS.length]
-          : i % 16 === 15
-            ? mixedDeck(26)[i % 26]
-            : TRIGGER_CARDS[Math.floor(i / 4) % TRIGGER_CARDS.length],
+      : layers && i % 8 === 2
+        ? layer(Math.floor(i / 8))
+        : i % 2 === 0
+          ? lands[(i / 2) % lands.length]
+          : i % 4 === 1
+            ? COMBAT_CARDS[Math.floor(i / 4) % COMBAT_CARDS.length]
+            : i % 16 === 15
+              ? layers
+                ? layer(Math.floor(i / 16) + 5)
+                : mixedDeck(26)[i % 26]
+              : TRIGGER_CARDS[Math.floor(i / 4) % TRIGGER_CARDS.length],
   );
 }
 
@@ -201,3 +207,43 @@ export const TAPPER = scripted("Test Tapper", "Artifact", "{2}", [replacement({ 
 
 /** Replacement cards for random games (PR 4b). Generic costs, like the trigger cards. */
 export const REPLACEMENT_CARDS: CardDef[] = [COUNTER_DOUBLER, SCALES, PAIN_DOUBLER, EXILE_FIELD, REGENERATOR, GROWER, SMALL_SHIELD, TAPPER];
+
+
+// ---------------------------------------------------------------- PR 4c: continuous effects (layers)
+
+const statik = (...effects: unknown[]) => ({ kind: "static", effects });
+const cont = (affects: unknown, d: Record<string, unknown>, extra: Record<string, unknown> = {}) => ({ continuous: { affects, do: d, ...extra } });
+const tgtSpell = (name: string, effect: unknown[], select: Record<string, unknown> = { type: "creature" }) =>
+  scripted(name, "Instant", "{1}", [{ kind: "spell", targets: [{ id: "t", select }], effect }]);
+
+/** Glorious Anthem's shape. */
+export const ANTHEM = scripted("Test Anthem", "Enchantment", "{2}", [statik(cont({ select: { type: "creature", controller: "you" } }, { modifyPT: [1, 1] }))]);
+/** Humility's shape. */
+export const HUMBLER = scripted("Test Humbler", "Enchantment", "{3}", [statik(cont({ select: { type: "creature" } }, { removeAllAbilities: true, setBasePT: [1, 1] }))]);
+/** Opalescence's shape. */
+export const OPAL = scripted("Test Opal", "Enchantment", "{3}", [statik(cont({ select: { type: "enchantment", other: true } }, { addTypes: ["creature"], setBasePT: [{ manaValue: "$each" }, { manaValue: "$each" }] }))]);
+/** Blood Moon's shape, on every land that isn't basic. */
+export const MOON = scripted("Test Moon", "Enchantment", "{2}", [statik(cont({ select: { type: "land", not: { supertype: "basic" } } }, { setLandSubtypes: ["Mountain"] }))]);
+/** Urborg's shape, as a land. */
+export const SWAMP_MAKER = scripted("Test Tomb", "Legendary Land", null, [statik(cont({ select: { type: "land" } }, { addSubtypes: ["Swamp"] }))]);
+/** Control Magic's shape. */
+export const THIEF_AURA = scripted("Test Control", "Enchantment — Aura", "{3}", [{ kind: "keyword", keyword: "enchant", select: { type: "creature" } }, statik(cont({ attachedTo: "self" }, { setController: "you" }))]);
+/** Act of Treason's shape. */
+export const BORROW = tgtSpell("Test Borrow", [{ gainControl: { object: "$t", duration: "endOfTurn" } }, { untap: "$t" }, cont("$t", { gainAbility: { keyword: "haste" } }, { duration: "endOfTurn" })]);
+/** Giant Growth, Turn to Frog and Twisted Image's shapes. */
+export const PUMP = tgtSpell("Test Pump", [cont("$t", { modifyPT: [3, 3] }, { duration: "endOfTurn" })]);
+export const FROG = tgtSpell("Test Frog", [cont("$t", { removeAllAbilities: true, setCreatureTypes: ["Frog"], setColors: ["blue"], setBasePT: [1, 1] }, { duration: "endOfTurn" })]);
+export const SWITCH = tgtSpell("Test Switch", [cont("$t", { switchPT: true }, { duration: "endOfTurn" })]);
+/** Twincast's shape, for any spell. */
+export const ECHO = tgtSpell("Test Echo", [{ copy: { object: "$t" } }], { kind: "spell" });
+/** Clone's shape. */
+export const MIMIC = scripted("Test Mimic", "Creature — Shapeshifter", "{3}", [
+  { kind: "replacement", self: true, replaces: { event: "enters", object: "self" }, with: [{ may: { do: [{ choose: { select: { type: "creature", zone: "battlefield" }, as: "orig" } }, cont("self", { copyOf: "$orig" })] } }] },
+], "0/0");
+/** Switcheroo's shape. */
+export const SWAPPER = scripted("Test Swap", "Sorcery", "{3}", [
+  { kind: "spell", targets: [{ id: "a", select: { type: "creature" } }, { id: "b", select: { type: "creature" }, differentFrom: "$a" }], effect: [{ exchangeControl: { objects: { union: ["$a", "$b"] } } }] },
+]);
+
+/** Layer cards for random games (PR 4c). */
+export const LAYER_CARDS: CardDef[] = [ANTHEM, HUMBLER, OPAL, MOON, SWAMP_MAKER, THIEF_AURA, BORROW, PUMP, FROG, SWITCH, ECHO, MIMIC, SWAPPER];

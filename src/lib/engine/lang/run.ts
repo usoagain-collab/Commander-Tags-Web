@@ -4,18 +4,22 @@
 // data, so a paused resolution survives JSON, replays and rewinds like the rest of the state.
 /* eslint-disable @typescript-eslint/no-explicit-any -- scripts are checked by validate.ts before they get here */
 
-import { chars, hasKeyword } from "../chars";
+import { chars, controllerOf, hasKeyword } from "../chars";
+import { addEffect, continuousFrom, type NewEffect } from "../effects";
+import { copiableValues } from "../layers";
+import { pmapSet } from "../pmap";
 import { planAutoPay, parseCost, payFromPool, addToPool, bundleOf, COLORS, type PayStep } from "../mana";
 import { eliminate } from "../players";
 import { nextFloat, shuffled } from "../rng";
-import { ceaseToExist, maybeObj, nextDecisionId, obj, setObj, setSeat, setTapped } from "../state";
+import { ceaseToExist, freshStatus, maybeObj, nextDecisionId, obj, setObj, setSeat, setTapped } from "../state";
 import { addShield, createTokens, destroyObject, drawCard, gainLife, moveObject, putCounters, replaceEvent } from "../replace";
 import { flushTriggers } from "../triggers";
-import type { Choice, Decision, DelayedTrigger, GameEvent, GameState, ManaType, ObjectId, ProposedEvent, ReplacementInstance, Resolution, Seat, Task } from "../types";
+import type { CardDef, Choice, Decision, DelayedTrigger, GameEvent, GameObject, GameState, ManaType, ObjectId, ProposedEvent, ReplacementInstance, Resolution, Seat, Task } from "../types";
 import { BLOCK_BY_NAME } from "./blocks";
 import { cantBeCountered, costParts, manaPart } from "./abilities";
 import { apnap, charsOf, isObjRef, matches, numberOf, objIds, refKey, refsOf, seatOf, seatsOf, selectAll, test, topOfLibrary, valRefs, type EvalCtx } from "./eval";
-import type { Json, Ref, Step, Val } from "./script-types";
+import type { Json, JsonObject, Ref, Step, Val } from "./script-types";
+import { LANGUAGE_VERSION } from "./script-types";
 import { BUILT_IN_TOKENS, tokenDef } from "./tokens";
 import type { TokenScript } from "./script-types";
 
@@ -140,7 +144,7 @@ function finishResolution(s0: GameState, ev: GameEvent[]): GameState {
 /** A spell leaving the stack without resolving, or after: flashback exiles it wherever it was going (702.34a). */
 export function leaveStack(s: GameState, ev: GameEvent[], id: ObjectId, to: "graveyard" | "hand" | "exile" | "library"): GameState {
   const o = obj(s, id);
-  if (o.ability) return ceaseToExist(s, ev, id);
+  if (o.ability || o.isCopy) return ceaseToExist(s, ev, id); // 707.10a: a copy of a spell off the stack ceases to exist
   if (o.castInfo?.via === "flashback") return moveObject(s, ev, id, "exile")[0];
   return moveObject(s, ev, id, to)[0];
 }
@@ -555,7 +559,7 @@ const HANDLERS: Record<string, Handler> = {
     for (const id of liveIds(s, objectsArg(s, ctx, a))) {
       const o = obj(s, id);
       if (o.zone !== "stack") continue;
-      if (cantBeCountered(o)) {
+      if (cantBeCountered(chars(s, id).abilities)) {
         ev.push({ type: "cantBeCountered", object: id });
         continue;
       }
@@ -1053,6 +1057,118 @@ function dividedAmounts(ctx: EvalCtx & { r: Resolution }, to: Json): Map<string,
   chosen.forEach((r, i) => out.set(refKey(r), amounts[i] ?? 0));
   return out;
 }
+
+// ---------------------------------------------------------------- lasting effects and copies (611, 613, 707)
+
+const effectName = (s: GameState, ctx: { r: Resolution }) => {
+  const o = maybeObj(s, ctx.r.object) ?? maybeObj(s, ctx.r.self);
+  return o ? chars(s, o.id).name : "an effect";
+};
+
+// 611.2: a continuous effect from a resolving spell or ability. As an object enters (a replacement's
+// "enters as a copy of", 614.1c) the effect goes with the move and applies from the moment it's there.
+HANDLERS.continuous = (s0, ev, ctx, a) => {
+  const e = continuousFrom(s0, ctx, a, effectName(s0, ctx));
+  const rep = s0.resolving?.replacing?.event;
+  if (rep?.kind === "move" && rep.to === "battlefield" && e.objects?.includes(rep.object)) {
+    const { objects: _gone, ...rest } = e;
+    void _gone;
+    return editEvent(s0, ctx, (m) => (m.kind === "move" ? { event: { ...m, opts: { ...m.opts, effects: [...(m.opts.effects ?? []), rest] } } } : null));
+  }
+  if (e.objects && !e.objects.length) return { s: s0 }; // 611.2c: nothing to affect
+  return { s: addEffect(s0, ev, e) };
+};
+
+/** A layer 2 effect giving `seat` control of `ids`. */
+const controlOf = (s: GameState, ctx: EvalCtx & { r: Resolution }, ids: ObjectId[], seat: Seat, duration: Json | undefined) => ({
+  ...continuousFrom(s, ctx, { duration: duration ?? null }, effectName(s, ctx)),
+  parts: [{ layer: "2" as const, op: "setController", arg: seat }],
+  objects: ids,
+});
+
+// "Gain control of": layer 2 (613.1b). 800.4b: nothing changes to the control of a player who has left.
+HANDLERS.gainControl = (s0, ev, ctx, a) => {
+  const seat = a.player === undefined ? ctx.controller : seatOf(s0, ctx, a.player);
+  if (seat === null || s0.seats[seat]?.lost) return { s: s0 };
+  const ids = onField(s0, a.select ? selectAll(s0, ctx, a.select) : objectsArg(s0, ctx, a));
+  return ids.length ? { s: addEffect(s0, ev, controlOf(s0, ctx, ids, seat, a.duration)) } : { s: s0 };
+};
+
+// 701.12a: two permanents' controllers swap. If it can't be done fully (one is gone, or one player controls
+// both), nothing happens. `as` binds true when it happened.
+HANDLERS.exchangeControl = (s0, ev, ctx, a) => {
+  const ids = onField(s0, objectsArg(s0, ctx, { objects: a.objects }));
+  const fail = { s: s0, bind: bindAs(a, false) };
+  if (ids.length !== 2) return fail;
+  const [x, y] = ids;
+  const cx = controllerOf(s0, x);
+  const cy = controllerOf(s0, y);
+  if (cx === cy) return fail;
+  const s = addEffect(addEffect(s0, ev, controlOf(s0, ctx, [x], cy, null)), ev, controlOf(s0, ctx, [y], cx, null));
+  return { s, bind: bindAs(a, true) };
+};
+
+// 707.10: a copy of a spell or ability on the stack (same choices: modes, targets, X), controlled by whoever
+// made it; it isn't cast (so "when you cast" doesn't trigger). 707.2 / 111.10: a copy of a permanent is a
+// token with the original's copiable values.
+HANDLERS.copy = (s0, ev, ctx, a) => {
+  let s = s0;
+  const n = a.count === undefined ? 1 : numberOf(s, ctx, a.count);
+  const out: ObjectId[] = [];
+  for (const id of liveIds(s, objectsArg(s, ctx, a))) {
+    const o = obj(s, id);
+    for (let i = 0; i < n; i++) {
+      if (o.zone === "stack") {
+        const nid = s.nextObjectId;
+        const { isCommander: _cmd, ...rest } = o;
+        void _cmd;
+        const copy: GameObject = { ...rest, id: nid, cardId: o.ability ? o.cardId : s.nextCardId, controller: ctx.controller, timestamp: s.nextTimestamp, isCopy: true };
+        s = { ...s, nextObjectId: nid + 1, nextCardId: s.nextCardId + 1, nextTimestamp: s.nextTimestamp + 1, objects: pmapSet(s.objects, nid, copy), zones: { ...s.zones, stack: [...s.zones.stack, nid] } };
+        ev.push({ type: "copied", original: id, object: nid, controller: ctx.controller });
+        out.push(nid);
+      } else if (o.zone === "battlefield") {
+        const values = copiableValues(s, id);
+        if (!values) continue;
+        let made: ObjectId[];
+        [s, made] = createTokens(s, ev, ctx.controller, o.def, 1, false, [{ ...continuousFrom(s, ctx, { duration: null }, effectName(s, ctx)), parts: [{ layer: "1", op: "copyOf", arg: values }] }]);
+        out.push(...made);
+      }
+    }
+  }
+  return { s, bind: bindAs(a, asRefs(out)) };
+};
+
+// 114: an emblem in the command zone, with the abilities given; it can't be affected by anything (114.4).
+HANDLERS.createEmblem = (s0, ev, ctx, a) => {
+  const name = `Emblem (${effectName(s0, ctx)})`;
+  const def: CardDef = {
+    oracleId: `emblem:${name}`,
+    layout: "emblem",
+    faces: [{ name, manaCost: null, typeLine: "Emblem", supertypes: [], types: [], subtypes: [], oracleText: "", power: null, toughness: null, loyalty: null, defense: null, colors: [] }],
+    script: { schema: LANGUAGE_VERSION, oracleId: `emblem:${name}`, name, faces: [{ abilities: a.abilities as any[] }] },
+  };
+  const id = s0.nextObjectId;
+  const o: GameObject = { id, cardId: s0.nextCardId, def, owner: ctx.controller, controller: ctx.controller, zone: "command", status: freshStatus(), counters: {}, damage: 0, deathtouchHit: false, summoningSick: false, attachedTo: null, timestamp: s0.nextTimestamp, isToken: false };
+  ev.push({ type: "emblemCreated", object: id, seat: ctx.controller });
+  return { s: { ...s0, nextObjectId: id + 1, nextCardId: s0.nextCardId + 1, nextTimestamp: s0.nextTimestamp + 1, objects: pmapSet(s0.objects, id, o), zones: { ...s0.zones, command: [...s0.zones.command, id] } } };
+};
+
+/** A rule change from a resolving spell or ability (613.11), for `uses` times or until its duration ends. */
+function ruleEffectFrom(s: GameState, ctx: EvalCtx & { r: Resolution }, rule: JsonObject, duration: Json | undefined, uses?: number): NewEffect {
+  return { ...continuousFrom(s, ctx, { duration: duration ?? null }, effectName(s, ctx)), parts: [{ layer: "rule", op: "rule", arg: rule }], ...(uses ? { uses } : {}) };
+}
+
+HANDLERS.ruleEffect = (s, ev, ctx, a) => {
+  const { duration, ...rule } = a;
+  return { s: addEffect(s, ev, ruleEffectFrom(s, ctx, rule, duration)) };
+};
+
+// 614.10: "skip your next [step]". The next time that player's step would begin, it doesn't.
+HANDLERS.skipStep = (s, ev, ctx, a) => {
+  const seat = a.player === undefined ? ctx.controller : seatOf(s, ctx, a.player);
+  if (seat === null) return { s };
+  return { s: addEffect(s, ev, ruleEffectFrom(s, ctx, { skipStep: a.step, player: seat }, null, 1)) };
+};
 
 export function newResolution(p: Omit<Resolution, "todo" | "vars" | "moved" | "waiting"> & { effect: Step[]; vars?: Record<string, Val>; chosen?: Record<string, Ref[]> }): Resolution {
   const { effect, vars, ...rest } = p;

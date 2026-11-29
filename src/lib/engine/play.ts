@@ -8,10 +8,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- scripts are checked by validate.ts before they get here */
 
 import { castableFaces } from "./cards";
-import { chars, hasKeyword } from "./chars";
+import { chars, controllerOf, hasKeyword, rulesInForce } from "./chars";
 import { addGeneric, costWithX, isFreeCost, parseCost, payFromPool, planAutoPay, poolTotal, type ManaSource } from "./mana";
 import { pmapSet } from "./pmap";
-import { activatedAbilitiesOf, costAbilities, costParts, faceKeyword, manaAbilitiesOf, manaPart, spellAbility, triggerAt, type Activatable, type CostPart, type TriggerDef } from "./lang/abilities";
+import { activatableAt, activatedAbilitiesOf, costAbilities, costParts, faceKeyword, manaAbilitiesOf, manaPart, spellAbility, triggerAt, type Activatable, type CostPart, type TriggerDef } from "./lang/abilities";
 import { charsOf, matches, numberOf, refKey, selectAll, test, valRefs, type EvalCtx } from "./lang/eval";
 import { protectedFrom, tapPlan } from "./lang/run";
 import type { Json, Step } from "./lang/script-types";
@@ -41,10 +41,11 @@ export function manaSources(s: GameState, seat: Seat, convoke = false, except: O
   const out: ManaSource[] = [];
   for (const id of s.zones.battlefield) {
     const o = obj(s, id);
-    if (o.controller !== seat || o.status.tapped || except.includes(id)) continue;
+    if (o.status.tapped || except.includes(id)) continue;
     const c = chars(s, id);
+    if (c.controller !== seat) continue;
     const options = canTapForCost(s, id)
-      ? manaAbilitiesOf(o, c.subtypes)
+      ? manaAbilitiesOf(c.abilities, c.subtypes)
           .filter((m) => tapOnly(m.parts))
           .flatMap((m) => m.options.map((bundle) => ({ ability: m.index, bundle })))
       : [];
@@ -59,9 +60,9 @@ export function manaSources(s: GameState, seat: Seat, convoke = false, except: O
 export function manaActions(s: GameState, seat: Seat): Action[] {
   const out: Action[] = [];
   for (const id of s.zones.battlefield) {
-    const o = obj(s, id);
-    if (o.controller !== seat) continue;
-    for (const m of manaAbilitiesOf(o, chars(s, id).subtypes)) {
+    const c = chars(s, id);
+    if (c.controller !== seat) continue;
+    for (const m of manaAbilitiesOf(c.abilities, c.subtypes)) {
       if (manaCostRefusal(s, id, m.parts)) continue;
       const colors = [...new Set(m.options.map((b) => b[0]))];
       if (m.options.length > 1) for (const color of colors) out.push({ kind: "activateMana", object: id, ability: m.index, color });
@@ -87,8 +88,8 @@ function manaCostRefusal(s: GameState, id: ObjectId, parts: CostPart[]): string 
 export function activateManaAbility(s0: GameState, ev: GameEvent[], seat: Seat, id: ObjectId, ability: number, color?: ManaType): GameState | string {
   const o = maybeObj(s0, id);
   if (!o || o.zone !== "battlefield") return "that isn't on the battlefield";
-  if (o.controller !== seat) return "you don't control that";
-  const m = manaAbilitiesOf(o, chars(s0, id).subtypes).find((x) => x.index === ability);
+  if (controllerOf(s0, id) !== seat) return "you don't control that";
+  const m = manaAbilitiesOf(chars(s0, id).abilities, chars(s0, id).subtypes).find((x) => x.index === ability);
   if (!m) return "no such mana ability";
   const why = manaCostRefusal(s0, id, m.parts);
   if (why) return why;
@@ -131,6 +132,8 @@ export function castActions(s: GameState, seat: Seat): Action[] {
   for (const id of s.zones.graveyard[seat] ?? []) {
     const o = obj(s, id);
     for (const face of castableFaces(o.def)) if (faceKeyword(o, face, "flashback")) tryCast(id, face, "flashback");
+    // 601.3b: a static ability may let it be cast from the graveyard (Lurrus).
+    if (castPermission(s, seat, id)) for (const face of castableFaces(o.def)) tryCast(id, face);
   }
   for (const id of s.zones.exile) {
     const o = obj(s, id);
@@ -144,6 +147,14 @@ export function castActions(s: GameState, seat: Seat): Action[] {
   return out;
 }
 
+/** Is `seat` one of the players a rule change names, from its controller's point of view? */
+function ruleCovers(who: unknown, controller: Seat, seat: Seat): boolean {
+  if (who === "opponent" || who === "opponents") return seat !== controller;
+  if (who === "you") return seat === controller;
+  if (typeof who === "number") return seat === who;
+  return who === "each" || who === "any" || who === true;
+}
+
 export function castRefusal(s: GameState, seat: Seat, id: ObjectId, face?: number, via?: string): string | null {
   const o = maybeObj(s, id);
   if (!o) return "no such card";
@@ -152,6 +163,8 @@ export function castRefusal(s: GameState, seat: Seat, id: ObjectId, face?: numbe
   if (face !== undefined && !faces.includes(face)) return "that face can't be cast";
   if (face === undefined && faces.length > 1) return "choose which face to cast";
   const fi = face ?? faces[0];
+  // 613.11 rule changes: "can't cast spells" (Silence).
+  if (rulesInForce(s).some((r) => r.rule.cantCastSpells !== undefined && ruleCovers(r.rule.cantCastSpells, r.controller, seat))) return "you can't cast spells this turn";
   // Where it can be cast from (601.3).
   if (via === "flashback") {
     if (o.zone !== "graveyard" || o.owner !== seat) return "flashback casts a card from your graveyard";
@@ -161,6 +174,8 @@ export function castRefusal(s: GameState, seat: Seat, id: ObjectId, face?: numbe
   } else if (o.zone === "command") {
     if (!o.isCommander || o.owner !== seat) return "only a commander's owner can cast it from the command zone (903.8)";
     if (via) return "a commander is cast from the command zone for its mana cost plus the tax";
+  } else if (o.zone === "graveyard" && o.owner === seat && castPermission(s, seat, id)) {
+    // allowed by a permission (601.3b); its limit is recorded when the cast begins
   } else if (o.zone !== "hand" || o.owner !== seat) return "that card isn't in your hand";
   if (via === "overload" && !faceKeyword(o, fi, "overload")) return "that card has no overload";
   if (via && via !== "flashback" && via !== "overload") {
@@ -183,8 +198,7 @@ export function activateActions(s: GameState, seat: Seat): Action[] {
   const out: Action[] = [];
   const ids = [...s.zones.battlefield, ...(s.zones.hand[seat] ?? []), ...(s.zones.graveyard[seat] ?? [])];
   for (const id of ids) {
-    const o = obj(s, id);
-    activatedAbilitiesOf(o).forEach((_, ability) => {
+    activatedAbilitiesOf(chars(s, id).abilities).forEach((_, ability) => {
       if (!activateRefusal(s, seat, id, ability)) out.push({ kind: "activate", object: id, ability });
     });
   }
@@ -194,10 +208,10 @@ export function activateActions(s: GameState, seat: Seat): Action[] {
 export function activateRefusal(s: GameState, seat: Seat, id: ObjectId, ability: number): string | null {
   const o = maybeObj(s, id);
   if (!o) return "no such object";
-  const a = activatedAbilitiesOf(o)[ability];
+  const a = activatedAbilitiesOf(chars(s, id).abilities)[ability];
   if (!a) return "no such ability";
   if (a.zone !== o.zone) return a.zone === "hand" ? "that ability works from your hand" : `that ability works on the ${a.zone}`;
-  if (o.zone === "battlefield" ? o.controller !== seat : o.owner !== seat) return "you don't control that";
+  if (controllerOf(s, id) !== seat) return "you don't control that";
   if (a.sorcery && !sorceryTime(s, seat)) return "that can only be activated in your main phase with an empty stack";
   if (a.kind === "loyalty") {
     if (s.turnMemory.loyaltyUsed.includes(id)) return "this planeswalker already used a loyalty ability this turn (606.3)";
@@ -221,35 +235,38 @@ export function activateRefusal(s: GameState, seat: Seat, id: ObjectId, ability:
 }
 
 const crewCandidates = (s: GameState, seat: Seat, self: ObjectId) =>
-  s.zones.battlefield.filter((id) => id !== self && obj(s, id).controller === seat && !obj(s, id).status.tapped && chars(s, id).types.includes("Creature"));
+  s.zones.battlefield.filter((id) => id !== self && chars(s, id).controller === seat && !obj(s, id).status.tapped && chars(s, id).types.includes("Creature"));
 
 // ---------------------------------------------------------------- beginning a cast or an activation
 
-export function beginCast(s0: GameState, ev: GameEvent[], seat: Seat, id: ObjectId, face: number, via?: string, preset: Partial<CastInProgress> = {}): GameState {
-  const o = obj(s0, id);
+export function beginCast(s1: GameState, ev: GameEvent[], seat: Seat, id: ObjectId, face: number, via?: string, preset: Partial<CastInProgress> = {}): GameState {
+  const o = obj(s1, id);
+  // A cast from the graveyard by a permission uses it up for the turn ("once each turn"; rolled back with the cast).
+  const perm = o.zone === "graveyard" && !via ? castPermission(s1, seat, id) : null;
+  const s0 = perm ? { ...s1, turnMemory: { ...s1.turnMemory, activated: [...s1.turnMemory.activated, perm] } } : s1;
   // 601.2a: the card moves to the stack. Its upFace says which face is being cast (712.8f).
   const [s, spell] = moveObject({ ...s0, pendingDecision: null }, ev, id, "stack", {
     controller: seat,
     upFace: o.def.layout === "modal_dfc" ? face : 0,
     castInfo: { face, fromZone: o.zone, turn: s0.turn.number, ...(via ? { via } : {}) },
   });
-  const casting: CastInProgress = { kind: "spell", object: spell, seat, cost: "", checkpoint: s0, face, targets: {}, divide: {}, ...(via ? { via } : {}), ...preset };
+  const casting: CastInProgress = { kind: "spell", object: spell, seat, cost: "", checkpoint: s1, face, targets: {}, divide: {}, ...(via ? { via } : {}), ...preset };
   return nextCastStep({ ...s, casting }, ev);
 }
 
 export function beginActivation(s0: GameState, ev: GameEvent[], seat: Seat, id: ObjectId, ability: number): GameState {
   const src = obj(s0, id);
-  const a = activatedAbilitiesOf(src)[ability];
+  const a = activatedAbilitiesOf(chars(s0, id).abilities)[ability];
   // 602.2a: the ability is created on the stack. It isn't a card; it has its source's text (113.7).
   const abilityId = s0.nextObjectId;
   const o: GameObject = {
     id: abilityId,
     cardId: src.cardId,
-    def: src.def,
+    def: a.def, // where the ability's text lives (its own card, a copied original, or a granted ability)
     owner: seat,
     controller: seat,
     zone: "stack",
-    status: freshStatus(src.status.upFace),
+    status: freshStatus(a.def === src.def ? src.status.upFace : 0),
     counters: {},
     damage: 0,
     deathtouchHit: false,
@@ -277,15 +294,14 @@ type TargetSpec = { id: string; select: any; min: number; max: number; divide?: 
 /** The activated ability behind a stack ability, from its source's script. */
 export function stackActivatable(o: GameObject): Activatable | null {
   if (!o.ability || o.ability.trigger) return null;
-  const all = activatedAbilitiesOf({ ...o, zone: "battlefield", status: { ...o.status, faceDown: null } });
-  return all.find((a) => a.face === o.ability!.face && a.index === o.ability!.index) ?? null;
+  return activatableAt(o.def, o.ability.face, o.ability.index);
 }
 
 /** The triggered ability behind a stack object (603.3): its printed text, or a delayed trigger's own effect. */
 export function stackTrigger(o: GameObject): TriggerDef | null {
   const t = o.ability?.trigger;
   if (!t || !o.ability) return null;
-  if (o.ability.index < 0) return { face: 0, index: -1, when: {}, effect: t.effect ?? [], optional: false, zone: "battlefield", from: "delayed" };
+  if (o.ability.index < 0) return { def: o.def, face: 0, index: -1, when: {}, effect: t.effect ?? [], optional: false, zone: "battlefield", from: "delayed" };
   return triggerAt(o.def, o.ability.face, o.ability.index) ?? null;
 }
 
@@ -489,7 +505,7 @@ function manaCostOf(s: GameState, c: CastInProgress, o: GameObject, parts: CostP
   }
   if (!o.ability) {
     // 702.41a: affinity for [text] costs {1} less for each one you control.
-    const aff = faceKeyword(o, c.face, "affinity");
+    const aff = chars(s, o.id).keywords.find((k) => k.keyword === "affinity"); // printed or granted (Sami, layer 6)
     if (aff) {
       const n = selectAll(s, castCtx(s, c), { ...(aff.for as object), controller: "you" }).length;
       cost = addGeneric(cost, -n);
@@ -513,7 +529,7 @@ function costChoice(s: GameState, c: CastInProgress, parts: CostPart[]): Paramet
       if (spec.object === "self" || spec.select === undefined) continue;
       const ctx = castCtx(s, c);
       const pool = k === "discard" ? s.zones.hand[c.seat] : k === "exile" ? [...s.zones.graveyard[c.seat], ...s.zones.battlefield] : s.zones.battlefield;
-      const candidates = pool.filter((id) => (k !== "sacrifice" || obj(s, id).controller === c.seat) && matches(s, ctx, { o: id }, spec.select));
+      const candidates = pool.filter((id) => (k !== "sacrifice" || controllerOf(s, id) === c.seat) && matches(s, ctx, { o: id }, spec.select));
       const n = typeof spec.count === "number" ? spec.count : 1;
       return { kind: "chooseObjects", purpose: "cost", prompt: `Choose ${n} to ${k}`, candidates, min: n, max: n, default: { objects: candidates.slice(0, n) } };
     }
@@ -622,7 +638,7 @@ function reservedForCost(s: GameState, c: CastInProgress): ObjectId[] {
 
 function paySources(s: GameState, c: CastInProgress): ManaSource[] {
   const o = obj(s, c.object);
-  const convoke = !o.ability && !!faceKeyword(o, c.face, "convoke");
+  const convoke = !o.ability && hasKeyword(s, o.id, "convoke");
   return manaSources(s, c.seat, convoke, reservedForCost(s, c));
 }
 
@@ -781,4 +797,38 @@ export function recheckTargets(s: GameState, o: GameObject): { vars: Record<stri
     vars[id] = still;
   }
   return { vars, had, anyLegal };
+}
+
+/**
+ * 601.3b: a static ability of a permanent the seat controls that lets this card be cast from where it is
+ * (Lurrus: "During each of your turns, you may cast one permanent spell with mana value 2 or less from your
+ * graveyard"). Returns the permission's key, or null.
+ */
+export function castPermission(s: GameState, seat: Seat, id: ObjectId): string | null {
+  const o = maybeObj(s, id);
+  if (!o) return null;
+  for (const src of s.zones.battlefield) {
+    const c = chars(s, src);
+    if (c.controller !== seat) continue;
+    for (const inst of c.abilities) {
+      if (inst.ability.kind !== "static" || !Array.isArray(inst.ability.effects)) continue;
+      for (const e of inst.ability.effects as Record<string, any>[]) {
+        const p = e?.permission;
+        if (!p || p.castFrom !== o.zone) continue;
+        if (p.turn === "yours" && s.turn.activeSeat !== seat) continue;
+        const key = `perm:${obj(s, src).cardId}:${inst.key}`;
+        if (p.limit === "oncePerTurn" && s.turnMemory.activated.includes(key)) continue;
+        const ctx: EvalCtx = { controller: seat, self: src, vars: {}, x: 0, castWith: [] };
+        // "permanent spell" means a permanent card here; the selector reads the card where it is
+        const sel = { ...p.select };
+        const wantPermanent = sel.kind === "permanent";
+        if (wantPermanent) delete sel.kind;
+        if (wantPermanent && !chars(s, id).types.some((t) => ["Artifact", "Battle", "Creature", "Enchantment", "Land", "Planeswalker"].includes(t))) continue;
+        if (chars(s, id).types.includes("Land")) continue;
+        if (!matches(s, ctx, { o: id }, sel)) continue;
+        return key;
+      }
+    }
+  }
+  return null;
 }

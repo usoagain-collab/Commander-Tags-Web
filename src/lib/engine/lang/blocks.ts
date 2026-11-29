@@ -99,8 +99,8 @@ export const BLOCKS: BlockDef[] = [
 
   // ---- making
   block("createToken", "making", "111.2, 701.7", "now", { token: f("token", true), count: f("number"), controller: f("player"), tapped: f("bool"), ...AS }, { shorthand: "token" }),
-  block("copy", "making", "707", "PR 4c", { ...OBJ, count: f("number"), ...AS }),
-  block("createEmblem", "making", "114", "PR 4c", { abilities: f("any", true) }),
+  block("copy", "making", "707", "now", { ...OBJ, count: f("number"), ...AS }),
+  block("createEmblem", "making", "114", "now", { abilities: f("any", true) }),
 
   // ---- numbers
   block("gainLife", "numbers", "119.3", "now", { amount: f("number", true), player: f("player"), players: f("players") }, { shorthand: "amount" }),
@@ -117,16 +117,16 @@ export const BLOCKS: BlockDef[] = [
   block("untap", "state", "701.26", "now", { ...OBJ }, { shorthand: "object", oneOf: ["object", "objects", "select"] }),
   block("attach", "state", "701.3", "now", { object: f("objects", true), to: f("objects", true) }),
   block("transform", "state", "701.28", "now", { ...OBJ }, { shorthand: "object", oneOf: ["object", "objects"] }),
-  block("phaseOut", "state", "702.26", "PR 4c", { ...OBJ }, { shorthand: "object" }),
-  block("exchangeControl", "state", "701.12", "PR 4c", { objects: f("objects", true), ...AS }),
-  block("gainControl", "state", "613.1b", "PR 4c", { ...OBJ, player: f("player"), duration: f("string") }),
+  block("phaseOut", "state", "702.26", "later", { ...OBJ }, { shorthand: "object" }),
+  block("exchangeControl", "state", "701.12", "now", { objects: f("objects", true), ...AS }),
+  block("gainControl", "state", "613.1b", "now", { ...OBJ, player: f("player"), duration: f("string") }),
   block("turnFaceUp", "state", "708.8", "later", { ...OBJ }, { shorthand: "object" }),
 
   // ---- game
   block("winGame", "game", "104.2a", "now", { player: f("player") }, { shorthand: "player" }),
   block("loseGame", "game", "104.3", "now", { player: f("player") }, { shorthand: "player" }),
   block("extraTurn", "game", "500.7", "now", { player: f("player") }, { shorthand: "player" }),
-  block("skipStep", "game", "614.10", "PR 4c", { step: f("string", true), player: f("player") }),
+  block("skipStep", "game", "614.10", "now", { step: f("string", true), player: f("player") }),
 
   // ---- choices
   block("may", "choices", "608.2d", "now", { do: f("steps", true), player: f("player"), prompt: f("string"), ...AS }),
@@ -162,7 +162,7 @@ export const BLOCKS: BlockDef[] = [
   block("repeat", "flow", "608.2c", "later", { times: f("number", true), do: f("steps", true) }),
 
   // ---- lasting effects (the layer system, replacement effects)
-  block("continuous", "lasting", "611, 613", "PR 4c", {
+  block("continuous", "lasting", "611, 613", "now", {
     layer: f("string"),
     affects: f("any"),
     player: f("player"),
@@ -170,8 +170,8 @@ export const BLOCKS: BlockDef[] = [
     duration: f("string"),
     lockSet: f("bool"),
   }),
-  block("ruleEffect", "lasting", "613.10", "PR 4c", { any: f("any") }),
-  block("grantPermission", "lasting", "601.3", "PR 4c", { any: f("any") }),
+  block("ruleEffect", "lasting", "613.10", "now", { any: f("any") }),
+  block("grantPermission", "lasting", "601.3", "later", { any: f("any") }),
   block("addReplacement", "lasting", "614.3, 615.3", "now", {
     replaces: f("any", true),
     with: f("any", true),
@@ -225,9 +225,9 @@ export const ABILITY_KINDS: Record<string, AbilityKindDef> = {
     runs: "now",
     fields: { when: f("any", true), if: f("condition"), effect: f("steps"), modes: f("any"), optional: f("bool"), link: f("string"), ...TARGETS },
   },
-  static: { rule: "604", runs: "PR 4c", fields: { effects: f("any", true) } },
+  static: { rule: "604", runs: "now", fields: { effects: f("any", true) } },
   replacement: { rule: "614", runs: "now", fields: { replaces: f("any", true), with: f("any", true), self: f("bool"), if: f("condition") } },
-  cda: { rule: "604.3", runs: "PR 4c", fields: { do: f("any", true) } },
+  cda: { rule: "604.3", runs: "now", fields: { do: f("any", true) } },
   cost: {
     rule: "118.9, 601.2f",
     runs: "now",
@@ -302,6 +302,13 @@ export const LAYER_OF_DO: Record<string, string[]> = {
   removeTypes: ["4"],
   setLandSubtypes: ["4"],
   addSubtypes: ["4"],
+  removeSubtypes: ["4"],
+  setTypes: ["4"],
+  addSupertypes: ["4"],
+  removeSupertypes: ["4"],
+  allCreatureTypes: ["4"],
+  allLandTypes: ["4"],
+  setCreatureTypes: ["4"],
   setColors: ["5"],
   addColors: ["5"],
   gainAbility: ["6"],

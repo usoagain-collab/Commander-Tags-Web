@@ -5,6 +5,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- the test files are JSON */
 
 import { chars } from "../chars";
+import { isCreatureType } from "../layers";
 import { step } from "../engine";
 import { checkInvariants } from "../invariants";
 import { pmapGet } from "../pmap";
@@ -126,7 +127,7 @@ function find(s: GameState, name: string, seat: Seat, zonesToLook: string[]): Ob
     const ids = z === "battlefield" || z === "stack" || z === "exile" ? s.zones[z] : (s.zones as any)[z][owner] ?? [];
     for (const id of ids) {
       const o = pmapGet(s.objects, id)!;
-      const mine = z === "battlefield" ? o.controller === owner : o.owner === owner;
+      const mine = z === "battlefield" ? chars(s, id).controller === owner : o.owner === owner;
       if (mine && named(o, n)) return id;
     }
   }
@@ -294,7 +295,7 @@ function check(s: GameState, events: GameEvent[], checks: Check[], where: string
         : seat === undefined
           ? s.seatOrder.flatMap((x) => (s.zones as any)[zone][x] ?? [])
           : (s.zones as any)[zone][seat] ?? [];
-    return ids.map((id) => pmapGet(s.objects, id)!).filter((o) => seat === undefined || zone === "stack" || (zone === "battlefield" ? o.controller === seat : o.owner === seat));
+    return ids.map((id) => pmapGet(s.objects, id)!).filter((o) => seat === undefined || zone === "stack" || (zone === "battlefield" ? chars(s, o.id).controller === seat : o.owner === seat));
   };
   const one = (c: Check, name: string): GameObject | null => {
     const [n, at] = name.split("@");
@@ -355,6 +356,11 @@ function check(s: GameState, events: GameEvent[], checks: Check[], where: string
         const ch = chars(s, o.id) as any;
         for (const k of ["power", "toughness", "name", "manaValue", "controller"]) if (k in c && ch[k] !== c[k]) fail(c, `${k} is ${ch[k]}`);
         for (const t of c.types ?? []) if (!ch.types.includes(t)) fail(c, `isn't a ${t} (${ch.types.join(" ")})`);
+        for (const t of c.notTypes ?? []) if (ch.types.includes(t)) fail(c, `is a ${t}`);
+        for (const t of c.subtypes ?? []) if (!ch.subtypes.includes(t) && !(ch.allCreatureTypes && isCreatureType(t))) fail(c, `isn't a ${t} (${ch.subtypes.join(" ")})`);
+        for (const t of c.notSubtypes ?? []) if (ch.subtypes.includes(t) || (ch.allCreatureTypes && isCreatureType(t))) fail(c, `is a ${t}`);
+        if (c.colors !== undefined && [...ch.colors].sort().join("") !== [...c.colors].sort().join("")) fail(c, `colors are ${ch.colors.join("") || "none"}`);
+        if (c.abilities !== undefined && ch.abilities.length !== c.abilities) fail(c, `${ch.abilities.length} abilities`);
       }
     } else if (c.damage !== undefined) {
       const o = one(c, c.damage);
@@ -400,7 +406,7 @@ function check(s: GameState, events: GameEvent[], checks: Check[], where: string
       if (o && o.status.upFace !== c.is) fail(c, `face ${o.status.upFace}`);
     } else if (c.activations !== undefined) {
       const o = one(c, c.activations);
-      if (o && activatedAbilitiesOf(o).length !== c.is) fail(c, `${activatedAbilitiesOf(o).length} activated abilities`);
+      if (o && activatedAbilitiesOf(chars(s, o.id).abilities).length !== c.is) fail(c, `${activatedAbilitiesOf(chars(s, o.id).abilities).length} activated abilities`);
     } else if (c.legal !== undefined) {
       // an action is (or isn't) among the priority options
       const d = s.pendingDecision;

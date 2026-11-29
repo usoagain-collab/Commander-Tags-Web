@@ -68,7 +68,7 @@ class Checker {
 
   private fields(path: string, o: JsonObject, allowed: Record<string, Field>, scope: Scope, what: string) {
     for (const k of Object.keys(o)) {
-      if (!(k in allowed)) this.err(`${path}.${k}`, `unknown field "${k}" in ${what} (allowed: ${Object.keys(allowed).join(", ") || "none"})`);
+      if (!(k in allowed) && !("any" in allowed)) this.err(`${path}.${k}`, `unknown field "${k}" in ${what} (allowed: ${Object.keys(allowed).join(", ") || "none"})`);
     }
     for (const [k, spec] of Object.entries(allowed)) {
       if (spec.required && !(k in o)) this.err(path, `${what} needs "${k}"`);
@@ -508,8 +508,10 @@ class Checker {
         return this.objects(`${path}.counters.on`, arg.on, scope);
       case "spellsCast":
         return this.player(`${path}.spellsCast`, arg, scope);
+      case "stormCount":
+        return;
       default:
-        this.err(path, `"${k}" isn't a number operation (count, devotion, x, power, toughness, manaValue, add, times, minus, min, max, librarySize, handSize, life, counters, spellsCast)`);
+        this.err(path, `"${k}" isn't a number operation (count, devotion, x, power, toughness, manaValue, add, times, minus, min, max, librarySize, handSize, life, counters, spellsCast, stormCount)`);
     }
   }
 

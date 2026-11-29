@@ -114,6 +114,8 @@ export type GameObject = {
   def: CardDef;
   owner: Seat;
   controller: Seat; // base controller, before layer 2
+  /** The controller after layer 2 the last time the engine looked; a change makes it new to its controller (302.6). */
+  seenController?: Seat;
   zone: ZoneName;
   status: ObjectStatus;
   counters: Record<string, number>;
@@ -125,6 +127,8 @@ export type GameObject = {
   castInfo?: CastInfo;
   isCommander?: boolean;
   isToken?: boolean;
+  /** A copy of a spell (707.10). It is also a token-like object: it ceases to exist off the stack (704.5e). */
+  isCopy?: boolean;
   ability?: StackAbility;
   /** Chosen targets of a spell or ability on the stack, by target id (601.2c). */
   targets?: Record<string, Ref[]>;
@@ -138,7 +142,7 @@ export type GameObject = {
 
 // ---------- derived characteristics ----------
 
-/** What the game sees after layers. In PR 1 there are no continuous effects yet, so this is the printed face. */
+/** What the game sees after the layer system (613): the printed face, then every continuous effect. */
 export type Characteristics = {
   name: string;
   manaCost: string | null;
@@ -151,8 +155,28 @@ export type Characteristics = {
   toughness: number | null;
   loyalty: number | null;
   controller: Seat;
-  /** Keyword abilities (702), as script keyword entries ({ keyword, cost?, from? ... }). */
+  /** Keyword abilities (702), as script keyword entries ({ keyword, cost?, from? ... }). Always the keywords among `abilities`. */
   keywords: KeywordAbility[];
+  /** Every ability it has after layer 6: printed, copied (layer 1) and granted. */
+  abilities: AbilityInstance[];
+  /** 205.3m: it has every creature type (changeling, Omo's everything counter). */
+  allCreatureTypes?: boolean;
+};
+
+/**
+ * One ability an object has. `def`, `face` and `index` say where its text lives: the object's own card for
+ * printed abilities, the original for copied ones (707.2), and a small made-up card for granted ones, so a
+ * triggered or activated ability on the stack can always find its text the same way.
+ */
+export type AbilityInstance = {
+  ability: CardScript["faces"][number]["abilities"][number];
+  def: CardDef;
+  face: number;
+  index: number;
+  /** Stable within the object: "p:face:index" printed, "c:..." copied, "g<effect>:i" granted. */
+  key: string;
+  /** From the object's rules text (printed or copied), which 305.7 removes; granted abilities aren't. */
+  printed: boolean;
 };
 
 export type KeywordAbility = { keyword: string; [field: string]: unknown };
@@ -267,8 +291,38 @@ export type TableRules = {
   freeMulligan?: boolean;
 };
 
-/** Shape only: filled by PR 4c (resolved effects, 611). */
-export type ContinuousEffect = { readonly kind: "notYet" };
+/** The layers and sublayers (613.1, 613.2, 613.4), plus "rule" for effects on the game's rules (613.11). */
+export type LayerName = "1" | "2" | "3" | "4" | "5" | "6" | "7a" | "7b" | "7c" | "7d" | "rule";
+
+/** One part of a continuous effect: what it does, in one layer (613.6: an effect can have parts in several). */
+export type EffectPart = { layer: LayerName; op: string; arg: Json };
+
+/**
+ * A continuous effect from a resolving spell or ability (611.2), a control change, a copy effect, or a
+ * rule change. Static abilities' effects aren't stored: they're read from the objects that have them.
+ */
+export type ContinuousEffect = {
+  id: number;
+  timestamp: number; // 613.7b
+  controller: Seat;
+  source: ObjectId;
+  sourceCard: CardInstanceId;
+  name: string;
+  parts: EffectPart[];
+  /** 611.2c: the objects it affects, fixed when it began. Absent: it reads `affects` each time (a rule change). */
+  objects?: ObjectId[];
+  /** What it affects when `objects` isn't fixed. */
+  affects?: Json;
+  /** 613.10: effects on players. */
+  players?: Seat[];
+  vars: Record<string, Val>;
+  /** When it ends (514.2 for end of turn; as its controller's next turn begins; never). */
+  until: "endOfTurn" | "yourNextTurn" | "never";
+  /** For rule effects that are used up ("skip your next draw step"). */
+  uses?: number;
+  /** 611.2b: "for as long as": the effect ends once this object is gone (left its zone, 400.7). */
+  whileExists?: ObjectId;
+};
 
 /**
  * A replacement or prevention effect made by a resolving spell or ability (614.3, 615.3): a shield such as
@@ -306,6 +360,8 @@ export type MoveOptions = {
   keep?: Partial<Pick<GameObject, "targets" | "divide">>;
   /** Don't give a planeswalker its loyalty counters here (the caller puts them on as an event, 306.5b). */
   noLoyalty?: boolean;
+  /** 614.1c, 611.2e: continuous effects made while replacing this move ("enter as a copy of"), applied as it enters. */
+  effects?: Omit<ContinuousEffect, "id" | "timestamp" | "objects">[];
 };
 
 /**
@@ -582,6 +638,11 @@ export type GameEvent =
   | { type: "damageRemoved" }
   | { type: "lose"; seat: Seat; reason: string }
   | { type: "gameOver"; winner: Seat | null }
+  | { type: "gameDrawn"; reason: string } // 104.4b: a loop of mandatory actions
+  | { type: "stepSkipped"; step: Step; seat: Seat } // 614.10
+  | { type: "effectCreated"; effect: number; source: ObjectId } // 611.2: a continuous effect began
+  | { type: "effectEnded"; effect: number } // its duration ran out, or its controller left (800.4a)
+  | { type: "controlChanged"; object: ObjectId; from: Seat; to: Seat }
   | { type: "activate"; seat: Seat; object: ObjectId; source: ObjectId }
   | { type: "fizzle"; object: ObjectId } // 608.2b: every target illegal
   | { type: "countered"; object: ObjectId }
@@ -600,6 +661,8 @@ export type GameEvent =
   | { type: "lifeLoss"; seat: Seat; amount: number }
   | { type: "counters"; object: ObjectId | null; seat?: Seat; kind: string; amount: number } // amount < 0: removed
   | { type: "tokenCreated"; object: ObjectId; name: string }
+  | { type: "copied"; original: ObjectId; object: ObjectId; controller: Seat } // 707.10
+  | { type: "emblemCreated"; object: ObjectId; seat: Seat } // 114
   | { type: "attached"; object: ObjectId; to: ObjectId | null }
   | { type: "transformed"; object: ObjectId; face: number }
   | { type: "extraTurn"; seat: Seat }
