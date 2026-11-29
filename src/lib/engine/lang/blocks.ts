@@ -101,8 +101,11 @@ export const BLOCKS: BlockDef[] = [
 
   // ---- making
   block("createToken", "making", "111.2, 701.7", "now", { token: f("token", true), count: f("number"), controller: f("player"), tapped: f("bool"), ...AS }, { shorthand: "token" }),
-  block("copy", "making", "707", "now", { ...OBJ, count: f("number"), ...AS }),
+  // controller: who controls the copy (707.10: "that player may copy this spell", Chain of Vapor); default you
+  block("copy", "making", "707", "now", { ...OBJ, count: f("number"), controller: f("player"), ...AS }),
   block("createEmblem", "making", "114", "now", { abilities: f("any", true) }),
+  // 115.7, 707.10c: new targets for a copy, or "change the target of target spell or ability"
+  block("chooseNewTargets", "making", "115.7, 707.10c", "now", { object: f("objects", true), change: f("bool"), to: f("objects"), single: f("bool"), player: f("player"), prompt: f("string") }, { shorthand: "object", core: false }),
 
   // ---- numbers
   block("gainLife", "numbers", "119.3", "now", { amount: f("number", true), player: f("player"), players: f("players") }, { shorthand: "amount" }),
@@ -130,6 +133,8 @@ export const BLOCKS: BlockDef[] = [
   block("loseGame", "game", "104.3", "now", { player: f("player") }, { shorthand: "player" }),
   block("extraTurn", "game", "500.7", "now", { player: f("player") }, { shorthand: "player" }),
   block("skipStep", "game", "614.10", "now", { step: f("string", true), player: f("player") }),
+  // 500.8, 505.1a: "after this phase, there is an additional combat phase [followed by an additional main phase]"
+  block("additionalCombat", "game", "500.8, 505.1a", "now", { main: f("bool") }, { core: false }),
 
   // ---- choices
   block("may", "choices", "608.2d", "now", { do: f("steps", true), player: f("player"), prompt: f("string"), ...AS }),
@@ -178,7 +183,26 @@ export const BLOCKS: BlockDef[] = [
     lockSet: f("bool"),
   }),
   block("ruleEffect", "lasting", "613.10", "now", { any: f("any") }),
-  block("grantPermission", "lasting", "601.3", "later", { any: f("any") }),
+  // 601.3, 305.1: "you may play those cards this turn" / "until the end of your next turn"
+  block("grantPermission", "lasting", "601.3, 611.2c", "now", {
+    objects: f("objects", true),
+    what: f("string", false, ["cards", "spells", "lands"]),
+    free: f("bool"),
+    player: f("player"),
+    duration: f("string", false, ["endOfTurn", "untilEndOfYourNextTurn", "untilYourNextTurn", "forever"]),
+  }, { core: false }),
+  // 608.2g: "you may cast [a spell from among them] [without paying its mana cost]", now, while resolving
+  block("castSpell", "cards", "608.2g, 118.9", "now", {
+    objects: f("objects"),
+    from: f("zone"),
+    select: f("selector"),
+    free: f("bool"),
+    optional: f("bool"),
+    count: f("any"),
+    player: f("player"),
+    prompt: f("string"),
+    ...AS,
+  }, { core: false }),
   block("addReplacement", "lasting", "614.3, 615.3", "now", {
     replaces: f("any", true),
     with: f("any", true),
@@ -197,6 +221,8 @@ export const BLOCKS: BlockDef[] = [
   block("moveTo", "replace", "614.1a", "now", { to: f("zone", true), position: f("string", false, ["top", "bottom"]) }, { shorthand: "to" }),
   block("instead", "replace", "614.1a, 616.2", "now", { do: f("steps", true) }, { shorthand: "do" }),
   block("delayed", "delayed", "603.7", "now", { when: f("any", true), effect: f("steps", true) }, { core: false }),
+  // 603.12: "When you do, ...": `if` is the "if you do" condition, checked now
+  block("reflexive", "delayed", "603.12", "now", { if: f("condition"), targets: f("any"), effect: f("steps", true) }, { core: false }),
   block("link", "delayed", "607", "now", { name: f("string", true), objects: f("objects", true) }, { core: false }),
 
   // ---- structure (not effects; never counted in the core set)

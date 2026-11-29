@@ -38,20 +38,14 @@ David's subscription. No Anthropic API use (David, Nov 29, 2026). Card rows come
 
 ## Known gaps to fix in a block PR
 
-- B8: a modal trigger with no mode chosen stays on the stack instead of being removed (603.3c; Rankle).
 - B8: a granted replacement ability never applies; only printed ones are read (Caduceus).
 - B8: tapForMana triggers resolve at once like mana abilities, so one that uses the stack can't be written (Treasure Nabber).
-- B8: X in an enters-with-counters replacement is always 0 (Hangarback Walker, Goldvein Hydra, Astral Cornucopia).
-- B8: most common new names: cast from another zone, station, copy a spell with new targets, triggers an additional time, attacking selector.
+- B8: most common new names: station.
 
-- B7: mana abilities can't pay life or sacrifice another permanent as a cost (Staff of Compleation, Krark-Clan Ironworks, Skirk Prospector).
 - B7: a target list of several players reads only the first player in `seatsOf`, `relation` and `controller` (Priest of Forgotten Gods).
 - B7: an ordered `choose` asks even when only one answer is possible (Experimental Augury, Scroll Rack); Scapeshift's search asks with max 0.
-- B7: `triggerAgain` passes the schema but the engine doesn't run it (Teysa Karlov).
 - B7: protection from colorless never matches a colorless source (Giver of Runes).
 
-- B6: a question inside a mana ability's effect is answered with its default (`runNow`), so "add two mana in any
-  combination" can't be written (Fire-Lit Thicket, Cascading Cataracts).
 - B6: a mana ability's amount must be a fixed number (Marwyn, Cabal Stronghold: "mana amount from a count").
 - B6: auto-pay sometimes taps a mana source whose other ability the player wants next (Dragon's Hoard, Homeward Path).
 
@@ -67,6 +61,4 @@ David's subscription. No Anthropic API use (David, Nov 29, 2026). Card rows come
 - B4: auto-pay can't cast a spell through a filter-style `{1}, {T}` land (Desolate Mire); activate it by hand.
 - B4: tokens listed in a test setup aren't tokens (`isToken` unset); make them with a card instead (Jaheira).
 
-- Copies don't offer new targets ("you may choose new targets for the copy"): Twincast's hand-written script copies
-  with the same targets. Dualcaster Mage, Narset's Reversal, Strionic Resonator and Return the Favor wait on it.
 - Auto-pay never sacrifices a Treasure; a test has to tap it by hand.

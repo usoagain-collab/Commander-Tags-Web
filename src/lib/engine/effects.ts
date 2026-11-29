@@ -20,6 +20,7 @@ export function addEffect(s: GameState, ev: GameEvent[], e: NewEffect): GameStat
 export function durationOf(d: Json | undefined): ContinuousEffect["until"] {
   if (d === "endOfTurn" || d === "thisTurn") return "endOfTurn";
   if (d === "untilYourNextTurn" || d === "yourNextTurn") return "yourNextTurn";
+  if (d === "untilEndOfYourNextTurn" || d === "endOfYourNextTurn") return "endOfYourNextTurn";
   return "never";
 }
 
@@ -95,7 +96,12 @@ function endWhere(s: GameState, ev: GameEvent[], ends: (e: ContinuousEffect) => 
 export const endTurnEffects = (s: GameState, ev: GameEvent[]) => endWhere(s, ev, (e) => e.until === "endOfTurn");
 
 /** "Until your next turn" effects end as that player's next turn begins. */
-export const nextTurnEffects = (s: GameState, ev: GameEvent[], seat: Seat) => endWhere(s, ev, (e) => e.until === "yourNextTurn" && e.controller === seat);
+export function nextTurnEffects(s0: GameState, ev: GameEvent[], seat: Seat): GameState {
+  const s = endWhere(s0, ev, (e) => e.until === "yourNextTurn" && e.controller === seat);
+  // "until the end of your next turn": from now on it is an "until end of turn" effect
+  if (!s.effects.some((e) => e.until === "endOfYourNextTurn" && e.controller === seat)) return s;
+  return { ...s, effects: s.effects.map((e) => (e.until === "endOfYourNextTurn" && e.controller === seat ? { ...e, until: "endOfTurn" as const } : e)) };
+}
 
 /**
  * 800.4a: when a player leaves, effects that give that player control of objects or players end. (Their

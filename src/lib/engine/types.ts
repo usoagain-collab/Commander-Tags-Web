@@ -104,8 +104,10 @@ export type StackTrigger = {
   vars: Record<string, Val>;
   /** Objects that moved, old id -> new id, so the effect can find them (400.7e, `follow`). */
   moved: Record<number, number>;
-  /** A delayed trigger's own effect (603.7); printed triggers read theirs from the card script. */
+  /** A delayed or reflexive trigger's own effect (603.7, 603.12); printed triggers read theirs from the card script. */
   effect?: ScriptStep[];
+  /** A reflexive trigger's targets, chosen as it is put on the stack (603.12, 603.3d). */
+  targets?: Json;
   /** Modes chosen as it was put on the stack (603.3c). */
   modes?: number[];
 };
@@ -236,6 +238,13 @@ export type TurnState = {
   attackersDeclared: boolean; // while false, blockers and damage are skipped (508.8)
   /** 514.3a: something happened during cleanup, so players got priority and another cleanup step follows. */
   cleanupAgain?: boolean;
+  /** 500.8: additional phases waiting to begin once the step named in `after` ends (newest first). */
+  addedPhases?: { after: Step; steps: Step[] }[];
+  /** Steps of added phases still to come this turn, and the step the turn goes back to after them. */
+  queue?: Step[];
+  resume?: Step;
+  /** 505.1, 506.1: how many combat phases have begun this turn (for "the first combat phase of the turn"). */
+  combats?: number;
 };
 
 /** The combat phase in progress (506-511). Ids are battlefield objects; one that leaves is out of combat (506.4). */
@@ -331,8 +340,8 @@ export type ContinuousEffect = {
   /** 613.10: effects on players. */
   players?: Seat[];
   vars: Record<string, Val>;
-  /** When it ends (514.2 for end of turn; as its controller's next turn begins; never). */
-  until: "endOfTurn" | "yourNextTurn" | "never";
+  /** When it ends (514.2 for end of turn; as its controller's next turn begins; at the end of that turn; never). */
+  until: "endOfTurn" | "yourNextTurn" | "endOfYourNextTurn" | "never";
   /** For rule effects that are used up ("skip your next draw step"). */
   uses?: number;
   /** 611.2b: "for as long as": the effect ends once this object is gone (left its zone, 400.7). */
@@ -512,6 +521,8 @@ export type GameState = {
   manualResolving?: { object: ObjectId; controller: Seat } | null;
   /** A replacement effect is asking something mid-action; answering replays the action (see ReplacementChoice). */
   replacementChoice?: ReplacementChoice | null;
+  /** 605.3a: a mana ability waiting for the permanents its cost sacrifices; `resume` is the question it interrupted. */
+  manaPaying?: { seat: Seat; object: ObjectId; ability: number; color?: ManaType; mana?: ManaType[]; resume: Decision | null } | null;
   combat: Combat | null;
   mulligan: MulliganState | null;
   loopGuard: { seen: string[] };
@@ -565,7 +576,7 @@ export type Action =
   | { kind: "playLand"; object: ObjectId; face?: number }
   | { kind: "cast"; object: ObjectId; face?: number; via?: string }
   | { kind: "activate"; object: ObjectId; ability: number }
-  | { kind: "activateMana"; object: ObjectId; ability: number; color?: ManaType }
+  | { kind: "activateMana"; object: ObjectId; ability: number; color?: ManaType; mana?: ManaType[]; sacrifice?: ObjectId[] }
   | { kind: "special"; special: SpecialKind; object?: ObjectId }
   | { kind: "answer"; decision: DecisionId; choice: Choice }
   | { kind: "concede" }
@@ -644,7 +655,7 @@ export type Decision = {
   default?: Choice;
   hiddenFromOthers: boolean;
   /** chooseObjects / arrange / yesNo: what the choice is for. */
-  purpose?: "discard" | "sacrifice" | "search" | "choose" | "scry" | "surveil" | "kicker" | "may" | "crew" | "cost" | "unless";
+  purpose?: "discard" | "sacrifice" | "search" | "choose" | "scry" | "surveil" | "kicker" | "may" | "crew" | "cost" | "unless" | "cast";
   candidates?: ObjectId[];
   /** chooseTargets: every legal target (objects and players). */
   refs?: Ref[];
@@ -719,6 +730,7 @@ export type GameEvent =
   | { type: "attached"; object: ObjectId; to: ObjectId | null }
   | { type: "transformed"; object: ObjectId; face: number }
   | { type: "extraTurn"; seat: Seat }
+  | { type: "phaseAdded"; after: Step; steps: Step[] } // 500.8
   | { type: "ceased"; object: ObjectId } // a token off the battlefield (704.5d) or an ability leaving the stack
   | { type: "trigger"; object: ObjectId; source: ObjectId; seat: Seat } // a triggered ability put on the stack (603.3)
   | { type: "triggerRemoved"; source: ObjectId; reason: string } // 603.3c-d, 603.4: removed without resolving

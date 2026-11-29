@@ -190,6 +190,10 @@ export function matches(s: GameState, ctx: EvalCtx, ref: Ref, sel: any): boolean
       case "toughness":
         if (!compareNum(s, ctx, c.toughness, v)) return false;
         break;
+      case "targetCount":
+        // 115.9a: "a spell with a single target": how many times a target was chosen for it (a spell or ability on the stack)
+        if (o.zone !== "stack" || !compareNum(s, ctx, Object.values(o.targets ?? {}).reduce((n, r) => n + r.length, 0), v)) return false;
+        break;
       case "tapped":
         if (o.status.tapped !== v) return false;
         break;
@@ -228,6 +232,30 @@ export function matches(s: GameState, ctx: EvalCtx, ref: Ref, sel: any): boolean
       case "commander":
         // 903.3: one of the cards designated as a commander (it stays one in every zone)
         if (!!o.isCommander !== v) return false;
+        break;
+      case "attacking": {
+        // 506.4, 508.1k: an attacking creature, or (with a player relation) one attacking that player or their planeswalker
+        const a = s.combat?.attackers.find((x) => x.id === ref.o);
+        if (typeof v === "boolean") {
+          if (!!a !== v) return false;
+        } else {
+          if (!a) return false;
+          const target = "p" in a.target ? a.target.p : maybeObj(s, a.target.o) ? chars(s, a.target.o).controller : -1;
+          if (!relation(s, ctx, target, v as string)) return false;
+        }
+        break;
+      }
+      case "blocking":
+        // 509.1g: a creature declared as a blocker that is still on the battlefield
+        if (!!s.combat?.blockers.some((x) => x.id === ref.o) !== v) return false;
+        break;
+      case "blocked":
+        // 509.1h: an attacking creature that became blocked (it stays blocked)
+        if (!(s.combat?.attackers.some((x) => x.id === ref.o) && s.combat.blocked.includes(ref.o) === v)) return false;
+        break;
+      case "unblocked":
+        // 509.1h: an attacking creature no creature blocked, once blockers have been declared
+        if (!(s.combat?.attackers.some((x) => x.id === ref.o) && (s.combat.toBlock !== null && !s.combat.blocked.includes(ref.o)) === v)) return false;
         break;
       case "chosenColor": {
         // 607.2d: "of the chosen color": the color chosen for this ability's source
@@ -533,7 +561,8 @@ export function numberOf(s: GameState, ctx: EvalCtx, expr: Json | undefined): nu
       return seat === null ? 0 : commanderColors(s, seat).length;
     }
     case "counters":
-      return objIds(refsOf(s, ctx, arg.on)).reduce((n, id) => n + (maybeObj(s, id)?.counters[arg.kind] ?? 0), 0);
+      // 608.2h: an object that left the battlefield is read as it last existed there (its counters then)
+      return objIds(refsOf(s, ctx, arg.on)).reduce((n, id) => n + ((maybeObj(s, id) ?? pmapGet(s.lastKnown, id))?.counters[arg.kind] ?? 0), 0);
     case "spellsCast": {
       const seat = seatOf(s, ctx, arg);
       return seat === null ? 0 : s.turnMemory.spellsCast[seat] ?? 0;
@@ -593,6 +622,9 @@ export function test(s: GameState, ctx: EvalCtx, cond: Json | undefined): boolea
       return ctx.castWith.includes(arg);
     case "isTurnOf":
       return seatOf(s, ctx, arg) === s.turn.activeSeat;
+    case "firstCombatPhase":
+      // 505.1, 506.1: counted as each combat phase begins
+      return ((s.turn.combats ?? 0) <= 1) === arg;
     case "and":
       return (arg as Json[]).every((c) => test(s, ctx, c));
     case "or":

@@ -11,7 +11,7 @@
 // ones that left. `state.lastKnown` keeps each permanent as it last was on the battlefield for that.
 /* eslint-disable @typescript-eslint/no-explicit-any -- scripts are checked by validate.ts before they get here */
 
-import { chars } from "./chars";
+import { chars, rulesInForce } from "./chars";
 import { objectTriggers, triggeredAbilitiesOf, type TriggerDef } from "./lang/abilities";
 import { matches, test, type EvalCtx } from "./lang/eval";
 import type { Json, JsonObject, Ref, Val } from "./lang/script-types";
@@ -49,7 +49,7 @@ const WATCHED = new Set<GameEvent["type"]>([
 ]);
 
 /** What one event showed a trigger: the values its `as:` can bind, and objects that moved (old id -> new id). */
-type Seen = { bind: Record<string, Val>; moved: Record<number, number>; key: string };
+type Seen = { bind: Record<string, Val>; moved: Record<number, number>; key: string; ev?: GameEvent };
 
 /**
  * Reads the events not read yet and notes every triggered ability they trigger (603.2), in the order
@@ -85,7 +85,7 @@ export function flushTriggers(s0: GameState, ev: GameEvent[]): GameState {
         const sx = leaving ? look : s0;
         const ctx = ctxFor(sx, holder.o);
         const seen = matchEvent(s0, sx, ctx, t.when, e);
-        if (seen) hits.push(seen);
+        if (seen) hits.push({ ...seen, ev: e });
       }
       for (const hit of group(t.when, hits)) {
         const key = t.oncePerTurn ? `t:${holder.o.id}:${t.face}:${t.index}` : "";
@@ -93,6 +93,8 @@ export function flushTriggers(s0: GameState, ev: GameEvent[]): GameState {
         const p = pending(s0, look, holder.o, t, hit, fresh);
         if (p) found.push(p);
         if (p && key) once.push(key);
+        // 603.2d: "that ability triggers an additional time" (Panharmonicon, Teysa Karlov): once more for each such effect
+        if (p) for (let n = additionalTimes(s0, look, holder, hit); n > 0; n--) found.push(p);
       }
     }
   }
@@ -115,6 +117,36 @@ export function flushTriggers(s0: GameState, ev: GameEvent[]): GameState {
   const added: PendingTrigger[] = found.map((p) => ({ ...p, id: next++ }));
   const turnMemory = once.length ? { ...s0.turnMemory, activated: [...s0.turnMemory.activated, ...once] } : s0.turnMemory;
   return { ...s0, nextTimestamp: next, pendingTriggers: [...s0.pendingTriggers, ...added], delayedTriggers: delayed, turnMemory };
+}
+
+/**
+ * 603.2d: how many effects make this triggered ability trigger an additional time. Each is a rule change
+ * { triggerAgain: true | { when, source } } of a permanent (or emblem) whose controller controls the
+ * ability's source, a permanent: `when` is the event that must have caused it (an artifact or creature
+ * entering, a creature dying), `source` what the ability's source must be (a legendary creature). Effects
+ * are read as the event happened, looking back for permanents that left at the same time (Teysa, 603.10a).
+ */
+function additionalTimes(now: GameState, look: GameState, holder: Holder, hit: Seen): number {
+  if (holder.zone !== "battlefield") return 0;
+  const rules = rulesInForce(look).filter((r) => r.rule.triggerAgain !== undefined && r.rule.triggerAgain !== false);
+  if (!rules.length) return 0;
+  const src = holder.o.id;
+  const controller = chars(look, src).controller;
+  let n = 0;
+  for (const r of rules) {
+    if (r.controller !== controller) continue;
+    const spec = r.rule.triggerAgain === true ? {} : (r.rule.triggerAgain as JsonObject);
+    const ctx: EvalCtx = { controller: r.controller, self: r.source, vars: {}, x: 0, castWith: [] };
+    if (spec.source !== undefined && !matches(look, ctx, { o: src }, spec.source)) continue;
+    if (spec.when !== undefined) {
+      const e = hit.ev;
+      if (!e) continue;
+      const leaving = e.type === "zoneChange" && e.from === "battlefield";
+      if (!matchEvent(now, leaving ? look : now, ctx, spec.when as JsonObject, e)) continue;
+    }
+    n++;
+  }
+  return n;
 }
 
 /** The state with permanents that just left put back on the battlefield as they last were. */
@@ -347,7 +379,7 @@ function group(when: JsonObject, hits: Seen[]): Seen[] {
   if (!("count" in as)) return hits;
   const objects = hits.flatMap((h) => (Array.isArray(h.bind.object) ? (h.bind.object as Ref[]) : []));
   const moved = Object.assign({}, ...hits.map((h) => h.moved)) as Record<number, number>;
-  return [{ bind: { ...hits[0].bind, object: objects, count: hits.length }, moved, key: "group" }];
+  return [{ bind: { ...hits[0].bind, object: objects, count: hits.length }, moved, key: "group", ev: hits[0].ev }];
 }
 
 /** The values a pattern's `as:` asks for, under the names it gives them. */

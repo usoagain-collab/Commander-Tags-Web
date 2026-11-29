@@ -304,6 +304,7 @@ class Checker {
       else if (k !== "ruleEffect" && k !== "permission") this.err(p, `"${k}" isn't a static effect (continuous, ruleEffect, permission, costReduction)`);
       else if (!isObj(e[k])) this.err(`${p}.${k}`, "should be an object");
       else if (k === "ruleEffect") this.ruleEffect(`${p}.${k}`, e[k] as JsonObject, scope);
+      else this.permission(`${p}.${k}`, e[k] as JsonObject, scope);
     });
   }
 
@@ -313,6 +314,31 @@ class Checker {
     if (v.blocking !== undefined && v.cantBlock === undefined) this.err(`${path}.blocking`, "blocking goes with cantBlock (\"X can't block Y\")");
     if (v.additionalLands !== undefined && !(Number.isInteger(v.additionalLands) && (v.additionalLands as number) > 0)) this.err(`${path}.additionalLands`, "additionalLands is how many more lands its controller may play each turn (305.2a), like 1");
     if (v.noMaxHandSize !== undefined && !["you", "opponents", "each"].includes(v.noMaxHandSize as string)) this.err(`${path}.noMaxHandSize`, 'noMaxHandSize is "you", "opponents" or "each"');
+    // 702.8a, 601.3e: "you may cast [spells] as though they had flash": true (every spell) or a selector for the spell
+    if (v.flash !== undefined && v.flash !== true) this.selector(`${path}.flash`, v.flash, scope);
+    // 603.2d: "that ability triggers an additional time": { when?: event pattern, source?: selector }
+    if (v.triggerAgain !== undefined) {
+      if (v.triggerAgain !== true && !isObj(v.triggerAgain)) this.err(`${path}.triggerAgain`, "triggerAgain is true or { when, source }");
+      else if (isObj(v.triggerAgain)) {
+        for (const k of Object.keys(v.triggerAgain)) if (!["when", "source"].includes(k)) this.err(`${path}.triggerAgain.${k}`, `unknown field "${k}" (triggerAgain takes when, source)`);
+        if (v.triggerAgain.source !== undefined) this.selector(`${path}.triggerAgain.source`, v.triggerAgain.source, scope);
+        if (v.triggerAgain.when !== undefined) this.eventPattern(`${path}.triggerAgain.when`, v.triggerAgain.when, new Set(scope));
+      }
+    }
+  }
+
+  /** 601.3, 305.1: { from, what, select, turn, limit, free }: casting or playing cards from somewhere else. */
+  private permission(path: string, v: JsonObject, scope: Scope) {
+    for (const k of Object.keys(v)) if (!["from", "castFrom", "what", "select", "turn", "limit", "free"].includes(k)) this.err(`${path}.${k}`, `unknown field "${k}" in a permission (allowed: from, what, select, turn, limit, free)`);
+    const zones = v.from ?? v.castFrom;
+    const list = zones === undefined ? [] : Array.isArray(zones) ? zones : [zones];
+    if (!list.length) this.err(path, 'a permission needs "from": a zone or a list (graveyard, exile, library, hand)');
+    for (const z of list) if (!["graveyard", "exile", "library", "hand", "command"].includes(z as string)) this.err(`${path}.from`, `"${String(z)}" isn't a zone to cast or play from`);
+    if (v.what !== undefined && !["spells", "lands", "cards"].includes(v.what as string)) this.err(`${path}.what`, 'what is "spells", "lands" or "cards"');
+    if (v.turn !== undefined && v.turn !== "yours") this.err(`${path}.turn`, 'turn is "yours"');
+    if (v.limit !== undefined && !["oncePerTurn", "eachPermanentType"].includes(v.limit as string)) this.err(`${path}.limit`, 'limit is "oncePerTurn" or "eachPermanentType"');
+    if (v.free !== undefined && typeof v.free !== "boolean") this.err(`${path}.free`, "free is true or false");
+    if (v.select !== undefined) this.selector(`${path}.select`, v.select, scope);
   }
 
   /** 601.2f: "[Spells] you cast cost {N} less to cast": { select (the spell), amount, player? }. */
@@ -410,6 +436,16 @@ class Checker {
       for (const k of ["uses", "shield"]) if (args[k] !== undefined) this.number(`${p}.${k}`, args[k], scope);
       for (const k of Object.keys(args)) if (!(k in def.fields)) this.err(`${p}.${k}`, `unknown field "${k}" in addReplacement (allowed: ${Object.keys(def.fields).join(", ")})`);
       if (args.replaces === undefined || args.with === undefined) this.err(p, 'addReplacement needs "replaces" and "with"');
+      return;
+    }
+    if (name === "reflexive" && isObj(args)) {
+      // 603.12: its targets are its own, chosen as it goes on the stack, and only its effect sees them
+      const inner = new Set(scope);
+      for (const k of Object.keys(args)) if (!(k in def.fields)) this.err(`${p}.${k}`, `unknown field "${k}" in reflexive (allowed: ${Object.keys(def.fields).join(", ")})`);
+      if (args.if !== undefined) this.condition(`${p}.if`, args.if, scope);
+      if (args.targets !== undefined) this.targets(`${p}.targets`, args.targets, inner);
+      if (args.effect === undefined) this.err(p, 'reflexive needs "effect"');
+      else this.value(`${p}.effect`, args.effect, { kind: "steps" }, inner);
       return;
     }
     if (!isObj(args)) {
@@ -565,7 +601,7 @@ class Checker {
       if (!this.ref(path, v, scope)) this.err(path, `"${v}" is not a condition`);
       return;
     }
-    if (!isObj(v) || Object.keys(v).length !== 1) return this.err(path, "a condition has one operation (compare, exists, zoneOf, castWith, isTurnOf, and, or, not)");
+    if (!isObj(v) || Object.keys(v).length !== 1) return this.err(path, "a condition has one operation (compare, exists, zoneOf, castWith, isTurnOf, firstCombatPhase, and, or, not)");
     const [k] = Object.keys(v);
     const arg = v[k];
     switch (k) {
@@ -589,6 +625,9 @@ class Checker {
         return;
       case "isTurnOf":
         return this.player(`${path}.isTurnOf`, arg, scope);
+      case "firstCombatPhase": // 505.1, 506.1: "if it's the first combat phase of the turn"
+        if (typeof arg !== "boolean") this.err(`${path}.firstCombatPhase`, "firstCombatPhase is true or false");
+        return;
       case "and":
       case "or":
         if (!Array.isArray(arg) || arg.length < 2) return this.err(`${path}.${k}`, `${k} takes a list of two or more conditions`);
@@ -596,7 +635,7 @@ class Checker {
       case "not":
         return this.condition(`${path}.not`, arg, scope);
       default:
-        this.err(path, `"${k}" isn't a condition (compare, exists, zoneOf, castWith, isTurnOf, and, or, not)`);
+        this.err(path, `"${k}" isn't a condition (compare, exists, zoneOf, castWith, isTurnOf, firstCombatPhase, and, or, not)`);
     }
   }
 
@@ -631,6 +670,7 @@ class Checker {
         case "manaValue":
         case "power":
         case "toughness":
+        case "targetCount": // 115.9a: how many targets a spell or ability on the stack has
           if (isObj(x)) {
             for (const [op, n] of Object.entries(x)) {
               if (!["<", "<=", ">", ">=", "==", "!="].includes(op)) this.err(`${p}.${op}`, `"${op}" is not a comparison`);
@@ -644,7 +684,13 @@ class Checker {
         case "chosenType": // 607.2d: has the creature type chosen for this ability's source
         case "chosenColor": // 607.2d: is the color chosen for this ability's source
         case "commander": // 903.3: is a commander
+        case "blocking": // 509.1g: is blocking
+        case "blocked": // 509.1h: is attacking and became blocked
+        case "unblocked": // 509.1h: is attacking and no creature blocked it
           if (typeof x !== "boolean") this.err(p, "should be true or false");
+          break;
+        case "attacking": // 508.1k: is attacking (true / false), or is attacking a player (you, opponent, $p) or their planeswalker
+          if (!(typeof x === "boolean" || (typeof x === "string" && (PLAYER_REL.includes(x) || this.ref(p, x, scope))))) this.err(p, "attacking is true, false, or the player attacked (you, opponent, $p)");
           break;
         case "not":
           this.selector(p, x, scope);
@@ -668,7 +714,7 @@ class Checker {
         default:
           this.err(
             p,
-            `unknown selector field "${k}" (type, subtype, supertype, color, controller, owner, player, zone, kind, name, manaValue, power, toughness, tapped, other, self, chosenType, chosenColor, commander, not, anyOf, allOf, with, attachedTo, is)`,
+            `unknown selector field "${k}" (type, subtype, supertype, color, controller, owner, player, zone, kind, name, manaValue, power, toughness, tapped, other, self, chosenType, chosenColor, commander, attacking, blocking, blocked, unblocked, targetCount, not, anyOf, allOf, with, attachedTo, is)`,
           );
       }
     }
@@ -686,12 +732,20 @@ class Checker {
         if (v.amount !== undefined) this.number(`${path}.amount`, v.amount, scope);
         return;
       }
+      if ("combination" in v) {
+        // 106.1b: mana in any combination of these colors
+        if (!(v.combination === "any" || (Array.isArray(v.combination) && v.combination.length > 1 && v.combination.every((c) => typeof c === "string" && /^[WUBRGC]$/.test(c)))))
+          this.err(`${path}.combination`, 'combination is "any" (any colors) or a list of two or more mana letters, like ["R", "G"]');
+        for (const k of Object.keys(v)) if (k !== "combination" && k !== "amount") this.err(`${path}.${k}`, `unknown field "${k}" (combination takes amount)`);
+        if (v.amount !== undefined) this.number(`${path}.amount`, v.amount, scope);
+        return;
+      }
       if (v.commanderColors === true && Object.keys(v).every((k) => k === "commanderColors" || k === "amount")) {
         if (v.amount !== undefined) this.number(`${path}.amount`, v.amount, scope);
         return;
       }
     }
-    this.err(path, 'mana is "{G}{G}", { anyColor: 1 }, { oneOf: [...] } or { commanderColors: true }');
+    this.err(path, 'mana is "{G}{G}", { anyColor: 1 }, { oneOf: [...] }, { combination: [...], amount } or { commanderColors: true }');
   }
 
   private cost(path: string, v: Json, scope: Scope) {

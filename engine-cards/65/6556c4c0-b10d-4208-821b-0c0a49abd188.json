@@ -1,0 +1,150 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "6556c4c0-b10d-4208-821b-0c0a49abd188",
+  "name": "Wandering Archaic // Explore the Vastlands",
+  "oracleHash": "b218fc64676cb185",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "cast",
+            "by": "opponent",
+            "object": {
+              "type": [
+                "instant",
+                "sorcery"
+              ]
+            },
+            "as": {
+              "spell": "sp"
+            }
+          },
+          "effect": [
+            {
+              "unless": {
+                "player": {
+                  "controllerOf": "$sp"
+                },
+                "pay": "{2}",
+                "then": [
+                  {
+                    "may": {
+                      "prompt": "Copy that spell?",
+                      "do": [
+                        {
+                          "copy": {
+                            "object": "$sp",
+                            "as": "c"
+                          }
+                        },
+                        {
+                          "chooseNewTargets": {
+                            "object": "$c"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "abilities": [
+        {
+          "kind": "spell",
+          "effect": [
+            {
+              "forEach": {
+                "player": "each",
+                "as": "p",
+                "do": [
+                  {
+                    "look": {
+                      "top": 5,
+                      "player": "$p",
+                      "as": "seen"
+                    }
+                  },
+                  {
+                    "choose": {
+                      "from": "$seen",
+                      "select": {
+                        "type": "land"
+                      },
+                      "count": {
+                        "min": 0,
+                        "max": 1
+                      },
+                      "player": "$p",
+                      "prompt": "You may reveal a land card",
+                      "as": "l"
+                    }
+                  },
+                  {
+                    "choose": {
+                      "from": "$seen",
+                      "select": {
+                        "type": [
+                          "instant",
+                          "sorcery"
+                        ]
+                      },
+                      "count": {
+                        "min": 0,
+                        "max": 1
+                      },
+                      "player": "$p",
+                      "prompt": "You may reveal an instant or sorcery card",
+                      "as": "i"
+                    }
+                  },
+                  {
+                    "reveal": {
+                      "objects": [
+                        "$l",
+                        "$i"
+                      ]
+                    }
+                  },
+                  {
+                    "move": {
+                      "objects": [
+                        "$l",
+                        "$i"
+                      ],
+                      "to": "hand"
+                    }
+                  },
+                  {
+                    "putOnBottom": {
+                      "objects": {
+                        "minus": [
+                          "$seen",
+                          "$l",
+                          "$i"
+                        ]
+                      },
+                      "random": true
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "gainLife": {
+                "amount": 3,
+                "players": "each"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

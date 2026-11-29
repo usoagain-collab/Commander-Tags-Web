@@ -10,6 +10,7 @@
 import { castableFaces } from "./cards";
 import { chars, controllerOf, hasKeyword, rulesInForce } from "./chars";
 import { ruleCovers } from "./restrictions";
+import { hasFlashPermission, noteUse, permissionFor, permittedCandidates } from "./permissions";
 import { addGeneric, costWithX, isFreeCost, parseCost, payFromPool, phyrexianCount, planAutoPay, poolTotal, withPhyrexianLife, type ManaSource } from "./mana";
 import { pmapSet } from "./pmap";
 import { activatableAt, activatedAbilitiesOf, costAbilities, costParts, faceKeyword, manaAbilitiesOf, manaPart, spellAbility, triggerAt, type Activatable, type CostPart, type TriggerDef } from "./lang/abilities";
@@ -33,7 +34,10 @@ export function canTapForCost(s: GameState, id: ObjectId): boolean {
 }
 
 /** Auto-pay may use a mana ability whose cost is {T}, or {T} plus mana from the pool (a Signet's "{1}, {T}"). */
-const autoPayable = (parts: CostPart[]) => parts.some((p) => "tap" in p) && parts.every((p) => "tap" in p || ("mana" in p && !parseCost(p.mana).unsupported.length));
+// A life payment ({T}, Pay 1 life: Mana Confluence) is fine too, if the player has the life; such a source is used after the plain ones.
+const autoPayable = (parts: CostPart[]) =>
+  parts.some((p) => "tap" in p) && parts.every((p) => "tap" in p || ("mana" in p && !parseCost(p.mana).unsupported.length) || ("payLife" in p && typeof p.payLife === "number"));
+const lifeIn = (parts: CostPart[]) => parts.reduce((n, p) => n + ("payLife" in p && typeof p.payLife === "number" ? p.payLife : 0), 0);
 
 /** 602.5b: "Activate only if ..." holds now for this source. */
 const conditionHolds = (s: GameState, seat: Seat, id: ObjectId, cond: Json | undefined) => cond === undefined || test(s, { controller: seat, self: id, vars: {}, x: 0, castWith: [] }, cond);
@@ -51,10 +55,10 @@ export function manaSources(s: GameState, seat: Seat, convoke = false, except: O
     if (c.controller !== seat) continue;
     const options = canTapForCost(s, id)
       ? manaAbilitiesOf(c.abilities, c.subtypes, manaReader(s, id))
-          .filter((m) => autoPayable(m.parts) && conditionHolds(s, seat, id, m.if))
+          .filter((m) => autoPayable(m.parts) && lifeIn(m.parts) <= s.seats[seat].life && conditionHolds(s, seat, id, m.if))
           .flatMap((m) => {
             const cost = manaPart(m.parts);
-            return m.options.filter((bundle) => bundle.length > 0).map((bundle) => ({ ability: m.index, bundle, ...(cost ? { cost } : {}), ...(m.effect ? { effect: true } : {}) }));
+            return m.options.filter((bundle) => bundle.length > 0).map((bundle) => ({ ability: m.index, bundle, ...(cost ? { cost } : {}), ...(m.effect || lifeIn(m.parts) ? { effect: true } : {}) }));
           })
       : [];
     const src: ManaSource = { object: id, options };
@@ -73,7 +77,9 @@ export function manaActions(s: GameState, seat: Seat): Action[] {
     for (const m of manaAbilitiesOf(c.abilities, c.subtypes, manaReader(s, id))) {
       if (!m.options.length || manaCostRefusal(s, id, m.parts, m.if)) continue;
       const colors = [...new Set(m.options.map((b) => b[0]))];
-      if (m.options.length > 1) for (const color of colors) out.push({ kind: "activateMana", object: id, ability: m.index, color });
+      // 106.1b: a mixed combination ({R}{G}) is its own choice, named by the whole bundle
+      if (m.options.some((b) => new Set(b).size > 1)) for (const mana of m.options) out.push({ kind: "activateMana", object: id, ability: m.index, mana });
+      else if (m.options.length > 1) for (const color of colors) out.push({ kind: "activateMana", object: id, ability: m.index, color });
       else out.push({ kind: "activateMana", object: id, ability: m.index });
     }
   }
@@ -93,14 +99,37 @@ function manaCostRefusal(s: GameState, id: ObjectId, parts: CostPart[], cond?: J
       // 601.2g: other mana abilities may be activated to pay it; auto-pay picks them (never this one)
       if (!payFromPool(s.seats[seat].pool, c) && !planAutoPay(s.seats[seat].pool, c, manaSources(s, seat, false, [id]))) return `you can't pay ${p.mana} for it`;
     }
-    if ("sacrifice" in p && (p.sacrifice as any).object !== "self") return "not yet: mana abilities that sacrifice another permanent";
-    if ("payLife" in p) return "not yet: mana abilities that cost life";
+    if ("sacrifice" in p && (p.sacrifice as any).object !== "self") {
+      const spec = p.sacrifice as any;
+      if (sacrificeCandidates(s, seat, id, spec).length < (typeof spec.count === "number" ? spec.count : 1)) return "nothing to sacrifice for it";
+    }
+    // 119.4: a player can pay life only up to their life total
+    if ("payLife" in p && manaLifeCost(s, seat, id, p) > s.seats[seat].life) return `you can't pay ${manaLifeCost(s, seat, id, p)} life`;
   }
   return null;
 }
 
+/** 605.3a, 701.21a: what a mana ability's "Sacrifice a creature" can sacrifice: its controller's permanents that match. */
+function sacrificeCandidates(s: GameState, seat: Seat, self: ObjectId, spec: any): ObjectId[] {
+  const ctx: EvalCtx = { controller: seat, self, vars: {}, x: 0, castWith: [] };
+  return s.zones.battlefield.filter((id) => controllerOf(s, id) === seat && (spec.select === undefined || matches(s, ctx, { o: id }, spec.select)));
+}
+
+function manaLifeCost(s: GameState, seat: Seat, self: ObjectId, p: CostPart): number {
+  if (!("payLife" in p)) return 0;
+  return typeof p.payLife === "number" ? p.payLife : Math.max(0, numberOf(s, { controller: seat, self, vars: {}, x: 0, castWith: [] }, p.payLife as Json));
+}
+
 /** Activates a mana ability (605.3: it resolves at once, without the stack). A string is a refusal. */
-export function activateManaAbility(s0: GameState, ev: GameEvent[], seat: Seat, id: ObjectId, ability: number, color?: ManaType): GameState | string {
+export function activateManaAbility(
+  s0: GameState,
+  ev: GameEvent[],
+  seat: Seat,
+  id: ObjectId,
+  ability: number,
+  color?: ManaType,
+  more: { mana?: ManaType[]; sacrifice?: ObjectId[] } = {},
+): GameState | string {
   const o = maybeObj(s0, id);
   if (!o || o.zone !== "battlefield") return "that isn't on the battlefield";
   if (controllerOf(s0, id) !== seat) return "you don't control that";
@@ -110,10 +139,33 @@ export function activateManaAbility(s0: GameState, ev: GameEvent[], seat: Seat, 
   const why = manaCostRefusal(s0, id, m.parts, m.if);
   if (why) return why;
   let bundle = m.options[0];
-  if (m.options.length > 1) {
-    const pick = m.options.find((b) => b[0] === color);
-    if (!pick) return `choose a color: ${[...new Set(m.options.map((b) => b[0]))].join(", ")}`;
+  const key = (b: ManaType[]) => [...b].sort().join("");
+  const mixed = m.options.some((b) => new Set(b).size > 1);
+  const named = () => m.options.map((b) => b.map((x) => `{${x}}`).join("")).join(", ");
+  if (more.mana) {
+    // 106.1b: one exact combination ({R}{G} from Fire-Lit Thicket)
+    const pick = m.options.find((b) => key(b) === key(more.mana!));
+    if (!pick) return `it can add ${named()}`;
     bundle = pick;
+  } else if (m.options.length > 1) {
+    const pick = m.options.find((b) => b[0] === color && (!mixed || new Set(b).size === 1));
+    if (!pick) return mixed ? `choose the mana: ${named()}` : `choose a color: ${[...new Set(m.options.map((b) => b[0]))].join(", ")}`;
+    bundle = pick;
+  }
+  // 605.3a, 601.2h: "Sacrifice a creature" in a mana ability's cost: the player picks what to sacrifice.
+  const sacParts = m.parts.filter((p) => "sacrifice" in p && (p.sacrifice as any).object !== "self");
+  let sacrificed: ObjectId[] = [];
+  if (sacParts.length) {
+    const spec = (sacParts[0] as any).sacrifice;
+    const n = typeof spec.count === "number" ? spec.count : 1;
+    const candidates = sacrificeCandidates(s0, seat, id, spec);
+    if (!more.sacrifice) {
+      const [s1, did] = nextDecisionId(s0);
+      const decision: Decision = { id: did, seat, kind: "chooseObjects", purpose: "sacrifice", prompt: `Choose ${n} to sacrifice`, options: [], candidates, min: n, max: n, default: { objects: candidates.slice(0, n) }, hiddenFromOthers: false };
+      return { ...s1, pendingDecision: decision, manaPaying: { seat, object: id, ability, ...(color ? { color } : {}), mana: bundle, resume: s0.pendingDecision } };
+    }
+    if (more.sacrifice.length !== n || new Set(more.sacrifice).size !== n || !more.sacrifice.every((x) => candidates.includes(x))) return `choose ${n} to sacrifice`;
+    sacrificed = more.sacrifice;
   }
   let s = s0;
   for (const p of m.parts) {
@@ -132,8 +184,10 @@ export function activateManaAbility(s0: GameState, ev: GameEvent[], seat: Seat, 
     for (const k of Object.keys(pool) as ManaType[]) paid[k] = pool[k] - left[k];
   }
   s = tapPlan(s, ev, seat, [{ object: id, ability, bundle, ...(paid ? { paid } : {}) }]); // adds the mana and runs the rest
+  // 605.3a: the permanents its cost sacrifices (after its mana is added, so one that sacrifices itself still adds it)
+  for (const x of sacrificed) if (maybeObj(s, x)) [s] = moveObject(s, ev, x, "graveyard");
   // tapPlan taps too, which is harmless when {T} was already paid; a sacrifice-only ability untaps nothing
-  if (m.parts.some((p) => "sacrifice" in p)) [s] = moveObject(s, ev, id, "graveyard");
+  if (m.parts.some((p) => "sacrifice" in p && (p.sacrifice as any).object === "self")) [s] = moveObject(s, ev, id, "graveyard");
   return s;
 }
 
@@ -159,12 +213,16 @@ export function castActions(s: GameState, seat: Seat): Action[] {
   for (const id of s.zones.graveyard[seat] ?? []) {
     const o = obj(s, id);
     for (const face of castableFaces(o.def)) if (faceKeyword(o, face, "flashback")) tryCast(id, face, "flashback");
-    // 601.3b: a static ability may let it be cast from the graveyard (Lurrus).
-    if (castPermission(s, seat, id)) for (const face of castableFaces(o.def)) tryCast(id, face);
   }
   for (const id of s.zones.exile) {
     const o = obj(s, id);
     if (o.onAdventure && o.owner === seat) tryCast(id, 0);
+  }
+  // 601.3b: permissions to cast from other zones (Lurrus, Bonehoard Dracosaur), or without paying (Omniscience, 118.9).
+  for (const id of permittedCandidates(s, seat)) {
+    const o = obj(s, id);
+    if (o.zone !== "hand" && !(o.zone === "exile" && o.onAdventure)) for (const face of castableFaces(o.def)) tryCast(id, face);
+    if (permissionFor(s, seat, id, "spell", true)) for (const face of castableFaces(o.def)) tryCast(id, face, "free");
   }
   // 903.8: a player may cast a commander they own from the command zone.
   for (const id of s.zones.command) {
@@ -182,22 +240,29 @@ export function castRefusal(s: GameState, seat: Seat, id: ObjectId, face?: numbe
   if (face !== undefined && !faces.includes(face)) return "that face can't be cast";
   if (face === undefined && faces.length > 1) return "choose which face to cast";
   const fi = face ?? faces[0];
+  const namedAlt = !!via && costAbilities(o, fi).some((c) => c.name === via && c.alternative !== undefined);
   // 613.11 rule changes: "can't cast spells" (Silence).
   if (rulesInForce(s).some((r) => r.rule.cantCastSpells !== undefined && ruleCovers(r.rule.cantCastSpells, r.controller, seat))) return "you can't cast spells this turn";
   // Where it can be cast from (601.3).
   if (via === "flashback") {
     if (o.zone !== "graveyard" || o.owner !== seat) return "flashback casts a card from your graveyard";
     if (!faceKeyword(o, fi, "flashback")) return "that card has no flashback";
-  } else if (o.zone === "exile") {
-    if (!o.onAdventure || o.owner !== seat || fi !== 0) return "that card can't be cast from exile";
-  } else if (o.zone === "command") {
-    if (!o.isCommander || o.owner !== seat) return "only a commander's owner can cast it from the command zone (903.8)";
+  } else if (via === "free" && !namedAlt) {
+    // 118.9: "without paying its mana cost", allowed by a permission for this card where it is (Omniscience)
+    if (!permissionFor(s, seat, id, "spell", true)) return "nothing lets you cast that without paying its mana cost";
+  } else if (o.zone === "exile" && o.onAdventure && o.owner === seat) {
+    if (fi !== 0) return "a card on an adventure is cast as its other face (715.4)";
+  } else if (o.zone === "command" && o.isCommander) {
+    if (o.owner !== seat) return "only a commander's owner can cast it from the command zone (903.8)";
     if (via) return "a commander is cast from the command zone for its mana cost plus the tax";
-  } else if (o.zone === "graveyard" && o.owner === seat && castPermission(s, seat, id)) {
+  } else if (o.zone !== "hand" && permissionFor(s, seat, id, "spell")) {
     // allowed by a permission (601.3b); its limit is recorded when the cast begins
-  } else if (o.zone !== "hand" || o.owner !== seat) return "that card isn't in your hand";
+  } else if (o.zone === "exile") return "that card can't be cast from exile";
+  else if (o.zone === "library") return "nothing lets you cast that from your library";
+  else if (o.zone === "command") return "only a commander's owner can cast it from the command zone (903.8)";
+  else if (o.zone !== "hand" || o.owner !== seat) return "that card isn't in your hand";
   if (via === "overload" && !faceKeyword(o, fi, "overload")) return "that card has no overload";
-  if (via && via !== "flashback" && via !== "overload") {
+  if (via && via !== "flashback" && via !== "overload" && !(via === "free" && !namedAlt)) {
     const alt = costAbilities(o, fi).find((c) => c.name === via && c.alternative !== undefined);
     if (!alt) return `that card has no alternative cost "${via}"`;
     if (alt.if !== undefined && !test(s, { controller: seat, self: id, vars: {}, x: 0, castWith: [via] }, alt.if as Json)) return `you can't use "${via}" now`;
@@ -206,7 +271,8 @@ export function castRefusal(s: GameState, seat: Seat, id: ObjectId, face?: numbe
   if (!via && f.manaCost === null) return "a card with no mana cost can't be cast without another way to pay";
   const cost = parseCost(f.manaCost);
   if (cost.unsupported.length) return `not yet: costs with ${cost.unsupported.join(" ")}`;
-  const instant = f.types.includes("Instant") || !!faceKeyword(o, fi, "flash");
+  // 702.8a, 601.3e: "as though it had flash" (Vedalken Orrery, Borne Upon a Wind)
+  const instant = f.types.includes("Instant") || !!faceKeyword(o, fi, "flash") || hasFlashPermission(s, seat, id);
   // 307.1, 702.8a: sorcery timing unless it's an instant or has flash.
   if (!instant && !sorceryTime(s, seat)) return "that can only be cast in your main phase with an empty stack";
   return null;
@@ -261,9 +327,10 @@ const crewCandidates = (s: GameState, seat: Seat, self: ObjectId) =>
 
 export function beginCast(s1: GameState, ev: GameEvent[], seat: Seat, id: ObjectId, face: number, via?: string, preset: Partial<CastInProgress> = {}): GameState {
   const o = obj(s1, id);
-  // A cast from the graveyard by a permission uses it up for the turn ("once each turn"; rolled back with the cast).
-  const perm = o.zone === "graveyard" && !via ? castPermission(s1, seat, id) : null;
-  const s0 = perm ? { ...s1, turnMemory: { ...s1.turnMemory, activated: [...s1.turnMemory.activated, perm] } } : s1;
+  // A cast by a permission uses it up for the turn ("once each turn"; rolled back with the cast).
+  const byPermission = via === "free" ? o.zone !== "stack" : o.zone !== "hand" && !(o.zone === "exile" && o.onAdventure) && !(o.zone === "command" && o.isCommander) && via !== "flashback";
+  const perm = byPermission ? permissionFor(s1, seat, id, "spell", via === "free") : null;
+  const s0 = noteUse(s1, perm);
   // 601.2a: the card moves to the stack. Its upFace says which face is being cast (712.8f).
   const [s, spell] = moveObject({ ...s0, pendingDecision: null }, ev, id, "stack", {
     controller: seat,
@@ -321,7 +388,7 @@ export function stackActivatable(o: GameObject): Activatable | null {
 export function stackTrigger(o: GameObject): TriggerDef | null {
   const t = o.ability?.trigger;
   if (!t || !o.ability) return null;
-  if (o.ability.index < 0) return { def: o.def, face: 0, index: -1, when: {}, effect: t.effect ?? [], optional: false, zone: "battlefield", from: "delayed" };
+  if (o.ability.index < 0) return { def: o.def, face: 0, index: -1, when: {}, effect: t.effect ?? [], ...(t.targets !== undefined ? { targets: t.targets } : {}), optional: false, zone: "battlefield", from: "delayed" };
   return triggerAt(o.def, o.ability.face, o.ability.index) ?? null;
 }
 
@@ -632,6 +699,8 @@ export function answerCast(s0: GameState, ev: GameEvent[], choice: Choice): Game
       if (new Set(m).size !== m.length) return "a mode can't be chosen twice (700.2d)";
       if (m.length < (d.min ?? 1) || m.length > (d.max ?? 1)) return `choose ${d.min === d.max ? d.min : `${d.min} to ${d.max}`} modes`;
       if (!m.every((i) => Number.isInteger(i) && i >= 0 && i < (plan.modes?.options.length ?? 0))) return "no such mode";
+      // 603.3c: a modal triggered ability with no mode chosen is removed from the stack.
+      if (c.kind === "trigger" && m.length === 0) return rollback(s0, ev, "no mode chosen (603.3c)");
       return go({ modes: [...m].sort((a, b) => a - b) });
     }
     case "yesNo":
@@ -872,6 +941,16 @@ function payNonMana(s0: GameState, ev: GameEvent[], c: CastInProgress): GameStat
 // ---------------------------------------------------------------- targets on resolution (608.2b)
 
 /** The stack object's targets that are still legal, and whether it had any. */
+/** 115.7, 707.10c: a stack object's target specs with every legal target for each now (for changing targets). */
+export function targetSpecsFor(s: GameState, id: ObjectId): { id: string; min: number; max: number; legal: Ref[] }[] {
+  const o = obj(s, id);
+  const chosen = o.targets ?? {};
+  const info = o.castInfo;
+  const plan = planFor(s, o, { seat: o.controller, face: o.ability ? o.ability.face : info?.face ?? 0, via: info?.via, modes: modesOf(o), kicked: info?.kicked, x: info?.x, targets: chosen });
+  const ctx: EvalCtx = { controller: o.controller, self: selfOf(o), vars: { ...chosen }, x: info?.x ?? 0, castWith: castWords(info) };
+  return plan.specs.map((spec) => ({ id: spec.id, min: spec.min, max: spec.max, legal: legalTargets(s, ctx, o.id, spec) }));
+}
+
 export function recheckTargets(s: GameState, o: GameObject): { vars: Record<string, Ref[]>; had: boolean; anyLegal: boolean } {
   const chosen = o.targets ?? {};
   const info = o.castInfo;
@@ -893,37 +972,3 @@ export function recheckTargets(s: GameState, o: GameObject): { vars: Record<stri
   return { vars, had, anyLegal };
 }
 
-/**
- * 601.3b: a static ability of a permanent the seat controls that lets this card be cast from where it is
- * (Lurrus: "During each of your turns, you may cast one permanent spell with mana value 2 or less from your
- * graveyard"). Returns the permission's key, or null.
- */
-export function castPermission(s: GameState, seat: Seat, id: ObjectId): string | null {
-  const o = maybeObj(s, id);
-  if (!o) return null;
-  for (const src of s.zones.battlefield) {
-    const c = chars(s, src);
-    if (c.controller !== seat) continue;
-    for (const inst of c.abilities) {
-      if (inst.ability.kind !== "static" || !Array.isArray(inst.ability.effects)) continue;
-      for (const e of inst.ability.effects as Record<string, any>[]) {
-        const p = e?.permission;
-        if (!p || p.castFrom !== o.zone) continue;
-        if (p.turn === "yours" && s.turn.activeSeat !== seat) continue;
-        const key = `perm:${obj(s, src).cardId}:${inst.key}`;
-        if (p.limit === "oncePerTurn" && s.turnMemory.activated.includes(key)) continue;
-        const ctx: EvalCtx = { controller: seat, self: src, vars: {}, x: 0, castWith: [] };
-        if (inst.ability.if !== undefined && !test(s, ctx, inst.ability.if)) continue; // 611.3a
-        // "permanent spell" means a permanent card here; the selector reads the card where it is
-        const sel = { ...p.select };
-        const wantPermanent = sel.kind === "permanent";
-        if (wantPermanent) delete sel.kind;
-        if (wantPermanent && !chars(s, id).types.some((t) => ["Artifact", "Battle", "Creature", "Enchantment", "Land", "Planeswalker"].includes(t))) continue;
-        if (chars(s, id).types.includes("Land")) continue;
-        if (!matches(s, ctx, { o: id }, sel)) continue;
-        return key;
-      }
-    }
-  }
-  return null;
-}

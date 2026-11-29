@@ -80,6 +80,18 @@ Printed facts (cost, types, P/T, colors) are NOT part of a script; the engine re
   - `unless` pays sacrifice and discard costs too ("sacrifice it unless you sacrifice a land").
   - `choose` takes `from` and `select` together ("a creature card from among them").
   - Not yet: protection from anything but colors, mana "of any type that land produced", and "equip commander".
+- **Other zones, flash, free casts, combat, extra combats and new targets (engine 0.10.0):**
+  - "You may play lands from your graveyard" is a static `permission: { from: "graveyard", what: "lands" }`; `what: "spells"` or `"cards"` (default), `select` for which cards (`kind: "permanent"` means permanent cards), `turn: "yours"`, `limit: "oncePerTurn"` or `"eachPermanentType"` (Muldrotha). "You may cast spells from your hand without paying their mana costs" adds `free: true` (tests cast with `via: "free"`).
+  - "Exile the top N cards. You may play them this turn" is `look: { top: N, as: "seen" }`, `exile: { objects: "$seen", as: "ex" }`, `grantPermission: { objects: "$ex" }` (`duration: "untilEndOfYourNextTurn"` for longer; `what: "spells"` for "cast").
+  - "You may cast spells as though they had flash" is `ruleEffect: { flash: true }` (or a selector: `{ type: "artifact" }`, `{ not: { type: "creature" } }`); "this turn" adds `duration: "endOfTurn"`.
+  - "You may cast a spell with mana value X or less from your hand without paying its mana cost" is `castSpell: { from: "hand", select: { manaValue: { "<=": ... } }, free: true }`; "you may cast that card" is `castSpell: { objects: "$ex", as: "cast" }` (bind with `let` first if a later step reads it). It asks with `chooseObjects`, purpose `cast`.
+  - "attacking creatures" is `attacking: true` in a selector; also `blocking`, `blocked`, `unblocked`. "If it's the first combat phase of the turn" is `if: { firstCombatPhase: true }`.
+  - "Add {U}{U}, {U}{R}, or {R}{R}" is `add: { combination: ["U", "R"], amount: 2 }`; "N mana in any combination of colors" is `combination: "any"`. Mana costs may include `{ payLife: N }` and `{ sacrifice: { select } }`; leave out `tap` when the cost has no {T}.
+  - "enters with X +1/+1 counters" is `enterWithCounters: { kind: "+1/+1", amount: { x: true } }`.
+  - "If [an event] causes a triggered ability of a permanent you control to trigger, that ability triggers an additional time" is `ruleEffect: { triggerAgain: { when: <event pattern> } }`; "a triggered ability of a legendary creature you control" is `{ source: <selector> }`.
+  - "After this main phase, there is an additional combat phase followed by an additional main phase" is `additionalCombat: { main: true }`; "after this phase, there is an additional combat phase" is `additionalCombat: {}`.
+  - "You may choose new targets for the copy" is `chooseNewTargets: { object: "$c" }` after `copy: { object, as: "c" }`; "change the target of target spell with a single target" is the target selector `targetCount: 1` and `chooseNewTargets: { object: "$t", change: true, single: true }`; "change the target ... to this creature" is `to: "self"`. `copy` takes `controller` ("that player may copy this spell").
+  - "When you do, ..." is `reflexive: { if: "$done", targets?, effect }` right after the step that binds `$done`.
 
 ## Naming missing blocks
 
@@ -88,7 +100,6 @@ tally groups well. Reuse these names when they fit; make a new one only when non
 
 - `needs: mana an opponent's lands could make`
 - `needs: phase out`
-- `needs: cast from another zone` (permission to cast or play from library, exile, graveyard)
 - `needs: face-down cards` (morph, manifest, foretell)
 - `needs: repeat`
 - `needs: vote`
