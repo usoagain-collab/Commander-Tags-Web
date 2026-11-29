@@ -1,0 +1,234 @@
+{
+  "card": "95c3976c-33f3-490b-bfd3-7f1af2fe0416",
+  "name": "Chromatic Orrery",
+  "tests": [
+    {
+      "name": "Chromatic Orrery taps for {C}{C}{C}{C}{C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chromatic Orrery"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Chromatic Orrery",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 5
+          }
+        },
+        {
+          "tapped": "Chromatic Orrery"
+        }
+      ]
+    },
+    {
+      "name": "Chromatic Orrery: its colorless mana pays the {G} of Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Chromatic Orrery"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Chromatic Orrery",
+          "ability": 0
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "pool": {
+            "C": 3
+          }
+        }
+      ]
+    },
+    {
+      "name": "Chromatic Orrery: with an Island, it pays for Counterspell's {U}{U}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Counterspell"
+            ],
+            "battlefield": [
+              "Chromatic Orrery"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "pass": true
+        },
+        {
+          "mana": "Chromatic Orrery",
+          "ability": 0
+        },
+        {
+          "cast": "Counterspell"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "pool": {
+            "C": 3
+          },
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Chromatic Orrery: {5},{T} draws one card per color among your permanents (green Bears, white Lions, blue Drake: 3)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chromatic Orrery",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Blue Drake"
+            ]
+          },
+          {
+            "battlefield": [
+              "Dusk Imp"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Chromatic Orrery",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 3
+        },
+        {
+          "tapped": "Chromatic Orrery"
+        }
+      ]
+    },
+    {
+      "name": "Chromatic Orrery: no colored permanents, no cards; tapped, it's refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chromatic Orrery",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Chromatic Orrery",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "handSize": 0
+            },
+            {
+              "tapped": "Chromatic Orrery"
+            }
+          ]
+        },
+        {
+          "refused": {
+            "mana": "Chromatic Orrery",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

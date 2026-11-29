@@ -1,0 +1,269 @@
+{
+  "card": "9396546c-d067-4ce3-9c3d-b62cca970b4f",
+  "name": "Asceticism",
+  "tests": [
+    {
+      "name": "Asceticism: your Grizzly Bears have hexproof; the opponent's Hill Giant doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Asceticism",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "hexproof"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "hexproof"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Asceticism: the opponent's Lightning Bolt can't target your Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Asceticism",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt",
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Hill Giant",
+            "player:0"
+          ],
+          "notChoices": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Asceticism: hexproof doesn't stop your own Lightning Bolt targeting your Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Asceticism",
+              "Grizzly Bears",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Asceticism {1}{G}: regenerate Grizzly Bears; Murder then taps it instead of destroying it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Asceticism",
+              "Grizzly Bears",
+              "Forest",
+              "Forest",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Asceticism",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Murder"
+          ],
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Asceticism: regeneration doesn't save Grizzly Bears from Wrath of God (can't be regenerated)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Wrath of God"
+            ],
+            "battlefield": [
+              "Asceticism",
+              "Grizzly Bears",
+              "Forest",
+              "Forest",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Asceticism",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Wrath of God"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Asceticism: regenerate without {1}{G} is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Asceticism",
+              "Grizzly Bears",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Asceticism",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

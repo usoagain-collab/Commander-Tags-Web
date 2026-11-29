@@ -1,0 +1,267 @@
+{
+  "card": "3437d504-bf62-4c27-b15f-f6330182ff7e",
+  "name": "The World Tree",
+  "tests": [
+    {
+      "name": "The World Tree enters tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "The World Tree"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "The World Tree"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "The World Tree"
+        }
+      ]
+    },
+    {
+      "name": "The World Tree taps for {G}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The World Tree"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "The World Tree",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "The World Tree: with six lands, an Island gains {T}: Add one mana of any color",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The World Tree",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island",
+          "ability": 1,
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1,
+            "U": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "The World Tree: with six lands, the Tree itself taps for any color",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The World Tree",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "The World Tree",
+          "ability": 1,
+          "color": "W"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "W": 1,
+            "G": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "The World Tree: five lands (an opponent's don't count) give no any-color ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The World Tree",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Island",
+            "ability": 1,
+            "color": "R"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "The World Tree: the ten-mana ability sacrifices it and searches for Gods (none here), then shuffles",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The World Tree",
+              "Plains",
+              "Plains",
+              "Island",
+              "Island",
+              "Swamp",
+              "Swamp",
+              "Mountain",
+              "Mountain",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "The World Tree",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "The World Tree"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "The World Tree",
+            "Grizzly Bears"
+          ],
+          "count": 10
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "The World Tree: the ten-mana ability can't be paid with only nine other lands",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The World Tree",
+              "Plains",
+              "Plains",
+              "Island",
+              "Island",
+              "Swamp",
+              "Swamp",
+              "Mountain",
+              "Mountain",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "The World Tree",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "The World Tree"
+          ]
+        },
+        {
+          "tapped": "The World Tree",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

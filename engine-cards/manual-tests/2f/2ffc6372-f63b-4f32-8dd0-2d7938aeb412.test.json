@@ -1,0 +1,328 @@
+{
+  "card": "2ffc6372-f63b-4f32-8dd0-2d7938aeb412",
+  "name": "Carpet of Flowers",
+  "tests": [
+    {
+      "name": "Carpet of Flowers: at your first main phase, add 3 green for the target opponent's three Islands",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Carpet of Flowers"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "main1"
+              }
+            },
+            {
+              "choices": [
+                "player:1",
+                "player:2"
+              ],
+              "notChoices": [
+                "player:0"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 3
+          }
+        }
+      ]
+    },
+    {
+      "name": "Carpet of Flowers: targeting the opponent with one Island adds one mana",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Carpet of Flowers"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "player:2"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "color": "U"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1,
+            "G": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Carpet of Flowers: once it added mana in your first main phase, it doesn't trigger in your second",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Carpet of Flowers"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "color": "G"
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "turn": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Carpet of Flowers: declined in the first main phase, it triggers again in the second",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Carpet of Flowers"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "G": 0
+              }
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "main2"
+              }
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 3
+          }
+        }
+      ]
+    },
+    {
+      "name": "Carpet of Flowers doesn't trigger in an opponent's main phase",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Carpet of Flowers"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "pool": {
+            "G": 0
+          },
+          "seat": 0
+        }
+      ]
+    }
+  ]
+}

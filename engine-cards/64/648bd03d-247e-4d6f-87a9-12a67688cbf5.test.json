@@ -1,0 +1,281 @@
+{
+  "card": "648bd03d-247e-4d6f-87a9-12a67688cbf5",
+  "name": "Scroll Rack",
+  "tests": [
+    {
+      "name": "Scroll Rack: exile Hill Giant and Grizzly Bears, take Swamp and Mountain, put Hill Giant then Grizzly Bears on top",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant",
+              "Grizzly Bears",
+              "Forest"
+            ],
+            "battlefield": [
+              "Scroll Rack",
+              "Plains"
+            ],
+            "library": [
+              "Swamp",
+              "Mountain",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Scroll Rack",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Hill Giant",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            },
+            {
+              "choices": [
+                "Hill Giant",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant",
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Swamp",
+            "Mountain",
+            "Forest"
+          ],
+          "count": 3
+        },
+        {
+          "top": [
+            "Hill Giant",
+            "Grizzly Bears",
+            "Island"
+          ]
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "tapped": "Scroll Rack"
+        }
+      ]
+    },
+    {
+      "name": "Scroll Rack exiling one card: takes the top card, puts the exiled card on top",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant",
+              "Forest"
+            ],
+            "battlefield": [
+              "Scroll Rack",
+              "Plains"
+            ],
+            "library": [
+              "Swamp",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Scroll Rack",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Swamp",
+            "Forest"
+          ],
+          "count": 2
+        },
+        {
+          "top": [
+            "Hill Giant",
+            "Mountain"
+          ]
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Scroll Rack exiling no cards changes nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Scroll Rack",
+              "Plains"
+            ],
+            "library": [
+              "Swamp",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Scroll Rack",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": []
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "top": [
+            "Swamp",
+            "Mountain"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Scroll Rack without {1} is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Scroll Rack"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Scroll Rack",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Scroll Rack",
+          "is": false
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "a tapped Scroll Rack can't be activated",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              {
+                "card": "Scroll Rack",
+                "tapped": true
+              },
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Scroll Rack",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Plains",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

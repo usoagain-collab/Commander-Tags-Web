@@ -1,0 +1,274 @@
+{
+  "card": "01deabbb-af6a-4998-99a7-35b7cfa9ef77",
+  "name": "Dreadhorde Invasion",
+  "tests": [
+    {
+      "name": "Dreadhorde Invasion upkeep: lose 1 life and create a 0/0 black Zombie Army with a +1/+1 counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dreadhorde Invasion"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            39,
+            40
+          ]
+        },
+        {
+          "counters": "Zombie Army",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Zombie Army",
+          "power": 1,
+          "toughness": 1,
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Zombie",
+            "Army"
+          ],
+          "colors": [
+            "B"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dreadhorde Invasion: the second upkeep grows the same Army",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dreadhorde Invasion"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            38,
+            40
+          ]
+        },
+        {
+          "counters": "Zombie Army",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Dreadhorde Invasion: an 8/8 Zombie Army token (Hardened Scales, Branching Evolution) gains lifelink when it attacks",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dreadhorde Invasion",
+              "Hardened Scales",
+              "Branching Evolution"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "replacement": "Hardened Scales"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "replacement": "Hardened Scales"
+        },
+        {
+          "check": [
+            {
+              "counters": "Zombie Army",
+              "kind": "+1/+1",
+              "is": 8
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Zombie Army": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            46,
+            32
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dreadhorde Invasion: a nontoken 6/6 Zombie Thrall attacking doesn't gain lifelink",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dreadhorde Invasion",
+              {
+                "card": "Zombie Thrall",
+                "counters": {
+                  "+1/+1": 4
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Zombie Thrall": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        },
+        {
+          "keywords": "Zombie Thrall",
+          "lacks": [
+            "lifelink"
+          ]
+        }
+      ]
+    }
+  ]
+}

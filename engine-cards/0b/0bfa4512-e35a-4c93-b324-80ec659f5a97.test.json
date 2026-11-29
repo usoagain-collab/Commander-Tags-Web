@@ -1,0 +1,317 @@
+{
+  "card": "0bfa4512-e35a-4c93-b324-80ec659f5a97",
+  "name": "Ulamog, the Ceaseless Hunger",
+  "tests": [
+    {
+      "name": "Ulamog: casting it exiles two target permanents (Hill Giant and Trinket)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ulamog, the Ceaseless Hunger"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Trinket",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ulamog, the Ceaseless Hunger"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant",
+            "Trinket"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "seat": 1,
+              "has": [
+                "Hill Giant",
+                "Trinket"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ulamog, the Ceaseless Hunger"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "keywords": "Ulamog, the Ceaseless Hunger",
+          "has": [
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ulamog's cast trigger still exiles when Ulamog is countered (Counterspell)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ulamog, the Ceaseless Hunger"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Counterspell"
+            ],
+            "battlefield": [
+              "Hill Giant",
+              "Trinket",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ulamog, the Ceaseless Hunger"
+        },
+        {
+          "targets": [
+            "Hill Giant",
+            "Trinket"
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Counterspell",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Ulamog, the Ceaseless Hunger"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Ulamog, the Ceaseless Hunger"
+          ]
+        },
+        {
+          "zone": "exile",
+          "seat": 1,
+          "has": [
+            "Hill Giant",
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ulamog attacks: the defending player exiles the top twenty cards of their library, then takes 10",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ulamog, the Ceaseless Hunger"
+            ]
+          },
+          {
+            "library": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Ulamog, the Ceaseless Hunger": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "librarySize": 5,
+              "seat": 1
+            },
+            {
+              "zone": "exile",
+              "seat": 1,
+              "count": 20
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ulamog is indestructible: Murder doesn't destroy it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Ulamog, the Ceaseless Hunger",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Ulamog, the Ceaseless Hunger"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ulamog, the Ceaseless Hunger"
+          ]
+        }
+      ]
+    }
+  ]
+}

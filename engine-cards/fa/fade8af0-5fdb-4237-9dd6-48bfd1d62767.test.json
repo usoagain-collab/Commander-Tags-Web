@@ -1,0 +1,216 @@
+{
+  "card": "fade8af0-5fdb-4237-9dd6-48bfd1d62767",
+  "name": "Bulk Up",
+  "tests": [
+    {
+      "name": "Bulk Up doubles Hill Giant's power to 6 until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bulk Up"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bulk Up"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Hill Giant",
+              "power": 6,
+              "toughness": 3
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Bulk Up"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bulk Up counts counters: Grizzly Bears with a +1/+1 counter (3/3) becomes 6/3; the opponent's creature can be targeted too",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bulk Up"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bulk Up"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 6,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Bulk Up flashback {4}{R}{R} from the graveyard: Grizzly Bears becomes 4/2, Bulk Up is exiled",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Bulk Up"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bulk Up",
+          "via": "flashback"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 2
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Bulk Up"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Bulk Up"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bulk Up flashback with only five Mountains is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Bulk Up"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bulk Up",
+          "via": "flashback"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Bulk Up"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2
+        }
+      ]
+    }
+  ]
+}

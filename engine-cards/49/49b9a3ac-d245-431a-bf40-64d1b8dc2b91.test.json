@@ -1,0 +1,220 @@
+{
+  "card": "49b9a3ac-d245-431a-bf40-64d1b8dc2b91",
+  "name": "Keeper of the Accord",
+  "tests": [
+    {
+      "name": "Keeper of the Accord: at the opponent's end step, they control more creatures (2 vs 1): you create a 1/1 white Soldier",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Keeper of the Accord"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Soldier"
+          ],
+          "count": 2
+        },
+        {
+          "chars": "Soldier",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "W"
+          ],
+          "subtypes": [
+            "Soldier"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Keeper of the Accord: equal creatures (1 vs 1) and equal lands: nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Keeper of the Accord",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    },
+    {
+      "name": "Keeper of the Accord: the opponent controls more lands: you may search for a basic Plains, put it onto the battlefield tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Keeper of the Accord",
+              "Plains"
+            ],
+            "library": [
+              "Forest",
+              "Plains",
+              "Grizzly Bears",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Plains"
+              ],
+              "notChoices": [
+                "Forest",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "event": "shuffle"
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    },
+    {
+      "name": "Keeper of the Accord: your own end step does nothing even if the opponent has more creatures and lands",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Keeper of the Accord"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

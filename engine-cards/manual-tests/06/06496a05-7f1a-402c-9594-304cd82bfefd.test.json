@@ -1,0 +1,265 @@
+{
+  "card": "06496a05-7f1a-402c-9594-304cd82bfefd",
+  "name": "Scourge of the Throne",
+  "tests": [
+    {
+      "name": "Scourge of the Throne has flying and is a 5/5",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Scourge of the Throne"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "keywords": "Scourge of the Throne",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "chars": "Scourge of the Throne",
+          "power": 5,
+          "toughness": 5
+        }
+      ]
+    },
+    {
+      "name": "Scourge attacks the player tied for most life: dethrone counter, attackers untap, an extra combat (Scourge 6 + Bears 2 twice)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Scourge of the Throne",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Scourge of the Throne": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "decision": "orderTriggers",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "default": true
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Scourge of the Throne",
+              "kind": "+1/+1",
+              "is": 1
+            },
+            {
+              "tapped": "Scourge of the Throne",
+              "is": false
+            },
+            {
+              "tapped": "Grizzly Bears",
+              "is": false
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                32
+              ]
+            }
+          ]
+        },
+        {
+          "attack": {
+            "Scourge of the Throne": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            24
+          ]
+        },
+        {
+          "counters": "Scourge of the Throne",
+          "kind": "+1/+1",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Scourge attacking a player with less life than you: no dethrone, no untap, no extra combat",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Scourge of the Throne"
+            ]
+          },
+          {
+            "life": 30
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Scourge of the Throne": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            25
+          ]
+        },
+        {
+          "counters": "Scourge of the Throne",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "noEvent": "trigger"
+        }
+      ]
+    },
+    {
+      "name": "Scourge attacking the player with the most life (50): both triggers",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Scourge of the Throne"
+            ]
+          },
+          {
+            "life": 50
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Scourge of the Throne": "player:1"
+          }
+        },
+        {
+          "default": true
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Scourge of the Throne",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "tapped": "Scourge of the Throne",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

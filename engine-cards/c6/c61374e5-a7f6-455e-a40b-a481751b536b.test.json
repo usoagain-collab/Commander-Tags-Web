@@ -1,0 +1,280 @@
+{
+  "card": "c61374e5-a7f6-455e-a40b-a481751b536b",
+  "name": "Bushwhack",
+  "tests": [
+    {
+      "name": "Bushwhack mode 1: a basic land card (Forest) to hand, revealed; Hill Giant not offered",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bushwhack"
+            ],
+            "battlefield": [
+              "Forest"
+            ],
+            "library": [
+              "Hill Giant",
+              "Plains",
+              "Forest",
+              "Command Tower"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bushwhack"
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Plains",
+                "Forest"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Command Tower"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "event": "reveal"
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Bushwhack mode 2: your Hill Giant fights the opponent's Grizzly Bears; Bears dies, Giant has 2 damage",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bushwhack"
+            ],
+            "battlefield": [
+              "Forest",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bushwhack"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bushwhack mode 2: your Savannah Lions fights the opponent's Hill Giant and dies; Giant takes 2",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bushwhack"
+            ],
+            "battlefield": [
+              "Forest",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bushwhack"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Savannah Lions",
+            "Bushwhack"
+          ]
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bushwhack mode 1 with no basic land in the library finds nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bushwhack"
+            ],
+            "battlefield": [
+              "Forest"
+            ],
+            "library": [
+              "Hill Giant",
+              "Command Tower"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bushwhack"
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Bushwhack"
+          ]
+        }
+      ]
+    }
+  ]
+}

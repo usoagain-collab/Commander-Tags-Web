@@ -1,0 +1,269 @@
+{
+  "card": "90fdfba8-f29e-44f9-91d2-7bf3c458a9c1",
+  "name": "Molten Gatekeeper",
+  "tests": [
+    {
+      "name": "Molten Gatekeeper: your Grizzly Bears entering deals 1 damage to each opponent",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Molten Gatekeeper",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Molten Gatekeeper entering itself does nothing; an opponent's creature entering does nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Molten Gatekeeper"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "hand": [
+              "Ornithopter"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Molten Gatekeeper"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Ornithopter",
+          "seat": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Molten Gatekeeper unearth {R}: back from the graveyard with haste, exiled at the next end step",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Molten Gatekeeper"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Molten Gatekeeper",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Molten Gatekeeper"
+              ]
+            },
+            {
+              "keywords": "Molten Gatekeeper",
+              "has": [
+                "haste"
+              ]
+            },
+            {
+              "tapped": "Mountain"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "seat": 0,
+          "has": [
+            "Molten Gatekeeper"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Molten Gatekeeper"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Molten Gatekeeper unearth can't be paid with only an Island: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Molten Gatekeeper"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Molten Gatekeeper",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Molten Gatekeeper"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Molten Gatekeeper unearth only as a sorcery: refused with something on the stack",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "graveyard": [
+              "Molten Gatekeeper"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "refused": {
+            "activate": "Molten Gatekeeper",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Molten Gatekeeper"
+          ]
+        }
+      ]
+    }
+  ]
+}

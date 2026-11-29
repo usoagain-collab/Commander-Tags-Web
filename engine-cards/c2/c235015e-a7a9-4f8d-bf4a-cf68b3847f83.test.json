@@ -1,0 +1,303 @@
+{
+  "card": "c235015e-a7a9-4f8d-bf4a-cf68b3847f83",
+  "name": "Scapeshift",
+  "tests": [
+    {
+      "name": "Scapeshift: sacrifice two Forests, find Mountain and Plains (not Grizzly Bears) tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Scapeshift"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Mountain",
+              "Grizzly Bears",
+              "Plains",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Scapeshift"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Forest",
+            "Forest"
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Mountain",
+                "Plains",
+                "Swamp"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Mountain",
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mountain",
+            "Plains",
+            "Forest"
+          ],
+          "count": 6
+        },
+        {
+          "tapped": "Mountain"
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Scapeshift"
+          ],
+          "count": 3
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Scapeshift: can't find more lands than were sacrificed (one Forest, one land)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Scapeshift"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Mountain",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Scapeshift"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "refused": {
+            "choose": [
+              "Mountain",
+              "Plains"
+            ]
+          }
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ],
+          "lacks": [
+            "Mountain"
+          ],
+          "count": 5
+        },
+        {
+          "zone": "library",
+          "seat": 0,
+          "has": [
+            "Mountain"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Scapeshift: sacrifice three Forests with only one land in the library; it still finds Mountain",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Scapeshift"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Scapeshift"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Forest",
+            "Forest",
+            "Forest"
+          ]
+        },
+        {
+          "choose": [
+            "Mountain"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mountain"
+          ],
+          "count": 4
+        },
+        {
+          "tapped": "Mountain"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 4
+        },
+        {
+          "zone": "library",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Scapeshift: sacrificing no lands finds nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Scapeshift"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Mountain",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Scapeshift"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": []
+        },
+        {
+          "choose": []
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Scapeshift"
+          ],
+          "count": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

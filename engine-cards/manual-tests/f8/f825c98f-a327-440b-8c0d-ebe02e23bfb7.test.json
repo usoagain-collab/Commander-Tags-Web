@@ -1,0 +1,319 @@
+{
+  "card": "f825c98f-a327-440b-8c0d-ebe02e23bfb7",
+  "name": "Field of Ruin",
+  "tests": [
+    {
+      "name": "Field of Ruin taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Field of Ruin"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Field of Ruin"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Field of Ruin"
+        }
+      ]
+    },
+    {
+      "name": "Field of Ruin destroys an opponent's nonbasic land; each player puts a basic land onto the battlefield (untapped)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Field of Ruin",
+              "Island",
+              "Island",
+              "Strip Mine"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Jungle Hollow",
+              "Mountain"
+            ],
+            "library": [
+              "Hill Giant",
+              "Plains"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Field of Ruin",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Jungle Hollow"
+              ],
+              "notChoices": [
+                "Mountain",
+                "Strip Mine",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Jungle Hollow"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Field of Ruin"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 0
+            },
+            {
+              "choices": [
+                "Forest"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Plains"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Jungle Hollow"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Plains",
+            "Mountain"
+          ],
+          "lacks": [
+            "Jungle Hollow"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Strip Mine"
+          ]
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        },
+        {
+          "librarySize": 1,
+          "seat": 0
+        },
+        {
+          "librarySize": 1,
+          "seat": 1
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Field of Ruin: an opponent with only basic lands is no legal target: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Field of Ruin",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Field of Ruin",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Field of Ruin"
+          ]
+        },
+        {
+          "tapped": "Field of Ruin",
+          "is": false
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Field of Ruin: without {2} from other sources it's rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Field of Ruin",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Jungle Hollow"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Field of Ruin",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Jungle Hollow"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Field of Ruin"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Jungle Hollow"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Field of Ruin: tapped, it can't be activated",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Field of Ruin",
+                "tapped": true
+              },
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Jungle Hollow"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Field of Ruin",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Jungle Hollow"
+          ]
+        }
+      ]
+    }
+  ]
+}

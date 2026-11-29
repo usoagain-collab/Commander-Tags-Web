@@ -1,0 +1,227 @@
+{
+  "card": "2975590d-6a5b-41e5-8a3b-e9325e71226a",
+  "name": "Starfield Mystic",
+  "tests": [
+    {
+      "name": "Starfield Mystic: Charm Bauble ({1} enchantment) costs nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Charm Bauble"
+            ],
+            "battlefield": [
+              "Starfield Mystic"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Charm Bauble"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Charm Bauble"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Starfield Mystic: Doubling Season ({4}{G}) costs {3}{G}, cast with four Forests",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Doubling Season"
+            ],
+            "battlefield": [
+              "Starfield Mystic",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Doubling Season"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Doubling Season"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Starfield Mystic doesn't reduce a non-enchantment: Trinket ({1}) with no lands is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              "Starfield Mystic"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "your enchantment (Charm Bauble) destroyed: a +1/+1 counter on Starfield Mystic",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Disenchant"
+            ],
+            "battlefield": [
+              "Starfield Mystic",
+              "Charm Bauble",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Disenchant"
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Charm Bauble"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Starfield Mystic",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Starfield Mystic",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "an opponent's enchantment destroyed: no counter on Starfield Mystic",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Disenchant"
+            ],
+            "battlefield": [
+              "Starfield Mystic",
+              "Plains",
+              "Plains",
+              "Trinket"
+            ]
+          },
+          {
+            "battlefield": [
+              "Charm Bauble"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Disenchant"
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Starfield Mystic",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

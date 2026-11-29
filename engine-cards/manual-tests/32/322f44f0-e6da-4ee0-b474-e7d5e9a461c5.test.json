@@ -1,0 +1,183 @@
+{
+  "card": "322f44f0-e6da-4ee0-b474-e7d5e9a461c5",
+  "name": "Morbid Opportunist",
+  "tests": [
+    {
+      "name": "any other creature dying draws a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Burst Lightning"
+            ],
+            "battlefield": [
+              "Morbid Opportunist",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Burst Lightning"
+        },
+        {
+          "yes": false
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "only once each turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Burst Lightning",
+              "Burst Lightning"
+            ],
+            "battlefield": [
+              "Morbid Opportunist",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Burst Lightning"
+        },
+        {
+          "yes": false
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Burst Lightning"
+        },
+        {
+          "yes": false
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "dying together with others still draws once (603.10a)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Wrath of God"
+            ],
+            "battlefield": [
+              "Morbid Opportunist",
+              "Grizzly Bears",
+              "Hill Giant",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Wrath of God"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Morbid Opportunist"
+          ]
+        }
+      ]
+    }
+  ]
+}

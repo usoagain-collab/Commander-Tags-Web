@@ -1,0 +1,287 @@
+{
+  "card": "1b5e6560-ff2e-4475-96cb-63f64c8a86db",
+  "name": "Soul-Guide Lantern",
+  "tests": [
+    {
+      "name": "Soul-Guide Lantern enters: exile Hill Giant from the opponent's graveyard (Grizzly Bears in yours could be chosen too)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Soul-Guide Lantern"
+            ],
+            "battlefield": [
+              "Island"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Soul-Guide Lantern"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "Hill Giant",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Soul-Guide Lantern enters with every graveyard empty: the trigger has no target and does nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Soul-Guide Lantern"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Soul-Guide Lantern"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Soul-Guide Lantern"
+          ]
+        },
+        {
+          "decision": "priority"
+        }
+      ]
+    },
+    {
+      "name": "Soul-Guide Lantern {T}, sacrifice: exile each opponent's graveyard, not your own",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Soul-Guide Lantern"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Soul-Guide Lantern",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant",
+            "Forest"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Soul-Guide Lantern"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Soul-Guide Lantern {1}, {T}, sacrifice: draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Soul-Guide Lantern",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Soul-Guide Lantern",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Soul-Guide Lantern"
+          ]
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Soul-Guide Lantern draw ability without {1} is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Soul-Guide Lantern"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Soul-Guide Lantern",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Soul-Guide Lantern"
+          ]
+        },
+        {
+          "tapped": "Soul-Guide Lantern",
+          "is": false
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "a tapped Soul-Guide Lantern can't use its {T} ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Soul-Guide Lantern",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Soul-Guide Lantern",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

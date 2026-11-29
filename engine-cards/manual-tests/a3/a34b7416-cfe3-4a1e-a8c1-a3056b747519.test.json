@@ -1,0 +1,219 @@
+{
+  "card": "a34b7416-cfe3-4a1e-a8c1-a3056b747519",
+  "name": "Kiki-Jiki, Mirror Breaker",
+  "tests": [
+    {
+      "name": "Kiki-Jiki (haste, so usable the turn it arrives): {T} copies Hill Giant; legendary Kiki-Jiki and the opponent's creature aren't choices; the token is sacrificed at the next end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Kiki-Jiki, Mirror Breaker",
+                "sick": true
+              },
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Kiki-Jiki, Mirror Breaker",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Kiki-Jiki, Mirror Breaker",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Hill Giant",
+                "Kiki-Jiki, Mirror Breaker"
+              ],
+              "count": 3
+            },
+            {
+              "event": "tokenCreated",
+              "times": 1
+            },
+            {
+              "tapped": "Kiki-Jiki, Mirror Breaker"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Kiki-Jiki's copy has haste: a copy of a summoning-sick Hill Giant attacks for 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kiki-Jiki, Mirror Breaker",
+              {
+                "card": "Hill Giant",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Kiki-Jiki, Mirror Breaker",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kiki-Jiki: tapped, the ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Kiki-Jiki, Mirror Breaker",
+                "tapped": true
+              },
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Kiki-Jiki, Mirror Breaker",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Kiki-Jiki with only a legendary creature to copy (Lone Legend): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kiki-Jiki, Mirror Breaker",
+              "Lone Legend"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Kiki-Jiki, Mirror Breaker",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Kiki-Jiki, Mirror Breaker",
+          "is": false
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

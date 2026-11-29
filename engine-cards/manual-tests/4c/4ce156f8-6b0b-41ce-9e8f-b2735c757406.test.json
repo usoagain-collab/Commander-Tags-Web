@@ -1,0 +1,282 @@
+{
+  "card": "4ce156f8-6b0b-41ce-9e8f-b2735c757406",
+  "name": "Flare of Malice",
+  "tests": [
+    {
+      "name": "Flare of Malice hard-cast: the opponent sacrifices Hill Giant (mana value 4), keeping Grizzly Bears (2)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Flare of Malice"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Flare of Malice"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Flare of Malice"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Flare of Malice alternative cost: sacrifice Dusk Imp (nontoken black creature; green Grizzly Bears not offered) instead of mana",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Flare of Malice"
+            ],
+            "battlefield": [
+              "Dusk Imp",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Flare of Malice",
+          "via": "sacrifice"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Dusk Imp"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Dusk Imp"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Dusk Imp",
+            "Flare of Malice"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Savannah Lions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Flare of Malice tie: the opponent chooses between Hill Giant and Jace, the Mind Sculptor (both mana value 4), not Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Flare of Malice"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Hill Giant",
+              {
+                "card": "Jace, the Mind Sculptor",
+                "counters": {
+                  "loyalty": 3
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Flare of Malice"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 1
+            },
+            {
+              "choices": [
+                "Hill Giant",
+                "Jace, the Mind Sculptor"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Jace, the Mind Sculptor"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Jace, the Mind Sculptor"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Flare of Malice: an opponent with no creature or planeswalker sacrifices nothing (lands stay)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Flare of Malice"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest",
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Flare of Malice"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Forest",
+            "Trinket"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Flare of Malice"
+          ],
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,258 @@
+{
+  "card": "2396299a-c031-4020-b13e-1f9bf9d64511",
+  "name": "Thassa, Deep-Dwelling",
+  "tests": [
+    {
+      "name": "Thassa with devotion to blue 1 isn't a creature (still an indestructible enchantment)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thassa, Deep-Dwelling"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Thassa, Deep-Dwelling",
+          "types": [
+            "Enchantment"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "keywords": "Thassa, Deep-Dwelling",
+          "has": [
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Thassa with four Blue Drakes (devotion 5) is a 6/5 creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thassa, Deep-Dwelling",
+              "Blue Drake",
+              "Blue Drake",
+              "Blue Drake",
+              "Blue Drake"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Thassa, Deep-Dwelling",
+          "types": [
+            "Enchantment",
+            "Creature"
+          ],
+          "power": 6,
+          "toughness": 5
+        }
+      ]
+    },
+    {
+      "name": "Thassa with three Blue Drakes (devotion 4) isn't a creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thassa, Deep-Dwelling",
+              "Blue Drake",
+              "Blue Drake",
+              "Blue Drake"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Thassa, Deep-Dwelling",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Thassa: at your end step, exile your tapped Grizzly Bears with a counter and return it: untapped, no counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thassa, Deep-Dwelling",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true,
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end",
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Thassa, Deep-Dwelling"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Thassa {3}{U}: tap another target creature (the opponent's Hill Giant)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thassa, Deep-Dwelling",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Thassa, Deep-Dwelling",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant"
+        },
+        {
+          "tapped": "Thassa, Deep-Dwelling",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Thassa's tap ability with three Islands: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thassa, Deep-Dwelling",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Thassa, Deep-Dwelling",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

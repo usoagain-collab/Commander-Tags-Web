@@ -1,0 +1,99 @@
+{
+  "card": "05899372-9784-4bdb-9c28-504c71fed906",
+  "name": "Witch's Clinic",
+  "tests": [
+    {
+      "name": "Witch's Clinic taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Witch's Clinic"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Witch's Clinic",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Witch's Clinic: a creature that isn't a commander (Grizzly Bears) isn't a legal target, so the activation rolls back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Witch's Clinic",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Witch's Clinic",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Witch's Clinic",
+          "is": false
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "lifelink"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Witch's Clinic: a tapped Clinic can't be activated",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Witch's Clinic",
+                "tapped": true
+              },
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Witch's Clinic",
+            "ability": 0
+          }
+        }
+      ]
+    }
+  ]
+}
