@@ -1,0 +1,184 @@
+{
+  "card": "52e77cc3-f8e9-4a20-811b-fe1e46a96ad7",
+  "name": "Walk-In Closet // Forgotten Cellar",
+  "tests": [
+    {
+      "name": "Walk-In Closet cast for {2}{G}: then a Mountain is played from the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Walk-In Closet // Forgotten Cellar"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Walk-In Closet"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "play": "Mountain"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mountain",
+            "Walk-In Closet"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Walk-In Closet still allows only one land a turn: after playing Forest from hand, graveyard Mountain is refused",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Walk-In Closet // Forgotten Cellar",
+              "Forest"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Walk-In Closet"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "play": "Forest"
+        },
+        {
+          "refused": {
+            "play": "Mountain"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Mountain"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Forgotten Cellar cast: Lightning Bolt cast from the graveyard and exiled instead; locked Walk-In Closet doesn't let the Swamp be played from the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Walk-In Closet // Forgotten Cellar"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Lightning Bolt",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Walk-In Closet // Forgotten Cellar",
+          "face": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "play": "Swamp"
+          }
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Swamp"
+          ],
+          "lacks": [
+            "Lightning Bolt"
+          ]
+        }
+      ]
+    }
+  ]
+}

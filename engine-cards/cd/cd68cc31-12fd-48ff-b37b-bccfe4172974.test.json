@@ -1,0 +1,236 @@
+{
+  "card": "cd68cc31-12fd-48ff-b37b-bccfe4172974",
+  "name": "Sonic Screwdriver",
+  "tests": [
+    {
+      "name": "Sonic Screwdriver taps for one mana of any color (red)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sonic Screwdriver"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Sonic Screwdriver",
+          "ability": 0,
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sonic Screwdriver {1},{T}: untap another target artifact (tapped Trinket); not itself, not Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sonic Screwdriver",
+              "Island",
+              {
+                "card": "Trinket",
+                "tapped": true
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sonic Screwdriver",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket"
+              ],
+              "notChoices": [
+                "Sonic Screwdriver",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Trinket",
+          "is": false
+        },
+        {
+          "tapped": "Sonic Screwdriver"
+        }
+      ]
+    },
+    {
+      "name": "Sonic Screwdriver {2},{T}: scry 1, Hill Giant to the bottom",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sonic Screwdriver",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Hill Giant",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sonic Screwdriver",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "arrange": {
+            "bottom": [
+              "Hill Giant"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "bottom": "Hill Giant"
+        },
+        {
+          "top": [
+            "Forest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sonic Screwdriver {3},{T}: Grizzly Bears can't be blocked, so Tall Spider gets no block question",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sonic Screwdriver",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Tall Spider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sonic Screwdriver",
+          "ability": 2
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "pass": true
+        }
+      ],
+      "expect": [
+        {
+          "turn": {
+            "step": "declareBlockers"
+          }
+        },
+        {
+          "decision": "priority"
+        }
+      ]
+    },
+    {
+      "name": "Sonic Screwdriver already tapped: its {T} abilities are refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Sonic Screwdriver",
+                "tapped": true
+              },
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Sonic Screwdriver",
+            "ability": 1
+          }
+        },
+        {
+          "refused": {
+            "mana": "Sonic Screwdriver",
+            "ability": 0,
+            "color": "U"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,241 @@
+{
+  "card": "8d72ddb3-ef6e-4847-b6d4-5d85b1dd5802",
+  "name": "Starscape Cleric",
+  "tests": [
+    {
+      "name": "Starscape Cleric: you gain 2 life (Swords to Plowshares on your Savannah Lions): seat 1 loses 1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Swords to Plowshares"
+            ],
+            "battlefield": [
+              "Starscape Cleric",
+              "Savannah Lions",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Swords to Plowshares"
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Starscape Cleric: seat 1 gaining life (Swords on its Hill Giant) doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Swords to Plowshares"
+            ],
+            "battlefield": [
+              "Starscape Cleric",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Swords to Plowshares"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "life": [
+            40,
+            43
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Starscape Cleric can't block: seat 1's Grizzly Bears gets through",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Starscape Cleric"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            38,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Starscape Cleric with offspring paid ({1}{B} + {2}{B}): a 1/1 token copy also enters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Starscape Cleric"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Starscape Cleric"
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Starscape Cleric"
+          ],
+          "count": 7
+        }
+      ]
+    },
+    {
+      "name": "Starscape Cleric without offspring: two Swamps cast it, no token",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Starscape Cleric"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Starscape Cleric"
+        },
+        {
+          "yes": false
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3
+        },
+        {
+          "stack": 0
+        },
+        {
+          "keywords": "Starscape Cleric",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    }
+  ]
+}

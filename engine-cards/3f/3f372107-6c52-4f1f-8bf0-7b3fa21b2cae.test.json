@@ -1,0 +1,200 @@
+{
+  "card": "3f372107-6c52-4f1f-8bf0-7b3fa21b2cae",
+  "name": "Lord of the Accursed",
+  "tests": [
+    {
+      "name": "Lord of the Accursed: your other Zombie (Zombie Thrall) is 3/3; the Lord itself 2/3; seat 1's Zombie Thrall stays 2/2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lord of the Accursed",
+              "Zombie Thrall"
+            ]
+          },
+          {
+            "battlefield": [
+              "Zombie Thrall"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Zombie Thrall@0",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "chars": "Lord of the Accursed",
+          "power": 2,
+          "toughness": 3
+        },
+        {
+          "chars": "Zombie Thrall@1",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Lord of the Accursed {1}{B}, {T}: all Zombies (yours and seat 1's) gain menace; Grizzly Bears doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lord of the Accursed",
+              "Zombie Thrall",
+              "Grizzly Bears",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Zombie Thrall"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Lord of the Accursed",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Lord of the Accursed",
+          "has": [
+            "menace"
+          ]
+        },
+        {
+          "keywords": "Zombie Thrall@0",
+          "has": [
+            "menace"
+          ]
+        },
+        {
+          "keywords": "Zombie Thrall@1",
+          "has": [
+            "menace"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "menace"
+          ]
+        },
+        {
+          "tapped": "Lord of the Accursed"
+        }
+      ]
+    },
+    {
+      "name": "Lord of the Accursed's menace ends at end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lord of the Accursed",
+              "Zombie Thrall",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Lord of the Accursed",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Zombie Thrall",
+          "lacks": [
+            "menace"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lord of the Accursed: a tapped Lord can't activate its {T} ability (refused)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Lord of the Accursed",
+                "tapped": true
+              },
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Lord of the Accursed",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Lord of the Accursed with one Swamp can't pay {1}{B}: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lord of the Accursed",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Lord of the Accursed",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Lord of the Accursed",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

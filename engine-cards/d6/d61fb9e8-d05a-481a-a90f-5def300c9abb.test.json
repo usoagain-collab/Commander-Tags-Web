@@ -1,0 +1,185 @@
+{
+  "card": "d61fb9e8-d05a-481a-a90f-5def300c9abb",
+  "name": "Cordial Vampire",
+  "tests": [
+    {
+      "name": "Cordial Vampire: seat 1's Hill Giant dies (Murder): a +1/+1 counter on Cordial Vampire, none on the non-Vampire Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Cordial Vampire",
+              "Grizzly Bears",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Cordial Vampire",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Cordial Vampire",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "two Cordial Vampires, one dies: both trigger (it dying and another dying), so the survivor gets two counters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Cordial Vampire",
+              "Cordial Vampire",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Cordial Vampire"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "orderTriggers"
+            }
+          ]
+        },
+        {
+          "default": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Cordial Vampire",
+            "Murder"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Cordial Vampire"
+          ]
+        },
+        {
+          "counters": "Cordial Vampire",
+          "kind": "+1/+1",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "Cordial Vampire: a creature exiled (Swords to Plowshares on Hill Giant) didn't die: no trigger",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Swords to Plowshares"
+            ],
+            "battlefield": [
+              "Cordial Vampire",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Swords to Plowshares"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Cordial Vampire",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,309 @@
+{
+  "card": "5a57fba3-01e3-4852-8c45-7c910502bd03",
+  "name": "Bitterthorn, Nissa's Animus",
+  "tests": [
+    {
+      "name": "Bitterthorn living weapon: a black Phyrexian Germ, 1/1 with the +1/+1, Bitterthorn attached",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bitterthorn, Nissa's Animus"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bitterthorn, Nissa's Animus"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Bitterthorn, Nissa's Animus",
+          "to": "Phyrexian Germ"
+        },
+        {
+          "chars": "Phyrexian Germ",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "B"
+          ],
+          "subtypes": [
+            "Phyrexian",
+            "Germ"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bitterthorn: equipped Grizzly Bears (3/3) attacks; search finds basic Forest onto the battlefield tapped, Breeding Pool and Hill Giant not offered",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Bitterthorn, Nissa's Animus",
+                "attachedTo": "Grizzly Bears"
+              }
+            ],
+            "library": [
+              "Hill Giant",
+              "Breeding Pool",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 3,
+              "toughness": 3
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest",
+                "Island"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Breeding Pool"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "tapped": "Forest"
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Bitterthorn: declining the attack search leaves the library alone",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Bitterthorn, Nissa's Animus",
+                "attachedTo": "Grizzly Bears"
+              }
+            ],
+            "library": [
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Forest"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Bitterthorn equip {3}: two Forests can't pay it (rolled back); three move it to Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Bitterthorn, Nissa's Animus",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Bitterthorn, Nissa's Animus",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "event": "castRolledBack"
+            },
+            {
+              "tapped": "Forest@0",
+              "is": false
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Bitterthorn, Nissa's Animus",
+          "to": null
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Bitterthorn equip {3} with three Forests: Hill Giant becomes 4/4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Bitterthorn, Nissa's Animus",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Bitterthorn, Nissa's Animus",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Bitterthorn, Nissa's Animus",
+          "to": "Hill Giant"
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 4,
+          "toughness": 4
+        }
+      ]
+    }
+  ]
+}

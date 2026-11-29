@@ -1,0 +1,234 @@
+{
+  "card": "49e9fba7-8465-4bbb-95db-73a7e149f494",
+  "name": "Maelstrom of the Spirit Dragon",
+  "tests": [
+    {
+      "name": "Maelstrom taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Maelstrom of the Spirit Dragon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Maelstrom of the Spirit Dragon",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Maelstrom's {R} pays for Ancient Dragon (a Dragon spell)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ancient Dragon"
+            ],
+            "battlefield": [
+              "Maelstrom of the Spirit Dragon",
+              "Mountain",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Maelstrom of the Spirit Dragon",
+          "ability": 1,
+          "color": "R"
+        },
+        {
+          "cast": "Ancient Dragon"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "tapped": "Mountain"
+        }
+      ]
+    },
+    {
+      "name": "Maelstrom's {G} can't pay for Grizzly Bears (not a Dragon): with only an Island besides, the cast is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Maelstrom of the Spirit Dragon",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Maelstrom of the Spirit Dragon",
+          "ability": 1,
+          "color": "G"
+        },
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Maelstrom {4},{T}, sacrifice: finds Ancient Dragon (not Sky Drake or Grizzly Bears) and puts it in hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Maelstrom of the Spirit Dragon",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Sky Drake",
+              "Ancient Dragon",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Maelstrom of the Spirit Dragon",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "search"
+            },
+            {
+              "choices": [
+                "Ancient Dragon"
+              ],
+              "notChoices": [
+                "Sky Drake",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Ancient Dragon"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Ancient Dragon"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Maelstrom of the Spirit Dragon"
+          ]
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Maelstrom's search ability can't be paid with three Islands: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Maelstrom of the Spirit Dragon",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Ancient Dragon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Maelstrom of the Spirit Dragon",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Maelstrom of the Spirit Dragon"
+          ]
+        },
+        {
+          "tapped": "Maelstrom of the Spirit Dragon",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

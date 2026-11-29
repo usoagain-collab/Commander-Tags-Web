@@ -1,0 +1,276 @@
+{
+  "card": "6d4e7943-1fdf-4085-8af0-658badbd0cb8",
+  "name": "Monster Manual // Zoological Study",
+  "tests": [
+    {
+      "name": "Monster Manual {1}{G},{T}: put Hill Giant from hand onto the battlefield (Lightning Bolt not offered)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Monster Manual // Zoological Study",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Monster Manual",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Lightning Bolt"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Monster Manual"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Lightning Bolt"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Monster Manual already tapped: its {T} ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              {
+                "card": "Monster Manual // Zoological Study",
+                "tapped": true
+              },
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Monster Manual",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Zoological Study: mill five, return Hill Giant (Grizzly Bears also offered); the card goes on an adventure in exile, then Monster Manual is cast from exile",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Monster Manual // Zoological Study"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Island",
+              "Hill Giant",
+              "Forest",
+              "Grizzly Bears",
+              "Island",
+              "Mountain",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Monster Manual // Zoological Study",
+          "face": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Forest",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Monster Manual"
+              ]
+            },
+            {
+              "zone": "hand",
+              "seat": 0,
+              "has": [
+                "Hill Giant"
+              ],
+              "count": 1
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Grizzly Bears",
+                "Forest",
+                "Island"
+              ],
+              "lacks": [
+                "Hill Giant"
+              ],
+              "count": 4
+            },
+            {
+              "librarySize": 2
+            }
+          ]
+        },
+        {
+          "cast": "Monster Manual",
+          "face": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Monster Manual"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Zoological Study milling no creature card returns nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Monster Manual // Zoological Study"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Island",
+              "Forest",
+              "Mountain",
+              "Swamp",
+              "Plains",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Monster Manual // Zoological Study",
+          "face": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 5
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Monster Manual"
+          ]
+        }
+      ]
+    }
+  ]
+}

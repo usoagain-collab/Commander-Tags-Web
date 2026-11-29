@@ -1,0 +1,120 @@
+{
+  "card": "83133f51-bfbd-4db5-9be0-f660e3b66435",
+  "name": "Spellbook",
+  "tests": [
+    {
+      "name": "Spellbook costs {0}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Spellbook"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Spellbook"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Spellbook"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Spellbook: no maximum hand size, seat 0 keeps 9 cards through cleanup",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Spellbook"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 9,
+          "seat": 0
+        },
+        {
+          "noEvent": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Spellbook controlled by the opponent: seat 0 discards to 7",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Spellbook"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 7,
+          "seat": 0
+        },
+        {
+          "event": "discard",
+          "times": 2
+        }
+      ]
+    }
+  ]
+}

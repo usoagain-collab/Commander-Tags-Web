@@ -1,0 +1,262 @@
+{
+  "card": "f8bf3d91-cb50-48ce-88c6-cdcb37b64b57",
+  "name": "Kazuul, Tyrant of the Cliffs",
+  "tests": [
+    {
+      "name": "Kazuul: seat 1's Hill Giant attacks seat 0; seat 1 declines to pay {3}, so seat 0 creates a 3/3 red Ogre",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kazuul, Tyrant of the Cliffs"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "payOrNot",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ogre"
+          ],
+          "count": 2
+        },
+        {
+          "chars": "Ogre",
+          "power": 3,
+          "toughness": 3,
+          "colors": [
+            "R"
+          ],
+          "subtypes": [
+            "Ogre"
+          ]
+        },
+        {
+          "tapped": "Mountain@1",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Kazuul: seat 1 pays {3} for its attacking Hill Giant, so no Ogre",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kazuul, Tyrant of the Cliffs"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        },
+        {
+          "tapped": "Mountain@1"
+        }
+      ]
+    },
+    {
+      "name": "Kazuul: two attackers (Hill Giant, Grizzly Bears) trigger twice; seat 1 can't pay, so two Ogres",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kazuul, Tyrant of the Cliffs"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0",
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "check": [
+            {
+              "decision": "orderTriggers",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "default": true
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ogre"
+          ],
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Kazuul: when seat 1's Hill Giant attacks seat 2, Kazuul's controller (seat 0) isn't defending: no trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kazuul, Tyrant of the Cliffs"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:2"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

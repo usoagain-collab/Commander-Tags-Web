@@ -1,0 +1,172 @@
+{
+  "card": "37abcc92-9466-47ea-9e0b-5eda2eb62c8e",
+  "name": "Teferi's Puzzle Box",
+  "tests": [
+    {
+      "name": "Teferi's Puzzle Box on seat 1's draw step: seat 1 puts its 3 cards (incl. the drawn Forest) on the bottom and draws 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Teferi's Puzzle Box"
+            ]
+          },
+          {
+            "hand": [
+              "Hill Giant",
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Forest",
+              "Island",
+              "Mountain",
+              "Plains",
+              "Swamp"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "draw"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "handSize": 3,
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Island",
+            "Mountain",
+            "Plains"
+          ],
+          "lacks": [
+            "Hill Giant",
+            "Grizzly Bears",
+            "Forest"
+          ],
+          "count": 3
+        },
+        {
+          "librarySize": 4,
+          "seat": 1
+        },
+        {
+          "zone": "library",
+          "seat": 1,
+          "has": [
+            "Hill Giant",
+            "Grizzly Bears",
+            "Forest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Teferi's Puzzle Box doesn't trigger outside the draw step (no trigger in seat 1's upkeep)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Teferi's Puzzle Box"
+            ]
+          },
+          {
+            "hand": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 1,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Teferi's Puzzle Box on its controller's own draw step (turn 3): one card in hand plus the draw, both cycled",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Teferi's Puzzle Box"
+            ],
+            "library": [
+              "Forest",
+              "Island",
+              "Mountain",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "draw"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Island",
+            "Mountain"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 3,
+          "seat": 0
+        }
+      ]
+    }
+  ]
+}

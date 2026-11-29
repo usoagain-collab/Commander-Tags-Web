@@ -1,0 +1,217 @@
+{
+  "card": "6b3cc59a-7ea5-4eb5-9bf9-5a9c07f80e2b",
+  "name": "Mutavault",
+  "tests": [
+    {
+      "name": "Mutavault taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mutavault"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Mutavault"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Mutavault"
+        }
+      ]
+    },
+    {
+      "name": "Mutavault {1}: becomes a 2/2 creature with all creature types, still a land",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mutavault",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "activate": "Mutavault",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Mutavault",
+          "power": 2,
+          "toughness": 2,
+          "types": [
+            "Land",
+            "Creature"
+          ],
+          "subtypes": [
+            "Bear",
+            "Goblin",
+            "Elf"
+          ]
+        },
+        {
+          "tapped": "Island"
+        },
+        {
+          "tapped": "Mutavault",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Mutavault animated attacks for 2 the same turn (it was under control since the turn began)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mutavault",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "activate": "Mutavault",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Mutavault": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "tapped": "Mutavault"
+        }
+      ]
+    },
+    {
+      "name": "Mutavault stops being a creature at end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mutavault",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "activate": "Mutavault",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Mutavault",
+          "types": [
+            "Land"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mutavault {1} can't be paid when tapped Mutavault is the only land: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Mutavault",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mutavault",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "stack": 0
+        },
+        {
+          "chars": "Mutavault",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,325 @@
+{
+  "card": "4b1da9aa-a30c-44b8-a10e-f9dc3fe70b6f",
+  "name": "Urabrask // The Great Work",
+  "tests": [
+    {
+      "name": "Urabrask: casting an instant (Quick Thought) deals 1 damage to target opponent and adds {R}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Urabrask",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "player:1"
+              ],
+              "notChoices": [
+                "player:0"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Urabrask: casting a creature spell (Grizzly Bears) doesn't trigger",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Urabrask",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Urabrask: its {R} transform ability is refused with fewer than three instants and sorceries cast this turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Urabrask",
+              "Island",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "activate": "Urabrask",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "face": "Urabrask",
+          "is": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Urabrask"
+          ]
+        },
+        {
+          "life": [
+            40,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Urabrask: after three instants it transforms into The Great Work, whose chapter I deals 3 to the opponent and each creature they control",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought",
+              "Quick Thought",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Urabrask",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                37
+              ]
+            },
+            {
+              "pool": {
+                "R": 3
+              }
+            }
+          ]
+        },
+        {
+          "activate": "Urabrask",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "face": "Urabrask",
+              "is": 1
+            },
+            {
+              "chars": "The Great Work",
+              "types": [
+                "Enchantment"
+              ],
+              "notTypes": [
+                "Creature"
+              ]
+            },
+            {
+              "counters": "The Great Work",
+              "kind": "lore",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "damage": "Big Colossus",
+          "is": 3
+        }
+      ]
+    },
+    {
+      "name": "Urabrask has first strike",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Urabrask"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Urabrask",
+          "has": [
+            "first strike"
+          ]
+        },
+        {
+          "chars": "Urabrask",
+          "power": 4,
+          "toughness": 4
+        }
+      ]
+    }
+  ]
+}

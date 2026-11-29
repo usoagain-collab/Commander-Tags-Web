@@ -1,0 +1,241 @@
+{
+  "card": "dd9a6f6b-f9b7-4292-bc80-b7da326de032",
+  "name": "Aerith Gainsborough",
+  "tests": [
+    {
+      "name": "Aerith Gainsborough: gaining life (Radiant Fountain) puts a +1/+1 counter on her",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Radiant Fountain"
+            ],
+            "battlefield": [
+              "Aerith Gainsborough"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Radiant Fountain"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "life": [
+                42,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Aerith Gainsborough",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Aerith Gainsborough",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Aerith Gainsborough's lifelink attack: gain 2 life, then a counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Aerith Gainsborough"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Aerith Gainsborough",
+              "has": [
+                "lifelink"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Aerith Gainsborough": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            38
+          ]
+        },
+        {
+          "counters": "Aerith Gainsborough",
+          "kind": "+1/+1",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Aerith Gainsborough dies with 3 counters: 3 +1/+1 counters on your Ancient Dragon, none on Grizzly Bears or the opponent's Lone Legend",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              {
+                "card": "Aerith Gainsborough",
+                "counters": {
+                  "+1/+1": 3
+                }
+              },
+              "Ancient Dragon",
+              "Grizzly Bears",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Lone Legend"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Aerith Gainsborough"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Ancient Dragon",
+          "kind": "+1/+1",
+          "is": 3
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "counters": "Lone Legend",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Aerith Gainsborough"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Aerith Gainsborough: an opponent gaining life (Swords to Plowshares on their Hill Giant) gives no counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Swords to Plowshares"
+            ],
+            "battlefield": [
+              "Aerith Gainsborough",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Swords to Plowshares"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            43
+          ]
+        },
+        {
+          "counters": "Aerith Gainsborough",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

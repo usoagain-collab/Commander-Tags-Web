@@ -1,0 +1,224 @@
+{
+  "card": "de6e4aa2-23f1-46e5-a061-05522944e0c6",
+  "name": "For the Common Good",
+  "tests": [
+    {
+      "name": "For the Common Good X=2 on your Warrior token: two copies, all three Warriors indestructible until your next turn, you gain 3 life (Grizzly Bears isn't a token)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Secure the Wastes",
+              "For the Common Good"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Secure the Wastes"
+        },
+        {
+          "x": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "For the Common Good"
+        },
+        {
+          "x": 2
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Warrior"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Warrior"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "lacks": [
+                "indestructible"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Warrior",
+            "Grizzly Bears"
+          ],
+          "count": 11
+        },
+        {
+          "life": [
+            43,
+            40
+          ]
+        },
+        {
+          "keywords": "Warrior",
+          "has": [
+            "indestructible"
+          ]
+        },
+        {
+          "chars": "Warrior",
+          "power": 1,
+          "toughness": 1
+        }
+      ]
+    },
+    {
+      "name": "For the Common Good X=0: no copies, the one Warrior token gains you 1 life",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Secure the Wastes",
+              "For the Common Good"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Secure the Wastes"
+        },
+        {
+          "x": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "For the Common Good"
+        },
+        {
+          "x": 0
+        },
+        {
+          "targets": [
+            "Warrior"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Warrior"
+          ],
+          "count": 6
+        },
+        {
+          "life": [
+            41,
+            40
+          ]
+        },
+        {
+          "keywords": "Warrior",
+          "has": [
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "For the Common Good with no token you control (only Grizzly Bears) can't be cast: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "For the Common Good"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "For the Common Good"
+        },
+        {
+          "x": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "For the Common Good"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

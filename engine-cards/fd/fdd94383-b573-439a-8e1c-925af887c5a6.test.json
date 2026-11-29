@@ -1,0 +1,190 @@
+{
+  "card": "fdd94383-b573-439a-8e1c-925af887c5a6",
+  "name": "Evacuation",
+  "tests": [
+    {
+      "name": "Evacuation returns every creature (Grizzly Bears, Hill Giant, artifact creature Ornithopter) to its owner's hand; Trinket and lands stay",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Evacuation"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Ornithopter",
+              "Trinket",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Evacuation"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Hill Giant",
+            "Ornithopter"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket",
+            "Forest"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Evacuation"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Evacuation: a Warrior token returned to hand ceases to exist",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Secure the Wastes",
+              "Evacuation"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Secure the Wastes"
+        },
+        {
+          "x": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Warrior"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Evacuation"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Warrior"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Evacuation with no creatures returns nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Evacuation"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Evacuation"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "handSize": 0,
+          "seat": 1
+        }
+      ]
+    }
+  ]
+}

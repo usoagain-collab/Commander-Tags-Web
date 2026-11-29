@@ -1,0 +1,202 @@
+{
+  "card": "34143cfa-aa48-481c-af42-1240af174b80",
+  "name": "Wake the Past",
+  "tests": [
+    {
+      "name": "Wake the Past returns Trinket and Ruby Golem from your graveyard (not Grizzly Bears); Ruby Golem has haste and attacks for 3",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Wake the Past"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Plains",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Trinket",
+              "Ruby Golem",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Wake the Past"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Ruby Golem",
+              "has": [
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Ruby Golem": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket",
+            "Ruby Golem"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Wake the Past"
+          ],
+          "count": 2
+        },
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wake the Past leaves artifact cards in the opponent's graveyard alone",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Wake the Past"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Plains",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Ornithopter"
+            ]
+          },
+          {
+            "graveyard": [
+              "Trinket",
+              "Ruby Golem"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Wake the Past"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket",
+            "Ruby Golem"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Wake the Past's haste lasts only this turn: Ruby Golem has no haste on the next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Wake the Past"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Plains",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Ruby Golem"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Wake the Past"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Ruby Golem",
+          "lacks": [
+            "haste"
+          ]
+        }
+      ]
+    }
+  ]
+}

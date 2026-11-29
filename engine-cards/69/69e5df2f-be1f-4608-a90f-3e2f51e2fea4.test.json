@@ -1,0 +1,256 @@
+{
+  "card": "69e5df2f-be1f-4608-a90f-3e2f51e2fea4",
+  "name": "Thassa, God of the Sea",
+  "tests": [
+    {
+      "name": "Thassa with devotion to blue 1 isn't a creature but is an indestructible enchantment",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thassa, God of the Sea"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Thassa, God of the Sea",
+          "types": [
+            "Enchantment"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "keywords": "Thassa, God of the Sea",
+          "has": [
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Thassa with devotion to blue 4 (Thassa plus three {1}{U} Drakes) still isn't a creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thassa, God of the Sea",
+              "Sky Drake",
+              "Sky Drake",
+              "Blue Drake"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Thassa, God of the Sea",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Thassa with devotion to blue 5 (Thassa plus four {1}{U} Drakes) is a 5/5 creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thassa, God of the Sea",
+              "Sky Drake",
+              "Sky Drake",
+              "Blue Drake",
+              "Blue Drake"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Thassa, God of the Sea",
+          "types": [
+            "Creature",
+            "Enchantment"
+          ],
+          "power": 5,
+          "toughness": 5
+        }
+      ]
+    },
+    {
+      "name": "Thassa: at the beginning of your upkeep, scry 1 (Forest to the bottom)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thassa, God of the Sea"
+            ],
+            "library": [
+              "Forest",
+              "Mountain",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "turn": {
+                "seat": 0,
+                "number": 3
+              }
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "arrange",
+              "purpose": "scry"
+            }
+          ]
+        },
+        {
+          "arrange": {
+            "bottom": [
+              "Forest"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "top": [
+            "Mountain",
+            "Plains"
+          ]
+        },
+        {
+          "bottom": "Forest"
+        },
+        {
+          "librarySize": 3
+        }
+      ]
+    },
+    {
+      "name": "Thassa {1}{U}: target creature you control (Grizzly Bears) can't be blocked by the opponent's Tall Spider",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thassa, God of the Sea",
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Tall Spider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Thassa, God of the Sea",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Tall Spider",
+                "Thassa, God of the Sea"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "step": "declareBlockers"
+              }
+            },
+            {
+              "decision": "priority"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    }
+  ]
+}

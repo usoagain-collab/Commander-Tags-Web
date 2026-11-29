@@ -1,0 +1,200 @@
+{
+  "card": "e4b3e0af-5caa-47c1-b5be-c56a875cbb15",
+  "name": "As Foretold",
+  "tests": [
+    {
+      "name": "As Foretold gets a time counter in seat 0's upkeep (not seat 1's)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "As Foretold"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "As Foretold",
+          "kind": "time",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "As Foretold with 2 time counters: Grizzly Bears (MV 2) cast for {0} with no lands",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              {
+                "card": "As Foretold",
+                "counters": {
+                  "time": 2
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears",
+          "via": "free"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "As Foretold with 2 time counters: Hill Giant (MV 4) can't be cast for free",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              {
+                "card": "As Foretold",
+                "counters": {
+                  "time": 2
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Hill Giant",
+                "via": "free"
+              },
+              "is": false
+            }
+          ]
+        },
+        {
+          "refused": {
+            "cast": "Hill Giant",
+            "via": "free"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "As Foretold works once each turn: a second Savannah Lions can't be cast for free",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Savannah Lions",
+              "Savannah Lions"
+            ],
+            "battlefield": [
+              {
+                "card": "As Foretold",
+                "counters": {
+                  "time": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Savannah Lions",
+          "via": "free"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "cast": "Savannah Lions",
+            "via": "free"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Savannah Lions"
+          ],
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,194 @@
+{
+  "card": "255b937f-c9c9-4ae9-815e-17418eba0602",
+  "name": "Shinka, the Bloodsoaked Keep",
+  "tests": [
+    {
+      "name": "Shinka taps for {R}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shinka, the Bloodsoaked Keep"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Shinka, the Bloodsoaked Keep"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Shinka {R},{T}: Lone Legend (legendary) gains first strike; Grizzly Bears can't be targeted",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shinka, the Bloodsoaked Keep",
+              "Mountain",
+              "Lone Legend",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Shinka, the Bloodsoaked Keep",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Lone Legend"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Lone Legend"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Lone Legend",
+          "has": [
+            "first strike"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "first strike"
+          ]
+        },
+        {
+          "tapped": "Shinka, the Bloodsoaked Keep"
+        },
+        {
+          "tapped": "Mountain"
+        }
+      ]
+    },
+    {
+      "name": "Shinka with no legendary creature: its ability has no target and is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shinka, the Bloodsoaked Keep",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Shinka, the Bloodsoaked Keep",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Shinka, the Bloodsoaked Keep",
+          "is": false
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Shinka's ability can't be paid with only an Island: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shinka, the Bloodsoaked Keep",
+              "Island",
+              "Lone Legend"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Shinka, the Bloodsoaked Keep",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Lone Legend"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "keywords": "Lone Legend",
+          "lacks": [
+            "first strike"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a tapped Shinka can't use its first strike ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Shinka, the Bloodsoaked Keep",
+                "tapped": true
+              },
+              "Mountain",
+              "Lone Legend"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Shinka, the Bloodsoaked Keep",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

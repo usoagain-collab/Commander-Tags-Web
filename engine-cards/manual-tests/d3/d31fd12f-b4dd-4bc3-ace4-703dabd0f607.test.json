@@ -1,0 +1,303 @@
+{
+  "card": "d31fd12f-b4dd-4bc3-ace4-703dabd0f607",
+  "name": "Aven Interrupter",
+  "tests": [
+    {
+      "name": "Aven Interrupter flashed in on seat 1's turn: exiles seat 1's Hill Giant spell (plotted), so it doesn't resolve",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Aven Interrupter"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Aven Interrupter",
+          "seat": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "lacks": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Aven Interrupter"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Aven Interrupter: the plotted Hill Giant is cast by seat 1 on its next turn without its mana cost, but pays the {2} more from exile",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Aven Interrupter"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Aven Interrupter",
+          "seat": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Hill Giant",
+          "via": "free"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "name": "Aven Interrupter: seat 1's flashback Faithless Looting ({2}{R}) costs {2} more, so four Mountains roll it back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Aven Interrupter"
+            ]
+          },
+          {
+            "graveyard": [
+              "Faithless Looting"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Faithless Looting",
+          "via": "flashback"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Faithless Looting"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Aven Interrupter doesn't tax your own flashback: Faithless Looting from your graveyard for {2}{R} with three Mountains",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Aven Interrupter",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Faithless Looting"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Faithless Looting",
+          "via": "flashback"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Faithless Looting"
+          ]
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 8
+        }
+      ]
+    },
+    {
+      "name": "Aven Interrupter has flash and flying",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Aven Interrupter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Aven Interrupter",
+          "has": [
+            "flash",
+            "flying"
+          ]
+        }
+      ]
+    }
+  ]
+}

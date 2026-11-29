@@ -1,0 +1,170 @@
+{
+  "card": "4b8bf64b-4800-45ff-81c6-2857f34999b5",
+  "name": "Multani, Yavimaya's Avatar",
+  "tests": [
+    {
+      "name": "Multani: 3 lands you control + 2 land cards in your graveyard = 5/5 (seat 1's Forest and Plains, and your Grizzly Bears card, don't count)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Multani, Yavimaya's Avatar",
+              "Forest",
+              "Forest",
+              "Island"
+            ],
+            "graveyard": [
+              "Forest",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest"
+            ],
+            "graveyard": [
+              "Plains"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Multani, Yavimaya's Avatar",
+          "power": 5,
+          "toughness": 5
+        }
+      ]
+    },
+    {
+      "name": "Multani has reach and trample",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Multani, Yavimaya's Avatar",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Multani, Yavimaya's Avatar",
+          "has": [
+            "reach",
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Multani from the graveyard: {1}{G}, return two Forests you control to hand: Multani returns to your hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Multani, Yavimaya's Avatar"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Multani, Yavimaya's Avatar",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest",
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Multani, Yavimaya's Avatar",
+            "Forest"
+          ],
+          "count": 3
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Multani from the graveyard with only one land to return: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Forest"
+            ],
+            "graveyard": [
+              "Multani, Yavimaya's Avatar"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Multani, Yavimaya's Avatar",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Multani, Yavimaya's Avatar"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        }
+      ]
+    }
+  ]
+}

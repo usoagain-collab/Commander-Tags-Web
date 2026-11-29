@@ -1,0 +1,311 @@
+{
+  "card": "7fbad3f2-66f6-4e3a-b9e0-1ddbcd94d42a",
+  "name": "Shattered Landscape",
+  "tests": [
+    {
+      "name": "Shattered Landscape taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Shattered Landscape"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Shattered Landscape"
+        },
+        {
+          "mana": "Shattered Landscape",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Shattered Landscape"
+        }
+      ]
+    },
+    {
+      "name": "Shattered Landscape {T}, sacrifice: a basic Mountain onto the battlefield tapped, then shuffle",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shattered Landscape"
+            ],
+            "library": [
+              "Island",
+              "Forest",
+              "Grizzly Bears",
+              "Mountain",
+              "Plains",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Shattered Landscape",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Shattered Landscape"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "search"
+            },
+            {
+              "choices": [
+                "Mountain",
+                "Plains",
+                "Swamp"
+              ],
+              "notChoices": [
+                "Island",
+                "Forest",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Mountain"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mountain"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Mountain"
+        },
+        {
+          "librarySize": 5
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Shattered Landscape: with no basic Mountain/Plains/Swamp in the library it finds nothing but is still sacrificed",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shattered Landscape"
+            ],
+            "library": [
+              "Island",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Shattered Landscape",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Shattered Landscape"
+          ]
+        },
+        {
+          "librarySize": 3
+        }
+      ]
+    },
+    {
+      "name": "Shattered Landscape tapped: its sacrifice ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Shattered Landscape",
+                "tapped": true
+              }
+            ],
+            "library": [
+              "Mountain",
+              "Plains",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Shattered Landscape",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Shattered Landscape"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shattered Landscape cycling {R}{W}{B} from hand: discard it, draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Shattered Landscape"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Plains",
+              "Swamp"
+            ],
+            "library": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Shattered Landscape",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Shattered Landscape"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Mountain"
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "tapped": "Swamp"
+        }
+      ]
+    },
+    {
+      "name": "Shattered Landscape cycling can't be paid without {B} (Mountain, Plains, Plains): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Shattered Landscape"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Shattered Landscape",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Shattered Landscape"
+          ]
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        }
+      ]
+    }
+  ]
+}
