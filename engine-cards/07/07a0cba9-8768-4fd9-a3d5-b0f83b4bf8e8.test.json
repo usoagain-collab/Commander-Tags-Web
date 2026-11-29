@@ -1,0 +1,152 @@
+{
+  "card": "07a0cba9-8768-4fd9-a3d5-b0f83b4bf8e8",
+  "name": "Chaos Warp",
+  "tests": [
+    {
+      "name": "shuffle the permanent into its owner's library, reveal the top card, a permanent card comes in",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Chaos Warp"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ],
+            "library": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Chaos Warp"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Mountain"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 1
+        },
+        {
+          "librarySize": 5,
+          "seat": 1
+        },
+        {
+          "event": "shuffle"
+        },
+        {
+          "event": "reveal"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Chaos Warp"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "empty library: the same card is revealed and comes back as a new object",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Chaos Warp"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "tapped": true,
+                "counters": {
+                  "+1/+1": 2
+                }
+              }
+            ],
+            "library": []
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Chaos Warp"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "librarySize": 0,
+          "seat": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "card": "ee579a32-a048-4335-b966-231ba731cdea",
+  "name": "Phyrexian Arena",
+  "tests": [
+    {
+      "name": "your upkeep: draw a card and lose 1 life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Phyrexian Arena"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "life": [
+            39,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "not on an opponent's upkeep",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Phyrexian Arena"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "life": [
+            39,
+            40
+          ]
+        },
+        {
+          "handSize": 2,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "at 1 life it kills you",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Phyrexian Arena"
+            ],
+            "life": 1
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "lost": [
+            0
+          ]
+        },
+        {
+          "winner": 1
+        }
+      ]
+    }
+  ]
+}

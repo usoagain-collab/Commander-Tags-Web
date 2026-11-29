@@ -1,0 +1,171 @@
+{
+  "card": "31f15274-301b-47c5-ba19-0ced04520878",
+  "name": "Wayfarer's Bauble",
+  "tests": [
+    {
+      "name": "{2},{T}, sacrifice: a basic land onto the battlefield tapped, then shuffle",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wayfarer's Bauble",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Breeding Pool",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Wayfarer's Bauble",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Wayfarer's Bauble"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest",
+                "Island"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Breeding Pool"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "lacks": [
+            "Wayfarer's Bauble"
+          ]
+        },
+        {
+          "tapped": "Forest"
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "can't be activated with only one mana",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wayfarer's Bauble",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Wayfarer's Bauble",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Wayfarer's Bauble"
+          ]
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        },
+        {
+          "event": "castRolledBack"
+        }
+      ]
+    },
+    {
+      "name": "no basic land in the library: finds nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wayfarer's Bauble",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Wayfarer's Bauble",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Wayfarer's Bauble"
+          ]
+        }
+      ]
+    }
+  ]
+}

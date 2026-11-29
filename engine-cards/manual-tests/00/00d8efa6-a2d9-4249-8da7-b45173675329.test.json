@@ -1,0 +1,184 @@
+{
+  "card": "00d8efa6-a2d9-4249-8da7-b45173675329",
+  "name": "Utopia Sprawl",
+  "tests": [
+    {
+      "name": "enchant a Forest, choose blue: the Forest taps for {G} plus {U}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Utopia Sprawl"
+            ],
+            "battlefield": [
+              "Llanowar Elves",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Llanowar Elves"
+        },
+        {
+          "cast": "Utopia Sprawl"
+        },
+        {
+          "targets": [
+            "Forest"
+          ],
+          "hold": true
+        },
+        {
+          "pay": "pool"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseColor"
+            }
+          ]
+        },
+        {
+          "color": "U"
+        },
+        {
+          "check": [
+            {
+              "attached": "Utopia Sprawl",
+              "to": "Forest"
+            }
+          ]
+        },
+        {
+          "mana": "Forest"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1,
+            "U": 1
+          }
+        },
+        {
+          "stack": 0
+        },
+        {
+          "tapped": "Forest"
+        }
+      ]
+    },
+    {
+      "name": "enchant Forest only: an Island can't be enchanted",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Utopia Sprawl"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Utopia Sprawl"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest"
+              ],
+              "notChoices": [
+                "Island",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": []
+    },
+    {
+      "name": "on an opponent's Forest, its controller gets the extra mana",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Utopia Sprawl"
+            ],
+            "battlefield": [
+              "Llanowar Elves"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "mana": "Llanowar Elves"
+        },
+        {
+          "cast": "Utopia Sprawl"
+        },
+        {
+          "targets": [
+            "Forest@1"
+          ],
+          "hold": true
+        },
+        {
+          "pay": "pool"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "color": "R"
+        },
+        {
+          "pass": true
+        },
+        {
+          "mana": "Forest",
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1,
+            "R": 1
+          },
+          "seat": 1
+        },
+        {
+          "pool": {
+            "R": 0
+          },
+          "seat": 0
+        },
+        {
+          "attached": "Utopia Sprawl",
+          "to": "Forest"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "card": "3577c47e-76d3-4659-b922-31c4b74be3a0",
+  "name": "Enduring Vitality",
+  "tests": [
+    {
+      "name": "your creatures tap for one mana of any color",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Enduring Vitality",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "mana": "Grizzly Bears",
+          "ability": 0,
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "keywords": "Enduring Vitality",
+          "has": [
+            "vigilance"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a creature that arrived this turn can't tap for it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Enduring Vitality",
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Grizzly Bears",
+            "ability": 0,
+            "color": "G"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "noEvent": "manaAdded"
+        }
+      ]
+    },
+    {
+      "name": "dies: returns as an enchantment that isn't a creature, still granting the ability",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Prey Upon"
+            ],
+            "battlefield": [
+              "Enduring Vitality",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Prey Upon"
+        },
+        {
+          "targets": [
+            "Enduring Vitality"
+          ]
+        },
+        {
+          "targets": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "mana": "Grizzly Bears",
+          "ability": 0,
+          "color": "U"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Enduring Vitality"
+          ]
+        },
+        {
+          "chars": "Enduring Vitality",
+          "types": [
+            "Enchantment"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "pool": {
+            "U": 1
+          }
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Prey Upon"
+          ],
+          "lacks": [
+            "Enduring Vitality"
+          ]
+        }
+      ]
+    }
+  ]
+}

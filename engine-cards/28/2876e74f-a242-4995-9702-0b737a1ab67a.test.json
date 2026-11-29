@@ -1,0 +1,170 @@
+{
+  "card": "2876e74f-a242-4995-9702-0b737a1ab67a",
+  "name": "Psychosis Crawler",
+  "tests": [
+    {
+      "name": "power and toughness equal your hand size",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "battlefield": [
+              "Psychosis Crawler"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Psychosis Crawler",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "with an empty hand it's 0/0 and dies",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Psychosis Crawler"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Psychosis Crawler"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Psychosis Crawler"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "you draw a card: each opponent loses 1 (seat 0 also drew on turn 1 in this 3-player game, 103.8c)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Fire // Ice",
+              "Island"
+            ],
+            "battlefield": [
+              "Psychosis Crawler",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ice",
+          "face": 1
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38,
+            38
+          ]
+        },
+        {
+          "handSize": 3,
+          "seat": 0
+        },
+        {
+          "chars": "Psychosis Crawler",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "an opponent drawing doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Psychosis Crawler"
+            ],
+            "hand": [
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "handSize": 1,
+          "seat": 1
+        }
+      ]
+    }
+  ]
+}

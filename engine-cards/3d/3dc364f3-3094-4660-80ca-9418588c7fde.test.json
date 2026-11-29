@@ -1,0 +1,222 @@
+{
+  "card": "3dc364f3-3094-4660-80ca-9418588c7fde",
+  "name": "Mithril Coat",
+  "tests": [
+    {
+      "name": "enters: attaches to target legendary creature you control, which gains indestructible",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mithril Coat"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Lone Legend",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ancient Dragon"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mithril Coat"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Lone Legend"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Ancient Dragon"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Lone Legend"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Mithril Coat",
+          "to": "Lone Legend"
+        },
+        {
+          "keywords": "Lone Legend",
+          "has": [
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "flash: cast on an opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mithril Coat"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Mithril Coat",
+          "seat": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mithril Coat"
+          ]
+        },
+        {
+          "attached": "Mithril Coat",
+          "to": null
+        }
+      ]
+    },
+    {
+      "name": "itself indestructible, and the equipped creature survives a wrath",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Wrath of God"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Lone Legend",
+              {
+                "card": "Mithril Coat",
+                "attachedTo": "Lone Legend"
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Wrath of God"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Lone Legend",
+            "Mithril Coat"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Wrath of God"
+          ]
+        },
+        {
+          "keywords": "Mithril Coat",
+          "has": [
+            "indestructible",
+            "flash"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "equip {3}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mithril Coat",
+              "Grizzly Bears",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mithril Coat",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Mithril Coat",
+          "to": "Grizzly Bears"
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "indestructible"
+          ]
+        }
+      ]
+    }
+  ]
+}

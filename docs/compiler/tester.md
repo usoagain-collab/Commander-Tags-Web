@@ -18,7 +18,8 @@ A work packet `engine-cards/work/batch-NN.json` with each card's `oracleId`, `na
    Swords to Plowshares, Cultivate, Lightning Greaves, Ash Barrens, Doubling Season, Cyclonic Rift, Reanimate,
    Lotus Cobra, Fire // Ice, Clearwater Pathway, Kolaghan's Command.
 3. `src/lib/engine/compiler/catalog.ts` (`FILLER`): the plain cards you can put on the table besides real ones.
-   Any card in `engine-cards/printed.json` can be named too, but prefer plain cards so a test checks one card.
+   Any card in `engine-cards/printed.json` that has a script can be named too (not one listed in
+   `engine-cards/manual.json`, which has none), but prefer plain cards so a test checks one card.
 
 ## Output, per card
 
@@ -29,6 +30,8 @@ A work packet `engine-cards/work/batch-NN.json` with each card's `oracleId`, `na
 
 - The table is built straight from `setup` (no shuffle, no opening hand). Seat 0 is active and the game starts in
   seat 0's first main phase with priority, turn 1. A library defaults to 10 Islands. Life starts at 40.
+- With 3 or more seats, seat 0 draws its turn-1 card before that main phase (103.8 only skips it in a two-player
+  game), with the battlefield already in place: draw triggers fire during setup. Use 2 seats unless you need more.
 - Cards on the battlefield are not summoning sick unless the entry says `"sick": true`.
 - A cast pays automatically from the caster's untapped lands and mana; `"hold": true` on a move stops at payment.
 - `{ "resolve": true }` passes priority until the top of the stack resolves.
@@ -39,10 +42,19 @@ A work packet `engine-cards/work/batch-NN.json` with each card's `oracleId`, `na
   ability that offers a choice ("one mana of any color", "{R} or {G}"); a fixed ability ignores it.
 - Answer questions with the moves in `scenario.ts` (`targets`, `choose`, `yes`, `modes`, `x`, `color`, ...).
   `{ "check": [...] }` mid-game runs checks without moving.
+- Two or more triggers of one player at once ask for their order (`orderTriggers`; `passTo` stops there). Answer
+  `{ "default": true }` to put them on the stack in printed order (the first goes on the stack first, so it resolves last).
+- A choice with only one way to answer (exactly as many candidates as must be chosen) is made for you: no
+  question comes, so don't send a `choose` for it.
 - A cost question from "unless you pay" or "you may pay" is answered `{ "pay": "auto" }` or `{ "pay": "decline" }`,
   not yes/no. An instant or sorcery goes to the graveyard once it resolves.
 - After blocks, players get priority in the declare blockers step first; reach a damage assignment with
   `{ "passTo": { "seat": 0, "decision": "assignCombatDamage" } }`.
+- Casting and activating ask in rule order (601.2): modes, X, targets, then costs. Answer the targets before
+  expecting a cost to be checked.
+- A cast or activation that starts but can't be finished (not enough mana, no legal target, nothing to sacrifice)
+  is rolled back: send the move normally and expect `{ "event": "castRolledBack" }` with the state as before.
+  `refused` is for actions that aren't allowed to start (wrong timing, a {T} ability of a tapped permanent).
 
 ## What to test
 

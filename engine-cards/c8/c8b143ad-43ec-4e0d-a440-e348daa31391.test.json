@@ -1,0 +1,192 @@
+{
+  "card": "c8b143ad-43ec-4e0d-a440-e348daa31391",
+  "name": "Swiftfoot Boots",
+  "tests": [
+    {
+      "name": "equip {1} onto a creature you control",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Swiftfoot Boots",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Swiftfoot Boots",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Swiftfoot Boots",
+          "to": "Grizzly Bears"
+        },
+        {
+          "tapped": "Island"
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "hexproof",
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "hexproof: an opponent can't target it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Swiftfoot Boots",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Savannah Lions"
+            ]
+          },
+          {
+            "hand": [
+              "Swords to Plowshares"
+            ],
+            "battlefield": [
+              "Plains"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Swords to Plowshares",
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Savannah Lions"
+          ],
+          "notChoices": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "haste: a creature that just arrived can attack",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              },
+              {
+                "card": "Swiftfoot Boots",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "equip only as a sorcery",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Swiftfoot Boots",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "Swiftfoot Boots",
+            "seat": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Swiftfoot Boots",
+          "to": null
+        }
+      ]
+    }
+  ]
+}
