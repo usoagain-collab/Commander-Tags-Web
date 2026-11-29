@@ -1,0 +1,255 @@
+{
+  "card": "5ae3cbb9-9f0c-4077-ae7c-fba660d7fb4b",
+  "name": "Felidar Sovereign",
+  "tests": [
+    {
+      "name": "Felidar Sovereign: at 40 life at the beginning of your upkeep, you win",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Felidar Sovereign"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "winner": 0
+        }
+      ]
+    },
+    {
+      "name": "Felidar Sovereign: at 45 life you also win (40 or more)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Felidar Sovereign"
+            ],
+            "life": 45
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "winner": 0
+        }
+      ]
+    },
+    {
+      "name": "Felidar Sovereign: at 39 life nothing triggers at your upkeep",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Felidar Sovereign"
+            ],
+            "life": 39
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "lost": []
+        },
+        {
+          "turn": {
+            "seat": 0,
+            "number": 3
+          }
+        },
+        {
+          "decision": "priority"
+        }
+      ]
+    },
+    {
+      "name": "Felidar Sovereign: nothing at the opponent's upkeep",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Felidar Sovereign"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "decision": "priority"
+        }
+      ]
+    },
+    {
+      "name": "Felidar Sovereign: if a Lightning Bolt drops you to 37 before the trigger resolves, you don't win (intervening if)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Felidar Sovereign"
+            ]
+          },
+          {
+            "battlefield": [
+              "Mountain"
+            ],
+            "hand": [
+              "Lightning Bolt"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            37,
+            40
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "lost": []
+        },
+        {
+          "decision": "priority"
+        }
+      ]
+    },
+    {
+      "name": "Felidar Sovereign attacks: lifelink gains 4, vigilance leaves it untapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Felidar Sovereign"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Felidar Sovereign": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            44,
+            36
+          ]
+        },
+        {
+          "tapped": "Felidar Sovereign",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

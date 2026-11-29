@@ -1,0 +1,246 @@
+{
+  "card": "ad9b7fbc-61c8-43ee-a65c-99206fd1e4df",
+  "name": "Maelstrom Wanderer",
+  "tests": [
+    {
+      "name": "Maelstrom Wanderer gives your creatures haste (a summoning-sick Grizzly Bears attacks); the opponent's Hill Giant doesn't get it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Maelstrom Wanderer",
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "haste"
+              ]
+            },
+            {
+              "keywords": "Hill Giant",
+              "lacks": [
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Maelstrom Wanderer cascades twice: casts Grizzly Bears, then (past Forest) Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Maelstrom Wanderer"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island",
+              "Mountain",
+              "Forest",
+              "Island",
+              "Mountain",
+              "Forest",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Forest",
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Maelstrom Wanderer"
+        },
+        {
+          "check": [
+            {
+              "decision": "orderTriggers"
+            }
+          ]
+        },
+        {
+          "default": true
+        },
+        {
+          "check": [
+            {
+              "stack": 3
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "decision": "yesNo"
+          }
+        },
+        {
+          "yes": true
+        },
+        {
+          "passTo": {
+            "decision": "yesNo"
+          }
+        },
+        {
+          "yes": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Maelstrom Wanderer",
+            "Grizzly Bears",
+            "Hill Giant"
+          ]
+        },
+        {
+          "event": "cast",
+          "times": 3
+        },
+        {
+          "zone": "library",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Island"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Maelstrom Wanderer: both cascades declined, the cards go to the bottom, Wanderer still resolves",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Maelstrom Wanderer"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island",
+              "Mountain",
+              "Forest",
+              "Island",
+              "Mountain",
+              "Forest",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Maelstrom Wanderer"
+        },
+        {
+          "default": true
+        },
+        {
+          "passTo": {
+            "decision": "yesNo"
+          }
+        },
+        {
+          "yes": false
+        },
+        {
+          "passTo": {
+            "decision": "yesNo"
+          }
+        },
+        {
+          "yes": false
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Maelstrom Wanderer"
+          ],
+          "lacks": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ]
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "event": "cast",
+          "times": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,314 @@
+{
+  "card": "be094704-5232-4b10-beeb-aa9bbfae063d",
+  "name": "Feldon of the Third Path",
+  "tests": [
+    {
+      "name": "Feldon of the Third Path: {2}{R},{T} makes a token copy of Hill Giant from your graveyard that is also an artifact and has haste; only creature cards in your own graveyard can be targeted; the Hill Giant card stays in the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Feldon of the Third Path",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Savannah Lions",
+              "Forest"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Feldon of the Third Path",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Savannah Lions"
+              ],
+              "notChoices": [
+                "Forest",
+                "Grizzly Bears",
+                "Feldon of the Third Path"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "power": 3,
+          "toughness": 3,
+          "controller": 0
+        },
+        {
+          "keywords": "Hill Giant",
+          "has": [
+            "haste"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Savannah Lions",
+            "Forest"
+          ],
+          "count": 3
+        },
+        {
+          "tapped": "Feldon of the Third Path"
+        }
+      ]
+    },
+    {
+      "name": "Feldon of the Third Path: the hasty Hill Giant token attacks the turn it is made (3 damage), then is sacrificed at the beginning of the end step; the Hill Giant card is still in the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Feldon of the Third Path",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Feldon of the Third Path",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                37
+              ]
+            },
+            {
+              "stack": 1
+            },
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Feldon of the Third Path: a tapped Feldon can't activate its {T} ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Feldon of the Third Path",
+                "tapped": true
+              },
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Feldon of the Third Path",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Feldon of the Third Path: no creature card in your graveyard (only a Forest): the activation is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Feldon of the Third Path",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Forest"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Feldon of the Third Path",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Feldon of the Third Path",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        }
+      ]
+    },
+    {
+      "name": "Feldon of the Third Path: only two Mountains for {2}{R}: the activation is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Feldon of the Third Path",
+              "Mountain",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Feldon of the Third Path",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Feldon of the Third Path",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3
+        }
+      ]
+    }
+  ]
+}

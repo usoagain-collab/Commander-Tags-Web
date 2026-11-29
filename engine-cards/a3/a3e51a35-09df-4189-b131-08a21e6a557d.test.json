@@ -1,0 +1,252 @@
+{
+  "card": "a3e51a35-09df-4189-b131-08a21e6a557d",
+  "name": "Cryptic Command",
+  "tests": [
+    {
+      "name": "Cryptic Command (seat 1) counters seat 0's Grizzly Bears and draws seat 1 a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "hand": [
+              "Cryptic Command"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Cryptic Command",
+          "seat": 1
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseModes"
+            }
+          ]
+        },
+        {
+          "modes": [
+            0,
+            3
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "event": "countered"
+        },
+        {
+          "handSize": 1,
+          "seat": 1
+        },
+        {
+          "librarySize": 9,
+          "seat": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Cryptic Command"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Cryptic Command returns seat 1's Hill Giant to hand and taps seat 1's Grizzly Bears, not seat 0's Savannah Lions",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Cryptic Command"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Cryptic Command"
+        },
+        {
+          "modes": [
+            1,
+            2
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "lacks": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "tapped": "Savannah Lions",
+          "is": false
+        },
+        {
+          "handSize": 0,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Cryptic Command needs two different modes; bouncing seat 1's Forest (any permanent) and drawing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Cryptic Command"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Cryptic Command"
+        },
+        {
+          "refused": {
+            "modes": [
+              3
+            ]
+          }
+        },
+        {
+          "refused": {
+            "modes": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "modes": [
+            1,
+            3
+          ]
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "librarySize": 9
+        }
+      ]
+    }
+  ]
+}

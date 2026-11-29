@@ -1,0 +1,394 @@
+{
+  "card": "de1ae205-ca5b-4d26-8194-ca85f1406e53",
+  "name": "Ba Sing Se",
+  "tests": [
+    {
+      "name": "Ba Sing Se enters untapped when you control a basic Forest, and taps for {G}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ba Sing Se"
+            ],
+            "battlefield": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Ba Sing Se"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Ba Sing Se",
+              "is": false
+            }
+          ]
+        },
+        {
+          "mana": "Ba Sing Se"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "tapped": "Ba Sing Se"
+        }
+      ]
+    },
+    {
+      "name": "Ba Sing Se enters tapped with only a nonbasic land (Evolving Wilds); the opponent's basic Forest doesn't count",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ba Sing Se"
+            ],
+            "battlefield": [
+              "Evolving Wilds"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Ba Sing Se"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Ba Sing Se"
+        }
+      ]
+    },
+    {
+      "name": "Ba Sing Se entered tapped with no lands; on the next turn it taps for {G}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ba Sing Se"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Ba Sing Se"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Ba Sing Se"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Ba Sing Se"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "tapped": "Ba Sing Se"
+        }
+      ]
+    },
+    {
+      "name": "Ba Sing Se: {2}{G}, {T}: earthbend 2 makes your tapped Plains a 2/2 land creature with haste",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ba Sing Se",
+              "Forest",
+              "Forest",
+              "Forest",
+              {
+                "card": "Plains",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "mana": "Forest"
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "activate": "Ba Sing Se",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Plains",
+                "Ba Sing Se"
+              ],
+              "notChoices": [
+                "Mountain"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Plains"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Plains",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Plains",
+          "power": 2,
+          "toughness": 2,
+          "types": [
+            "Creature",
+            "Land"
+          ],
+          "subtypes": [
+            "Plains"
+          ]
+        },
+        {
+          "keywords": "Plains",
+          "has": [
+            "haste"
+          ]
+        },
+        {
+          "tapped": "Ba Sing Se"
+        }
+      ]
+    },
+    {
+      "name": "Ba Sing Se: the earthbent Plains dies to Lightning Bolt and returns to the battlefield tapped, a plain land again",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Ba Sing Se",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Mountain",
+              {
+                "card": "Plains",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Forest"
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "activate": "Ba Sing Se",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Plains"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Plains"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ]
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "chars": "Plains",
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "counters": "Plains",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Plains"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ba Sing Se: earthbend is sorcery speed, refused while Quick Thought is on the stack",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Ba Sing Se",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "refused": {
+            "activate": "Ba Sing Se",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Ba Sing Se",
+          "is": false
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Ba Sing Se: a tapped Ba Sing Se can't earthbend",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Ba Sing Se",
+                "tapped": true
+              },
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Ba Sing Se",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

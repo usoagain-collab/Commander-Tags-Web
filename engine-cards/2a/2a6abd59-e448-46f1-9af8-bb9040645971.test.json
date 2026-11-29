@@ -1,0 +1,239 @@
+{
+  "card": "2a6abd59-e448-46f1-9af8-bb9040645971",
+  "name": "Seize the Day",
+  "tests": [
+    {
+      "name": "Seize the Day in main 2 untaps seat 0's Hill Giant after it attacked; it attacks again in the additional combat",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Seize the Day"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "cast": "Seize the Day"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Hill Giant",
+              "is": false
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Seize the Day"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        },
+        {
+          "turn": {
+            "seat": 0,
+            "number": 1,
+            "step": "main2"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Seize the Day flashback {2}{R} from the graveyard untaps the tapped Hill Giant, adds a combat, then Seize the Day is exiled",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Seize the Day"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Seize the Day",
+          "via": "flashback"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Hill Giant",
+              "is": false
+            },
+            {
+              "zone": "exile",
+              "has": [
+                "Seize the Day"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Seize the Day"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Seize the Day flashback can't be paid with two Mountains: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Seize the Day"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Seize the Day",
+          "via": "flashback"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Seize the Day"
+          ]
+        },
+        {
+          "tapped": "Hill Giant"
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,240 @@
+{
+  "card": "eb7a1f21-a66d-415b-8520-710b44890bb6",
+  "name": "Simulacrum Synthesizer",
+  "tests": [
+    {
+      "name": "Simulacrum Synthesizer: entering scries 2 (Hill Giant kept on top, Grizzly Bears to the bottom) and doesn't trigger its own Construct ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "hand": [
+              "Simulacrum Synthesizer"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Simulacrum Synthesizer"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "arrange"
+            }
+          ]
+        },
+        {
+          "arrange": {
+            "top": [
+              "Hill Giant"
+            ],
+            "bottom": [
+              "Grizzly Bears"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "top": [
+            "Hill Giant",
+            "Plains"
+          ]
+        },
+        {
+          "bottom": "Grizzly Bears"
+        },
+        {
+          "stack": 0
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    },
+    {
+      "name": "Simulacrum Synthesizer: Ruby Golem (mana value 3) entering makes a Construct that is 3/3 (three artifacts), then 4/4 after Trinket",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Simulacrum Synthesizer",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "hand": [
+              "Ruby Golem",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ruby Golem"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Construct",
+              "power": 3,
+              "toughness": 3,
+              "types": [
+                "Artifact",
+                "Creature"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Trinket"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Construct",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "stack": 0
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "Simulacrum Synthesizer: Trinket (mana value 1) makes no Construct",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Simulacrum Synthesizer",
+              "Island"
+            ],
+            "hand": [
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Construct"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Simulacrum Synthesizer: the opponent's Ruby Golem makes no Construct",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Simulacrum Synthesizer"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "hand": [
+              "Ruby Golem"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Ruby Golem"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Construct"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "lacks": [
+            "Construct"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,217 @@
+{
+  "card": "05d1e797-bda2-4411-a546-919493768650",
+  "name": "Unnatural Restoration",
+  "tests": [
+    {
+      "name": "Unnatural Restoration returns Grizzly Bears (not Quick Thought or seat 1's Hill Giant) to hand, then proliferates Savannah Lions only",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Unnatural Restoration"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              {
+                "card": "Savannah Lions",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Quick Thought"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Tall Spider",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Unnatural Restoration"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Quick Thought",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            },
+            {
+              "choices": [
+                "Savannah Lions",
+                "Tall Spider"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Savannah Lions"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "counters": "Savannah Lions",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "counters": "Tall Spider",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Quick Thought",
+            "Unnatural Restoration"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Unnatural Restoration can return a land card (Forest); with no counters anywhere proliferate does nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Unnatural Restoration"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island"
+            ],
+            "graveyard": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Unnatural Restoration"
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Unnatural Restoration"
+          ],
+          "count": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Unnatural Restoration with only an instant (Quick Thought) in the graveyard: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Unnatural Restoration"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Quick Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Unnatural Restoration"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Unnatural Restoration"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ],
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

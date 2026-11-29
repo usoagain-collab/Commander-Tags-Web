@@ -1,0 +1,117 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "dabbf796-3b88-499e-8839-06fa36fe01ac",
+  "name": "Marionette Master",
+  "oracleHash": "9bf8dff6a97e0164",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "notes": "fabricate 3 (702.123a) written out: the language has no fabricate keyword; if it can't get the counters (gone), you make the Servos",
+          "when": {
+            "event": "enters",
+            "object": "self"
+          },
+          "effect": [
+            {
+              "if": {
+                "zoneOf": {
+                  "object": "self",
+                  "is": "battlefield"
+                }
+              },
+              "then": [
+                {
+                  "may": {
+                    "prompt": "Put three +1/+1 counters on it? (No: create three 1/1 Servos)",
+                    "do": [
+                      {
+                        "addCounters": {
+                          "kind": "+1/+1",
+                          "amount": 3,
+                          "on": "self"
+                        }
+                      }
+                    ],
+                    "as": "counter"
+                  }
+                },
+                {
+                  "if": {
+                    "not": "$counter"
+                  },
+                  "then": [
+                    {
+                      "createToken": {
+                        "token": "servo",
+                        "count": 3
+                      }
+                    }
+                  ]
+                }
+              ],
+              "else": [
+                {
+                  "createToken": {
+                    "token": "servo",
+                    "count": 3
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "zoneChange",
+            "from": "battlefield",
+            "to": "graveyard",
+            "object": {
+              "type": "artifact",
+              "controller": "you"
+            }
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "kind": "player",
+                "player": "opponent"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "loseLife": {
+                "amount": {
+                  "power": "self"
+                },
+                "player": "$t"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "id": "servo",
+      "name": "Servo",
+      "types": [
+        "artifact",
+        "creature"
+      ],
+      "subtypes": [
+        "Servo"
+      ],
+      "colors": [],
+      "pt": [
+        1,
+        1
+      ]
+    }
+  ]
+}

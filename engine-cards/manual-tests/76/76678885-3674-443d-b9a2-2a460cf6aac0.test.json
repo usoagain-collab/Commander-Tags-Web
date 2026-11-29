@@ -1,0 +1,157 @@
+{
+  "card": "76678885-3674-443d-b9a2-2a460cf6aac0",
+  "name": "Panharmonicon",
+  "tests": [
+    {
+      "name": "a creature's enters trigger triggers twice",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Baleful Strix"
+            ],
+            "battlefield": [
+              "Panharmonicon",
+              "Island",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Baleful Strix"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "orderTriggers"
+            }
+          ]
+        },
+        {
+          "default": true
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        },
+        {
+          "librarySize": 8
+        }
+      ]
+    },
+    {
+      "name": "a land entering isn't doubled",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              "Panharmonicon",
+              "Rampaging Baloths"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Beast"
+          ],
+          "count": 4
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "an opponent's creature trigger isn't doubled",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Panharmonicon"
+            ]
+          },
+          {
+            "hand": [
+              "Baleful Strix"
+            ],
+            "battlefield": [
+              "Island",
+              "Swamp"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Baleful Strix"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

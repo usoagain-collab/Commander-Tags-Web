@@ -1,0 +1,154 @@
+{
+  "card": "8d02b297-97c4-4379-9862-0a462400f66f",
+  "name": "Phyrexian Altar",
+  "tests": [
+    {
+      "name": "sacrifice a creature: one mana of any color",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Phyrexian Altar",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Phyrexian Altar",
+          "color": "B"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "sacrifice"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1
+          }
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Phyrexian Altar",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "no creature: can't be activated",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Phyrexian Altar",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Phyrexian Altar",
+            "color": "B"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "noEvent": "manaAdded"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sacrifice two creatures for two mana, paying for a spell",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Phyrexian Altar",
+              "Grizzly Bears",
+              "Ornithopter",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Phyrexian Altar",
+          "color": "R"
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "mana": "Phyrexian Altar",
+          "color": "R"
+        },
+        {
+          "choose": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Ornithopter"
+          ]
+        }
+      ]
+    }
+  ]
+}

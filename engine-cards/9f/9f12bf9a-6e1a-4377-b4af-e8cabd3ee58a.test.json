@@ -1,0 +1,237 @@
+{
+  "card": "9f12bf9a-6e1a-4377-b4af-e8cabd3ee58a",
+  "name": "Deserted Temple",
+  "tests": [
+    {
+      "name": "Deserted Temple taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Deserted Temple"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Deserted Temple"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Deserted Temple: {1}, {T} untaps your tapped Forest (paid with the Island)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Deserted Temple",
+              {
+                "card": "Forest",
+                "tapped": true
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Deserted Temple",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest",
+                "Island",
+                "Deserted Temple"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "check": [
+            {
+              "tapped": "Island"
+            },
+            {
+              "tapped": "Deserted Temple"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Forest",
+          "is": false
+        },
+        {
+          "tapped": "Island"
+        },
+        {
+          "tapped": "Deserted Temple"
+        }
+      ]
+    },
+    {
+      "name": "Deserted Temple can untap an opponent's tapped Swamp, but not a tapped Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Deserted Temple",
+              "Island",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Swamp",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Deserted Temple",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Swamp"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Swamp"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Swamp",
+          "is": false
+        },
+        {
+          "tapped": "Grizzly Bears"
+        }
+      ]
+    },
+    {
+      "name": "Deserted Temple: with no other mana the untap ability rolls back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Deserted Temple",
+              {
+                "card": "Forest",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Deserted Temple",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Deserted Temple",
+          "is": false
+        },
+        {
+          "tapped": "Forest"
+        }
+      ]
+    },
+    {
+      "name": "Deserted Temple: a tapped Temple can't use its untap ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Deserted Temple",
+                "tapped": true
+              },
+              "Island",
+              {
+                "card": "Forest",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Deserted Temple",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Island",
+          "is": false
+        },
+        {
+          "tapped": "Forest"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,182 @@
+{
+  "card": "20129459-a386-41eb-899d-1aede3427300",
+  "name": "Aggravated Assault",
+  "tests": [
+    {
+      "name": "Aggravated Assault: untaps your creatures only, then an extra combat after this main phase",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Aggravated Assault",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              },
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Aggravated Assault",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Grizzly Bears",
+              "is": false
+            },
+            {
+              "tapped": "Hill Giant",
+              "is": true
+            },
+            {
+              "tapped": "Mountain",
+              "is": true
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "number": 1
+              }
+            }
+          ]
+        },
+        {
+          "attack": {
+            "Savannah Lions": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Aggravated Assault: only as a sorcery",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Aggravated Assault",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "Aggravated Assault",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Mountain",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Aggravated Assault: {3}{R}{R} can't be paid with four lands",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Aggravated Assault",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Aggravated Assault",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": true
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

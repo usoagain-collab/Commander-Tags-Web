@@ -1,0 +1,360 @@
+{
+  "card": "59a82f57-fe2f-4834-a4ee-4b948eef1e12",
+  "name": "Horizon of Progress",
+  "tests": [
+    {
+      "name": "Horizon of Progress: {T}, pay 1 life adds {G} when you control a Forest",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Horizon of Progress",
+              {
+                "card": "Forest",
+                "tapped": true
+              },
+              {
+                "card": "Island",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Horizon of Progress",
+          "ability": 0,
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "life": [
+            39,
+            40
+          ]
+        },
+        {
+          "tapped": "Horizon of Progress"
+        }
+      ]
+    },
+    {
+      "name": "Horizon of Progress: {T}, pay 1 life adds {U} when you control an Island",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Horizon of Progress",
+              {
+                "card": "Forest",
+                "tapped": true
+              },
+              {
+                "card": "Island",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Horizon of Progress",
+          "ability": 0,
+          "color": "U"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1,
+            "G": 0
+          }
+        },
+        {
+          "life": [
+            39,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Horizon of Progress: {3}, {T} puts a land card from your hand onto the battlefield tapped (not Grizzly Bears)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mountain",
+              "Swamp",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Horizon of Progress",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Horizon of Progress",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Mountain",
+                "Swamp"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Mountain"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mountain"
+          ],
+          "count": 5
+        },
+        {
+          "tapped": "Mountain"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Swamp",
+            "Grizzly Bears"
+          ],
+          "count": 2
+        },
+        {
+          "noEvent": "landPlayed"
+        }
+      ]
+    },
+    {
+      "name": "Horizon of Progress: putting a land with it isn't the land drop; you may also put none",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mountain",
+              "Swamp"
+            ],
+            "battlefield": [
+              "Horizon of Progress",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Horizon of Progress",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": []
+        },
+        {
+          "play": "Swamp"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Mountain"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Swamp",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "name": "Horizon of Progress: {1}, {T}, sacrifice it draws a card, no life paid",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Horizon of Progress",
+              "Island"
+            ],
+            "library": [
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Horizon of Progress",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Horizon of Progress"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Horizon of Progress: the draw ability needs {1} from another source: rolls back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Horizon of Progress"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Horizon of Progress",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Horizon of Progress"
+          ]
+        },
+        {
+          "tapped": "Horizon of Progress",
+          "is": false
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Horizon of Progress: tapped, its land ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mountain"
+            ],
+            "battlefield": [
+              {
+                "card": "Horizon of Progress",
+                "tapped": true
+              },
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Horizon of Progress",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Island",
+          "is": false
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Mountain"
+          ]
+        }
+      ]
+    }
+  ]
+}

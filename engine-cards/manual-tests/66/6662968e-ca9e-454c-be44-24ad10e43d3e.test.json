@@ -1,0 +1,146 @@
+{
+  "card": "6662968e-ca9e-454c-be44-24ad10e43d3e",
+  "name": "Unstoppable Slasher",
+  "tests": [
+    {
+      "name": "Unstoppable Slasher hits the opponent at 41 life: 2 damage, then they lose half of 39 rounded up (20), to 19",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Unstoppable Slasher"
+            ]
+          },
+          {
+            "life": 41
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Unstoppable Slasher": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            19
+          ]
+        },
+        {
+          "keywords": "Unstoppable Slasher",
+          "has": [
+            "deathtouch"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Unstoppable Slasher dies with no counters: returns tapped with two stun counters; dying again with counters, it stays in the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Unstoppable Slasher",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Unstoppable Slasher"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Unstoppable Slasher"
+              ]
+            },
+            {
+              "tapped": "Unstoppable Slasher"
+            },
+            {
+              "counters": "Unstoppable Slasher",
+              "kind": "stun",
+              "is": 2
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Unstoppable Slasher"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Unstoppable Slasher"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Unstoppable Slasher"
+          ]
+        }
+      ]
+    }
+  ]
+}

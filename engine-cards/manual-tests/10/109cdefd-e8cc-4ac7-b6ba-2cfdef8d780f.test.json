@@ -1,0 +1,158 @@
+{
+  "card": "109cdefd-e8cc-4ac7-b6ba-2cfdef8d780f",
+  "name": "Icetill Explorer",
+  "tests": [
+    {
+      "name": "Icetill Explorer: two lands a turn; each landfall mills a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest",
+              "Mountain",
+              "Plains"
+            ],
+            "battlefield": [
+              "Icetill Explorer"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "play": "Mountain"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "play": "Plains"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Mountain"
+          ],
+          "count": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Island"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 8
+        }
+      ]
+    },
+    {
+      "name": "Icetill Explorer: a land milled by landfall can be played from the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              "Icetill Explorer"
+            ],
+            "library": [
+              "Plains",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Plains"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "legal": {
+            "kind": "playLand",
+            "card": "Plains"
+          },
+          "is": true
+        }
+      ]
+    },
+    {
+      "name": "Icetill Explorer: an opponent's land doesn't trigger landfall",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Icetill Explorer"
+            ]
+          },
+          {
+            "hand": [
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "play": "Forest",
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "librarySize": 10,
+          "seat": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,275 @@
+{
+  "card": "b11187ab-f8a8-422b-b550-4495f96de0f2",
+  "name": "It That Betrays",
+  "tests": [
+    {
+      "name": "It That Betrays: annihilator 2, the opponent sacrifices Hill Giant and Forest, and both come onto your battlefield",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "It That Betrays"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Forest",
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "It That Betrays": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "sacrifice",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant",
+            "Forest"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "orderTriggers"
+            }
+          ]
+        },
+        {
+          "default": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Forest",
+            "It That Betrays"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "controller": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Savannah Lions"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "It That Betrays: the opponent sacrificing their Grizzly Bears to Viscera Seer puts Bears under your control",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "It That Betrays"
+            ]
+          },
+          {
+            "battlefield": [
+              "Viscera Seer",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "activate": "Viscera Seer",
+          "seat": 1,
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "controller": 0
+        }
+      ]
+    },
+    {
+      "name": "It That Betrays: the opponent sacrificing a Beast token doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "It That Betrays"
+            ]
+          },
+          {
+            "hand": [
+              "Beast Within"
+            ],
+            "battlefield": [
+              "Viscera Seer",
+              "Trinket",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Beast Within",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Trinket@1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 1,
+              "has": [
+                "Beast"
+              ]
+            }
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "activate": "Viscera Seer",
+          "seat": 1,
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Beast"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Beast"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "It That Betrays: you sacrificing your own Grizzly Bears doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "It That Betrays",
+              "Viscera Seer",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Viscera Seer",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,255 @@
+{
+  "card": "ddc7f59a-bbb1-4ba1-82c8-6813fd191940",
+  "name": "Siege-Gang Commander",
+  "tests": [
+    {
+      "name": "Siege-Gang Commander enters with three 1/1 red Goblin tokens",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "hand": [
+              "Siege-Gang Commander"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Siege-Gang Commander"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Siege-Gang Commander",
+            "Goblin"
+          ],
+          "count": 9
+        },
+        {
+          "chars": "Goblin",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "R"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Goblin"
+          ]
+        },
+        {
+          "event": "tokenCreated"
+        }
+      ]
+    },
+    {
+      "name": "Siege-Gang Commander: {1}{R}, sacrifice Goblin Raider: 2 damage to the opponent; Grizzly Bears isn't a Goblin to sacrifice",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Siege-Gang Commander",
+              "Goblin Raider",
+              "Grizzly Bears",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Siege-Gang Commander",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            },
+            {
+              "choices": [
+                "Siege-Gang Commander",
+                "Goblin Raider"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Goblin Raider"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Goblin Raider"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Siege-Gang Commander",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Mountain"
+        }
+      ]
+    },
+    {
+      "name": "Siege-Gang Commander can sacrifice itself and still deals 2 damage to the opponent's Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Siege-Gang Commander",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Siege-Gang Commander",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "choose": [
+            "Siege-Gang Commander"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Hill Giant",
+          "is": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Siege-Gang Commander"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Siege-Gang Commander: one Mountain can't pay {1}{R}: rolled back, Goblin Raider stays",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Siege-Gang Commander",
+              "Goblin Raider",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Siege-Gang Commander",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "choose": [
+            "Goblin Raider"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Siege-Gang Commander",
+            "Goblin Raider"
+          ]
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

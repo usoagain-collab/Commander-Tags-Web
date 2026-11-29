@@ -1,0 +1,162 @@
+{
+  "card": "79638767-fbc7-451a-b29f-d93f2ac6f102",
+  "name": "Kher Keep",
+  "tests": [
+    {
+      "name": "Kher Keep taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kher Keep"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Kher Keep"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Kher Keep: {1}{R}, {T} makes a 0/1 red Kobold token named Kobolds of Kher Keep",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kher Keep",
+              "Mountain",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Kher Keep",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "tapped": "Mountain"
+            },
+            {
+              "tapped": "Island"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Kobolds of Kher Keep"
+          ],
+          "count": 4
+        },
+        {
+          "chars": "Kobolds of Kher Keep",
+          "name": "Kobolds of Kher Keep",
+          "power": 0,
+          "toughness": 1,
+          "colors": [
+            "R"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Kobold"
+          ]
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "Kher Keep: two Islands can't pay {1}{R}: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kher Keep",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Kher Keep",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Kher Keep",
+          "is": false
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    },
+    {
+      "name": "Kher Keep: a tapped Keep can't make a Kobold",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Kher Keep",
+                "tapped": true
+              },
+              "Mountain",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Kher Keep",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Mountain",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

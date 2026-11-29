@@ -1,0 +1,388 @@
+{
+  "card": "6fe9fd59-9cac-4572-8f94-bc19bea44f94",
+  "name": "Ashling, Flame Dancer",
+  "tests": [
+    {
+      "name": "Ashling, Flame Dancer: the first magecraft resolution this turn discards Grizzly Bears and draws a card, and deals no damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ashling, Flame Dancer",
+              "Island"
+            ],
+            "hand": [
+              "Quick Thought",
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Quick Thought"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Island"
+          ]
+        },
+        {
+          "handSize": 2
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "damage": "Savannah Lions",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Ashling, Flame Dancer: the second resolution this turn deals 2 damage to the opponent and each creature they control, not to your own creatures",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ashling, Flame Dancer",
+              "Island",
+              "Island",
+              "Savannah Lions"
+            ],
+            "hand": [
+              "Quick Thought",
+              "Quick Thought",
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "damage": "Hill Giant@1",
+          "is": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ashling, Flame Dancer",
+            "Savannah Lions"
+          ]
+        },
+        {
+          "damage": "Ashling, Flame Dancer",
+          "is": 0
+        },
+        {
+          "damage": "Savannah Lions",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Ashling, Flame Dancer: the third resolution adds {R}{R}{R}{R}, and that red mana is still in the pool in the opponent's next main phase",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ashling, Flame Dancer",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "hand": [
+              "Quick Thought",
+              "Quick Thought",
+              "Quick Thought",
+              "Grizzly Bears",
+              "Hill Giant",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "R": 4
+              }
+            },
+            {
+              "life": [
+                40,
+                38
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 4
+          },
+          "seat": 0
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ashling, Flame Dancer: red mana from a Mountain stays in the pool as steps end; blue mana from an Island empties",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ashling, Flame Dancer",
+              "Mountain",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Mountain"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "R": 1,
+                "U": 1
+              }
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1,
+            "U": 0
+          },
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Ashling, Flame Dancer: casting a creature spell (Grizzly Bears) is not magecraft: no trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ashling, Flame Dancer",
+              "Forest",
+              "Forest"
+            ],
+            "hand": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

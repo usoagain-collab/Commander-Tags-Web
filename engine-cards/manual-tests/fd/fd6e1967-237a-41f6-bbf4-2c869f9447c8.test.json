@@ -1,0 +1,258 @@
+{
+  "card": "fd6e1967-237a-41f6-bbf4-2c869f9447c8",
+  "name": "Twitching Doll",
+  "tests": [
+    {
+      "name": "Twitching Doll: {T} adds one mana of any color ({U}) and puts a nest counter on it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Twitching Doll"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Twitching Doll",
+          "color": "U"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1
+          }
+        },
+        {
+          "counters": "Twitching Doll",
+          "kind": "nest",
+          "is": 1
+        },
+        {
+          "tapped": "Twitching Doll"
+        }
+      ]
+    },
+    {
+      "name": "Twitching Doll: summoning sick, it can't tap for mana",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Twitching Doll",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Twitching Doll",
+            "color": "G"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Twitching Doll",
+          "kind": "nest",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Twitching Doll with two nest counters: {T}, sacrifice it makes two 2/2 green Spider tokens with reach",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Twitching Doll",
+                "counters": {
+                  "nest": 2
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Twitching Doll",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Twitching Doll"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "tokenCreated",
+          "times": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Spider"
+          ],
+          "count": 2
+        },
+        {
+          "chars": "Spider",
+          "power": 2,
+          "toughness": 2,
+          "colors": [
+            "G"
+          ],
+          "subtypes": [
+            "Spider"
+          ]
+        },
+        {
+          "keywords": "Spider",
+          "has": [
+            "reach"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Twitching Doll counts every counter: one nest and one +1/+1 counter make two Spiders",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Twitching Doll",
+                "counters": {
+                  "nest": 1,
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Twitching Doll",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "tokenCreated",
+          "times": 2
+        }
+      ]
+    },
+    {
+      "name": "Twitching Doll with no counters: sacrificing it makes no Spiders",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Twitching Doll"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Twitching Doll",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Twitching Doll"
+          ]
+        },
+        {
+          "noEvent": "tokenCreated"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Twitching Doll: the Spider ability is sorcery speed, refused while Quick Thought is on the stack",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              {
+                "card": "Twitching Doll",
+                "counters": {
+                  "nest": 2
+                }
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "refused": {
+            "activate": "Twitching Doll",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Twitching Doll"
+          ]
+        },
+        {
+          "stack": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,210 @@
+{
+  "card": "7da0e5de-3e4c-420a-8685-991206100b9d",
+  "name": "Zetalpa, Primal Dawn",
+  "tests": [
+    {
+      "name": "Zetalpa, Primal Dawn has flying, double strike, vigilance, trample and indestructible",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Zetalpa, Primal Dawn"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Zetalpa, Primal Dawn",
+          "has": [
+            "flying",
+            "double strike",
+            "vigilance",
+            "trample",
+            "indestructible"
+          ]
+        },
+        {
+          "chars": "Zetalpa, Primal Dawn",
+          "power": 4,
+          "toughness": 8
+        }
+      ]
+    },
+    {
+      "name": "Zetalpa, Primal Dawn unblocked: double strike deals 8, vigilance keeps it untapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Zetalpa, Primal Dawn"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Zetalpa, Primal Dawn": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            32
+          ]
+        },
+        {
+          "tapped": "Zetalpa, Primal Dawn",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Zetalpa, Primal Dawn blocked by Tall Spider: first strike 3 to the Spider and 1 tramples over, then all 4 regular damage to the player",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Zetalpa, Primal Dawn"
+            ]
+          },
+          {
+            "battlefield": [
+              "Tall Spider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Zetalpa, Primal Dawn": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Tall Spider",
+              "Zetalpa, Primal Dawn@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "decision": "assignCombatDamage"
+          }
+        },
+        {
+          "assign": [
+            3,
+            1
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Tall Spider"
+          ]
+        },
+        {
+          "damage": "Zetalpa, Primal Dawn",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Zetalpa, Primal Dawn survives Wrath of God (indestructible); Grizzly Bears doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Zetalpa, Primal Dawn",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ],
+            "hand": [
+              "Wrath of God"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Wrath of God"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Zetalpa, Primal Dawn"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

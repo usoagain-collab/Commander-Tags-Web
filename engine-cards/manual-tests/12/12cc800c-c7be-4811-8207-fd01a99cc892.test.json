@@ -1,0 +1,256 @@
+{
+  "card": "12cc800c-c7be-4811-8207-fd01a99cc892",
+  "name": "Chandra, Torch of Defiance",
+  "tests": [
+    {
+      "name": "Chandra +1 (first): exile the top card (Grizzly Bears), don't cast it, 2 damage to seat 1; loyalty 5",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chandra, Torch of Defiance"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Chandra, Torch of Defiance",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "counters": "Chandra, Torch of Defiance",
+          "kind": "loyalty",
+          "is": 5
+        },
+        {
+          "top": [
+            "Island"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chandra +1 (second): add {R}{R}; loyalty 5",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chandra, Torch of Defiance"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Chandra, Torch of Defiance",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 2
+          }
+        },
+        {
+          "counters": "Chandra, Torch of Defiance",
+          "kind": "loyalty",
+          "is": 5
+        }
+      ]
+    },
+    {
+      "name": "Chandra \u22123: 4 damage to seat 1's Hill Giant; loyalty 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chandra, Torch of Defiance"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Chandra, Torch of Defiance",
+          "ability": 2
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Forest",
+                "player:1"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "counters": "Chandra, Torch of Defiance",
+          "kind": "loyalty",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Chandra \u22127 refused with 4 loyalty; with 7, the emblem deals 5 to seat 1 when seat 0 casts Quick Thought",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Chandra, Torch of Defiance",
+                "counters": {
+                  "loyalty": 7
+                }
+              },
+              "Island"
+            ],
+            "hand": [
+              "Quick Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Chandra, Torch of Defiance",
+          "ability": 3
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Chandra, Torch of Defiance"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chandra \u22127 can't be activated with 4 loyalty",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chandra, Torch of Defiance"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Chandra, Torch of Defiance",
+            "ability": 3
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Chandra, Torch of Defiance",
+          "kind": "loyalty",
+          "is": 4
+        }
+      ]
+    }
+  ]
+}

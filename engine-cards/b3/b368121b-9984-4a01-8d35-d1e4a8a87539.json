@@ -1,0 +1,95 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "b368121b-9984-4a01-8d35-d1e4a8a87539",
+  "name": "Planar Genesis",
+  "oracleHash": "671b9d9e488d36ee",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "spell",
+          "effect": [
+            {
+              "look": {
+                "top": 4,
+                "as": "seen"
+              }
+            },
+            {
+              "choose": {
+                "from": "$seen",
+                "select": {
+                  "type": "land"
+                },
+                "count": {
+                  "min": 0,
+                  "max": 1
+                },
+                "prompt": "You may put a land card from among them onto the battlefield tapped",
+                "as": "land"
+              }
+            },
+            {
+              "move": {
+                "objects": "$land",
+                "to": "battlefield",
+                "tapped": true
+              }
+            },
+            {
+              "if": {
+                "compare": [
+                  {
+                    "count": "$land"
+                  },
+                  "==",
+                  0
+                ]
+              },
+              "then": [
+                {
+                  "choose": {
+                    "from": "$seen",
+                    "count": 1,
+                    "prompt": "Put a card from among them into your hand",
+                    "as": "card"
+                  }
+                },
+                {
+                  "move": {
+                    "objects": "$card",
+                    "to": "hand"
+                  }
+                },
+                {
+                  "putOnBottom": {
+                    "objects": {
+                      "minus": [
+                        "$seen",
+                        "$card"
+                      ]
+                    },
+                    "random": true
+                  }
+                }
+              ],
+              "else": [
+                {
+                  "putOnBottom": {
+                    "objects": {
+                      "minus": [
+                        "$seen",
+                        "$land"
+                      ]
+                    },
+                    "random": true
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

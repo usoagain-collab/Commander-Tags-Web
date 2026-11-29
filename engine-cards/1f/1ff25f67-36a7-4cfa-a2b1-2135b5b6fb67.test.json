@@ -1,0 +1,244 @@
+{
+  "card": "1ff25f67-36a7-4cfa-a2b1-2135b5b6fb67",
+  "name": "Scavenging Ooze",
+  "tests": [
+    {
+      "name": "Scavenging Ooze: {G}: exile Hill Giant (a creature card) from the opponent's graveyard: +1/+1 counter and gain 1 life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Scavenging Ooze",
+              "Forest"
+            ],
+            "graveyard": [
+              "Plains"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Scavenging Ooze",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Plains"
+              ],
+              "notChoices": [
+                "Scavenging Ooze",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "counters": "Scavenging Ooze",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Scavenging Ooze",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "life": [
+            41,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Scavenging Ooze: exiling a land card (Plains from your graveyard) gives no counter and no life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Scavenging Ooze",
+              "Forest"
+            ],
+            "graveyard": [
+              "Plains"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Scavenging Ooze",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Plains"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Plains"
+          ],
+          "lacks": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "counters": "Scavenging Ooze",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Scavenging Ooze: with no land to pay {G}, the activation is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Scavenging Ooze"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Scavenging Ooze",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "counters": "Scavenging Ooze",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Scavenging Ooze: two activations on two creature cards: two counters, 42 life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Scavenging Ooze",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Scavenging Ooze",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Scavenging Ooze",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Scavenging Ooze",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "life": [
+            42,
+            40
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 2
+        }
+      ]
+    }
+  ]
+}
