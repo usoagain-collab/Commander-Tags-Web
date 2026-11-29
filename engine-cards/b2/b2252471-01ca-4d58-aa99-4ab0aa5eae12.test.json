@@ -1,0 +1,199 @@
+{
+  "card": "b2252471-01ca-4d58-aa99-4ab0aa5eae12",
+  "name": "Stormcatch Mentor",
+  "tests": [
+    {
+      "name": "Stormcatch Mentor: Slow Thought ({1}{B}) costs {B}; prowess makes Stormcatch Mentor 2/2 until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Slow Thought"
+            ],
+            "battlefield": [
+              "Stormcatch Mentor",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Slow Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            },
+            {
+              "tapped": "Swamp"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Stormcatch Mentor",
+              "power": 2,
+              "toughness": 2
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Stormcatch Mentor",
+          "power": 1,
+          "toughness": 1
+        }
+      ]
+    },
+    {
+      "name": "Stormcatch Mentor: a creature spell (Grizzly Bears) doesn't trigger prowess",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Stormcatch Mentor",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Stormcatch Mentor",
+          "power": 1,
+          "toughness": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Stormcatch Mentor doesn't make an artifact (Trinket, {1}) cheaper: with no mana it's rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              "Stormcatch Mentor"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Stormcatch Mentor has haste: it attacks the turn it arrives",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Stormcatch Mentor",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Stormcatch Mentor": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "keywords": "Stormcatch Mentor",
+          "has": [
+            "haste"
+          ]
+        }
+      ]
+    }
+  ]
+}

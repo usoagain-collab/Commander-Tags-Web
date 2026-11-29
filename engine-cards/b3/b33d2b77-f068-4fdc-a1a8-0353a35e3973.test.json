@@ -1,0 +1,175 @@
+{
+  "card": "b33d2b77-f068-4fdc-a1a8-0353a35e3973",
+  "name": "Tezzeret's Gambit",
+  "tests": [
+    {
+      "name": "Tezzeret's Gambit paid with {U}: draw two, then proliferate the chosen permanent only",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tezzeret's Gambit"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Tezzeret's Gambit"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2,
+          "seat": 0
+        },
+        {
+          "librarySize": 8,
+          "seat": 0
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tezzeret's Gambit without blue mana: {U/P} paid with 2 life",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tezzeret's Gambit"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Tezzeret's Gambit"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2,
+          "seat": 0
+        },
+        {
+          "life": [
+            38,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Tezzeret's Gambit"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tezzeret's Gambit can't be cast with only two lands",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tezzeret's Gambit"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Tezzeret's Gambit"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Tezzeret's Gambit"
+          ],
+          "count": 1
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

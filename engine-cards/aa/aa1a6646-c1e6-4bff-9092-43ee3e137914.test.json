@@ -1,0 +1,267 @@
+{
+  "card": "aa1a6646-c1e6-4bff-9092-43ee3e137914",
+  "name": "Archon of Cruelty",
+  "tests": [
+    {
+      "name": "Archon of Cruelty enters: the opponent sacrifices Grizzly Bears (their choice), discards Forest (their choice), loses 3; you draw and gain 3",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Archon of Cruelty"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "hand": [
+              "Island",
+              "Forest"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Archon of Cruelty"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "player:1"
+              ],
+              "notChoices": [
+                "player:0"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears",
+            "Forest"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Island"
+          ]
+        },
+        {
+          "handSize": 1,
+          "seat": 1
+        },
+        {
+          "life": [
+            43,
+            37
+          ]
+        },
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "keywords": "Archon of Cruelty",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Archon of Cruelty enters against an opponent with no creatures and no cards: they still lose 3, you still draw and gain 3",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Archon of Cruelty"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Archon of Cruelty"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            43,
+            37
+          ]
+        },
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "librarySize": 9,
+          "seat": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Archon of Cruelty attacks: the trigger takes the opponent's only creature and card before blocks, then 6 combat damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Archon of Cruelty"
+            ]
+          },
+          {
+            "hand": [
+              "Island"
+            ],
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Archon of Cruelty": "player:1"
+          }
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears",
+            "Island"
+          ]
+        },
+        {
+          "handSize": 0,
+          "seat": 1
+        },
+        {
+          "life": [
+            43,
+            31
+          ]
+        },
+        {
+          "handSize": 1,
+          "seat": 0
+        }
+      ]
+    }
+  ]
+}

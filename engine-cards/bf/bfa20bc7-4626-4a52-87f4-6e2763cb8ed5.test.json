@@ -1,0 +1,297 @@
+{
+  "card": "bfa20bc7-4626-4a52-87f4-6e2763cb8ed5",
+  "name": "Archway of Innovation",
+  "tests": [
+    {
+      "name": "Archway of Innovation with an Island: enters untapped, taps for {U}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Archway of Innovation"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Archway of Innovation"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Archway of Innovation",
+              "is": false
+            }
+          ]
+        },
+        {
+          "mana": "Archway of Innovation",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1
+          }
+        },
+        {
+          "tapped": "Archway of Innovation"
+        }
+      ]
+    },
+    {
+      "name": "Archway of Innovation without an Island (an opponent's doesn't count): enters tapped, next turn taps for {U}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Archway of Innovation"
+            ],
+            "battlefield": [
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Archway of Innovation"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Archway of Innovation"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Archway of Innovation",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Archway of Innovation: {U}, {T} gives the next spell improvise; three Trinkets pay for Ruby Golem",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ruby Golem"
+            ],
+            "battlefield": [
+              "Archway of Innovation",
+              "Island",
+              "Trinket",
+              "Trinket",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Archway of Innovation",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "tapped": "Island"
+            },
+            {
+              "tapped": "Archway of Innovation"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Ruby Golem"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "tapped": "Trinket"
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "without Archway of Innovation's ability, Trinkets can't pay for Ruby Golem: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ruby Golem"
+            ],
+            "battlefield": [
+              {
+                "card": "Archway of Innovation",
+                "tapped": true
+              },
+              "Trinket",
+              "Trinket",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ruby Golem"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "tapped": "Trinket",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Archway of Innovation: only the next spell gets improvise (Quick Thought used it up)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought",
+              "Ruby Golem"
+            ],
+            "battlefield": [
+              "Archway of Innovation",
+              "Island",
+              "Island",
+              "Trinket",
+              "Trinket",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Archway of Innovation",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Ruby Golem"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Archway of Innovation: tapped, the improvise ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Archway of Innovation",
+                "tapped": true
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Archway of Innovation",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

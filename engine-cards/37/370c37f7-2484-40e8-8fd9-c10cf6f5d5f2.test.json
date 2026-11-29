@@ -1,0 +1,217 @@
+{
+  "card": "370c37f7-2484-40e8-8fd9-c10cf6f5d5f2",
+  "name": "Manifold Key",
+  "tests": [
+    {
+      "name": "Manifold Key {1},{T}: untap another target artifact (tapped Trinket)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Manifold Key",
+              {
+                "card": "Trinket",
+                "tapped": true
+              },
+              "Ornithopter",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Manifold Key",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket",
+                "Ornithopter"
+              ],
+              "notChoices": [
+                "Manifold Key"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Trinket",
+          "is": false
+        },
+        {
+          "tapped": "Manifold Key"
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Manifold Key {3},{T}: target Grizzly Bears can't be blocked this turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Manifold Key",
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Manifold Key",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Hill Giant",
+                "Grizzly Bears@0"
+              ]
+            ]
+          }
+        },
+        {
+          "block": []
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Manifold Key: a tapped Manifold Key can't use its {T} ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Manifold Key",
+                "tapped": true
+              },
+              {
+                "card": "Trinket",
+                "tapped": true
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Manifold Key",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Trinket"
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Manifold Key {3},{T} without three mana (two Islands) is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Manifold Key",
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Manifold Key",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Manifold Key",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

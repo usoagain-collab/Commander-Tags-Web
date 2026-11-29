@@ -1,0 +1,364 @@
+{
+  "card": "8c31fec9-e4b3-4761-990e-7be38eb05604",
+  "name": "Karmic Guide",
+  "tests": [
+    {
+      "name": "Karmic Guide enters: returns target creature card from your graveyard to the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Karmic Guide"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Karmic Guide"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Forest",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Karmic Guide",
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "lacks": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Karmic Guide with no creature card in your graveyard: the enters trigger has no target and is removed",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Karmic Guide"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "graveyard": [
+              "Forest",
+              "Quick Thought"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Karmic Guide"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "decision": "priority"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Karmic Guide"
+          ],
+          "count": 6
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Karmic Guide echo: at your next upkeep, not paying {3}{W}{W} sacrifices it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Karmic Guide"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Karmic Guide"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "decision": "payOrNot"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "number": 3,
+                "step": "upkeep"
+              }
+            }
+          ]
+        },
+        {
+          "pay": "decline"
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Karmic Guide"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Karmic Guide"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Karmic Guide echo paid once: it stays, and the upkeep after that asks nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Karmic Guide"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Karmic Guide"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "decision": "payOrNot"
+          }
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Karmic Guide"
+              ]
+            },
+            {
+              "tapped": "Plains",
+              "is": true
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "turn": {
+            "seat": 0,
+            "number": 5
+          }
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Karmic Guide"
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Karmic Guide has flying and protection from black: Go for the Throat can't target it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Karmic Guide",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Go for the Throat"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Go for the Throat",
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Grizzly Bears"
+          ],
+          "notChoices": [
+            "Karmic Guide"
+          ]
+        },
+        {
+          "keywords": "Karmic Guide",
+          "has": [
+            "flying",
+            "protection"
+          ]
+        }
+      ]
+    }
+  ]
+}

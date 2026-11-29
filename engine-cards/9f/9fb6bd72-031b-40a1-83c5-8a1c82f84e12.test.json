@@ -1,0 +1,225 @@
+{
+  "card": "9fb6bd72-031b-40a1-83c5-8a1c82f84e12",
+  "name": "Excalibur, Sword of Eden",
+  "tests": [
+    {
+      "name": "Excalibur costs {10} less with historic permanents of total mana value 10 (Ancient Dragon 6, Ruby Golem 3, Trinket 1): cast for {2}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Excalibur, Sword of Eden"
+            ],
+            "battlefield": [
+              "Ancient Dragon",
+              "Ruby Golem",
+              "Trinket",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Excalibur, Sword of Eden"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Excalibur, Sword of Eden"
+          ]
+        },
+        {
+          "tapped": "Island"
+        },
+        {
+          "chars": "Excalibur, Sword of Eden",
+          "manaValue": 12
+        }
+      ]
+    },
+    {
+      "name": "Excalibur: nonhistoric Hill Giant doesn't reduce the cost; Ancient Dragon alone leaves {6}, two Islands aren't enough",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Excalibur, Sword of Eden"
+            ],
+            "battlefield": [
+              "Ancient Dragon",
+              "Hill Giant",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Excalibur, Sword of Eden"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Excalibur, Sword of Eden"
+          ]
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Excalibur: an opponent's historic permanents don't reduce the cost",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Excalibur, Sword of Eden"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ancient Dragon",
+              "Ruby Golem",
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Excalibur, Sword of Eden"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Excalibur, Sword of Eden"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Excalibur equip legendary creature {2}: only Ancient Dragon can be targeted; it gets +10/+0 and vigilance",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Excalibur, Sword of Eden",
+              "Ancient Dragon",
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Excalibur, Sword of Eden",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Ancient Dragon"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Excalibur, Sword of Eden",
+          "to": "Ancient Dragon"
+        },
+        {
+          "chars": "Ancient Dragon",
+          "power": 16,
+          "toughness": 6
+        },
+        {
+          "keywords": "Ancient Dragon",
+          "has": [
+            "vigilance"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Excalibur equip without {2} (one Island) is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Excalibur, Sword of Eden",
+              "Ancient Dragon",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Excalibur, Sword of Eden",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Ancient Dragon"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Excalibur, Sword of Eden",
+          "to": null
+        }
+      ]
+    }
+  ]
+}

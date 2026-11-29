@@ -1,0 +1,175 @@
+{
+  "card": "08cb8a30-9cb4-4517-bee5-8848aa60d1a2",
+  "name": "Zuran Orb",
+  "tests": [
+    {
+      "name": "Zuran Orb: sacrifice a land (Forest), gain 2 life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Zuran Orb",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Zuran Orb",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest",
+                "Island"
+              ],
+              "notChoices": [
+                "Zuran Orb"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Island",
+            "Zuran Orb"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Zuran Orb can be activated again for each land: two lands, 4 life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Zuran Orb",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Zuran Orb",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Zuran Orb",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Island"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            44,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Zuran Orb with no land to sacrifice (only Trinket and Grizzly Bears) is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Zuran Orb",
+              "Trinket",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Zuran Orb",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Forest"
+          ]
+        }
+      ]
+    }
+  ]
+}

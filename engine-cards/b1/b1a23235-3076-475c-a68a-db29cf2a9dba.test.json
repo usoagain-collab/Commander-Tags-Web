@@ -1,0 +1,167 @@
+{
+  "card": "b1a23235-3076-475c-a68a-db29cf2a9dba",
+  "name": "Pull from Tomorrow",
+  "tests": [
+    {
+      "name": "Pull from Tomorrow: X=2 draws two Islands, then you discard Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Pull from Tomorrow",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Pull from Tomorrow"
+        },
+        {
+          "x": 2
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "discard"
+            },
+            {
+              "handSize": 3
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Island"
+          ],
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "librarySize": 8
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Pull from Tomorrow"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Pull from Tomorrow: X=0 draws nothing but you still discard your only card, Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Pull from Tomorrow",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Pull from Tomorrow"
+        },
+        {
+          "x": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Pull from Tomorrow"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pull from Tomorrow: X=3 with only four Islands can't be paid, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Pull from Tomorrow"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Pull from Tomorrow"
+        },
+        {
+          "x": 3
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Pull from Tomorrow"
+          ]
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    }
+  ]
+}

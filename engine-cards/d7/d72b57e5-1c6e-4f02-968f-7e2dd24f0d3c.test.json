@@ -1,0 +1,243 @@
+{
+  "card": "d72b57e5-1c6e-4f02-968f-7e2dd24f0d3c",
+  "name": "Boromir, Warden of the Tower",
+  "tests": [
+    {
+      "name": "Boromir has vigilance",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Boromir, Warden of the Tower"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "keywords": "Boromir, Warden of the Tower",
+          "has": [
+            "vigilance"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Boromir counters an opponent's spell cast with no mana (Ornithopter)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Boromir, Warden of the Tower"
+            ]
+          },
+          {
+            "hand": [
+              "Ornithopter"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Ornithopter"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "countered"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Boromir: an opponent's spell paid with mana (Grizzly Bears) isn't countered",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Boromir, Warden of the Tower"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "noEvent": "countered"
+        }
+      ]
+    },
+    {
+      "name": "Boromir: your own free spell isn't countered",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ornithopter"
+            ],
+            "battlefield": [
+              "Boromir, Warden of the Tower"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ornithopter"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "noEvent": "countered"
+        }
+      ]
+    },
+    {
+      "name": "Boromir: sacrifice it, your creatures gain indestructible until end of turn (not an opponent's)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Boromir, Warden of the Tower",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Boromir, Warden of the Tower",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Boromir, Warden of the Tower"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "indestructible"
+              ]
+            },
+            {
+              "keywords": "Hill Giant",
+              "lacks": [
+                "indestructible"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "indestructible"
+          ]
+        }
+      ]
+    }
+  ]
+}

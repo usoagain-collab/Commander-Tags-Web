@@ -1,0 +1,239 @@
+{
+  "card": "70dd5013-f18f-4501-882f-70590c424e20",
+  "name": "Tataru Taru",
+  "tests": [
+    {
+      "name": "Tataru Taru enters: you draw, the opponent chooses to draw on your turn, so you get a tapped Treasure",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tataru Taru"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Tataru Taru"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "handSize": 1,
+          "seat": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ],
+          "count": 4
+        },
+        {
+          "tapped": "Treasure"
+        }
+      ]
+    },
+    {
+      "name": "Tataru Taru enters and the opponent declines to draw: no Treasure",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tataru Taru"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Tataru Taru"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "handSize": 0,
+          "seat": 1
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Tataru Taru: the opponent drawing in their own draw step makes no Treasure",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tataru Taru"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 1
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Tataru Taru's Treasure trigger happens only once a turn: a second draw by the opponent (Loran's ability) makes none",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tataru Taru"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Loran of the Third Path"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Tataru Taru"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Loran of the Third Path",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2,
+          "seat": 1
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ],
+          "count": 5
+        }
+      ]
+    }
+  ]
+}

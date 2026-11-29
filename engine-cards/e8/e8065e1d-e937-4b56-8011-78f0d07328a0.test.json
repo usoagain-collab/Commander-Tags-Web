@@ -1,0 +1,190 @@
+{
+  "card": "e8065e1d-e937-4b56-8011-78f0d07328a0",
+  "name": "Krenko, Tin Street Kingpin",
+  "tests": [
+    {
+      "name": "Krenko attacks: a +1/+1 counter, then two 1/1 red Goblins (its power is 2); the Goblins aren't attacking",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Krenko, Tin Street Kingpin"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Krenko, Tin Street Kingpin": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Krenko, Tin Street Kingpin",
+              "kind": "+1/+1",
+              "is": 1
+            },
+            {
+              "chars": "Krenko, Tin Street Kingpin",
+              "power": 2,
+              "toughness": 3
+            },
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Goblin"
+              ],
+              "count": 3
+            },
+            {
+              "chars": "Goblin",
+              "power": 1,
+              "toughness": 1,
+              "colors": [
+                "R"
+              ],
+              "subtypes": [
+                "Goblin"
+              ],
+              "types": [
+                "Creature"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Krenko with two counters attacks: three counters, power 4, four Goblins",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Krenko, Tin Street Kingpin",
+                "counters": {
+                  "+1/+1": 2
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Krenko, Tin Street Kingpin": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Krenko, Tin Street Kingpin",
+          "kind": "+1/+1",
+          "is": 3
+        },
+        {
+          "chars": "Krenko, Tin Street Kingpin",
+          "power": 4
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Goblin"
+          ],
+          "count": 5
+        }
+      ]
+    },
+    {
+      "name": "Krenko doesn't trigger when another creature (Grizzly Bears) attacks",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Krenko, Tin Street Kingpin",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Krenko, Tin Street Kingpin",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        }
+      ]
+    }
+  ]
+}

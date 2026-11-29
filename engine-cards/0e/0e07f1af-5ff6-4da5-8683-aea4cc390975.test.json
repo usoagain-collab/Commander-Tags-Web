@@ -1,0 +1,215 @@
+{
+  "card": "0e07f1af-5ff6-4da5-8683-aea4cc390975",
+  "name": "Evolution Witness",
+  "tests": [
+    {
+      "name": "Evolution Witness adapts: two +1/+1 counters, then return target permanent card (Grizzly Bears) from the graveyard; a sorcery isn't offered",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Evolution Witness",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Slow Thought",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Evolution Witness",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Evolution Witness",
+              "kind": "+1/+1",
+              "is": 2
+            },
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Mountain"
+              ],
+              "notChoices": [
+                "Slow Thought"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Slow Thought",
+            "Mountain"
+          ]
+        },
+        {
+          "chars": "Evolution Witness",
+          "power": 4,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Evolution Witness with a counter already: adapt adds none, so nothing returns",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Evolution Witness",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Evolution Witness",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Evolution Witness",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Evolution Witness adapts with no permanent card in the graveyard: counters, but the trigger has no target",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Evolution Witness",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Slow Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Evolution Witness",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Evolution Witness",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Slow Thought"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Evolution Witness's adapt {1}{G} can't be paid with one Forest: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Evolution Witness",
+              "Forest"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Evolution Witness",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "counters": "Evolution Witness",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

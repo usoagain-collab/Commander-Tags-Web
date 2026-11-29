@@ -1,0 +1,187 @@
+{
+  "card": "e80772e2-8623-4094-81a2-70828b2b151c",
+  "name": "Blightsteel Colossus",
+  "tests": [
+    {
+      "name": "Blightsteel Colossus has trample, infect and indestructible",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Blightsteel Colossus"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "keywords": "Blightsteel Colossus",
+          "has": [
+            "trample",
+            "infect",
+            "indestructible"
+          ]
+        },
+        {
+          "chars": "Blightsteel Colossus",
+          "power": 11,
+          "toughness": 11
+        }
+      ]
+    },
+    {
+      "name": "Blightsteel Colossus survives Wrath of God (indestructible); Grizzly Bears doesn't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Wrath of God"
+            ],
+            "battlefield": [
+              "Blightsteel Colossus",
+              "Grizzly Bears",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Wrath of God"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Blightsteel Colossus"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Wrath of God"
+          ],
+          "lacks": [
+            "Blightsteel Colossus"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Blightsteel Colossus sacrificed to Goblin Bombardment is shuffled into its owner's library instead of the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Blightsteel Colossus",
+              "Goblin Bombardment"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Goblin Bombardment",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "choose": [
+            "Blightsteel Colossus"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "library",
+          "seat": 0,
+          "has": [
+            "Blightsteel Colossus"
+          ]
+        },
+        {
+          "librarySize": 11
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Blightsteel Colossus"
+          ]
+        },
+        {
+          "life": [
+            40,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Blightsteel Colossus hits with infect: 11 poison counters, the opponent loses, and loses no life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Blightsteel Colossus"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Blightsteel Colossus": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "lost": [
+            1
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

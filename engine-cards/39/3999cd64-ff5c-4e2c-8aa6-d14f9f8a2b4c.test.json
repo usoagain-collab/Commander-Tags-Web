@@ -1,0 +1,244 @@
+{
+  "card": "3999cd64-ff5c-4e2c-8aa6-d14f9f8a2b4c",
+  "name": "Last March of the Ents",
+  "tests": [
+    {
+      "name": "Last March of the Ents: draw equal to greatest toughness, then put creature cards from hand onto the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Last March of the Ents",
+              "Savannah Lions"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Tall Spider",
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Hill Giant",
+              "Big Colossus",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Last March of the Ents"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Savannah Lions",
+                "Hill Giant",
+                "Big Colossus"
+              ],
+              "notChoices": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Big Colossus",
+            "Savannah Lions"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Big Colossus",
+            "Savannah Lions",
+            "Tall Spider"
+          ],
+          "count": 12
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Forest"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Last March of the Ents"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Last March of the Ents with no creatures: draws nothing, may still put a creature from hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Last March of the Ents",
+              "Savannah Lions"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Last March of the Ents"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "librarySize": 10
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Savannah Lions"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "Last March of the Ents can't be countered",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Last March of the Ents"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Counterspell"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Last March of the Ents"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Counterspell"
+        },
+        {
+          "targets": [
+            "Last March of the Ents"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "event": "cantBeCountered"
+            },
+            {
+              "zone": "graveyard",
+              "seat": 1,
+              "has": [
+                "Counterspell"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Last March of the Ents"
+          ]
+        },
+        {
+          "librarySize": 8,
+          "seat": 0
+        },
+        {
+          "handSize": 2,
+          "seat": 0
+        }
+      ]
+    }
+  ]
+}

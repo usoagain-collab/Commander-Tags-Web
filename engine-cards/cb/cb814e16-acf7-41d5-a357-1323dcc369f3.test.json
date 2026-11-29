@@ -1,0 +1,200 @@
+{
+  "card": "cb814e16-acf7-41d5-a357-1323dcc369f3",
+  "name": "Devoted Druid",
+  "tests": [
+    {
+      "name": "Devoted Druid taps for {G}, untaps by taking a -1/-1 counter, and taps for {G} again",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Devoted Druid"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Devoted Druid",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "G": 1
+              }
+            },
+            {
+              "tapped": "Devoted Druid"
+            }
+          ]
+        },
+        {
+          "activate": "Devoted Druid",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Devoted Druid",
+              "is": false
+            },
+            {
+              "counters": "Devoted Druid",
+              "kind": "-1/-1",
+              "is": 1
+            },
+            {
+              "chars": "Devoted Druid",
+              "power": -1,
+              "toughness": 1
+            }
+          ]
+        },
+        {
+          "mana": "Devoted Druid",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "Devoted Druid with a -1/-1 counter: a second untap puts it at 0 toughness and it dies",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Devoted Druid",
+                "tapped": true,
+                "counters": {
+                  "-1/-1": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Devoted Druid",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Devoted Druid"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Devoted Druid"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Devoted Druid: its {T} mana ability is refused while it is tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Devoted Druid",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Devoted Druid",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Devoted Druid summoning sick: can't tap for mana, but its untap ability (no {T}) still works",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Devoted Druid",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Devoted Druid",
+            "ability": 0
+          }
+        },
+        {
+          "activate": "Devoted Druid",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Devoted Druid",
+          "kind": "-1/-1",
+          "is": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Devoted Druid"
+          ]
+        }
+      ]
+    }
+  ]
+}

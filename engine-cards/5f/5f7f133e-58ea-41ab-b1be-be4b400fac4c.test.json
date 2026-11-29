@@ -1,0 +1,130 @@
+{
+  "card": "5f7f133e-58ea-41ab-b1be-be4b400fac4c",
+  "name": "Coat of Arms",
+  "tests": [
+    {
+      "name": "Coat of Arms: each Goblin Raider gets +1/+1 for each other Goblin on the battlefield (either side); lone Human Squire and Grizzly Bears get nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Coat of Arms",
+              "Goblin Raider",
+              "Goblin Raider",
+              "Human Squire",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Goblin Raider"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Goblin Raider@0",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "chars": "Goblin Raider@1",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "chars": "Human Squire",
+          "power": 1,
+          "toughness": 1
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Coat of Arms: creatures sharing two types (Elf Scouts) still count each other creature once",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Coat of Arms",
+              "Elvish Scout",
+              "Elvish Scout",
+              "Elvish Scout"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Elvish Scout",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Coat of Arms updates when a Goblin dies (Lightning Bolt kills the opponent's 3/3 Goblin Raider, yours goes back to 2/2)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Coat of Arms",
+              "Goblin Raider",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Goblin Raider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Goblin Raider@0",
+              "power": 3,
+              "toughness": 3
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Goblin Raider@1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Goblin Raider"
+          ]
+        },
+        {
+          "chars": "Goblin Raider@0",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    }
+  ]
+}

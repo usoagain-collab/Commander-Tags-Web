@@ -1,0 +1,245 @@
+{
+  "card": "02679a2e-303d-412f-87d8-0a37a8ca259c",
+  "name": "Blighted Woodland",
+  "tests": [
+    {
+      "name": "Blighted Woodland taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Blighted Woodland"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Blighted Woodland",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Blighted Woodland: {3}{G}, {T}, sacrifice: two basic lands onto the battlefield tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Blighted Woodland",
+              "Forest",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Plains",
+              "Swamp",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Blighted Woodland",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Blighted Woodland"
+              ]
+            },
+            {
+              "tapped": "Forest"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Plains",
+                "Swamp",
+                "Mountain"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains",
+            "Swamp"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Plains",
+            "Swamp"
+          ],
+          "count": 6
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "tapped": "Swamp"
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Blighted Woodland: up to two, one is fine",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Blighted Woodland",
+              "Forest",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Plains",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Blighted Woodland",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Mountain"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mountain"
+          ],
+          "count": 5
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Blighted Woodland: no {G} available, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Blighted Woodland",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Blighted Woodland",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Blighted Woodland"
+          ]
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Blighted Woodland: tapped, it can't be activated",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Blighted Woodland",
+                "tapped": true
+              },
+              "Forest",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Blighted Woodland",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Blighted Woodland"
+          ]
+        }
+      ]
+    }
+  ]
+}

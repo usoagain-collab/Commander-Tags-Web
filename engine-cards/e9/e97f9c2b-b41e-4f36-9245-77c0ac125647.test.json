@@ -1,0 +1,252 @@
+{
+  "card": "e97f9c2b-b41e-4f36-9245-77c0ac125647",
+  "name": "Bloodghast",
+  "tests": [
+    {
+      "name": "Bloodghast landfall: a land you control enters, you may return Bloodghast from your graveyard to the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "graveyard": [
+              "Bloodghast"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Bloodghast",
+            "Forest"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Bloodghast landfall: declining leaves it in the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "graveyard": [
+              "Bloodghast"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Bloodghast"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Bloodghast"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bloodghast: an opponent's land entering doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Bloodghast"
+            ]
+          },
+          {
+            "hand": [
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "play": "Forest",
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Bloodghast"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bloodghast has haste while an opponent is at 10 life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Bloodghast",
+                "sick": true
+              }
+            ]
+          },
+          {
+            "life": 10
+          }
+        ]
+      },
+      "expect": [
+        {
+          "keywords": "Bloodghast",
+          "has": [
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bloodghast has no haste while every opponent is above 10 life (11)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Bloodghast",
+                "sick": true
+              }
+            ]
+          },
+          {
+            "life": 11
+          }
+        ]
+      },
+      "expect": [
+        {
+          "keywords": "Bloodghast",
+          "lacks": [
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bloodghast can't block (Tall Spider can)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bloodghast",
+              "Tall Spider"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Bloodghast",
+                "Grizzly Bears@1"
+              ]
+            ]
+          }
+        },
+        {
+          "block": [
+            [
+              "Tall Spider",
+              "Grizzly Bears@1"
+            ]
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Bloodghast",
+            "Tall Spider"
+          ]
+        }
+      ]
+    }
+  ]
+}
