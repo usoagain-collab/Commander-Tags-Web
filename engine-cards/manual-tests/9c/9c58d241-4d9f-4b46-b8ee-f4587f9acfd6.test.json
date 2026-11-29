@@ -1,0 +1,202 @@
+{
+  "card": "9c58d241-4d9f-4b46-b8ee-f4587f9acfd6",
+  "name": "Plaza of Heroes",
+  "tests": [
+    {
+      "name": "any-color mana pays for a legendary spell",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lone Legend"
+            ],
+            "battlefield": [
+              "Plaza of Heroes"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Plaza of Heroes",
+          "ability": 1,
+          "color": "G"
+        },
+        {
+          "cast": "Lone Legend",
+          "hold": true
+        },
+        {
+          "pay": "pool"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Lone Legend"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "any-color mana can't pay for a nonlegendary spell",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Plaza of Heroes"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Plaza of Heroes",
+          "ability": 1,
+          "color": "U"
+        },
+        {
+          "cast": "Quick Thought",
+          "hold": true
+        },
+        {
+          "refused": {
+            "pay": "pool"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "adds a color among your legendary permanents",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Plaza of Heroes",
+              "Ancient Dragon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Plaza of Heroes",
+            "ability": 2,
+            "color": "U"
+          }
+        },
+        {
+          "mana": "Plaza of Heroes",
+          "ability": 2,
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1,
+            "U": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "{3},{T}, exile it: target legendary creature gains hexproof and indestructible",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Plaza of Heroes",
+              "Island",
+              "Island",
+              "Island",
+              "Ancient Dragon",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Plaza of Heroes",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Ancient Dragon"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "seat": 0,
+              "has": [
+                "Plaza of Heroes"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Ancient Dragon",
+          "has": [
+            "hexproof",
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "hexproof"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Plaza of Heroes"
+          ]
+        }
+      ]
+    }
+  ]
+}

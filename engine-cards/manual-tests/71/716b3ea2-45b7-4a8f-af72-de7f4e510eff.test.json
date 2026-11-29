@@ -1,0 +1,199 @@
+{
+  "card": "716b3ea2-45b7-4a8f-af72-de7f4e510eff",
+  "name": "Goldspan Dragon",
+  "tests": [
+    {
+      "name": "attacking makes a Treasure; flying and haste",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Goldspan Dragon",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Goldspan Dragon": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ],
+          "count": 2
+        },
+        {
+          "keywords": "Goldspan Dragon",
+          "has": [
+            "flying",
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "becoming the target of a spell makes a Treasure",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Giant Growth"
+            ],
+            "battlefield": [
+              "Goldspan Dragon",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Giant Growth"
+        },
+        {
+          "targets": [
+            "Goldspan Dragon"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Treasure"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Goldspan Dragon",
+          "power": 7,
+          "toughness": 7
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Treasures you control add two mana of one color",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Goldspan Dragon",
+              "Treasure"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Treasure",
+          "ability": 1,
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 2
+          }
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Treasure"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "an opponent's Treasure doesn't get the ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Goldspan Dragon"
+            ]
+          },
+          {
+            "battlefield": [
+              "Treasure"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "seat": 1,
+          "refused": {
+            "mana": "Treasure",
+            "ability": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Treasure"
+          ]
+        }
+      ]
+    }
+  ]
+}

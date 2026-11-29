@@ -1,0 +1,215 @@
+{
+  "card": "ac2dd694-d2f1-4025-8400-12332bdc882a",
+  "name": "Takenuma, Abandoned Mire",
+  "tests": [
+    {
+      "name": "taps for {B}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Takenuma, Abandoned Mire"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Takenuma, Abandoned Mire"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "channel: mill three, then return a creature card from your graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Takenuma, Abandoned Mire"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ],
+            "library": [
+              "Island",
+              "Grizzly Bears",
+              "Island",
+              "Swamp",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Takenuma, Abandoned Mire",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Takenuma, Abandoned Mire"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Takenuma, Abandoned Mire",
+            "Hill Giant",
+            "Island"
+          ],
+          "count": 4
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "top": [
+            "Swamp"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "costs {1} less with a legendary creature; nothing to return is fine",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Takenuma, Abandoned Mire"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Ancient Dragon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Takenuma, Abandoned Mire",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Takenuma, Abandoned Mire",
+            "Island"
+          ],
+          "count": 4
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 7
+        },
+        {
+          "tapped": "Swamp"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ancient Dragon"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "channel works only from the hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Takenuma, Abandoned Mire",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Takenuma, Abandoned Mire",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Takenuma, Abandoned Mire"
+          ]
+        }
+      ]
+    }
+  ]
+}

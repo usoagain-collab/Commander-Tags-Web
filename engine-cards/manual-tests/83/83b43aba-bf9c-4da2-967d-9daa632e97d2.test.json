@@ -1,0 +1,228 @@
+{
+  "card": "83b43aba-bf9c-4da2-967d-9daa632e97d2",
+  "name": "Helm of the Host",
+  "tests": [
+    {
+      "name": "beginning of combat: a hasty token copy of the equipped creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              },
+              {
+                "card": "Helm of the Host",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "count": 3
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Helm of the Host"
+          ],
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "the copy of a legendary creature isn't legendary: both stay",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ancient Dragon",
+              {
+                "card": "Helm of the Host",
+                "attachedTo": "Ancient Dragon"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ancient Dragon"
+          ],
+          "count": 3
+        },
+        {
+          "decision": "priority"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "only on your turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Helm of the Host",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "equip {5}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Helm of the Host",
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Helm of the Host",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Helm of the Host",
+          "to": "Grizzly Bears"
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    }
+  ]
+}

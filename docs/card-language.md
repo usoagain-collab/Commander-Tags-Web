@@ -81,7 +81,7 @@ An `effect` is a list of steps done in order. Core steps in v1:
 | Group | Steps |
 | --- | --- |
 | Cards | `draw`, `discard`, `mill`, `reveal`, `look`, `search` (library, with filter; can fail to find, 701.23), `shuffle`, `scry`, `surveil`, `putOnTop`, `putOnBottom` (with `random: true`) |
-| Moving | `move` (any zone to any zone, with `tapped`, `faceDown`, `underControlOf`, `attachTo`), `destroy`, `exile`, `sacrifice`, `bounce` (to owner's hand), `returnToBattlefield` |
+| Moving | `move` (any zone to any zone, with `tapped`, `faceDown`, `underControlOf`, `attachTo`), `destroy` (`noRegenerate: true` for "can't be regenerated", 701.19c), `exile`, `sacrifice`, `bounce` (to owner's hand), `returnToBattlefield` |
 | Making | `createToken` (definition + count), `copy` (a spell or permanent), `createEmblem` |
 | Numbers | `gainLife`, `loseLife`, `dealDamage`, `addCounters`, `removeCounters`, `addMana`, `payLife` |
 | State | `tap`, `untap`, `attach`, `phaseOut`, `exchangeControl`, `gainControl`, `transform`, `turnFaceUp` |

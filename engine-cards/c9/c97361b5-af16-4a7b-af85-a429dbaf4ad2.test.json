@@ -1,0 +1,134 @@
+{
+  "card": "c97361b5-af16-4a7b-af85-a429dbaf4ad2",
+  "name": "Mind Stone",
+  "tests": [
+    {
+      "name": "taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mind Stone"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Mind Stone"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Mind Stone"
+        }
+      ]
+    },
+    {
+      "name": "{1}, {T}, sacrifice: draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mind Stone",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mind Stone",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Mind Stone"
+              ]
+            },
+            {
+              "stack": 1
+            },
+            {
+              "tapped": "Island"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Mind Stone"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "can't draw without {1} to pay (its own mana can't pay: it taps as part of the cost)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mind Stone"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mind Stone",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mind Stone"
+          ]
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "event": "castRolledBack"
+        }
+      ]
+    }
+  ]
+}

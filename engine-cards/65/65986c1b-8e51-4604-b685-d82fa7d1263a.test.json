@@ -1,0 +1,272 @@
+{
+  "card": "65986c1b-8e51-4604-b685-d82fa7d1263a",
+  "name": "Skullclamp",
+  "tests": [
+    {
+      "name": "equip {1}: equipped creature gets +1/-1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Skullclamp",
+              "Ornithopter",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Skullclamp",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Ornithopter"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Skullclamp",
+          "to": "Ornithopter"
+        },
+        {
+          "chars": "Ornithopter",
+          "power": 1,
+          "toughness": 1
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "equipped to a 1-toughness creature: it dies, you draw two",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Skullclamp",
+              "Savannah Lions",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Skullclamp",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Savannah Lions"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ]
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "attached": "Skullclamp",
+          "to": null
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Skullclamp"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "equipped creature killed by damage: draw two",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Burst Lightning"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Grizzly Bears",
+              {
+                "card": "Skullclamp",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 3,
+              "toughness": 1
+            }
+          ]
+        },
+        {
+          "cast": "Burst Lightning"
+        },
+        {
+          "yes": false
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Burst Lightning"
+          ]
+        },
+        {
+          "librarySize": 8
+        }
+      ]
+    },
+    {
+      "name": "exiled, not dying: no cards",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Swords to Plowshares"
+            ],
+            "battlefield": [
+              "Plains",
+              "Grizzly Bears",
+              {
+                "card": "Skullclamp",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Swords to Plowshares"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "stack": 0
+        },
+        {
+          "life": [
+            43,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

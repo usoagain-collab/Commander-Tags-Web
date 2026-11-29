@@ -1,0 +1,228 @@
+{
+  "card": "fe83087d-c6c1-40be-9295-baaa1c6b2db1",
+  "name": "Mondrak, Glory Dominus",
+  "tests": [
+    {
+      "name": "tokens you create are doubled",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mondrak, Glory Dominus",
+              "Elder Gargaroth"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Elder Gargaroth": "player:1"
+          }
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Beast"
+          ],
+          "count": 4
+        },
+        {
+          "event": "tokenCreated",
+          "times": 2
+        }
+      ]
+    },
+    {
+      "name": "an opponent's tokens aren't doubled",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mondrak, Glory Dominus"
+            ]
+          },
+          {
+            "battlefield": [
+              "Elder Gargaroth"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Elder Gargaroth": "player:0"
+          }
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Beast"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "{1}{W}{W}, sacrifice two other artifacts and/or creatures: an indestructible counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mondrak, Glory Dominus",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Trinket",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mondrak, Glory Dominus",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket",
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Mondrak, Glory Dominus",
+                "Plains"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Trinket",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Mondrak, Glory Dominus",
+          "kind": "indestructible",
+          "is": 1
+        },
+        {
+          "keywords": "Mondrak, Glory Dominus",
+          "has": [
+            "indestructible"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "life": 40,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Phyrexian white paid with life: {1} and 4 life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mondrak, Glory Dominus",
+              "Island",
+              "Trinket",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mondrak, Glory Dominus",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Trinket",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Mondrak, Glory Dominus",
+          "kind": "indestructible",
+          "is": 1
+        },
+        {
+          "life": 36,
+          "seat": 0
+        }
+      ]
+    }
+  ]
+}

@@ -380,7 +380,7 @@ export type MoveOptions = {
  */
 export type ProposedEvent =
   | { kind: "move"; object: ObjectId; to: ZoneName; opts: MoveOptions; counters: Record<string, number>; created?: boolean }
-  | { kind: "destroy"; object: ObjectId }
+  | { kind: "destroy"; object: ObjectId; noRegenerate?: boolean } // 701.19c: "can't be regenerated"
   | { kind: "draw"; seat: Seat }
   | { kind: "damage"; source: ObjectId; to: Ref; amount: number; combat: boolean }
   | { kind: "gainLife"; seat: Seat; amount: number }

@@ -1,0 +1,79 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "ab1cc360-b9de-48d9-9983-4dfe4a7d2a37",
+  "name": "Arcane Denial",
+  "oracleHash": "ea93b2df18767cae",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "spell",
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "kind": "spell"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "forEach": {
+                "player": {
+                  "controllerOf": "$t"
+                },
+                "as": "p",
+                "do": [
+                  {
+                    "counter": "$t"
+                  },
+                  {
+                    "delayed": {
+                      "when": {
+                        "event": "beginStep",
+                        "step": "upkeep"
+                      },
+                      "effect": [
+                        {
+                          "choose": {
+                            "number": {
+                              "min": 0,
+                              "max": 2
+                            },
+                            "player": "$p",
+                            "prompt": "Draw up to two cards",
+                            "as": "n"
+                          }
+                        },
+                        {
+                          "draw": {
+                            "amount": "$n",
+                            "player": "$p"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "delayed": {
+                      "when": {
+                        "event": "beginStep",
+                        "step": "upkeep"
+                      },
+                      "effect": [
+                        {
+                          "draw": 1
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": "forEach over the spell's one controller binds that player, so the delayed trigger still knows them next turn (LKI lasts only this turn)."
+}

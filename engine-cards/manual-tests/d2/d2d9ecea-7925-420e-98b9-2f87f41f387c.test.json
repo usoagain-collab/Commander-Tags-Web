@@ -1,0 +1,231 @@
+{
+  "card": "d2d9ecea-7925-420e-98b9-2f87f41f387c",
+  "name": "Land Tax",
+  "tests": [
+    {
+      "name": "opponent has more lands: search up to three basics into your hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Land Tax",
+              "Plains"
+            ],
+            "library": [
+              "Plains",
+              "Island",
+              "Mountain",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Plains",
+                "Island",
+                "Mountain",
+                "Forest"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains",
+            "Island",
+            "Mountain"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Plains",
+            "Island",
+            "Mountain"
+          ]
+        },
+        {
+          "handSize": 3
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "reveal"
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "equal lands: no trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Land Tax",
+              "Plains",
+              "Plains"
+            ],
+            "library": [
+              "Plains",
+              "Island",
+              "Mountain",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 5
+        }
+      ]
+    },
+    {
+      "name": "you may decline the search",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Land Tax"
+            ],
+            "library": [
+              "Plains",
+              "Island",
+              "Mountain",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 5
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "only on your own upkeep",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Land Tax"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 0,
+          "seat": 0
+        }
+      ]
+    }
+  ]
+}

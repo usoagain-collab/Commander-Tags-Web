@@ -1,0 +1,77 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "07a0cba9-8768-4fd9-a3d5-b0f83b4bf8e8",
+  "name": "Chaos Warp",
+  "oracleHash": "d3cbf33eeb6f65ae",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "spell",
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "kind": "permanent"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "forEach": {
+                "player": {
+                  "ownerOf": "$t"
+                },
+                "as": "p",
+                "do": [
+                  {
+                    "move": {
+                      "object": "$t",
+                      "to": "library"
+                    }
+                  },
+                  {
+                    "shuffle": "$p"
+                  },
+                  {
+                    "reveal": {
+                      "top": 1,
+                      "player": "$p",
+                      "as": "top"
+                    }
+                  },
+                  {
+                    "if": {
+                      "exists": {
+                        "zone": "library",
+                        "is": "$top",
+                        "type": [
+                          "artifact",
+                          "battle",
+                          "creature",
+                          "enchantment",
+                          "land",
+                          "planeswalker"
+                        ]
+                      }
+                    },
+                    "then": [
+                      {
+                        "move": {
+                          "objects": "$top",
+                          "to": "battlefield",
+                          "underControlOf": "$p"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": "forEach over the one owner binds that player before the permanent leaves the battlefield."
+}

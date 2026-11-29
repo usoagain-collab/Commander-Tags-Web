@@ -1,0 +1,173 @@
+{
+  "card": "1bd3e453-aa21-4ee6-95c2-d6d920ee8e7a",
+  "name": "Terramorphic Expanse",
+  "tests": [
+    {
+      "name": "sacrifice: a basic land onto the battlefield tapped, then shuffle",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Terramorphic Expanse"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Breeding Pool",
+              "Forest",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Terramorphic Expanse",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Terramorphic Expanse"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "search"
+            },
+            {
+              "choices": [
+                "Forest",
+                "Swamp"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Breeding Pool"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "lacks": [
+            "Terramorphic Expanse"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Forest"
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "life": 40,
+          "seat": 0
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "no basic land in the library: finds nothing, still sacrificed",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Terramorphic Expanse"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Terramorphic Expanse",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Terramorphic Expanse"
+          ]
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "one activated ability and no mana ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Terramorphic Expanse"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "activations": "Terramorphic Expanse",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "refused": {
+            "mana": "Terramorphic Expanse"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "noEvent": "manaAdded"
+        }
+      ]
+    }
+  ]
+}

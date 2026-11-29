@@ -1,0 +1,177 @@
+{
+  "card": "c232d974-9c65-4bce-b045-e5a7cc0c62e0",
+  "name": "Idol of Oblivion",
+  "tests": [
+    {
+      "name": "no token created this turn: can't draw",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Idol of Oblivion"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Idol of Oblivion",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Idol of Oblivion",
+          "is": false
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "after creating a token this turn: {T}: draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Idol of Oblivion",
+              {
+                "card": "Gideon, Ally of Zendikar",
+                "counters": {
+                  "loyalty": 4
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Gideon, Ally of Zendikar",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Idol of Oblivion",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "tapped": "Idol of Oblivion"
+        },
+        {
+          "librarySize": 9
+        }
+      ]
+    },
+    {
+      "name": "{8},{T}, sacrifice: a 10/10 colorless Eldrazi token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Idol of Oblivion",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Idol of Oblivion",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Idol of Oblivion"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Eldrazi",
+          "power": 10,
+          "toughness": 10,
+          "colors": [],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Eldrazi"
+          ]
+        },
+        {
+          "event": "tokenCreated"
+        }
+      ]
+    },
+    {
+      "name": "{8} needs eight mana",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Idol of Oblivion",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Idol of Oblivion",
+            "ability": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Idol of Oblivion"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,30 +1,32 @@
-// PR 2 gates (the card language, dg-card/1):
-//   1. every hand-written card passes its tests, and each card has 2 or more tests that run now;
+// Card gates (PR 2, the card language dg-card/1; PR 6, the card compiler):
+//   1. every scripted card passes its tests, and each has 2 or more tests that run now;
 //   2. every script passes the schema check, and bad scripts are refused with clear errors;
-//   3. together the cards use every core block and every keyword at least once.
+//   3. together the cards use every core block and every keyword at least once;
+//   4. every card the compiler took on is either scripted or listed as manual with the blocks it needs,
+//      and each script names the oracle text it was written from (oracleHash), so errata shows up here.
 // Scripts and tests live in engine-cards/<first two characters of oracle id>/<oracle id>(.test).json.
-// engine-cards/printed.json stands in for the card_faces table until it is migrated.
+// engine-cards/printed.json holds the printed faces (exported from card_faces by `npm run compiler -- export`).
 /* eslint-disable @typescript-eslint/no-explicit-any -- reading JSON files */
 
+import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { face } from "./cards";
+import { buildPool, oracleSource, type ManualRecord, type Printed } from "./compiler/catalog";
+import { checkCard } from "./compiler/check";
 import { CORE_BLOCKS, KEYWORD_NAMES, BLOCK_BY_NAME } from "./lang/blocks";
-import { cardPool, runScenario, type CardTests } from "./lang/scenario";
+import { type CardTests } from "./lang/scenario";
 import type { CardScript, Json } from "./lang/script-types";
-import { tokenDef, TREASURE } from "./lang/tokens";
 import { formatErrors, validateScript } from "./lang/validate";
-import * as TC from "./test-cards";
-import type { CardDef, Color, Layout } from "./types";
 
 const ROOT = join(__dirname, "../../../engine-cards");
 
-type Printed = { oracleId: string; name: string; layout: Layout; faces: { name: string; manaCost: string | null; typeLine: string; oracleText: string; power?: string; toughness?: string; loyalty?: string; colors?: Color[] }[] };
 const printed: Printed[] = JSON.parse(readFileSync(join(ROOT, "printed.json"), "utf8"));
+const manual: ManualRecord[] = JSON.parse(readFileSync(join(ROOT, "manual.json"), "utf8"));
+const manualById = new Map(manual.map((m) => [m.oracleId, m]));
 
 const files = readdirSync(ROOT, { withFileTypes: true })
-  .filter((d) => d.isDirectory())
+  .filter((d) => d.isDirectory() && /^[0-9a-f]{2}$/.test(d.name))
   .flatMap((d) => readdirSync(join(ROOT, d.name)).map((f) => join(ROOT, d.name, f)));
 const scriptFiles = files.filter((f) => f.endsWith(".json") && !f.endsWith(".test.json"));
 const testFiles = files.filter((f) => f.endsWith(".test.json"));
@@ -34,46 +36,41 @@ for (const f of scriptFiles) {
   const raw = JSON.parse(readFileSync(f, "utf8"));
   scripts.set(raw.oracleId, { file: f, raw });
 }
-
-const defs: CardDef[] = printed.map((p) => {
-  const s = scripts.get(p.oracleId);
-  const v = s ? validateScript(s.raw, { name: p.name, faces: p.faces.length }) : null;
-  return {
-    oracleId: p.oracleId,
-    layout: p.layout,
-    faces: p.faces.map((f) => face({ name: f.name, typeLine: f.typeLine, manaCost: f.manaCost, oracleText: f.oracleText, power: f.power ?? null, toughness: f.toughness ?? null, loyalty: f.loyalty ?? null, colors: f.colors })),
-    script: v?.ok ? v.script : null,
-  };
-});
-
-// Plain cards the tests use around the scripted ones (no abilities).
-const plain = (name: string, typeLine: string, manaCost: string | null, pt?: string): CardDef => ({
-  oracleId: `test-${name}`,
-  layout: "normal",
-  faces: [face({ name, typeLine, manaCost, power: pt?.split("/")[0] ?? null, toughness: pt?.split("/")[1] ?? null })],
-  script: null,
-});
-const FILLER: CardDef[] = [
-  TC.PLAINS, TC.ISLAND, TC.SWAMP, TC.MOUNTAIN, TC.FOREST, TC.BEARS, TC.SAVANNAH_LIONS, TC.HILL_GIANT, TC.ORNITHOPTER, TC.COLOSSUS, TC.QUICK_SPELL,
-  plain("Blue Drake", "Creature — Drake", "{1}{U}", "1/1"),
-  plain("Dusk Imp", "Creature — Imp", "{2}{B}", "2/1"),
-  plain("Trinket", "Artifact", "{1}"),
-  tokenDef(TREASURE),
-];
-const pool = cardPool([...FILLER, ...defs]);
-
+const pool = buildPool(printed, new Map([...scripts].map(([id, s]) => [id, s.raw])));
 const suites: CardTests[] = testFiles.map((f) => JSON.parse(readFileSync(f, "utf8")));
+const suiteById = new Map(suites.map((s) => [s.card, s]));
+const hash = (text: string) => createHash("sha256").update(text).digest("hex").slice(0, 16);
+
+// ---------------------------------------------------------------- gate 4: every card is scripted or manual
+
+describe("the compiler's cards", () => {
+  it("every printed card has a script or a manual record, never both", () => {
+    const neither = printed.filter((p) => !scripts.has(p.oracleId) && !manualById.has(p.oracleId)).map((p) => p.name);
+    const both = printed.filter((p) => scripts.has(p.oracleId) && manualById.has(p.oracleId)).map((p) => p.name);
+    expect(neither).toEqual([]);
+    expect(both).toEqual([]);
+  });
+  it("every script and test file belongs to a printed card", () => {
+    const known = new Set(printed.map((p) => p.oracleId));
+    expect([...scripts.keys()].filter((id) => !known.has(id))).toEqual([]);
+    expect(suites.map((s) => s.card).filter((id) => !known.has(id) || !scripts.has(id))).toEqual([]);
+  });
+  it("every manual card names what it is missing", () => {
+    expect(manual.filter((m) => !m.missing.length || !m.why).map((m) => m.name)).toEqual([]);
+  });
+  it("every script was written from the current oracle text", () => {
+    const stale = printed
+      .filter((p) => scripts.has(p.oracleId))
+      .filter((p) => (scripts.get(p.oracleId)!.raw as CardScript).oracleHash !== hash(oracleSource(p)))
+      .map((p) => p.name);
+    expect(stale).toEqual([]);
+  });
+});
 
 // ---------------------------------------------------------------- gate 2: schema
 
 describe("every script passes the schema check", () => {
-  it("has a script and a test file for every printed card, and nothing else", () => {
-    expect(scripts.size).toBe(printed.length);
-    expect(suites.length).toBe(printed.length);
-    for (const p of printed) expect(scripts.has(p.oracleId), p.name).toBe(true);
-    for (const s of suites) expect(scripts.has(s.card), s.card).toBe(true);
-  });
-  for (const p of printed) {
+  for (const p of printed.filter((x) => scripts.has(x.oracleId))) {
     it(p.name, () => {
       const s = scripts.get(p.oracleId)!;
       const v = validateScript(s.raw, { name: p.name, faces: p.faces.length });
@@ -85,23 +82,12 @@ describe("every script passes the schema check", () => {
 
 // ---------------------------------------------------------------- gate 1: each card's tests
 
-describe("every hand-written card passes its tests", () => {
-  for (const suite of suites) {
-    const name = printed.find((p) => p.oracleId === suite.card)?.name ?? suite.card;
-    describe(name, () => {
-      it("has at least 2 tests that run now", () => {
-        expect(suite.tests.filter((t) => !t.pending).length).toBeGreaterThanOrEqual(2);
-      });
-      for (const t of suite.tests) {
-        if (t.pending) {
-          it.todo(`${t.name} (${t.pending})`);
-          continue;
-        }
-        it(t.name, () => {
-          const r = runScenario(pool, t);
-          expect(r.failures.join("\n")).toBe("");
-        });
-      }
+describe("every scripted card passes its tests", () => {
+  for (const p of printed.filter((x) => scripts.has(x.oracleId))) {
+    it(p.name, () => {
+      const r = checkCard(pool, p, scripts.get(p.oracleId)!.raw, suiteById.get(p.oracleId), undefined);
+      expect(r.problems.join("\n")).toBe("");
+      expect(r.status).toBe("automated");
     });
   }
 });

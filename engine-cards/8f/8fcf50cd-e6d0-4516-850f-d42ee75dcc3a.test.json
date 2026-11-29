@@ -1,0 +1,177 @@
+{
+  "card": "8fcf50cd-e6d0-4516-850f-d42ee75dcc3a",
+  "name": "Expedition Map",
+  "tests": [
+    {
+      "name": "{2}, {T}, sacrifice: a land card to your hand, then shuffle",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Expedition Map",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Forest",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Expedition Map",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Expedition Map"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "shuffle"
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "no land in the library: nothing found, the Map is still gone",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Expedition Map",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Expedition Map",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Expedition Map"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "finds a nonbasic land too, at instant speed",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Expedition Map",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Hill Giant",
+              "Command Tower"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "activate": "Expedition Map",
+          "ability": 0,
+          "seat": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Command Tower"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Command Tower"
+          ]
+        },
+        {
+          "librarySize": 1,
+          "seat": 0
+        }
+      ]
+    }
+  ]
+}

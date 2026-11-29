@@ -1,0 +1,173 @@
+{
+  "card": "9b271430-f53d-42d6-a547-2f286dd9bcb6",
+  "name": "Putrefy",
+  "tests": [
+    {
+      "name": "destroy target creature",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Putrefy"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Putrefy"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Putrefy"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "destroy target artifact; enchantments aren't targets",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Putrefy"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Charm Bauble"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Putrefy"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket"
+              ],
+              "notChoices": [
+                "Charm Bauble"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Charm Bauble"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "it can't be regenerated",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Putrefy"
+            ],
+            "battlefield": [
+              "Drudge Skeletons",
+              "Swamp",
+              "Swamp",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Drudge Skeletons",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Putrefy"
+        },
+        {
+          "targets": [
+            "Drudge Skeletons"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Drudge Skeletons"
+          ]
+        },
+        {
+          "noEvent": "regenerated"
+        }
+      ]
+    }
+  ]
+}

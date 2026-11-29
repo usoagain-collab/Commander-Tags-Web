@@ -1,0 +1,225 @@
+{
+  "card": "5f15125e-ae89-471e-b055-226a783bc7c1",
+  "name": "Aetherflux Reservoir",
+  "tests": [
+    {
+      "name": "each spell gains 1 life per spell cast this turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Aetherflux Reservoir",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": 41,
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            43,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "spells cast before it arrived still count",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought",
+              "Aetherflux Reservoir",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Aetherflux Reservoir"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": 40,
+              "seat": 0
+            },
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            43,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pay 50 life: 50 damage to any target",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Aetherflux Reservoir"
+            ],
+            "life": 51
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Aetherflux Reservoir",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "life": 1,
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            1,
+            -10
+          ]
+        },
+        {
+          "lost": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "can't pay 50 life with 49",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Aetherflux Reservoir"
+            ],
+            "life": 49
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Aetherflux Reservoir",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            49,
+            40
+          ]
+        },
+        {
+          "event": "castRolledBack"
+        }
+      ]
+    }
+  ]
+}

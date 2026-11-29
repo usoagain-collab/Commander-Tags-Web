@@ -1,0 +1,199 @@
+{
+  "card": "27e0948b-9916-473b-8d8c-a51bdfbc7457",
+  "name": "Underworld Breach",
+  "tests": [
+    {
+      "name": "escape: cast a card from your graveyard for its cost plus exiling three other cards",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Underworld Breach",
+              "Plains"
+            ],
+            "graveyard": [
+              "Swords to Plowshares",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Swords to Plowshares"
+              }
+            }
+          ]
+        },
+        {
+          "cast": "Swords to Plowshares",
+          "via": "escape"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "choose": [
+            "Island",
+            "Island",
+            "Island"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant",
+            "Island"
+          ],
+          "count": 4
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Swords to Plowshares"
+          ],
+          "count": 2
+        },
+        {
+          "life": [
+            40,
+            43
+          ]
+        },
+        {
+          "tapped": "Plains"
+        }
+      ]
+    },
+    {
+      "name": "fewer than three other cards: no escape",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Underworld Breach",
+              "Plains"
+            ],
+            "graveyard": [
+              "Swords to Plowshares",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Swords to Plowshares"
+          },
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "sacrificed at the beginning of the end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Underworld Breach"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Underworld Breach"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "without Breach, graveyard cards can't be cast",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Plains"
+            ],
+            "graveyard": [
+              "Swords to Plowshares",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Swords to Plowshares"
+          },
+          "is": false
+        }
+      ]
+    }
+  ]
+}

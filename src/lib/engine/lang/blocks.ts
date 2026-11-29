@@ -90,7 +90,7 @@ export const BLOCKS: BlockDef[] = [
     { ...OBJ, to: f("zone", true), tapped: f("bool"), faceDown: f("bool"), underControlOf: f("player"), position: f("string", false, ["top", "bottom"]), ...AS },
     { oneOf: ["object", "objects", "select"] },
   ),
-  block("destroy", "moving", "701.8", "now", { ...OBJ, ...AS }, { shorthand: "object", oneOf: ["object", "objects", "select"] }),
+  block("destroy", "moving", "701.8, 701.19c", "now", { ...OBJ, noRegenerate: f("bool"), ...AS }, { shorthand: "object", oneOf: ["object", "objects", "select"] }),
   block("exile", "moving", "406.2", "now", { ...OBJ, faceDown: f("bool"), ...AS }, { shorthand: "object", oneOf: ["object", "objects", "select"] }),
   block("sacrifice", "moving", "701.21", "now", { ...OBJ, count: f("count"), player: f("player"), ...AS }, { shorthand: "object", oneOf: ["object", "objects", "select"] }),
   block("bounce", "moving", "400.7", "now", { ...OBJ }, { shorthand: "object", oneOf: ["object", "objects", "select"] }),

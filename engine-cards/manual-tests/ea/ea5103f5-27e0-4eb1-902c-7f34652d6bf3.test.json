@@ -1,0 +1,164 @@
+{
+  "card": "ea5103f5-27e0-4eb1-902c-7f34652d6bf3",
+  "name": "Orcish Bowmasters",
+  "tests": [
+    {
+      "name": "enters: 1 damage to any target, then amass Orcs 1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Orcish Bowmasters"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Orcish Bowmasters"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "counters": "Orc Army",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Orc Army",
+          "power": 1,
+          "toughness": 1,
+          "subtypes": [
+            "Orc",
+            "Army"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "an opponent drawing outside their draw step triggers it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Orcish Bowmasters"
+            ]
+          },
+          {
+            "hand": [
+              "Consider"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Consider",
+          "seat": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "arrange": {
+            "top": [
+              "Island"
+            ]
+          }
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "counters": "Orc Army",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "handSize": 1,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "an opponent's first draw in their draw step doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Orcish Bowmasters"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 1
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "lacks": [
+            "Orc Army"
+          ]
+        }
+      ]
+    }
+  ]
+}

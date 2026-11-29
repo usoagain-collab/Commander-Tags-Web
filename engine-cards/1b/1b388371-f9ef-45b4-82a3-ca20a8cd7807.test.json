@@ -1,0 +1,216 @@
+{
+  "card": "1b388371-f9ef-45b4-82a3-ca20a8cd7807",
+  "name": "Dovin's Veto",
+  "tests": [
+    {
+      "name": "counters a noncreature spell",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dovin's Veto"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Dovin's Veto"
+        },
+        {
+          "targets": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "event": "countered"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Dovin's Veto"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "can't be countered",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dovin's Veto"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought",
+              "Counterspell"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Dovin's Veto"
+        },
+        {
+          "targets": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Counterspell",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Dovin's Veto"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "event": "cantBeCountered"
+            },
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Quick Thought",
+            "Counterspell"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Dovin's Veto"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "creature spells aren't legal targets",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dovin's Veto"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Dovin's Veto"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Dovin's Veto"
+          ]
+        },
+        {
+          "stack": 1
+        }
+      ]
+    }
+  ]
+}

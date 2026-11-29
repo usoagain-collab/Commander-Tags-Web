@@ -1,0 +1,136 @@
+{
+  "card": "1cb0610b-a731-42c2-b93f-0a29f63cebf4",
+  "name": "Thrill of Possibility",
+  "tests": [
+    {
+      "name": "discard a card as a cost, draw two",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Thrill of Possibility",
+              "Hill Giant",
+              "Forest"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Thrill of Possibility"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Hill Giant",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Hill Giant"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Grizzly Bears",
+            "Savannah Lions"
+          ],
+          "count": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Thrill of Possibility"
+          ]
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "with no other card in hand it can't be cast",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Thrill of Possibility"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Thrill of Possibility"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Thrill of Possibility"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+{
+  "card": "04b7362d-0490-4cb0-b5d7-2a7732f659ce",
+  "name": "Bojuka Bog",
+  "tests": [
+    {
+      "name": "enters tapped and exiles target player's graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bojuka Bog"
+            ],
+            "graveyard": [
+              "Savannah Lions"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Bojuka Bog"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "player:0",
+                "player:1"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Bojuka Bog"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "zone": "exile",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Savannah Lions"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "taps for {B}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bojuka Bog"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Bojuka Bog"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "may target its controller",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bojuka Bog"
+            ],
+            "graveyard": [
+              "Savannah Lions"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Bojuka Bog"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "zone": "exile",
+          "seat": 0,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+{
+  "card": "0a79237e-0811-4a8a-bd4d-db3ca91bff22",
+  "name": "Everflowing Chalice",
+  "tests": [
+    {
+      "name": "kicked twice: two charge counters, taps for {C}{C}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Everflowing Chalice"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Everflowing Chalice"
+        },
+        {
+          "number": 2
+        },
+        {
+          "resolve": true
+        },
+        {
+          "mana": "Everflowing Chalice"
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Everflowing Chalice",
+          "kind": "charge",
+          "is": 2
+        },
+        {
+          "pool": {
+            "C": 2
+          }
+        },
+        {
+          "tapped": "Swamp"
+        }
+      ]
+    },
+    {
+      "name": "not kicked: no counters, taps for nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Everflowing Chalice"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Everflowing Chalice"
+        },
+        {
+          "number": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Everflowing Chalice"
+          ]
+        },
+        {
+          "counters": "Everflowing Chalice",
+          "kind": "charge",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "taps for {C} per charge counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Everflowing Chalice",
+                "counters": {
+                  "charge": 3
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Everflowing Chalice"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 3
+          }
+        }
+      ]
+    },
+    {
+      "name": "kicking more times than you can pay rolls the cast back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Everflowing Chalice"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Everflowing Chalice"
+        },
+        {
+          "number": 2
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Everflowing Chalice"
+          ]
+        }
+      ]
+    }
+  ]
+}

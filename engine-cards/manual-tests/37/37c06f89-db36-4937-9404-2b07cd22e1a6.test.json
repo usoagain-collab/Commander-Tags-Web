@@ -1,0 +1,249 @@
+{
+  "card": "37c06f89-db36-4937-9404-2b07cd22e1a6",
+  "name": "Dawn's Truce",
+  "tests": [
+    {
+      "name": "no gift: your permanents gain hexproof, not indestructible",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dawn's Truce"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Dawn's Truce"
+        },
+        {
+          "yes": false
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "hexproof"
+          ],
+          "lacks": [
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "Plains@0",
+          "has": [
+            "hexproof"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "hexproof"
+          ]
+        },
+        {
+          "handSize": 0,
+          "seat": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Dawn's Truce"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "gift promised: the opponent draws, and your permanents also gain indestructible",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dawn's Truce",
+              "Wrath of God"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Dawn's Truce"
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "handSize": 1,
+              "seat": 1
+            },
+            {
+              "librarySize": 9,
+              "seat": 1
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "hexproof",
+                "indestructible"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Wrath of God"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "you gain hexproof: an opponent can't target you",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dawn's Truce"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "hand": [
+              "Brain Freeze"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Dawn's Truce"
+        },
+        {
+          "yes": false
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Brain Freeze",
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "player:1"
+          ],
+          "notChoices": [
+            "player:0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "it ends at end of turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dawn's Truce"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Dawn's Truce"
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "hexproof",
+            "indestructible"
+          ]
+        }
+      ]
+    }
+  ]
+}

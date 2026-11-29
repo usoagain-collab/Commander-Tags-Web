@@ -1,0 +1,177 @@
+{
+  "card": "34bcc217-dd91-45a0-90d7-a94d02f1f317",
+  "name": "Growth Spiral",
+  "tests": [
+    {
+      "name": "draw a card, then put a land from hand onto the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Growth Spiral",
+              "Mountain"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island"
+            ],
+            "library": [
+              "Hill Giant",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Growth Spiral"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Mountain"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Mountain"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mountain"
+          ],
+          "count": 3
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Growth Spiral"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the land it puts down isn't your land drop",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Growth Spiral",
+              "Mountain",
+              "Plains"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Growth Spiral"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Mountain"
+          ]
+        },
+        {
+          "play": "Plains"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mountain",
+            "Plains"
+          ],
+          "count": 4
+        },
+        {
+          "event": "landPlayed",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "the land is optional",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Growth Spiral",
+              "Mountain"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Growth Spiral"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": []
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Mountain",
+            "Island"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        }
+      ]
+    }
+  ]
+}

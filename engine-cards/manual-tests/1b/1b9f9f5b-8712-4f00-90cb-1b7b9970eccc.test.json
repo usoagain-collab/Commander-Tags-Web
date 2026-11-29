@@ -1,0 +1,205 @@
+{
+  "card": "1b9f9f5b-8712-4f00-90cb-1b7b9970eccc",
+  "name": "Sevinne's Reclamation",
+  "tests": [
+    {
+      "name": "returns a permanent card with mana value 3 or less to the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sevinne's Reclamation"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Slow Thought"
+            ]
+          },
+          {
+            "graveyard": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sevinne's Reclamation"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Slow Thought",
+                "Savannah Lions"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Slow Thought",
+            "Sevinne's Reclamation"
+          ],
+          "count": 3
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "a land card (mana value 0) can be returned",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sevinne's Reclamation"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "graveyard": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sevinne's Reclamation"
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Sevinne's Reclamation"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "flashback from the graveyard: copy it with a new target, then it's exiled",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Sevinne's Reclamation",
+              "Grizzly Bears",
+              "Trinket"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sevinne's Reclamation",
+          "via": "flashback"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Sevinne's Reclamation"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [],
+          "count": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,213 @@
+{
+  "card": "17b60106-a4c7-410a-8ac3-ec8e74e29a7c",
+  "name": "Mystic Sanctuary",
+  "tests": [
+    {
+      "name": "it's an Island: taps for {U}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mystic Sanctuary"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Mystic Sanctuary",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1
+          }
+        },
+        {
+          "chars": "Mystic Sanctuary",
+          "subtypes": [
+            "Island"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "with three other Islands it enters untapped and puts an instant or sorcery on top",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mystic Sanctuary"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Quick Thought",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Mystic Sanctuary"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Mystic Sanctuary",
+              "is": false
+            },
+            {
+              "choices": [
+                "Quick Thought"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo",
+              "purpose": "may"
+            }
+          ]
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "top": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "librarySize": 11
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "lacks": [
+            "Quick Thought"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the may can be declined",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mystic Sanctuary"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Slow Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Mystic Sanctuary"
+        },
+        {
+          "targets": [
+            "Slow Thought"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Slow Thought"
+          ]
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "with two other Islands it enters tapped and nothing triggers",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mystic Sanctuary"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Forest"
+            ],
+            "graveyard": [
+              "Quick Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Mystic Sanctuary"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Mystic Sanctuary"
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "decision": "priority"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "card": "657243dd-e479-4f4b-99d2-09b55d833a35",
+  "name": "Gruul Turf",
+  "tests": [
+    {
+      "name": "enters tapped, returns another land to hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gruul Turf"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Gruul Turf"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Gruul Turf"
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 0
+            },
+            {
+              "choices": [
+                "Mountain",
+                "Gruul Turf"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Mountain"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Mountain"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Gruul Turf"
+          ],
+          "lacks": [
+            "Mountain"
+          ]
+        },
+        {
+          "tapped": "Gruul Turf"
+        }
+      ]
+    },
+    {
+      "name": "with no other land it returns itself; an opponent's land isn't offered",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gruul Turf"
+            ]
+          },
+          {
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Gruul Turf"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Gruul Turf"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Mountain"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "taps for {R}{G}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gruul Turf"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Gruul Turf"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1,
+            "G": 1,
+            "C": 0
+          }
+        }
+      ]
+    }
+  ]
+}

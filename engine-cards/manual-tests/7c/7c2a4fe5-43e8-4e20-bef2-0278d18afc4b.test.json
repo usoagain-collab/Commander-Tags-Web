@@ -1,0 +1,201 @@
+{
+  "card": "7c2a4fe5-43e8-4e20-bef2-0278d18afc4b",
+  "name": "Shifting Woodland",
+  "tests": [
+    {
+      "name": "enters untapped with a Forest, taps for {G}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Shifting Woodland"
+            ],
+            "battlefield": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Shifting Woodland"
+        },
+        {
+          "mana": "Shifting Woodland",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "enters tapped without a Forest",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Shifting Woodland"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Shifting Woodland"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Shifting Woodland"
+        }
+      ]
+    },
+    {
+      "name": "delirium: becomes a copy of a permanent card in your graveyard until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shifting Woodland",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Forest",
+              "Grizzly Bears",
+              "Trinket",
+              "Quick Thought"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Shifting Woodland",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Trinket",
+                "Forest@0"
+              ],
+              "notChoices": [
+                "Quick Thought",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Shifting Woodland",
+              "name": "Grizzly Bears",
+              "power": 2,
+              "toughness": 2,
+              "types": [
+                "Creature"
+              ],
+              "notTypes": [
+                "Land"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Shifting Woodland",
+          "name": "Shifting Woodland",
+          "types": [
+            "Land"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "without four card types in your graveyard it can't be activated",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shifting Woodland",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Forest",
+              "Grizzly Bears",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Shifting Woodland",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Shifting Woodland",
+          "name": "Shifting Woodland"
+        }
+      ]
+    }
+  ]
+}

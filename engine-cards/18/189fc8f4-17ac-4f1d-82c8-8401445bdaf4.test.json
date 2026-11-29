@@ -1,0 +1,154 @@
+{
+  "card": "189fc8f4-17ac-4f1d-82c8-8401445bdaf4",
+  "name": "Azorius Chancery",
+  "tests": [
+    {
+      "name": "enters tapped, returns another land to hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Azorius Chancery"
+            ],
+            "battlefield": [
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Azorius Chancery"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Azorius Chancery"
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 0
+            },
+            {
+              "choices": [
+                "Plains",
+                "Azorius Chancery"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Azorius Chancery"
+          ],
+          "lacks": [
+            "Plains"
+          ]
+        },
+        {
+          "tapped": "Azorius Chancery"
+        }
+      ]
+    },
+    {
+      "name": "with no other land it returns itself; an opponent's land isn't offered",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Azorius Chancery"
+            ]
+          },
+          {
+            "battlefield": [
+              "Plains"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Azorius Chancery"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Azorius Chancery"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Plains"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "taps for {W}{U}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Azorius Chancery"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Azorius Chancery"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "W": 1,
+            "U": 1,
+            "C": 0
+          }
+        }
+      ]
+    }
+  ]
+}

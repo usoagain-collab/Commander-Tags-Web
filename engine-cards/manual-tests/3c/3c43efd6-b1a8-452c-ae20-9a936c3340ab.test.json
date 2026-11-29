@@ -1,0 +1,170 @@
+{
+  "card": "3c43efd6-b1a8-452c-ae20-9a936c3340ab",
+  "name": "Treasure Vault",
+  "tests": [
+    {
+      "name": "taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Treasure Vault"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Treasure Vault"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Treasure Vault"
+        }
+      ]
+    },
+    {
+      "name": "it's an artifact land",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Treasure Vault"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Treasure Vault",
+          "types": [
+            "Artifact",
+            "Land"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "X = 2: pay {4}, tap and sacrifice, two Treasures",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Treasure Vault",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Treasure Vault",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseX"
+            }
+          ]
+        },
+        {
+          "x": 2
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Treasure Vault"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure",
+            "Island"
+          ],
+          "lacks": [
+            "Treasure Vault"
+          ],
+          "count": 6
+        },
+        {
+          "event": "tokenCreated",
+          "times": 2
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "X = 0: sacrificed for nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Treasure Vault"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Treasure Vault",
+          "ability": 0
+        },
+        {
+          "x": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Treasure Vault"
+          ]
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    }
+  ]
+}

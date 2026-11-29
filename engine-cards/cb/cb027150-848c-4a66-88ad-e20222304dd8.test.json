@@ -1,0 +1,260 @@
+{
+  "card": "cb027150-848c-4a66-88ad-e20222304dd8",
+  "name": "Scalding Tarn",
+  "tests": [
+    {
+      "name": "pay 1 life, sacrifice: Island onto the battlefield untapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Scalding Tarn"
+            ],
+            "library": [
+              "Forest",
+              "Island",
+              "Grizzly Bears",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Scalding Tarn",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "life": 39,
+              "seat": 0
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Scalding Tarn"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "search"
+            },
+            {
+              "choices": [
+                "Island",
+                "Mountain"
+              ],
+              "notChoices": [
+                "Forest",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Island"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Island"
+          ],
+          "lacks": [
+            "Scalding Tarn"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        },
+        {
+          "life": 39,
+          "seat": 0
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "finds a Mountain card too",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Scalding Tarn"
+            ],
+            "library": [
+              "Mountain",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Scalding Tarn",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Mountain"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mountain"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "nothing to find: the life and the land are still paid",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Scalding Tarn"
+            ],
+            "library": [
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Scalding Tarn",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Scalding Tarn"
+          ]
+        },
+        {
+          "life": 39,
+          "seat": 0
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "finds a nonbasic with the land type (Steam Vents)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Scalding Tarn"
+            ],
+            "library": [
+              "Forest",
+              "Steam Vents"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Scalding Tarn",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Steam Vents"
+              ],
+              "notChoices": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Steam Vents"
+          ]
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Steam Vents"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Steam Vents"
+        },
+        {
+          "life": 39,
+          "seat": 0
+        }
+      ]
+    }
+  ]
+}

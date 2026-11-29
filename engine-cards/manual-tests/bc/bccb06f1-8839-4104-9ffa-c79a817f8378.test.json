@@ -1,0 +1,147 @@
+{
+  "card": "bccb06f1-8839-4104-9ffa-c79a817f8378",
+  "name": "Jet Medallion",
+  "tests": [
+    {
+      "name": "Black spells you cast cost {1} less",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dusk Imp"
+            ],
+            "battlefield": [
+              "Jet Medallion",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Dusk Imp"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Dusk Imp"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "doesn't reduce colored mana: {1}{B} still needs {B}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Zombie Thrall"
+            ],
+            "battlefield": [
+              "Jet Medallion"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Zombie Thrall"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Zombie Thrall"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "spells of another color cost full price",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Jet Medallion",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "an opponent's spells aren't reduced",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Jet Medallion"
+            ]
+          },
+          {
+            "hand": [
+              "Dusk Imp"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Dusk Imp"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Dusk Imp"
+          ]
+        }
+      ]
+    }
+  ]
+}

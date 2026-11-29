@@ -1,0 +1,133 @@
+{
+  "card": "3bc46467-323f-4cbf-9d0a-f3d2ae3c3a34",
+  "name": "Bender's Waterskin",
+  "tests": [
+    {
+      "name": "taps for one mana of any color",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bender's Waterskin"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Bender's Waterskin",
+          "color": "B"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1
+          }
+        },
+        {
+          "tapped": "Bender's Waterskin"
+        }
+      ]
+    },
+    {
+      "name": "untaps during another player's untap step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Bender's Waterskin",
+                "tapped": true
+              },
+              {
+                "card": "Forest",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Bender's Waterskin",
+          "is": false
+        },
+        {
+          "tapped": "Forest@0",
+          "is": true
+        }
+      ]
+    },
+    {
+      "name": "untaps in each other player's untap step (three players)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Bender's Waterskin",
+                "tapped": true
+              }
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "tapped": "Bender's Waterskin",
+              "is": false
+            }
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "mana": "Bender's Waterskin",
+          "seat": 0,
+          "color": "U"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Bender's Waterskin"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 2,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Bender's Waterskin",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,194 @@
+{
+  "card": "f82a4e85-526d-4456-b700-7760043a31be",
+  "name": "Viscera Seer",
+  "tests": [
+    {
+      "name": "sacrifice a creature: scry 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Viscera Seer",
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Forest",
+              "Mountain",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Viscera Seer",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Viscera Seer",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Grizzly Bears"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "arrange",
+              "purpose": "scry"
+            }
+          ]
+        },
+        {
+          "arrange": {
+            "bottom": [
+              "Forest"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "bottom": "Forest"
+        },
+        {
+          "top": [
+            "Mountain",
+            "Island"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Viscera Seer"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "it can sacrifice itself, even summoning sick",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Viscera Seer",
+                "sick": true
+              },
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Forest",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Viscera Seer",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Viscera Seer"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "arrange": {
+            "top": [
+              "Forest"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Viscera Seer"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "top": [
+            "Forest",
+            "Mountain"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "an opponent's creature can't be sacrificed",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Viscera Seer"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Viscera Seer",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "notChoices": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,260 @@
+{
+  "card": "ef86989d-ce80-4e55-aece-7d11710eeffa",
+  "name": "Polluted Delta",
+  "tests": [
+    {
+      "name": "pay 1 life, sacrifice: Island onto the battlefield untapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Polluted Delta"
+            ],
+            "library": [
+              "Forest",
+              "Island",
+              "Grizzly Bears",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Polluted Delta",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "life": 39,
+              "seat": 0
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Polluted Delta"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "search"
+            },
+            {
+              "choices": [
+                "Island",
+                "Swamp"
+              ],
+              "notChoices": [
+                "Forest",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Island"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Island"
+          ],
+          "lacks": [
+            "Polluted Delta"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        },
+        {
+          "life": 39,
+          "seat": 0
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "finds a Swamp card too",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Polluted Delta"
+            ],
+            "library": [
+              "Swamp",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Polluted Delta",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Swamp"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Swamp"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Swamp",
+          "is": false
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "nothing to find: the life and the land are still paid",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Polluted Delta"
+            ],
+            "library": [
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Polluted Delta",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Polluted Delta"
+          ]
+        },
+        {
+          "life": 39,
+          "seat": 0
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "finds a nonbasic with the land type (Watery Grave)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Polluted Delta"
+            ],
+            "library": [
+              "Forest",
+              "Watery Grave"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Polluted Delta",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Watery Grave"
+              ],
+              "notChoices": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Watery Grave"
+          ]
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Watery Grave"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Watery Grave"
+        },
+        {
+          "life": 39,
+          "seat": 0
+        }
+      ]
+    }
+  ]
+}

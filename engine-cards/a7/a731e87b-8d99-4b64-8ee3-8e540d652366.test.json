@@ -1,0 +1,292 @@
+{
+  "card": "a731e87b-8d99-4b64-8ee3-8e540d652366",
+  "name": "Malakir Rebirth // Malakir Mire",
+  "tests": [
+    {
+      "name": "you lose 2 life; when the creature dies it comes back tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Malakir Rebirth",
+              "Wrath of God"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Malakir Rebirth",
+          "face": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                38,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Wrath of God"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Malakir Rebirth",
+            "Wrath of God"
+          ]
+        },
+        {
+          "life": [
+            38,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "an opponent's creature returns under its owner's control; you still lose the life",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Malakir Rebirth",
+              "Wrath of God"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Malakir Rebirth",
+          "face": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Wrath of God"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Hill Giant"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "life": [
+            38,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the ability lasts until end of turn only",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Malakir Rebirth",
+              "Wrath of God"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Malakir Rebirth",
+          "face": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Wrath of God"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Malakir Mire: played as a land it enters tapped and taps for {B}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Malakir Rebirth"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Malakir Rebirth",
+          "face": 1
+        },
+        {
+          "check": [
+            {
+              "tapped": "Malakir Rebirth"
+            },
+            {
+              "face": "Malakir Rebirth",
+              "is": 1
+            },
+            {
+              "chars": "Malakir Rebirth",
+              "types": [
+                "Land"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Malakir Rebirth",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1
+          }
+        }
+      ]
+    }
+  ]
+}

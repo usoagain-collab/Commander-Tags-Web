@@ -1,0 +1,166 @@
+{
+  "card": "bd16434d-55ea-4c5a-a9ef-752971a4af16",
+  "name": "Despark",
+  "tests": [
+    {
+      "name": "exiles a permanent with mana value 4",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Despark"
+            ],
+            "battlefield": [
+              "Plains",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Despark"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Despark"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "mana value 3 or less isn't a legal target",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Despark"
+            ],
+            "battlefield": [
+              "Plains",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Ruby Golem",
+              "Big Colossus",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Despark"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Big Colossus"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Ruby Golem",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears",
+            "Ruby Golem",
+            "Forest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "nothing with mana value 4 or greater: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Despark"
+            ],
+            "battlefield": [
+              "Plains",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Despark"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Despark"
+          ]
+        }
+      ]
+    }
+  ]
+}

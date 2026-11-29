@@ -1,0 +1,129 @@
+{
+  "card": "a54f0869-94c8-42af-9080-166efb9486a4",
+  "name": "Gamble",
+  "tests": [
+    {
+      "name": "search a card into hand; with nothing else in hand it's the card discarded",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gamble"
+            ],
+            "battlefield": [
+              "Mountain"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Gamble"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            },
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Hill Giant",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Gamble"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "one card of the hand is discarded at random",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gamble",
+              "Plains",
+              "Swamp"
+            ],
+            "battlefield": [
+              "Mountain"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Gamble"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Gamble"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "decision": "priority"
+        }
+      ]
+    }
+  ]
+}

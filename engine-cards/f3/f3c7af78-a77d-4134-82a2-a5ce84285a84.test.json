@@ -1,0 +1,260 @@
+{
+  "card": "f3c7af78-a77d-4134-82a2-a5ce84285a84",
+  "name": "Flooded Strand",
+  "tests": [
+    {
+      "name": "pay 1 life, sacrifice: Plains onto the battlefield untapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Flooded Strand"
+            ],
+            "library": [
+              "Swamp",
+              "Plains",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Flooded Strand",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "life": 39,
+              "seat": 0
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Flooded Strand"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "search"
+            },
+            {
+              "choices": [
+                "Plains",
+                "Island"
+              ],
+              "notChoices": [
+                "Swamp",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ],
+          "lacks": [
+            "Flooded Strand"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        },
+        {
+          "life": 39,
+          "seat": 0
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "finds a Island card too",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Flooded Strand"
+            ],
+            "library": [
+              "Island",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Flooded Strand",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Island"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Island"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "nothing to find: the life and the land are still paid",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Flooded Strand"
+            ],
+            "library": [
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Flooded Strand",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Flooded Strand"
+          ]
+        },
+        {
+          "life": 39,
+          "seat": 0
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "finds a nonbasic with the land type (Hallowed Fountain)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Flooded Strand"
+            ],
+            "library": [
+              "Swamp",
+              "Hallowed Fountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Flooded Strand",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hallowed Fountain"
+              ],
+              "notChoices": [
+                "Swamp"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hallowed Fountain"
+          ]
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hallowed Fountain"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Hallowed Fountain"
+        },
+        {
+          "life": 39,
+          "seat": 0
+        }
+      ]
+    }
+  ]
+}

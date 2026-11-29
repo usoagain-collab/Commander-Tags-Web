@@ -1,0 +1,177 @@
+{
+  "card": "a145ff8c-5812-4bcb-bd16-9839dc25121d",
+  "name": "Storm-Kiln Artist",
+  "tests": [
+    {
+      "name": "+1/+0 for each artifact you control",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Storm-Kiln Artist",
+              "Sol Ring",
+              "Treasure"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Storm-Kiln Artist",
+          "power": 4,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "magecraft: casting an instant makes a Treasure, and it grows",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Storm-Kiln Artist",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            },
+            {
+              "chars": "Storm-Kiln Artist",
+              "power": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ]
+        },
+        {
+          "chars": "Storm-Kiln Artist",
+          "power": 3,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "copying a spell triggers it too",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought",
+              "Twincast"
+            ],
+            "battlefield": [
+              "Storm-Kiln Artist",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Twincast"
+        },
+        {
+          "targets": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "event": "tokenCreated",
+              "times": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "tokenCreated",
+          "times": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Quick Thought",
+            "Twincast"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a creature spell doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Elvish Scout"
+            ],
+            "battlefield": [
+              "Storm-Kiln Artist",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Elvish Scout"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        }
+      ]
+    }
+  ]
+}

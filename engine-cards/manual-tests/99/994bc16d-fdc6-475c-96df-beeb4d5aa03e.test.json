@@ -1,0 +1,152 @@
+{
+  "card": "994bc16d-fdc6-475c-96df-beeb4d5aa03e",
+  "name": "Mystic Forge",
+  "tests": [
+    {
+      "name": "{T}, pay 1 life: exile the top card of your library",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mystic Forge"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mystic Forge",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "life": 39,
+              "seat": 0
+            },
+            {
+              "tapped": "Mystic Forge"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "life": [
+            39,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "an artifact spell on top of your library can be cast",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mystic Forge",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Ruby Golem",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Ruby Golem"
+          },
+          "is": true
+        }
+      ]
+    },
+    {
+      "name": "a colored nonartifact spell on top can't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mystic Forge",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Grizzly Bears"
+          },
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "only the top card, not the one under it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mystic Forge",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Island",
+              "Ruby Golem"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Ruby Golem"
+          },
+          "is": false
+        }
+      ]
+    }
+  ]
+}
