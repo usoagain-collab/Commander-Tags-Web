@@ -13,6 +13,7 @@ import { DECIDE, judge, type Look, type Verdict } from "@/lib/scan/model/decide"
 import { loadScanner, scannerBase, SCANNER_VERSION, type Scanner } from "@/lib/scan/model/runtime";
 import { MODEL_RESULTS_KEY, modelResultsText, readModelResults, summarizeModel, type CaptureMeta, type ModelResult } from "@/lib/scan/model/results";
 import { searchCards, type Printing } from "@/lib/scan/pipeline";
+import { findTorchCamera, hasTorch, setTorch as setTorchOn } from "@/lib/scan/torch";
 
 type Phase = "idle" | "loading" | "scanning" | "result";
 interface Shot {
@@ -32,6 +33,7 @@ interface Truth {
 }
 
 const KEEP_SHOTS = 5;
+const CAMERA: MediaTrackConstraints = { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } };
 
 const fromCatalog = (p: CatalogPrinting): Truth => ({ id: p.id, face: p.face, oracleId: p.oracleId, name: p.name, set: p.set, number: p.number });
 const fromSearch = (p: Printing): Truth => ({ id: p.id, face: 0, oracleId: p.oracleId, name: p.name, set: p.set, number: p.number });
@@ -52,7 +54,8 @@ export function ModelScanner() {
   const [query, setQuery] = useState("");
   const [found, setFound] = useState<Printing[] | null>(null);
   const [copied, setCopied] = useState(false);
-  const [torch, setTorch] = useState<boolean | null>(null); // null = this camera has no light control
+  const [torch, setTorch] = useState<boolean | null>(null); // light on / off; null = no camera open
+  const [lightNote, setLightNote] = useState<string | null>(null);
 
   const scannerRef = useRef<Scanner | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -86,17 +89,43 @@ export function ModelScanner() {
     for (const t of streamRef.current?.getTracks() ?? []) t.stop();
     streamRef.current = null;
     setTorch(null);
+    setLightNote(null);
   }, []);
 
   // The phone's light (Android Chrome; iPhone browsers don't offer it to web pages). It stays on between scans.
+  // While the page has the camera, Android's own flashlight switch doesn't work, so this is the only way to get light.
   const toggleTorch = async () => {
     const track = streamRef.current?.getVideoTracks()[0];
-    if (!track || torch === null) return;
-    try {
-      await track.applyConstraints({ advanced: [{ torch: !torch } as MediaTrackConstraintSet] });
-      setTorch(!torch);
-    } catch {
-      setTorch(null);
+    if (!track) return;
+    setLightNote(null);
+    if (hasTorch(track)) {
+      const on = !torch;
+      if (await setTorchOn(track, on)) setTorch(on);
+      else setLightNote(on ? "The phone didn't turn the light on." : "The phone didn't turn the light off.");
+      return;
+    }
+    // this camera has no light: look for a back camera that has one (phones with several back cameras)
+    setLightNote("Looking for a camera with a light…");
+    const found = await findTorchCamera(track, CAMERA);
+    const stream = found ?? (await navigator.mediaDevices.getUserMedia({ video: CAMERA, audio: false }).catch(() => null));
+    if (!stream) {
+      setLightNote("Couldn't open the camera again. Press Stop, then Start.");
+      return;
+    }
+    for (const t of streamRef.current?.getTracks() ?? []) if (!stream.getTracks().includes(t)) t.stop();
+    streamRef.current = stream;
+    const video = videoRef.current;
+    if (video) {
+      video.srcObject = stream;
+      await video.play().catch(() => {});
+    }
+    const next = stream.getVideoTracks()[0];
+    if (found && (await setTorchOn(next, true))) {
+      setTorch(true);
+      setLightNote(null);
+    } else {
+      setTorch(false);
+      setLightNote("This phone doesn't let web pages use its light (iPhones never do). A lamp over the table works too.");
     }
   };
   useEffect(
@@ -247,18 +276,14 @@ export function ModelScanner() {
         scannerRef.current = await loadScanner((label, done, total) => setLoading((l) => ({ ...l, [label]: [done, total] })));
       }
       if (!streamRef.current) {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } },
-          audio: false,
-        });
+        const stream = await navigator.mediaDevices.getUserMedia({ video: CAMERA, audio: false });
         streamRef.current = stream;
         const video = videoRef.current;
         if (video) {
           video.srcObject = stream;
           await video.play();
         }
-        const caps = (stream.getVideoTracks()[0]?.getCapabilities?.() ?? {}) as { torch?: boolean };
-        setTorch(caps.torch ? false : null);
+        setTorch(false);
       }
       startScanning();
     } catch (e) {
@@ -368,6 +393,11 @@ export function ModelScanner() {
             Stop
           </button>
         </div>
+      )}
+      {lightNote && torch !== null && (
+        <p className="mt-1 text-sm opacity-80" role="status">
+          {lightNote}
+        </p>
       )}
       {error && <p className="mt-2 text-sm text-red-400">{error}</p>}
 
