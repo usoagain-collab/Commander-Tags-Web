@@ -1,0 +1,262 @@
+{
+  "card": "bdfcf7df-8c06-4abe-af41-eccabb9fc2c8",
+  "name": "Power Fist",
+  "tests": [
+    {
+      "name": "Power Fist: equip {2} onto your Grizzly Bears (not seat 1's Hill Giant); Grizzly Bears gains trample",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Power Fist",
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Power Fist",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Power Fist",
+          "to": "Grizzly Bears"
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "trample"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "trample"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Power Fist: equipped Grizzly Bears deals 2 combat damage to seat 1 and gets two +1/+1 counters",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Power Fist",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "Power Fist: equipped Hill Giant tramples 2 over seat 1's Savannah Lions and gets counters only for the 2 dealt to the player",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hill Giant",
+              {
+                "card": "Power Fist",
+                "attachedTo": "Hill Giant"
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Savannah Lions",
+              "Hill Giant@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "decision": "assignCombatDamage"
+          }
+        },
+        {
+          "assign": [
+            1,
+            2
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 5,
+          "toughness": 5
+        }
+      ]
+    },
+    {
+      "name": "Power Fist: equip {2} can't be paid with one Island (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Power Fist",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Power Fist",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Power Fist",
+          "to": null
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

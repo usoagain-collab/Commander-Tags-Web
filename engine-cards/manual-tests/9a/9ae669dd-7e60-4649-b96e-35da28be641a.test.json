@@ -1,0 +1,292 @@
+{
+  "card": "9ae669dd-7e60-4649-b96e-35da28be641a",
+  "name": "Korvold, Fae-Cursed King",
+  "tests": [
+    {
+      "name": "Korvold enters: sacrifice another permanent (Trinket; Korvold itself isn't offered), then its own trigger puts a +1/+1 counter on it and draws a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Korvold, Fae-Cursed King"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Mountain",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Korvold, Fae-Cursed King"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            },
+            {
+              "choices": [
+                "Trinket",
+                "Forest"
+              ],
+              "notChoices": [
+                "Korvold, Fae-Cursed King"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ],
+          "count": 1
+        },
+        {
+          "counters": "Korvold, Fae-Cursed King",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Korvold, Fae-Cursed King",
+          "power": 5,
+          "toughness": 5
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        }
+      ]
+    },
+    {
+      "name": "Korvold attacks: sacrifice Grizzly Bears (Trinket kept), Korvold grows to 5/5, draws, and hits for 5",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Korvold, Fae-Cursed King",
+              "Grizzly Bears",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Korvold, Fae-Cursed King",
+              "has": [
+                "flying"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Korvold, Fae-Cursed King": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        },
+        {
+          "counters": "Korvold, Fae-Cursed King",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Korvold attacks with no other permanent: nothing is sacrificed, no counter, no card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Korvold, Fae-Cursed King"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Korvold, Fae-Cursed King": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "counters": "Korvold, Fae-Cursed King",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Korvold: sacrificing a Treasure for mana also counts: +1/+1 counter and a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Korvold, Fae-Cursed King",
+              "Treasure"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Treasure",
+          "color": "G"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "pool": {
+                "G": 1
+              }
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Korvold, Fae-Cursed King",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

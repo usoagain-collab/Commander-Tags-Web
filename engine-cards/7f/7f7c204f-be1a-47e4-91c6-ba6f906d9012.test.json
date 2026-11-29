@@ -1,0 +1,213 @@
+{
+  "card": "7f7c204f-be1a-47e4-91c6-ba6f906d9012",
+  "name": "Insurrection",
+  "tests": [
+    {
+      "name": "Insurrection: seat 0 controls seat 1's tapped Hill Giant and Grizzly Bears, untapped with haste; its own tapped Savannah Lions untaps",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Insurrection"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              {
+                "card": "Savannah Lions",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              },
+              "Grizzly Bears",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Insurrection"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "controller": 0
+        },
+        {
+          "chars": "Grizzly Bears",
+          "controller": 0
+        },
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        },
+        {
+          "tapped": "Savannah Lions",
+          "is": false
+        },
+        {
+          "keywords": "Hill Giant",
+          "has": [
+            "haste"
+          ]
+        },
+        {
+          "keywords": "Savannah Lions",
+          "has": [
+            "haste"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Insurrection: the stolen Hill Giant and Grizzly Bears plus Savannah Lions attack seat 1 for 7",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Insurrection"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              {
+                "card": "Savannah Lions",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              },
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Insurrection"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:1",
+            "Grizzly Bears": "player:1",
+            "Savannah Lions": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            33
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Insurrection: control ends at end of turn, seat 1 gets Hill Giant back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Insurrection"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Insurrection"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "controller": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

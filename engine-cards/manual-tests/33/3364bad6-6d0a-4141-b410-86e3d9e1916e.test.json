@@ -1,0 +1,191 @@
+{
+  "card": "3364bad6-6d0a-4141-b410-86e3d9e1916e",
+  "name": "Juri, Master of the Revue",
+  "tests": [
+    {
+      "name": "Juri: sacrificing Grizzly Bears to Ashnod's Altar puts a +1/+1 counter on Juri",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Juri, Master of the Revue",
+              "Ashnod's Altar",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Ashnod's Altar",
+          "sacrifice": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Juri, Master of the Revue",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Juri, Master of the Revue",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Juri: sacrificing a Treasure (not a creature) also counts",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Juri, Master of the Revue",
+              "Treasure"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Treasure",
+          "color": "R"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Juri, Master of the Revue",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "pool": {
+            "R": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Juri with two counters dies to Lightning Bolt: deals 3 (its last power) to the opponent",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              {
+                "card": "Juri, Master of the Revue",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Juri, Master of the Revue"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Juri, Master of the Revue"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Juri: the opponent's Juri gets nothing when you sacrifice",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ashnod's Altar",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Juri, Master of the Revue"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "mana": "Ashnod's Altar",
+          "sacrifice": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Juri, Master of the Revue",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

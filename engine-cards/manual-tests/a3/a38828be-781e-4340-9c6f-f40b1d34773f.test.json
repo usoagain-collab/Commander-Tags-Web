@@ -1,0 +1,284 @@
+{
+  "card": "a38828be-781e-4340-9c6f-f40b1d34773f",
+  "name": "White Sun's Twilight",
+  "tests": [
+    {
+      "name": "White Sun's Twilight X=4: gain 4, four 1/1 Phyrexian Mites; Hill Giant and Grizzly Bears survive",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "White Sun's Twilight"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "White Sun's Twilight"
+        },
+        {
+          "x": 4
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            44,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Phyrexian Mite",
+            "Grizzly Bears"
+          ],
+          "count": 11
+        },
+        {
+          "chars": "Phyrexian Mite",
+          "power": 1,
+          "toughness": 1,
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "subtypes": [
+            "Phyrexian",
+            "Mite"
+          ],
+          "colors": []
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "White Sun's Twilight X=5: gain 5, five Mites, and every other creature (seat 0's Grizzly Bears, seat 1's Hill Giant) is destroyed",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "White Sun's Twilight"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "White Sun's Twilight"
+        },
+        {
+          "x": 5
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            45,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Phyrexian Mite"
+          ],
+          "lacks": [
+            "Grizzly Bears"
+          ],
+          "count": 12
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "White Sun's Twilight"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "White Sun's Twilight's Mite can't block: seat 0 may block seat 1's Hill Giant with Grizzly Bears but not the Mite",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "White Sun's Twilight"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "White Sun's Twilight"
+        },
+        {
+          "x": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                41,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Phyrexian Mite"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": []
+    },
+    {
+      "name": "White Sun's Twilight X=5 with too little mana (six Plains): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "White Sun's Twilight"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "White Sun's Twilight"
+        },
+        {
+          "x": 5
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "White Sun's Twilight"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

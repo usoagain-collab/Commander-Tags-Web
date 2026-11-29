@@ -1,0 +1,345 @@
+{
+  "card": "a2f8cde8-bf7b-4234-89f0-a95f9dc937e3",
+  "name": "Cauldron of Essence",
+  "tests": [
+    {
+      "name": "Cauldron of Essence: pay {1}{B}{G}, tap, sacrifice Grizzly Bears; the death drains seat 1 for 1 and Hill Giant returns from your graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cauldron of Essence",
+              "Grizzly Bears",
+              "Swamp",
+              "Forest",
+              "Island"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {
+            "graveyard": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Cauldron of Essence",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Forest",
+                "Savannah Lions"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                41,
+                39
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Forest"
+          ],
+          "count": 2
+        },
+        {
+          "tapped": "Cauldron of Essence"
+        },
+        {
+          "life": [
+            41,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cauldron of Essence: your Grizzly Bears dies to Go for the Throat in a 3-player game; each opponent loses 1, you gain 1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Go for the Throat"
+            ],
+            "battlefield": [
+              "Cauldron of Essence",
+              "Grizzly Bears",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Go for the Throat"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            41,
+            39,
+            39
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cauldron of Essence: an opponent's Hill Giant dying doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Go for the Throat"
+            ],
+            "battlefield": [
+              "Cauldron of Essence",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Go for the Throat"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cauldron of Essence: its return ability is sorcery speed, refused in seat 1's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cauldron of Essence",
+              "Grizzly Bears",
+              "Swamp",
+              "Forest",
+              "Island"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "check": [
+            {
+              "decision": "priority",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "refused": {
+            "activate": "Cauldron of Essence",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Cauldron of Essence",
+          "is": false
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cauldron of Essence: with no creature to sacrifice the activation is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cauldron of Essence",
+              "Swamp",
+              "Forest",
+              "Island"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Cauldron of Essence",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Cauldron of Essence",
+          "is": false
+        },
+        {
+          "tapped": "Swamp",
+          "is": false
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

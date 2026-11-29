@@ -1,0 +1,204 @@
+{
+  "card": "22f6391e-2634-440f-af1b-9581d1bff818",
+  "name": "Tomb of the Spirit Dragon",
+  "tests": [
+    {
+      "name": "Tomb of the Spirit Dragon taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tomb of the Spirit Dragon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Tomb of the Spirit Dragon",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Tomb of the Spirit Dragon"
+        }
+      ]
+    },
+    {
+      "name": "Tomb of the Spirit Dragon: {2},{T} gains 1 life per colorless creature you control (Ornithopter, Big Colossus; not Grizzly Bears, not the opponent's Ruby Golem)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tomb of the Spirit Dragon",
+              "Island",
+              "Island",
+              "Ornithopter",
+              "Big Colossus",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ruby Golem"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tomb of the Spirit Dragon",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "tapped": "Tomb of the Spirit Dragon"
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            40
+          ]
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Tomb of the Spirit Dragon with no colorless creature (only Grizzly Bears): no life gained",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tomb of the Spirit Dragon",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tomb of the Spirit Dragon",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "tapped": "Tomb of the Spirit Dragon"
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Tomb of the Spirit Dragon: the {2},{T} ability of a tapped Tomb is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Tomb of the Spirit Dragon",
+                "tapped": true
+              },
+              "Island",
+              "Island",
+              "Ornithopter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Tomb of the Spirit Dragon",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Tomb of the Spirit Dragon: {2},{T} can't be paid with only one Island",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tomb of the Spirit Dragon",
+              "Island",
+              "Ornithopter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tomb of the Spirit Dragon",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Tomb of the Spirit Dragon",
+          "is": false
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

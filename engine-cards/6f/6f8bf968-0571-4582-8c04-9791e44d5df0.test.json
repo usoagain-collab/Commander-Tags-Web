@@ -1,0 +1,235 @@
+{
+  "card": "6f8bf968-0571-4582-8c04-9791e44d5df0",
+  "name": "Nyx Weaver",
+  "tests": [
+    {
+      "name": "Nyx Weaver: at the beginning of your upkeep you mill two (Grizzly Bears, Hill Giant), then draw Forest; the opponent's upkeep mills nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nyx Weaver"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Nyx Weaver",
+              "has": [
+                "reach"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "count": 0
+            },
+            {
+              "zone": "graveyard",
+              "seat": 1,
+              "count": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Nyx Weaver: {1}{B}{G}, exile it: Hill Giant returns from your graveyard to hand; the opponent's Grizzly Bears can't be targeted, your Forest card can",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nyx Weaver",
+              "Swamp",
+              "Forest",
+              "Island"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Nyx Weaver",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Forest"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Nyx Weaver"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Nyx Weaver"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Nyx Weaver's ability without enough mana (Swamp and Forest only) is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nyx Weaver",
+              "Swamp",
+              "Forest"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Nyx Weaver",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Nyx Weaver"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Swamp",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

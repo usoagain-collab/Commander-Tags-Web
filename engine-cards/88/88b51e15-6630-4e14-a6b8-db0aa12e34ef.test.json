@@ -1,0 +1,234 @@
+{
+  "card": "88b51e15-6630-4e14-a6b8-db0aa12e34ef",
+  "name": "Disallow",
+  "tests": [
+    {
+      "name": "Disallow counters seat 1's Grizzly Bears spell",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Disallow"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Disallow",
+          "seat": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [],
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Disallow"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Disallow counters seat 1's Skullclamp equip ability: Skullclamp stays unattached",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Disallow"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Skullclamp",
+              "Ornithopter",
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "activate": "Skullclamp",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Disallow",
+          "seat": 0
+        },
+        {
+          "targets": [
+            "Skullclamp"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "attached": "Skullclamp",
+          "to": null
+        },
+        {
+          "chars": "Ornithopter",
+          "power": 0,
+          "toughness": 2
+        },
+        {
+          "event": "countered"
+        }
+      ]
+    },
+    {
+      "name": "Disallow counters seat 1's Dreadhorde Invasion upkeep trigger: no life loss, no Zombie Army",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Disallow"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Dreadhorde Invasion"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Disallow",
+          "seat": 0
+        },
+        {
+          "targets": [
+            "Dreadhorde Invasion"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "noEvent": "tokenCreated"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [],
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

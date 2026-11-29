@@ -1,0 +1,283 @@
+{
+  "card": "bdb9b2ce-342c-4935-8943-d0c3971b1e38",
+  "name": "Festering Thicket",
+  "tests": [
+    {
+      "name": "Festering Thicket enters tapped and is a Swamp Forest",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Festering Thicket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Festering Thicket"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Festering Thicket"
+        },
+        {
+          "chars": "Festering Thicket",
+          "types": [
+            "Land"
+          ],
+          "subtypes": [
+            "Swamp",
+            "Forest"
+          ]
+        },
+        {
+          "event": "landPlayed",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "Festering Thicket entered tapped; on the next turn its mana ability 0 adds {B}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Festering Thicket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Festering Thicket"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Festering Thicket"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Festering Thicket",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1,
+            "G": 0
+          }
+        },
+        {
+          "tapped": "Festering Thicket"
+        }
+      ]
+    },
+    {
+      "name": "Festering Thicket entered tapped; on the next turn its mana ability 1 adds {G}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Festering Thicket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Festering Thicket"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Festering Thicket"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Festering Thicket",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1,
+            "B": 0
+          }
+        },
+        {
+          "tapped": "Festering Thicket"
+        }
+      ]
+    },
+    {
+      "name": "Festering Thicket: cycling {2} discards it and draws a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Festering Thicket"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ],
+            "library": [
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Festering Thicket",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Festering Thicket"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "tapped": "Swamp"
+        }
+      ]
+    },
+    {
+      "name": "Festering Thicket: cycling {2} can't be paid with only one Swamp",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Festering Thicket"
+            ],
+            "battlefield": [
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Festering Thicket",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Festering Thicket"
+          ]
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "tapped": "Swamp",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Festering Thicket: cycling only works from the hand, not the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Festering Thicket",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Festering Thicket",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Festering Thicket"
+          ]
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    }
+  ]
+}

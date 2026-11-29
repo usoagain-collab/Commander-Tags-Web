@@ -1,0 +1,307 @@
+{
+  "card": "0bf299da-1854-4153-baea-3cee2eb01ee8",
+  "name": "Lithoform Engine",
+  "tests": [
+    {
+      "name": "Lithoform Engine {3},{T}: copies your Lightning Bolt, the copy at the opponent too: 6 damage",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Lithoform Engine",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "activate": "Lithoform Engine",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        },
+        {
+          "tapped": "Lithoform Engine"
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Lithoform Engine {2},{T}: copies Soul Warden's triggered ability: you gain 2 life",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Lithoform Engine",
+              "Soul Warden",
+              "Forest",
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "activate": "Lithoform Engine",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Soul Warden"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            40
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Lithoform Engine {4},{T}: copies Grizzly Bears as it's cast; the copy becomes a token: two Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Lithoform Engine",
+              "Forest",
+              "Forest",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "activate": "Lithoform Engine",
+          "ability": 2
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 9
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Lithoform Engine: the permanent-spell ability can't target Lightning Bolt (rolled back); a tapped Engine is refused",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Lithoform Engine",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Lithoform Engine",
+                "tapped": true
+              },
+              "Island",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "activate": "Lithoform Engine",
+          "ability": 2
+        },
+        {
+          "check": [
+            {
+              "event": "castRolledBack"
+            }
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "Lithoform Engine",
+            "ability": 1
+          },
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "tapped": "Lithoform Engine@0",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

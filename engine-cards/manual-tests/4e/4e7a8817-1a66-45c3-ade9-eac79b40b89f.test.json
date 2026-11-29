@@ -1,0 +1,340 @@
+{
+  "card": "4e7a8817-1a66-45c3-ade9-eac79b40b89f",
+  "name": "Emrakul, the Promised End",
+  "tests": [
+    {
+      "name": "Emrakul costs {7} with six card types in your graveyard; its cast trigger targets the opponent",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Emrakul, the Promised End"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Island",
+              "Quick Thought",
+              "Slow Thought",
+              "Trinket",
+              "Charm Bauble"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Emrakul, the Promised End"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "player:1"
+              ],
+              "notChoices": [
+                "player:0"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Emrakul, the Promised End"
+          ],
+          "count": 8
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "keywords": "Emrakul, the Promised End",
+          "has": [
+            "flying",
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Emrakul with six card types but only six Islands: can't pay {7}, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Emrakul, the Promised End"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Island",
+              "Quick Thought",
+              "Slow Thought",
+              "Trinket",
+              "Charm Bauble"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Emrakul, the Promised End"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Emrakul, the Promised End"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Emrakul: Ornithopter (artifact creature) and Island are three card types, so it costs {10}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Emrakul, the Promised End"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Ornithopter",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Emrakul, the Promised End"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "noEvent": "castRolledBack"
+        },
+        {
+          "zone": "stack",
+          "has": [
+            "Emrakul, the Promised End"
+          ]
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Emrakul has protection from instants: your Lightning Bolt can't target it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Emrakul, the Promised End",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "player:1"
+              ],
+              "notChoices": [
+                "Emrakul, the Promised End"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "damage": "Emrakul, the Promised End",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Emrakul's cast trigger: after the opponent's next turn (turn 2), that player takes an extra turn (turn 3)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Emrakul, the Promised End"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Island",
+              "Quick Thought",
+              "Slow Thought",
+              "Trinket",
+              "Charm Bauble"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Emrakul, the Promised End"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 1,
+                "number": 2
+              }
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "turn": {
+            "seat": 1,
+            "number": 3
+          }
+        }
+      ]
+    }
+  ]
+}

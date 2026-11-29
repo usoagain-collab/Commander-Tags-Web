@@ -1,0 +1,358 @@
+{
+  "card": "ad7d854b-d303-40eb-acd6-03a8023e05e7",
+  "name": "Commandeer",
+  "tests": [
+    {
+      "name": "Commandeer takes seat 1's Trinket spell: it enters under seat 0's control",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Commandeer"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Commandeer"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "stack",
+              "has": [
+                "Trinket"
+              ],
+              "lacks": [
+                "Commandeer"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "lacks": [
+            "Trinket"
+          ]
+        },
+        {
+          "chars": "Trinket",
+          "controller": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Commandeer"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Commandeer can't target a creature spell (Grizzly Bears): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Commandeer"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Commandeer"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Commandeer"
+          ]
+        },
+        {
+          "stack": 1
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Commandeer for two blue cards (Blue Drake, Quick Thought; not green Grizzly Bears): steals seat 1's Swords to Plowshares and points it at seat 1's Savannah Lions",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Commandeer",
+              "Blue Drake",
+              "Quick Thought",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Hill Giant"
+            ]
+          },
+          {
+            "hand": [
+              "Swords to Plowshares"
+            ],
+            "battlefield": [
+              "Plains",
+              "Savannah Lions"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Swords to Plowshares"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Commandeer",
+          "via": "alternative"
+        },
+        {
+          "targets": [
+            "Swords to Plowshares"
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Blue Drake",
+                "Quick Thought"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Blue Drake",
+            "Quick Thought"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Blue Drake",
+            "Quick Thought",
+            "Savannah Lions"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "life": [
+            40,
+            42
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Swords to Plowshares"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Commandeer's alternative cost with only one blue card (Blue Drake) in hand and no lands: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Commandeer",
+              "Blue Drake",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Commandeer",
+          "via": "alternative"
+        },
+        {
+          "targets": [
+            "Quick Thought"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Commandeer",
+            "Blue Drake",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "stack": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,257 @@
+{
+  "card": "2e5675d3-3fb0-43b5-a65c-95aacbe48bf9",
+  "name": "Traveling Chocobo",
+  "tests": [
+    {
+      "name": "Traveling Chocobo: play the Forest on top of your library",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Traveling Chocobo"
+            ],
+            "library": [
+              "Forest",
+              "Plains",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "top": [
+            "Plains"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Traveling Chocobo: still one land a turn: after playing the top Forest, the next card (Plains) can't be played",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Traveling Chocobo"
+            ],
+            "library": [
+              "Forest",
+              "Plains",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "refused": {
+            "play": "Plains"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        },
+        {
+          "top": [
+            "Plains"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Traveling Chocobo: cast a Bird spell (another Traveling Chocobo) from the top of your library",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Traveling Chocobo",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Traveling Chocobo",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Traveling Chocobo"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "top": [
+            "Island"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Traveling Chocobo: a non-Bird creature (Grizzly Bears) on top can't be cast",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Traveling Chocobo",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "cast": "Grizzly Bears"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 2
+        },
+        {
+          "top": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Traveling Chocobo: a land entering makes Lotus Cobra's landfall trigger twice; a non-Bird creature (Grizzly Bears) makes Impact Tremors trigger only once",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Traveling Chocobo",
+              "Lotus Cobra",
+              "Impact Tremors",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "check": [
+            {
+              "decision": "orderTriggers"
+            }
+          ]
+        },
+        {
+          "default": true
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "color": "G"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "color": "G"
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "G": 2
+              }
+            }
+          ]
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

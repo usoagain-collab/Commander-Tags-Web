@@ -1,0 +1,252 @@
+{
+  "card": "a949c96c-362c-45a3-bd5c-ce5ce153ee9e",
+  "name": "Terrain Generator",
+  "tests": [
+    {
+      "name": "Terrain Generator taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Terrain Generator"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Terrain Generator",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Terrain Generator puts a basic Forest from hand onto the battlefield tapped (not Breeding Pool or Grizzly Bears), and it isn't the land drop",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest",
+              "Breeding Pool",
+              "Grizzly Bears",
+              "Plains"
+            ],
+            "battlefield": [
+              "Terrain Generator",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Terrain Generator",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            },
+            {
+              "choices": [
+                "Forest",
+                "Plains"
+              ],
+              "notChoices": [
+                "Breeding Pool",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "check": [
+            {
+              "tapped": "Forest"
+            }
+          ]
+        },
+        {
+          "play": "Plains"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Plains"
+          ],
+          "count": 5
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Breeding Pool",
+            "Grizzly Bears"
+          ],
+          "count": 2
+        },
+        {
+          "event": "landPlayed",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "Terrain Generator: putting a land is optional (choose none)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              "Terrain Generator",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Terrain Generator",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": []
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Terrain Generator with no basic land in hand (only Breeding Pool): nothing to put, nothing asked",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Breeding Pool"
+            ],
+            "battlefield": [
+              "Terrain Generator",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Terrain Generator",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "decision": "priority"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Breeding Pool"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Terrain Generator: the ability of a tapped Terrain Generator is refused",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              {
+                "card": "Terrain Generator",
+                "tapped": true
+              },
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Terrain Generator",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        }
+      ]
+    }
+  ]
+}
