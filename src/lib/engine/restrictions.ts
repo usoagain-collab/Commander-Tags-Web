@@ -70,3 +70,13 @@ export function blockAllowed(s: GameState, blocker: ObjectId, attacker: ObjectId
 export function noMaxHandSize(s: GameState, seat: Seat): boolean {
   return rulesInForce(s).some((r) => r.rule.noMaxHandSize !== undefined && ruleCovers(r.rule.noMaxHandSize, r.controller, seat));
 }
+
+/**
+ * 305.2: one land a turn, plus each "you may play an additional land on each of your turns" (305.2a, a static
+ * ruleEffect `additionalLands: N` for its controller, or the same rule for this turn from a resolved spell).
+ */
+export function landsPerTurn(s: GameState, seat: Seat): number {
+  let n = 1;
+  for (const r of rulesInForce(s)) if (typeof r.rule.additionalLands === "number" && r.controller === seat) n += r.rule.additionalLands;
+  return n;
+}

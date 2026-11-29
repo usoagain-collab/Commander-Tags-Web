@@ -66,13 +66,26 @@ Printed facts (cost, types, P/T, colors) are NOT part of a script; the engine re
   type" is a self replacement on entering with `with: [{ choose: { creatureType: true, as: "t" } }]` (more steps
   may follow, like `enterWithCounters`); the selector `chosenType: true` means "of the chosen type". Not yet:
   becoming the chosen type, mana that can only be spent on the chosen type, untapping in other players' untap steps.
+- **Counts, commanders, conditions, searches, sacrifices, colors, limits and mana triggers (engine 0.9.0):**
+  - "Add {G} for each ..." is `add: { oneOf: ["G"], amount: <number> }`; "X mana of any one color" is `{ anyColor: <number> }`.
+  - "a commander" is the selector field `commander: true` ("if you control a commander": `exists: { commander: true, controller: "you", zone: "battlefield" }`). "One mana of any color in your commander's color identity" is `add: { commanderColors: true }`, and the number `{ commanderColors: "you" }` counts those colors. `devotion` takes one color or a list.
+  - A static ability takes `if` ("as long as ...", "if your devotion to white is less than five").
+  - "Proliferate" is `{ proliferate: {} }`.
+  - "Its controller may search their library" is `may: { player: { controllerOf: "$t" }, do: [{ search: { player: { controllerOf: "$t" }, ... } }, ...] }`; "search target opponent's library" adds `searcher: "you"`. "Whenever an opponent searches their library" is `{ event: "searched", player: "opponent" }`.
+  - "You may play an additional land on each of your turns" is a static `ruleEffect: { additionalLands: 1 }`; "this turn" is the step with `duration: "endOfTurn"`.
+  - "Each player sacrifices a creature of their choice" is `sacrifice: { players: "each", select, count? }` (`"opponents"`, `"others"`); `none: "x"` binds the players who couldn't ("each player who can't discards a card").
+  - "As this enters, choose a color [other than green]" is `with: [{ choose: { color: true, except: "G", as: "c" } }]`; "the chosen color" is `chosenColor: true` in a selector or `"chosen"` in a mana `oneOf`. "Protection from the color of your choice" is a `choose` step followed by `gainAbility: [{ keyword: "protection", from: "$c" }]`.
+  - "This ability triggers only once each turn" is `limit: "oncePerTurn"` on the triggered ability. "Do this only once each turn" (an effect limit) is not yet expressible.
+  - "Whenever enchanted land is tapped for mana, its controller adds ..." is `when: { event: "tapForMana", object: { is: { attachedTo: "self" } }, as: { object: "land" } }` with `addMana: { mana, player: { controllerOf: "$land" } }`. "Whenever you tap a permanent for {C}" adds `mana: "C"`. These triggers resolve at once and can't ask questions (no "mana of any color" choice), see what a nonland ability added, or be created until end of turn.
+  - `unless` pays sacrifice and discard costs too ("sacrifice it unless you sacrifice a land").
+  - `choose` takes `from` and `select` together ("a creature card from among them").
+  - Not yet: protection from anything but colors, mana "of any type that land produced", and "equip commander".
 
 ## Naming missing blocks
 
 `missing` entries start with `needs: ` and name the smallest language feature that would unlock the card, so the
 tally groups well. Reuse these names when they fit; make a new one only when none does:
 
-- `needs: commander color identity` (mana or choices limited to your commander's colors)
 - `needs: mana an opponent's lands could make`
 - `needs: phase out`
 - `needs: cast from another zone` (permission to cast or play from library, exile, graveyard)
@@ -88,7 +101,6 @@ tally groups well. Reuse these names when they fit; make a new one only when non
 - `needs: spells cast this turn count`
 - `needs: mana spent tracking` (adamant, "if mana from a Treasure was spent")
 - `needs: activated ability restriction` (can't be activated, split second)
-- `needs: extra land drops`
 
 When you finish, reply with: scripted N, manual M (each manual card with its missing names), and anything you
 weren't sure of.

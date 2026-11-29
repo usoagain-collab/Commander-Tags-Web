@@ -42,10 +42,22 @@ export function frozenParts(s: GameState, ctx: EvalCtx, step: JsonObject): Effec
         const id = objIds(refsOf(s, ctx, p.arg))[0];
         return { ...p, arg: (id === undefined ? null : copiableValues(s, id)) as Json };
       }
+      case "gainAbility":
+        // "protection from the color of your choice": the chosen color, fixed as the effect begins (611.2c)
+        return { ...p, arg: fixChosenColors(ctx, p.arg) };
       default:
         return p;
     }
   });
+}
+
+function fixChosenColors(ctx: EvalCtx, arg: Json): Json {
+  const one = (a: Json): Json => {
+    if (!a || typeof a !== "object" || Array.isArray(a) || typeof a.from !== "string" || !a.from.startsWith("$")) return a;
+    const v = ctx.vars[a.from.slice(1)];
+    return { ...a, from: typeof v === "string" ? [v] : [] };
+  };
+  return Array.isArray(arg) ? arg.map(one) : one(arg);
 }
 
 /** 611.2b: "for as long as": `whileSource` (the source stays where it is) or `{ untilLeaves: $x }`. */

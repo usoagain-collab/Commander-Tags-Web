@@ -45,6 +45,7 @@ const WATCHED = new Set<GameEvent["type"]>([
   "damage",
   "counters",
   "targeted",
+  "searched",
 ]);
 
 /** What one event showed a trigger: the values its `as:` can bind, and objects that moved (old id -> new id). */
@@ -68,6 +69,8 @@ export function flushTriggers(s0: GameState, ev: GameEvent[]): GameState {
   const look = left.length ? lookBack(s0, left) : s0;
 
   const found: Omit<PendingTrigger, "id">[] = [];
+  // 603.2h: abilities that trigger only once each turn, and the ones that did in this batch
+  const once: string[] = [];
   // Printed triggered abilities, source by source in a stable order (battlefield, then the other zones).
   for (const holder of holders(look, s0)) {
     for (const t of holder.triggers) {
@@ -85,8 +88,11 @@ export function flushTriggers(s0: GameState, ev: GameEvent[]): GameState {
         if (seen) hits.push(seen);
       }
       for (const hit of group(t.when, hits)) {
+        const key = t.oncePerTurn ? `t:${holder.o.id}:${t.face}:${t.index}` : "";
+        if (key && (s0.turnMemory.activated.includes(key) || once.includes(key))) continue;
         const p = pending(s0, look, holder.o, t, hit, fresh);
         if (p) found.push(p);
+        if (p && key) once.push(key);
       }
     }
   }
@@ -107,7 +113,8 @@ export function flushTriggers(s0: GameState, ev: GameEvent[]): GameState {
   if (found.length === 0 && delayed === s0.delayedTriggers) return s0;
   let next = s0.nextTimestamp;
   const added: PendingTrigger[] = found.map((p) => ({ ...p, id: next++ }));
-  return { ...s0, nextTimestamp: next, pendingTriggers: [...s0.pendingTriggers, ...added], delayedTriggers: delayed };
+  const turnMemory = once.length ? { ...s0.turnMemory, activated: [...s0.turnMemory.activated, ...once] } : s0.turnMemory;
+  return { ...s0, nextTimestamp: next, pendingTriggers: [...s0.pendingTriggers, ...added], delayedTriggers: delayed, turnMemory };
 }
 
 /** The state with permanents that just left put back on the battlefield as they last were. */
@@ -294,10 +301,40 @@ function matchEvent(now: GameState, sx: GameState, ctx: EvalCtx, when: JsonObjec
       if (!objectIs(now, ctx, e.target, w.object)) return null;
       return seen({ spell: [{ o: e.object }], object: [{ o: e.target }], player: [{ p: e.seat }] }, `tg${e.object}:${e.target}`);
     }
+    case "searched": {
+      // "Whenever an opponent searches their library" (701.23): `player` is who searched
+      if (e.type !== "searched") return null;
+      if (!playerIs(ctx, e.seat, w.player)) return null;
+      return seen({ player: [{ p: e.seat }] }, `se${e.seat}:${e.library}`);
+    }
     default:
-      // tapForMana triggers (605.1b) are mana abilities; they arrive with the mana ability rework.
+      // tapForMana triggers (605.1b) are mana abilities: tapForManaTriggers runs them as the mana is added.
       return null;
   }
+}
+
+/**
+ * 605.1b, 106.12a: triggered mana abilities ("Whenever enchanted land is tapped for mana, its controller adds an
+ * additional {G}"). They don't use the stack: they resolve right after the mana ability that triggered them
+ * (605.4a). Returns each one that triggers on `tapped` being tapped for mana, with its bindings.
+ */
+export function tapForManaTriggers(s: GameState, tapped: ObjectId, produced: string[] = []): { source: ObjectId; controller: Seat; effect: TriggerDef["effect"]; vars: Record<string, Val> }[] {
+  const out: { source: ObjectId; controller: Seat; effect: TriggerDef["effect"]; vars: Record<string, Val> }[] = [];
+  for (const id of s.zones.battlefield) {
+    const o = maybeObj(s, id);
+    if (!o || o.status.phasedOut) continue;
+    for (const t of objectTriggers(chars(s, id).abilities)) {
+      if (t.when.event !== "tapForMana") continue;
+      const ctx = ctxFor(s, o);
+      if (!objectIs(s, ctx, tapped, t.when.object)) continue;
+      // "Whenever you tap a permanent for {C}" (Forsaken Monument): `mana` names the type that must be among what it made
+      if (typeof t.when.mana === "string" && !produced.includes(t.when.mana)) continue;
+      const vars = bindings(t.when, seen({ object: [{ o: tapped }], player: [{ p: chars(s, tapped).controller }] }, ""));
+      if (t.if !== undefined && !test(s, { ...ctx, vars }, t.if)) continue;
+      out.push({ source: id, controller: ctx.controller, effect: t.effect, vars });
+    }
+  }
+  return out;
 }
 
 /**

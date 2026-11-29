@@ -22,7 +22,7 @@
 import { printedFace } from "./cards";
 import { printedAbilities } from "./lang/abilities";
 import { KEYWORDS, LAYER_OF_DO } from "./lang/blocks";
-import { charsOf, numberOf, objIds, refsOf, seatOf, selectAll, type EvalCtx } from "./lang/eval";
+import { charsOf, numberOf, objIds, refsOf, seatOf, selectAll, test, type EvalCtx } from "./lang/eval";
 import type { Ability, Json, JsonObject } from "./lang/script-types";
 import { LANGUAGE_VERSION } from "./lang/script-types";
 import { manaValue } from "./mana";
@@ -212,6 +212,8 @@ type Part = {
   /** For a static ability: its source and the ability, which must still be there for it to exist (unless it started). */
   source?: ObjectId;
   abilityKey?: string;
+  /** A static ability's "as long as ..." condition (611.3a, 604.1): the effect exists only while it is true. */
+  cond?: Json;
   name: string;
 };
 
@@ -240,7 +242,7 @@ function gather(s: GameState, table: Table, domain: ObjectId[]): Part[] {
           const cont = e.continuous as JsonObject;
           if (cont.player !== undefined) return; // 613.10: effects on players come after objects
           for (const p of partsOf(cont)) {
-            out.push({ effectKey: `s${id}|${inst.key}`, order: order++, ...p, affects: cont.affects, ctx, timestamp: o.timestamp, cda: false, source: id, abilityKey: inst.key, name: c.name });
+            out.push({ effectKey: `s${id}|${inst.key}`, order: order++, ...p, affects: cont.affects, ctx, timestamp: o.timestamp, cda: false, source: id, abilityKey: inst.key, ...(a.if !== undefined ? { cond: a.if } : {}), name: c.name });
           }
         });
       }
@@ -277,6 +279,8 @@ function plan(s: GameState, table: Table, started: Started, sources: Set<ObjectI
       // A static ability's effect exists while its source has the ability (611.3b, 613.8a "existence").
       const c = table.get(part.source!);
       if (!c || !(part.cda || sources.has(part.source!)) || !c.abilities.some((a) => a.key === part.abilityKey)) return { exists: false, ids: [], args: null };
+      // 611.3a: "as long as ...": checked against the table so far, so a dependency on it is found by trial (613.8)
+      if (part.cond !== undefined && !test(s, part.ctx, part.cond)) return { exists: false, ids: [], args: null };
     }
     const affKey = JSON.stringify(part.affects ?? null);
     const ids = part.fixed ?? st?.sets.get(affKey) ?? (part.cda ? [part.source!] : affectedNow(s, part.ctx, part.affects));
@@ -605,6 +609,7 @@ export function playerKeywords(s: GameState, seat: Seat, readChars: (id: ObjectI
         if (!cont || cont.player === undefined) continue;
         const ctx: EvalCtx = { controller: c.controller, self: id, vars: {}, x: 0, castWith: [] };
         if (!seatsFor(s, ctx, cont.player).includes(seat)) continue;
+        if (inst.ability.if !== undefined && !test(s, ctx, inst.ability.if)) continue; // 611.3a
         for (const [op, arg] of Object.entries((cont.do ?? {}) as JsonObject)) parts.push({ timestamp: o.timestamp, op, arg });
       }
     }
@@ -640,6 +645,7 @@ export function ruleChanges(s: GameState, readChars: (id: ObjectId) => Character
     const c = readChars(id);
     for (const inst of c.abilities) {
       if (inst.ability.kind !== "static" || !Array.isArray(inst.ability.effects)) continue;
+      if (inst.ability.if !== undefined && !test(s, { controller: c.controller, self: id, vars: {}, x: 0, castWith: [] }, inst.ability.if)) continue; // 611.3a
       for (const e of inst.ability.effects as JsonObject[]) if (e && typeof e === "object" && e.ruleEffect) out.push({ rule: e.ruleEffect as JsonObject, controller: c.controller, source: id });
     }
   }

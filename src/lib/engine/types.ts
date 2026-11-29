@@ -151,7 +151,7 @@ export type GameObject = {
 };
 
 /** Values chosen for an object ("As this enters, choose a creature type"), kept until it changes zones (400.7). */
-export type ChosenValues = { creatureType?: string };
+export type ChosenValues = { creatureType?: string; color?: Color };
 
 // ---------- derived characteristics ----------
 

@@ -12,13 +12,13 @@ import { pmapGet } from "../pmap";
 import { activatedAbilitiesOf } from "./abilities";
 import { createGame } from "../setup";
 import { placeObject as moveObject, setObj, setSeat } from "../state";
-import type { Action, CardDef, Choice, GameEvent, GameObject, GameState, ObjectId, Ref, Seat } from "../types";
+import type { Action, CardDef, Choice, Color, GameEvent, GameObject, GameState, ObjectId, Ref, Seat } from "../types";
 
 export type CardTests = { card: string; tests: Scenario[] };
 export type Scenario = { name: string; pending?: string; setup: Setup; do?: Move[]; expect?: Check[] };
-// chosenType: a permanent already on the battlefield with "the chosen creature type" set (607.2d)
-type Entry = string | { card: string; tapped?: boolean; sick?: boolean; counters?: Record<string, number>; face?: number; attachedTo?: string; onAdventure?: boolean; chosenType?: string };
-type SeatSetup = { hand?: Entry[]; battlefield?: Entry[]; graveyard?: Entry[]; exile?: Entry[]; library?: Entry[]; life?: number };
+// chosenType / chosenColor: a permanent already on the battlefield with "the chosen creature type" or color set (607.2d); commander: a commander (903.3)
+type Entry = string | { card: string; tapped?: boolean; sick?: boolean; counters?: Record<string, number>; face?: number; attachedTo?: string; onAdventure?: boolean; chosenType?: string; chosenColor?: Color; commander?: boolean };
+type SeatSetup = { hand?: Entry[]; battlefield?: Entry[]; command?: Entry[]; graveyard?: Entry[]; exile?: Entry[]; library?: Entry[]; life?: number };
 type Setup = { seats: SeatSetup[]; active?: Seat; seed?: number };
 type Move = Record<string, any>;
 type Check = Record<string, any>;
@@ -78,7 +78,7 @@ function build(pool: CardPool, setup: Setup): GameState {
     if (!d) throw new Error(`no card named "${n}"`);
     return d;
   };
-  const zones = ["hand", "battlefield", "graveyard", "exile", "library"] as const;
+  const zones = ["hand", "battlefield", "graveyard", "exile", "command", "library"] as const;
   const plan = seats.map((st) => zones.flatMap((z) => (st[z] ?? (z === "library" ? Array(10).fill("Island") : [])).map((e: Entry) => ({ z, e }))));
   let s = createGame({
     seed: setup.seed ?? 1,
@@ -104,7 +104,9 @@ function build(pool: CardPool, setup: Setup): GameState {
         summoningSick: !!opts.sick && x.z === "battlefield",
         counters: { ...o.counters, ...(opts.counters ?? {}) },
         ...(opts.face ? { status: { ...o.status, transformed: o.def.layout === "transform" } } : {}),
-        ...(opts.chosenType ? { chosen: { creatureType: opts.chosenType } } : {}),
+        ...(opts.chosenType || opts.chosenColor ? { chosen: { ...(opts.chosenType ? { creatureType: opts.chosenType } : {}), ...(opts.chosenColor ? { color: opts.chosenColor } : {}) } } : {}),
+        // 903.3: a card designated as its owner's commander (a seat's `command` list, or { commander: true } anywhere)
+        ...(opts.commander || x.z === "command" ? { isCommander: true } : {}),
       });
       placed.push({ seat, id, e: x.e });
     });

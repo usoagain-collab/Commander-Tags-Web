@@ -1,0 +1,109 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "ea9c459a-6047-43aa-968f-a582be4000e8",
+  "name": "Growing Rites of Itlimoc // Itlimoc, Cradle of the Sun",
+  "oracleHash": "45d49f304f69b490",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": "self"
+          },
+          "effect": [
+            {
+              "look": {
+                "top": 4,
+                "as": "seen"
+              }
+            },
+            {
+              "choose": {
+                "from": "$seen",
+                "select": {
+                  "type": "creature"
+                },
+                "min": 0,
+                "max": 1,
+                "prompt": "Reveal a creature card and put it into your hand",
+                "as": "kept"
+              }
+            },
+            {
+              "reveal": {
+                "objects": "$kept"
+              }
+            },
+            {
+              "move": {
+                "objects": "$kept",
+                "to": "hand"
+              }
+            },
+            {
+              "putOnBottom": {
+                "objects": {
+                  "minus": [
+                    "$seen",
+                    "$kept"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "end",
+            "turnOf": "you"
+          },
+          "if": {
+            "compare": [
+              {
+                "count": {
+                  "type": "creature",
+                  "controller": "you"
+                }
+              },
+              ">=",
+              4
+            ]
+          },
+          "effect": [
+            {
+              "transform": "self"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "abilities": [
+        {
+          "kind": "mana",
+          "cost": "tap",
+          "add": "{G}"
+        },
+        {
+          "kind": "mana",
+          "cost": "tap",
+          "add": {
+            "oneOf": [
+              "G"
+            ],
+            "amount": {
+              "count": {
+                "type": "creature",
+                "controller": "you"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

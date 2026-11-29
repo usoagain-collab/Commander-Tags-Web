@@ -13,7 +13,7 @@ import { ruleCovers } from "./restrictions";
 import { addGeneric, costWithX, isFreeCost, parseCost, payFromPool, phyrexianCount, planAutoPay, poolTotal, withPhyrexianLife, type ManaSource } from "./mana";
 import { pmapSet } from "./pmap";
 import { activatableAt, activatedAbilitiesOf, costAbilities, costParts, faceKeyword, manaAbilitiesOf, manaPart, spellAbility, triggerAt, type Activatable, type CostPart, type TriggerDef } from "./lang/abilities";
-import { charsOf, matches, numberOf, refKey, selectAll, test, valRefs, type EvalCtx } from "./lang/eval";
+import { charsOf, manaReader, matches, numberOf, refKey, selectAll, test, valRefs, type EvalCtx } from "./lang/eval";
 import { protectedFrom, tapPlan } from "./lang/run";
 import type { Json, Step } from "./lang/script-types";
 import { freshStatus, maybeObj, nextDecisionId, obj, setObj, setSeat, setTapped } from "./state";
@@ -50,11 +50,11 @@ export function manaSources(s: GameState, seat: Seat, convoke = false, except: O
     const c = chars(s, id);
     if (c.controller !== seat) continue;
     const options = canTapForCost(s, id)
-      ? manaAbilitiesOf(c.abilities, c.subtypes)
+      ? manaAbilitiesOf(c.abilities, c.subtypes, manaReader(s, id))
           .filter((m) => autoPayable(m.parts) && conditionHolds(s, seat, id, m.if))
           .flatMap((m) => {
             const cost = manaPart(m.parts);
-            return m.options.map((bundle) => ({ ability: m.index, bundle, ...(cost ? { cost } : {}), ...(m.effect ? { effect: true } : {}) }));
+            return m.options.filter((bundle) => bundle.length > 0).map((bundle) => ({ ability: m.index, bundle, ...(cost ? { cost } : {}), ...(m.effect ? { effect: true } : {}) }));
           })
       : [];
     const src: ManaSource = { object: id, options };
@@ -70,8 +70,8 @@ export function manaActions(s: GameState, seat: Seat): Action[] {
   for (const id of s.zones.battlefield) {
     const c = chars(s, id);
     if (c.controller !== seat) continue;
-    for (const m of manaAbilitiesOf(c.abilities, c.subtypes)) {
-      if (manaCostRefusal(s, id, m.parts, m.if)) continue;
+    for (const m of manaAbilitiesOf(c.abilities, c.subtypes, manaReader(s, id))) {
+      if (!m.options.length || manaCostRefusal(s, id, m.parts, m.if)) continue;
       const colors = [...new Set(m.options.map((b) => b[0]))];
       if (m.options.length > 1) for (const color of colors) out.push({ kind: "activateMana", object: id, ability: m.index, color });
       else out.push({ kind: "activateMana", object: id, ability: m.index });
@@ -104,8 +104,9 @@ export function activateManaAbility(s0: GameState, ev: GameEvent[], seat: Seat, 
   const o = maybeObj(s0, id);
   if (!o || o.zone !== "battlefield") return "that isn't on the battlefield";
   if (controllerOf(s0, id) !== seat) return "you don't control that";
-  const m = manaAbilitiesOf(chars(s0, id).abilities, chars(s0, id).subtypes).find((x) => x.index === ability);
+  const m = manaAbilitiesOf(chars(s0, id).abilities, chars(s0, id).subtypes, manaReader(s0, id)).find((x) => x.index === ability);
   if (!m) return "no such mana ability";
+  if (!m.options.length) return "it has no color of mana to make (903.4f: no commander, or no color chosen)";
   const why = manaCostRefusal(s0, id, m.parts, m.if);
   if (why) return why;
   let bundle = m.options[0];
@@ -565,6 +566,7 @@ function costReduction(s: GameState, c: CastInProgress, o: GameObject): number {
         if (who === "you" && c.seat !== sc.controller) continue;
         if (who === "opponents" && c.seat === sc.controller) continue;
         const rctx: EvalCtx = { controller: sc.controller, self: src, vars: {}, x: 0, castWith: [] };
+        if (inst.ability.if !== undefined && !test(s, rctx, inst.ability.if)) continue; // 611.3a
         if (r.select !== undefined && !matches(s, rctx, { o: o.id }, r.select)) continue;
         n += Math.max(0, numberOf(s, rctx, r.amount));
       }
@@ -596,9 +598,16 @@ function costChoice(s: GameState, c: CastInProgress, parts: CostPart[]): Paramet
   return null;
 }
 
+/** A life cost: a number, or one worked out as the cost is paid (War Room's "equal to the number of colors ..."). */
+function lifeOf(s: GameState, c: CastInProgress, p: CostPart): number {
+  if (!("payLife" in p)) return 0;
+  if (typeof p.payLife === "number") return p.payLife;
+  return Math.max(0, numberOf(s, { controller: c.seat, self: selfOf(obj(s, c.object)), vars: {}, x: c.x ?? 0, castWith: [] }, p.payLife as Json));
+}
+
 /** Non-mana costs that can't be paid make the cast roll back (601.2h, 119.4). */
 function nonManaRefusal(s: GameState, c: CastInProgress, parts: CostPart[]): string | null {
-  const life = parts.reduce((n, p) => n + ("payLife" in p ? Number(p.payLife) : 0), 0);
+  const life = parts.reduce((n, p) => n + lifeOf(s, c, p), 0);
   if (life > s.seats[c.seat].life) return `you can't pay ${life} life`;
   return null;
 }
@@ -722,7 +731,7 @@ export function rollback(s: GameState, ev: GameEvent[], reason: string): GameSta
  */
 function phyrexianWays(s: GameState, c: CastInProgress): number[] {
   const n = phyrexianCount(c.cost);
-  const lifeCost = costPartsOf(s, c, obj(s, c.object)).reduce((t, p) => t + ("payLife" in p ? Number(p.payLife) : 0), 0);
+  const lifeCost = costPartsOf(s, c, obj(s, c.object)).reduce((t, p) => t + lifeOf(s, c, p), 0);
   const out: number[] = [];
   for (let k = 0; k <= n; k++) if (k === 0 || 2 * k + lifeCost <= s.seats[c.seat].life) out.push(k);
   return out;
@@ -821,7 +830,7 @@ function payNonMana(s0: GameState, ev: GameEvent[], c: CastInProgress): GameStat
     if ("tap" in p) s = setTapped(s, ev, self, true);
     else if ("untap" in p) s = setTapped(s, ev, self, false);
     else if ("payLife" in p) {
-      const n = Number(p.payLife);
+      const n = lifeOf(s, c, p);
       s = setSeat(s, c.seat, { life: s.seats[c.seat].life - n });
       ev.push({ type: "lifeLoss", seat: c.seat, amount: n });
     } else if ("tapCreatures" in p) {
@@ -904,6 +913,7 @@ export function castPermission(s: GameState, seat: Seat, id: ObjectId): string |
         const key = `perm:${obj(s, src).cardId}:${inst.key}`;
         if (p.limit === "oncePerTurn" && s.turnMemory.activated.includes(key)) continue;
         const ctx: EvalCtx = { controller: seat, self: src, vars: {}, x: 0, castWith: [] };
+        if (inst.ability.if !== undefined && !test(s, ctx, inst.ability.if)) continue; // 611.3a
         // "permanent spell" means a permanent card here; the selector reads the card where it is
         const sel = { ...p.select };
         const wantPermanent = sel.kind === "permanent";

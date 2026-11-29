@@ -5,9 +5,9 @@
 
 import { chars } from "../chars";
 import { isCreatureType } from "../layers";
-import { pmapGet } from "../pmap";
+import { pmapGet, pmapValues } from "../pmap";
 import { living, maybeObj } from "../state";
-import type { Characteristics, ChosenValues, GameState, ObjectId, Seat } from "../types";
+import type { CardDef, Characteristics, ChosenValues, Color, GameState, ManaType, ObjectId, Seat } from "../types";
 import type { Json, Ref, Val } from "./script-types";
 
 export type EvalCtx = {
@@ -33,6 +33,46 @@ export function chosenOf(s: GameState, id: ObjectId): ChosenValues | undefined {
   if (o?.chosen) return o.chosen;
   const e = s.resolving?.replacing?.event;
   return e && e.kind === "move" && e.object === id ? e.opts.chosen : undefined;
+}
+
+const WUBRG: Color[] = ["W", "U", "B", "R", "G"];
+
+/**
+ * 903.4: a card's color identity: the colors of the mana symbols in its mana costs and rules text (hybrid and
+ * Phyrexian symbols count every color in them), plus its color indicator and colors, on every face (903.4d).
+ * Reminder text, in parentheses, is ignored (903.4a). Returned in WUBRG order.
+ */
+export function colorIdentity(def: CardDef): Color[] {
+  const found = new Set<string>();
+  for (const f of def.faces) {
+    for (const c of f.colors) found.add(c);
+    const text = `${f.manaCost ?? ""} ${f.oracleText.replace(/\([^)]*\)/g, "")}`;
+    for (const m of text.matchAll(/\{([^}]+)\}/g)) for (const part of m[1].split("/")) found.add(part);
+  }
+  return WUBRG.filter((c) => found.has(c));
+}
+
+/** The commanders a player owns (903.3), wherever they are; empty in a game without commanders (903.4f). */
+export function commandersOf(s: GameState, seat: Seat): ObjectId[] {
+  return pmapValues(s.objects).filter((o) => o.isCommander && o.owner === seat).map((o) => o.id);
+}
+
+/** 903.4: the player's commander's color identity (the union for partners); empty with no commander (903.4f). */
+export function commanderColors(s: GameState, seat: Seat): Color[] {
+  const found = new Set<Color>();
+  for (const id of commandersOf(s, seat)) for (const c of colorIdentity(maybeObj(s, id)!.def)) found.add(c);
+  return WUBRG.filter((c) => found.has(c));
+}
+
+/** What a mana ability's `add` reads from the game: its amounts, the chosen color, the commander's colors. */
+export type ManaReader = { num: (e: Json) => number; chosenColor?: ManaType; commanderColors: () => ManaType[] };
+
+export function manaReader(s: GameState, id: ObjectId): ManaReader {
+  const o = maybeObj(s, id);
+  const controller = o ? chars(s, id).controller : 0;
+  const ctx: EvalCtx = { controller, self: id, vars: {}, x: 0, castWith: [] };
+  const chosen = chosenOf(s, id)?.color;
+  return { num: (e) => numberOf(s, ctx, e), ...(chosen ? { chosenColor: chosen } : {}), commanderColors: () => commanderColors(s, controller) };
 }
 
 /** 205.3m: does an object with these characteristics have this creature type (changeling counts as every one)? */
@@ -185,6 +225,16 @@ export function matches(s: GameState, ctx: EvalCtx, ref: Ref, sel: any): boolean
       case "linked":
         if (!linkedIds(s, ctx, v as string).includes(ref.o)) return false;
         break;
+      case "commander":
+        // 903.3: one of the cards designated as a commander (it stays one in every zone)
+        if (!!o.isCommander !== v) return false;
+        break;
+      case "chosenColor": {
+        // 607.2d: "of the chosen color": the color chosen for this ability's source
+        const col = chosenOf(s, ctx.self)?.color;
+        if ((col !== undefined && c.colors.includes(col)) !== v) return false;
+        break;
+      }
       case "chosenType": {
         // 607.2d: "of the chosen type": the creature type chosen for this ability's source
         const t = chosenOf(s, ctx.self)?.creatureType;
@@ -435,7 +485,8 @@ export function numberOf(s: GameState, ctx: EvalCtx, expr: Json | undefined): nu
     case "count":
       return countOf(s, ctx, arg);
     case "devotion":
-      return devotion(s, ctx.controller, COLOR_CODE[arg] ?? arg);
+      // 700.5a: devotion to two colors counts each symbol once, even a hybrid one with both
+      return Array.isArray(arg) ? devotion(s, ctx.controller, arg.map((c: string) => COLOR_CODE[c] ?? c)) : devotion(s, ctx.controller, COLOR_CODE[arg] ?? arg);
     case "x":
       return ctx.x;
     case "power":
@@ -476,6 +527,11 @@ export function numberOf(s: GameState, ctx: EvalCtx, expr: Json | undefined): nu
       const seat = seatOf(s, ctx, arg);
       return seat === null ? 0 : s.seats[seat].life;
     }
+    case "commanderColors": {
+      // 903.4: the number of colors in that player's commanders' color identity (0 with no commander, 903.4f)
+      const seat = seatOf(s, ctx, arg);
+      return seat === null ? 0 : commanderColors(s, seat).length;
+    }
     case "counters":
       return objIds(refsOf(s, ctx, arg.on)).reduce((n, id) => n + (maybeObj(s, id)?.counters[arg.kind] ?? 0), 0);
     case "spellsCast": {
@@ -500,12 +556,13 @@ function objectsOf(s: GameState, ctx: EvalCtx, arg: any): Ref[] {
 }
 
 /** 700.5: devotion to a color = mana symbols of that color (hybrid counts) in the costs of permanents you control. */
-export function devotion(s: GameState, seat: Seat, color: string): number {
+export function devotion(s: GameState, seat: Seat, color: string | string[]): number {
+  const colors = Array.isArray(color) ? color : [color];
   let n = 0;
   for (const id of s.zones.battlefield) {
     const c = chars(s, id);
     if (c.controller !== seat || !c.manaCost) continue;
-    for (const m of c.manaCost.matchAll(/\{([^}]+)\}/g)) if (m[1].split("/").includes(color)) n++;
+    for (const m of c.manaCost.matchAll(/\{([^}]+)\}/g)) if (m[1].split("/").some((x) => colors.includes(x))) n++;
   }
   return n;
 }
