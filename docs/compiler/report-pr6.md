@@ -101,7 +101,7 @@ combat damage assignment, the 3+ seat turn-1 draw, and helper cards must be scri
 | Check | State |
 | --- | --- |
 | 500 cards attempted, pass rate reported | Done: 60.2% (target guess 70%) |
-| Spot check: 25 random passing cards, at most 1 wrong | David marked 7 wrong; 6 were already right in the engine but untested or unclear on the sheet (tests and plain cost lines added, a scan of all scripts found nothing more); Sun Titan: a misleading test name and missing edge tests, fixed. See [spot-check.md](spot-check.md) |
+| Spot check: 25 random passing cards, at most 1 wrong | **Passed (David, Nov 29, 2026): 0 wrong scripts.** He marked 7; after review he agreed 6 were already right in the engine (the sheet and tests didn't show it) and Sun Titan was a test gap. All 7 got tests that fail on the fault; the sheet shows costs in plain words; a scan of every script found nothing more. See [spot-check.md](spot-check.md) |
 | XMage comparison | Moved to Phase 2 (David's choice) |
 | Pace and 5,000-card estimate | Above |
 | Missing-block report, top 20 | Above |

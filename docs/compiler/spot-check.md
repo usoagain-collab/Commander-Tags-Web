@@ -4,7 +4,10 @@
 rules text and the card's Scryfall rulings, then the script and the tests. Mark it right or wrong; a wrong card
 gets a test that would have caught it. Gate: at most 1 wrong.
 
-## Result (David, Nov 29, 2026)
+## Result (David, Nov 29, 2026): gate passed, 0 wrong scripts
+
+David agreed with the findings below (Nov 29, 2026): no script was wrong; the 7 were gaps in the tests and the sheet, all now covered.
+
 
 7 of 25 marked wrong (7, 9, 11, 16, 18, 23, 25); the gate allows 1. Rechecked each against the engine: the scripts
 for 7, 9, 11, 16, 18 and 25 already did what David expected, but the sheet didn't show it. The tests never tried a
