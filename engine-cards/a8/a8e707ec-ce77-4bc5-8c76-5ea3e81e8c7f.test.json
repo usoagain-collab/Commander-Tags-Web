@@ -1,0 +1,212 @@
+{
+  "card": "a8e707ec-ce77-4bc5-8c76-5ea3e81e8c7f",
+  "name": "Toski, Bearer of Secrets",
+  "tests": [
+    {
+      "name": "indestructible: survives Wrath of God",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Wrath of God"
+            ],
+            "battlefield": [
+              "Toski, Bearer of Secrets",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Wrath of God"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Toski, Bearer of Secrets"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "keywords": "Toski, Bearer of Secrets",
+          "has": [
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "can't be countered by Mana Leak",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Toski, Bearer of Secrets"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "hand": [
+              "Mana Leak"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Toski, Bearer of Secrets"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Mana Leak",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Toski, Bearer of Secrets"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "payOrNot",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "pay": "decline"
+        },
+        {
+          "check": [
+            {
+              "event": "cantBeCountered"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Toski, Bearer of Secrets"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "attacks each combat if able",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Toski, Bearer of Secrets"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {}
+          }
+        }
+      ],
+      "expect": [
+        {
+          "decision": "declareAttackers"
+        }
+      ]
+    },
+    {
+      "name": "combat damage to a player draws a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Toski, Bearer of Secrets"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Toski, Bearer of Secrets": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": 39,
+          "seat": 1
+        },
+        {
+          "handSize": 1,
+          "seat": 0
+        }
+      ]
+    }
+  ]
+}

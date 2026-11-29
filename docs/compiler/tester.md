@@ -39,6 +39,10 @@ A work packet `engine-cards/work/batch-NN.json` with each card's `oracleId`, `na
   ability that offers a choice ("one mana of any color", "{R} or {G}"); a fixed ability ignores it.
 - Answer questions with the moves in `scenario.ts` (`targets`, `choose`, `yes`, `modes`, `x`, `color`, ...).
   `{ "check": [...] }` mid-game runs checks without moving.
+- A cost question from "unless you pay" or "you may pay" is answered `{ "pay": "auto" }` or `{ "pay": "decline" }`,
+  not yes/no. An instant or sorcery goes to the graveyard once it resolves.
+- After blocks, players get priority in the declare blockers step first; reach a damage assignment with
+  `{ "passTo": { "seat": 0, "decision": "assignCombatDamage" } }`.
 
 ## What to test
 

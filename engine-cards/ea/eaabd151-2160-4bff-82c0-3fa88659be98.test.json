@@ -1,0 +1,150 @@
+{
+  "card": "eaabd151-2160-4bff-82c0-3fa88659be98",
+  "name": "Anger",
+  "tests": [
+    {
+      "name": "in your graveyard with a Mountain: your creatures have haste",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mountain",
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              }
+            ],
+            "graveyard": [
+              "Anger"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "haste"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a summoning-sick creature can attack",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mountain",
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              }
+            ],
+            "graveyard": [
+              "Anger"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": 38,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "no Mountain: no haste",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Forest",
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              }
+            ],
+            "graveyard": [
+              "Anger"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "on the battlefield it only has haste itself",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mountain",
+              "Anger",
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "keywords": "Anger",
+          "has": [
+            "haste"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "haste"
+          ]
+        }
+      ]
+    }
+  ]
+}

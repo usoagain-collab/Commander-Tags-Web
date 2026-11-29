@@ -1,0 +1,186 @@
+{
+  "card": "aa959340-c869-4caa-92c7-572bd8d23eef",
+  "name": "Field of the Dead",
+  "tests": [
+    {
+      "name": "enters tapped; with seven land names it makes a 2/2 black Zombie",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Field of the Dead"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island",
+              "Swamp",
+              "Mountain",
+              "Forest",
+              "Ash Barrens"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Field of the Dead"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Field of the Dead"
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Zombie"
+          ],
+          "count": 8
+        },
+        {
+          "chars": "Zombie",
+          "power": 2,
+          "toughness": 2,
+          "colors": [
+            "B"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Zombie"
+          ]
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "another land entering triggers it too",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ash Barrens"
+            ],
+            "battlefield": [
+              "Field of the Dead",
+              "Plains",
+              "Island",
+              "Swamp",
+              "Mountain",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Ash Barrens"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Zombie"
+          ],
+          "count": 8
+        }
+      ]
+    },
+    {
+      "name": "two Plains count as one name: six names, no Zombie",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Field of the Dead"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Island",
+              "Swamp",
+              "Mountain",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Field of the Dead"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "noEvent": "tokenCreated"
+        },
+        {
+          "tapped": "Field of the Dead"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 7
+        }
+      ]
+    },
+    {
+      "name": "taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Field of the Dead"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Field of the Dead"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    }
+  ]
+}

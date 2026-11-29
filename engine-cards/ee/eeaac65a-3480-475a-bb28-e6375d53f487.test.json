@@ -1,0 +1,216 @@
+{
+  "card": "eeaac65a-3480-475a-bb28-e6375d53f487",
+  "name": "Vault of the Archangel",
+  "tests": [
+    {
+      "name": "taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vault of the Archangel"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Vault of the Archangel"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "{2}{W}{B}, {T}: your creatures gain deathtouch and lifelink, not the opponent's",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vault of the Archangel",
+              "Plains",
+              "Swamp",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Vault of the Archangel",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "tapped": "Vault of the Archangel"
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "deathtouch",
+            "lifelink"
+          ]
+        },
+        {
+          "keywords": "Savannah Lions",
+          "lacks": [
+            "deathtouch",
+            "lifelink"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "deathtouch and lifelink in combat: a 2/2 kills a blocking 3/3 and gains 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vault of the Archangel",
+              "Plains",
+              "Swamp",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Vault of the Archangel",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Hill Giant",
+              "Grizzly Bears@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "life": [
+            42,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "until end of turn: gone on the next turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vault of the Archangel",
+              "Plains",
+              "Swamp",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Vault of the Archangel",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "deathtouch",
+            "lifelink"
+          ]
+        }
+      ]
+    }
+  ]
+}

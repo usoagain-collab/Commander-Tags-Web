@@ -1,0 +1,139 @@
+{
+  "card": "c749f23c-40c0-4159-b84c-a70cbb062c14",
+  "name": "Grand Abolisher",
+  "tests": [
+    {
+      "name": "opponents can't cast spells during your turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grand Abolisher"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "check": [
+            {
+              "decision": "priority",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "refused": {
+            "cast": "Quick Thought"
+          },
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Quick Thought"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "on their own turn they can",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grand Abolisher"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Quick Thought",
+          "seat": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Quick Thought"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "no artifact abilities during your turn, but lands still tap",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grand Abolisher"
+            ]
+          },
+          {
+            "battlefield": [
+              "Sol Ring",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "mana": "Sol Ring"
+          },
+          "seat": 1
+        },
+        {
+          "mana": "Island",
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1,
+            "C": 0
+          },
+          "seat": 1
+        },
+        {
+          "tapped": "Sol Ring",
+          "is": false
+        }
+      ]
+    }
+  ]
+}
