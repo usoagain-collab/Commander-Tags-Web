@@ -1,0 +1,214 @@
+{
+  "card": "0c016ccc-a341-4b76-87ba-69c639d2746d",
+  "name": "Dragon's Rage Channeler",
+  "tests": [
+    {
+      "name": "Dragon's Rage Channeler: casting Quick Thought surveils 1 (Forest to the graveyard)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Dragon's Rage Channeler",
+              "Island"
+            ],
+            "library": [
+              "Forest",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "arrange",
+              "purpose": "surveil"
+            }
+          ]
+        },
+        {
+          "arrange": {
+            "bottom": [
+              "Forest"
+            ]
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Quick Thought"
+          ],
+          "count": 2
+        },
+        {
+          "top": [
+            "Mountain"
+          ]
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Dragon's Rage Channeler: casting Grizzly Bears (a creature spell) doesn't surveil",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Dragon's Rage Channeler",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "Dragon's Rage Channeler delirium: Ornithopter (artifact creature), Island and Quick Thought are four types: 3/3 flying; three types alone are not",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dragon's Rage Channeler"
+            ],
+            "graveyard": [
+              "Ornithopter",
+              "Island",
+              "Quick Thought"
+            ]
+          },
+          {
+            "battlefield": [
+              "Dragon's Rage Channeler"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Island",
+              "Quick Thought"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Dragon's Rage Channeler@0",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "keywords": "Dragon's Rage Channeler@0",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "chars": "Dragon's Rage Channeler@1",
+          "power": 1,
+          "toughness": 1
+        },
+        {
+          "keywords": "Dragon's Rage Channeler@1",
+          "lacks": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dragon's Rage Channeler with delirium must attack: declaring no attackers is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dragon's Rage Channeler"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Island",
+              "Quick Thought",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {}
+          }
+        },
+        {
+          "attack": {
+            "Dragon's Rage Channeler": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,311 @@
+{
+  "card": "52f0dcbd-ccf3-4525-8e55-2d38b4991834",
+  "name": "Touch the Spirit Realm",
+  "tests": [
+    {
+      "name": "Touch the Spirit Realm exiles seat 1's Hill Giant (artifact or creature only); Disenchant on it brings the Hill Giant back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Touch the Spirit Realm",
+              "Disenchant"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Trinket",
+              "Charm Bauble",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Touch the Spirit Realm"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Trinket"
+              ],
+              "notChoices": [
+                "Charm Bauble",
+                "Forest",
+                "Plains"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Hill Giant"
+              ],
+              "count": 1
+            },
+            {
+              "zone": "battlefield",
+              "seat": 1,
+              "has": [],
+              "lacks": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Disenchant"
+        },
+        {
+          "targets": [
+            "Touch the Spirit Realm"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant",
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Touch the Spirit Realm",
+            "Disenchant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Touch the Spirit Realm: up to one target, choosing none exiles nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Touch the Spirit Realm"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Touch the Spirit Realm"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": []
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Touch the Spirit Realm"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Touch the Spirit Realm channel {1}{W} from hand: exile seat 1's Grizzly Bears; it returns at the next end step",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Touch the Spirit Realm"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Touch the Spirit Realm",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Grizzly Bears"
+              ]
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Touch the Spirit Realm"
+              ]
+            },
+            {
+              "handSize": 0,
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Touch the Spirit Realm channel can't be paid with one Plains (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Touch the Spirit Realm"
+            ],
+            "battlefield": [
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Touch the Spirit Realm",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Touch the Spirit Realm"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

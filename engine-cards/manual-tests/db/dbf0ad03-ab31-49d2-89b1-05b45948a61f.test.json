@@ -1,0 +1,161 @@
+{
+  "card": "dbf0ad03-ab31-49d2-89b1-05b45948a61f",
+  "name": "Vorinclex, Voice of Hunger",
+  "tests": [
+    {
+      "name": "Vorinclex, Voice of Hunger: tapping your Forest adds {G}{G}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vorinclex, Voice of Hunger",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Forest"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 2
+          }
+        },
+        {
+          "keywords": "Vorinclex, Voice of Hunger",
+          "has": [
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Vorinclex, Voice of Hunger: Breeding Pool tapped for {U} adds another {U}, not {G}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vorinclex, Voice of Hunger",
+              "Breeding Pool"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Breeding Pool",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 2,
+            "G": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vorinclex, Voice of Hunger: Sol Ring (not a land) adds only {C}{C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vorinclex, Voice of Hunger",
+              "Sol Ring"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Sol Ring"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vorinclex, Voice of Hunger: the opponent's Island tapped for mana doesn't untap in their next untap step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vorinclex, Voice of Hunger"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "U": 1
+              },
+              "seat": 1
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "turn": {
+            "seat": 1,
+            "number": 4
+          }
+        },
+        {
+          "tapped": "Island@1"
+        },
+        {
+          "tapped": "Forest@1",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

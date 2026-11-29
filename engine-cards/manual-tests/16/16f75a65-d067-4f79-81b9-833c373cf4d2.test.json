@@ -1,0 +1,208 @@
+{
+  "card": "16f75a65-d067-4f79-81b9-833c373cf4d2",
+  "name": "Cryptbreaker",
+  "tests": [
+    {
+      "name": "Cryptbreaker {1}{B}, {T}, discard Grizzly Bears: a 2/2 black Zombie token",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Cryptbreaker",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Cryptbreaker",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Zombie"
+          ],
+          "count": 4
+        },
+        {
+          "chars": "Zombie",
+          "power": 2,
+          "toughness": 2,
+          "colors": [
+            "B"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Cryptbreaker"
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Cryptbreaker with an empty hand can't pay the discard: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cryptbreaker",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Cryptbreaker",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Cryptbreaker",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "a tapped Cryptbreaker can't use its {T} ability",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              {
+                "card": "Cryptbreaker",
+                "tapped": true
+              },
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Cryptbreaker",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Cryptbreaker: tap three untapped Zombies (itself and two Zombie Thralls, one just arrived) to draw a card and lose 1 life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cryptbreaker",
+              "Zombie Thrall",
+              {
+                "card": "Zombie Thrall",
+                "sick": true
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Cryptbreaker",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Cryptbreaker",
+            "Zombie Thrall",
+            "Zombie Thrall"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "life": [
+            39,
+            40
+          ]
+        },
+        {
+          "tapped": "Cryptbreaker"
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

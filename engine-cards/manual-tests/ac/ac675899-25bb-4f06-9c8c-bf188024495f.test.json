@@ -1,0 +1,253 @@
+{
+  "card": "ac675899-25bb-4f06-9c8c-bf188024495f",
+  "name": "Firemane Commando",
+  "tests": [
+    {
+      "name": "Firemane Commando: a 4/3 flyer",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Firemane Commando"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Firemane Commando",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "chars": "Firemane Commando",
+          "power": 4,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Firemane Commando: you attack with Firemane Commando and Grizzly Bears: you draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Firemane Commando",
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Firemane Commando": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Firemane Commando: attacking with only Firemane Commando draws nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Firemane Commando",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Firemane Commando": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0,
+          "seat": 0
+        },
+        {
+          "life": [
+            40,
+            36
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Firemane Commando: another player (seat 1) attacks seat 2 with two creatures: seat 1 draws a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Firemane Commando"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "handSize": 1,
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:2",
+            "Savannah Lions": "player:2"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2,
+          "seat": 1
+        },
+        {
+          "handSize": 0,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Firemane Commando: seat 1 attacks with two creatures, one at seat 0 (Firemane's controller): no draw",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Firemane Commando"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0",
+            "Savannah Lions": "player:2"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 1
+        },
+        {
+          "life": [
+            38,
+            40,
+            38
+          ]
+        },
+        {
+          "handSize": 0,
+          "seat": 0
+        }
+      ]
+    }
+  ]
+}

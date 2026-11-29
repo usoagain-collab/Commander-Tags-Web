@@ -1,0 +1,324 @@
+{
+  "card": "23270e4a-a222-4ffb-a946-d0e20d665187",
+  "name": "Zacama, Primal Calamity",
+  "tests": [
+    {
+      "name": "Zacama cast: its enters trigger untaps all lands you control (not the opponent's tapped Forest)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Zacama, Primal Calamity"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Forest",
+              "Plains",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Forest",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Zacama, Primal Calamity"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Zacama, Primal Calamity"
+              ]
+            },
+            {
+              "stack": 1
+            },
+            {
+              "tapped": "Mountain"
+            },
+            {
+              "tapped": "Plains"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Mountain",
+          "is": false
+        },
+        {
+          "tapped": "Forest@0",
+          "is": false
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        },
+        {
+          "tapped": "Forest@1"
+        },
+        {
+          "keywords": "Zacama, Primal Calamity",
+          "has": [
+            "reach",
+            "vigilance",
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Zacama put onto the battlefield by Reanimate (not cast): no untap trigger, the Swamp stays tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reanimate"
+            ],
+            "battlefield": [
+              "Swamp"
+            ],
+            "graveyard": [
+              "Zacama, Primal Calamity"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Reanimate"
+        },
+        {
+          "targets": [
+            "Zacama, Primal Calamity"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Zacama, Primal Calamity"
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "tapped": "Swamp"
+        },
+        {
+          "life": [
+            31,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Zacama {2}{R}: 3 damage kills the opponent's Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Zacama, Primal Calamity",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Zacama, Primal Calamity",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "tapped": "Mountain"
+        }
+      ]
+    },
+    {
+      "name": "Zacama {2}{W}: you gain 3 life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Zacama, Primal Calamity",
+              "Plains",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Zacama, Primal Calamity",
+          "ability": 2
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            43,
+            40
+          ]
+        },
+        {
+          "tapped": "Plains"
+        }
+      ]
+    },
+    {
+      "name": "Zacama {2}{G}: destroy target artifact or enchantment (Charm Bauble, not Grizzly Bears); {2}{W} with no mana left rolls back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Zacama, Primal Calamity",
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Charm Bauble",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Zacama, Primal Calamity",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket",
+                "Charm Bauble"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 1,
+              "has": [
+                "Charm Bauble"
+              ]
+            },
+            {
+              "zone": "battlefield",
+              "seat": 1,
+              "has": [
+                "Trinket",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "activate": "Zacama, Primal Calamity",
+          "ability": 2
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

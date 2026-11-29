@@ -1,0 +1,172 @@
+{
+  "card": "3a646245-b8b7-4f91-a312-d5eea9a9e49a",
+  "name": "Extravagant Replication",
+  "tests": [
+    {
+      "name": "Extravagant Replication: at your upkeep, a token copy of your Grizzly Bears (not the Forest, itself, or seat 1's Hill Giant)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Extravagant Replication",
+              "Grizzly Bears",
+              "Trinket",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep",
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Trinket"
+              ],
+              "notChoices": [
+                "Forest",
+                "Extravagant Replication",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 5
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Extravagant Replication copies a noncreature Trinket",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Extravagant Replication",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep",
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket",
+            "Extravagant Replication"
+          ],
+          "count": 3
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "Extravagant Replication with only a Forest beside it: no legal target, no token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Extravagant Replication",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [],
+          "count": 2
+        },
+        {
+          "noEvent": "tokenCreated"
+        },
+        {
+          "turn": {
+            "seat": 0,
+            "number": 3,
+            "step": "main1"
+          }
+        }
+      ]
+    }
+  ]
+}

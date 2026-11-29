@@ -1,0 +1,193 @@
+{
+  "card": "50330e48-db74-4c5f-a0bc-f9a8607e8f31",
+  "name": "Lion Sash",
+  "tests": [
+    {
+      "name": "Lion Sash {W}: exiles Grizzly Bears (a permanent card) from the opponent's graveyard and gets a +1/+1 counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lion Sash",
+              "Plains"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Lion Sash",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "counters": "Lion Sash",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Lion Sash",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Lion Sash {W}: exiling Quick Thought (an instant card) gives no counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lion Sash",
+              "Plains"
+            ],
+            "graveyard": [
+              "Quick Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Lion Sash",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "counters": "Lion Sash",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Lion Sash reconfigure {2}: attaches to Grizzly Bears, which gets +2/+2 from two counters; Lion Sash stops being a creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Lion Sash",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Lion Sash",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Lion Sash",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "chars": "Lion Sash",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lion Sash reconfigure {2} with one Island: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lion Sash",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Lion Sash",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Lion Sash",
+          "to": null
+        },
+        {
+          "chars": "Lion Sash",
+          "types": [
+            "Creature"
+          ]
+        }
+      ]
+    }
+  ]
+}

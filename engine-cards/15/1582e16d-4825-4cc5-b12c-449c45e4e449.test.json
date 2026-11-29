@@ -1,0 +1,215 @@
+{
+  "card": "1582e16d-4825-4cc5-b12c-449c45e4e449",
+  "name": "Humble Defector",
+  "tests": [
+    {
+      "name": "Humble Defector: {T}: you draw two cards and the target opponent gains control of Humble Defector",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Humble Defector"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Humble Defector",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "player:1"
+              ],
+              "notChoices": [
+                "player:0"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        },
+        {
+          "librarySize": 8
+        },
+        {
+          "chars": "Humble Defector",
+          "controller": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Humble Defector"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Humble Defector's ability is refused during an opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Humble Defector"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "check": [
+            {
+              "decision": "priority",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "refused": {
+            "activate": "Humble Defector",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0,
+          "seat": 0
+        },
+        {
+          "chars": "Humble Defector",
+          "controller": 0
+        }
+      ]
+    },
+    {
+      "name": "Humble Defector's {T} ability is refused while it is summoning sick",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Humble Defector",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Humble Defector",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "chars": "Humble Defector",
+          "controller": 0
+        }
+      ]
+    },
+    {
+      "name": "Humble Defector given away untaps for its new controller, who uses it on their turn: seat 1 draws two more and gives it back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Humble Defector"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Humble Defector",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "tapped": "Humble Defector",
+              "is": false
+            },
+            {
+              "handSize": 1,
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "activate": "Humble Defector",
+          "ability": 0,
+          "seat": 1
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 3,
+          "seat": 1
+        },
+        {
+          "handSize": 2,
+          "seat": 0
+        },
+        {
+          "chars": "Humble Defector",
+          "controller": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,200 @@
+{
+  "card": "444d50dd-a44a-42db-bbf6-d0978e3bd6a3",
+  "name": "Riptide Laboratory",
+  "tests": [
+    {
+      "name": "Riptide Laboratory taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Riptide Laboratory"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Riptide Laboratory",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Riptide Laboratory returns your Laboratory Maniac (a Wizard) to hand; Grizzly Bears and the opponent's Thassa's Oracle aren't targets",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Riptide Laboratory",
+              "Island",
+              "Island",
+              "Laboratory Maniac",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Thassa's Oracle"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Riptide Laboratory",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "Laboratory Maniac"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Thassa's Oracle",
+                "player:0",
+                "player:1"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Laboratory Maniac"
+          ]
+        },
+        {
+          "check": [
+            {
+              "tapped": "Riptide Laboratory"
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Laboratory Maniac"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "lacks": [
+            "Laboratory Maniac"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Thassa's Oracle"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Riptide Laboratory with no Wizard you control (only Grizzly Bears; the opponent's Thassa's Oracle): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Riptide Laboratory",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Thassa's Oracle"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Riptide Laboratory",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Riptide Laboratory",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Thassa's Oracle"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Riptide Laboratory: the ability of a tapped Riptide Laboratory is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Riptide Laboratory",
+                "tapped": true
+              },
+              "Island",
+              "Island",
+              "Laboratory Maniac"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Riptide Laboratory",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Laboratory Maniac"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,244 @@
+{
+  "card": "06d219ff-0083-4c2a-b5b3-2b84bb58f57e",
+  "name": "Skrelv's Hive",
+  "tests": [
+    {
+      "name": "Skrelv's Hive at your upkeep: you lose 1 life and get a 1/1 colorless Phyrexian Mite artifact creature token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Skrelv's Hive"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            39,
+            40
+          ]
+        },
+        {
+          "chars": "Phyrexian Mite",
+          "power": 1,
+          "toughness": 1,
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "subtypes": [
+            "Phyrexian",
+            "Mite"
+          ],
+          "colors": []
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "Skrelv's Hive: the Phyrexian Mite token can't block seat 1's Grizzly Bears (Ornithopter can)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Skrelv's Hive",
+              "Ornithopter"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Ornithopter"
+          ],
+          "notChoices": [
+            "Phyrexian Mite"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Skrelv's Hive corrupted: no lifelink at 0 poison; after a Mite hits seat 1 (toxic 1) and Inexorable Tide proliferates twice (3 poison), your Mites have lifelink, Grizzly Bears doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Skrelv's Hive",
+              "Inexorable Tide",
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ],
+            "hand": [
+              "Quick Thought",
+              "Quick Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Phyrexian Mite",
+              "lacks": [
+                "lifelink"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Phyrexian Mite": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                38,
+                39
+              ]
+            },
+            {
+              "keywords": "Phyrexian Mite",
+              "lacks": [
+                "lifelink"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Phyrexian Mite",
+          "has": [
+            "lifelink"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "lifelink"
+          ]
+        }
+      ]
+    }
+  ]
+}

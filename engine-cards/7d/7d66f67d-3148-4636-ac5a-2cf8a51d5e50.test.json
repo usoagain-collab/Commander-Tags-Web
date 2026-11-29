@@ -1,0 +1,138 @@
+{
+  "card": "7d66f67d-3148-4636-ac5a-2cf8a51d5e50",
+  "name": "Fate Unraveler",
+  "tests": [
+    {
+      "name": "Fate Unraveler: the opponent's draw-step draw deals 1 damage to them",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fate Unraveler"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "handSize": 1,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Fate Unraveler: your own draws (Night's Whisper) don't hurt you",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Night's Whisper"
+            ],
+            "battlefield": [
+              "Fate Unraveler",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Night's Whisper"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            38,
+            40
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 2
+        }
+      ]
+    },
+    {
+      "name": "Fate Unraveler: Sign in Blood makes the opponent draw two: two separate 1-damage triggers plus 2 life lost",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sign in Blood"
+            ],
+            "battlefield": [
+              "Fate Unraveler",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sign in Blood"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "orderTriggers"
+            }
+          ]
+        },
+        {
+          "default": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "handSize": 2,
+          "seat": 1
+        }
+      ]
+    }
+  ]
+}

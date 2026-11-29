@@ -1,0 +1,314 @@
+{
+  "card": "e05abb6b-e9f4-4d9e-ad1e-7805ebc09914",
+  "name": "Fists of Flame",
+  "tests": [
+    {
+      "name": "Fists of Flame: draw one (first card this turn), Hill Giant gets trample and +1/+0 (4/3)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Fists of Flame"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Fists of Flame"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "power": 4,
+          "toughness": 3
+        },
+        {
+          "keywords": "Hill Giant",
+          "has": [
+            "trample"
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        }
+      ]
+    },
+    {
+      "name": "Fists of Flame after Night's Whisper drew two: three cards drawn, Hill Giant is 6/3",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Fists of Flame",
+              "Night's Whisper"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Swamp",
+              "Swamp",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Night's Whisper"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Fists of Flame"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "power": 6,
+          "toughness": 3
+        },
+        {
+          "handSize": 3
+        },
+        {
+          "life": [
+            38,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fists of Flame's bonus is counted once (608.2h): Night's Whisper afterwards leaves Hill Giant at 4/3",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Fists of Flame",
+              "Night's Whisper"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Swamp",
+              "Swamp",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Fists of Flame"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Night's Whisper"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "power": 4,
+          "toughness": 3
+        },
+        {
+          "handSize": 3
+        }
+      ]
+    },
+    {
+      "name": "Fists of Flame's trample: 4/3 Hill Giant blocked by Grizzly Bears deals 2 to it and 2 to seat 1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Fists of Flame"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Fists of Flame"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Grizzly Bears",
+              "Hill Giant@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "decision": "assignCombatDamage"
+          }
+        },
+        {
+          "assign": [
+            2,
+            2
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fists of Flame ends at end of turn: on seat 1's turn Hill Giant is 3/3 without trample",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Fists of Flame"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Fists of Flame"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "trample"
+          ]
+        }
+      ]
+    }
+  ]
+}

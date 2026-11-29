@@ -1,0 +1,231 @@
+{
+  "card": "922a030c-857b-4c61-93df-b70ebb32abd3",
+  "name": "Bronze Guardian",
+  "tests": [
+    {
+      "name": "Bronze Guardian's power counts your artifacts (itself, Trinket, Ornithopter), not the opponent's Trinket",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bronze Guardian",
+              "Trinket",
+              "Ornithopter"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Bronze Guardian",
+          "power": 3,
+          "toughness": 5
+        },
+        {
+          "keywords": "Bronze Guardian",
+          "has": [
+            "double strike",
+            "ward"
+          ]
+        },
+        {
+          "keywords": "Ornithopter@0",
+          "has": [
+            "ward"
+          ]
+        },
+        {
+          "keywords": "Trinket@1",
+          "lacks": [
+            "ward"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bronze Guardian ward {2}: the opponent's Lightning Bolt is countered when they don't pay",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bronze Guardian"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Bronze Guardian"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "event": "countered"
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "damage": "Bronze Guardian",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Bronze Guardian gives Ornithopter ward {2}: the opponent pays {2} and the Bolt kills Ornithopter; Guardian's power drops to 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bronze Guardian",
+              "Ornithopter"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "chars": "Bronze Guardian",
+          "power": 1
+        }
+      ]
+    },
+    {
+      "name": "Bronze Guardian with Trinket (power 2) double strikes for 4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bronze Guardian",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Bronze Guardian": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        }
+      ]
+    }
+  ]
+}

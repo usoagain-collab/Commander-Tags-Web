@@ -1,0 +1,195 @@
+{
+  "card": "145737a7-c597-4dec-b752-207c2d0501e3",
+  "name": "Goblin Matron",
+  "tests": [
+    {
+      "name": "Goblin Matron enters: search for a Goblin card (Goblin Raider or another Goblin Matron; not Grizzly Bears or Hill Giant), reveal it, put it into hand, shuffle",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Goblin Matron"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Goblin Raider",
+              "Goblin Matron",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Goblin Matron"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "search"
+            },
+            {
+              "choices": [
+                "Goblin Raider",
+                "Goblin Matron"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Goblin Raider"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Goblin Raider"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "event": "reveal"
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Goblin Matron: declining the search leaves the library unshuffled",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Goblin Matron"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Goblin Raider",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Goblin Matron"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "noEvent": "shuffle"
+        },
+        {
+          "top": [
+            "Grizzly Bears",
+            "Goblin Raider",
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Goblin Matron: no Goblin in the library, the search finds nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Goblin Matron"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Goblin Matron"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,317 @@
+{
+  "card": "0d2fa39a-9cac-4a1f-bb1e-b6162e6d5169",
+  "name": "Lazotep Quarry",
+  "tests": [
+    {
+      "name": "Lazotep Quarry taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lazotep Quarry"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Lazotep Quarry",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "chars": "Lazotep Quarry",
+          "subtypes": [
+            "Desert"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lazotep Quarry: {T}, sacrifice Grizzly Bears: add one mana of any color (red)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lazotep Quarry",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Lazotep Quarry",
+          "ability": 1,
+          "color": "R",
+          "sacrifice": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1,
+            "C": 0
+          }
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Lazotep Quarry"
+        }
+      ]
+    },
+    {
+      "name": "Lazotep Quarry: X=2, sacrifice itself: exile Grizzly Bears (MV 2) from your graveyard and make a 4/4 black Zombie copy; Hill Giant (MV 4) and the opponent's Goblin Raider aren't targets",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lazotep Quarry",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {
+            "graveyard": [
+              "Goblin Raider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Lazotep Quarry",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseX"
+            }
+          ]
+        },
+        {
+          "x": 2
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Goblin Raider"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Lazotep Quarry"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Lazotep Quarry",
+            "Hill Giant"
+          ],
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 4,
+          "colors": [
+            "B"
+          ],
+          "subtypes": [
+            "Zombie"
+          ],
+          "types": [
+            "Creature"
+          ]
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Goblin Raider"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lazotep Quarry: X=3 with only MV 2 and MV 4 creature cards in the graveyard: no target, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lazotep Quarry",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Lazotep Quarry",
+          "ability": 0
+        },
+        {
+          "x": 3
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Lazotep Quarry"
+          ]
+        },
+        {
+          "tapped": "Lazotep Quarry",
+          "is": false
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lazotep Quarry: the graveyard ability is sorcery speed (refused while Quick Thought is on the stack)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Lazotep Quarry",
+              "Island",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "refused": {
+            "activate": "Lazotep Quarry",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Lazotep Quarry",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

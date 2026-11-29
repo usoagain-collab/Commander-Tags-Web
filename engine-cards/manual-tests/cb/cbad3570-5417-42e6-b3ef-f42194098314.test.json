@@ -1,0 +1,375 @@
+{
+  "card": "cbad3570-5417-42e6-b3ef-f42194098314",
+  "name": "Shigeki, Jukai Visionary",
+  "tests": [
+    {
+      "name": "Shigeki's {1}{G}, {T}, return-to-hand ability: of the top four, Plains goes onto the battlefield tapped, the rest (Hill Giant, Island, Grizzly Bears) to the graveyard; Shigeki is in hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shigeki, Jukai Visionary",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Hill Giant",
+              "Plains",
+              "Island",
+              "Grizzly Bears",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Shigeki, Jukai Visionary",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "hand",
+              "seat": 0,
+              "has": [
+                "Shigeki, Jukai Visionary"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Plains",
+                "Island"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Grizzly Bears",
+                "Swamp"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ],
+          "count": 3
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Island",
+            "Grizzly Bears"
+          ],
+          "count": 3
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Shigeki, Jukai Visionary"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "top": [
+            "Swamp"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shigeki's ability: choosing no land puts all four (Plains too) into the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shigeki, Jukai Visionary",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Hill Giant",
+              "Plains",
+              "Island",
+              "Grizzly Bears",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Shigeki, Jukai Visionary",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": []
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 4
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Shigeki's {T} ability is refused while Shigeki is tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Shigeki, Jukai Visionary",
+                "tapped": true
+              },
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Shigeki, Jukai Visionary",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Shigeki, Jukai Visionary"
+          ]
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "Shigeki summoning sick: its {T} ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Shigeki, Jukai Visionary",
+                "sick": true
+              },
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Shigeki, Jukai Visionary",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Shigeki, Jukai Visionary"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shigeki channel with X=2 (six Forests): returns Grizzly Bears and Hill Giant; legendary Lone Legend can't be targeted",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Shigeki, Jukai Visionary"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Lone Legend"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Shigeki, Jukai Visionary",
+          "ability": 1
+        },
+        {
+          "x": 2
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Lone Legend"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Shigeki, Jukai Visionary"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Shigeki, Jukai Visionary",
+            "Lone Legend"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Shigeki channel X=1 costs {2}{G}{G}: with three Forests it is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Shigeki, Jukai Visionary"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Shigeki, Jukai Visionary",
+          "ability": 1
+        },
+        {
+          "x": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Shigeki, Jukai Visionary"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

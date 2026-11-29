@@ -1,0 +1,267 @@
+{
+  "card": "87e65e36-9483-49fe-b644-2caca092107f",
+  "name": "Jarad, Golgari Lich Lord",
+  "tests": [
+    {
+      "name": "Jarad gets +1/+1 for each creature card in your graveyard (Grizzly Bears, Hill Giant; not Forest, not the opponent's creatures): 4/4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Jarad, Golgari Lich Lord"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {
+            "graveyard": [
+              "Savannah Lions",
+              "Elvish Scout"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Jarad, Golgari Lich Lord",
+          "power": 4,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "Jarad: {1}{B}{G}, sacrifice Grizzly Bears with two +1/+1 counters: each opponent loses 4 (its last power); then Jarad is 3/3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Jarad, Golgari Lich Lord",
+              "Swamp",
+              "Forest",
+              "Island",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Hill Giant"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Jarad, Golgari Lich Lord",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Jarad, Golgari Lich Lord",
+                "Swamp"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36,
+            36
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "chars": "Jarad, Golgari Lich Lord",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "tapped": "Swamp"
+        }
+      ]
+    },
+    {
+      "name": "Jarad's sacrifice ability with no other creature: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Jarad, Golgari Lich Lord",
+              "Swamp",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Jarad, Golgari Lich Lord",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Jarad, Golgari Lich Lord"
+          ]
+        },
+        {
+          "tapped": "Swamp",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Jarad in the graveyard: sacrifice a Swamp and a Forest to return it to hand; Plains stays",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Swamp",
+              "Forest",
+              "Plains"
+            ],
+            "graveyard": [
+              "Jarad, Golgari Lich Lord"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Jarad, Golgari Lich Lord",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "notChoices": [
+                "Plains"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Swamp"
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Jarad, Golgari Lich Lord"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Swamp",
+            "Forest"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Jarad's return ability works only from the graveyard: refused on the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Jarad, Golgari Lich Lord",
+              "Swamp",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Jarad, Golgari Lich Lord",
+            "ability": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3
+        }
+      ]
+    }
+  ]
+}

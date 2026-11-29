@@ -1,0 +1,263 @@
+{
+  "card": "660d44a2-391a-416c-b46c-ddcc3739f527",
+  "name": "Valgavoth's Lair",
+  "tests": [
+    {
+      "name": "Valgavoth's Lair: choose green as it enters tapped; on the next turn it taps for {G}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Valgavoth's Lair"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Valgavoth's Lair"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseColor"
+            }
+          ]
+        },
+        {
+          "color": "G"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Valgavoth's Lair"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Valgavoth's Lair",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1,
+            "R": 0
+          }
+        },
+        {
+          "tapped": "Valgavoth's Lair"
+        }
+      ]
+    },
+    {
+      "name": "Valgavoth's Lair: choose red as it enters tapped; on the next turn it taps for {R}, not green",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Valgavoth's Lair"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Valgavoth's Lair"
+        },
+        {
+          "color": "R"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Valgavoth's Lair"
+            },
+            {
+              "chars": "Valgavoth's Lair",
+              "types": [
+                "Enchantment",
+                "Land"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Valgavoth's Lair",
+          "ability": 0,
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1,
+            "G": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Valgavoth's Lair has hexproof: the opponent's Beast Within can't target it (Grizzly Bears can be)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Beast Within"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Valgavoth's Lair",
+                "chosenColor": "B"
+              },
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Beast Within"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Valgavoth's Lair"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Valgavoth's Lair",
+          "has": [
+            "hexproof"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Valgavoth's Lair",
+            "Beast"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Valgavoth's Lair: hexproof doesn't stop its own controller's Beast Within",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Beast Within"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              {
+                "card": "Valgavoth's Lair",
+                "chosenColor": "B"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Beast Within"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Valgavoth's Lair"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Valgavoth's Lair"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Valgavoth's Lair",
+            "Beast Within"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Beast"
+          ]
+        }
+      ]
+    }
+  ]
+}

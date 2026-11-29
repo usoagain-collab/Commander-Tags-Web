@@ -1,0 +1,258 @@
+{
+  "card": "2eb69a8f-9456-4852-b868-85ae609d3441",
+  "name": "Bountiful Landscape",
+  "tests": [
+    {
+      "name": "Bountiful Landscape taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bountiful Landscape"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Bountiful Landscape",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bountiful Landscape: sacrifice to find a basic Forest, Island or Mountain (not Plains, Swamp, Breeding Pool or Grizzly Bears), tapped, then shuffle",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bountiful Landscape"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Plains",
+              "Swamp",
+              "Breeding Pool",
+              "Forest",
+              "Mountain",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Bountiful Landscape",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Bountiful Landscape"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "search"
+            },
+            {
+              "choices": [
+                "Forest",
+                "Mountain",
+                "Island"
+              ],
+              "notChoices": [
+                "Plains",
+                "Swamp",
+                "Breeding Pool",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Mountain"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mountain"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Mountain"
+        },
+        {
+          "librarySize": 6
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Bountiful Landscape: the sacrifice ability of a tapped Bountiful Landscape is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Bountiful Landscape",
+                "tapped": true
+              }
+            ],
+            "library": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Bountiful Landscape",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Bountiful Landscape"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bountiful Landscape: cycling {G}{U}{R} from the hand discards it and draws a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bountiful Landscape"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island",
+              "Mountain"
+            ],
+            "library": [
+              "Hill Giant",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Bountiful Landscape",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Bountiful Landscape"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "tapped": "Mountain"
+        }
+      ]
+    },
+    {
+      "name": "Bountiful Landscape: cycling can't be paid without {R} (only Forest and Island)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bountiful Landscape"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Bountiful Landscape",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Bountiful Landscape"
+          ]
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    }
+  ]
+}

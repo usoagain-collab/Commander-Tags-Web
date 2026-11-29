@@ -1,0 +1,225 @@
+{
+  "card": "483c747a-b602-4747-95bc-72c2c17ed509",
+  "name": "The Aetherspark",
+  "tests": [
+    {
+      "name": "The Aetherspark +1: attaches to Grizzly Bears with a +1/+1 counter; while attached, the opponent can't attack it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "The Aetherspark",
+                "counters": {
+                  "loyalty": 4
+                }
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Aetherspark",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "attached": "The Aetherspark",
+              "to": "Grizzly Bears"
+            },
+            {
+              "counters": "Grizzly Bears",
+              "kind": "+1/+1",
+              "is": 1
+            },
+            {
+              "counters": "The Aetherspark",
+              "kind": "loyalty",
+              "is": 5
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {
+              "Hill Giant": "The Aetherspark"
+            }
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "The Aetherspark",
+          "kind": "loyalty",
+          "is": 5
+        }
+      ]
+    },
+    {
+      "name": "The Aetherspark: equipped Grizzly Bears deals 2 combat damage on your turn: two more loyalty",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "The Aetherspark",
+                "counters": {
+                  "loyalty": 4
+                },
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "counters": "The Aetherspark",
+          "kind": "loyalty",
+          "is": 6
+        }
+      ]
+    },
+    {
+      "name": "The Aetherspark at 5 loyalty: −10 is refused; −5 draws two cards and it goes to the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "The Aetherspark",
+                "counters": {
+                  "loyalty": 5
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "The Aetherspark",
+            "ability": 2
+          }
+        },
+        {
+          "activate": "The Aetherspark",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "The Aetherspark"
+          ]
+        },
+        {
+          "librarySize": 8
+        }
+      ]
+    },
+    {
+      "name": "The Aetherspark −10: add ten green mana",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "The Aetherspark",
+                "counters": {
+                  "loyalty": 10
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Aetherspark",
+          "ability": 2
+        },
+        {
+          "resolve": true
+        },
+        {
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 10
+          }
+        }
+      ]
+    }
+  ]
+}

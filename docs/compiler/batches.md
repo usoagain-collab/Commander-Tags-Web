@@ -20,6 +20,7 @@ David's subscription. No Anthropic API use (David, Nov 29, 2026). Card rows come
 | Engine 0.10.0 (PR 201) | earlier manual | +86 | -86 | 1058 of 1500 (70.5%) |
 | B9 | 1501-1625 | 71 | 54 | 1129 of 1625 (69.5%; one rank had no printed card) |
 | B10 | 1626-1750 | 60 | 65 | 1189 of 1750 (67.9%) |
+| B11 | 1751-1875 | 69 | 53 | 1261 of 1875 (67.3%; three ranks had no printed card) |
 
 ## Engine fixes found by the batches
 
@@ -46,6 +47,8 @@ David's subscription. No Anthropic API use (David, Nov 29, 2026). Card rows come
 - B9: `additionalLands` covers only its controller (Rites of Flourishing); `protectedFrom` can't say multicolored (Stonecoil Serpent); only poison counters exist on players (Meren).
 - B9: `compiler check --batch` reports only "needs 2 or more tests" for a script that has no tests yet, hiding schema errors.
 - B10: X in an activated ability cost is never asked; "one or more creatures deal combat damage" is not grouped per player (Professional Face-Breaker is wrong in multiplayer); trigger once per counter put (Fathom Mage); rule effects that cover objects arriving later (Orim's Chant, Gingerbrute); class levels, station, token copy with changes, mana spending restrictions, cards drawn this turn.
+- B11: a "-X" loyalty cost passes the schema but play.ts adds the string and never asks X (Tezzeret the Seeker); modes sharing one target id ask only one target (Casualties of War, use distinct ids).
+- B11: no "if you cast it" condition (Zacama is written as a nontoken moving from the stack to the battlefield); cost increases can't be written (reductions clamp at 0); tokens that enter attacking, myriad, toxic, explore, discover, warp, impending, encore.
 
 - B8: a granted replacement ability never applies; only printed ones are read (Caduceus).
 - B8: tapForMana triggers resolve at once like mana abilities, so one that uses the stack can't be written (Treasure Nabber).
