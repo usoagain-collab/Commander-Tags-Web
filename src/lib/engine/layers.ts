@@ -1,0 +1,636 @@
+// The layer system (613): every object's characteristics, worked out once per state (engine-design.md
+// section 5). `chars` (chars.ts) is the only way in; this file does the work.
+//
+// How it runs, for one state:
+//   1. Start each object from its printed face (613.1), with its printed abilities.
+//   2. For each layer and sublayer in order (1, 2, 3, 4, 5, 6, 7a, 7b, 7c, 7d), gather the effects that apply
+//      in it: static abilities of the objects that have them as of the result so far (611.3), effects from
+//      resolved spells and abilities (`state.effects`, 611.2), characteristic-defining abilities (604.3),
+//      and counters (613.4c, 613.1f keyword counters).
+//   3. Apply them: characteristic-defining abilities first (613.3), then the rest in timestamp order (613.7),
+//      except that an effect that depends on another waits until that one has applied (613.8). Dependency is
+//      found by trial: apply the other effect to a scratch copy and see whether this one's existence, what it
+//      applies to, or what it does changed (613.8a). In a loop, timestamps decide (613.8b). The order is
+//      looked at again after each effect (613.8c).
+//   4. An effect that started applying in one layer goes on in its later layers to the same objects, even if
+//      the ability that made it was removed meanwhile (613.6; Humility and Opalescence).
+//
+// While the layers are worked out, selectors and numbers read characteristics through `chars` like everything
+// else; `chars` answers from the table being built (`withView`), so "all creatures" in layer 6 means the
+// objects that are creatures after layer 4.
+
+import { printedFace } from "./cards";
+import { printedAbilities } from "./lang/abilities";
+import { KEYWORDS, LAYER_OF_DO } from "./lang/blocks";
+import { charsOf, numberOf, objIds, refsOf, seatOf, selectAll, type EvalCtx } from "./lang/eval";
+import type { Ability, Json, JsonObject } from "./lang/script-types";
+import { LANGUAGE_VERSION } from "./lang/script-types";
+import { manaValue } from "./mana";
+import { pmapGet } from "./pmap";
+import type { AbilityInstance, CardDef, Characteristics, Color, ContinuousEffect, GameObject, GameState, KeywordAbility, LayerName, ObjectId, Seat } from "./types";
+
+export const LAYERS: LayerName[] = ["1", "2", "3", "4", "5", "6", "7a", "7b", "7c", "7d"];
+
+// ---------------------------------------------------------------- type words
+
+export const BASIC_LAND_TYPES = ["Plains", "Island", "Swamp", "Mountain", "Forest"];
+/** 205.3i: every land type (the basic ones, then the rest, Nov 2026 rules). */
+export const LAND_TYPES = [...BASIC_LAND_TYPES, "Cave", "Desert", "Gate", "Lair", "Locus", "Mine", "Planet", "Power-Plant", "Sphere", "Tower", "Town", "Urza's"];
+/** Subtypes that are never creature types (205.3g-k, 205.3n), so "every creature type" doesn't include them. */
+const NON_CREATURE_SUBTYPES = new Set([
+  ...LAND_TYPES,
+  // artifact types
+  "Attraction", "Blood", "Bobblehead", "Clue", "Contraption", "Equipment", "Food", "Fortification", "Gold", "Incubator", "Infinity", "Junk", "Lander", "Map", "Powerstone", "Spacecraft", "Stone", "Treasure", "Vehicle",
+  // enchantment types
+  "Aura", "Background", "Cartouche", "Case", "Class", "Curse", "Plan", "Role", "Room", "Rune", "Saga", "Shard", "Shrine",
+  // spell types
+  "Adventure", "Arcane", "Chorus", "Lesson", "Omen", "Trap",
+]);
+
+export const isCreatureType = (t: string) => !NON_CREATURE_SUBTYPES.has(t);
+const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
+const capAll = (x: Json): string[] => (Array.isArray(x) ? x : [x]).map((w) => cap(String(w)));
+const COLOR_CODE: Record<string, Color> = { white: "W", blue: "U", black: "B", red: "R", green: "G", W: "W", U: "U", B: "B", R: "R", G: "G" };
+const colorsOf = (x: Json): Color[] => (Array.isArray(x) ? x : [x]).map((c) => COLOR_CODE[String(c)]).filter(Boolean);
+
+// ---------------------------------------------------------------- an object before any effect
+
+const num = (v: string | null): number | null => {
+  if (v === null) return null;
+  const n = parseInt(v, 10);
+  return Number.isFinite(n) ? n : 0; // "*": its characteristic-defining ability sets it (layer 7a)
+};
+
+export const keywordsIn = (abilities: AbilityInstance[]): KeywordAbility[] =>
+  abilities.filter((a) => a.ability.kind === "keyword").map((a) => a.ability as unknown as KeywordAbility);
+
+/** 613.1: the object as printed (the face that counts, 712.8, 709.4), with its printed abilities. No counters yet. */
+export function printedChars(o: GameObject): Characteristics {
+  const f = printedFace(o);
+  // 712.8e: a transformed permanent's mana value is its front face's.
+  const costForValue = o.def.layout === "transform" ? o.def.faces[0].manaCost : f.manaCost;
+  const abilities: AbilityInstance[] = printedAbilities(o).map(({ ability, face, index }) => ({ ability, def: o.def, face, index, key: `p:${face}:${index}`, printed: true }));
+  return {
+    name: f.name,
+    manaCost: f.manaCost,
+    manaValue: o.status.faceDown ? 0 : manaValue(costForValue),
+    colors: f.colors,
+    supertypes: f.supertypes,
+    types: f.types,
+    subtypes: f.subtypes,
+    power: num(f.power),
+    toughness: num(f.toughness),
+    loyalty: num(f.loyalty),
+    controller: o.controller,
+    keywords: keywordsIn(abilities),
+    abilities,
+  };
+}
+
+const PT_COUNTER = /^([+-]\d+)\/([+-]\d+)$/;
+
+/** 613.1f: keyword counters (a flying counter gives flying, 122.1b). */
+function withKeywordCounters(c: Characteristics, o: GameObject): Characteristics {
+  const extra: AbilityInstance[] = [];
+  for (const [kind, n] of Object.entries(o.counters)) {
+    if (n <= 0 || !KEYWORDS[kind] || c.abilities.some((a) => a.key === `k:${kind}`)) continue;
+    extra.push({ ability: { kind: "keyword", keyword: kind } as Ability, def: o.def, face: 0, index: -1, key: `k:${kind}`, printed: false });
+  }
+  if (!extra.length) return c;
+  const abilities = [...c.abilities, ...extra];
+  return { ...c, abilities, keywords: keywordsIn(abilities) };
+}
+
+/** 613.4c: counters that change power and toughness (+1/+1, -1/-1, +1/+0 ...). */
+function withPTCounters(c: Characteristics, o: GameObject): Characteristics {
+  let dp = 0;
+  let dt = 0;
+  for (const [kind, n] of Object.entries(o.counters)) {
+    const m = PT_COUNTER.exec(kind);
+    if (!m || n <= 0) continue;
+    dp += Number(m[1]) * n;
+    dt += Number(m[2]) * n;
+  }
+  if (!dp && !dt) return c;
+  return { ...c, power: c.power === null ? null : c.power + dp, toughness: c.toughness === null ? null : c.toughness + dt };
+}
+
+/** An object when no continuous effect touches it: printed values, then its counters. */
+export function plainChars(o: GameObject): Characteristics {
+  return withPTCounters(withKeywordCounters(printedChars(o), o), o);
+}
+
+// ---------------------------------------------------------------- does a state need the layer system at all?
+
+const defHasLayerAbilities = new WeakMap<CardDef, boolean>();
+
+/** Does any face of this card have a static continuous effect or a characteristic-defining ability? */
+export function hasLayerAbilities(def: CardDef): boolean {
+  const hit = defHasLayerAbilities.get(def);
+  if (hit !== undefined) return hit;
+  const yes = (def.script?.faces ?? []).some((f) =>
+    f.abilities.some((a) => a.kind === "cda" || (a.kind === "static" && Array.isArray(a.effects) && (a.effects as JsonObject[]).some((e) => !!e && typeof e === "object" && "continuous" in e))),
+  );
+  defHasLayerAbilities.set(def, yes);
+  return yes;
+}
+
+/** The objects the layer system works on: everything on the battlefield and stack, and the command zone (emblems). */
+export function domainOf(s: GameState): ObjectId[] {
+  return [...s.zones.battlefield, ...s.zones.stack, ...s.zones.command];
+}
+
+export function needsLayers(s: GameState): boolean {
+  if (s.effects.some((e) => e.parts.some((p) => p.layer !== "rule") && !e.players)) return true;
+  for (const id of domainOf(s)) {
+    const o = pmapGet(s.objects, id);
+    if (o && hasLayerAbilities(o.def)) return true;
+  }
+  return false;
+}
+
+// ---------------------------------------------------------------- the view selectors read while layers apply
+
+type Table = Map<ObjectId, Characteristics>;
+const views: { s: GameState; table: Table }[] = [];
+
+/** The characteristic being built for `id` in `s`, while the layer system runs on `s`. */
+export function viewing(s: GameState, id: ObjectId): Characteristics | undefined {
+  for (let i = views.length - 1; i >= 0; i--) if (views[i].s === s) return views[i].table.get(id);
+  return undefined;
+}
+
+export function isViewing(s: GameState): boolean {
+  for (let i = views.length - 1; i >= 0; i--) if (views[i].s === s) return true;
+  return false;
+}
+
+function withView<T>(s: GameState, table: Table, f: () => T): T {
+  views.push({ s, table });
+  try {
+    return f();
+  } finally {
+    views.pop();
+  }
+}
+
+// ---------------------------------------------------------------- effect parts
+
+/** Splits a continuous effect's `do` into its layers (613.6): `{ addTypes, setBasePT }` is a layer 4 part and a 7b part. */
+export function partsOf(c: JsonObject, cda = false): { layer: LayerName; op: string; arg: Json }[] {
+  const given = c.layer === undefined ? undefined : String(c.layer);
+  return Object.entries((c.do ?? {}) as JsonObject).map(([op, arg]) => {
+    const allowed = LAYER_OF_DO[op] ?? [];
+    let layer = (given && allowed.includes(given) ? given : allowed[0] ?? "6") as LayerName;
+    if (op === "setBasePT") layer = cda ? "7a" : given === "7a" ? "7a" : "7b"; // 613.4a: only CDAs set P/T in 7a
+    return { layer, op, arg };
+  });
+}
+
+type Part = {
+  effectKey: string; // 613.6: one effect, maybe in several layers
+  order: number; // tie-break for equal timestamps: the order things were written
+  layer: LayerName;
+  op: string;
+  arg: Json;
+  affects: Json | undefined; // what it applies to ("self", a selector, a reference)
+  fixed?: ObjectId[]; // 611.2c: set when it began
+  ctx: EvalCtx;
+  timestamp: number;
+  cda: boolean;
+  /** For a static ability: its source and the ability, which must still be there for it to exist (unless it started). */
+  source?: ObjectId;
+  abilityKey?: string;
+  name: string;
+};
+
+type Plan = { exists: boolean; ids: ObjectId[]; args: Json };
+
+/** Every effect part that could apply, as of the table so far: static abilities and CDAs, then resolved effects. */
+function gather(s: GameState, table: Table, domain: ObjectId[]): Part[] {
+  const out: Part[] = [];
+  let order = 0;
+  for (const id of domain) {
+    const o = pmapGet(s.objects, id);
+    const c = table.get(id);
+    if (!o || !c || o.ability) continue;
+    // Static abilities work on the battlefield (611.3b); an emblem's in the command zone (114.4). CDAs work everywhere (604.3).
+    const staticsWork = (o.zone === "battlefield" && !o.status.phasedOut) || (o.zone === "command" && o.def.layout === "emblem");
+    const ctx: EvalCtx = { controller: o.zone === "battlefield" || o.zone === "stack" ? c.controller : o.owner, self: id, vars: {}, x: 0, castWith: [] };
+    for (const inst of c.abilities) {
+      const a = inst.ability;
+      if (a.kind === "cda") {
+        for (const p of partsOf({ do: a.do } as JsonObject, true)) {
+          out.push({ effectKey: `a${id}|${inst.key}`, order: order++, ...p, affects: "self", ctx, timestamp: -1, cda: true, source: id, abilityKey: inst.key, name: c.name });
+        }
+      } else if (a.kind === "static" && staticsWork && Array.isArray(a.effects)) {
+        (a.effects as JsonObject[]).forEach((e) => {
+          if (!e || typeof e !== "object" || !("continuous" in e)) return;
+          const cont = e.continuous as JsonObject;
+          if (cont.player !== undefined) return; // 613.10: effects on players come after objects
+          for (const p of partsOf(cont)) {
+            out.push({ effectKey: `s${id}|${inst.key}`, order: order++, ...p, affects: cont.affects, ctx, timestamp: o.timestamp, cda: false, source: id, abilityKey: inst.key, name: c.name });
+          }
+        });
+      }
+    }
+  }
+  for (const e of s.effects) {
+    if (e.players) continue;
+    if (e.whileExists !== undefined && !pmapGet(s.objects, e.whileExists)) continue; // 611.2b
+    const ctx: EvalCtx = { controller: e.controller, self: e.source, vars: e.vars, x: 0, castWith: [] };
+    e.parts.forEach((p) => {
+      if (p.layer === "rule") return;
+      out.push({ effectKey: `e${e.id}`, order: order++, layer: p.layer, op: p.op, arg: p.arg, affects: e.affects, ...(e.objects ? { fixed: e.objects } : {}), ctx, timestamp: e.timestamp, cda: false, name: e.name });
+    });
+  }
+  return out;
+}
+
+const REF_KEYS = ["select", "minus", "union", "topOf", "follow", "attachedTo", "first", "linked"];
+
+/** What `affects` names: "self", a reference ("$x", { attachedTo: self }, { select }), or a bare selector. */
+export function affectedNow(s: GameState, ctx: EvalCtx, affects: Json | undefined): ObjectId[] {
+  if (affects === undefined || affects === null) return [];
+  const isRef = typeof affects === "string" || Array.isArray(affects) || (typeof affects === "object" && Object.keys(affects).some((k) => REF_KEYS.includes(k)));
+  const refs = isRef ? refsOf(s, ctx, affects) : selectAll(s, ctx, affects);
+  return objIds(refs).filter((id) => pmapGet(s.objects, id));
+}
+
+type Started = Map<string, { parts: Part[]; sets: Map<string, ObjectId[]> }>;
+
+function plan(s: GameState, table: Table, started: Started, sources: Set<ObjectId>, part: Part): Plan {
+  return withView(s, table, () => {
+    const st = started.get(part.effectKey);
+    if (!st && part.abilityKey !== undefined) {
+      // A static ability's effect exists while its source has the ability (611.3b, 613.8a "existence").
+      const c = table.get(part.source!);
+      if (!c || !(part.cda || sources.has(part.source!)) || !c.abilities.some((a) => a.key === part.abilityKey)) return { exists: false, ids: [], args: null };
+    }
+    const affKey = JSON.stringify(part.affects ?? null);
+    const ids = part.fixed ?? st?.sets.get(affKey) ?? (part.cda ? [part.source!] : affectedNow(s, part.ctx, part.affects));
+    return { exists: true, ids, args: evalArgs(s, table, part) };
+  });
+}
+
+/** A part's arguments worked out now: numbers (611.2d for resolved effects is done when they're made), players, copied objects. */
+function evalArgs(s: GameState, table: Table, part: Part): Json {
+  const { op, arg, ctx } = part;
+  switch (op) {
+    case "setBasePT":
+    case "modifyPT": {
+      const [p, t] = Array.isArray(arg) ? arg : [arg, arg];
+      return [p === null || p === undefined ? null : numberOf(s, ctx, p), t === null || t === undefined ? null : numberOf(s, ctx, t)];
+    }
+    case "setController":
+      return typeof arg === "number" ? arg : seatOf(s, ctx, arg === true ? "you" : arg);
+    case "copyOf": {
+      if (isSnapshot(arg)) return arg; // fixed as the effect began (707.2, a resolved copy effect)
+      const id = objIds(refsOf(s, ctx, arg))[0];
+      if (id === undefined) return null;
+      const c = table.get(id) ?? charsOf(s, id);
+      // The fingerprint is how dependency sees "what it does" change (another copy effect on the original first).
+      return c ? [id, `${c.name}|${c.types.join(",")}|${c.subtypes.join(",")}|${c.power}/${c.toughness}|${c.abilities.map((a) => a.key).join(",")}`] : null;
+    }
+    default:
+      return arg;
+  }
+}
+
+const fingerprint = (p: Plan) => (p.exists ? JSON.stringify([p.ids, p.args]) : "-");
+
+// ---------------------------------------------------------------- applying one part
+
+const grantedDefs = new WeakMap<object, CardDef>();
+
+/** A made-up card that holds one granted ability, so the ability can be found on the stack like any other. */
+function grantDef(ability: Ability, name: string): CardDef {
+  const hit = grantedDefs.get(ability);
+  if (hit) return hit;
+  const def: CardDef = {
+    oracleId: `granted:${name}`,
+    layout: "normal",
+    faces: [{ name, manaCost: null, typeLine: "", supertypes: [], types: [], subtypes: [], oracleText: "", power: null, toughness: null, loyalty: null, defense: null, colors: [] }],
+    script: { schema: LANGUAGE_VERSION, oracleId: `granted:${name}`, name, faces: [{ abilities: [ability] }] },
+  };
+  grantedDefs.set(ability, def);
+  return def;
+}
+
+const abilityList = (arg: Json): Ability[] =>
+  (Array.isArray(arg) ? arg : [arg]).filter((x): x is JsonObject => !!x && typeof x === "object" && !Array.isArray(x)).map((x) => ("kind" in x ? (x as Ability) : ({ kind: "keyword", ...x } as Ability)));
+
+const keywordNames = (arg: Json): string[] =>
+  (Array.isArray(arg) ? arg : [arg]).map((x) => (x && typeof x === "object" && !Array.isArray(x) ? String((x as JsonObject).keyword) : String(x)));
+
+const withAbilities = (c: Characteristics, abilities: AbilityInstance[]): Characteristics => ({ ...c, abilities, keywords: keywordsIn(abilities) });
+
+function applyOp(s: GameState, table: Table, part: Part, args: Json, c: Characteristics): Characteristics {
+  const arg = args;
+  switch (part.op) {
+    // ---- layer 1 (707.2: the copiable values of the original, after its own copy effects)
+    case "copyOf": {
+      const src = isSnapshot(arg) ? (arg.copy as unknown as Characteristics) : Array.isArray(arg) ? table.get(arg[0] as number) ?? charsOf(s, arg[0] as number) : undefined;
+      if (!src) return c;
+      return {
+        ...c,
+        name: src.name,
+        manaCost: src.manaCost,
+        manaValue: src.manaValue,
+        colors: src.colors,
+        supertypes: src.supertypes,
+        types: src.types,
+        subtypes: src.subtypes,
+        power: src.power,
+        toughness: src.toughness,
+        loyalty: src.loyalty,
+        allCreatureTypes: src.allCreatureTypes,
+        ...{ abilities: src.abilities.filter((a) => a.printed).map((a) => ({ ...a, key: `c${a.key}` })) },
+        keywords: keywordsIn(src.abilities.filter((a) => a.printed)),
+      };
+    }
+    // ---- layer 2
+    case "setController":
+      return typeof arg === "number" ? { ...c, controller: arg as Seat } : c;
+    // ---- layer 3 (612.2: color words and type words, in rules text and the type line)
+    case "changeText": {
+      const { from, to } = (arg ?? {}) as { from?: string; to?: string };
+      if (!from || !to) return c;
+      const swap = (x: string) => (x.toLowerCase() === from.toLowerCase() ? (x[0] === x[0].toUpperCase() ? cap(to) : to.toLowerCase()) : x);
+      const deep = (j: Json): Json => (typeof j === "string" ? swap(j) : Array.isArray(j) ? j.map(deep) : j && typeof j === "object" ? Object.fromEntries(Object.entries(j).map(([k, v]) => [k, deep(v)])) : j);
+      return withAbilities({ ...c, subtypes: c.subtypes.map(swap) }, c.abilities.map((a) => (a.printed ? { ...a, ability: deep(a.ability) as Ability } : a)));
+    }
+    // ---- layer 4
+    case "addTypes":
+      return { ...c, types: [...new Set([...c.types, ...capAll(arg)])] };
+    case "removeTypes": {
+      const drop = capAll(arg);
+      return { ...c, types: c.types.filter((t) => !drop.includes(t)) };
+    }
+    case "setTypes":
+      return { ...c, types: capAll(arg) };
+    case "addSupertypes":
+      return { ...c, supertypes: [...new Set([...c.supertypes, ...capAll(arg)])] };
+    case "removeSupertypes": {
+      const drop = capAll(arg);
+      return { ...c, supertypes: c.supertypes.filter((t) => !drop.includes(t)) };
+    }
+    case "addSubtypes": {
+      const words = capAll(arg).flatMap((w) => (w === "AllLandTypes" ? LAND_TYPES : [w]));
+      const all = capAll(arg).includes("AllCreatureTypes");
+      return { ...c, subtypes: [...new Set([...c.subtypes, ...words.filter((w) => w !== "AllCreatureTypes")])], ...(all ? { allCreatureTypes: true } : {}) };
+    }
+    case "removeSubtypes": {
+      const drop = capAll(arg);
+      return { ...c, subtypes: c.subtypes.filter((t) => !drop.includes(t)) };
+    }
+    case "allCreatureTypes":
+      return { ...c, allCreatureTypes: arg !== false };
+    case "allLandTypes":
+      return { ...c, subtypes: [...new Set([...c.subtypes, ...LAND_TYPES])] };
+    case "setCreatureTypes":
+      // "is a Treefolk": it loses its other creature types (205.1b).
+      return { ...c, subtypes: [...c.subtypes.filter((t) => !isCreatureType(t)), ...capAll(arg)], allCreatureTypes: false };
+    case "setLandSubtypes": {
+      // 305.7: it loses its old land types and every ability from its rules text, and gets the new types'
+      // mana abilities (305.6, worked out from the subtypes when mana is asked for).
+      const kept = c.subtypes.filter((t) => !LAND_TYPES.includes(t));
+      return withAbilities({ ...c, subtypes: [...kept, ...capAll(arg)] }, c.abilities.filter((a) => !a.printed));
+    }
+    // ---- layer 5
+    case "setColors":
+      return { ...c, colors: colorsOf(arg) };
+    case "addColors":
+      return { ...c, colors: [...new Set([...c.colors, ...colorsOf(arg)])] };
+    // ---- layer 6
+    case "gainAbility": {
+      const add = abilityList(arg).map(
+        (ability, j): AbilityInstance => ({ ability, def: grantDef(ability, part.name), face: 0, index: 0, key: `g${part.effectKey}#${part.order}:${j}`, printed: false }),
+      );
+      const fresh = add.filter((a) => !c.abilities.some((x) => x.key === a.key));
+      return fresh.length ? withAbilities(c, [...c.abilities, ...fresh]) : c;
+    }
+    case "removeAbility": {
+      const names = keywordNames(arg);
+      return withAbilities(c, c.abilities.filter((a) => !(a.ability.kind === "keyword" && names.includes(String(a.ability.keyword)))));
+    }
+    case "removeAllAbilities":
+      return arg === false ? c : withAbilities(c, []);
+    // ---- layer 7
+    case "setBasePT": {
+      const [p, t] = arg as [number | null, number | null];
+      return { ...c, power: p === null ? c.power : p, toughness: t === null ? c.toughness : t };
+    }
+    case "modifyPT": {
+      const [p, t] = arg as [number | null, number | null];
+      return { ...c, power: (c.power ?? 0) + (p ?? 0), toughness: (c.toughness ?? 0) + (t ?? 0) };
+    }
+    case "switchPT":
+      return { ...c, power: c.toughness, toughness: c.power };
+    default:
+      return c;
+  }
+}
+
+function applyPart(s: GameState, table: Table, part: Part, p: Plan, base: (id: ObjectId) => Characteristics | undefined): Table {
+  if (!p.exists || !p.ids.length) return table;
+  const next = new Map(table);
+  // "each equal to its mana value" (Opalescence, March of the Machines): `$each` is the object being changed.
+  const perObject = (part.op === "setBasePT" || part.op === "modifyPT") && JSON.stringify(part.arg ?? null).includes('"$each"');
+  for (const id of p.ids) {
+    const c = next.get(id) ?? base(id);
+    if (!c) continue;
+    const args = perObject ? withView(s, next, () => evalArgs(s, next, { ...part, ctx: { ...part.ctx, vars: { ...part.ctx.vars, each: [{ o: id }] } } })) : p.args;
+    next.set(id, applyOp(s, next, part, args, c));
+  }
+  return next;
+}
+
+// ---------------------------------------------------------------- the whole thing
+
+const byTime = (a: Part, b: Part) => a.timestamp - b.timestamp || a.order - b.order;
+
+/** Can this part's existence, objects or arguments change during a layer? (A fixed, literal one can't depend on anything.) */
+const dynamic = (p: Part) => p.abilityKey !== undefined || !p.fixed || (p.op === "copyOf" && !isSnapshot(p.arg)) || (p.op !== "copyOf" && JSON.stringify(p.arg ?? null).includes("{"));
+
+const isSnapshot = (arg: Json): arg is JsonObject => !!arg && typeof arg === "object" && !Array.isArray(arg) && "copy" in arg;
+
+/**
+ * 707.2: the copiable values of object `id` now: its printed values after copy effects (layer 1) and nothing
+ * else. A resolved copy effect keeps these, so the copy stays as it was if the original changes or leaves.
+ */
+export function copiableValues(s: GameState, id: ObjectId): JsonObject | null {
+  const domain = domainOf(s);
+  const c = derive(s, domain.includes(id) ? domain : [...domain, id], undefined, "1").get(id);
+  if (!c) return null;
+  const { controller: _c, ...rest } = c;
+  void _c;
+  return { copy: rest as unknown as Json };
+}
+
+/**
+ * Every object's characteristics in `s` for the objects in `domain` (613). Objects outside the domain that an
+ * effect reaches are added as it reaches them. `onlyCda`: work out just this object's own CDAs (an object in
+ * a library or graveyard, 604.3).
+ */
+/** How many times the full layer system has run (for the cache benchmark: once per state read). */
+export const layerStats = { derives: 0 };
+
+export function derive(s: GameState, domain: ObjectId[], onlyCda?: ObjectId, through?: LayerName): Table {
+  layerStats.derives++;
+  let table: Table = new Map();
+  for (const id of domain) {
+    const o = pmapGet(s.objects, id);
+    if (o) table.set(id, printedChars(o));
+  }
+  const base = (id: ObjectId) => {
+    const o = pmapGet(s.objects, id);
+    return o ? printedChars(o) : undefined;
+  };
+  const sources = new Set(domain.filter((id) => pmapGet(s.objects, id)?.zone === "battlefield" || pmapGet(s.objects, id)?.zone === "command"));
+  const started: Started = new Map();
+
+  for (const layer of LAYERS) {
+    if (layer === "6") table = mapAll(table, (c, o) => withKeywordCounters(c, o), s);
+    if (layer === "7a") table = mapAll(table, (c) => (c.types.includes("Creature") && (c.power === null || c.toughness === null) ? { ...c, power: c.power ?? 0, toughness: c.toughness ?? 0 } : c), s);
+    if (layer === "7c") table = mapAll(table, (c, o) => withPTCounters(c, o), s);
+
+    const all = gather(s, table, onlyCda !== undefined ? [onlyCda] : domain).filter((p) => (onlyCda === undefined ? true : p.cda));
+    const fresh = all.filter((p) => p.layer === layer && !started.has(p.effectKey));
+    const locked = [...started.values()].flatMap((x) => x.parts.filter((p) => p.layer === layer));
+    const parts = [...locked, ...fresh];
+    if (!parts.length) {
+      if (layer === through) break;
+      continue;
+    }
+
+    const run = (p: Part) => {
+      const pl = plan(s, table, started, sources, p);
+      if (pl.exists && p.abilityKey !== undefined && !p.cda && !started.has(p.effectKey)) {
+        // 613.6: from now on this effect applies in its later layers, to the same objects for the same `affects`.
+        started.set(p.effectKey, { parts: all.filter((x) => x.effectKey === p.effectKey), sets: new Map() });
+      }
+      const st = started.get(p.effectKey);
+      if (st && pl.exists) st.sets.set(JSON.stringify(p.affects ?? null), pl.ids);
+      table = applyPart(s, table, p, pl, base);
+    };
+
+    // 613.3, 613.4a: characteristic-defining abilities first, in timestamp order.
+    for (const p of parts.filter((x) => x.cda).sort(byTime)) run(p);
+    let rest = parts.filter((x) => !x.cda).sort(byTime);
+    // 7c only adds and subtracts, so order can't change the result; skip the dependency trials there.
+    const checkDeps = layer !== "7c";
+    while (rest.length) {
+      let pick = rest[0];
+      if (checkDeps && rest.length > 1 && rest.some(dynamic)) pick = nextByDependency(s, table, started, sources, rest, base) ?? rest[0];
+      run(pick);
+      rest = rest.filter((x) => x !== pick); // 613.8c: the rest are looked at again
+    }
+    if (layer === through) break;
+  }
+  return table;
+}
+
+/** 613.8b: the earliest part that depends on no other part still waiting; in a loop, plain timestamp order. */
+function nextByDependency(s: GameState, table: Table, started: Started, sources: Set<ObjectId>, rest: Part[], base: (id: ObjectId) => Characteristics | undefined): Part | null {
+  const now = new Map<Part, string>();
+  const plans = new Map<Part, Plan>();
+  for (const p of rest) {
+    const pl = plan(s, table, started, sources, p);
+    plans.set(p, pl);
+    now.set(p, fingerprint(pl));
+  }
+  const after = new Map<Part, Table>();
+  const tableAfter = (b: Part) => {
+    let t = after.get(b);
+    if (!t) {
+      t = applyPart(s, table, b, plans.get(b)!, base);
+      after.set(b, t);
+    }
+    return t;
+  };
+  for (const a of rest) {
+    if (!dynamic(a)) return a; // a fixed effect with literal arguments depends on nothing
+    const dependsOnAny = rest.some((b) => {
+      if (b === a || b.effectKey === a.effectKey) return false;
+      if (!plans.get(b)!.exists) return false;
+      if (a.cda !== b.cda) return false; // 613.8a(c)
+      return fingerprint(plan(s, tableAfter(b), started, sources, a)) !== now.get(a);
+    });
+    if (!dependsOnAny) return a;
+  }
+  return null;
+}
+
+function mapAll(table: Table, f: (c: Characteristics, o: GameObject) => Characteristics, s: GameState): Table {
+  let next: Table | null = null;
+  for (const [id, c] of table) {
+    const o = pmapGet(s.objects, id);
+    if (!o) continue;
+    const n = f(c, o);
+    if (n !== c) {
+      next ??= new Map(table);
+      next.set(id, n);
+    }
+  }
+  return next ?? table;
+}
+
+// ---------------------------------------------------------------- players and rules (613.10, 613.11)
+
+/** 613.10: keyword abilities players have (hexproof, protection, shroud), from static abilities and resolved effects. */
+export function playerKeywords(s: GameState, seat: Seat, readChars: (id: ObjectId) => Characteristics): KeywordAbility[] {
+  type P = { timestamp: number; op: string; arg: Json };
+  const parts: P[] = [];
+  for (const id of s.zones.battlefield) {
+    const o = pmapGet(s.objects, id);
+    if (!o || o.status.phasedOut) continue;
+    const c = readChars(id);
+    for (const inst of c.abilities) {
+      if (inst.ability.kind !== "static" || !Array.isArray(inst.ability.effects)) continue;
+      for (const e of inst.ability.effects as JsonObject[]) {
+        const cont = e?.continuous as JsonObject | undefined;
+        if (!cont || cont.player === undefined) continue;
+        const ctx: EvalCtx = { controller: c.controller, self: id, vars: {}, x: 0, castWith: [] };
+        if (!seatsFor(s, ctx, cont.player).includes(seat)) continue;
+        for (const [op, arg] of Object.entries((cont.do ?? {}) as JsonObject)) parts.push({ timestamp: o.timestamp, op, arg });
+      }
+    }
+  }
+  for (const e of s.effects) {
+    if (!e.players?.includes(seat)) continue;
+    for (const p of e.parts) parts.push({ timestamp: e.timestamp, op: p.op, arg: p.arg });
+  }
+  let out: KeywordAbility[] = [];
+  for (const p of parts.sort((a, b) => a.timestamp - b.timestamp)) {
+    if (p.op === "gainAbility") out = [...out, ...abilityList(p.arg).filter((a) => a.kind === "keyword").map((a) => a as unknown as KeywordAbility)];
+    if (p.op === "removeAbility") out = out.filter((k) => !keywordNames(p.arg).includes(k.keyword));
+  }
+  return out;
+}
+
+function seatsFor(s: GameState, ctx: EvalCtx, who: Json): Seat[] {
+  const live = s.seatOrder.filter((x) => !s.seats[x].lost);
+  if (who === "each" || who === "any") return live;
+  if (who === "opponent" || who === "opponents") return live.filter((x) => x !== ctx.controller);
+  const one = seatOf(s, ctx, who);
+  return one === null ? [] : [one];
+}
+
+/** 613.11: rule changes in force (skip a step, maximum hand size, can't be countered), with who they're for. */
+export type RuleChange = { rule: JsonObject; controller: Seat; source: ObjectId; effect?: ContinuousEffect };
+
+export function ruleChanges(s: GameState, readChars: (id: ObjectId) => Characteristics): RuleChange[] {
+  const out: RuleChange[] = [];
+  for (const id of [...s.zones.battlefield, ...s.zones.command]) {
+    const o = pmapGet(s.objects, id);
+    if (!o || o.status.phasedOut || (o.zone === "command" && o.def.layout !== "emblem")) continue;
+    const c = readChars(id);
+    for (const inst of c.abilities) {
+      if (inst.ability.kind !== "static" || !Array.isArray(inst.ability.effects)) continue;
+      for (const e of inst.ability.effects as JsonObject[]) if (e && typeof e === "object" && e.ruleEffect) out.push({ rule: e.ruleEffect as JsonObject, controller: c.controller, source: id });
+    }
+  }
+  for (const e of s.effects) for (const p of e.parts) if (p.layer === "rule") out.push({ rule: p.arg as JsonObject, controller: e.controller, source: e.source, effect: e });
+  return out;
+}

@@ -260,7 +260,7 @@ For each layer 1, 2, 3, 4, 5, 6, 7a, 7b, 7c, 7d (613.1, 613.4):
 ### Speed
 
 - The dependency test is the slow part, so it runs **only inside layers with 2+ effects that could interact** (most layers in most states have 0 or 1 effect).
-- Benchmarks in PR 4c: values are computed once per state on first read, never on every read; the 10 layer puzzles pass.
+- Benchmarks in PR 4c (built Nov 29, 2026): values are computed once per state on first read, never on every read (`layers.test.ts` counts the runs: one for 3,100 reads); a state with no layer effects never runs it; the layer puzzles pass.
 - If profiling shows `derive` is still hot in bot rollouts, the next step is **incremental derive**: reuse the previous state's table when the change touched nothing a layer reads (tapping a land changes no characteristic). That's an optimization behind the same function, so nothing else changes.
 
 ---

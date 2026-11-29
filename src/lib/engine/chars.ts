@@ -1,62 +1,53 @@
 // Derived characteristics, cached once per state (engine-design.md section 5).
 // A new state is a new WeakMap key, so the cache can't go stale, and nothing is computed until read.
 //
-// There are no continuous effects before PR 4c, so an object's characteristics are its printed face, its
-// printed keywords (from its card script), its controller, and +1/+1 and -1/-1 counters (613.4c, the one
-// piece of layer 7 that needs no effects). PR 4c replaces the body of `computeChars` with the layer system
-// (613) behind the same `chars` call; nothing else in the engine reads printed values directly.
+// The work is in layers.ts (613). When no object in play has a static continuous effect or a
+// characteristic-defining ability and no resolved effect is running, every object is just its printed face
+// plus counters, worked out one object at a time as it's read. Otherwise the first read of a state runs the
+// layer system over the battlefield, the stack and the command zone at once and keeps the table.
 
-import { printedFace } from "./cards";
-import { keywordsOf } from "./lang/abilities";
-import { manaValue } from "./mana";
+import { derive, domainOf, hasLayerAbilities, isViewing, needsLayers, plainChars, playerKeywords, ruleChanges, viewing, type RuleChange } from "./layers";
 import { pmapGet } from "./pmap";
-import type { Characteristics, GameObject, GameState, ObjectId } from "./types";
+import type { Characteristics, GameState, KeywordAbility, ObjectId, Seat } from "./types";
 
-const cache = new WeakMap<GameState, Map<ObjectId, Characteristics>>();
+type Cache = { full: Map<ObjectId, Characteristics> | null; lazy: Map<ObjectId, Characteristics>; layered: boolean; players?: Map<Seat, KeywordAbility[]>; rules?: RuleChange[] };
+const cache = new WeakMap<GameState, Cache>();
 
-function num(v: string | null): number | null {
-  if (v === null) return null;
-  const n = parseInt(v, 10);
-  return Number.isFinite(n) ? n : 0; // "*" counts 0 until its characteristic-defining ability exists
+function cacheOf(s: GameState): Cache {
+  let c = cache.get(s);
+  if (!c) {
+    c = { full: null, lazy: new Map(), layered: needsLayers(s) };
+    cache.set(s, c);
+  }
+  return c;
 }
 
-export function computeChars(obj: GameObject): Characteristics {
-  const f = printedFace(obj);
-  // 712.8e: a transformed permanent's mana value is its front face's.
-  const costForValue = obj.def.layout === "transform" ? obj.def.faces[0].manaCost : f.manaCost;
-  const pt = (obj.counters["+1/+1"] ?? 0) - (obj.counters["-1/-1"] ?? 0);
-  const power = num(f.power);
-  const toughness = num(f.toughness);
-  return {
-    name: f.name,
-    manaCost: f.manaCost,
-    manaValue: obj.status.faceDown ? 0 : manaValue(costForValue),
-    colors: f.colors,
-    supertypes: f.supertypes,
-    types: f.types,
-    subtypes: f.subtypes,
-    power: power === null ? null : power + pt,
-    toughness: toughness === null ? null : toughness + pt,
-    loyalty: num(f.loyalty),
-    controller: obj.controller,
-    keywords: keywordsOf(obj),
-  };
+/** An object outside the layer table: printed values and counters, plus its own characteristic-defining abilities (604.3). */
+function outside(s: GameState, id: ObjectId, c: Cache): Characteristics {
+  const hit = c.lazy.get(id);
+  if (hit) return hit;
+  const o = pmapGet(s.objects, id);
+  if (!o) throw new Error(`chars: no object ${id}`);
+  let ch = plainChars(o);
+  if (hasLayerAbilities(o.def) && o.def.script?.faces.some((f) => f.abilities.some((a) => a.kind === "cda"))) ch = derive(s, [id], id).get(id) ?? ch;
+  c.lazy.set(id, ch);
+  return ch;
 }
 
 /** The characteristics of object `id` in `state`. Throws for an id that isn't in the state. */
 export function chars(state: GameState, id: ObjectId): Characteristics {
-  let table = cache.get(state);
-  if (!table) {
-    table = new Map();
-    cache.set(state, table);
+  // While the layer system runs on this state, selectors see the values built so far (613: each layer reads the last).
+  const v = viewing(state, id);
+  if (v) return v;
+  const c = cacheOf(state);
+  if (isViewing(state)) return outside(state, id, c); // an object the layer system isn't working on
+
+  if (c.layered) {
+    c.full ??= derive(state, domainOf(state));
+    const hit = c.full.get(id);
+    if (hit) return hit;
   }
-  const hit = table.get(id);
-  if (hit) return hit;
-  const obj = pmapGet(state.objects, id);
-  if (!obj) throw new Error(`chars: no object ${id}`);
-  const c = computeChars(obj);
-  table.set(id, c);
-  return c;
+  return outside(state, id, c);
 }
 
 export function hasType(state: GameState, id: ObjectId, type: string): boolean {
@@ -65,4 +56,30 @@ export function hasType(state: GameState, id: ObjectId, type: string): boolean {
 
 export function hasKeyword(state: GameState, id: ObjectId, keyword: string): boolean {
   return chars(state, id).keywords.some((k) => k.keyword === keyword);
+}
+
+/** The controller of a permanent or spell after layer 2; a card elsewhere is its owner's (108.4a). */
+export function controllerOf(state: GameState, id: ObjectId): Seat {
+  const o = pmapGet(state.objects, id);
+  if (!o) throw new Error(`controllerOf: no object ${id}`);
+  return o.zone === "battlefield" || o.zone === "stack" ? chars(state, id).controller : o.owner;
+}
+
+/** 613.10: keyword abilities a player has (hexproof, shroud, protection). */
+export function playerAbilities(state: GameState, seat: Seat): KeywordAbility[] {
+  const c = cacheOf(state);
+  c.players ??= new Map();
+  let hit = c.players.get(seat);
+  if (!hit) {
+    hit = playerKeywords(state, seat, (id) => chars(state, id));
+    c.players.set(seat, hit);
+  }
+  return hit;
+}
+
+/** 613.11: the rule changes in force in this state. */
+export function rulesInForce(state: GameState): RuleChange[] {
+  const c = cacheOf(state);
+  c.rules ??= ruleChanges(state, (id) => chars(state, id));
+  return c.rules;
 }

@@ -5,7 +5,7 @@
 
 import { printedFaceIndex } from "../cards";
 import { intrinsicMana, bundleOf, COLORS } from "../mana";
-import type { GameObject, KeywordAbility, ManaType } from "../types";
+import type { AbilityInstance, CardDef, GameObject, ManaType } from "../types";
 import type { Ability, Json, JsonObject, Step } from "./script-types";
 
 export type ScriptAbility = { ability: Ability; face: number; index: number };
@@ -17,12 +17,6 @@ export function printedAbilities(o: GameObject): ScriptAbility[] {
   const idx = printedFaceIndex(o);
   const faces = idx === "all" ? script.faces.map((_, i) => i) : [idx];
   return faces.flatMap((face) => (script.faces[face]?.abilities ?? []).map((ability, index) => ({ ability, face, index })));
-}
-
-export function keywordsOf(o: GameObject): KeywordAbility[] {
-  return printedAbilities(o)
-    .filter((a) => a.ability.kind === "keyword")
-    .map((a) => a.ability as unknown as KeywordAbility);
 }
 
 export function abilityAt(o: GameObject, face: number, index: number): Ability | undefined {
@@ -72,9 +66,10 @@ export const manaPart = (parts: CostPart[]): string => parts.map((p) => ("mana" 
 /** One mana ability an object has: intrinsic from a basic land type (305.6) or from its script (605). */
 export type ManaAbility = { index: number; parts: CostPart[]; options: ManaType[][]; fromScript: boolean };
 
-export function manaAbilitiesOf(o: GameObject, subtypes: string[]): ManaAbility[] {
+/** Mana abilities from an object's abilities after layers (`chars(s, id).abilities`) and its land types (305.6). */
+export function manaAbilitiesOf(abilities: AbilityInstance[], subtypes: string[]): ManaAbility[] {
   const out: ManaAbility[] = intrinsicMana(subtypes).map((m, index) => ({ index, parts: [{ tap: true }], options: [[m]], fromScript: false }));
-  for (const a of printedAbilities(o)) {
+  for (const a of abilities) {
     if (a.ability.kind !== "mana") continue;
     out.push({ index: out.length, parts: costParts(a.ability.cost), options: manaOptions(a.ability.add), fromScript: true });
   }
@@ -100,6 +95,7 @@ function manaOptions(add: Json | undefined): ManaType[][] {
 
 /** An activated ability ready to use: its zone, cost, targets, effect and timing. */
 export type Activatable = {
+  def: CardDef; // the card whose script holds the ability (its own, a copied original's, or a granted one's)
   face: number;
   index: number;
   kind: "activated" | "loyalty";
@@ -113,9 +109,10 @@ export type Activatable = {
   from: string; // "activated", "loyalty", or the keyword that made it
 };
 
-export function activatedAbilitiesOf(o: GameObject): Activatable[] {
-  return printedAbilities(o).flatMap(({ ability, face, index }) => {
-    const a = toActivatable(ability, face, index);
+/** Activated abilities among an object's abilities after layers (`chars(s, id).abilities`), in order. */
+export function activatedAbilitiesOf(abilities: AbilityInstance[]): Activatable[] {
+  return abilities.flatMap(({ ability, def, face, index }) => {
+    const a = toActivatable(ability, def, face, index);
     return a ? [a] : [];
   });
 }
@@ -123,11 +120,11 @@ export function activatedAbilitiesOf(o: GameObject): Activatable[] {
 /** The activated ability at a face and index of a card's script (an ability on the stack finds its effect here). */
 export function activatableAt(def: GameObject["def"], face: number, index: number): Activatable | null {
   const a = def.script?.faces[face]?.abilities[index];
-  return a ? toActivatable(a, face, index) : null;
+  return a ? toActivatable(a, def, face, index) : null;
 }
 
-function toActivatable(a: Ability, face: number, index: number): Activatable | null {
-  const base = { face, index };
+function toActivatable(a: Ability, def: CardDef, face: number, index: number): Activatable | null {
+  const base = { def, face, index };
   if (a.kind === "activated") {
     return {
       ...base,
@@ -200,8 +197,8 @@ export function costAbilities(o: GameObject, face: number): Ability[] {
 }
 
 /** "This spell can't be countered": a static the engine reads straight from the spell's own printed text. */
-export function cantBeCountered(o: GameObject): boolean {
-  return printedAbilities(o).some(
+export function cantBeCountered(abilities: AbilityInstance[]): boolean {
+  return abilities.some(
     (a) =>
       a.ability.kind === "static" &&
       Array.isArray(a.ability.effects) &&
@@ -213,6 +210,7 @@ export function cantBeCountered(o: GameObject): boolean {
 
 /** A triggered ability ready to watch for its event: a `triggered` ability, or a keyword that is one. */
 export type TriggerDef = {
+  def: CardDef; // the card whose script holds it
   face: number;
   index: number;
   when: JsonObject;
@@ -235,7 +233,7 @@ export function triggeredAbilitiesOf(def: GameObject["def"]): TriggerDef[] {
   const out: TriggerDef[] = [];
   (def.script?.faces ?? []).forEach((f, face) =>
     f.abilities.forEach((a, index) => {
-      const t = toTrigger(a, face, index);
+      const t = toTrigger(a, def, face, index);
       if (t) out.push(t);
     }),
   );
@@ -248,16 +246,16 @@ export function triggerAt(def: GameObject["def"], face: number, index: number): 
   return triggeredAbilitiesOf(def).find((t) => t.face === face && t.index === index);
 }
 
-/** The triggered abilities an object has right now: those of the face that counts, none face down. */
-export function objectTriggers(o: GameObject): TriggerDef[] {
-  const all = triggeredAbilitiesOf(o.def);
-  if (!all.length || o.status.faceDown) return [];
-  const idx = printedFaceIndex(o);
-  return idx === "all" ? all : all.filter((t) => t.face === idx);
+/** The triggered abilities among an object's abilities after layers (`chars(s, id).abilities`). */
+export function objectTriggers(abilities: AbilityInstance[]): TriggerDef[] {
+  return abilities.flatMap(({ ability, def, face, index }) => {
+    const t = toTrigger(ability, def, face, index);
+    return t ? [t] : [];
+  });
 }
 
-function toTrigger(a: Ability, face: number, index: number): TriggerDef | null {
-  const base = { face, index, optional: false };
+function toTrigger(a: Ability, def: CardDef, face: number, index: number): TriggerDef | null {
+  const base = { def, face, index, optional: false };
   if (a.kind === "triggered") {
     const when = a.when as JsonObject;
     // "When you cast this spell" works from the stack (cascade, storm and their like).

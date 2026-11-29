@@ -13,13 +13,15 @@
 // (trigger-stack.ts, 603.3), with state-based actions checked again after (117.5). Cleanup gives priority
 // when something triggers during it (514.3a).
 
-import { chars, hasKeyword } from "./chars";
+import { chars, hasKeyword, rulesInForce } from "./chars";
+import { dropDeadEffects, endTurnEffects, nextTurnEffects, spendRuleEffect } from "./effects";
+import { needsLayers as needsLayersCheck } from "./layers";
 import { answerAssignment, answerAttackers, answerBlockers, beginCombatDamage, beginDeclareAttackers, beginDeclareBlockers, resumeCombat, secondDamageStep } from "./combat";
 import { answerSbaChoice, companionRefusal, SBA_CHOICES, sbaChoice, takeCompanion } from "./commander";
 import { answerMulligan, resumeMulligans } from "./mulligan";
 import { castableFaces, isPermanentFace, playableLandFaces, printedFace } from "./cards";
 import { pmapEmpty } from "./pmap";
-import { eliminate } from "./players";
+import { drawGame, eliminate } from "./players";
 import {
   activateActions,
   activateManaAbility,
@@ -221,8 +223,16 @@ function priorityAction(
   seat: Seat,
   action: Action,
   refuse: (e: string) => StepResult,
-  done: (s: GameState) => StepResult,
+  settled: (s: GameState) => StepResult,
 ): StepResult {
+  // 104.4b: a loop is mandatory only while no one does anything but pass; anything else breaks it.
+  // A cast that rolls back in the same step (601.2c, no legal target) leaves the game exactly as it was.
+  const before = s;
+  const done = (next: GameState): StepResult => {
+    if (next === before) return { state: before, events: ev, decision: before.pendingDecision };
+    if (action.kind === "pass" || !next.loopGuard.seen.length) return settled(next);
+    return settled({ ...next, loopGuard: { seen: [] } });
+  };
   switch (action.kind) {
     case "pass":
       return done(pass(s, ev, seat));
@@ -285,8 +295,8 @@ function givePriority(s0: GameState, ev: GameEvent[], seat: Seat, resetPasses = 
 function settle(s0: GameState, ev: GameEvent[]): GameState {
   let s = s0;
   for (let round = 0; ; round++) {
-    if (round > 1000) throw new Error(`state-based actions and triggers didn't settle (${RULES.loopGuard})`);
-    s = stateBasedActions(flushTriggers(s, ev), ev);
+    if (round > 1000) return drawGame(s, ev, `state-based actions and triggers didn't settle (${RULES.loopGuard})`);
+    s = stateBasedActions(noticeControl(flushTriggers(s, ev), ev), ev);
     if (s.over) return s;
     // State-based actions with a choice (legend rule, commander to the command zone) ask before priority.
     const c = sbaChoice(s, ev);
@@ -326,8 +336,36 @@ function pass(s: GameState, ev: GameEvent[], seat: Seat): GameState {
   if (!everyone) return givePriorityKeepPasses({ ...s, priority: { seat, passedInRow: passed } }, ev, nextLiving(s, seat));
   // 117.4: all players passed in succession.
   if (s.zones.stack.length === 0) return advanceStep({ ...s, pendingDecision: null }, ev);
-  const resolved = resolveTop({ ...s, pendingDecision: null }, ev);
+  const looped = mandatoryLoop(s);
+  if (looped.over) return drawGame(s, ev, `a loop of mandatory actions (${RULES.loopGuard})`);
+  const resolved = resolveTop({ ...looped, pendingDecision: null }, ev);
   return afterResolving(resolved, ev); // 117.3b
+}
+
+/**
+ * 104.4b: the game as it stands before a resolution, without object ids (each loop makes new objects).
+ * The same position a third time with nothing but passes in between is a loop of mandatory actions.
+ */
+function mandatoryLoop(s: GameState): GameState {
+  const name = (id: ObjectId) => {
+    const o = obj(s, id);
+    return `${o.def.oracleId}:${o.ability ? `a${o.ability.index ?? ""}` : ""}`;
+  };
+  const field = s.zones.battlefield.map((id) => {
+    const o = obj(s, id);
+    return `${name(id)}|${chars(s, id).controller}|${o.status.tapped ? 1 : 0}|${JSON.stringify(o.counters)}|${o.damage}`;
+  });
+  const key = JSON.stringify([
+    s.turn.number,
+    s.turn.step,
+    s.zones.stack.map(name),
+    field.sort(),
+    s.seatOrder.map((x) => [s.seats[x].life, s.zones.hand[x].length, s.zones.library[x].length, s.zones.graveyard[x].length, s.seats[x].poison]),
+    s.zones.exile.length,
+  ]);
+  const seen = [...s.loopGuard.seen, key].slice(-200);
+  if (seen.filter((k) => k === key).length >= 3) return { ...s, over: true };
+  return { ...s, loopGuard: { seen } };
 }
 
 function givePriorityKeepPasses(s: GameState, ev: GameEvent[], seat: Seat): GameState {
@@ -336,8 +374,36 @@ function givePriorityKeepPasses(s: GameState, ev: GameEvent[], seat: Seat): Game
 
 // ---------------------------------------------------------------- turns and steps
 
+/**
+ * A permanent whose controller changed is new to that player (302.6: it can't attack or {T} until it has been
+ * theirs since their turn began), and it leaves combat (506.4).
+ */
+function noticeControl(s0: GameState, ev: GameEvent[]): GameState {
+  if (!needsLayersCheck(s0) && !s0.zones.battlefield.some((id) => obj(s0, id).seenController !== undefined)) return s0;
+  let s = s0;
+  for (const id of s0.zones.battlefield) {
+    const o = obj(s, id);
+    const now = chars(s, id).controller;
+    const before = o.seenController ?? o.controller;
+    if (now === before) continue;
+    s = setObj(s, { ...o, seenController: now, summoningSick: true });
+    ev.push({ type: "controlChanged", object: id, from: before, to: now });
+    if (s.combat) s = { ...s, combat: { ...s.combat, attackers: s.combat.attackers.filter((x) => x.id !== id), blockers: s.combat.blockers.filter((x) => x.id !== id) } };
+  }
+  return s;
+}
+
 export function startTurn(s1: GameState, ev: GameEvent[], seat: Seat): GameState {
-  const s0 = nextTurnShields(flushTriggers(s1, ev), seat); // before last turn's look-back information goes
+  // "Until your next turn" ends as that turn begins; for players who left, as their turn would have begun (800.4m).
+  let s2 = flushTriggers(s1, ev);
+  const order = s2.seatOrder;
+  const from = order.indexOf(s2.turn.activeSeat);
+  for (let i = 1; i <= order.length && s2.turn.number > 0; i++) {
+    const x = order[(from + i) % order.length];
+    if (x === seat) break;
+    if (s2.seats[x].lost) s2 = nextTurnShields(nextTurnEffects(s2, ev, x), x);
+  }
+  const s0 = nextTurnShields(nextTurnEffects(s2, ev, seat), seat); // before last turn's look-back information goes
   const number = s0.turn.number + 1;
   const s: GameState = {
     ...s0,
@@ -346,6 +412,7 @@ export function startTurn(s1: GameState, ev: GameEvent[], seat: Seat): GameState
     pendingDecision: null,
     turnMemory: { landsPlayed: {}, spellsCast: {}, loyaltyUsed: [], activated: [] },
     lki: pmapEmpty(), // LKI is kept for the turn only (PR 1)
+    loopGuard: { seen: [] },
     lastKnown: pmapEmpty(),
     gameMemory: {
       ...s0.gameMemory,
@@ -359,6 +426,13 @@ export function startTurn(s1: GameState, ev: GameEvent[], seat: Seat): GameState
 function beginStep(s0: GameState, ev: GameEvent[]): GameState {
   let s = s0;
   const { step: current, activeSeat } = s.turn;
+  // 614.10: "skip your next [step]" and "skip your [step]" (rule changes, 613.11).
+  const skip = current === "cleanup" ? undefined : rulesInForce(s).find((r) => r.rule.skipStep === current && (r.effect ? r.rule.player === activeSeat : r.controller === activeSeat));
+  if (skip) {
+    if (skip.effect) s = spendRuleEffect(s, skip.effect.id);
+    ev.push({ type: "stepSkipped", step: current, seat: activeSeat });
+    return advanceStep(s, ev);
+  }
   ev.push({ type: "stepBegin", step: current });
   // 800.4j: a turn whose player has left goes on, but there's no one to take its turn-based actions.
   const gone = s.seats[activeSeat].lost;
@@ -368,7 +442,7 @@ function beginStep(s0: GameState, ev: GameEvent[]): GameState {
       // 502.2-502.3: the active player's permanents lose summoning sickness and untap. No priority (502.4).
       for (const id of s.zones.battlefield) {
         const o = obj(s, id);
-        if (o.controller !== activeSeat) continue;
+        if (chars(s, id).controller !== activeSeat) continue; // after layer 2 (a stolen creature untaps for its new controller)
         if (o.summoningSick) s = setObj(s, { ...o, summoningSick: false });
         s = setTapped(s, ev, id, false);
       }
@@ -467,7 +541,7 @@ function finishCleanup(s0: GameState, ev: GameEvent[]): GameState {
     }
   }
   if (any) ev.push({ type: "damageRemoved" });
-  s = endTurnShields(s);
+  s = dropDeadEffects(endTurnEffects(endTurnShields(s), ev));
   // 514.3: normally no player gets priority in cleanup. 514.3a: if a state-based action would happen or
   // something triggered, they do, and then another cleanup step follows.
   s = flushTriggers({ ...s, pendingDecision: null }, ev);
@@ -634,7 +708,7 @@ export function stateBasedActions(s0: GameState, ev: GameEvent[]): GameState {
     for (const [seat, reason] of losers) s = eliminate(s, ev, seat, reason);
     if (s.over) return s;
   }
-  throw new Error(`state-based actions didn't settle (${RULES.loopGuard})`);
+  return drawGame(s, ev, `state-based actions didn't settle (${RULES.loopGuard})`);
 }
 
 /**

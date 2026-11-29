@@ -4,6 +4,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- scripts are checked by validate.ts before they get here */
 
 import { chars } from "../chars";
+import { isCreatureType } from "../layers";
 import { pmapGet } from "../pmap";
 import { living, maybeObj } from "../state";
 import type { Characteristics, GameState, ObjectId, Seat } from "../types";
@@ -89,7 +90,8 @@ export function matches(s: GameState, ctx: EvalCtx, ref: Ref, sel: any): boolean
         if (!lower(v).some((t) => c.types.some((x) => x.toLowerCase() === t))) return false;
         break;
       case "subtype":
-        if (!lower(v).some((t) => c.subtypes.some((x) => x.toLowerCase() === t))) return false;
+        // 205.3m: "every creature type" (changeling, Omo's everything counter) counts as each one.
+        if (!lower(v).some((t) => c.subtypes.some((x) => x.toLowerCase() === t) || (!!c.allCreatureTypes && isCreatureType(t.charAt(0).toUpperCase() + t.slice(1))))) return false;
         break;
       case "supertype":
         if (!lower(v).some((t) => c.supertypes.some((x) => x.toLowerCase() === t))) return false;
@@ -450,6 +452,8 @@ export function numberOf(s: GameState, ctx: EvalCtx, expr: Json | undefined): nu
       const seat = seatOf(s, ctx, arg);
       return seat === null ? 0 : s.turnMemory.spellsCast[seat] ?? 0;
     }
+    case "stormCount": // 702.40a: spells cast before this one this turn, by anyone
+      return Math.max(0, Object.values(s.turnMemory.spellsCast).reduce((a, b) => a + b, 0) - 1);
   }
   return 0;
 }

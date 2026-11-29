@@ -21,6 +21,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- scripts are checked by validate.ts before they get here */
 
 import { chars } from "./chars";
+import { addEffect } from "./effects";
 import { printedAbilities } from "./lang/abilities";
 import { matches, test, type EvalCtx } from "./lang/eval";
 import { execute } from "./lang/run";
@@ -271,7 +272,9 @@ function candidates(s: GameState, p: ProposedEvent): Candidate[] {
 
   const consider = (o: GameObject, zone: ZoneName, asItEnters: boolean) => {
     if (!mayReplace(o.def)) return;
-    for (const { ability: a, face, index } of printedAbilities(o)) {
+    // On the battlefield, the abilities it has after layers (Humility can take a replacement away); elsewhere, printed.
+    const list = zone === "battlefield" && !asItEnters && maybeObj(s, o.id) ? chars(s, o.id).abilities : printedAbilities(o);
+    for (const { ability: a, face, index } of list) {
       if (a.kind !== "replacement") continue;
       const w = a.replaces as JsonObject;
       const selfPattern = w.object === "self";
@@ -499,8 +502,13 @@ export function moveObject(s0: GameState, ev: GameEvent[], id: ObjectId, to: Zon
   const [s, p] = replaceEvent(s0, ev, { kind: "move", object: id, to, opts, counters: {} });
   if (!p || p.kind !== "move" || !maybeObj(s, id)) return [s, id];
   const entering = p.to === "battlefield";
-  const [s1, nid] = placeObject(s, ev, id, p.to, entering ? { ...p.opts, noLoyalty: true } : p.opts);
-  return entering ? [enterWithCounters(s1, ev, nid, p.counters), nid] : [s1, nid];
+  const placed = placeObject(s, ev, id, p.to, entering ? { ...p.opts, noLoyalty: true } : p.opts);
+  const nid = placed[1];
+  let s1 = placed[0];
+  if (!entering) return [s1, nid];
+  // 614.1c: effects it enters with ("as a copy of"), fixed to the new object.
+  for (const e of p.opts.effects ?? []) s1 = addEffect(s1, ev, { ...e, objects: [nid] });
+  return [enterWithCounters(s1, ev, nid, p.counters), nid];
 }
 
 /** Counters a permanent enters with (614.1c), and a planeswalker's loyalty (306.5b): each is a "put counters" event (122.6). */
@@ -561,7 +569,7 @@ export function putCounters(s0: GameState, ev: GameEvent[], on: Ref, kind: strin
 }
 
 /** 111.2, 701.7: creates tokens (after replacement effects on the creating, 614.16, then on each one entering, 616.1g). */
-export function createTokens(s0: GameState, ev: GameEvent[], seat: Seat, def: CardDef, count: number, tapped: boolean): [GameState, ObjectId[]] {
+export function createTokens(s0: GameState, ev: GameEvent[], seat: Seat, def: CardDef, count: number, tapped: boolean, effects: NonNullable<MoveOptions["effects"]> = []): [GameState, ObjectId[]] {
   if (count <= 0) return [s0, []];
   const [s1, p] = replaceEvent(s0, ev, { kind: "tokens", controller: seat, count, tapped, name: def.faces[0].name });
   let s = s1;
@@ -570,6 +578,7 @@ export function createTokens(s0: GameState, ev: GameEvent[], seat: Seat, def: Ca
   for (let i = 0; i < p.count; i++) {
     let id: ObjectId;
     [s, id] = createObject(s, ev, def, p.controller, { tapped: p.tapped, token: true });
+    for (const e of effects) s = addEffect(s, ev, { ...e, objects: [id] }); // a token that's a copy (707.2) is one from the start
     let e: ProposedEvent | null;
     [s, e] = replaceEvent(s, ev, { kind: "move", object: id, to: "battlefield", opts: { tapped: p.tapped }, counters: {}, created: true });
     if (e?.kind === "move" && maybeObj(s, id)) {

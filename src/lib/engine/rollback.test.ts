@@ -4,7 +4,8 @@ import { stateDigest } from "./digest";
 import { step } from "./engine";
 import { act, atStep, byId, handCard, passUntil, stacked } from "./test-helpers";
 import { COLOSSUS, deckOf, FOREST, MDFC, ADVENTURER, SPLIT, TRANSFORMER, X_SPELL, ORNITHOPTER, PLAINS } from "./test-cards";
-import { chars, computeChars } from "./chars";
+import { chars } from "./chars";
+import { plainChars as computeChars } from "./layers";
 import type { GameState } from "./types";
 
 function mainWithForest(deck = deckOf([FOREST, 1], [COLOSSUS, 1], [FOREST, 18])): GameState {

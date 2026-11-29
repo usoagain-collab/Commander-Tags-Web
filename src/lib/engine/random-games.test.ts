@@ -12,12 +12,16 @@ import { createGame, type GameSetup } from "./setup";
 import { COMPANION, PARTNER_A, PARTNER_B, RAVAGER, combatDeck, mixedDeck } from "./test-cards";
 import type { GameState } from "./types";
 
-const GAMES = 1000;
+// CI plays 1,000 plus a quarter as many with continuous-effect cards (PR 4c), whose decks are kept apart so the
+// earlier PRs' games stay the same. `RANDOM_GAMES=10000 npx vitest run src/lib/engine/random-games.test.ts`
+// plays the PR 4c gate's 10,000 (and 2,500 more).
+const GAMES = Number(process.env.RANDOM_GAMES ?? 1000);
+const LAYER_GAMES = Math.ceil(GAMES / 4);
 const MAX_ACTIONS = 600;
 
-type Played = { log: GameLog; end: GameState; problems: string[]; rollbacks: number; badRollbacks: number; actions: number; triggers: number; ordered: number; replaced: number; asked: number };
+type Played = { layers: boolean; log: GameLog; end: GameState; problems: string[]; rollbacks: number; badRollbacks: number; actions: number; triggers: number; ordered: number; replaced: number; asked: number; effects: number; control: number; copies: number; draws: number };
 
-function playRandom(seed: number): Played {
+function playRandom(seed: number, layers = false): Played {
   const players = 2 + (seed % 3);
   // Odd seeds: plain decks. Even seeds (PR 3): combat creatures, a commander or two partners, sometimes a companion,
   // and (PR 4a) creatures and artifacts with triggered abilities.
@@ -25,7 +29,7 @@ function playRandom(seed: number): Played {
     const size = 24 + ((seed + i) % 17);
     if (seed % 2 === 1) return { deck: mixedDeck(size) };
     const commanders = (seed + i) % 3 === 0 ? [PARTNER_A, PARTNER_B] : [RAVAGER];
-    return { deck: combatDeck(size), commanders, ...((seed + i) % 5 === 0 ? { companion: COMPANION } : {}) };
+    return { deck: combatDeck(size, layers), commanders, ...((seed + i) % 5 === 0 ? { companion: COMPANION } : {}) };
   };
   const setup: GameSetup = { seed, seats: Array.from({ length: players }, (_, i) => seat(i)) };
   const log = newLog(setup);
@@ -38,6 +42,9 @@ function playRandom(seed: number): Played {
   let ordered = 0;
   let replaced = 0;
   let asked = 0;
+  let effects = 0;
+  let control = 0;
+  let copies = 0;
   while (!s.over && log.actions.length < MAX_ACTIONS) {
     const pick = randomAction(s, rng, { concedeChance: 0.0005 })!;
     rng = pick.rng;
@@ -45,22 +52,28 @@ function playRandom(seed: number): Played {
     const r = step(s, pick.seat, pick.action);
     if (r.events.some((e) => e.type === "castRolledBack")) {
       rollbacks++;
-      if (r.state !== s.casting?.checkpoint) badRollbacks++;
+      // a cast that rolls back in the step it began (no legal target) leaves the state untouched
+      if (r.state !== (s.casting?.checkpoint ?? s)) badRollbacks++;
     }
     triggers += r.events.filter((e) => e.type === "trigger").length;
     if (s.pendingDecision?.kind === "orderTriggers") ordered++;
     replaced += r.events.filter((e) => e.type === "replaced" || e.type === "prevented" || e.type === "regenerated").length;
     if (s.pendingDecision?.kind === "orderReplacements") asked++;
+    effects += r.events.filter((e) => e.type === "effectCreated").length;
+    control += r.events.filter((e) => e.type === "controlChanged").length;
+    copies += r.events.filter((e) => e.type === "copied").length;
     s = deepFreeze(r.state); // a stray mutation in the engine throws in the next step
     for (const p of checkInvariants(s)) problems.push(`seed ${seed}, action ${log.actions.length}: ${p}`);
     if (r.error) problems.push(`seed ${seed}, action ${log.actions.length}: random player sent a refused action: ${r.error}`);
   }
-  return { log, end: s, problems, rollbacks, badRollbacks, actions: log.actions.length, triggers, ordered, replaced, asked };
+  const draws = s.over && s.winner === null ? 1 : 0;
+  return { layers, log, end: s, problems, rollbacks, badRollbacks, actions: log.actions.length, triggers, ordered, replaced, asked, effects, control, copies, draws };
 }
 
-describe(`${GAMES} random games`, { timeout: 120_000 }, () => {
+describe(`${GAMES} random games`, { timeout: 120_000 * Math.max(1, GAMES / 1000) }, () => {
   const results: Played[] = [];
   for (let seed = 1; seed <= GAMES; seed++) results.push(playRandom(seed));
+  for (let seed = 1; seed <= LAYER_GAMES; seed++) results.push(playRandom(seed * 2, true)); // even seeds play combat decks
 
   it("hold every invariant after every action", () => {
     const problems = results.flatMap((r) => r.problems);
@@ -115,5 +128,18 @@ describe(`${GAMES} random games`, { timeout: 120_000 }, () => {
     expect(games).toBeGreaterThan(50);
     expect(total).toBeGreaterThan(100);
     expect(asked).toBeGreaterThan(0);
+  });
+
+  it("cover continuous effects (PR 4c)", () => {
+    const layered = results.filter((r) => r.layers);
+    const games = layered.filter((r) => r.effects > 0).length;
+    const total = layered.reduce((n, r) => n + r.effects, 0);
+    const control = layered.reduce((n, r) => n + r.control, 0);
+    const copies = layered.reduce((n, r) => n + r.copies, 0);
+    const draws = results.reduce((n, r) => n + r.draws, 0);
+    console.log(`continuous effects: ${games} games made ${total}; ${control} control changes, ${copies} copies of spells, ${draws} drawn games`);
+    expect(games).toBeGreaterThan(LAYER_GAMES / 4);
+    expect(control).toBeGreaterThan(0);
+    expect(copies).toBeGreaterThan(0);
   });
 });

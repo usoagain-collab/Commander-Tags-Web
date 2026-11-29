@@ -12,7 +12,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- scripts are checked by validate.ts before they get here */
 
 import { chars } from "./chars";
-import { objectTriggers, type TriggerDef } from "./lang/abilities";
+import { objectTriggers, triggeredAbilitiesOf, type TriggerDef } from "./lang/abilities";
 import { matches, test, type EvalCtx } from "./lang/eval";
 import type { Json, JsonObject, Ref, Val } from "./lang/script-types";
 import { pmapGet, pmapSet } from "./pmap";
@@ -62,7 +62,7 @@ export function flushTriggers(s0: GameState, ev: GameEvent[]): GameState {
   const found: Omit<PendingTrigger, "id">[] = [];
   // Printed triggered abilities, source by source in a stable order (battlefield, then the other zones).
   for (const holder of holders(look, s0)) {
-    for (const t of objectTriggers(holder.o)) {
+    for (const t of holder.triggers) {
       if (t.zone !== holder.zone) continue;
       const hits: Seen[] = [];
       for (const e of fresh) {
@@ -115,15 +115,19 @@ function lookBack(s: GameState, ids: ObjectId[]): GameState {
   return { ...s, objects, zones: { ...s.zones, battlefield: [...s.zones.battlefield, ...back] } };
 }
 
-type Holder = { o: GameObject; zone: string; past: boolean };
+/** A possible trigger source, with its triggered abilities after layers (as it was, for one that just left). */
+type Holder = { o: GameObject; zone: string; past: boolean; triggers: TriggerDef[] };
 
 /** Every object whose triggered abilities might see these events: on the battlefield (now or just before), and in other zones. */
 function holders(look: GameState, now: GameState): Holder[] {
   const out: Holder[] = [];
   for (const id of look.zones.battlefield) {
     const o = pmapGet(look.objects, id)!;
-    if (!objectTriggers(o).length) continue;
-    out.push({ o, zone: "battlefield", past: !maybeObj(now, id) });
+    const past = !maybeObj(now, id);
+    // 603.10a: one that just left had the abilities it had then (its last known characteristics).
+    const triggers = objectTriggers((past ? pmapGet(now.lki, id) ?? chars(look, id) : chars(now, id)).abilities);
+    if (!triggers.length) continue;
+    out.push({ o, zone: "battlefield", past, triggers });
   }
   const z = now.zones;
   const other: [string, ObjectId[]][] = [
@@ -138,7 +142,11 @@ function holders(look: GameState, now: GameState): Holder[] {
   for (const [zone, ids] of other) {
     for (const id of ids) {
       const o = pmapGet(now.objects, id)!;
-      if (!o.ability && objectTriggers(o).some((t) => t.zone === zone)) out.push({ o, zone, past: false });
+      // Off the battlefield only printed triggers matter here (granted ones work on the battlefield), so skip cards with none.
+      if (o.ability || !triggeredAbilitiesOf(o.def).length) continue;
+      // An emblem's abilities work in the command zone (114.4).
+      const triggers = objectTriggers(chars(now, id).abilities).filter((t) => t.zone === zone || (zone === "command" && o.def.layout === "emblem"));
+      if (triggers.length) out.push({ o, zone, past: false, triggers });
     }
   }
   return out;
@@ -317,7 +325,7 @@ function pending(now: GameState, look: GameState, o: GameObject, t: TriggerDef, 
     controller: ctx.controller,
     source,
     sourceCard: o.cardId,
-    def: o.def,
+    def: t.def,
     face: t.face,
     index: t.index,
     name,

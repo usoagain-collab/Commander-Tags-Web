@@ -109,7 +109,8 @@ export function placeObject(s0: GameState, ev: GameEvent[], id: ObjectId, to: Zo
     timestamp: s.nextTimestamp,
     ...(opts.castInfo ? { castInfo: opts.castInfo } : to === "battlefield" && o.castInfo ? { castInfo: o.castInfo } : {}),
     ...(o.isCommander ? { isCommander: true } : {}),
-    ...(o.isToken ? { isToken: true } : {}),
+    // 707.10f, 608.3f: a copy of a permanent spell becomes a token as it resolves.
+    ...(o.isToken || (o.isCopy && to === "battlefield") ? { isToken: true } : {}),
     ...(opts.onAdventure ? { onAdventure: true } : {}),
     ...(opts.keep ?? {}),
   };
