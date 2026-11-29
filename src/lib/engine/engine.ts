@@ -49,6 +49,8 @@ import { flushTriggers } from "./triggers";
 import { answerOrder, placeNextTrigger } from "./trigger-stack";
 import { RULES } from "./rules-refs";
 import { specialRefusal } from "./special";
+import { applyManual, beginManualResolve, manualRefusal, resolvesByHand } from "./manual";
+import { noteKnowledge } from "./views";
 import { BadAnswer, destroyObject, drawCard, dryRun, endTurnShields, moveObject, NeedChoice, nextTurnShields, withAnswers } from "./replace";
 import { ceaseToExist, emptyPools, living, maybeObj, nextDecisionId, nextLiving, obj, setObj, setTapped } from "./state";
 import type { Action, Choice, Decision, GameEvent, GameState, ObjectId, Seat, Step, StepResult } from "./types";
@@ -106,7 +108,11 @@ export function step(state: GameState, seat: Seat, action: Action): StepResult {
  */
 function run(base: GameState, seat: Seat, action: Action, answers: Choice[], shown: GameState): StepResult {
   try {
-    return withAnswers(answers, () => stepNow(base, seat, action));
+    const r = withAnswers(answers, () => stepNow(base, seat, action));
+    // What each seat now knows (views.ts): revealed and looked-at cards, and a shuffle forgetting them.
+    if (r.error) return r;
+    const state = noteKnowledge(r.state, r.events);
+    return state === r.state ? r : { ...r, state };
   } catch (e) {
     if (e instanceof BadAnswer) return { state: shown, events: [], decision: shown.pendingDecision, error: e.message };
     if (!(e instanceof NeedChoice)) throw e;
@@ -135,7 +141,17 @@ function stepNow(state: GameState, seat: Seat, action: Action): StepResult {
     ev.push({ type: "preferenceSet", seat, commanderAlways: action.commanderAlways });
     return { state: { ...state, seats: { ...state.seats, [seat]: { ...state.seats[seat], commanderAlways: action.commanderAlways } } }, events: ev, decision: state.pendingDecision };
   }
-  if (action.kind === "manual" || action.kind === "rewind") return refuse(`not yet: ${action.kind} actions arrive in PR 5`);
+  if (action.kind === "rewind") return refuse("undo goes through the game session (session.ts), which keeps the history");
+  if (action.kind === "manual") {
+    if (!action.edit || typeof action.edit !== "object") return refuse("say what to change");
+    const why = manualRefusal(state, seat, action.edit);
+    if (why) return refuse(why);
+    const s = applyManual(state, ev, seat, action.edit, !action.suppressTriggers);
+    // At priority: state-based actions and triggers, then the seat has priority again (and nothing is a
+    // loop of mandatory actions any more, 104.4b). While resolving or paying: they wait (608.2, 117.5).
+    if (state.pendingDecision!.kind === "priority") return done(givePriority({ ...s, loopGuard: { seen: [] } }, ev, seat));
+    return done(s);
+  }
 
   const d = state.pendingDecision;
   if (!d) return refuse("nothing to decide");
@@ -157,6 +173,11 @@ function stepNow(state: GameState, seat: Seat, action: Action): StepResult {
   }
 
   if (action.kind !== "answer" || action.decision !== d.id) return refuse("answer the pending choice first");
+
+  if (d.kind === "manualResolve") {
+    if (!("done" in action.choice) || action.choice.done !== true) return refuse("press Done once the card's changes are made");
+    return done(finishManualResolve(state, ev));
+  }
 
   if (state.resolving?.waiting) {
     const r = answerResolution(state, ev, action.choice);
@@ -207,6 +228,14 @@ function afterCasting(s: GameState, ev: GameEvent[], seat: Seat, kind: "spell" |
   if (s.resolving && !s.resolving.waiting) return afterResolving(runResolution(s, ev), ev);
   if (kind === "trigger") return settle(s, ev);
   return givePriority(s, ev, seat);
+}
+
+/** A manual card's changes are made: it leaves the stack (to its owner's graveyard, unless it moved itself) and play goes on. */
+function finishManualResolve(s0: GameState, ev: GameEvent[]): GameState {
+  const id = s0.manualResolving?.object;
+  let s: GameState = { ...s0, manualResolving: null, pendingDecision: null };
+  if (id !== undefined && maybeObj(s, id)?.zone === "stack") s = leaveStack(s, ev, id, "graveyard");
+  return afterResolving(s, ev);
 }
 
 /** A resolution that finished: the active player gets priority (117.3b). */
@@ -621,8 +650,11 @@ function resolveTop(s0: GameState, ev: GameEvent[]): GameState {
     ev.push({ type: "triggerRemoved", source: selfOf(o), reason: "its condition is no longer true (603.4)" });
     return leaveStack(s0, ev, top, "graveyard");
   }
+  const permanent = !o.ability && isPermanentFace(printedFace(o));
+  // PR 5: a manual card (no script) with rules text, or an ability put on the stack by hand, resolves by hand.
+  if (!permanent && resolvesByHand(o)) return beginManualResolve(s0, ev, top);
   const plan = planFor(s0, o, { seat: o.controller, face, via: info?.via, modes: modesOf(o), kicked: info?.kicked, x: info?.x, targets: o.targets ?? {} });
-  if (!o.ability && isPermanentFace(printedFace(o))) {
+  if (permanent) {
     // 608.3: a permanent spell enters the battlefield under its controller's control, as the face cast.
     const moved = moveObject(s0, ev, top, "battlefield", { controller: o.controller, upFace: o.status.upFace });
     let s = moved[0];
@@ -635,6 +667,9 @@ function resolveTop(s0: GameState, ev: GameEvent[]): GameState {
         ev.push({ type: "attached", object: id, to: target.o });
       }
     }
+    // PR 5: a manual permanent with rules text: its controller does what it says as it enters (counters it
+    // enters with, its power and toughness, "when this enters") before state-based actions look at it.
+    if (resolvesByHand(o)) return beginManualResolve(s, ev, id);
     return s;
   }
   if (o.ability && !stackActivatable(o) && !trig) return leaveStack(s0, ev, top, "graveyard");
@@ -719,6 +754,8 @@ function afterLoss(s0: GameState, ev: GameEvent[]): GameState {
   let s = s0;
   if (s.over || s.pendingDecision) return s;
   if (s.mulligan) return resumeMulligans(s, ev, firstTurn(ev));
+  // A manual card that was resolving for the player who left: it's done (800.4a took their objects already).
+  if (s.manualResolving) return finishManualResolve(s, ev);
   // A resolution waiting on the player who left goes on without that choice (800.4a simplification).
   if (s.resolving && !s.resolving.waiting) {
     s = runResolution(s, ev);

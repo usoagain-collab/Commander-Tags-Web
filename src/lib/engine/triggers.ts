@@ -22,6 +22,14 @@ import type { DelayedTrigger, GameEvent, GameObject, GameState, ObjectId, Pendin
 /** Events already matched against triggers. Each event object is read once, wherever it was pushed. */
 const scanned = new WeakSet<GameEvent>();
 
+/**
+ * Marks events as already read, so they trigger nothing: a change made by hand with "Don't apply card
+ * effects" ticked (PR 5, manual.ts). The events still go to the log and the seat views.
+ */
+export function ignoreForTriggers(events: GameEvent[]): void {
+  for (const e of events) scanned.add(e);
+}
+
 /** Event types a trigger can watch. Anything else (priority, mana emptied...) is skipped at once. */
 const WATCHED = new Set<GameEvent["type"]>([
   "zoneChange",

@@ -2,18 +2,32 @@
 // thousands of games through every path the engine has. It has its own seeded generator, separate from
 // the game's, so the game's randomness is untouched.
 
+import { manualRefusal } from "./manual";
 import { nextFloat, nextInt, type RngState } from "./rng";
-import type { Action, Choice, GameState, Seat } from "./types";
+import { canRefer } from "./views";
+import type { Action, Choice, GameState, ManaType, ManualEdit, ObjectId, Seat, ZoneName } from "./types";
 
 export type RandomPick = { seat: Seat; action: Action; rng: RngState };
 
-export function randomAction(s: GameState, rng0: RngState, opts: { concedeChance?: number } = {}): RandomPick | null {
+/**
+ * `manualChance` (PR 5): how often, at priority or while resolving a manual card, to make a random change by
+ * hand instead. Left out, the player never does, so earlier PRs' random games stay exactly as they were.
+ */
+export function randomAction(s: GameState, rng0: RngState, opts: { concedeChance?: number; manualChance?: number } = {}): RandomPick | null {
   const d = s.pendingDecision;
   if (!d) return null;
   let rng = rng0;
   let f: number;
   [f, rng] = nextFloat(rng);
   if (f < (opts.concedeChance ?? 0)) return { seat: d.seat, action: { kind: "concede" }, rng };
+  if (opts.manualChance && (d.kind === "priority" || d.kind === "manualResolve")) {
+    [f, rng] = nextFloat(rng);
+    if (f < (d.kind === "manualResolve" ? 0.4 : opts.manualChance)) {
+      const m = randomManual(s, d.seat, rng);
+      rng = m.rng;
+      if (m.action) return { seat: d.seat, action: m.action, rng };
+    }
+  }
 
   const pick = <T>(xs: T[]): T => {
     let i: number;
@@ -129,4 +143,50 @@ export function randomAction(s: GameState, rng0: RngState, opts: { concedeChance
   if (lands.length && f < 0.7) return { seat: d.seat, action: pick(lands), rng };
   [f, rng] = nextFloat(rng);
   return { seat: d.seat, action: pick(plays.length && f < 0.95 ? plays : nonPass), rng };
+}
+
+// ---------------------------------------------------------------- PR 5: random changes by hand
+
+const MANUAL_OPS: ManualEdit["op"][] = ["move", "move", "move", "draw", "mill", "shuffle", "search", "reveal", "tap", "counters", "life", "mana", "token", "attach", "control", "pt", "transform", "ability", "remove"];
+const MOVE_TO: Exclude<ZoneName, "stack">[] = ["library", "hand", "graveyard", "battlefield", "exile"];
+const MANA: ManaType[] = ["W", "U", "B", "R", "G", "C"];
+
+/** A random change by hand that this seat may make now (or none, after a few tries). Only cards it can see. */
+export function randomManual(s: GameState, seat: Seat, rng0: RngState): { action: Action | null; rng: RngState } {
+  let rng = rng0;
+  const int = (n: number) => {
+    let i: number;
+    [i, rng] = nextInt(rng, Math.max(1, n));
+    return i;
+  };
+  const pick = <T>(xs: T[]): T | undefined => (xs.length ? xs[int(xs.length)] : undefined);
+  const seen = (ids: ObjectId[]) => ids.filter((id) => canRefer(s, seat, id));
+  const field = s.zones.battlefield;
+  const visible = [...s.zones.hand[seat], ...field, ...s.zones.exile, ...s.seatOrder.flatMap((x) => [...s.zones.graveyard[x], ...seen(s.zones.library[x])])];
+  const players = s.seatOrder.filter((x) => !s.seats[x].lost);
+  for (let tries = 0; tries < 6; tries++) {
+    const op = pick(MANUAL_OPS)!;
+    const any = pick(visible);
+    const onField = pick(field);
+    const stackObj = pick(s.zones.stack);
+    let edit: ManualEdit | null = null;
+    if (op === "move" && any !== undefined) edit = { op, object: any, to: pick(MOVE_TO)!, bottom: int(2) === 0, tapped: int(3) === 0 };
+    else if (op === "draw" || op === "mill") edit = { op, count: 1 + int(2) };
+    else if (op === "shuffle" || op === "search") edit = { op, seat: pick(players) };
+    else if (op === "reveal" && s.zones.hand[seat].length) edit = { op, object: pick(s.zones.hand[seat])! };
+    else if (op === "tap" && onField !== undefined) edit = { op, object: onField, tapped: int(2) === 0 };
+    else if (op === "counters") edit = { op, on: onField !== undefined && int(3) ? { o: onField } : { p: pick(players)! }, counter: pick(["+1/+1", "-1/-1", "poison", "charge"])!, amount: int(2) ? 1 : -1 };
+    else if (op === "life") edit = { op, seat: pick(players)!, amount: int(2) ? 1 + int(3) : -(1 + int(5)) };
+    else if (op === "mana") edit = { op, mana: pick(MANA)!, amount: 1 + int(2) };
+    else if (op === "token") edit = { op, name: "Spirit", typeLine: "Token Creature — Spirit", power: "1", toughness: "1", count: 1 + int(2), tapped: int(2) === 0 };
+    else if (op === "attach" && onField !== undefined) edit = { op, object: onField, to: int(2) ? pick(field.filter((x) => x !== onField)) ?? null : null };
+    else if (op === "control" && onField !== undefined) edit = { op, object: onField, to: pick(players)! };
+    else if (op === "pt" && onField !== undefined) edit = { op, object: onField, power: int(4), toughness: 1 + int(4), mode: int(2) ? "set" : "add", endOfTurn: int(2) === 0 };
+    else if (op === "transform" && onField !== undefined) edit = { op, object: onField };
+    else if (op === "ability" && onField !== undefined) edit = { op, object: onField, text: "Does something, by hand." };
+    else if (op === "remove" && stackObj !== undefined) edit = { op, object: stackObj };
+    if (!edit || manualRefusal(s, seat, edit)) continue;
+    return { action: { kind: "manual", edit, suppressTriggers: int(3) === 0 }, rng };
+  }
+  return { action: null, rng };
 }

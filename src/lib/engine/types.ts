@@ -94,6 +94,8 @@ export type StackAbility = {
   index: number; // index into that face's script abilities
   /** A triggered ability (603.3): what it saw when it triggered. Absent for activated abilities. */
   trigger?: StackTrigger;
+  /** An ability of a manual card, put on the stack by hand (PR 5): its controller resolves it with the manual tools. */
+  manual?: string;
 };
 
 /** What a triggered ability on the stack carries from the moment it triggered (603.2, 603.3). */
@@ -138,6 +140,12 @@ export type GameObject = {
   onAdventure?: boolean;
   /** Linked abilities (607): objects one ability of this object noted for another, by link name. */
   linked?: Record<string, ObjectId[]>;
+  /**
+   * Seats that have seen this hidden card (a revealed hand card, a looked-at library card) and still know it
+   * (views.ts). Only kept while it stays in a hidden zone; a zone change makes a new object (400.7), and a
+   * shuffle forgets it for that library.
+   */
+  knownTo?: Seat[];
 };
 
 // ---------- derived characteristics ----------
@@ -491,6 +499,8 @@ export type GameState = {
   casting: CastInProgress | null;
   resolving: Resolution | null;
   pendingDecision: Decision | null;
+  /** A manual card's spell or ability resolving by hand (PR 5, manual.ts): its controller makes the changes, then says done. */
+  manualResolving?: { object: ObjectId; controller: Seat } | null;
   /** A replacement effect is asking something mid-action; answering replays the action (see ReplacementChoice). */
   replacementChoice?: ReplacementChoice | null;
   combat: Combat | null;
@@ -536,6 +546,7 @@ export type Choice =
   | { attacks: { attacker: ObjectId; target: Ref }[] } // 508.1
   | { blocks: { blocker: ObjectId; attacker: ObjectId }[] } // 509.1
   | { replacement: number } // orderReplacements: the index of the effect to apply first (616.1)
+  | { done: true } // manualResolve: the card's changes have been made by hand
   | { order: number[] }; // orderTriggers: pending trigger ids, the first goes on the stack first (603.3b)
 
 export type Action =
@@ -548,8 +559,34 @@ export type Action =
   | { kind: "answer"; decision: DecisionId; choice: Choice }
   | { kind: "concede" }
   | { kind: "setPreference"; commanderAlways: boolean } // any time, any seat; doesn't use priority
-  | { kind: "manual"; edit: unknown; suppressTriggers?: boolean } // PR 5
-  | { kind: "rewind"; toAction: number }; // PR 5
+  /**
+   * A change made by hand (manual.ts), at solo, private and Loose tables. `suppressTriggers` is the
+   * "Don't apply card effects" box: no triggers and no replacement effects; state-based actions still run.
+   */
+  | { kind: "manual"; edit: ManualEdit; suppressTriggers?: boolean }
+  /** Back to the game as it was after `toAction` actions (session.ts keeps the history; step() refuses it). */
+  | { kind: "rewind"; toAction: number; agreed?: boolean };
+
+/** The free-form tools for manual cards (engine-design.md section 8). Object ids must be ones the seat can see. */
+export type ManualEdit =
+  | { op: "move"; object: ObjectId; to: Exclude<ZoneName, "stack">; bottom?: boolean; tapped?: boolean; faceDown?: boolean; controller?: Seat }
+  | { op: "draw"; count?: number }
+  | { op: "mill"; count?: number; seat?: Seat }
+  | { op: "shuffle"; seat?: Seat }
+  | { op: "search"; seat?: Seat } // look through a library (then move what you find, then shuffle)
+  | { op: "reveal"; object: ObjectId } // show a card in your hand (or one you know in your library) to everyone
+  | { op: "tap"; object: ObjectId; tapped: boolean }
+  | { op: "counters"; on: Ref; counter: string; amount: number } // amount < 0 removes
+  | { op: "life"; seat: Seat; amount: number } // amount < 0 is life lost
+  | { op: "mana"; mana: ManaType; amount: number } // to (or from) your own mana pool
+  | { op: "token"; name: string; typeLine: string; power?: string; toughness?: string; colors?: Color[]; count?: number; tapped?: boolean }
+  | { op: "attach"; object: ObjectId; to: ObjectId | null }
+  | { op: "control"; object: ObjectId; to: Seat }
+  | { op: "pt"; object: ObjectId; power: number; toughness: number; mode: "set" | "add"; endOfTurn?: boolean }
+  | { op: "faceUp"; object: ObjectId }
+  | { op: "transform"; object: ObjectId }
+  | { op: "ability"; object: ObjectId; text?: string } // put an ability of a manual card on the stack
+  | { op: "remove"; object: ObjectId }; // an ability or a token, gone from the game (countering an ability by hand)
 
 // ---------- decisions ----------
 
@@ -579,7 +616,8 @@ export type DecisionKind =
   | "legendRule"
   | "arrange"
   | "chooseColor"
-  | "chooseNumber";
+  | "chooseNumber"
+  | "manualResolve";
 
 export type Decision = {
   id: DecisionId;
@@ -679,7 +717,9 @@ export type GameEvent =
   | { type: "prevented"; source: ObjectId; to: Ref; amount: number } // 615: damage prevented (615.13 triggers)
   | { type: "regenerated"; object: ObjectId } // 701.19
   | { type: "replacementCreated"; seat: Seat; source: ObjectId } // 614.3: a shield from a resolving spell or ability
-  | { type: "notYet"; block: string; runs: string; object: ObjectId }; // a step this engine version doesn't run yet
+  | { type: "notYet"; block: string; runs: string; object: ObjectId } // a step this engine version doesn't run yet
+  | { type: "manual"; seat: Seat; op: ManualEdit["op"]; object?: ObjectId; effects: boolean } // a change made by hand (logged for everyone)
+  | { type: "manualResolve"; object: ObjectId; seat: Seat }; // a manual card resolving by hand
 
 export type StepResult = {
   state: GameState;
