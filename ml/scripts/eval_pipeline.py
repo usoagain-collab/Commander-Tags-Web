@@ -47,6 +47,7 @@ def main() -> None:
     p.add_argument("--w", type=float, default=0.5, help="weight of the picture match in the re-check")
     p.add_argument("--corners", default="runs/corners-v2/best.pt")
     p.add_argument("--hand", action="store_true", help="start from the hand corners instead")
+    p.add_argument("--split", choices=["test", "dev"], help="only frames in this part of data/labels/split.json")
     args = p.parse_args()
     dev = "cuda"
     index = load_index()
@@ -60,6 +61,9 @@ def main() -> None:
         head.load_state_dict(torch.load(ML / args.head if not Path(args.head).is_absolute() else args.head)["head"])
     cat = head.embed(clean_features().to(dev))
     labels = json.loads((DATA / "labels" / "labels.json").read_text(encoding="utf-8"))
+    if args.split:
+        keep = set(json.loads((DATA / "labels" / "split.json").read_text(encoding="utf-8"))[args.split])
+        labels = {k: v for k, v in labels.items() if k in keep}
     quads = None if args.hand else corner_quads(ML / args.corners, 2, dev)
 
     def emb(img):
@@ -105,7 +109,8 @@ def main() -> None:
         order = torch.argsort(total, descending=True).cpu().numpy()
         pick = cands[order[0]][0]
         gap2 = float(total[order[0]] - total[order[1]]) if len(cands) > 1 else 1.0
-        res.append(dict(name=name, d_card=oracle[first] == oracle[truth_c], p_card=oracle[pick] == oracle[truth_c],
+        res.append(dict(name=name, d_card=oracle[first] == oracle[truth_c], d_print=first == truth_c,
+                        p_print=pick == truth_c, p_card=oracle[pick] == oracle[truth_c],
                         gap1=gap1, gap2=gap2, match=float(match[order[0]]), miss_before=miss(quad, truth), miss_after=miss(corners[order[0]], truth),
                         in_top=any(oracle[c] == oracle[truth_c] for c, _ in cands)))
     dt = (time.time() - t0) / max(1, len(res))
@@ -116,6 +121,7 @@ def main() -> None:
     print(f"  fingerprint alone:        right card {a['d_card'].mean():.1%}")
     print(f"  right card among top {args.k}:  {a['in_top'].mean():.1%}")
     print(f"  snap + re-check:          right card {a['p_card'].mean():.1%}")
+    print(f"  right printing: fingerprint {a['d_print'].mean():.1%}, after snap {a['p_print'].mean():.1%}")
     print(f"  corner miss: {np.median(a['miss_before']):.3f} -> {np.median(a['miss_after']):.3f} (median, card widths)")
     for g in (0.02, 0.04, 0.06, 0.1):
         sure = a["gap2"] >= g

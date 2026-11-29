@@ -224,6 +224,17 @@ Raw output on the laptop: `ml/runs/recog-v3/compare/` (`ablations.txt`, `scanlab
 
 Caveat: these 25 cards are now a dev set (they steered choices, and their corner misses shaped the fakes). The honest score comes from the second shoot, never seen in training or tuning. Snapping takes about 2.5 s a frame on the laptop in Python; on the phone it would run only on unsure frames, or be dropped if the head alone holds up on the new cards.
 
+**Locked test (Nov 29, 2026):** 188 frames of 43 cards from the 49 videos never used for tuning (`data/labels/split.json`; David confirmed each frame in the labeling page, which opened with the model's guess; he changed 2 card names and 13 printings). Single frame, corners-v2 corners:
+
+| Method | Right card | Right printing | Decided on its own, wrong |
+| --- | --- | --- | --- |
+| Untrained DINOv2 | 73.9% | 64.4% | |
+| Untrained + snap and re-check (top 8) | 83.5% | 72.3% | 81%, 1 wrong (gap 0.10) |
+| **Head (dino-head-v1, last step)** | **98.9%** | **93.1%** | 98%, 0 wrong (gap 0.10) |
+| Head + snap and re-check | 98.9% | 93.1% | same |
+
+The done check (90%+ right card, single frame, corner-finder corners) passes. Snapping adds nothing once the head is trained, so the phone can skip it (or keep its match score as a second confidence check). Limits: 43 cards is still small (2 misses, two frames of one clip); labels started from the model's guess; 68 foil and 99 sleeved frames. The second shoot (about 100 more cards) is still needed to measure 98% honestly.
+
 ### Size budget (replaces the 5 MB recognizer and 14-28 MB catalog)
 
 | Part | Before | DINOv2, to be measured |
