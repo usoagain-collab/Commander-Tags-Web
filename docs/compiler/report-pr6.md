@@ -1,5 +1,13 @@
 # Card compiler: the first 500 cards (PR 6, Nov 29, 2026)
 
+> **Update, PR 6b (same day):** the top four missing blocks landed (mana abilities with an extra effect, mana
+> abilities that cost mana, cost reduction, activation conditions, plus `totalPower` / `greatestPower`). The 49
+> manual cards that needed only those went back through the writer against their existing tests: 47 scripted and
+> passing, 2 still manual (Boseiju: another player searches; Eiganjo: attacking selector). **The 500 now stand at
+> 348 passing (69.6%), 152 manual, 0 failing.** Also found and fixed: activating a Signet with an empty pool now
+> taps other sources for its {1} (601.2g), and `tidy` no longer deletes a script because of an old manual record
+> (it had deleted the new scripts once; the writers rewrote them). The sections below are PR 6 as first run.
+
 The 500 most played Commander cards (EDHREC rank) went through the compiler: a writer pass and a separate tester pass
 per batch of 25, run as Claude Code agents on the Max plan, then the engine check. Numbers below are from
 `npm run compiler -- check` (full detail in `engine-cards/report.json`).
