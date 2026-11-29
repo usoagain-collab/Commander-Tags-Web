@@ -1,0 +1,219 @@
+{
+  "card": "880fcf86-e6a9-482c-b91d-750f293127b2",
+  "name": "Miirym, Sentinel Wyrm",
+  "tests": [
+    {
+      "name": "Miirym: casting the nontoken Dragon Ancient Dragon makes a token copy that isn't legendary (no legend rule), and the token entering doesn't copy again",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ancient Dragon"
+            ],
+            "battlefield": [
+              "Miirym, Sentinel Wyrm",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ancient Dragon"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 9
+        },
+        {
+          "stack": 0
+        },
+        {
+          "decision": "priority"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ancient Dragon",
+            "Miirym, Sentinel Wyrm"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Miirym: a non-Dragon (Grizzly Bears) entering makes no copy",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Miirym, Sentinel Wyrm",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        }
+      ]
+    },
+    {
+      "name": "Miirym: an opponent's Dragon (Ancient Dragon cast by seat 1) makes no copy",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Miirym, Sentinel Wyrm"
+            ]
+          },
+          {
+            "hand": [
+              "Ancient Dragon"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Ancient Dragon"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 7
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Miirym has flying; ward {2} counters seat 1's Lightning Bolt aimed at Miirym when not paid",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Miirym, Sentinel Wyrm"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Miirym, Sentinel Wyrm"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Miirym, Sentinel Wyrm",
+          "has": [
+            "flying",
+            "ward"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "damage": "Miirym, Sentinel Wyrm",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

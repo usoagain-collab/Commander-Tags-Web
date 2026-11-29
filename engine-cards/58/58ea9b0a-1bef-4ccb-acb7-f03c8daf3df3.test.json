@@ -1,0 +1,218 @@
+{
+  "card": "58ea9b0a-1bef-4ccb-acb7-f03c8daf3df3",
+  "name": "Ominous Seas",
+  "tests": [
+    {
+      "name": "Ominous Seas: your draw step's draw adds a foreshadow counter; the opponent's draw doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ominous Seas"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "counters": "Ominous Seas",
+              "kind": "foreshadow",
+              "is": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Ominous Seas",
+          "kind": "foreshadow",
+          "is": 1
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Ominous Seas: remove eight foreshadow counters to create an 8/8 blue Kraken",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Ominous Seas",
+                "counters": {
+                  "foreshadow": 8
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ominous Seas",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Ominous Seas",
+          "kind": "foreshadow",
+          "is": 0
+        },
+        {
+          "chars": "Kraken",
+          "power": 8,
+          "toughness": 8,
+          "colors": [
+            "U"
+          ],
+          "types": [
+            "Creature"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Ominous Seas: with seven foreshadow counters the Kraken ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Ominous Seas",
+                "counters": {
+                  "foreshadow": 7
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Ominous Seas",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        },
+        {
+          "counters": "Ominous Seas",
+          "kind": "foreshadow",
+          "is": 7
+        }
+      ]
+    },
+    {
+      "name": "Ominous Seas: cycling {2} from hand draws a card; with one Island it's rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ominous Seas"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ominous Seas",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Ominous Seas"
+          ]
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "Ominous Seas: cycling {2} with two Islands: discard it and draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ominous Seas"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ominous Seas",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Ominous Seas"
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        }
+      ]
+    }
+  ]
+}

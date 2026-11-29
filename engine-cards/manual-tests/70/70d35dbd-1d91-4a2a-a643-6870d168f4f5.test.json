@@ -1,0 +1,275 @@
+{
+  "card": "70d35dbd-1d91-4a2a-a643-6870d168f4f5",
+  "name": "Adagia, Windswept Bastion",
+  "tests": [
+    {
+      "name": "Adagia enters tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Adagia, Windswept Bastion"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Adagia, Windswept Bastion"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Adagia, Windswept Bastion"
+        }
+      ]
+    },
+    {
+      "name": "Adagia entered tapped; on the next turn it taps for {W}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Adagia, Windswept Bastion"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Adagia, Windswept Bastion"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Adagia, Windswept Bastion"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "W": 1,
+            "C": 0
+          }
+        },
+        {
+          "tapped": "Adagia, Windswept Bastion"
+        }
+      ]
+    },
+    {
+      "name": "Adagia station: tap Hill Giant (power 3) for 3 charge counters on Adagia",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Adagia, Windswept Bastion",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Adagia, Windswept Bastion",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "tapped": "Hill Giant"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Adagia, Windswept Bastion",
+          "kind": "charge",
+          "is": 3
+        },
+        {
+          "tapped": "Adagia, Windswept Bastion",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Adagia station is sorcery speed: refused on the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Adagia, Windswept Bastion",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "refused": {
+            "activate": "Adagia, Windswept Bastion",
+            "ability": 0
+          },
+          "seat": 0
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        },
+        {
+          "counters": "Adagia, Windswept Bastion",
+          "kind": "charge",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Adagia with 12 charge counters: {3}{W}, {T} copies Trinket (target artifact you control; the opponent's Charm Bauble isn't offered)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Adagia, Windswept Bastion",
+                "counters": {
+                  "charge": 12
+                }
+              },
+              "Trinket",
+              "Charm Bauble",
+              "Plains",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Charm Bauble"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Adagia, Windswept Bastion",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket",
+                "Charm Bauble@0"
+              ],
+              "count": 2
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "tapped": "Adagia, Windswept Bastion"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 8
+        }
+      ]
+    },
+    {
+      "name": "Adagia with 11 charge counters can't use the 12+ ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Adagia, Windswept Bastion",
+                "counters": {
+                  "charge": 11
+                }
+              },
+              "Trinket",
+              "Plains",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Adagia, Windswept Bastion",
+            "ability": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Adagia, Windswept Bastion",
+          "is": false
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

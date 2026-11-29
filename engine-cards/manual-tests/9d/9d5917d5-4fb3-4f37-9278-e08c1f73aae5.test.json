@@ -1,0 +1,191 @@
+{
+  "card": "9d5917d5-4fb3-4f37-9278-e08c1f73aae5",
+  "name": "Forensic Gadgeteer",
+  "tests": [
+    {
+      "name": "Forensic Gadgeteer: casting Trinket (an artifact spell) investigates: a Clue",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Forensic Gadgeteer",
+              "Island"
+            ],
+            "hand": [
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Clue"
+          ]
+        },
+        {
+          "chars": "Clue",
+          "types": [
+            "Artifact"
+          ]
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Forensic Gadgeteer: casting Grizzly Bears (not an artifact) makes no Clue",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Forensic Gadgeteer",
+              "Forest",
+              "Forest"
+            ],
+            "hand": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Clue"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Forensic Gadgeteer: the Clue's {2} costs {1}; one Island pays it and you draw",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Forensic Gadgeteer",
+              "Island"
+            ],
+            "hand": [
+              "Ornithopter"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ornithopter"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Clue",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Clue"
+          ]
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Forensic Gadgeteer can't reduce Mind Stone's {1} below one mana: with no other mana it can't be activated",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Forensic Gadgeteer",
+              "Mind Stone"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mind Stone",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mind Stone"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

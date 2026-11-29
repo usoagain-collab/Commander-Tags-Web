@@ -1,0 +1,261 @@
+{
+  "card": "c259e16f-2a44-4552-8678-815f757a02e8",
+  "name": "Agatha's Soul Cauldron",
+  "tests": [
+    {
+      "name": "Agatha's Soul Cauldron exiles seat 1's Llanowar Elves; the counter goes on Grizzly Bears, which can then tap for {G}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Agatha's Soul Cauldron",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "graveyard": [
+              "Llanowar Elves"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Agatha's Soul Cauldron",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Llanowar Elves"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Grizzly Bears",
+              "kind": "+1/+1",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "mana": "Grizzly Bears",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Llanowar Elves"
+          ]
+        },
+        {
+          "tapped": "Agatha's Soul Cauldron"
+        }
+      ]
+    },
+    {
+      "name": "Agatha's Soul Cauldron: Hill Giant (no +1/+1 counter) doesn't get the exiled Llanowar Elves' ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Agatha's Soul Cauldron",
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {
+            "graveyard": [
+              "Llanowar Elves"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Agatha's Soul Cauldron",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Llanowar Elves"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "mana": "Hill Giant",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Agatha's Soul Cauldron exiling a noncreature card (Lightning Bolt) puts no counter; tapped Cauldron is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Agatha's Soul Cauldron",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "graveyard": [
+              "Lightning Bolt",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Agatha's Soul Cauldron",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "activate": "Agatha's Soul Cauldron",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Agatha's Soul Cauldron: Grizzly Bears with a counter gets Drudge Skeletons' {B}: Regenerate and pays it with a Forest (mana as any color)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Agatha's Soul Cauldron",
+              "Grizzly Bears",
+              "Forest"
+            ]
+          },
+          {
+            "graveyard": [
+              "Drudge Skeletons"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Agatha's Soul Cauldron",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Drudge Skeletons"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Grizzly Bears",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "noEvent": "castRolledBack"
+        },
+        {
+          "tapped": "Forest"
+        },
+        {
+          "stack": 1
+        }
+      ]
+    }
+  ]
+}

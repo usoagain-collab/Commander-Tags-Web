@@ -1,0 +1,149 @@
+{
+  "card": "204b71fc-4d5f-40dd-903d-56c733171d84",
+  "name": "Elixir of Immortality",
+  "tests": [
+    {
+      "name": "Elixir of Immortality: {2}, {T}: gain 5 life, shuffle the Elixir and your graveyard (2 cards) into your library; seat 1's graveyard stays",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Grizzly Bears",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Elixir of Immortality",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Elixir of Immortality",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            45,
+            40
+          ]
+        },
+        {
+          "librarySize": 13
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "zone": "library",
+          "seat": 0,
+          "has": [
+            "Elixir of Immortality",
+            "Grizzly Bears",
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Elixir of Immortality"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Elixir of Immortality with one Island rolls back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Elixir of Immortality",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Elixir of Immortality",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "tapped": "Elixir of Immortality",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Elixir of Immortality tapped: refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Elixir of Immortality",
+                "tapped": true
+              },
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Elixir of Immortality",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

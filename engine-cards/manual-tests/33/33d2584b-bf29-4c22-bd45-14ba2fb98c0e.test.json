@@ -1,0 +1,263 @@
+{
+  "card": "33d2584b-bf29-4c22-bd45-14ba2fb98c0e",
+  "name": "Cloud, Midgar Mercenary",
+  "tests": [
+    {
+      "name": "Cloud entering searches for one Equipment (Lightning Greaves, not Island); unequipped Cloud's trigger happens once",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Cloud, Midgar Mercenary"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ],
+            "library": [
+              "Island",
+              "Lightning Greaves",
+              "Swiftfoot Boots",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Cloud, Midgar Mercenary"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Lightning Greaves",
+                "Swiftfoot Boots"
+              ],
+              "notChoices": [
+                "Island",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Lightning Greaves"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Lightning Greaves"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "stack": 0
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Cloud entering with no Equipment in the library finds nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Cloud, Midgar Mercenary"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ],
+            "library": [
+              "Island",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Cloud, Midgar Mercenary"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Cloud, Midgar Mercenary"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cloud equipped with Sword of Fire and Ice: the Sword's combat damage trigger triggers twice (2+2 damage, 2 cards)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cloud, Midgar Mercenary",
+              {
+                "card": "Sword of Fire and Ice",
+                "attachedTo": "Cloud, Midgar Mercenary"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Cloud, Midgar Mercenary": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "orderTriggers"
+          }
+        },
+        {
+          "default": true
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            32
+          ]
+        },
+        {
+          "handSize": 2
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Grizzly Bears (not Cloud) with Sword of Fire and Ice: the trigger happens once, Cloud on the battlefield doesn't matter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cloud, Midgar Mercenary",
+              "Grizzly Bears",
+              {
+                "card": "Sword of Fire and Ice",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

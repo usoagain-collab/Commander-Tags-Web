@@ -1,0 +1,331 @@
+{
+  "card": "78301998-fd9b-4cd5-afad-dbcb43cac2a7",
+  "name": "Shatterskull Smashing // Shatterskull, the Hammer Pass",
+  "tests": [
+    {
+      "name": "Shatterskull Smashing X=3 divides 1 to seat 1's Hill Giant and 2 to Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Shatterskull Smashing"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Shatterskull Smashing",
+          "face": 0
+        },
+        {
+          "x": 3
+        },
+        {
+          "targets": [
+            "Hill Giant",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "divide": [
+            1,
+            2
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Shatterskull Smashing"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shatterskull Smashing X=6 deals twice X: 12 divided as 9 to Big Colossus and 3 to Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Shatterskull Smashing"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Shatterskull Smashing",
+          "face": 0
+        },
+        {
+          "x": 6
+        },
+        {
+          "targets": [
+            "Big Colossus",
+            "Hill Giant"
+          ]
+        },
+        {
+          "divide": [
+            9,
+            3
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Big Colossus",
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Shatterskull Smashing X=5 deals only 5: 3 and 2 to Hill Giant and Grizzly Bears (9 + 3 not allowed)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Shatterskull Smashing"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Shatterskull Smashing",
+          "face": 0
+        },
+        {
+          "x": 5
+        },
+        {
+          "targets": [
+            "Hill Giant",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "refused": {
+            "divide": [
+              7,
+              3
+            ]
+          }
+        },
+        {
+          "divide": [
+            3,
+            2
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant",
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shatterskull, the Hammer Pass: pay 3 life, enters untapped and taps for {R}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Shatterskull Smashing"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Shatterskull Smashing",
+          "face": 1
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Shatterskull, the Hammer Pass",
+              "is": false
+            },
+            {
+              "life": [
+                37,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "mana": "Shatterskull, the Hammer Pass",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "tapped": "Shatterskull, the Hammer Pass"
+        }
+      ]
+    },
+    {
+      "name": "Shatterskull, the Hammer Pass: don't pay, it enters tapped; on the next turn it taps for {R}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Shatterskull Smashing"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Shatterskull Smashing",
+          "face": 1
+        },
+        {
+          "pay": "decline"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Shatterskull, the Hammer Pass"
+            },
+            {
+              "life": [
+                40,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "tapped": "Shatterskull, the Hammer Pass",
+              "is": false
+            }
+          ]
+        },
+        {
+          "mana": "Shatterskull, the Hammer Pass",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "face": "Shatterskull, the Hammer Pass",
+          "is": 1
+        }
+      ]
+    }
+  ]
+}

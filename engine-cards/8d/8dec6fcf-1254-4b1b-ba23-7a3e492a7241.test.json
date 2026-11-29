@@ -1,0 +1,180 @@
+{
+  "card": "8dec6fcf-1254-4b1b-ba23-7a3e492a7241",
+  "name": "Secluded Steppe",
+  "tests": [
+    {
+      "name": "Secluded Steppe enters tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Secluded Steppe"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Secluded Steppe"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Secluded Steppe"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Secluded Steppe"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Secluded Steppe entered tapped; on the next turn it taps for {W}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Secluded Steppe"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Secluded Steppe"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Secluded Steppe"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "W": 1,
+            "C": 0
+          }
+        },
+        {
+          "tapped": "Secluded Steppe"
+        }
+      ]
+    },
+    {
+      "name": "Secluded Steppe cycling {W}: discard it, draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Secluded Steppe"
+            ],
+            "battlefield": [
+              "Plains"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Secluded Steppe",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Secluded Steppe"
+              ]
+            },
+            {
+              "tapped": "Plains"
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Secluded Steppe cycling can't be paid without {W} (an Island only)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Secluded Steppe"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Secluded Steppe",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Secluded Steppe"
+          ]
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

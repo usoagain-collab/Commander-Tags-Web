@@ -1,0 +1,282 @@
+{
+  "card": "c48df45c-3513-4d56-aed6-30c2f3a759cd",
+  "name": "Monumental Henge",
+  "tests": [
+    {
+      "name": "Monumental Henge enters untapped when you control a Plains",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Monumental Henge"
+            ],
+            "battlefield": [
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Monumental Henge"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Monumental Henge",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Monumental Henge enters tapped with no Plains (an opponent's Plains doesn't count)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Monumental Henge"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Plains"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Monumental Henge"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Monumental Henge"
+        }
+      ]
+    },
+    {
+      "name": "Monumental Henge entered tapped; on the next turn it taps for {W}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Monumental Henge"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Monumental Henge"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Monumental Henge"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Monumental Henge"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "W": 1,
+            "C": 0
+          }
+        },
+        {
+          "tapped": "Monumental Henge"
+        }
+      ]
+    },
+    {
+      "name": "Monumental Henge's {2}{W}{W}, {T}: of the top five, only historic cards (artifact Trinket, legendary Lone Legend) are offered; take Trinket, the other four go to the bottom",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Monumental Henge",
+              "Plains",
+              "Plains",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Trinket",
+              "Lone Legend",
+              "Forest",
+              "Island",
+              "Hill Giant",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Monumental Henge",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "tapped": "Monumental Henge"
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket",
+                "Lone Legend"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Forest",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ],
+          "count": 1
+        },
+        {
+          "top": [
+            "Hill Giant",
+            "Mountain"
+          ]
+        },
+        {
+          "librarySize": 6
+        }
+      ]
+    },
+    {
+      "name": "Monumental Henge: you may take nothing; all five go to the bottom",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Monumental Henge",
+              "Plains",
+              "Plains",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Trinket",
+              "Forest",
+              "Island",
+              "Island",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Monumental Henge",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": []
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "top": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "librarySize": 6
+        }
+      ]
+    },
+    {
+      "name": "a tapped Monumental Henge can't use its look ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Monumental Henge",
+                "tapped": true
+              },
+              "Plains",
+              "Plains",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Monumental Henge",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Plains",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

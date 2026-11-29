@@ -1,0 +1,176 @@
+{
+  "card": "c7ee1b21-d02e-49ef-95d6-d6dbf2f886ae",
+  "name": "Eldrazi Monument",
+  "tests": [
+    {
+      "name": "Eldrazi Monument: your Grizzly Bears is 3/3 with flying and indestructible; seat 1's Hill Giant is unchanged",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Eldrazi Monument",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "flying",
+            "indestructible"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "flying",
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Eldrazi Monument: no trigger in seat 1's upkeep; in your upkeep you sacrifice Grizzly Bears (indestructible doesn't stop it) and keep the Monument",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Eldrazi Monument",
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Eldrazi Monument",
+            "Hill Giant"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Eldrazi Monument: with no creature in your upkeep, the Monument is sacrificed",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Eldrazi Monument"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Eldrazi Monument"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

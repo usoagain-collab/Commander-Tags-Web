@@ -1,0 +1,188 @@
+{
+  "card": "39b51f62-8421-42d1-86d3-74fd6e6f31a2",
+  "name": "Skull Prophet",
+  "tests": [
+    {
+      "name": "Skull Prophet taps for {B}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Skull Prophet"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Skull Prophet",
+          "color": "B"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1,
+            "G": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Skull Prophet taps for {G}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Skull Prophet"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Skull Prophet",
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1,
+            "B": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Skull Prophet {T}: mill two cards",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Skull Prophet"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Skull Prophet",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "tapped": "Skull Prophet"
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ]
+        },
+        {
+          "top": [
+            "Forest"
+          ]
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "a tapped Skull Prophet can't mill",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Skull Prophet",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Skull Prophet",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 10
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "a summoning-sick Skull Prophet can't mill or tap for mana",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Skull Prophet",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Skull Prophet",
+            "ability": 0
+          }
+        },
+        {
+          "refused": {
+            "mana": "Skull Prophet",
+            "color": "B"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 10
+        },
+        {
+          "tapped": "Skull Prophet",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

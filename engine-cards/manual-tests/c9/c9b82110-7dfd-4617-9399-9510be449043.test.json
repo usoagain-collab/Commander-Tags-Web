@@ -1,0 +1,199 @@
+{
+  "card": "c9b82110-7dfd-4617-9399-9510be449043",
+  "name": "Dark Depths",
+  "tests": [
+    {
+      "name": "Dark Depths enters with ten ice counters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dark Depths"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Dark Depths"
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Dark Depths",
+          "kind": "ice",
+          "is": 10
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Dark Depths"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dark Depths: {3} removes one ice counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Dark Depths",
+                "counters": {
+                  "ice": 10
+                }
+              },
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Dark Depths",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Dark Depths",
+          "kind": "ice",
+          "is": 9
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Marit Lage"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dark Depths: removing the last ice counter sacrifices it and creates Marit Lage, a 20/20 flying indestructible Avatar",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Dark Depths",
+                "counters": {
+                  "ice": 1
+                }
+              },
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Dark Depths",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Dark Depths"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Marit Lage"
+          ]
+        },
+        {
+          "chars": "Marit Lage",
+          "power": 20,
+          "toughness": 20,
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Avatar"
+          ],
+          "colors": [
+            "B"
+          ]
+        },
+        {
+          "keywords": "Marit Lage",
+          "has": [
+            "flying",
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dark Depths' {3} can't be paid with two lands",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Dark Depths",
+                "counters": {
+                  "ice": 10
+                }
+              },
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Dark Depths",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "counters": "Dark Depths",
+          "kind": "ice",
+          "is": 10
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}
