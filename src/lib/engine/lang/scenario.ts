@@ -12,7 +12,8 @@ import { pmapGet } from "../pmap";
 import { activatedAbilitiesOf } from "./abilities";
 import { createGame } from "../setup";
 import { placeObject as moveObject, setObj, setSeat } from "../state";
-import type { Action, CardDef, Choice, Color, GameEvent, GameObject, GameState, ObjectId, Ref, Seat } from "../types";
+import type { Action, CardDef, Choice, Color, GameEvent, GameObject, GameState, ManaType, ObjectId, Ref, Seat } from "../types";
+import { topOfLibrary } from "./eval";
 
 export type CardTests = { card: string; tests: Scenario[] };
 export type Scenario = { name: string; pending?: string; setup: Setup; do?: Move[]; expect?: Check[] };
@@ -233,10 +234,26 @@ function answerOf(s: GameState, m: Move): Choice | null {
 }
 
 function actionOf(s: GameState, m: Move, seat: Seat): Action | null {
-  if ("cast" in m) return { kind: "cast", object: find(s, m.cast, seat, ["hand", "graveyard", "exile"]), ...(m.face !== undefined ? { face: m.face } : {}), ...(m.via ? { via: m.via } : {}) };
-  if ("play" in m) return { kind: "playLand", object: find(s, m.play, seat, ["hand"]), ...(m.face !== undefined ? { face: m.face } : {}) };
+  // Cards may be cast or played from other zones when something allows it (601.3, 305.1): the library's top card first.
+  const top = (id: ObjectId) => {
+    const o = pmapGet(s.objects, id)!;
+    return o.zone !== "library" || topOfLibrary(s, o.owner, 1)[0] === id;
+  };
+  if ("cast" in m) return { kind: "cast", object: find(s, m.cast, seat, ["hand", "graveyard", "exile", "command", "library"], top), ...(m.face !== undefined ? { face: m.face } : {}), ...(m.via ? { via: m.via } : {}) };
+  if ("play" in m) return { kind: "playLand", object: find(s, m.play, seat, ["hand", "graveyard", "exile", "library"], top), ...(m.face !== undefined ? { face: m.face } : {}) };
   if ("activate" in m) return { kind: "activate", object: find(s, m.activate, seat, ["battlefield", "hand", "graveyard"]), ability: m.ability ?? 0 };
-  if ("mana" in m) return { kind: "activateMana", object: find(s, m.mana, seat, ["battlefield"], (id) => !pmapGet(s.objects, id)!.status.tapped), ability: m.ability ?? 0, ...(m.color ? { color: m.color } : {}) };
+  if ("mana" in m) {
+    // { mana, bundle: "{R}{G}" } picks one mixed combination (106.1b); { sacrifice: [names] } pays a sacrifice cost at once
+    const bundle = typeof m.bundle === "string" ? (m.bundle.match(/[WUBRGC]/g) as ManaType[]) : Array.isArray(m.bundle) ? (m.bundle as ManaType[]) : undefined;
+    return {
+      kind: "activateMana",
+      object: find(s, m.mana, seat, ["battlefield"], (id) => !pmapGet(s.objects, id)!.status.tapped),
+      ability: m.ability ?? 0,
+      ...(m.color ? { color: m.color } : {}),
+      ...(bundle ? { mana: bundle } : {}),
+      ...(Array.isArray(m.sacrifice) ? { sacrifice: (m.sacrifice as string[]).map((n) => find(s, n, seat, ["battlefield"])) } : {}),
+    };
+  }
   if ("pass" in m) return { kind: "pass" };
   if ("concede" in m) return { kind: "concede" };
   return null;

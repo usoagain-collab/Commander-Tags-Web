@@ -448,14 +448,17 @@ function withSteps(w: Json): Step[] {
 function runWith(s0: GameState, ev: GameEvent[], c: Candidate, p: ProposedEvent): [GameState, ProposedEvent | null] {
   const outer = s0.resolving;
   const self = c.source ?? -1;
+  // 107.3m: a permanent spell's X (and how it was cast) still counts for its own "enters with" replacement.
+  const moving = p.kind === "move" ? maybeObj(s0, p.object) : undefined;
+  const info = moving?.zone === "stack" && moving.id === self ? moving.castInfo : undefined;
   const r0: Resolution = {
     object: self,
     controller: c.controller,
     self,
     todo: withSteps(c.with).map((step): Task => ({ step })),
     vars: c.vars,
-    castWith: [],
-    x: 0,
+    castWith: [...(info?.via ? [info.via] : []), ...(info?.kicked ? ["kicker", "kicked"] : [])],
+    x: info?.x ?? 0,
     divide: {},
     moved: { ...c.moved },
     waiting: null,

@@ -1,0 +1,99 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "2167ac25-d042-4b48-b770-8b94acc1a965",
+  "name": "Chain of Vapor",
+  "oracleHash": "0e6c14d51159f320",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "spell",
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "kind": "permanent",
+                "not": {
+                  "type": "land"
+                }
+              }
+            }
+          ],
+          "effect": [
+            {
+              "forEach": {
+                "player": {
+                  "controllerOf": "$t"
+                },
+                "as": "p",
+                "do": [
+                  {
+                    "move": {
+                      "object": "$t",
+                      "to": "hand"
+                    }
+                  },
+                  {
+                    "if": {
+                      "exists": {
+                        "type": "land",
+                        "controller": "$p"
+                      }
+                    },
+                    "then": [
+                      {
+                        "may": {
+                          "player": "$p",
+                          "prompt": "Sacrifice a land to copy Chain of Vapor?",
+                          "do": [
+                            {
+                              "sacrifice": {
+                                "select": {
+                                  "type": "land",
+                                  "controller": "$p"
+                                },
+                                "count": 1,
+                                "as": "gone",
+                                "player": "$p"
+                              }
+                            },
+                            {
+                              "if": "$gone",
+                              "then": [
+                                {
+                                  "may": {
+                                    "player": "$p",
+                                    "prompt": "Copy Chain of Vapor and choose a new target?",
+                                    "do": [
+                                      {
+                                        "copy": {
+                                          "object": "self",
+                                          "controller": "$p",
+                                          "as": "c"
+                                        }
+                                      },
+                                      {
+                                        "chooseNewTargets": {
+                                          "object": "$c",
+                                          "player": "$p"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

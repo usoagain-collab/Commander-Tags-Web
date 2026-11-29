@@ -4,6 +4,7 @@
 // data, so a paused resolution survives JSON, replays and rewinds like the rest of the state.
 /* eslint-disable @typescript-eslint/no-explicit-any -- scripts are checked by validate.ts before they get here */
 
+import { castableFaces } from "../cards";
 import { chars, controllerOf, hasKeyword } from "../chars";
 import { addEffect, continuousFrom, type NewEffect } from "../effects";
 import { creatureTypeNamed } from "../creature-types";
@@ -15,7 +16,7 @@ import { nextFloat, shuffled } from "../rng";
 import { ceaseToExist, freshStatus, maybeObj, nextDecisionId, obj, setObj, setSeat, setTapped } from "../state";
 import { addShield, createTokens, destroyObject, drawCard, gainLife, moveObject, putCounters, replaceEvent } from "../replace";
 import { flushTriggers, tapForManaTriggers } from "../triggers";
-import type { CardDef, ChosenValues, Choice, Decision, DelayedTrigger, GameEvent, GameObject, GameState, ManaType, ObjectId, ProposedEvent, ReplacementInstance, Resolution, Seat, Task } from "../types";
+import type { CardDef, ChosenValues, Choice, Decision, DelayedTrigger, GameEvent, GameObject, GameState, ManaType, ObjectId, PendingTrigger, ProposedEvent, ReplacementInstance, Resolution, Seat, Step as TurnStep, Task } from "../types";
 import { BLOCK_BY_NAME } from "./blocks";
 import { cantBeCountered, costParts, manaAbilitiesOf, manaPart } from "./abilities";
 import { apnap, charsOf, manaReader, isObjRef, matches, numberOf, objIds, refKey, refsOf, seatOf, seatsOf, selectAll, test, topOfLibrary, valRefs, type EvalCtx } from "./eval";
@@ -35,10 +36,19 @@ export function setManaSourceProvider(f: typeof manaSourcesFor) {
   manaSourcesFor = f;
 }
 
-/** Casting a card without paying its mana cost in the middle of a resolution (cascade; set by the engine). */
-let castFree: (s: GameState, ev: GameEvent[], seat: Seat, id: ObjectId) => GameState = (s) => s;
+/**
+ * Casting a card in the middle of a resolution (608.2g; cascade, "you may cast that card"); set by the engine.
+ * `free`: without paying its mana cost (118.9). `checkpoint`: the state a cancelled cast goes back to.
+ */
+let castFree: (s: GameState, ev: GameEvent[], seat: Seat, id: ObjectId, opts?: { free?: boolean; checkpoint?: GameState }) => GameState = (s) => s;
 export function setCastProvider(f: typeof castFree) {
   castFree = f;
+}
+
+/** A stack object's target specs and their legal targets now (115.7; set by the engine, which owns casting). */
+let targetSpecs: (s: GameState, id: ObjectId) => { id: string; min: number; max: number; legal: Ref[] }[] = () => [];
+export function setTargetProvider(f: typeof targetSpecs) {
+  targetSpecs = f;
 }
 
 // ---------------------------------------------------------------- the loop
@@ -345,7 +355,15 @@ export function tapPlan(s0: GameState, ev: GameEvent[], seat: Seat, plan: PaySte
       if (Object.values(pool).some((n) => n < 0)) throw new Error("tapPlan: the pool can't pay that mana ability's cost");
       s = setSeat(s, seat, { pool });
     }
-    s = setTapped(s, ev, step.object, true);
+    // a mana ability without {T} in its cost (Ashnod's Altar) leaves its source untapped
+    if (!m || m.parts.some((p) => "tap" in p)) s = setTapped(s, ev, step.object, true);
+    // 119.4: "Pay 1 life" in its cost (Mana Confluence): paying life is losing it
+    for (const p of m?.parts ?? []) {
+      if (!("payLife" in p)) continue;
+      const n = typeof p.payLife === "number" ? p.payLife : Math.max(0, numberOf(s, { controller: seat, self: step.object, vars: {}, x: 0, castWith: [] }, p.payLife as Json));
+      s = setSeat(s, seat, { life: s.seats[seat].life - n });
+      ev.push({ type: "lifeLoss", seat, amount: n });
+    }
     s = setSeat(s, seat, { pool: addToPool(s.seats[seat].pool, step.bundle) });
     for (const mt of new Set(step.bundle)) ev.push({ type: "manaAdded", seat, mana: mt, amount: step.bundle.filter((x) => x === mt).length });
     // 605.1a: the rest of the ability (a pain land's 1 damage to you) happens as it resolves, right away
@@ -377,8 +395,9 @@ export function runNow(s0: GameState, ev: GameEvent[], controller: Seat, self: O
     const local: GameEvent[] = [];
     let out = execute(s, local, task.step, undefined, null);
     if (typeof out === "string") throw new Error(`mana ability step refused: ${out}`);
-    if (out.ask) {
-      const again = execute(s, local, task.step, out.ask.decision.default as Choice, out.ask.data);
+    for (let n = 0; out.ask && n < 100; n++) {
+      // a step may ask again after an answer (one color per mana, 106.1b), so keep answering with the default
+      const again: Out | string = execute(out.s, local, task.step, out.ask.decision.default as Choice, out.ask.data);
       if (typeof again === "string") throw new Error(`mana ability step refused its default answer: ${again}`);
       out = again;
     }
@@ -722,11 +741,24 @@ const HANDLERS: Record<string, Handler> = {
     return { s };
   },
 
-  addMana(s, ev, ctx, a, asked) {
+  addMana(s, ev, ctx, a, asked, data) {
     const seat = seatOf(s, ctx, a.player) ?? ctx.controller;
     let bundle: ManaType[];
     if (typeof a.mana === "string") bundle = bundleOf(a.mana);
-    else {
+    else if (a.mana.combination !== undefined) {
+      // 106.1b: "in any combination": one color chosen for each mana, one question at a time
+      const colors: ManaType[] = a.mana.combination === "any" ? COLORS : [...new Set(a.mana.combination as ManaType[])];
+      const left = asked ? (data as unknown as number) : a.mana.amount === undefined ? 1 : numberOf(s, ctx, a.mana.amount);
+      let s1 = s;
+      if (asked) {
+        if (!("color" in asked) || !colors.includes(asked.color)) return `choose one of ${colors.join(", ")}`;
+        ev.push({ type: "manaAdded", seat, mana: asked.color, amount: 1 });
+        s1 = setSeat(s, seat, { pool: addToPool(s.seats[seat].pool, [asked.color]) });
+      }
+      const rest = asked ? left - 1 : left;
+      if (rest <= 0) return { s: s1 };
+      return { s: s1, ask: { decision: decision({ seat, kind: "chooseColor", prompt: `Choose a color of mana (${rest} left)`, options: [], default: { color: colors[0] } }), data: rest as unknown as Val } };
+    } else {
       const read = manaReader(s, ctx.self);
       const colors: ManaType[] =
         a.mana.anyColor !== undefined
@@ -827,6 +859,17 @@ const HANDLERS: Record<string, Handler> = {
     return { s: eliminate(s, ev, seat, `${charsOf(s, ctx.self)?.name ?? "an effect"} (104.3e)`) };
   },
 
+  additionalCombat(s, ev, _ctx, a) {
+    // 500.8: the new phase comes right after the phase in progress (a combat phase ends with its end of combat step).
+    const step = s.turn.step;
+    const phase = ["untap", "upkeep", "draw"].includes(step) ? "beginning" : step === "main1" || step === "main2" ? "main" : step === "end" || step === "cleanup" ? "ending" : "combat";
+    const after: TurnStep = phase === "combat" ? "endCombat" : phase === "beginning" ? "draw" : phase === "ending" ? "cleanup" : step;
+    if (phase === "ending") return { s }; // nothing comes after the ending phase in this turn
+    const steps: TurnStep[] = ["beginCombat", "declareAttackers", "declareBlockers", "combatDamage", "endCombat", ...(a.main ? (["main2"] as TurnStep[]) : [])];
+    ev.push({ type: "phaseAdded", after, steps });
+    // 500.8: the most recently created one occurs first, so new ones go in front.
+    return { s: { ...s, turn: { ...s.turn, addedPhases: [{ after, steps }, ...(s.turn.addedPhases ?? [])] } } };
+  },
   extraTurn(s, ev, ctx, a) {
     const seat = seatOf(s, ctx, a.player);
     if (seat === null) return { s };
@@ -983,6 +1026,26 @@ const HANDLERS: Record<string, Handler> = {
 HANDLERS.__bind = (s, ev, ctx, a) => ({ s, bind: a as Record<string, Val> });
 BLOCK_BY_NAME.__bind = { name: "__bind", group: "structure", rule: "", runs: "now", core: false, fields: {} };
 
+// 603.12: a reflexive triggered ability ("When you do, ..."): it triggers right now, from this resolution,
+// and goes on the stack the next time a player would receive priority, with its own targets (603.3d).
+HANDLERS.reflexive = (s, ev, ctx, a) => {
+  if (a.if !== undefined && !test(s, ctx, a.if as Json)) return { s };
+  const card = maybeObj(s, ctx.r.object) ?? maybeObj(s, ctx.self);
+  if (!card) return { s };
+  const p: PendingTrigger = {
+    id: s.nextTimestamp,
+    controller: ctx.controller,
+    source: ctx.self,
+    sourceCard: card.cardId,
+    def: card.def,
+    face: 0,
+    index: -1,
+    name: (maybeObj(s, ctx.self) ? chars(s, ctx.self).name : card.def.faces[0].name),
+    trigger: { vars: { ...ctx.r.vars }, moved: { ...ctx.r.moved }, effect: a.effect as Step[], ...(a.targets !== undefined ? { targets: a.targets } : {}) },
+  };
+  return { s: { ...s, nextTimestamp: s.nextTimestamp + 1, pendingTriggers: [...s.pendingTriggers, p] } };
+};
+
 // 603.7: a delayed triggered ability. It captures the variables of the resolution that made it (603.7c),
 // and its controller and source are that spell's or ability's (603.7d-e).
 HANDLERS.delayed = (s, ev, ctx, a) => {
@@ -1036,10 +1099,58 @@ HANDLERS.__cascade = (s0, ev, ctx) => {
   push.push({ putOnBottom: { objects: "$__cascaded", random: true } });
   return { s, push, bind: { __cascaded: asRefs(exiled) } };
 };
+// 608.2g, 601.2: "you may cast [a spell] from among them [without paying its mana cost]" while resolving.
+// One card at a time: the player picks one (or none), casts it, and the step comes back for the next.
+// `as` binds whether a card was cast; a cast that is cancelled or can't be paid leaves it false.
+HANDLERS.castSpell = (s, ev, ctx, a, answer, data) => {
+  const seat = seatOf(s, ctx, a.player) ?? ctx.controller;
+  const asKey = typeof a.as === "string" ? a.as : null;
+  const already = asKey ? ctx.vars[asKey] === true : false;
+  const pool = a.objects !== undefined ? liveIds(s, refsOf(s, ctx, a.objects)) : (s.zones[(a.from ?? "hand") as "hand"]?.[seat] ?? []).slice();
+  const ok = (id: ObjectId) => {
+    const o = obj(s, id);
+    if (!["hand", "graveyard", "exile", "library", "command"].includes(o.zone)) return false;
+    if (!castableFaces(o.def).length) return false; // 305.9: lands can't be cast
+    return a.select === undefined || matches(s, ctx, { o: id }, a.select);
+  };
+  const candidates = answer ? dataIds(data) : pool.filter(ok);
+  const left = a.count === "any" ? Infinity : a.count === undefined ? 1 : numberOf(s, ctx, a.count);
+  const optional = a.optional !== false;
+  if (!answer) {
+    if (!candidates.length || left <= 0) return { s, bind: asKey ? { [asKey]: already } : undefined };
+    const min = optional ? 0 : 1;
+    return {
+      s,
+      ask: { decision: decision({ seat, kind: "chooseObjects", purpose: "cast", prompt: a.prompt ?? `Choose a spell to cast${a.free ? " without paying its mana cost" : ""}${optional ? " (or none)" : ""}`, candidates, min, max: 1, default: { objects: candidates.slice(0, min) } }), data: idsData(candidates) },
+    };
+  }
+  const picked = pickObjects(answer, candidates, optional ? 0 : 1, 1);
+  if (typeof picked === "string") return picked;
+  if (!picked.length) return { s, bind: asKey ? { [asKey]: already } : undefined };
+  const id = picked[0];
+  const rest = candidates.filter((x) => x !== id && maybeObj(s, x));
+  const r = s.resolving!;
+  const more: Step[] = left > 1 && rest.length ? [{ castSpell: { ...a, objects: asRefs(rest) as unknown as Json, count: left === Infinity ? "any" : left - 1 } }] : [];
+  // The cast may be cancelled: then the step counts as not cast (the checkpoint), and the rest still follow.
+  const before: GameState = { ...s, resolving: { ...r, todo: [...more.map((st): Task => ({ step: st })), ...r.todo], vars: asKey ? { ...r.vars, [asKey]: already } : r.vars } };
+  const after = castFree(before, ev, seat, id, { free: !!a.free, checkpoint: before });
+  if (!asKey || !after.resolving) return { s: after };
+  return { s: { ...after, resolving: { ...after.resolving, vars: { ...after.resolving.vars, [asKey]: true } } } };
+};
+
+// 601.3, 305.1: "you may play / cast those cards this turn": a permission fixed to the objects found now (611.2c).
+HANDLERS.grantPermission = (s, ev, ctx, a) => {
+  const ids = liveIds(s, refsOf(s, ctx, a.objects));
+  if (!ids.length) return { s };
+  const player = seatOf(s, ctx, a.player) ?? ctx.controller;
+  const permission: JsonObject = { objects: ids, what: a.what ?? "cards", player, ...(a.free ? { free: true } : {}) };
+  return { s: addEffect(s, ev, ruleEffectFrom(s, ctx, { permission }, a.duration ?? "endOfTurn")) };
+};
+
 HANDLERS.__castFree = (s, ev, ctx, a) => {
   const id = a.object as ObjectId;
   if (maybeObj(s, id)?.zone !== "exile") return { s };
-  return { s: castFree(s, ev, ctx.controller, id) };
+  return { s: castFree(s, ev, ctx.controller, id, { free: true }) };
 };
 for (const name of ["__cascade", "__castFree"]) BLOCK_BY_NAME[name] = { name, group: "structure", rule: "702.85a", runs: "now", core: false, fields: {} };
 
@@ -1239,6 +1350,7 @@ HANDLERS.exchangeControl = (s0, ev, ctx, a) => {
 HANDLERS.copy = (s0, ev, ctx, a) => {
   let s = s0;
   const n = a.count === undefined ? 1 : numberOf(s, ctx, a.count);
+  const controller = seatOf(s, ctx, a.controller) ?? ctx.controller;
   const out: ObjectId[] = [];
   for (const id of liveIds(s, objectsArg(s, ctx, a))) {
     const o = obj(s, id);
@@ -1247,20 +1359,72 @@ HANDLERS.copy = (s0, ev, ctx, a) => {
         const nid = s.nextObjectId;
         const { isCommander: _cmd, ...rest } = o;
         void _cmd;
-        const copy: GameObject = { ...rest, id: nid, cardId: o.ability ? o.cardId : s.nextCardId, controller: ctx.controller, timestamp: s.nextTimestamp, isCopy: true };
+        const copy: GameObject = { ...rest, id: nid, cardId: o.ability ? o.cardId : s.nextCardId, controller, timestamp: s.nextTimestamp, isCopy: true };
         s = { ...s, nextObjectId: nid + 1, nextCardId: s.nextCardId + 1, nextTimestamp: s.nextTimestamp + 1, objects: pmapSet(s.objects, nid, copy), zones: { ...s.zones, stack: [...s.zones.stack, nid] } };
-        ev.push({ type: "copied", original: id, object: nid, controller: ctx.controller });
+        ev.push({ type: "copied", original: id, object: nid, controller });
         out.push(nid);
       } else if (o.zone === "battlefield") {
         const values = copiableValues(s, id);
         if (!values) continue;
         let made: ObjectId[];
-        [s, made] = createTokens(s, ev, ctx.controller, o.def, 1, false, [{ ...continuousFrom(s, ctx, { duration: null }, effectName(s, ctx)), parts: [{ layer: "1", op: "copyOf", arg: values }] }]);
+        [s, made] = createTokens(s, ev, controller, o.def, 1, false, [{ ...continuousFrom(s, ctx, { duration: null }, effectName(s, ctx)), parts: [{ layer: "1", op: "copyOf", arg: values }] }]);
         out.push(...made);
       }
     }
   }
   return { s, bind: bindAs(a, asRefs(out)) };
+};
+
+// 115.7, 707.10c: "you may choose new targets for the copy" / "change the target of target spell or ability"
+// / "change the target of ... to this creature". The number of targets stays the same; each new target must be
+// legal for the spell or ability (115.7, its controller's point of view). `change`: a target must change if
+// another legal one exists (115.7a). `to`: that object becomes the target if it is legal (115.7c), no question.
+// `single`: only a spell or ability with a single target (Untimely Malfunction).
+HANDLERS.chooseNewTargets = (s, ev, ctx, a, answer, data) => {
+  const id = liveIds(s, refsOf(s, ctx, a.object)).find((x) => obj(s, x).zone === "stack");
+  if (id === undefined) return { s };
+  const o = obj(s, id);
+  const current = o.targets ?? {};
+  const total = Object.values(current).reduce((n, r) => n + r.length, 0);
+  if (total === 0 || (a.single && total !== 1)) return { s };
+  const specs = targetSpecs(s, id).filter((sp) => (current[sp.id] ?? []).length > 0);
+  const seat = seatOf(s, ctx, a.player) ?? ctx.controller;
+  const set = (s1: GameState, key: string, refs: Ref[]): GameState => {
+    const now = obj(s1, id);
+    for (const r of refs) if ("o" in r && !(current[key] ?? []).some((c) => refKey(c) === refKey(r))) ev.push({ type: "targeted", object: id, target: r.o, seat: now.controller });
+    return setObj(s1, { ...now, targets: { ...(now.targets ?? {}), [key]: refs } });
+  };
+  if (a.to !== undefined) {
+    // 115.7c: the new target must be legal, or nothing changes
+    const to = refsOf(s, ctx, a.to)[0];
+    const sp = specs[0];
+    if (!to || !sp || !sp.legal.some((r) => refKey(r) === refKey(to))) return { s };
+    return { s: set(s, sp.id, [to]) };
+  }
+  const i = answer ? (data as unknown as number) : 0;
+  let s1 = s;
+  if (answer) {
+    const sp = specs[i];
+    if (!("targets" in answer)) return "choose the targets";
+    const n = (current[sp.id] ?? []).length;
+    const picked = answer.targets;
+    const keys = picked.map(refKey);
+    if (picked.length !== n || new Set(keys).size !== n) return `choose ${n} target${n === 1 ? "" : "s"} (the number of targets can't change, 115.7)`;
+    const allowed = new Set([...sp.legal, ...(current[sp.id] ?? [])].map(refKey));
+    if (!keys.every((k) => allowed.has(k))) return "that isn't a legal target";
+    s1 = set(s, sp.id, picked);
+  }
+  for (let j = answer ? i + 1 : 0; j < specs.length; j++) {
+    const sp = specs[j];
+    const now = current[sp.id] ?? [];
+    const others = sp.legal.filter((r) => !now.some((c) => refKey(c) === refKey(r)));
+    const refs = a.change ? others : [...now, ...others];
+    if (a.change && !others.length) continue; // 115.7a: nothing else is legal, so the target stays
+    const def: Ref[] = a.change ? others.slice(0, now.length) : now;
+    if (def.length < now.length) continue;
+    return { s: s1, ask: { decision: decision({ seat, kind: "chooseTargets", prompt: a.prompt ?? `Choose new targets for ${chars(s, id).name}`, refs, min: now.length, max: now.length, default: { targets: def } }), data: j as unknown as Val } };
+  }
+  return { s: s1 };
 };
 
 // 114: an emblem in the command zone, with the abilities given; it can't be affected by anything (114.4).

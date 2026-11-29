@@ -1,0 +1,148 @@
+// Permissions to cast spells or play lands from somewhere other than the hand (601.3, 305.1, 116.2a), and to
+// cast them without paying their mana cost (118.9). They come from two places:
+//   - static abilities: { permission: { from, what, select, turn, limit, free } } (Crucible of Worlds,
+//     Lurrus, Muldrotha, Omniscience; `castFrom` is the older spelling of `from` with what: "spells");
+//   - effects made by a resolving spell or ability (the grantPermission block): "you may play those cards this
+//     turn" (Jeska's Will, Bonehoard Dracosaur), fixed to the objects found as it resolved (611.2c). An object
+//     that changes zones is a new object (400.7), so the permission no longer covers it.
+// "As though it had flash" (702.8a, 601.3e) is a rule change read through `rulesInForce`.
+/* eslint-disable @typescript-eslint/no-explicit-any -- scripts are checked by validate.ts before they get here */
+
+import { castableFaces, playableLandFaces } from "./cards";
+import { chars, rulesInForce } from "./chars";
+import { matches, test, topOfLibrary, type EvalCtx } from "./lang/eval";
+import { maybeObj, obj } from "./state";
+import type { GameState, ObjectId, Seat } from "./types";
+
+export type Permission = {
+  from?: string | string[];
+  castFrom?: string | string[];
+  what?: "spells" | "lands" | "cards";
+  select?: any;
+  turn?: "yours";
+  limit?: "oncePerTurn" | "eachPermanentType";
+  free?: boolean;
+  /** Granted by an effect: exactly these objects (611.2c), and the player who may use it. */
+  objects?: ObjectId[];
+  player?: Seat;
+};
+
+type Found = { p: Permission; controller: Seat; source: ObjectId; key: string };
+
+const PERMANENT_TYPES = ["Artifact", "Battle", "Creature", "Enchantment", "Land", "Planeswalker"];
+
+/** Every permission in force: static abilities on the battlefield and emblems, then effects. */
+export function permissionsInForce(s: GameState): Found[] {
+  const out: Found[] = [];
+  for (const src of [...s.zones.battlefield, ...s.zones.command]) {
+    const o = maybeObj(s, src);
+    if (!o || o.status.phasedOut || (o.zone === "command" && o.def.layout !== "emblem")) continue;
+    const c = chars(s, src);
+    for (const inst of c.abilities) {
+      if (inst.ability.kind !== "static" || !Array.isArray(inst.ability.effects)) continue;
+      const hasPerm = (inst.ability.effects as any[]).some((e) => e?.permission);
+      if (!hasPerm) continue;
+      const ctx: EvalCtx = { controller: c.controller, self: src, vars: {}, x: 0, castWith: [] };
+      if (inst.ability.if !== undefined && !test(s, ctx, inst.ability.if)) continue; // 611.3a
+      (inst.ability.effects as any[]).forEach((e, i) => {
+        if (e?.permission) out.push({ p: e.permission as Permission, controller: c.controller, source: src, key: `perm:${o.cardId}:${inst.key}:${i}` });
+      });
+    }
+  }
+  for (const e of s.effects)
+    for (const part of e.parts) if (part.layer === "rule" && (part.arg as any)?.permission) out.push({ p: (part.arg as any).permission as Permission, controller: e.controller, source: e.source, key: `perm:e${e.id}` });
+  return out;
+}
+
+const zonesOf = (p: Permission): string[] => {
+  const z = p.from ?? p.castFrom;
+  return z === undefined ? [] : Array.isArray(z) ? z : [z];
+};
+
+/**
+ * The permission that lets `seat` cast (`kind` spell) or play as a land (`kind` land) the card `id` now, as
+ * the key to note in turnMemory when it is used (its "once each turn" limit). `free`: only permissions to cast
+ * it without paying its mana cost. Null when nothing allows it.
+ */
+export function permissionFor(s: GameState, seat: Seat, id: ObjectId, kind: "spell" | "land", free = false): string | null {
+  const o = maybeObj(s, id);
+  if (!o) return null;
+  for (const f of permissionsInForce(s)) {
+    const p = f.p;
+    const what = p.what ?? (p.castFrom !== undefined ? "spells" : "cards");
+    if (kind === "spell" && what === "lands") continue;
+    if (kind === "land" && what === "spells") continue;
+    if (free && !p.free) continue;
+    if ((p.player ?? f.controller) !== seat) continue;
+    if (p.objects) {
+      if (!p.objects.includes(id)) continue;
+    } else {
+      if (!zonesOf(p).includes(o.zone) || o.owner !== seat) continue;
+    }
+    if (o.zone === "library" && topOfLibrary(s, o.owner, 1)[0] !== id) continue; // 401.2: only the top card is seen
+    if (!["hand", "graveyard", "exile", "library", "command"].includes(o.zone)) continue;
+    if (p.turn === "yours" && s.turn.activeSeat !== seat) continue;
+    const types = chars(s, id).types;
+    if (kind === "spell" && !castableFaces(o.def).length) continue;
+    if (kind === "land" && !playableLandFaces(o.def).length) continue;
+    let key = f.key;
+    if (p.limit === "oncePerTurn" && s.turnMemory.activated.includes(key)) continue;
+    if (p.limit === "eachPermanentType") {
+      // Muldrotha: one of each permanent type; a card of several types uses one of its unused types
+      const unused = types.filter((t) => PERMANENT_TYPES.includes(t) && !s.turnMemory.activated.includes(`${f.key}:${t}`));
+      if (!unused.length) continue;
+      key = `${f.key}:${unused[0]}`;
+    }
+    if (p.select) {
+      const ctx: EvalCtx = { controller: seat, self: f.source, vars: {}, x: 0, castWith: [] };
+      // "permanent spell" means a permanent card here; the selector reads the card where it is
+      const sel = { ...p.select };
+      const wantPermanent = sel.kind === "permanent";
+      if (wantPermanent) delete sel.kind;
+      if (wantPermanent && !types.some((t) => PERMANENT_TYPES.includes(t))) continue;
+      if (!matches(s, ctx, { o: id }, sel)) continue;
+    }
+    return key;
+  }
+  return null;
+}
+
+/** The keys a permission's use notes in turnMemory (its limit), or nothing for a permission without one. */
+export function noteUse(s: GameState, key: string | null): GameState {
+  if (!key) return s;
+  return { ...s, turnMemory: { ...s.turnMemory, activated: [...s.turnMemory.activated, key] } };
+}
+
+/**
+ * 702.8a, 601.3e: may `seat` cast this card as though it had flash? Static rule changes ("You may cast
+ * artifact spells as though they had flash") and "this turn" effects (Borne Upon a Wind).
+ */
+export function hasFlashPermission(s: GameState, seat: Seat, id: ObjectId): boolean {
+  for (const r of rulesInForce(s)) {
+    const f = r.rule.flash;
+    if (f === undefined || f === false) continue;
+    const who = r.effect ? ((r.rule.player as Seat | undefined) ?? r.controller) : r.controller;
+    if (who !== seat) continue;
+    if (f === true) return true;
+    const ctx: EvalCtx = { controller: seat, self: r.source, vars: {}, x: 0, castWith: [] };
+    if (matches(s, ctx, { o: id }, f)) return true;
+  }
+  return false;
+}
+
+/** Cards outside the hand that might be cast or played by permission (the caller checks each). */
+export function permittedCandidates(s: GameState, seat: Seat): ObjectId[] {
+  const perms = permissionsInForce(s);
+  if (!perms.length) return [];
+  const out = new Set<ObjectId>();
+  for (const f of perms) {
+    if (f.p.objects) for (const id of f.p.objects) if (maybeObj(s, id)) out.add(id);
+    for (const z of zonesOf(f.p)) {
+      if (z === "graveyard") for (const id of s.zones.graveyard[seat] ?? []) out.add(id);
+      if (z === "exile") for (const id of s.zones.exile) if (obj(s, id).owner === seat) out.add(id);
+      if (z === "library") for (const id of topOfLibrary(s, seat, 1)) out.add(id);
+      if (z === "hand") for (const id of s.zones.hand[seat] ?? []) out.add(id);
+    }
+  }
+  return [...out];
+}

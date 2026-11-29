@@ -111,8 +111,24 @@ function manaOptions(add: Json | undefined, read?: ManaReader): ManaType[][] {
       return bundles(colors, amount(add.amount));
     }
     if (add.commanderColors === true) return bundles(read ? read.commanderColors() : [], amount(add.amount));
+    // 106.1b: "in any combination of colors" / "{R}{R}, {R}{G}, or {G}{G}": every mix of the colors, n mana in all
+    if (add.combination !== undefined) return combinations(add.combination === "any" ? COLORS : (add.combination as ManaType[]), amount(add.amount));
   }
   return [];
+}
+
+/** Every multiset of n mana from the colors (most of the first color first). Capped, so a huge amount can't explode. */
+export function combinations(colors: ManaType[], n: number): ManaType[][] {
+  const cs = [...new Set(colors)];
+  if (n <= 0) return [[]];
+  const out: ManaType[][] = [];
+  const walk = (from: number, left: number, acc: ManaType[]) => {
+    if (out.length >= 500) return;
+    if (left === 0) return void out.push(acc);
+    for (let i = from; i < cs.length; i++) walk(i, left - 1, [...acc, cs[i]]);
+  };
+  walk(0, n, []);
+  return out;
 }
 
 // ---------------------------------------------------------------- activated abilities

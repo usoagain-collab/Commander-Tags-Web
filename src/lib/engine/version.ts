@@ -4,4 +4,5 @@
 // "choose a creature type" (the chosen type is remembered on the object, 607.2d).
 // 0.8.1: an emblem's triggered abilities work in the command zone without naming it (114.4).
 // 0.9.0: mana from a count, commander selectors and identity, conditional statics, proliferate, other-player searches, extra land drops, sacrifice by each player, chosen color, once-a-turn and tapped-for-mana triggers.
-export const ENGINE_VERSION = "0.9.0";
+// 0.10.0: cast and play from other zones by permission, as though it had flash, free casts while resolving, attacking selectors, mixed mana bundles, mana costs of life or a sacrifice, X counters, triggers an additional time, extra combats, new targets, reflexive triggers.
+export const ENGINE_VERSION = "0.10.0";

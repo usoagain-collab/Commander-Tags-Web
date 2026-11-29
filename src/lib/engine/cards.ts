@@ -83,7 +83,8 @@ export function castableFaces(def: CardDef): number[] {
       return def.faces.map((f, i) => (isLandFace(f) ? -1 : i)).filter((i) => i >= 0);
     case "adventure":
     case "split":
-      return def.faces.map((_, i) => i);
+      // an adventurer land (Ishgard, the Holy See) is played, not cast; its adventure is cast
+      return def.faces.map((f, i) => (isLandFace(f) ? -1 : i)).filter((i) => i >= 0);
     default:
       return isLandFace(def.faces[0]) ? [] : [0];
   }

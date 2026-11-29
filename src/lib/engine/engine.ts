@@ -43,13 +43,15 @@ import {
   stackTrigger,
   modesOf,
   planFor,
+  targetSpecsFor,
 } from "./play";
-import { answerResolution, leaveStack, newResolution, runResolution, setCastProvider, setManaSourceProvider } from "./lang/run";
+import { answerResolution, leaveStack, newResolution, runResolution, setCastProvider, setManaSourceProvider, setTargetProvider } from "./lang/run";
 import { test } from "./lang/eval";
 import { flushTriggers } from "./triggers";
 import { answerOrder, placeNextTrigger } from "./trigger-stack";
 import { RULES } from "./rules-refs";
 import { specialRefusal } from "./special";
+import { noteUse, permissionFor, permittedCandidates } from "./permissions";
 import { applyManual, beginManualResolve, manualRefusal, resolvesByHand } from "./manual";
 import { noteKnowledge } from "./views";
 import { BadAnswer, destroyObject, drawCard, dryRun, endTurnShields, moveObject, NeedChoice, nextTurnShields, withAnswers } from "./replace";
@@ -60,7 +62,10 @@ export { manaSources } from "./play";
 
 setManaSourceProvider((s, seat, convoke) => manaSources(s, seat, convoke));
 // 702.85a: cascade casts a card without paying its mana cost while its trigger resolves (X is 0, 107.3).
-setCastProvider((s, ev, seat, id) => beginCast(s, ev, seat, id, castableFaces(obj(s, id).def)[0] ?? 0, "free", { x: 0 }));
+setTargetProvider(targetSpecsFor);
+setCastProvider((s, ev, seat, id, opts = {}) =>
+  beginCast(s, ev, seat, id, castableFaces(obj(s, id).def)[0] ?? 0, opts.free ? "free" : undefined, { ...(opts.free ? { x: 0 } : {}), ...(opts.checkpoint ? { checkpoint: opts.checkpoint } : {}) }),
+);
 
 export const STEP_ORDER: Step[] = [
   "untap",
@@ -158,12 +163,27 @@ function stepNow(state: GameState, seat: Seat, action: Action): StepResult {
   if (!d) return refuse("nothing to decide");
   if (d.seat !== seat) return refuse(`waiting for seat ${d.seat}`);
 
+  if (state.manaPaying) {
+    // 605.3a: the permanents a mana ability's cost sacrifices, then the question it interrupted comes back.
+    const mp = state.manaPaying;
+    if (action.kind !== "answer" || action.decision !== d.id) return refuse("choose what to sacrifice first (or cancel)");
+    const back = { ...state, pendingDecision: mp.resume, manaPaying: null };
+    if ("cancel" in action.choice) return { state: back, events: [], decision: back.pendingDecision };
+    if (!("objects" in action.choice)) return refuse("choose what to sacrifice");
+    const r = activateManaAbility(back, ev, seat, mp.object, mp.ability, mp.color, { mana: mp.mana, sacrifice: action.choice.objects });
+    if (typeof r === "string") return refuse(r);
+    if (mp.resume?.kind === "payCost") return done(askPayment({ ...r, pendingDecision: null }));
+    if (!mp.resume || mp.resume.kind === "priority") return done(givePriority(r, ev, seat));
+    return done(r);
+  }
+
   if (d.kind === "priority") return priorityAction(state, ev, seat, action, refuse, done);
 
   if (isCastDecision(state)) {
     if (action.kind === "activateMana" && d.kind === "payCost") {
-      const r = activateManaAbility(state, ev, seat, action.object, action.ability, action.color);
+      const r = activateManaAbility(state, ev, seat, action.object, action.ability, action.color, { mana: action.mana, sacrifice: action.sacrifice });
       if (typeof r === "string") return refuse(r);
+      if (r.manaPaying) return done(r);
       return done(askPayment({ ...r, pendingDecision: null }));
     }
     if (action.kind !== "answer" || action.decision !== d.id) return refuse(d.kind === "payCost" ? "answer the payment first (pay, or cancel the spell)" : "answer the pending choice first (or cancel)");
@@ -277,8 +297,9 @@ function priorityAction(
       return done(afterCasting(beginCast(s, ev, seat, action.object, resolveFace(s, action.object, action.face, "cast"), action.via), ev, seat));
     }
     case "activateMana": {
-      const r = activateManaAbility(s, ev, seat, action.object, action.ability, action.color);
+      const r = activateManaAbility(s, ev, seat, action.object, action.ability, action.color, { mana: action.mana, sacrifice: action.sacrifice });
       if (typeof r === "string") return refuse(r);
+      if (r.manaPaying) return done(r);
       return done(givePriority(r, ev, seat)); // mana abilities don't use the stack; the player keeps priority
     }
     case "activate": {
@@ -302,7 +323,8 @@ function priorityAction(
 /** Every legal starting action for the seat with priority (engine-design.md section 3). */
 export function legalStartingActions(s: GameState, seat: Seat): Action[] {
   const out: Action[] = [{ kind: "pass" }];
-  for (const id of s.zones.hand[seat]) {
+  const exiledLands = s.zones.exile.filter((id) => obj(s, id).onAdventure && obj(s, id).owner === seat);
+  for (const id of new Set([...s.zones.hand[seat], ...exiledLands, ...permittedCandidates(s, seat)])) {
     const o = obj(s, id);
     for (const face of playableLandFaces(o.def)) if (!landRefusal(s, seat, id, face)) out.push({ kind: "playLand", object: id, face });
   }
@@ -530,11 +552,37 @@ export function advanceStep(s0: GameState, ev: GameEvent[]): GameState {
   }
   // 511.3: when the end of combat step ends, everything is removed from combat.
   if (current === "endCombat") s = { ...s, combat: null, turn: { ...s.turn, attackersDeclared: false } };
-  let next = STEP_ORDER[STEP_ORDER.indexOf(current) + 1];
+  // 500.8: phases added "after this phase" begin when its last step ends, the most recently added first.
+  let queue = s.turn.queue ?? [];
+  let resume = s.turn.resume;
+  const added = (s.turn.addedPhases ?? []).filter((p) => p.after === current);
+  if (added.length) {
+    if (!queue.length) resume = STEP_ORDER[STEP_ORDER.indexOf(current) + 1];
+    queue = [...added.flatMap((p) => p.steps), ...queue];
+  }
+  let next: Step;
+  if (queue.length) {
+    next = queue[0];
+    queue = queue.slice(1);
+    // 508.8, in an added combat phase too
+    if (next === "declareBlockers" && !s.turn.attackersDeclared) {
+      next = "endCombat";
+      queue = queue.slice(queue.indexOf("endCombat") + 1);
+    }
+  } else if (resume) {
+    next = resume;
+    resume = undefined;
+  } else next = STEP_ORDER[STEP_ORDER.indexOf(current) + 1];
   if (next === "draw" && skipsDraw(s)) next = "main1";
   // 508.8: with no attackers, the declare blockers and combat damage steps are skipped.
   if (next === "declareBlockers" && !s.turn.attackersDeclared) next = "endCombat";
-  s = { ...s, turn: { ...s.turn, step: next }, priority: { seat: null, passedInRow: [] }, pendingDecision: null };
+  const { addedPhases: _a, queue: _q, resume: _r, ...turn } = s.turn;
+  void _a;
+  void _q;
+  void _r;
+  const left = (s.turn.addedPhases ?? []).filter((p) => p.after !== current);
+  const nextTurn = { ...turn, step: next, ...(left.length ? { addedPhases: left } : {}), ...(queue.length ? { queue } : {}), ...(resume ? { resume } : {}), ...(next === "beginCombat" ? { combats: (turn.combats ?? 0) + 1 } : {}) };
+  s = { ...s, turn: nextTurn, priority: { seat: null, passedInRow: [] }, pendingDecision: null };
   return beginStep(s, ev);
 }
 
@@ -617,7 +665,12 @@ function resolveFace(s: GameState, id: ObjectId, face: number | undefined, kind:
 
 function landRefusal(s: GameState, seat: Seat, id: ObjectId, face?: number): string | null {
   const o = maybeObj(s, id);
-  if (!o || o.zone !== "hand" || o.owner !== seat) return "that card isn't in your hand";
+  if (!o) return "that card isn't in your hand";
+  // 305.1, 601.3b: lands are played from the hand, or from where a permission allows (Crucible of Worlds);
+  // 715.4: a land card on an adventure may be played from exile.
+  const fromAdventure = o.zone === "exile" && !!o.onAdventure && o.owner === seat;
+  if (!(o.zone === "hand" && o.owner === seat) && !fromAdventure && !(o.zone !== "hand" && permissionFor(s, seat, id, "land")))
+    return o.zone === "hand" ? "that card isn't in your hand" : `nothing lets you play lands from ${o.zone === "library" ? "your library" : `the ${o.zone}`}`;
   const faces = playableLandFaces(o.def);
   if (faces.length === 0) return "that card isn't a land";
   if (face !== undefined && !faces.includes(face)) return "that face isn't a land";
@@ -629,7 +682,10 @@ function landRefusal(s: GameState, seat: Seat, id: ObjectId, face?: number): str
   return null;
 }
 
-function playLand(s0: GameState, ev: GameEvent[], seat: Seat, id: ObjectId, face: number): GameState {
+function playLand(s1: GameState, ev: GameEvent[], seat: Seat, id: ObjectId, face: number): GameState {
+  const o = obj(s1, id);
+  // a land played by a permission uses it up for the turn (Muldrotha's land, "once each turn")
+  const s0 = o.zone !== "hand" && !(o.zone === "exile" && o.onAdventure) ? noteUse(s1, permissionFor(s1, seat, id, "land")) : s1;
   const [moved, newId] = moveObject(s0, ev, id, "battlefield", { controller: seat, upFace: face });
   let s = moved;
   s = { ...s, turnMemory: { ...s.turnMemory, landsPlayed: { ...s.turnMemory.landsPlayed, [seat]: (s.turnMemory.landsPlayed[seat] ?? 0) + 1 } } };
