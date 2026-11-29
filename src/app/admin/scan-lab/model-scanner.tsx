@@ -52,6 +52,7 @@ export function ModelScanner() {
   const [query, setQuery] = useState("");
   const [found, setFound] = useState<Printing[] | null>(null);
   const [copied, setCopied] = useState(false);
+  const [torch, setTorch] = useState<boolean | null>(null); // null = this camera has no light control
 
   const scannerRef = useRef<Scanner | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -84,7 +85,20 @@ export function ModelScanner() {
     runningRef.current = false;
     for (const t of streamRef.current?.getTracks() ?? []) t.stop();
     streamRef.current = null;
+    setTorch(null);
   }, []);
+
+  // The phone's light (Android Chrome; iPhone browsers don't offer it to web pages). It stays on between scans.
+  const toggleTorch = async () => {
+    const track = streamRef.current?.getVideoTracks()[0];
+    if (!track || torch === null) return;
+    try {
+      await track.applyConstraints({ advanced: [{ torch: !torch } as MediaTrackConstraintSet] });
+      setTorch(!torch);
+    } catch {
+      setTorch(null);
+    }
+  };
   useEffect(
     () => () => {
       stopCamera();
@@ -243,6 +257,8 @@ export function ModelScanner() {
           video.srcObject = stream;
           await video.play();
         }
+        const caps = (stream.getVideoTracks()[0]?.getCapabilities?.() ?? {}) as { torch?: boolean };
+        setTorch(caps.torch ? false : null);
       }
       startScanning();
     } catch (e) {
@@ -343,6 +359,11 @@ export function ModelScanner() {
       {phase === "scanning" && (
         <div className="mt-2 flex items-center justify-between gap-3 text-sm">
           <span className="opacity-80">{live || "Starting…"}</span>
+          {torch !== null && (
+            <button className="btn min-h-11 shrink-0" onClick={toggleTorch}>
+              Light {torch ? "off" : "on"}
+            </button>
+          )}
           <button className="btn min-h-11 shrink-0" onClick={stop}>
             Stop
           </button>
@@ -410,6 +431,11 @@ export function ModelScanner() {
             <button className="btn btn-gold min-h-12 flex-1 text-base" disabled={!chosen} onClick={record}>
               {save ? "Save and scan next" : "Score and scan next"}
             </button>
+            {torch !== null && (
+              <button className="btn min-h-12" onClick={toggleTorch}>
+                Light {torch ? "off" : "on"}
+              </button>
+            )}
             <button className="btn min-h-12" onClick={() => startScanning(true)}>
               Skip
             </button>
