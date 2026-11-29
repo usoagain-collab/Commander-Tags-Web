@@ -35,14 +35,14 @@ Each face has a list of abilities. Every ability is one of these kinds:
 | --- | --- | --- |
 | `keyword` | 702 | `{ keyword: flying }`, `{ keyword: ward, cost: "{2}" }` |
 | `spell` | 608 | what an instant or sorcery does when it resolves |
-| `activated` | 602 | `cost` + `effect`, optional `timing` (sorcery speed), `limit` (once each turn) |
-| `mana` | 605 | activated or triggered mana ability; resolves immediately, no stack |
+| `activated` | 602 | `cost` + `effect`, optional `timing` (sorcery speed), `limit` (once each turn), `if` ("Activate only if", 602.5b), `reduce` (costs that much generic less, 601.2f) |
+| `mana` | 605 | `cost` + `add`; optional `effect` (what else it does, run at once: a pain land's damage, 605.1a) and `if` ("Activate only if"). A mana cost in `cost` ("{1}{T}") is paid from the pool; auto-pay uses such abilities (Signets, filter lands) and ones with an `effect` only when plain sources can't pay |
 | `triggered` | 603 | `when` (event pattern), optional `if` (intervening if, 603.4), `effect` |
 | `static` | 604 | a continuous effect, a rule change, or a permission, active while the source is in the right zone |
 | `replacement` | 614 | `replaces` (event pattern) + `with`; `self: true` for self-replacement (614.15) |
 | `cda` | 604.3 | characteristic-defining ability (Tarmogoyf's P/T); applies in all zones |
 | `loyalty` | 606 | planeswalker ability with a loyalty cost |
-| `cost` | 118, 601.2f | alternative or additional costs offered when casting (overload, kicker, convoke is a keyword) |
+| `cost` | 118, 601.2f | alternative or additional costs offered when casting (overload, kicker, convoke is a keyword), or `reduce`: "this spell costs {N} less" (generic only, with an optional `if`) |
 
 Every ability can have `zone` (where it works, default battlefield for permanents, stack for spells), and `id` (a name other abilities on the card can refer to, for linked abilities, 607).
 
@@ -104,6 +104,8 @@ Each step can bind its result: `{ exile: $t, as: exiled }` makes `$exiled` the l
 { manaValue: self }
 { add: [ ..., ... ] }, { times: [ ..., 2 ] }, { min: [...] }
 { librarySize: you }
+{ totalPower: { type: creature, controller: you } }                   # Ghalta
+{ greatestPower: { type: creature, controller: you } }                # The Great Henge
 ```
 
 Expressions are worked out **when the step runs**, unless the text locks them earlier (an X chosen while casting is fixed then).
@@ -152,6 +154,7 @@ ruleEffect: { skipStep: draw, player: you }                                     
 ruleEffect: { lifeCantChange: you }                                                      # Teferi's Protection
 ruleEffect: { triggerAgain: { when: { event: enters, object: { type: [artifact, creature] } }, controller: you } }  # Panharmonicon
 alternativeCost: { payLife: { manaValue: spell } }                                       # Bolas's Citadel's cast
+costReduction: { select: { color: red }, amount: 1 }                                     # Ruby Medallion ("spells you cast"; player: opponents for the other side)
 ```
 
 Permissions are what the priority decision reads to offer "cast from top of library" and so on. A `perTurn` permission keeps its usage in `turnMemory`, tied to the source object's id (so a Muldrotha that leaves and returns is a new object with fresh uses).

@@ -16,7 +16,7 @@
 //   npm run compiler -- api [N]           writer and tester passes through the Anthropic API (ANTHROPIC_API_KEY);
 //                                         not for use until David approves the API bill (docs/engine-terms.md)
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { buildPool, oracleSource, type ManualRecord, type Printed, type QueueEntry } from "../../src/lib/engine/compiler/catalog.ts";
 import { checkCard, formatReport, report, type CardResult } from "../../src/lib/engine/compiler/check.ts";
@@ -196,13 +196,22 @@ function tidy() {
   const manual: ManualRecord[] = readJson(manualFile, []);
   const byId = new Map(manual.map((m) => [m.oracleId, m]));
   const work = join(ROOT, "work");
+  const scriptOf = (id: string) => join(ROOT, id.slice(0, 2), `${id}.json`);
+  // A card with a script stays scripted: a manual record never deletes a script (a card that was manual once and
+  // got scripted when its block landed would otherwise be undone by its old record). Merged work files are renamed
+  // to .merged so they are read once.
+  let kept = 0;
   for (const f of existsSync(work) ? readdirSync(work).filter((x) => x.endsWith(".manual.json")).sort() : []) {
-    for (const m of readJson<ManualRecord[]>(join(work, f), [])) byId.set(m.oracleId, m);
+    for (const m of readJson<ManualRecord[]>(join(work, f), [])) {
+      if (existsSync(scriptOf(m.oracleId))) kept++;
+      else byId.set(m.oracleId, m);
+    }
+    renameSync(join(work, f), join(work, f.replace(/\.manual\.json$/, ".manual.merged")));
   }
+  for (const id of [...byId.keys()]) if (existsSync(scriptOf(id))) byId.delete(id);
   let moved = 0;
   for (const m of byId.values()) {
     const dir = join(ROOT, m.oracleId.slice(0, 2));
-    const script = join(dir, `${m.oracleId}.json`);
     const test = join(dir, `${m.oracleId}.test.json`);
     if (existsSync(test)) {
       const to = join(ROOT, "manual-tests", m.oracleId.slice(0, 2));
@@ -210,8 +219,8 @@ function tidy() {
       renameSync(test, join(to, `${m.oracleId}.test.json`));
       moved++;
     }
-    if (existsSync(script)) rmSync(script);
   }
+  if (kept) console.log(`${kept} manual records skipped: those cards have scripts`);
   const out = [...byId.values()]
     .map((m) => ({ ...m, missing: [...new Set(m.missing.map((x) => ALIASES[x] ?? x))] }))
     .sort((a, b) => a.name.localeCompare(b.name));

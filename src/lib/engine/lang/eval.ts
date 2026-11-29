@@ -422,6 +422,11 @@ export function numberOf(s: GameState, ctx: EvalCtx, expr: Json | undefined): nu
       return firstChars()?.toughness ?? 0;
     case "manaValue":
       return firstChars()?.manaValue ?? 0;
+    case "totalPower":
+      // "the total power of creatures you control" (Ghalta): negative power counts as 0 here, as a sum of costs
+      return objIds(objectsOf(s, ctx, arg)).reduce((n, id) => n + Math.max(0, charsOf(s, id)?.power ?? 0), 0);
+    case "greatestPower":
+      return objIds(objectsOf(s, ctx, arg)).reduce((n, id) => Math.max(n, charsOf(s, id)?.power ?? 0), 0);
     case "add":
       return (arg as Json[]).reduce((n: number, x) => n + numberOf(s, ctx, x), 0);
     case "times":
@@ -459,9 +464,14 @@ export function numberOf(s: GameState, ctx: EvalCtx, expr: Json | undefined): nu
 }
 
 function countOf(s: GameState, ctx: EvalCtx, arg: any): number {
-  if (typeof arg === "string" || Array.isArray(arg)) return refsOf(s, ctx, arg).length;
-  if (arg && typeof arg === "object" && ["minus", "union", "select", "topOf", "follow", "attachedTo", "first"].some((k) => k in arg)) return refsOf(s, ctx, arg).length;
-  return selectAll(s, ctx, arg).length;
+  return objectsOf(s, ctx, arg).length;
+}
+
+/** A count's argument: objects (a variable, a list, select / minus / union ...) or a bare selector. */
+function objectsOf(s: GameState, ctx: EvalCtx, arg: any): Ref[] {
+  if (typeof arg === "string" || Array.isArray(arg)) return refsOf(s, ctx, arg);
+  if (arg && typeof arg === "object" && ["minus", "union", "select", "topOf", "follow", "attachedTo", "first"].some((k) => k in arg)) return refsOf(s, ctx, arg);
+  return selectAll(s, ctx, arg);
 }
 
 /** 700.5: devotion to a color = mana symbols of that color (hybrid counts) in the costs of permanents you control. */

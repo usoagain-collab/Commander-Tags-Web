@@ -31,7 +31,11 @@ export function canTapForCost(s: GameState, id: ObjectId): boolean {
   return !o.summoningSick || hasKeyword(s, id, "haste");
 }
 
-const tapOnly = (parts: CostPart[]) => parts.length > 0 && parts.every((p) => "tap" in p);
+/** Auto-pay may use a mana ability whose cost is {T}, or {T} plus mana from the pool (a Signet's "{1}, {T}"). */
+const autoPayable = (parts: CostPart[]) => parts.some((p) => "tap" in p) && parts.every((p) => "tap" in p || ("mana" in p && !parseCost(p.mana).unsupported.length));
+
+/** 602.5b: "Activate only if ..." holds now for this source. */
+const conditionHolds = (s: GameState, seat: Seat, id: ObjectId, cond: Json | undefined) => cond === undefined || test(s, { controller: seat, self: id, vars: {}, x: 0, castWith: [] }, cond);
 
 /**
  * What auto-pay may tap for the seat: untapped permanents with mana abilities whose only cost is {T}
@@ -46,8 +50,11 @@ export function manaSources(s: GameState, seat: Seat, convoke = false, except: O
     if (c.controller !== seat) continue;
     const options = canTapForCost(s, id)
       ? manaAbilitiesOf(c.abilities, c.subtypes)
-          .filter((m) => tapOnly(m.parts))
-          .flatMap((m) => m.options.map((bundle) => ({ ability: m.index, bundle })))
+          .filter((m) => autoPayable(m.parts) && conditionHolds(s, seat, id, m.if))
+          .flatMap((m) => {
+            const cost = manaPart(m.parts);
+            return m.options.map((bundle) => ({ ability: m.index, bundle, ...(cost ? { cost } : {}), ...(m.effect ? { effect: true } : {}) }));
+          })
       : [];
     const src: ManaSource = { object: id, options };
     if (convoke && c.types.includes("Creature")) src.convoke = c.colors.slice();
@@ -63,7 +70,7 @@ export function manaActions(s: GameState, seat: Seat): Action[] {
     const c = chars(s, id);
     if (c.controller !== seat) continue;
     for (const m of manaAbilitiesOf(c.abilities, c.subtypes)) {
-      if (manaCostRefusal(s, id, m.parts)) continue;
+      if (manaCostRefusal(s, id, m.parts, m.if)) continue;
       const colors = [...new Set(m.options.map((b) => b[0]))];
       if (m.options.length > 1) for (const color of colors) out.push({ kind: "activateMana", object: id, ability: m.index, color });
       else out.push({ kind: "activateMana", object: id, ability: m.index });
@@ -72,12 +79,19 @@ export function manaActions(s: GameState, seat: Seat): Action[] {
   return out;
 }
 
-function manaCostRefusal(s: GameState, id: ObjectId, parts: CostPart[]): string | null {
+function manaCostRefusal(s: GameState, id: ObjectId, parts: CostPart[], cond?: Json): string | null {
   const o = obj(s, id);
+  const seat = controllerOf(s, id);
+  if (!conditionHolds(s, seat, id, cond)) return "its condition isn't met (602.5b)";
   for (const p of parts) {
     if ("tap" in p && (o.status.tapped || !canTapForCost(s, id))) return o.status.tapped ? "it's already tapped" : "it arrived this turn (no haste)";
     if ("untap" in p && !o.status.tapped) return "it isn't tapped";
-    if ("mana" in p) return "not yet: mana abilities that cost mana";
+    if ("mana" in p) {
+      const c = parseCost(p.mana);
+      if (c.unsupported.length) return `not yet: costs with ${c.unsupported.join(" ")}`;
+      // 601.2g: other mana abilities may be activated to pay it; auto-pay picks them (never this one)
+      if (!payFromPool(s.seats[seat].pool, c) && !planAutoPay(s.seats[seat].pool, c, manaSources(s, seat, false, [id]))) return `you can't pay ${p.mana} for it`;
+    }
     if ("sacrifice" in p && (p.sacrifice as any).object !== "self") return "not yet: mana abilities that sacrifice another permanent";
     if ("payLife" in p) return "not yet: mana abilities that cost life";
   }
@@ -91,7 +105,7 @@ export function activateManaAbility(s0: GameState, ev: GameEvent[], seat: Seat, 
   if (controllerOf(s0, id) !== seat) return "you don't control that";
   const m = manaAbilitiesOf(chars(s0, id).abilities, chars(s0, id).subtypes).find((x) => x.index === ability);
   if (!m) return "no such mana ability";
-  const why = manaCostRefusal(s0, id, m.parts);
+  const why = manaCostRefusal(s0, id, m.parts, m.if);
   if (why) return why;
   let bundle = m.options[0];
   if (m.options.length > 1) {
@@ -104,7 +118,18 @@ export function activateManaAbility(s0: GameState, ev: GameEvent[], seat: Seat, 
     if ("tap" in p) s = setTapped(s, ev, id, true);
     if ("untap" in p) s = setTapped(s, ev, id, false);
   }
-  s = tapPlan(s, ev, seat, [{ object: id, ability, bundle }].map((x) => ({ ...x }))); // adds the mana
+  // Its own mana cost comes out of the pool (a Signet's {1}); generic is paid with {C} first, then WUBRG.
+  const own = manaPart(m.parts);
+  let paid: GameState["seats"][number]["pool"] | undefined;
+  if (own) {
+    // Not enough in the pool: tap other sources for it first (601.2g, as auto-pay would).
+    if (!payFromPool(s.seats[seat].pool, parseCost(own))) s = tapPlan(s, ev, seat, planAutoPay(s.seats[seat].pool, parseCost(own), manaSources(s, seat, false, [id]))!);
+    const pool = s.seats[seat].pool;
+    const left = payFromPool(pool, parseCost(own))!;
+    paid = { ...pool };
+    for (const k of Object.keys(pool) as ManaType[]) paid[k] = pool[k] - left[k];
+  }
+  s = tapPlan(s, ev, seat, [{ object: id, ability, bundle, ...(paid ? { paid } : {}) }]); // adds the mana and runs the rest
   // tapPlan taps too, which is harmless when {T} was already paid; a sacrifice-only ability untaps nothing
   if (m.parts.some((p) => "sacrifice" in p)) [s] = moveObject(s, ev, id, "graveyard");
   return s;
@@ -218,6 +243,7 @@ export function activateRefusal(s: GameState, seat: Seat, id: ObjectId, ability:
     if ((a.loyalty ?? 0) < 0 && (o.counters.loyalty ?? 0) < -(a.loyalty ?? 0)) return "not enough loyalty";
   }
   if (a.oncePerTurn && s.turnMemory.activated.includes(`${o.cardId}:${a.face}:${a.index}`)) return "only once each turn";
+  if (!conditionHolds(s, seat, id, a.if)) return "its condition isn't met (602.5b)";
   for (const p of a.parts) {
     if ("tap" in p && (o.status.tapped || !canTapForCost(s, id))) return o.status.tapped ? "it's already tapped" : "it arrived this turn (no haste)";
     if ("untap" in p && !o.status.tapped) return "it isn't tapped";
@@ -513,7 +539,43 @@ function manaCostOf(s: GameState, c: CastInProgress, o: GameObject, parts: CostP
       cost = addGeneric(cost, -n);
     }
   }
+  // 601.2f: cost reductions take only generic mana off (they never go below {0}).
+  const less = costReduction(s, c, o);
+  if (less > 0) cost = addGeneric(cost, -less);
   return cost;
+}
+
+/** How much generic mana comes off this spell or ability: its own "costs {N} less" and statics on the battlefield. */
+function costReduction(s: GameState, c: CastInProgress, o: GameObject): number {
+  const ctx = castCtx(s, c);
+  if (o.ability) {
+    const a = stackActivatable(o);
+    return a?.reduce !== undefined ? Math.max(0, numberOf(s, ctx, a.reduce)) : 0;
+  }
+  let n = 0;
+  for (const a of costAbilities(o, c.face)) {
+    if (a.reduce === undefined) continue;
+    if (a.if !== undefined && !test(s, ctx, a.if as Json)) continue;
+    n += Math.max(0, numberOf(s, ctx, a.reduce as Json));
+  }
+  // "Red spells you cast cost {1} less to cast" (Ruby Medallion), from permanents on the battlefield.
+  for (const src of s.zones.battlefield) {
+    const sc = chars(s, src);
+    for (const inst of sc.abilities) {
+      if (inst.ability.kind !== "static" || !Array.isArray(inst.ability.effects)) continue;
+      for (const e of inst.ability.effects as Record<string, any>[]) {
+        const r = e?.costReduction;
+        if (!r) continue;
+        const who = r.player ?? "you";
+        if (who === "you" && c.seat !== sc.controller) continue;
+        if (who === "opponents" && c.seat === sc.controller) continue;
+        const rctx: EvalCtx = { controller: sc.controller, self: src, vars: {}, x: 0, castWith: [] };
+        if (r.select !== undefined && !matches(s, rctx, { o: o.id }, r.select)) continue;
+        n += Math.max(0, numberOf(s, rctx, r.amount));
+      }
+    }
+  }
+  return n;
 }
 
 /** A cost that needs objects chosen: sacrifice or discard something, or tap creatures to crew. */

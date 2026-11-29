@@ -115,7 +115,14 @@ function payGeneric(pool: ManaPool, amount: number): ManaPool | null {
 }
 
 /** One way an object can make mana by tapping: an ability index and the mana it adds. */
-export type ManaOption = { ability: number; bundle: ManaType[] };
+export type ManaOption = {
+  ability: number;
+  bundle: ManaType[];
+  /** The mana the ability costs besides {T} (a Signet's {1}, a filter land's {W/U}), paid from the pool (605). */
+  cost?: string;
+  /** The ability does something else as it resolves (a pain land's damage): auto-pay uses it only when it must. */
+  effect?: boolean;
+};
 
 /**
  * An untapped object that can help pay. `options` are its mana abilities whose only cost is {T}
@@ -124,7 +131,8 @@ export type ManaOption = { ability: number; bundle: ManaType[] };
  */
 export type ManaSource = { object: number; options: ManaOption[]; convoke?: Color[] };
 
-export type PayStep = { object: number; ability: number; bundle: ManaType[]; convoke?: boolean };
+/** One source in a payment plan. `paid` is the mana taken from the pool for the ability's own cost, if it has one. */
+export type PayStep = { object: number; ability: number; bundle: ManaType[]; convoke?: boolean; paid?: ManaPool };
 
 type Slot = { source: number; colors: ManaType[] };
 
@@ -136,6 +144,89 @@ type Slot = { source: number; colors: ManaType[] };
  */
 export function planAutoPay(pool: ManaPool, cost: ParsedCost, sources: ManaSource[]): PayStep[] | null {
   if (cost.unsupported.length) return null;
+  const only = (keep: (o: ManaOption) => boolean) => sources.map((src) => ({ ...src, options: src.options.filter(keep) }));
+  // Abilities that only add mana first; then ones that also do something (pain lands, Talismans); then mana
+  // abilities that cost mana (Signets, filter lands), which turn mana from other sources into other mana.
+  const plain = basicPlan(pool, cost, only((o) => !o.cost && !o.effect));
+  if (plain) return plain;
+  const free = only((o) => !o.cost);
+  if (sources.some((src) => src.options.some((o) => o.effect && !o.cost))) {
+    const r = basicPlan(pool, cost, free);
+    if (r) return r;
+  }
+  const filters: { source: number; option: ManaOption }[] = [];
+  sources.forEach((src, i) => src.options.forEach((o) => o.cost && filters.push({ source: i, option: o })));
+  if (!filters.length) return null;
+  const sets: (typeof filters)[] = filters.map((f) => [f]);
+  for (let a = 0; a < filters.length; a++) for (let b = a + 1; b < filters.length; b++) if (filters[a].source !== filters[b].source) sets.push([filters[a], filters[b]]);
+  for (const set of sets) {
+    const used = new Set(set.map((f) => f.source));
+    const rest = free.filter((_, i) => !used.has(i));
+    let pool2 = pool;
+    let cost2 = cost;
+    for (const f of set) {
+      pool2 = addToPool(pool2, f.option.bundle);
+      cost2 = sumCosts(cost2, parseCost(f.option.cost!));
+    }
+    const base = basicPlan(pool2, cost2, rest);
+    if (!base) continue;
+    // The plan holds only if each ability's own cost can be paid when it is activated: base mana first, then
+    // the filters in some order, each paid from what's in the pool at that moment.
+    let after = pool;
+    for (const st of base) after = addToPool(after, st.bundle);
+    for (const order of set.length === 2 ? [set, [set[1], set[0]]] : [set]) {
+      const paid = activateInOrder(after, order.map((f) => ({ cost: parseCost(f.option.cost!), bundle: f.option.bundle })), cost);
+      if (!paid) continue;
+      return [...base, ...order.map((f, k) => ({ object: sources[f.source].object, ability: f.option.ability, bundle: f.option.bundle, paid: paid[k] }))];
+    }
+  }
+  return null;
+}
+
+/** Adds two costs together (an ability's own cost on top of the cost being paid). */
+export function sumCosts(a: ParsedCost, b: ParsedCost): ParsedCost {
+  const symbols = { ...a.symbols };
+  for (const t of MANA_TYPES) symbols[t] += b.symbols[t];
+  return { generic: a.generic + b.generic, symbols, hybrid: [...a.hybrid, ...b.hybrid], x: a.x + b.x, unsupported: [...a.unsupported, ...b.unsupported] };
+}
+
+/** Every pool that can be left after paying `cost` from `pool` (each different way to pay), deduplicated. */
+export function paymentsFrom(pool: ManaPool, cost: ParsedCost): ManaPool[] {
+  if (cost.unsupported.length) return [];
+  const left = { ...pool };
+  for (const t of MANA_TYPES) {
+    left[t] -= cost.symbols[t];
+    if (left[t] < 0) return [];
+  }
+  const dedupe = (pools: ManaPool[]) => {
+    const seen = new Set<string>();
+    return pools.filter((p) => {
+      const k = MANA_TYPES.map((t) => p[t]).join(",");
+      return seen.has(k) ? false : (seen.add(k), true);
+    });
+  };
+  let pools: ManaPool[] = [left];
+  for (const h of cost.hybrid) pools = dedupe(pools.flatMap((p) => h.filter((c) => p[c] > 0).map((c) => ({ ...p, [c]: p[c] - 1 }))));
+  for (let g = 0; g < cost.generic; g++) pools = dedupe(pools.flatMap((p) => MANA_TYPES.filter((c) => p[c] > 0).map((c) => ({ ...p, [c]: p[c] - 1 }))));
+  return pools;
+}
+
+/** Activates mana abilities with their own costs in order, then checks the final cost can be paid. Returns what each paid. */
+function activateInOrder(pool: ManaPool, steps: { cost: ParsedCost; bundle: ManaType[] }[], cost: ParsedCost): ManaPool[] | null {
+  if (!steps.length) return payFromPool(pool, cost) ? [] : null;
+  const [first, ...rest] = steps;
+  for (const left of paymentsFrom(pool, first.cost)) {
+    const tail = activateInOrder(addToPool(left, first.bundle), rest, cost);
+    if (tail) {
+      const paid = { ...pool };
+      for (const t of MANA_TYPES) paid[t] = pool[t] - left[t];
+      return [paid, ...tail];
+    }
+  }
+  return null;
+}
+
+function basicPlan(pool: ManaPool, cost: ParsedCost, sources: ManaSource[]): PayStep[] | null {
   const mana = sources.filter((s) => s.options.length > 0);
   const convoke = sources.filter((s) => s.convoke);
   return plan(pool, cost, mana, false) ?? (convoke.length ? plan(pool, cost, [...mana, ...convoke.filter((c) => !mana.includes(c))], true) : null);

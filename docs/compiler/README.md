@@ -31,8 +31,9 @@ more running tests, and no test reaches a "not yet" part of the engine.
    A failure goes back to the writer with the check output (up to 2 retries). When the test is the one that's wrong
    (a move the engine asks differently, a ruling misread), a person fixes the test, and when the same mistake
    comes up twice it goes into tester.md.
-4. `npm run compiler -- tidy` merges the manual records into `manual.json` and moves manual cards' tests to
-   `manual-tests/`.
+4. `npm run compiler -- tidy` merges the manual records into `manual.json` (renaming each work file to
+   `.manual.merged` so it is read once), moves manual cards' tests to `manual-tests/`, and skips a record for a card
+   that now has a script (it never deletes a script).
 5. `npm run compiler -- check` writes `report.json` and prints the pass rate and the top missing blocks;
    `--push` also fills `card_script_status` (needs `SUPABASE_DB_URL`).
 6. `npm run compiler -- spot 25` writes [spot-check.md](spot-check.md), 25 random passing cards for a person to read
@@ -43,7 +44,8 @@ Five batches (10 agents) at once worked well in PR 6; more than that only adds w
 ## When the language grows
 
 When a missing block lands in the engine, the cards that name it in `manual.json` go back through the writer
-(their tests are already in `manual-tests/`; move them back beside the new script). The tally in `report.json`
+(their tests are already in `manual-tests/`; move them back beside the new script and take the cards out of
+`manual.json`, then run only the writer: PR 6b did this for 49 cards). The tally in `report.json`
 says how many cards each block unlocks, and how many it alone would finish.
 
 ## Getting cards out of the database

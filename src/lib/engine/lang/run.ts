@@ -16,7 +16,7 @@ import { addShield, createTokens, destroyObject, drawCard, gainLife, moveObject,
 import { flushTriggers } from "../triggers";
 import type { CardDef, Choice, Decision, DelayedTrigger, GameEvent, GameObject, GameState, ManaType, ObjectId, ProposedEvent, ReplacementInstance, Resolution, Seat, Task } from "../types";
 import { BLOCK_BY_NAME } from "./blocks";
-import { cantBeCountered, costParts, manaPart } from "./abilities";
+import { cantBeCountered, costParts, manaAbilitiesOf, manaPart } from "./abilities";
 import { apnap, charsOf, isObjRef, matches, numberOf, objIds, refKey, refsOf, seatOf, seatsOf, selectAll, test, topOfLibrary, valRefs, type EvalCtx } from "./eval";
 import type { Json, JsonObject, Ref, Step, Val } from "./script-types";
 import { LANGUAGE_VERSION } from "./script-types";
@@ -335,11 +335,56 @@ function payCostNow(s0: GameState, ev: GameEvent[], seat: Seat, cost: Json): Gam
 export function tapPlan(s0: GameState, ev: GameEvent[], seat: Seat, plan: PayStep[]): GameState {
   let s = s0;
   for (const step of plan) {
+    const c = maybeObj(s, step.object) ? chars(s, step.object) : null;
+    const m = !step.convoke && step.ability >= 0 && c ? manaAbilitiesOf(c.abilities, c.subtypes).find((x) => x.index === step.ability) : undefined;
+    if (step.paid) {
+      // 605: the ability's own mana cost comes out of the pool first (a Signet's {1})
+      const pool = { ...s.seats[seat].pool };
+      for (const k of Object.keys(step.paid) as ManaType[]) pool[k] -= step.paid[k];
+      if (Object.values(pool).some((n) => n < 0)) throw new Error("tapPlan: the pool can't pay that mana ability's cost");
+      s = setSeat(s, seat, { pool });
+    }
     s = setTapped(s, ev, step.object, true);
     s = setSeat(s, seat, { pool: addToPool(s.seats[seat].pool, step.bundle) });
-    for (const m of new Set(step.bundle)) ev.push({ type: "manaAdded", seat, mana: m, amount: step.bundle.filter((x) => x === m).length });
+    for (const mt of new Set(step.bundle)) ev.push({ type: "manaAdded", seat, mana: mt, amount: step.bundle.filter((x) => x === mt).length });
+    // 605.1a: the rest of the ability (a pain land's 1 damage to you) happens as it resolves, right away
+    if (m?.effect) s = runNow(s, ev, seat, step.object, m.effect);
   }
   return s;
+}
+
+/**
+ * Runs an ability's steps at once, outside the stack (a mana ability's other effects, 605.3a). A question is
+ * answered with its default; nothing waits. The resolution in progress, if any, is put back afterwards.
+ */
+export function runNow(s0: GameState, ev: GameEvent[], controller: Seat, self: ObjectId, steps: Step[]): GameState {
+  const outer = s0.resolving;
+  let s: GameState = { ...s0, resolving: { object: self, controller, self, todo: steps.map((step): Task => ({ step })), vars: {}, castWith: [], x: 0, divide: {}, moved: {}, waiting: null } };
+  for (let guard = 0; guard < 1000; guard++) {
+    const r = s.resolving!;
+    if (!r.todo.length) break;
+    const [task, ...rest] = r.todo;
+    s = { ...s, resolving: { ...r, todo: rest } };
+    if ("bind" in task) {
+      s = { ...s, resolving: { ...s.resolving!, vars: { ...s.resolving!.vars, [task.bind]: task.value } } };
+      continue;
+    }
+    const local: GameEvent[] = [];
+    let out = execute(s, local, task.step, undefined, null);
+    if (typeof out === "string") throw new Error(`mana ability step refused: ${out}`);
+    if (out.ask) {
+      const again = execute(s, local, task.step, out.ask.decision.default as Choice, out.ask.data);
+      if (typeof again === "string") throw new Error(`mana ability step refused its default answer: ${again}`);
+      out = again;
+    }
+    ev.push(...local);
+    if (out.s.over || !out.s.resolving) return { ...out.s, resolving: out.s.over ? null : outer };
+    let next = out.s.resolving;
+    if (out.bind) next = { ...next, vars: { ...next.vars, ...out.bind } };
+    if (out.push?.length) next = { ...next, todo: [...out.push.map((st): Task => ({ step: st })), ...next.todo] };
+    s = { ...out.s, resolving: next };
+  }
+  return { ...s, resolving: outer };
 }
 
 function canPay(s: GameState, seat: Seat, cost: Json): boolean {

@@ -50,6 +50,12 @@ Printed facts (cost, types, P/T, colors) are NOT part of a script; the engine re
 - **Do not change engine code, the language, other cards, `printed.json`, `queue.json` or `manual.json`.** If the
   language lacks something, the card is manual and you name the missing block.
 - `oracleHash` must be copied exactly; it ties the script to the text it was written from.
+- **Mana abilities, costs and conditions (PR 6b):** a `mana` ability can have a mana cost in `cost` (`"{1}{T}"`,
+  Signets and filter lands), an `effect` for what else it does (a pain land's or Talisman's damage to you), and `if`
+  for "Activate only if ..." (Tainted lands, metalcraft); `activated` abilities take `if` and `reduce` (channel
+  lands' "costs {1} less for each ..."). "This spell costs {N} less" is a `cost` ability with `reduce` (and `if`);
+  "[Spells] you cast cost {1} less" is a static effect `costReduction: { select, amount }`. Number expressions
+  include `totalPower` and `greatestPower` over a selector.
 
 ## Naming missing blocks
 
@@ -66,7 +72,6 @@ tally groups well. Reuse these names when they fit; make a new one only when non
 - `needs: repeat`
 - `needs: vote`
 - `needs: choose a creature type`
-- `needs: cost reduction`
 - `needs: chosen card name`
 - `needs: tap restriction` (doesn't untap, can't attack or block)
 - `needs: damage redirection`

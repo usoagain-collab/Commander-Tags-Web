@@ -195,11 +195,13 @@ class Checker {
     if (kind === "loyalty" && a.loyalty !== undefined && typeof a.loyalty !== "number" && a.loyalty !== "-X")
       this.err(`${path}.loyalty`, 'a loyalty cost is a number (+2 is 2, −1 is -1) or "-X"');
     if (kind === "cost") {
-      if (!("alternative" in a) && !("additional" in a)) this.err(path, 'a cost ability needs "alternative" or "additional"');
+      if (!("alternative" in a) && !("additional" in a) && !("reduce" in a)) this.err(path, 'a cost ability needs "alternative", "additional" or "reduce"');
+      if (a.reduce !== undefined) this.number(`${path}.reduce`, a.reduce, scope);
       for (const k of ["alternative", "additional"]) if (a[k] !== undefined) this.cost(`${path}.${k}`, a[k], scope);
       if (a.if !== undefined) this.condition(`${path}.if`, a.if, scope);
     }
-    if (a.if !== undefined && kind === "triggered") this.condition(`${path}.if`, a.if, scope);
+    if (a.if !== undefined && (kind === "triggered" || kind === "activated" || kind === "mana")) this.condition(`${path}.if`, a.if, scope);
+    if (kind === "activated" && a.reduce !== undefined) this.number(`${path}.reduce`, a.reduce, scope);
     if (kind === "spell") {
       if (a.modes !== undefined) this.modes(`${path}.modes`, a.modes, scope);
       else if (a.effect === undefined) this.err(path, 'a spell ability needs "effect" (or "modes")');
@@ -289,12 +291,23 @@ class Checker {
     if (!Array.isArray(v)) return this.err(path, "a static ability's effects is a list");
     v.forEach((e, i) => {
       const p = `${path}[${i}]`;
-      if (!isObj(e) || Object.keys(e).length !== 1) return this.err(p, "each static effect is { continuous }, { ruleEffect } or { permission }");
+      if (!isObj(e) || Object.keys(e).length !== 1) return this.err(p, "each static effect is { continuous }, { ruleEffect }, { permission } or { costReduction }");
       const [k] = Object.keys(e);
       if (k === "continuous") this.continuous(`${p}.continuous`, e[k], scope);
-      else if (k !== "ruleEffect" && k !== "permission") this.err(p, `"${k}" isn't a static effect (continuous, ruleEffect, permission)`);
+      else if (k === "costReduction") this.costReduction(`${p}.costReduction`, e[k], scope);
+      else if (k !== "ruleEffect" && k !== "permission") this.err(p, `"${k}" isn't a static effect (continuous, ruleEffect, permission, costReduction)`);
       else if (!isObj(e[k])) this.err(`${p}.${k}`, "should be an object");
     });
+  }
+
+  /** 601.2f: "[Spells] you cast cost {N} less to cast": { select (the spell), amount, player? }. */
+  private costReduction(path: string, v: Json, scope: Scope) {
+    if (!isObj(v)) return this.err(path, "should be { select, amount }");
+    for (const k of Object.keys(v)) if (!["select", "amount", "player"].includes(k)) this.err(`${path}.${k}`, `unknown field "${k}" in costReduction (allowed: select, amount, player)`);
+    if (v.select !== undefined) this.selector(`${path}.select`, v.select, scope);
+    if (v.amount === undefined) this.err(path, 'costReduction needs "amount"');
+    else this.number(`${path}.amount`, v.amount, scope);
+    if (v.player !== undefined && !["you", "opponents", "each"].includes(v.player as string)) this.err(`${path}.player`, 'player is "you" (the default), "opponents" or "each"');
   }
 
   private continuous(path: string, v: Json, scope: Scope) {
@@ -487,6 +500,9 @@ class Checker {
       case "x":
         if (arg !== true) this.err(`${path}.x`, "use { x: true } for the X paid");
         return;
+      case "totalPower":
+      case "greatestPower":
+        return this.selectorOrObjects(`${path}.${k}`, arg, scope);
       case "power":
       case "toughness":
       case "manaValue":

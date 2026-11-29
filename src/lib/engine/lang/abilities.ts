@@ -64,14 +64,30 @@ export const manaPart = (parts: CostPart[]): string => parts.map((p) => ("mana" 
 // ---------------------------------------------------------------- mana abilities
 
 /** One mana ability an object has: intrinsic from a basic land type (305.6) or from its script (605). */
-export type ManaAbility = { index: number; parts: CostPart[]; options: ManaType[][]; fromScript: boolean };
+export type ManaAbility = {
+  index: number;
+  parts: CostPart[];
+  options: ManaType[][];
+  fromScript: boolean;
+  /** 605.1a: what else it does as it resolves (a pain land's damage, a Talisman's), run right after the mana is added. */
+  effect?: Step[];
+  /** 602.5b: "Activate only if ..." (Tainted Field, Mox Opal's metalcraft). */
+  if?: Json;
+};
 
 /** Mana abilities from an object's abilities after layers (`chars(s, id).abilities`) and its land types (305.6). */
 export function manaAbilitiesOf(abilities: AbilityInstance[], subtypes: string[]): ManaAbility[] {
   const out: ManaAbility[] = intrinsicMana(subtypes).map((m, index) => ({ index, parts: [{ tap: true }], options: [[m]], fromScript: false }));
   for (const a of abilities) {
     if (a.ability.kind !== "mana") continue;
-    out.push({ index: out.length, parts: costParts(a.ability.cost), options: manaOptions(a.ability.add), fromScript: true });
+    out.push({
+      index: out.length,
+      parts: costParts(a.ability.cost),
+      options: manaOptions(a.ability.add),
+      fromScript: true,
+      ...(Array.isArray(a.ability.effect) && a.ability.effect.length ? { effect: a.ability.effect as Step[] } : {}),
+      ...(a.ability.if !== undefined ? { if: a.ability.if } : {}),
+    });
   }
   return out;
 }
@@ -107,6 +123,10 @@ export type Activatable = {
   sorcery: boolean;
   oncePerTurn: boolean;
   from: string; // "activated", "loyalty", or the keyword that made it
+  /** 602.5b: "Activate only if ..." */
+  if?: Json;
+  /** 601.2f: the ability costs this much generic mana less to activate (channel lands). */
+  reduce?: Json;
 };
 
 /** Activated abilities among an object's abilities after layers (`chars(s, id).abilities`), in order. */
@@ -136,6 +156,8 @@ function toActivatable(a: Ability, def: CardDef, face: number, index: number): A
       sorcery: a.timing === "sorcery",
       oncePerTurn: a.limit === "oncePerTurn",
       from: "activated",
+      ...(a.if !== undefined ? { if: a.if } : {}),
+      ...(a.reduce !== undefined ? { reduce: a.reduce } : {}),
     };
   } else if (a.kind === "loyalty") {
     // 606.3: sorcery timing, once per turn per planeswalker; the loyalty cost is part of the cost.

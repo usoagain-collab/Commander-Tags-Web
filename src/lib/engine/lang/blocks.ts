@@ -216,9 +216,18 @@ export const ABILITY_KINDS: Record<string, AbilityKindDef> = {
   activated: {
     rule: "602",
     runs: "now",
-    fields: { cost: f("cost", true), effect: f("steps", true), timing: f("string", false, ["sorcery", "instant"]), limit: f("string", false, ["oncePerTurn"]), ...TARGETS },
+    fields: {
+      cost: f("cost", true),
+      effect: f("steps", true),
+      timing: f("string", false, ["sorcery", "instant"]),
+      limit: f("string", false, ["oncePerTurn"]),
+      if: f("condition"), // 602.5b: "Activate only if ..."
+      reduce: f("number"), // 601.2f: costs this much generic mana less
+      ...TARGETS,
+    },
   },
-  mana: { rule: "605", runs: "now", fields: { cost: f("cost", true), add: f("mana", true) } },
+  // 605.1a: a mana ability may do more than add mana (effect, run as it resolves); 602.5b: "Activate only if" (if).
+  mana: { rule: "605", runs: "now", fields: { cost: f("cost", true), add: f("mana", true), effect: f("steps"), if: f("condition") } },
   loyalty: { rule: "606", runs: "now", fields: { loyalty: f("number", true), effect: f("steps", true), ...TARGETS } },
   triggered: {
     rule: "603",
@@ -231,7 +240,8 @@ export const ABILITY_KINDS: Record<string, AbilityKindDef> = {
   cost: {
     rule: "118.9, 601.2f",
     runs: "now",
-    fields: { alternative: f("cost"), additional: f("cost"), optional: f("bool"), if: f("condition"), name: f("string") },
+    // reduce: "This spell costs {N} less to cast" (601.2f), generic mana only; with `if`, only while it holds.
+    fields: { alternative: f("cost"), additional: f("cost"), reduce: f("number"), optional: f("bool"), if: f("condition"), name: f("string") },
   },
 };
 
