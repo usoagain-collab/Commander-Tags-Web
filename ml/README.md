@@ -69,6 +69,16 @@ Labeling tips (also on the page): start at the card's own top-left corner (left 
 | `uv run python -I scripts/build_catalog.py runs/recog-v3/best.pt` | Fingerprints every printing: `catalog.npy` (about 28 MB) and `catalog.csv` next to the checkpoint | about 5 min |
 | `uv run python -I scripts/eval_recognizer.py runs/recog-v3/best.pt` | The phase 3 go / no-go on your labeled frames against the whole catalog: right card, artwork and printing, how often it would add a card on its own and get it wrong, and every miss. Add `--corners runs/corners-v2/best.pt` to flatten with the corner finder's corners instead of yours (the whole scanner minus the phone) | 1 min |
 
+### Phase 3, DINOv2 head (Nov 28, 2026)
+
+| Command | What it does | Time |
+| --- | --- | --- |
+| `uv run python -I scripts/corner_errors.py runs/corners-v2/best.pt` | Measures the corner finder's misses on your labeled frames as the recognizer sees them; writes `data/corner_errors.npy`, which the fakes copy | 20 s |
+| `runs\detached.cmd runs\dino-fakes scriptsuild_dino_fakes.py --passes 4` | Fakes of every printing with real-sized corner misses, through frozen DINOv2; caches the features in `data/cache/dino_fakes.npy` (707 MB). Resumable | about 100 min |
+| `uv run python -I scripts/train_dino_head.py --name dino-head-v1` | Trains the small head on the cached features; scores your frames (hand and corner finder corners) every 250 steps. `runs/<name>/head.pt`, `last.pt`, `log.csv` | 7 min |
+| `uv run python -I scripts/eval_pipeline.py --head runs/dino-head-v1/last.pt --k 8` | The whole single-frame chain: corner finder, top 8 artworks, snap the corners onto each (`scanner/align.py`), re-check | 4 min |
+| `uv run python -I scripts/eval_align.py` | How much snapping fixes the corners, and whether its match score tells right cards from look-alikes | 14 min |
+
 Code shared by the scripts lives in `scanner/`: `synth.py` (fake photos, all on the graphics card) and `corner_model.py` (MobileNetV3-Small with a heatmap per corner; positions by soft-argmax), `refine.py` (the zoomed-in second pass), `straighten.py` (flatten a card from its 4 corners), `recog_synth.py` (fake flattened photos: corners a few % off, sleeves, foil, glare, finger, blur, JPEG), `recog_model.py` (recognizer, pair loss, ArcFace) and `recog_data.py` (cache, same-card batches, labeled frames).
 
 ## Numbers so far (Nov 22, 2026)

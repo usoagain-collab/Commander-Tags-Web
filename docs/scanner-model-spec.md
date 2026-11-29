@@ -209,6 +209,21 @@ Raw output on the laptop: `ml/runs/recog-v3/compare/` (`ablations.txt`, `scanlab
 
 **What follows:** (1) the trained head is trained on fakes with corner-finder-sized errors, since DINOv2 loses 14 points on corners-v2 crops while the OCR copes; (2) the existing corner OCR is Stage 2 and the fallback; (3) pooling over frames; (4) a better corner finder is still worth 10-14 points to DINOv2. Catalog: artwork average, 128 numbers, 8 bits.
 
+### Trained head and corner snapping (Nov 28, 2026)
+
+- **Fakes with real-sized corner misses:** `scripts/corner_errors.py` measured corners-v2 on the 101 frames as the recognizer sees them: median 3.7% of the card width per corner, 90% under 7.6%. The old fakes missed by about half that. `RecogSynth` now copies a real miss (scaled 0.5-1.5, mirrored) on 70% of fakes.
+- **Head on frozen DINOv2:** `build_dino_fakes.py` cached DINOv2 features of 4 fakes of every printing (460,320, about 100 minutes); `train_dino_head.py` trains a small residual head (CLS + patch mean -> 384) in 6.5 minutes, with 8,192 random printings plus the 32 nearest other artworks as wrong answers per step. It starts exactly at untrained DINOv2.
+- **Snap and re-check:** `scanner/align.py` moves the 4 corners until the flattened photo matches a candidate's clean picture (gray and edge correlation, coarse to fine). `eval_pipeline.py` snaps onto each of the top 8 artworks, fingerprints again and picks the best. The match score separates right from wrong cards on 99% of frames.
+
+| Method, 101 frames, single frame | Right card |
+| --- | --- |
+| Untrained DINOv2, corners-v2 corners | 62.4% |
+| Untrained + snap and re-check (top 8) | 77.2% |
+| **Head (last step, not picked on these frames), corners-v2** | **96.0%** (hand corners 97.0%, corners-v2 one pass 97.0%) |
+| **Head + snap and re-check (top 8)** | **98.0%**; 93% decided on its own with 0 wrong (gap 0.10) |
+
+Caveat: these 25 cards are now a dev set (they steered choices, and their corner misses shaped the fakes). The honest score comes from the second shoot, never seen in training or tuning. Snapping takes about 2.5 s a frame on the laptop in Python; on the phone it would run only on unsure frames, or be dropped if the head alone holds up on the new cards.
+
 ### Size budget (replaces the 5 MB recognizer and 14-28 MB catalog)
 
 | Part | Before | DINOv2, to be measured |
