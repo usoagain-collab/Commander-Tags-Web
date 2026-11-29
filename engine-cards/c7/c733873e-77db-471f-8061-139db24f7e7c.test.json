@@ -1,0 +1,305 @@
+{
+  "card": "c733873e-77db-471f-8061-139db24f7e7c",
+  "name": "Cephalid Coliseum",
+  "tests": [
+    {
+      "name": "Cephalid Coliseum taps for {U} and deals 1 damage to you",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cephalid Coliseum"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Cephalid Coliseum"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1
+          }
+        },
+        {
+          "life": [
+            39,
+            40
+          ]
+        },
+        {
+          "tapped": "Cephalid Coliseum"
+        }
+      ]
+    },
+    {
+      "name": "Cephalid Coliseum threshold: you draw three, then discard three of your choice",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Cephalid Coliseum",
+              "Island"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Hill Giant",
+              "Hill Giant",
+              "Hill Giant",
+              "Hill Giant",
+              "Hill Giant",
+              "Hill Giant"
+            ],
+            "library": [
+              "Forest",
+              "Mountain",
+              "Plains",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Cephalid Coliseum",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Cephalid Coliseum"
+              ]
+            },
+            {
+              "tapped": "Island"
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 0
+            },
+            {
+              "handSize": 4
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest",
+            "Mountain",
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Mountain",
+            "Plains",
+            "Cephalid Coliseum"
+          ],
+          "count": 11
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cephalid Coliseum can target an opponent, who draws and discards three",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cephalid Coliseum",
+              "Island"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Hill Giant",
+              "Hill Giant",
+              "Hill Giant",
+              "Hill Giant",
+              "Hill Giant",
+              "Hill Giant"
+            ]
+          },
+          {
+            "library": [
+              "Forest",
+              "Mountain",
+              "Plains",
+              "Swamp"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Cephalid Coliseum",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0,
+          "seat": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Forest",
+            "Mountain",
+            "Plains"
+          ],
+          "count": 3
+        },
+        {
+          "librarySize": 1,
+          "seat": 1
+        },
+        {
+          "handSize": 0,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Cephalid Coliseum threshold needs seven cards in your graveyard: six isn't enough",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cephalid Coliseum",
+              "Island"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Hill Giant",
+              "Hill Giant",
+              "Hill Giant",
+              "Hill Giant",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Cephalid Coliseum",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Cephalid Coliseum"
+          ]
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "a tapped Cephalid Coliseum can't use its threshold ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Cephalid Coliseum",
+                "tapped": true
+              },
+              "Island"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Hill Giant",
+              "Hill Giant",
+              "Hill Giant",
+              "Hill Giant",
+              "Hill Giant",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Cephalid Coliseum",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Cephalid Coliseum"
+          ]
+        }
+      ]
+    }
+  ]
+}

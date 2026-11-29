@@ -1,0 +1,121 @@
+{
+  "card": "aadd10d0-6dd0-4bdc-8d93-ff08e29a5863",
+  "name": "Drannith Magistrate",
+  "tests": [
+    {
+      "name": "Drannith Magistrate: an opponent can't cast a spell from their graveyard (flashback)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Drannith Magistrate"
+            ]
+          },
+          {
+            "graveyard": [
+              "Faithless Looting"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "refused": {
+            "cast": "Faithless Looting",
+            "via": "flashback"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Faithless Looting"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Drannith Magistrate: an opponent can still cast from their hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Drannith Magistrate"
+            ]
+          },
+          {
+            "hand": [
+              "Faithless Looting"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Faithless Looting"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Drannith Magistrate doesn't stop its controller casting from the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Faithless Looting"
+            ],
+            "battlefield": [
+              "Drannith Magistrate",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Faithless Looting",
+          "via": "flashback"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Faithless Looting"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 2
+        }
+      ]
+    }
+  ]
+}

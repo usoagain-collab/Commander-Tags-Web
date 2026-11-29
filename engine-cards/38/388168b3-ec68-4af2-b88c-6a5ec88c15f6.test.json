@@ -1,0 +1,246 @@
+{
+  "card": "388168b3-ec68-4af2-b88c-6a5ec88c15f6",
+  "name": "Ayara, First of Locthwain",
+  "tests": [
+    {
+      "name": "Ayara, First of Locthwain entering drains each opponent for 1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ayara, First of Locthwain"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ayara, First of Locthwain"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            41,
+            39,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ayara, First of Locthwain: another black creature entering drains; a green one doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ayara, First of Locthwain",
+              "Swamp",
+              "Swamp",
+              "Forest",
+              "Forest"
+            ],
+            "hand": [
+              "Zombie Thrall",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Zombie Thrall"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "life": [
+            41,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ayara, First of Locthwain: {T}, sacrifice another black creature: draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ayara, First of Locthwain",
+              "Zombie Thrall",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ayara, First of Locthwain",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Zombie Thrall"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Ayara, First of Locthwain"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Zombie Thrall"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Zombie Thrall"
+          ]
+        },
+        {
+          "tapped": "Ayara, First of Locthwain"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Ayara, First of Locthwain"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ayara, First of Locthwain: no other black creature, the draw is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ayara, First of Locthwain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ayara, First of Locthwain",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "tapped": "Ayara, First of Locthwain",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Ayara, First of Locthwain: tapped, the draw ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Ayara, First of Locthwain",
+                "tapped": true
+              },
+              "Zombie Thrall"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Ayara, First of Locthwain",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Zombie Thrall"
+          ]
+        }
+      ]
+    }
+  ]
+}

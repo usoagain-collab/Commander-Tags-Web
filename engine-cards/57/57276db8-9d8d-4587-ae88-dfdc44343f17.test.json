@@ -1,0 +1,202 @@
+{
+  "card": "57276db8-9d8d-4587-ae88-dfdc44343f17",
+  "name": "The Fire Crystal",
+  "tests": [
+    {
+      "name": "The Fire Crystal: a red spell costs {1} less (Hill Giant for three lands)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "The Fire Crystal",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "The Fire Crystal: a blue spell costs full price",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Blue Drake"
+            ],
+            "battlefield": [
+              "The Fire Crystal",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Blue Drake"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Blue Drake"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Fire Crystal: your creatures have haste, an opponent's don't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Fire Crystal",
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "haste"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Fire Crystal: {4}{R}{R}, {T}: token copy of your creature, sacrificed at the next end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Fire Crystal",
+              "Hill Giant",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Fire Crystal",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "count": 9
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 8
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,201 @@
+{
+  "card": "610af0f7-b5e3-43fb-9d02-7c59bd99034c",
+  "name": "Tear Asunder",
+  "tests": [
+    {
+      "name": "Tear Asunder unkicked: exile target artifact or enchantment (not a creature)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tear Asunder"
+            ],
+            "battlefield": [
+              "Forest",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Charm Bauble",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Tear Asunder"
+        },
+        {
+          "yes": false
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket",
+                "Charm Bauble"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket",
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tear Asunder kicked: exile target nonland permanent (a creature; a land isn't offered)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tear Asunder"
+            ],
+            "battlefield": [
+              "Forest",
+              "Swamp",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Tear Asunder"
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo",
+              "purpose": "kicker"
+            }
+          ]
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        }
+      ]
+    },
+    {
+      "name": "Tear Asunder's kicker can't be paid with two lands: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tear Asunder"
+            ],
+            "battlefield": [
+              "Forest",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Tear Asunder"
+        },
+        {
+          "yes": true
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Tear Asunder"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

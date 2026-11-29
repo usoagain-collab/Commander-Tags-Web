@@ -1,0 +1,233 @@
+{
+  "card": "4dc5726e-2f7e-4c2b-9616-c3301d212f78",
+  "name": "Thousand-Year Elixir",
+  "tests": [
+    {
+      "name": "Thousand-Year Elixir: {1}, {T}: untap target creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thousand-Year Elixir",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Thousand-Year Elixir",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "tapped": "Thousand-Year Elixir"
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Thousand-Year Elixir: a summoning-sick Llanowar Elves can tap for mana",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thousand-Year Elixir",
+              {
+                "card": "Llanowar Elves",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Llanowar Elves"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "tapped": "Llanowar Elves"
+        }
+      ]
+    },
+    {
+      "name": "Thousand-Year Elixir: a summoning-sick Arbor Elf can use its {T} ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thousand-Year Elixir",
+              {
+                "card": "Arbor Elf",
+                "sick": true
+              },
+              {
+                "card": "Forest",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Arbor Elf",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Forest",
+          "is": false
+        },
+        {
+          "tapped": "Arbor Elf"
+        }
+      ]
+    },
+    {
+      "name": "Thousand-Year Elixir: without it, a sick Arbor Elf's {T} ability is refused (control)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Arbor Elf",
+                "sick": true
+              },
+              {
+                "card": "Forest",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Arbor Elf",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Forest"
+        }
+      ]
+    },
+    {
+      "name": "Thousand-Year Elixir: tapped, its untap ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Thousand-Year Elixir",
+                "tapped": true
+              },
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Thousand-Year Elixir",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears"
+        }
+      ]
+    },
+    {
+      "name": "Thousand-Year Elixir: untap can't be paid without {1} (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thousand-Year Elixir",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Thousand-Year Elixir",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "tapped": "Thousand-Year Elixir",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

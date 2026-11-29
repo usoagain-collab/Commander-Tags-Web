@@ -165,7 +165,7 @@ describe("the cards cover the language", () => {
     expect(CORE_BLOCKS.filter((b) => !used.has(b))).toEqual([]);
   });
   it(`uses all ${KEYWORD_NAMES.length} keywords`, () => {
-    expect(KEYWORD_NAMES.length).toBe(30);
+    expect(KEYWORD_NAMES.length).toBe(31); // shroud added in batch 3
     expect(KEYWORD_NAMES.filter((k) => !kws.has(k))).toEqual([]);
   });
   it("uses only blocks the language has", () => {

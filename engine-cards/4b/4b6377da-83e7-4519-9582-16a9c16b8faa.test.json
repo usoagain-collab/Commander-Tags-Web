@@ -1,0 +1,169 @@
+{
+  "card": "4b6377da-83e7-4519-9582-16a9c16b8faa",
+  "name": "Danitha Capashen, Paragon",
+  "tests": [
+    {
+      "name": "Danitha Capashen: an Equipment costs {1} less (Lightning Greaves for one Plains)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Greaves"
+            ],
+            "battlefield": [
+              "Danitha Capashen, Paragon",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Greaves"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Lightning Greaves"
+          ]
+        },
+        {
+          "tapped": "Plains"
+        }
+      ]
+    },
+    {
+      "name": "Danitha Capashen reduces only generic mana: Rancor still needs {G}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rancor"
+            ],
+            "battlefield": [
+              "Danitha Capashen, Paragon",
+              "Grizzly Bears",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Rancor"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Rancor"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Danitha Capashen: other artifacts aren't cheaper",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              "Danitha Capashen, Paragon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Danitha Capashen attacks: first strike, lifelink, vigilance",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Danitha Capashen, Paragon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Danitha Capashen, Paragon": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            38
+          ]
+        },
+        {
+          "tapped": "Danitha Capashen, Paragon",
+          "is": false
+        },
+        {
+          "keywords": "Danitha Capashen, Paragon",
+          "has": [
+            "first strike",
+            "vigilance",
+            "lifelink"
+          ]
+        }
+      ]
+    }
+  ]
+}

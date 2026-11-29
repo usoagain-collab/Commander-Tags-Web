@@ -1,0 +1,232 @@
+{
+  "card": "bddf8f4a-3149-4dd6-a9e5-7747e7e45a1c",
+  "name": "Sylvan Safekeeper",
+  "tests": [
+    {
+      "name": "Sylvan Safekeeper: sacrifice a land, your creature gains shroud",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sylvan Safekeeper",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sylvan Safekeeper",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Sylvan Safekeeper"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Forest"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "shroud"
+          ]
+        },
+        {
+          "keywords": "Sylvan Safekeeper",
+          "lacks": [
+            "shroud"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Forest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sylvan Safekeeper works the turn it arrives (no {T})",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Sylvan Safekeeper",
+                "sick": true
+              },
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sylvan Safekeeper",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Sylvan Safekeeper"
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Sylvan Safekeeper",
+          "has": [
+            "shroud"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sylvan Safekeeper: shroud ends at end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sylvan Safekeeper",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sylvan Safekeeper",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "shroud"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sylvan Safekeeper: no land to sacrifice, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sylvan Safekeeper",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sylvan Safekeeper",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "shroud"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

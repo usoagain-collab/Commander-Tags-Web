@@ -1,0 +1,160 @@
+{
+  "card": "57c9ff89-dd30-467b-bb3e-499eeea8cb94",
+  "name": "Idyllic Tutor",
+  "tests": [
+    {
+      "name": "Idyllic Tutor: an enchantment card to hand, then shuffle",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Idyllic Tutor"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "library": [
+              "Island",
+              "Hill Giant",
+              "Charm Bauble",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Idyllic Tutor"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Charm Bauble"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Trinket",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Charm Bauble"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Charm Bauble"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "event": "shuffle"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Idyllic Tutor"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Idyllic Tutor with no enchantment in the library finds nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Idyllic Tutor"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "library": [
+              "Island",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Idyllic Tutor"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Idyllic Tutor is a sorcery: not on an opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Idyllic Tutor"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "cast": "Idyllic Tutor",
+            "seat": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Idyllic Tutor"
+          ]
+        }
+      ]
+    }
+  ]
+}

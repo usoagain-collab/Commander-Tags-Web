@@ -1,0 +1,259 @@
+{
+  "card": "a1e232c0-dc38-47be-a5a0-f68bc1d86a29",
+  "name": "Yawgmoth, Thran Physician",
+  "tests": [
+    {
+      "name": "Yawgmoth, Thran Physician: pay 1 life, sacrifice another creature: -1/-1 counter on target creature and draw",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Yawgmoth, Thran Physician",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Yawgmoth, Thran Physician",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "notChoices": [
+                "Yawgmoth, Thran Physician",
+                "Savannah Lions"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            39,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Yawgmoth, Thran Physician: up to one target, so no target just draws",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Yawgmoth, Thran Physician",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Yawgmoth, Thran Physician",
+          "ability": 0
+        },
+        {
+          "targets": []
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            39,
+            40
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "-1/-1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Yawgmoth, Thran Physician: no other creature to sacrifice, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Yawgmoth, Thran Physician"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Yawgmoth, Thran Physician",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "-1/-1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Yawgmoth, Thran Physician: {B}{B}, discard a card: proliferate",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Yawgmoth, Thran Physician",
+              "Swamp",
+              "Swamp",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ],
+            "hand": [
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "counters": {
+                  "-1/-1": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Yawgmoth, Thran Physician",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Hill Giant",
+          "kind": "-1/-1",
+          "is": 2
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "tapped": "Swamp"
+        }
+      ]
+    }
+  ]
+}
