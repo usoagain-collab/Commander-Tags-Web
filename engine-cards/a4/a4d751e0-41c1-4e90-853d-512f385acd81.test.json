@@ -1,0 +1,151 @@
+{
+  "card": "a4d751e0-41c1-4e90-853d-512f385acd81",
+  "name": "All That Glitters",
+  "tests": [
+    {
+      "name": "All That Glitters: +1/+1 for each artifact and enchantment you control, itself included",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "All That Glitters"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Grizzly Bears",
+              "Trinket",
+              "Charm Bauble"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "All That Glitters"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Trinket",
+                "Charm Bauble"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "All That Glitters",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 5,
+          "toughness": 5
+        }
+      ]
+    },
+    {
+      "name": "All That Glitters on an opponent's creature counts its controller's artifacts and enchantments, not the creature's",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Trinket",
+              {
+                "card": "All That Glitters",
+                "attachedTo": "Hill Giant"
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Trinket",
+              "Charm Bauble"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "power": 5,
+          "toughness": 5
+        }
+      ]
+    },
+    {
+      "name": "All That Glitters: the bonus drops when an artifact creature leaves",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Grizzly Bears",
+              {
+                "card": "All That Glitters",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Ornithopter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 4,
+              "toughness": 4
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    }
+  ]
+}

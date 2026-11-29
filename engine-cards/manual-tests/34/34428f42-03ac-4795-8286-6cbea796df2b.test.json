@@ -1,0 +1,223 @@
+{
+  "card": "34428f42-03ac-4795-8286-6cbea796df2b",
+  "name": "Incubation Druid",
+  "tests": [
+    {
+      "name": "Incubation Druid: taps for a type a land you control could produce",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Incubation Druid",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Incubation Druid",
+          "ability": 0,
+          "color": "U"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1,
+            "G": 0
+          }
+        },
+        {
+          "tapped": "Incubation Druid"
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Incubation Druid with a +1/+1 counter adds three mana of that type",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Incubation Druid",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Incubation Druid",
+          "ability": 0,
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 3
+          }
+        }
+      ]
+    },
+    {
+      "name": "Incubation Druid: tapped, its mana ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Incubation Druid",
+                "tapped": true
+              },
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Incubation Druid",
+            "ability": 0,
+            "color": "G"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Incubation Druid adapt 3: three +1/+1 counters when it has none",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Incubation Druid",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Incubation Druid",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Incubation Druid",
+          "kind": "+1/+1",
+          "is": 3
+        },
+        {
+          "chars": "Incubation Druid",
+          "power": 3,
+          "toughness": 5
+        }
+      ]
+    },
+    {
+      "name": "Incubation Druid adapt does nothing when it already has a +1/+1 counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Incubation Druid",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Incubation Druid",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Incubation Druid",
+          "kind": "+1/+1",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Incubation Druid adapt can't be paid without {3}{G}{G} (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Incubation Druid",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Incubation Druid",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "counters": "Incubation Druid",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "tapped": "Incubation Druid",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

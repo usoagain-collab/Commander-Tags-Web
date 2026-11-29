@@ -1,0 +1,271 @@
+{
+  "card": "53987a39-c18c-4c13-b1ea-fd1b2a369f9e",
+  "name": "Whip of Erebos",
+  "tests": [
+    {
+      "name": "Whip of Erebos: your creatures have lifelink, an opponent's don't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Whip of Erebos",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            38
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "lifelink"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "lifelink"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Whip of Erebos: returns a creature card with haste, exiled at the next end step",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Hill Giant",
+              "Grizzly Bears",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Whip of Erebos",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Whip of Erebos",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Quick Thought"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Hill Giant"
+              ]
+            },
+            {
+              "keywords": "Hill Giant",
+              "has": [
+                "haste",
+                "lifelink"
+              ]
+            },
+            {
+              "tapped": "Whip of Erebos"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Hill Giant"
+          ],
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Whip of Erebos: the returned creature is exiled instead of dying",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Whip of Erebos",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Whip of Erebos",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Hill Giant@0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Whip of Erebos: only as a sorcery",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Whip of Erebos",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "Whip of Erebos",
+            "ability": 0,
+            "seat": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

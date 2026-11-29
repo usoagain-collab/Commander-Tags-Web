@@ -1,0 +1,225 @@
+{
+  "card": "9d2460c3-8eeb-4f35-b6f6-748c478664c7",
+  "name": "Enduring Curiosity",
+  "tests": [
+    {
+      "name": "Enduring Curiosity: a creature you control deals combat damage to a player, draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Enduring Curiosity",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Enduring Curiosity: two creatures connect, draw two",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Enduring Curiosity",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1",
+            "Savannah Lions": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "orderTriggers"
+          }
+        },
+        {
+          "default": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "handSize": 2
+        }
+      ]
+    },
+    {
+      "name": "Enduring Curiosity dies: it returns as an enchantment that isn't a creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Enduring Curiosity",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "hand": [
+              "Wrath of God"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Wrath of God"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Enduring Curiosity"
+          ]
+        },
+        {
+          "chars": "Enduring Curiosity",
+          "types": [
+            "Enchantment"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Wrath of God"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Enduring Curiosity has flash: cast on an opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Enduring Curiosity"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Enduring Curiosity",
+          "seat": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Enduring Curiosity"
+          ]
+        },
+        {
+          "chars": "Enduring Curiosity",
+          "power": 4,
+          "toughness": 3,
+          "types": [
+            "Enchantment",
+            "Creature"
+          ]
+        }
+      ]
+    }
+  ]
+}

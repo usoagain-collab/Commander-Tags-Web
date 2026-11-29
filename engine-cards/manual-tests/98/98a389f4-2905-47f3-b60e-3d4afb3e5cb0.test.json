@@ -1,0 +1,250 @@
+{
+  "card": "98a389f4-2905-47f3-b60e-3d4afb3e5cb0",
+  "name": "Enduring Innocence",
+  "tests": [
+    {
+      "name": "Enduring Innocence: a power-2 creature entering draws a card, a second one the same turn doesn't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears",
+              "Savannah Lions"
+            ],
+            "battlefield": [
+              "Enduring Innocence",
+              "Forest",
+              "Forest",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "handSize": 2
+            }
+          ]
+        },
+        {
+          "cast": "Savannah Lions"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Enduring Innocence: a power-3 creature or Innocence itself entering draws nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant",
+              "Enduring Innocence"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Enduring Innocence"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "Enduring Innocence: lifelink on its combat damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Enduring Innocence"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Enduring Innocence": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            38
+          ]
+        },
+        {
+          "keywords": "Enduring Innocence",
+          "has": [
+            "lifelink"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Enduring Innocence dies: it returns as an enchantment that isn't a creature",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Enduring Innocence",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Enduring Innocence"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Enduring Innocence"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Enduring Innocence"
+          ]
+        },
+        {
+          "chars": "Enduring Innocence",
+          "types": [
+            "Enchantment"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Enduring Innocence"
+          ]
+        }
+      ]
+    }
+  ]
+}

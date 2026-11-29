@@ -1,0 +1,244 @@
+{
+  "card": "188da0ad-8524-4fb2-915e-1876dc9df89f",
+  "name": "Peregrin Took",
+  "tests": [
+    {
+      "name": "Peregrin Took: a Treasure from Deadly Dispute comes with an extra Food",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Deadly Dispute"
+            ],
+            "battlefield": [
+              "Peregrin Took",
+              "Swamp",
+              "Swamp",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Deadly Dispute"
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure",
+            "Food",
+            "Peregrin Took"
+          ]
+        },
+        {
+          "event": "tokenCreated",
+          "times": 2
+        },
+        {
+          "chars": "Food",
+          "types": [
+            "Artifact"
+          ],
+          "subtypes": [
+            "Food"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Peregrin Took: an opponent's tokens get no Food",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Peregrin Took"
+            ]
+          },
+          {
+            "hand": [
+              "Deadly Dispute"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Trinket"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Deadly Dispute"
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Treasure"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "lacks": [
+            "Food"
+          ]
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "Peregrin Took: sacrifice three Foods, draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest",
+              "Deadly Dispute"
+            ],
+            "battlefield": [
+              "Peregrin Took",
+              "Tireless Provisioner",
+              "Swamp",
+              "Swamp",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        },
+        {
+          "check": [
+            {
+              "event": "tokenCreated",
+              "times": 2
+            }
+          ]
+        },
+        {
+          "cast": "Deadly Dispute"
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Peregrin Took",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Food",
+            "Food",
+            "Food"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 3
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Food"
+          ],
+          "has": [
+            "Treasure"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Peregrin Took: two Foods aren't enough, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              "Peregrin Took",
+              "Tireless Provisioner"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        },
+        {
+          "activate": "Peregrin Took",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Food"
+          ]
+        }
+      ]
+    }
+  ]
+}

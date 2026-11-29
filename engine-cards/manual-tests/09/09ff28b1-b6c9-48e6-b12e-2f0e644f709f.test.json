@@ -1,0 +1,165 @@
+{
+  "card": "09ff28b1-b6c9-48e6-b12e-2f0e644f709f",
+  "name": "Gravecrawler",
+  "tests": [
+    {
+      "name": "Gravecrawler can't block",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Gravecrawler",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Gravecrawler"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gravecrawler: cast from the graveyard while you control a Zombie",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Gravecrawler"
+            ],
+            "battlefield": [
+              "Zombie Thrall",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Gravecrawler"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Gravecrawler"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Gravecrawler: no Zombie, can't be cast from the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Gravecrawler"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "cast": "Gravecrawler"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Gravecrawler"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gravecrawler: an opponent's Zombie doesn't let you cast it",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Gravecrawler"
+            ],
+            "battlefield": [
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Zombie Thrall"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "cast": "Gravecrawler"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Gravecrawler"
+          ]
+        }
+      ]
+    }
+  ]
+}

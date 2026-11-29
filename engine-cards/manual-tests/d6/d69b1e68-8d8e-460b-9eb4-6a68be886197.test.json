@@ -1,0 +1,229 @@
+{
+  "card": "d69b1e68-8d8e-460b-9eb4-6a68be886197",
+  "name": "Kodama of the West Tree",
+  "tests": [
+    {
+      "name": "Kodama of the West Tree: reach; creatures with a counter or Equipment have trample, others don't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kodama of the West Tree",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Hill Giant",
+              {
+                "card": "Skullclamp",
+                "attachedTo": "Hill Giant"
+              },
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Elvish Scout",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "keywords": "Kodama of the West Tree",
+          "has": [
+            "reach"
+          ],
+          "lacks": [
+            "trample"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "trample"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "has": [
+            "trample"
+          ]
+        },
+        {
+          "keywords": "Savannah Lions",
+          "lacks": [
+            "trample"
+          ]
+        },
+        {
+          "keywords": "Elvish Scout",
+          "lacks": [
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kodama of the West Tree: a modified creature deals combat damage to a player, fetch a basic land tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kodama of the West Tree",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ],
+            "library": [
+              "Hill Giant",
+              "Forest",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "life": [
+                40,
+                37
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest",
+                "Plains"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 3
+        },
+        {
+          "tapped": "Forest"
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Kodama of the West Tree: an unmodified creature's combat damage doesn't trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kodama of the West Tree",
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Forest",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        }
+      ]
+    }
+  ]
+}

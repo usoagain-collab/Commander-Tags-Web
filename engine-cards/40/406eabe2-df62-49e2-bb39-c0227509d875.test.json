@@ -1,0 +1,262 @@
+{
+  "card": "406eabe2-df62-49e2-bb39-c0227509d875",
+  "name": "Irrigated Farmland",
+  "tests": [
+    {
+      "name": "Irrigated Farmland enters tapped and is a Plains Island",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Irrigated Farmland"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Irrigated Farmland"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Irrigated Farmland"
+        },
+        {
+          "chars": "Irrigated Farmland",
+          "types": [
+            "Land"
+          ],
+          "subtypes": [
+            "Plains",
+            "Island"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Irrigated Farmland entered tapped, next turn ability 0 adds {W}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Irrigated Farmland"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Irrigated Farmland"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Irrigated Farmland",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "W": 1,
+            "U": 0
+          }
+        },
+        {
+          "tapped": "Irrigated Farmland"
+        }
+      ]
+    },
+    {
+      "name": "Irrigated Farmland entered tapped, next turn ability 1 adds {U}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Irrigated Farmland"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Irrigated Farmland"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Irrigated Farmland",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1,
+            "W": 0
+          }
+        },
+        {
+          "tapped": "Irrigated Farmland"
+        }
+      ]
+    },
+    {
+      "name": "Irrigated Farmland: cycling {2} discards it and draws a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Irrigated Farmland"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ],
+            "library": [
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Irrigated Farmland",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Irrigated Farmland"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "tapped": "Swamp"
+        }
+      ]
+    },
+    {
+      "name": "Irrigated Farmland: cycling can't be paid with only one land",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Irrigated Farmland"
+            ],
+            "battlefield": [
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Irrigated Farmland",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Irrigated Farmland"
+          ]
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "tapped": "Swamp",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Irrigated Farmland: cycling only works from the hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Irrigated Farmland",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Irrigated Farmland",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Irrigated Farmland"
+          ]
+        }
+      ]
+    }
+  ]
+}

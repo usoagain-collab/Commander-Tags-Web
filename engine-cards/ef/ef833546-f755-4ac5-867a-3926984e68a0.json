@@ -1,0 +1,97 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "ef833546-f755-4ac5-867a-3926984e68a0",
+  "name": "Archaeomancer's Map",
+  "oracleHash": "27a14cdddff1b55d",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": "self"
+          },
+          "effect": [
+            {
+              "search": {
+                "player": "you",
+                "select": {
+                  "kind": "card",
+                  "supertype": "basic",
+                  "subtype": "Plains"
+                },
+                "max": 2,
+                "reveal": true,
+                "as": "found"
+              }
+            },
+            {
+              "move": {
+                "objects": "$found",
+                "to": "hand"
+              }
+            },
+            {
+              "shuffle": "you"
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": {
+              "type": "land"
+            },
+            "controller": "opponent",
+            "as": {
+              "player": "p"
+            }
+          },
+          "if": {
+            "compare": [
+              {
+                "count": {
+                  "type": "land",
+                  "controller": "$p"
+                }
+              },
+              ">",
+              {
+                "count": {
+                  "type": "land",
+                  "controller": "you"
+                }
+              }
+            ]
+          },
+          "effect": [
+            {
+              "choose": {
+                "select": {
+                  "zone": "hand",
+                  "owner": "you",
+                  "kind": "card",
+                  "type": "land"
+                },
+                "count": {
+                  "min": 0,
+                  "max": 1
+                },
+                "prompt": "You may put a land card from your hand onto the battlefield",
+                "as": "c"
+              }
+            },
+            {
+              "move": {
+                "objects": "$c",
+                "to": "battlefield"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

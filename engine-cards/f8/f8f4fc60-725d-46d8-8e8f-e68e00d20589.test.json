@@ -1,0 +1,223 @@
+{
+  "card": "f8f4fc60-725d-46d8-8e8f-e68e00d20589",
+  "name": "Castle Ardenvale",
+  "tests": [
+    {
+      "name": "Castle Ardenvale enters untapped when you control a Plains",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Castle Ardenvale"
+            ],
+            "battlefield": [
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Castle Ardenvale"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Castle Ardenvale",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Castle Ardenvale enters tapped without a Plains",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Castle Ardenvale"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Castle Ardenvale"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Castle Ardenvale"
+        }
+      ]
+    },
+    {
+      "name": "Castle Ardenvale entered tapped, next turn taps for {W}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Castle Ardenvale"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Castle Ardenvale"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Castle Ardenvale",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "W": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Castle Ardenvale: {2}{W}{W},{T} creates a 1/1 white Human",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Castle Ardenvale",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Castle Ardenvale",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "tapped": "Castle Ardenvale"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Human"
+          ],
+          "count": 6
+        },
+        {
+          "chars": "Human",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "W"
+          ],
+          "types": [
+            "Creature"
+          ]
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "Castle Ardenvale: three Plains can't pay {2}{W}{W}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Castle Ardenvale",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Castle Ardenvale",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "noEvent": "tokenCreated"
+        },
+        {
+          "tapped": "Castle Ardenvale",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Castle Ardenvale: a tapped Castle can't make a Human",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Castle Ardenvale",
+                "tapped": true
+              },
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Castle Ardenvale",
+            "ability": 0
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,273 @@
+{
+  "card": "be811e70-aaaa-41f3-bf9e-5d3f9f719b49",
+  "name": "Castle Locthwain",
+  "tests": [
+    {
+      "name": "Castle Locthwain enters untapped when you control a Swamp",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Castle Locthwain"
+            ],
+            "battlefield": [
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Castle Locthwain"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Castle Locthwain",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Castle Locthwain enters tapped without a Swamp (an opponent's doesn't count)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Castle Locthwain"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Swamp"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Castle Locthwain"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Castle Locthwain"
+        }
+      ]
+    },
+    {
+      "name": "Castle Locthwain entered tapped, next turn taps for {B}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Castle Locthwain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Castle Locthwain"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Castle Locthwain",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1
+          }
+        },
+        {
+          "tapped": "Castle Locthwain"
+        }
+      ]
+    },
+    {
+      "name": "Castle Locthwain: {1}{B}{B},{T}: draw a card, then lose life equal to cards in hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant",
+              "Forest"
+            ],
+            "battlefield": [
+              "Castle Locthwain",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Castle Locthwain",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "tapped": "Castle Locthwain"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 3
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "life": [
+            37,
+            40
+          ]
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Castle Locthwain: with an empty hand you lose only 1 life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Castle Locthwain",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Castle Locthwain",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "life": [
+            39,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Castle Locthwain: two Swamps can't pay {1}{B}{B}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Castle Locthwain",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Castle Locthwain",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Castle Locthwain",
+          "is": false
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Castle Locthwain: a tapped Castle can't draw",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Castle Locthwain",
+                "tapped": true
+              },
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Castle Locthwain",
+            "ability": 0
+          }
+        }
+      ]
+    }
+  ]
+}

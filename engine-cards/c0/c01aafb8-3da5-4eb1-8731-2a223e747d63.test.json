@@ -1,0 +1,201 @@
+{
+  "card": "c01aafb8-3da5-4eb1-8731-2a223e747d63",
+  "name": "Champion's Helm",
+  "tests": [
+    {
+      "name": "Champion's Helm: +2/+2, no hexproof on a nonlegendary creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Champion's Helm",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "hexproof"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Champion's Helm on a legendary creature: hexproof, so an opponent can't target it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Lone Legend",
+              {
+                "card": "Champion's Helm",
+                "attachedTo": "Lone Legend"
+              }
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Lone Legend"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Lone Legend",
+          "has": [
+            "hexproof"
+          ]
+        },
+        {
+          "chars": "Lone Legend",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Champion's Helm: the controller can still target the hexproof legend",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Lone Legend",
+              {
+                "card": "Champion's Helm",
+                "attachedTo": "Lone Legend"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Lone Legend"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Champion's Helm equip {1}, and without {1} it's rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Champion's Helm",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Champion's Helm",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Champion's Helm",
+          "to": null
+        }
+      ]
+    },
+    {
+      "name": "Champion's Helm equip {1} attaches it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Champion's Helm",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Champion's Helm",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Champion's Helm",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 4
+        }
+      ]
+    }
+  ]
+}

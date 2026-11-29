@@ -1,0 +1,209 @@
+{
+  "card": "f8b17b89-26ce-4208-874a-9e1d66514640",
+  "name": "Dig Through Time",
+  "tests": [
+    {
+      "name": "Dig Through Time: two of the top seven to hand, the other five to the bottom",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dig Through Time"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Savannah Lions",
+              "Forest",
+              "Mountain",
+              "Plains",
+              "Swamp",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Dig Through Time"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Swamp"
+              ],
+              "notChoices": [
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant",
+            "Swamp"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Swamp"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 8
+        },
+        {
+          "top": [
+            "Island",
+            "Island",
+            "Island"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Dig Through Time"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dig Through Time: delve, cards exiled from your graveyard pay for the generic mana",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dig Through Time"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Forest",
+              "Mountain",
+              "Plains",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Dig Through Time"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Island",
+            "Island"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "count": 4
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Dig Through Time"
+          ],
+          "count": 1
+        },
+        {
+          "handSize": 2
+        }
+      ]
+    },
+    {
+      "name": "Dig Through Time: four lands and three graveyard cards can't pay {6}{U}{U}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dig Through Time"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Forest",
+              "Mountain",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Dig Through Time"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Dig Through Time"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 3
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

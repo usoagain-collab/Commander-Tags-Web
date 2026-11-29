@@ -1,0 +1,262 @@
+{
+  "card": "32b03b48-06da-4a74-a7ac-e5ae39a4f428",
+  "name": "Fetid Pools",
+  "tests": [
+    {
+      "name": "Fetid Pools enters tapped and is a Island Swamp",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Fetid Pools"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Fetid Pools"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Fetid Pools"
+        },
+        {
+          "chars": "Fetid Pools",
+          "types": [
+            "Land"
+          ],
+          "subtypes": [
+            "Island",
+            "Swamp"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fetid Pools entered tapped, next turn ability 0 adds {U}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Fetid Pools"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Fetid Pools"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Fetid Pools",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1,
+            "B": 0
+          }
+        },
+        {
+          "tapped": "Fetid Pools"
+        }
+      ]
+    },
+    {
+      "name": "Fetid Pools entered tapped, next turn ability 1 adds {B}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Fetid Pools"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Fetid Pools"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Fetid Pools",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1,
+            "U": 0
+          }
+        },
+        {
+          "tapped": "Fetid Pools"
+        }
+      ]
+    },
+    {
+      "name": "Fetid Pools: cycling {2} discards it and draws a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Fetid Pools"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ],
+            "library": [
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Fetid Pools",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Fetid Pools"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "tapped": "Swamp"
+        }
+      ]
+    },
+    {
+      "name": "Fetid Pools: cycling can't be paid with only one land",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Fetid Pools"
+            ],
+            "battlefield": [
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Fetid Pools",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Fetid Pools"
+          ]
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "tapped": "Swamp",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Fetid Pools: cycling only works from the hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fetid Pools",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Fetid Pools",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Fetid Pools"
+          ]
+        }
+      ]
+    }
+  ]
+}

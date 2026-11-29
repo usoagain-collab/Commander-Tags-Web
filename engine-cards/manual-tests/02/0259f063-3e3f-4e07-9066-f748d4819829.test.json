@@ -1,0 +1,179 @@
+{
+  "card": "0259f063-3e3f-4e07-9066-f748d4819829",
+  "name": "Nature's Rhythm",
+  "tests": [
+    {
+      "name": "Nature's Rhythm X=2: a creature with mana value 2 or less onto the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Nature's Rhythm"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Island",
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Nature's Rhythm"
+        },
+        {
+          "x": 2
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "event": "shuffle"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Nature's Rhythm"
+          ]
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Nature's Rhythm harmonize from the graveyard with X=0, then exiled",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Nature's Rhythm"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Ornithopter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Nature's Rhythm",
+          "via": "harmonize"
+        },
+        {
+          "x": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Ornithopter"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Nature's Rhythm"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Nature's Rhythm harmonize can't be paid with three lands: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Nature's Rhythm"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Nature's Rhythm",
+          "via": "harmonize"
+        },
+        {
+          "x": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Nature's Rhythm"
+          ]
+        }
+      ]
+    }
+  ]
+}

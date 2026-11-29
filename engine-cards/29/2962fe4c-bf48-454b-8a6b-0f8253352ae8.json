@@ -1,0 +1,74 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "2962fe4c-bf48-454b-8a6b-0f8253352ae8",
+  "name": "Spelunking",
+  "oracleHash": "c4f54404f07f1db0",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": "self"
+          },
+          "effect": [
+            {
+              "draw": 1
+            },
+            {
+              "choose": {
+                "select": {
+                  "zone": "hand",
+                  "owner": "you",
+                  "type": "land",
+                  "kind": "card"
+                },
+                "count": {
+                  "min": 0,
+                  "max": 1
+                },
+                "prompt": "You may put a land card from your hand onto the battlefield",
+                "as": "land"
+              }
+            },
+            {
+              "move": {
+                "objects": "$land",
+                "to": "battlefield",
+                "as": "put"
+              }
+            },
+            {
+              "if": {
+                "exists": {
+                  "is": "$put",
+                  "subtype": "Cave"
+                }
+              },
+              "then": [
+                {
+                  "gainLife": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "replacement",
+          "replaces": {
+            "event": "enters",
+            "object": {
+              "type": "land",
+              "controller": "you"
+            }
+          },
+          "with": {
+            "enterTapped": false
+          }
+        }
+      ]
+    }
+  ],
+  "notes": "'Lands you control enter untapped' is a replacement that sets a land entering under your control to untapped; a land's own 'enters tapped' is a self-replacement and applies first (614.15), so this one wins."
+}

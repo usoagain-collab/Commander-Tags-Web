@@ -1,0 +1,206 @@
+{
+  "card": "98aa9424-5912-4bd6-9300-b3972a31d8af",
+  "name": "Noble Hierarch",
+  "tests": [
+    {
+      "name": "Noble Hierarch taps for {W}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Noble Hierarch"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Noble Hierarch",
+          "color": "W"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "W": 1
+          }
+        },
+        {
+          "tapped": "Noble Hierarch"
+        }
+      ]
+    },
+    {
+      "name": "Noble Hierarch taps for {U} or {G}, not {B}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Noble Hierarch"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Noble Hierarch",
+            "color": "B"
+          }
+        },
+        {
+          "mana": "Noble Hierarch",
+          "color": "U"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1,
+            "B": 0,
+            "G": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Noble Hierarch can't tap for mana the turn it arrives",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Noble Hierarch",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Noble Hierarch",
+            "color": "G"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "noEvent": "manaAdded"
+        }
+      ]
+    },
+    {
+      "name": "Noble Hierarch exalted: a creature attacking alone gets +1/+1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Noble Hierarch",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 3,
+              "toughness": 3
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Noble Hierarch exalted doesn't trigger when two creatures attack",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Noble Hierarch",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1",
+            "Savannah Lions": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "noEvent": "trigger"
+        }
+      ]
+    }
+  ]
+}

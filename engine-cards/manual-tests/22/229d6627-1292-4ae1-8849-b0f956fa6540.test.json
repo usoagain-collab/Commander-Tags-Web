@@ -1,0 +1,170 @@
+{
+  "card": "229d6627-1292-4ae1-8849-b0f956fa6540",
+  "name": "Grim Monolith",
+  "tests": [
+    {
+      "name": "Grim Monolith: {T} adds {C}{C}{C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grim Monolith"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Grim Monolith"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 3
+          }
+        }
+      ]
+    },
+    {
+      "name": "Grim Monolith doesn't untap in your untap step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Grim Monolith",
+                "tapped": true
+              },
+              {
+                "card": "Island",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grim Monolith",
+          "is": true
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Grim Monolith: {4} untaps it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Grim Monolith",
+                "tapped": true
+              },
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Grim Monolith",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grim Monolith",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Grim Monolith: untap without {4} is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Grim Monolith",
+                "tapped": true
+              },
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Grim Monolith",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Grim Monolith",
+          "is": true
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Grim Monolith: refused while tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Grim Monolith",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Grim Monolith"
+          }
+        }
+      ]
+    }
+  ]
+}

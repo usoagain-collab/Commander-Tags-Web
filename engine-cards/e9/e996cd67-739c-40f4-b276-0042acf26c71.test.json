@@ -1,0 +1,197 @@
+{
+  "card": "e996cd67-739c-40f4-b276-0042acf26c71",
+  "name": "Dryad Arbor",
+  "tests": [
+    {
+      "name": "Dryad Arbor is a green 1/1 Land Creature, Forest Dryad",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dryad Arbor"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Dryad Arbor",
+          "types": [
+            "Land",
+            "Creature"
+          ],
+          "subtypes": [
+            "Forest",
+            "Dryad"
+          ],
+          "colors": [
+            "G"
+          ],
+          "power": 1,
+          "toughness": 1
+        }
+      ]
+    },
+    {
+      "name": "Dryad Arbor taps for {G} when not summoning sick",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dryad Arbor"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Dryad Arbor",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "tapped": "Dryad Arbor"
+        }
+      ]
+    },
+    {
+      "name": "Dryad Arbor is played as a land (not cast) and is summoning sick, so it can't tap for {G}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dryad Arbor"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Dryad Arbor"
+              },
+              "is": false
+            }
+          ]
+        },
+        {
+          "play": "Dryad Arbor"
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "refused": {
+            "mana": "Dryad Arbor",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Dryad Arbor"
+          ]
+        },
+        {
+          "pool": {
+            "G": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dryad Arbor played this turn can tap for {G} on your next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dryad Arbor"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Dryad Arbor"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Dryad Arbor",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dryad Arbor uses the land drop: no second land this turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dryad Arbor",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Dryad Arbor"
+        },
+        {
+          "refused": {
+            "play": "Forest"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        }
+      ]
+    }
+  ]
+}

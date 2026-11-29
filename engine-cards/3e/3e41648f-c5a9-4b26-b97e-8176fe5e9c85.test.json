@@ -1,0 +1,244 @@
+{
+  "card": "3e41648f-c5a9-4b26-b97e-8176fe5e9c85",
+  "name": "Brash Taunter",
+  "tests": [
+    {
+      "name": "Brash Taunter fights another creature; the damage it is dealt goes to target opponent",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Brash Taunter",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Brash Taunter",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Brash Taunter"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "player:1",
+                "player:2"
+              ],
+              "notChoices": [
+                "player:0"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:2"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40,
+            37
+          ]
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Brash Taunter"
+          ]
+        },
+        {
+          "tapped": "Brash Taunter"
+        }
+      ]
+    },
+    {
+      "name": "Brash Taunter is indestructible: a burn spell doesn't kill it and the damage is redirected",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Brash Taunter",
+              "Mountain"
+            ],
+            "hand": [
+              "Burst Lightning"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Burst Lightning"
+        },
+        {
+          "yes": false
+        },
+        {
+          "targets": [
+            "Brash Taunter"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Brash Taunter"
+          ]
+        },
+        {
+          "keywords": "Brash Taunter",
+          "has": [
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Brash Taunter: tapped, the fight is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Brash Taunter",
+                "tapped": true
+              },
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Brash Taunter",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Hill Giant",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Brash Taunter: the fight can't be paid with two lands",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Brash Taunter",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Brash Taunter",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Brash Taunter",
+          "is": false
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

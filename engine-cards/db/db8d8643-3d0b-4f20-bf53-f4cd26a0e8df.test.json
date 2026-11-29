@@ -1,0 +1,224 @@
+{
+  "card": "db8d8643-3d0b-4f20-bf53-f4cd26a0e8df",
+  "name": "Sheltered Thicket",
+  "tests": [
+    {
+      "name": "Sheltered Thicket enters tapped and has its two land types",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sheltered Thicket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Sheltered Thicket"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Sheltered Thicket"
+        },
+        {
+          "chars": "Sheltered Thicket",
+          "types": [
+            "Land"
+          ],
+          "subtypes": [
+            "Mountain",
+            "Forest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sheltered Thicket entered tapped, next turn taps for {R} (ability 0)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sheltered Thicket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Sheltered Thicket"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Sheltered Thicket",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1,
+            "G": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sheltered Thicket entered tapped, next turn taps for {G} (ability 1)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sheltered Thicket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Sheltered Thicket"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Sheltered Thicket",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1,
+            "R": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sheltered Thicket: cycling {2} discards it and draws a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sheltered Thicket"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ],
+            "library": [
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sheltered Thicket",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Sheltered Thicket"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "tapped": "Plains"
+        }
+      ]
+    },
+    {
+      "name": "Sheltered Thicket: cycling can't be paid with only one land",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sheltered Thicket"
+            ],
+            "battlefield": [
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sheltered Thicket",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Sheltered Thicket"
+          ]
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,262 @@
+{
+  "card": "41fed659-237c-4d8e-ad31-d17fa0d3f764",
+  "name": "Ozolith, the Shattered Spire",
+  "tests": [
+    {
+      "name": "Ozolith: one extra +1/+1 counter on your creature, not an opponent's",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Travel Preparations"
+            ],
+            "battlefield": [
+              "Ozolith, the Shattered Spire",
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Travel Preparations"
+        },
+        {
+          "targets": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "counters": "Savannah Lions",
+          "kind": "+1/+1",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Ozolith ability on a noncreature artifact: 1 + 1 = 2 counters",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ozolith, the Shattered Spire",
+              "Forest",
+              "Forest",
+              "Trinket"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ruby Golem"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ozolith, the Shattered Spire",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket",
+                "Ozolith, the Shattered Spire"
+              ],
+              "notChoices": [
+                "Forest",
+                "Ruby Golem"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Trinket",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "tapped": "Ozolith, the Shattered Spire"
+        }
+      ]
+    },
+    {
+      "name": "Ozolith ability: only as a sorcery",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ozolith, the Shattered Spire",
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "Ozolith, the Shattered Spire",
+            "ability": 0,
+            "seat": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ozolith ability: refused while tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Ozolith, the Shattered Spire",
+                "tapped": true
+              },
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Ozolith, the Shattered Spire",
+            "ability": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ozolith cycling {2}: discard it, draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ozolith, the Shattered Spire"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ozolith, the Shattered Spire",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Ozolith, the Shattered Spire"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 0
+        }
+      ]
+    },
+    {
+      "name": "Ozolith cycling without {2}: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ozolith, the Shattered Spire"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ozolith, the Shattered Spire",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Ozolith, the Shattered Spire"
+          ]
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    }
+  ]
+}

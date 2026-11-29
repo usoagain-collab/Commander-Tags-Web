@@ -1,0 +1,251 @@
+{
+  "card": "33666a98-812f-4892-9f8d-33e0cbecc340",
+  "name": "Niv-Mizzet, Parun",
+  "tests": [
+    {
+      "name": "Niv-Mizzet, Parun: an opponent's instant draws you a card, the draw deals 1 damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Niv-Mizzet, Parun"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island"
+            ],
+            "hand": [
+              "Quick Thought"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Quick Thought",
+          "seat": 1
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "handSize": 1,
+              "seat": 0
+            },
+            {
+              "decision": "chooseTargets",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Niv-Mizzet, Parun: your own instant draws too, and the 1 damage kills a 2/1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Niv-Mizzet, Parun",
+              "Island"
+            ],
+            "hand": [
+              "Quick Thought"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "handSize": 1,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Niv-Mizzet, Parun: your draw step draw triggers it, an opponent's draw doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Niv-Mizzet, Parun"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "number": 3,
+                "step": "draw"
+              }
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Niv-Mizzet, Parun can't be countered, and has flying",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Niv-Mizzet, Parun"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island",
+              "Island"
+            ],
+            "hand": [
+              "Counterspell"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Niv-Mizzet, Parun"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Counterspell",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Niv-Mizzet, Parun"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Niv-Mizzet, Parun"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Counterspell"
+          ]
+        },
+        {
+          "keywords": "Niv-Mizzet, Parun",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    }
+  ]
+}

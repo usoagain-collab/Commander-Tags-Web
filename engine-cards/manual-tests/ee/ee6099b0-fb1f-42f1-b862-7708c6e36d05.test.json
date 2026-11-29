@@ -1,0 +1,136 @@
+{
+  "card": "ee6099b0-fb1f-42f1-b862-7708c6e36d05",
+  "name": "Lion's Eye Diamond",
+  "tests": [
+    {
+      "name": "Lion's Eye Diamond: discard your hand, sacrifice it, three mana of one color",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Lion's Eye Diamond"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Lion's Eye Diamond",
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 3
+          }
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Lion's Eye Diamond",
+            "Grizzly Bears",
+            "Hill Giant"
+          ],
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Lion's Eye Diamond: works at instant speed on an opponent's turn, with an empty hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lion's Eye Diamond"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "mana": "Lion's Eye Diamond",
+          "color": "G",
+          "seat": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 3
+          },
+          "seat": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Lion's Eye Diamond"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lion's Eye Diamond: can't be activated while paying for a spell (instant timing only)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Lion's Eye Diamond",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hill Giant",
+          "hold": true
+        },
+        {
+          "check": [
+            {
+              "decision": "payCost"
+            }
+          ]
+        },
+        {
+          "refused": {
+            "mana": "Lion's Eye Diamond",
+            "color": "R"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Lion's Eye Diamond"
+          ]
+        }
+      ]
+    }
+  ]
+}

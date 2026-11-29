@@ -1,0 +1,222 @@
+{
+  "card": "30a0a6c2-1fbb-4784-ab96-22611d57e62c",
+  "name": "Torment of Hailfire",
+  "tests": [
+    {
+      "name": "Torment of Hailfire X=2: an opponent with no nonland permanent and no cards loses 3 life twice",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Torment of Hailfire"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Torment of Hailfire"
+        },
+        {
+          "x": 2
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Torment of Hailfire"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Torment of Hailfire X=1 in a three-player game: each opponent loses 3, you don't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Torment of Hailfire"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Torment of Hailfire"
+        },
+        {
+          "x": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Torment of Hailfire X=0: nothing happens",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Torment of Hailfire"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Torment of Hailfire"
+        },
+        {
+          "x": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Torment of Hailfire"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Torment of Hailfire X=1: the opponent may sacrifice a nonland permanent instead of losing life",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Torment of Hailfire"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Torment of Hailfire"
+        },
+        {
+          "x": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 1
+            },
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Forest"
+          ]
+        }
+      ],
+      "pending": "the shape of the opponent's sacrifice / discard / lose life choice isn't known to the tester"
+    }
+  ]
+}
