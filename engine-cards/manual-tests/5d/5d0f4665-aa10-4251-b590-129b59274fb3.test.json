@@ -1,0 +1,180 @@
+{
+  "card": "5d0f4665-aa10-4251-b590-129b59274fb3",
+  "name": "Clock of Omens",
+  "tests": [
+    {
+      "name": "Clock of Omens: tap Clock of Omens and Trinket to untap the tapped Ruby Golem",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Clock of Omens",
+              "Trinket",
+              {
+                "card": "Ruby Golem",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Charm Bauble"
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Clock of Omens",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Ruby Golem",
+                "Trinket",
+                "Clock of Omens"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Charm Bauble"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Clock of Omens",
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Ruby Golem",
+          "is": false
+        },
+        {
+          "tapped": "Clock of Omens"
+        },
+        {
+          "tapped": "Trinket"
+        }
+      ]
+    },
+    {
+      "name": "Clock of Omens: a summoning-sick Ornithopter can be tapped for the cost",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Clock of Omens",
+              {
+                "card": "Ornithopter",
+                "sick": true
+              },
+              {
+                "card": "Ruby Golem",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Clock of Omens",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "choose": [
+            "Clock of Omens",
+            "Ornithopter"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Ruby Golem",
+          "is": false
+        },
+        {
+          "tapped": "Ornithopter"
+        }
+      ]
+    },
+    {
+      "name": "Clock of Omens with only one untapped artifact (itself): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Clock of Omens",
+              {
+                "card": "Ruby Golem",
+                "tapped": true
+              },
+              {
+                "card": "Trinket",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Clock of Omens",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Ruby Golem"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Ruby Golem"
+        },
+        {
+          "tapped": "Clock of Omens",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

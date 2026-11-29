@@ -1,0 +1,230 @@
+{
+  "card": "ed4cd3a1-688b-4c05-948d-39d3336e00c0",
+  "name": "Oversold Cemetery",
+  "tests": [
+    {
+      "name": "Oversold Cemetery with four creature cards: at seat 0's upkeep return Hill Giant (Quick Thought and seat 1's Big Colossus aren't offered)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Oversold Cemetery"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Hill Giant",
+              "Elvish Scout",
+              "Quick Thought"
+            ]
+          },
+          {
+            "graveyard": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "upkeep"
+              }
+            },
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Quick Thought",
+                "Big Colossus"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 4,
+          "lacks": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Oversold Cemetery: the return may be declined",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Oversold Cemetery"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Hill Giant",
+              "Elvish Scout",
+              "Quick Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 5
+        }
+      ]
+    },
+    {
+      "name": "Oversold Cemetery with three creature cards (seat 1's four don't count) doesn't trigger at seat 0's upkeep",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Oversold Cemetery"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Hill Giant",
+              "Quick Thought"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Elvish Scout",
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "turn": {
+            "seat": 0,
+            "step": "upkeep",
+            "number": 3
+          }
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 4
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Oversold Cemetery doesn't trigger at seat 1's upkeep",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Oversold Cemetery"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Hill Giant",
+              "Elvish Scout",
+              "Quick Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "turn": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ]
+    }
+  ]
+}

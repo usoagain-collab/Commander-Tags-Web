@@ -1,0 +1,210 @@
+{
+  "card": "33869ba6-13e5-4e48-8963-92f7965648fb",
+  "name": "Felidar Guardian",
+  "tests": [
+    {
+      "name": "Felidar Guardian blinks your tapped Swamp: it comes back untapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Felidar Guardian"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              {
+                "card": "Swamp",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Felidar Guardian"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "Swamp",
+                "Plains"
+              ],
+              "notChoices": [
+                "Felidar Guardian",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Swamp"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Swamp",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Swamp",
+            "Felidar Guardian"
+          ],
+          "count": 6
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Felidar Guardian blinks Grizzly Bears: it returns without its +1/+1 counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Felidar Guardian"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Felidar Guardian"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2
+        }
+      ]
+    },
+    {
+      "name": "Felidar Guardian: declining leaves the tapped Swamp where it is",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Felidar Guardian"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              {
+                "card": "Swamp",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Felidar Guardian"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Swamp"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Swamp"
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Swamp",
+            "Felidar Guardian"
+          ],
+          "count": 6
+        }
+      ]
+    }
+  ]
+}

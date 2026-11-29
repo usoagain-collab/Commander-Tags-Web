@@ -1,0 +1,263 @@
+{
+  "card": "764121bf-535d-40d0-ab9d-65486da31734",
+  "name": "Jaxis, the Troublemaker",
+  "tests": [
+    {
+      "name": "Jaxis {R},{T}, discard: a token copy of Hill Giant with haste; sacrificed at end step, and its dies trigger draws a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Plains"
+            ],
+            "battlefield": [
+              "Jaxis, the Troublemaker",
+              "Hill Giant",
+              "Mountain"
+            ],
+            "library": [
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Jaxis, the Troublemaker",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Jaxis, the Troublemaker"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "count": 4
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Plains"
+              ]
+            },
+            {
+              "tapped": "Jaxis, the Troublemaker"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Jaxis's ability only as a sorcery: refused on the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Plains"
+            ],
+            "battlefield": [
+              "Jaxis, the Troublemaker",
+              "Hill Giant",
+              "Mountain"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "Jaxis, the Troublemaker",
+            "ability": 0,
+            "seat": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Jaxis with no other creature: no legal target, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Plains"
+            ],
+            "battlefield": [
+              "Jaxis, the Troublemaker",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Jaxis, the Troublemaker",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ]
+        },
+        {
+          "tapped": "Jaxis, the Troublemaker",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Jaxis cast for blitz {1}{R}: has haste, sacrificed at the end step, draws a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Jaxis, the Troublemaker"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Jaxis, the Troublemaker",
+          "via": "blitz"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Jaxis, the Troublemaker",
+              "has": [
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Jaxis, the Troublemaker"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,358 @@
+{
+  "card": "393a254f-be31-431a-9341-a51286f8cbce",
+  "name": "Blast Zone",
+  "tests": [
+    {
+      "name": "Blast Zone enters with one charge counter and taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Blast Zone"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Blast Zone"
+        },
+        {
+          "check": [
+            {
+              "counters": "Blast Zone",
+              "kind": "charge",
+              "is": 1
+            },
+            {
+              "tapped": "Blast Zone",
+              "is": false
+            }
+          ]
+        },
+        {
+          "mana": "Blast Zone",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Blast Zone"
+        }
+      ]
+    },
+    {
+      "name": "Blast Zone {X}{X},{T} with X=2: two more charge counters (1 becomes 3)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Blast Zone",
+                "counters": {
+                  "charge": 1
+                }
+              },
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Blast Zone",
+          "ability": 0
+        },
+        {
+          "x": 2
+        },
+        {
+          "check": [
+            {
+              "tapped": "Blast Zone"
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Blast Zone",
+          "kind": "charge",
+          "is": 3
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "name": "Blast Zone {X}{X} with X=2 can't be paid with three Islands: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Blast Zone",
+                "counters": {
+                  "charge": 1
+                }
+              },
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Blast Zone",
+          "ability": 0
+        },
+        {
+          "x": 2
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "counters": "Blast Zone",
+          "kind": "charge",
+          "is": 1
+        },
+        {
+          "tapped": "Blast Zone",
+          "is": false
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Blast Zone with 2 charge counters: {3},{T}, sacrifice destroys each nonland permanent with mana value 2 (both sides), others stay",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Blast Zone",
+                "counters": {
+                  "charge": 2
+                }
+              },
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears",
+              "Trinket"
+            ]
+          },
+          {
+            "battlefield": [
+              "Goblin Raider",
+              "Ornithopter",
+              "Hill Giant",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Blast Zone",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Blast Zone"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Blast Zone",
+            "Grizzly Bears"
+          ],
+          "lacks": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Goblin Raider"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket",
+            "Mountain"
+          ],
+          "count": 4
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Ornithopter",
+            "Hill Giant",
+            "Forest"
+          ],
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Blast Zone with no charge counters destroys the mana value 0 permanents (Ornithopter), not lands",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Blast Zone",
+                "counters": {
+                  "charge": 0
+                }
+              },
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Trinket"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ornithopter",
+              "Goblin Raider",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Blast Zone",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Ornithopter"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Goblin Raider",
+            "Forest"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ],
+          "count": 4
+        }
+      ]
+    },
+    {
+      "name": "Blast Zone tapped: its {X}{X} and sacrifice abilities are refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Blast Zone",
+                "tapped": true,
+                "counters": {
+                  "charge": 1
+                }
+              },
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Blast Zone",
+            "ability": 1
+          }
+        },
+        {
+          "refused": {
+            "activate": "Blast Zone",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Blast Zone"
+          ]
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

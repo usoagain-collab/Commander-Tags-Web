@@ -1,0 +1,290 @@
+{
+  "card": "02070488-9203-4304-9392-a111d20218c5",
+  "name": "Flashback",
+  "tests": [
+    {
+      "name": "Flashback gives Lightning Bolt in seat 0's graveyard flashback {R}: cast it for 3 to seat 1, then it's exiled",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Flashback"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Lightning Bolt"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Flashback"
+        },
+        {
+          "targets": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt",
+          "via": "flashback"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Flashback"
+          ],
+          "lacks": [
+            "Lightning Bolt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Flashback's grant lasts until end of turn: on seat 1's turn Lightning Bolt can't be cast from the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Flashback"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Lightning Bolt"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Flashback"
+        },
+        {
+          "targets": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Lightning Bolt"
+              },
+              "is": true
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "check": [
+            {
+              "decision": "priority",
+              "seat": 0
+            },
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Lightning Bolt"
+              },
+              "is": false
+            }
+          ]
+        },
+        {
+          "refused": {
+            "cast": "Lightning Bolt",
+            "via": "flashback"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Lightning Bolt",
+            "Flashback"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Flashback targets only instant or sorcery cards in seat 0's graveyard (Lightning Bolt, Slow Thought; not Grizzly Bears or seat 1's Quick Thought)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Flashback"
+            ],
+            "battlefield": [
+              "Mountain"
+            ],
+            "graveyard": [
+              "Lightning Bolt",
+              "Slow Thought",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "graveyard": [
+              "Quick Thought"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Flashback"
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Lightning Bolt",
+            "Slow Thought"
+          ],
+          "notChoices": [
+            "Grizzly Bears",
+            "Quick Thought"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Flashback: the granted cost is the card's mana cost, Slow Thought ({1}{B}) can't be cast with only a Swamp left",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Flashback"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Slow Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Flashback"
+        },
+        {
+          "targets": [
+            "Slow Thought"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Slow Thought",
+          "via": "flashback"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Slow Thought"
+          ]
+        },
+        {
+          "tapped": "Swamp",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Flashback with no instant or sorcery card in seat 0's graveyard is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Flashback"
+            ],
+            "battlefield": [
+              "Mountain"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Flashback"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Flashback"
+          ]
+        }
+      ]
+    }
+  ]
+}

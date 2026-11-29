@@ -1,0 +1,92 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "5f3f68b5-8c6a-4181-bb8a-9c73967d198a",
+  "name": "Glen Elendra Archmage",
+  "oracleHash": "577d047a04284947",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "flying"
+        },
+        {
+          "kind": "activated",
+          "cost": [
+            "{U}",
+            {
+              "sacrifice": {
+                "object": "self"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "kind": "spell",
+                "not": {
+                  "type": "creature"
+                }
+              }
+            }
+          ],
+          "effect": [
+            {
+              "counter": "$t"
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "dies",
+            "object": "self",
+            "as": {
+              "object": "o"
+            }
+          },
+          "if": {
+            "compare": [
+              {
+                "counters": {
+                  "on": "$o",
+                  "kind": "-1/-1"
+                }
+              },
+              "==",
+              0
+            ]
+          },
+          "effect": [
+            {
+              "addReplacement": {
+                "replaces": {
+                  "event": "enters",
+                  "object": "self"
+                },
+                "with": {
+                  "enterWithCounters": {
+                    "kind": "-1/-1",
+                    "amount": 1
+                  }
+                },
+                "uses": 1,
+                "duration": "endOfTurn"
+              }
+            },
+            {
+              "returnToBattlefield": {
+                "objects": "self",
+                "underControlOf": {
+                  "ownerOf": "self"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": "Persist (702.79) written out as the ability its rule defines: a dies trigger with an intervening if on the last known -1/-1 counters; \"self\" in the effect is the card in the graveyard (400.7e), and \"with a -1/-1 counter\" is a one-use enters replacement (614.1c)."
+}

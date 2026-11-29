@@ -1,0 +1,286 @@
+{
+  "card": "5aa3abf1-d56b-4f42-8c84-7e5a2c15ee0f",
+  "name": "Nissa, Who Shakes the World",
+  "tests": [
+    {
+      "name": "Nissa's static: a Forest you tap adds an extra {G}; an Island doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nissa, Who Shakes the World",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Forest",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "G": 2
+              }
+            }
+          ]
+        },
+        {
+          "mana": "Island",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 2,
+            "U": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Nissa +1: tapped Forest gets three +1/+1 counters, untaps, becomes a 3/3 Elemental land creature with vigilance and haste, still after the turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nissa, Who Shakes the World",
+              {
+                "card": "Forest",
+                "tapped": true
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Nissa, Who Shakes the World",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Mountain"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Forest",
+              "kind": "+1/+1",
+              "is": 3
+            },
+            {
+              "tapped": "Forest",
+              "is": false
+            },
+            {
+              "chars": "Forest",
+              "power": 3,
+              "toughness": 3,
+              "types": [
+                "Creature",
+                "Land"
+              ],
+              "subtypes": [
+                "Elemental",
+                "Forest"
+              ]
+            },
+            {
+              "keywords": "Forest",
+              "has": [
+                "vigilance",
+                "haste"
+              ]
+            },
+            {
+              "counters": "Nissa, Who Shakes the World",
+              "kind": "loyalty",
+              "is": 6
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Forest",
+          "power": 3,
+          "toughness": 3,
+          "types": [
+            "Creature",
+            "Land"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Nissa +1 with no target: just +1 loyalty",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nissa, Who Shakes the World",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Nissa, Who Shakes the World",
+          "ability": 0
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Nissa, Who Shakes the World",
+          "kind": "loyalty",
+          "is": 6
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Nissa -8: emblem gives your lands indestructible; any number of Forest cards enter tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Nissa, Who Shakes the World",
+                "counters": {
+                  "loyalty": 8
+                }
+              },
+              "Island"
+            ],
+            "library": [
+              "Forest",
+              "Hill Giant",
+              "Forest",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Nissa, Who Shakes the World",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Swamp"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest",
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Island"
+          ],
+          "count": 3
+        },
+        {
+          "tapped": "Forest"
+        },
+        {
+          "keywords": "Island",
+          "has": [
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "Mountain",
+          "lacks": [
+            "indestructible"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Nissa, Who Shakes the World"
+          ]
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "emblemCreated"
+        }
+      ]
+    }
+  ]
+}

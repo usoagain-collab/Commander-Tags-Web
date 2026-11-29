@@ -1,0 +1,212 @@
+{
+  "card": "26d3a818-7faf-443a-a6bd-9773edaedf17",
+  "name": "Orim's Chant",
+  "tests": [
+    {
+      "name": "Orim's Chant unkicked on seat 1: seat 1 can't cast Lightning Bolt, but seat 0's Grizzly Bears can still attack",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Orim's Chant"
+            ],
+            "battlefield": [
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Orim's Chant"
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo",
+              "purpose": "kicker"
+            }
+          ]
+        },
+        {
+          "yes": false
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "cast": "Lightning Bolt",
+            "seat": 1
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Orim's Chant kicked on seat 1's turn: seat 1 can't cast spells and its Hill Giant can't attack; the next attack question is seat 1's following turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Orim's Chant"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Orim's Chant",
+          "seat": 0
+        },
+        {
+          "yes": true
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "cast": "Lightning Bolt",
+            "seat": 1
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareAttackers"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "turn": {
+            "seat": 1,
+            "number": 3
+          }
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Orim's Chant kicked with only one Plains is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Orim's Chant"
+            ],
+            "battlefield": [
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Orim's Chant"
+        },
+        {
+          "yes": true
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Orim's Chant"
+          ]
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

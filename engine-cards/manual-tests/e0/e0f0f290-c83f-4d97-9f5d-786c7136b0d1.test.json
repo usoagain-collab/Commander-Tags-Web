@@ -1,0 +1,207 @@
+{
+  "card": "e0f0f290-c83f-4d97-9f5d-786c7136b0d1",
+  "name": "Maddening Cacophony",
+  "tests": [
+    {
+      "name": "Maddening Cacophony unkicked: each opponent mills eight",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Maddening Cacophony"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Maddening Cacophony"
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo",
+              "purpose": "kicker"
+            }
+          ]
+        },
+        {
+          "yes": false
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 2,
+          "seat": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 8
+        },
+        {
+          "librarySize": 10,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Maddening Cacophony kicked: each opponent mills half their library rounded up (9 -> 5)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Maddening Cacophony"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "library": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Maddening Cacophony"
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 4,
+          "seat": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 5
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Maddening Cacophony: kicker can't be paid with two lands (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Maddening Cacophony"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Maddening Cacophony"
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Maddening Cacophony"
+          ]
+        },
+        {
+          "librarySize": 10,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Maddening Cacophony with three players: both opponents mill eight, you don't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Maddening Cacophony"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Maddening Cacophony"
+        },
+        {
+          "yes": false
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 2,
+          "seat": 1
+        },
+        {
+          "librarySize": 2,
+          "seat": 2
+        },
+        {
+          "librarySize": 9,
+          "seat": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Maddening Cacophony"
+          ],
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

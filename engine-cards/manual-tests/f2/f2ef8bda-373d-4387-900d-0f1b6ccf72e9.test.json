@@ -1,0 +1,271 @@
+{
+  "card": "f2ef8bda-373d-4387-900d-0f1b6ccf72e9",
+  "name": "Trumpeting Carnosaur",
+  "tests": [
+    {
+      "name": "Trumpeting Carnosaur discover 5: skips Forest and Big Colossus (7), casts Hill Giant (4) free; the rest go to the bottom",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trumpeting Carnosaur"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Forest",
+              "Big Colossus",
+              "Hill Giant",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trumpeting Carnosaur"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "stack",
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "top": [
+            "Island",
+            "Island"
+          ]
+        },
+        {
+          "librarySize": 4
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "keywords": "Trumpeting Carnosaur",
+          "has": [
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Trumpeting Carnosaur discover 5: not casting it puts Hill Giant into your hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trumpeting Carnosaur"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Forest",
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trumpeting Carnosaur"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "stack": 0
+        },
+        {
+          "bottom": "Forest"
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Trumpeting Carnosaur {2}{R}, discard it from hand: 3 damage to the opponent's Hill Giant (players can't be targeted)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trumpeting Carnosaur"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Trumpeting Carnosaur",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant@1"
+              ],
+              "notChoices": [
+                "player:1",
+                "player:0"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant@1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Trumpeting Carnosaur"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Trumpeting Carnosaur's discard ability can't be paid with two Mountains: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trumpeting Carnosaur"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Trumpeting Carnosaur",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant@1"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Trumpeting Carnosaur"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

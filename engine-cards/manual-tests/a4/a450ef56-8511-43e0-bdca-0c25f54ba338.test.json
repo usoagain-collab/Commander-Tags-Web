@@ -1,0 +1,238 @@
+{
+  "card": "a450ef56-8511-43e0-bdca-0c25f54ba338",
+  "name": "Wild-Magic Sorcerer",
+  "tests": [
+    {
+      "name": "Wild-Magic Sorcerer: Hill Giant cast from exile (Face-Breaker) has cascade: skips Forest, casts Goblin Raider free",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wild-Magic Sorcerer",
+              "Professional Face-Breaker",
+              "Treasure",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Hill Giant",
+              "Forest",
+              "Goblin Raider",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Professional Face-Breaker",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Treasure"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo"
+            }
+          ]
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "stack",
+          "has": [
+            "Goblin Raider",
+            "Hill Giant"
+          ]
+        },
+        {
+          "bottom": "Forest"
+        },
+        {
+          "librarySize": 3
+        }
+      ]
+    },
+    {
+      "name": "Wild-Magic Sorcerer: only the first spell cast from exile each turn has cascade (Jeska's Will exiles Goblin Raider and Hasty Runner)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Jeska's Will"
+            ],
+            "battlefield": [
+              "Wild-Magic Sorcerer",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Goblin Raider",
+              "Hasty Runner",
+              "Island",
+              "Savannah Lions",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Jeska's Will"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Goblin Raider"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Goblin Raider"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Hasty Runner"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "zone": "stack",
+          "has": [
+            "Hasty Runner"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Island"
+          ],
+          "count": 1
+        },
+        {
+          "bottom": "Savannah Lions"
+        }
+      ]
+    },
+    {
+      "name": "Wild-Magic Sorcerer: a spell cast from hand (Hill Giant) has no cascade",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Wild-Magic Sorcerer",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Goblin Raider"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hill Giant"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

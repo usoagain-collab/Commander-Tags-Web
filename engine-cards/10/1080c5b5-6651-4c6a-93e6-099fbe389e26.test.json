@@ -1,0 +1,208 @@
+{
+  "card": "1080c5b5-6651-4c6a-93e6-099fbe389e26",
+  "name": "Murderous Rider // Swift End",
+  "tests": [
+    {
+      "name": "Swift End destroys the opponent's Grizzly Bears, you lose 2 life, then Murderous Rider is cast from exile",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murderous Rider // Swift End"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murderous Rider",
+          "face": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Trinket",
+                "player:1"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 1,
+              "has": [
+                "Grizzly Bears"
+              ]
+            },
+            {
+              "life": [
+                38,
+                40
+              ]
+            },
+            {
+              "zone": "exile",
+              "has": [
+                "Murderous Rider"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Murderous Rider",
+          "face": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Murderous Rider"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "keywords": "Murderous Rider",
+          "has": [
+            "lifelink"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Murderous Rider dies (Lightning Bolt): it goes to the bottom of its owner's library",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Murderous Rider // Swift End",
+              "Mountain"
+            ],
+            "library": [
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Murderous Rider"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "bottom": "Murderous Rider"
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Murderous Rider"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Murderous Rider's lifelink: attacking for 2 gains 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Murderous Rider // Swift End"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Murderous Rider": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            38
+          ]
+        }
+      ]
+    }
+  ]
+}

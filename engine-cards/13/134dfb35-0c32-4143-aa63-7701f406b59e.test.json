@@ -1,0 +1,166 @@
+{
+  "card": "134dfb35-0c32-4143-aa63-7701f406b59e",
+  "name": "Unmarked Grave",
+  "tests": [
+    {
+      "name": "Unmarked Grave puts a nonlegendary card from your library into your graveyard (no legendary ones)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Unmarked Grave"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ],
+            "library": [
+              "Ancient Dragon",
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Unmarked Grave"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            },
+            {
+              "choices": [
+                "Hill Giant",
+                "Forest"
+              ],
+              "notChoices": [
+                "Ancient Dragon"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Unmarked Grave"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Unmarked Grave can find a land card (Forest)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Unmarked Grave"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ],
+            "library": [
+              "Forest",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Unmarked Grave"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Unmarked Grave"
+          ]
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Unmarked Grave with only legendary cards in the library finds nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Unmarked Grave"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ],
+            "library": [
+              "Ancient Dragon",
+              "Lone Legend"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Unmarked Grave"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Unmarked Grave"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    }
+  ]
+}

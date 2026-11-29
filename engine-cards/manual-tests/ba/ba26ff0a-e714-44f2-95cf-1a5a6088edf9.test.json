@@ -1,0 +1,233 @@
+{
+  "card": "ba26ff0a-e714-44f2-95cf-1a5a6088edf9",
+  "name": "The Skullspore Nexus",
+  "tests": [
+    {
+      "name": "The Skullspore Nexus costs {X} less (X = greatest power, Big Colossus 7): two Forests cast it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "The Skullspore Nexus"
+            ],
+            "battlefield": [
+              "Big Colossus",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "The Skullspore Nexus"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "The Skullspore Nexus"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Skullspore Nexus with Hill Giant (power 3) costs {3}{G}{G}: four Forests aren't enough",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "The Skullspore Nexus"
+            ],
+            "battlefield": [
+              "Hill Giant",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "The Skullspore Nexus"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "The Skullspore Nexus"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Skullspore Nexus: Wrath of God kills your Grizzly Bears and Hill Giant, one 5/5 green Fungus Dinosaur token (the opponent's Hill Giant doesn't count)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Wrath of God"
+            ],
+            "battlefield": [
+              "The Skullspore Nexus",
+              "Grizzly Bears",
+              "Hill Giant",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Wrath of God"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 6
+        },
+        {
+          "chars": "Fungus Dinosaur",
+          "power": 5,
+          "toughness": 5,
+          "colors": [
+            "G"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Fungus",
+            "Dinosaur"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Skullspore Nexus {2},{T}: Hill Giant's power doubles to 6 until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Skullspore Nexus",
+              "Hill Giant",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Skullspore Nexus",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Hill Giant",
+              "power": 6,
+              "toughness": 3
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "The Skullspore Nexus tapped: {2},{T} refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "The Skullspore Nexus",
+                "tapped": true
+              },
+              "Hill Giant",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "The Skullspore Nexus",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

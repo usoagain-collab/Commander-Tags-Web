@@ -1,0 +1,154 @@
+{
+  "card": "7fab8d65-af51-47d3-8f10-2676bf6e8ba3",
+  "name": "Eldrazi Temple",
+  "tests": [
+    {
+      "name": "Eldrazi Temple: first ability adds {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Eldrazi Temple"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Eldrazi Temple",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Eldrazi Temple"
+        }
+      ]
+    },
+    {
+      "name": "Eldrazi Temple's {C}{C} plus an Island cast Glaring Fleshraker ({2}{C}, a colorless Eldrazi)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Glaring Fleshraker"
+            ],
+            "battlefield": [
+              "Eldrazi Temple",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Eldrazi Temple",
+          "ability": 1
+        },
+        {
+          "cast": "Glaring Fleshraker"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "stack",
+          "has": [
+            "Glaring Fleshraker"
+          ]
+        },
+        {
+          "tapped": "Island"
+        },
+        {
+          "tapped": "Eldrazi Temple"
+        }
+      ]
+    },
+    {
+      "name": "Eldrazi Temple's {C}{C} can't be spent on Ruby Golem (colorless but not an Eldrazi): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ruby Golem"
+            ],
+            "battlefield": [
+              "Eldrazi Temple",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Eldrazi Temple",
+          "ability": 1
+        },
+        {
+          "cast": "Ruby Golem"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Eldrazi Temple tapped: both mana abilities refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Eldrazi Temple",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Eldrazi Temple",
+            "ability": 0
+          }
+        },
+        {
+          "refused": {
+            "mana": "Eldrazi Temple",
+            "ability": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 0
+          }
+        }
+      ]
+    }
+  ]
+}

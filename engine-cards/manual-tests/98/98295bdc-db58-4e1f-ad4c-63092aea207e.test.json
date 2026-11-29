@@ -1,0 +1,335 @@
+{
+  "card": "98295bdc-db58-4e1f-ad4c-63092aea207e",
+  "name": "Allosaurus Shepherd",
+  "tests": [
+    {
+      "name": "Allosaurus Shepherd: the opponent's Counterspell can't counter Grizzly Bears (green)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Allosaurus Shepherd",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "hand": [
+              "Counterspell"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Counterspell",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 1,
+              "has": [
+                "Counterspell"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Allosaurus Shepherd: a colorless Trinket can still be countered",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              "Allosaurus Shepherd",
+              "Forest"
+            ]
+          },
+          {
+            "hand": [
+              "Counterspell"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Counterspell",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Allosaurus Shepherd itself can't be countered",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Allosaurus Shepherd"
+            ],
+            "battlefield": [
+              "Forest"
+            ]
+          },
+          {
+            "hand": [
+              "Counterspell"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Allosaurus Shepherd"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Counterspell",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Allosaurus Shepherd"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Allosaurus Shepherd"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Counterspell"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Allosaurus Shepherd's {4}{G}{G}: Elves become base 5/5 Dinosaurs until end of turn (counters still count); Grizzly Bears doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Allosaurus Shepherd",
+              {
+                "card": "Elvish Scout",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Grizzly Bears",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Allosaurus Shepherd",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Elvish Scout",
+              "power": 6,
+              "toughness": 6,
+              "subtypes": [
+                "Elf",
+                "Scout",
+                "Dinosaur"
+              ]
+            },
+            {
+              "chars": "Allosaurus Shepherd",
+              "power": 5,
+              "toughness": 5,
+              "subtypes": [
+                "Elf",
+                "Shaman",
+                "Dinosaur"
+              ]
+            },
+            {
+              "chars": "Grizzly Bears",
+              "power": 2,
+              "toughness": 2,
+              "notSubtypes": [
+                "Dinosaur"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Elvish Scout",
+          "power": 2,
+          "toughness": 2,
+          "notSubtypes": [
+            "Dinosaur"
+          ]
+        },
+        {
+          "chars": "Allosaurus Shepherd",
+          "power": 1,
+          "toughness": 1
+        }
+      ]
+    },
+    {
+      "name": "Allosaurus Shepherd's ability needs {4}{G}{G}: with five Forests it rolls back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Allosaurus Shepherd",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Allosaurus Shepherd",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "stack": 0
+        },
+        {
+          "chars": "Allosaurus Shepherd",
+          "power": 1,
+          "toughness": 1
+        }
+      ]
+    }
+  ]
+}

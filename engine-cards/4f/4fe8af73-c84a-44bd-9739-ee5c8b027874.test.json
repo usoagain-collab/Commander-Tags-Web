@@ -1,0 +1,179 @@
+{
+  "card": "4fe8af73-c84a-44bd-9739-ee5c8b027874",
+  "name": "Crypt of Agadeem",
+  "tests": [
+    {
+      "name": "Crypt of Agadeem enters tapped; on the next turn {T} adds {B}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Crypt of Agadeem"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Crypt of Agadeem"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Crypt of Agadeem"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Crypt of Agadeem",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1
+          }
+        },
+        {
+          "tapped": "Crypt of Agadeem"
+        }
+      ]
+    },
+    {
+      "name": "Crypt of Agadeem {2},{T}: {B} for each black creature card in your graveyard (not green creatures, black sorceries or the opponent's)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Crypt of Agadeem",
+              "Swamp",
+              "Island"
+            ],
+            "graveyard": [
+              "Dusk Imp",
+              "Zombie Thrall",
+              "Grizzly Bears",
+              "Slow Thought"
+            ]
+          },
+          {
+            "graveyard": [
+              "Dusk Imp",
+              "Zombie Thrall"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "mana": "Crypt of Agadeem",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 2
+          }
+        },
+        {
+          "tapped": "Crypt of Agadeem"
+        },
+        {
+          "tapped": "Swamp"
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Crypt of Agadeem {2},{T} with no black creature cards in your graveyard adds nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Crypt of Agadeem",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Crypt of Agadeem",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 0
+          }
+        },
+        {
+          "tapped": "Crypt of Agadeem"
+        }
+      ]
+    },
+    {
+      "name": "Crypt of Agadeem {2},{T} without {2} from other sources: refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Crypt of Agadeem",
+              "Island"
+            ],
+            "graveyard": [
+              "Dusk Imp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Crypt of Agadeem",
+            "ability": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 0
+          }
+        },
+        {
+          "tapped": "Crypt of Agadeem",
+          "is": false
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}
