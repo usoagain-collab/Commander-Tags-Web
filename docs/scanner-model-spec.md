@@ -235,6 +235,20 @@ Caveat: these 25 cards are now a dev set (they steered choices, and their corner
 
 The done check (90%+ right card, single frame, corner-finder corners) passes. Snapping adds nothing once the head is trained, so the phone can skip it (or keep its match score as a second confidence check). Limits: 43 cards is still small (2 misses, two frames of one clip); labels started from the model's guess; 68 foil and 99 sleeved frames. The second shoot (about 100 more cards) is still needed to measure 98% honestly.
 
+### Where it stands and next steps (Nov 29, 2026)
+
+**Done (scanner v0.1, PR 181):** recognizer = frozen DINOv2 ViT-S/14 + trained head; 98.9% right card and 93.1% right printing on single frames of 43 unseen cards with corners-v2 corners; phones run DINOv2 fp16 on WebGPU in 110-189 ms (Android and iPhone). The 90% single-frame done check passes. Not on the site yet: everything so far runs in Python on the laptop.
+
+**Next, in order:**
+
+1. **Second shoot (David): about 100 new cards**, checklist in Phase 1, clips in `ml/data/videos/cards2`. Extract frames, pre-fill guesses, David confirms. Those cards join the locked test (about 140 cards); about 50 of them may instead go to corner-finder training.
+2. **Measure the go / no-go on the bigger test:** 98%+ right card after 3-5 frames, 90%+ right printing from the picture, 95%+ with the corner reading, under 1% wrong and confident.
+3. **Printing (Stage 2):** the 7% printing misses are same-art twins; hook up the existing corner reading (set code and number) for 2015+ frames, and the one-tap picker for the rest.
+4. **Export for the phone:** DINOv2 + head as one fp16 ONNX file (about 42 MB), the 128-number artwork catalog rebuilt with the head (about 7 MB), corner finder ONNX (about 3 MB); host them (Supabase Storage, 50 MB per file) and add the DINOv2 license text and credit line.
+5. **Scan lab (Phase 4):** run it in the browser worker with onnxruntime-web, cross-origin isolation headers on the scanner page only, frames pooled, auto-add when sure. Then David's verdict against ManaBox, and the collection scanner.
+6. **Corner finder fine-tune** on real frames from training cards (only if step 2 shows corners still cost points; snapping is the fallback, it already works without training).
+7. **Nightly catalog update** for new sets (Phase 5).
+
 ### Size budget (replaces the 5 MB recognizer and 14-28 MB catalog)
 
 | Part | Before | DINOv2, to be measured |
