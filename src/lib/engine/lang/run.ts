@@ -6,6 +6,7 @@
 
 import { chars, controllerOf, hasKeyword } from "../chars";
 import { addEffect, continuousFrom, type NewEffect } from "../effects";
+import { creatureTypeNamed } from "../creature-types";
 import { copiableValues } from "../layers";
 import { pmapSet } from "../pmap";
 import { planAutoPay, parseCost, payFromPool, addToPool, bundleOf, COLORS, type PayStep } from "../mana";
@@ -14,7 +15,7 @@ import { nextFloat, shuffled } from "../rng";
 import { ceaseToExist, freshStatus, maybeObj, nextDecisionId, obj, setObj, setSeat, setTapped } from "../state";
 import { addShield, createTokens, destroyObject, drawCard, gainLife, moveObject, putCounters, replaceEvent } from "../replace";
 import { flushTriggers } from "../triggers";
-import type { CardDef, Choice, Decision, DelayedTrigger, GameEvent, GameObject, GameState, ManaType, ObjectId, ProposedEvent, ReplacementInstance, Resolution, Seat, Task } from "../types";
+import type { CardDef, ChosenValues, Choice, Decision, DelayedTrigger, GameEvent, GameObject, GameState, ManaType, ObjectId, ProposedEvent, ReplacementInstance, Resolution, Seat, Task } from "../types";
 import { BLOCK_BY_NAME } from "./blocks";
 import { cantBeCountered, costParts, manaAbilitiesOf, manaPart } from "./abilities";
 import { apnap, charsOf, isObjRef, matches, numberOf, objIds, refKey, refsOf, seatOf, seatsOf, selectAll, test, topOfLibrary, valRefs, type EvalCtx } from "./eval";
@@ -840,6 +841,13 @@ const HANDLERS: Record<string, Handler> = {
       if (!("number" in answer) || !Number.isInteger(answer.number) || answer.number < min || answer.number > max) return `choose a whole number from ${min} to ${max}`;
       return { s, bind: { [a.as]: answer.number } };
     }
+    if (a.creatureType) {
+      // 205.3m: any one creature type; 607.2d: the source remembers it for "the chosen type"
+      if (!answer) return { s, ask: { decision: decision({ seat, kind: "chooseCreatureType", prompt: "Choose a creature type", default: { creatureType: likelyCreatureType(s, seat) } }), data: null } };
+      const t = "creatureType" in answer && typeof answer.creatureType === "string" ? creatureTypeNamed(answer.creatureType) : null;
+      if (!t) return `choose a creature type (205.3m), like { creatureType: "Elf" }`;
+      return { ...rememberChoice(s, ctx, { creatureType: t }), bind: { [a.as]: t } };
+    }
     if (a.color) {
       if (!answer) return { s, ask: { decision: decision({ seat, kind: "chooseColor", prompt: "Choose a color", default: { color: "W" } }), data: null } };
       if (!("color" in answer) || !COLORS.includes(answer.color as never)) return "choose a color";
@@ -1203,10 +1211,44 @@ function ruleEffectFrom(s: GameState, ctx: EvalCtx & { r: Resolution }, rule: Js
   return { ...continuousFrom(s, ctx, { duration: duration ?? null }, effectName(s, ctx)), parts: [{ layer: "rule", op: "rule", arg: rule }], ...(uses ? { uses } : {}) };
 }
 
+// Restrictions from a resolving spell or ability affect the objects found as it resolves (611.2c): "target
+// creature can't be blocked this turn" stays with that creature, and ends if it changes zones (400.7).
+const FROZEN_RULE_KEYS = ["cantAttack", "cantBlock", "cantAttackOrBlock", "cantBeBlocked", "doesntUntap", "blocking"];
+
 HANDLERS.ruleEffect = (s, ev, ctx, a) => {
-  const { duration, ...rule } = a;
+  const { duration, ...rule0 } = a;
+  const rule: JsonObject = { ...rule0 };
+  for (const k of FROZEN_RULE_KEYS) if (rule[k] !== undefined) rule[k] = { ids: objIds(refsOf(s, ctx, rule[k])) };
   return { s: addEffect(s, ev, ruleEffectFrom(s, ctx, rule, duration)) };
 };
+
+
+/** The default answer: the creature type that shows up most among the creature cards this player owns. */
+function likelyCreatureType(s: GameState, seat: Seat): string {
+  const n = new Map<string, number>();
+  for (const z of ["battlefield", "hand", "library", "graveyard", "command"] as const) {
+    const ids = z === "battlefield" || z === "command" ? s.zones[z] : s.zones[z][seat] ?? [];
+    for (const id of ids) {
+      const o = obj(s, id);
+      if (o.owner !== seat) continue;
+      const f = o.def.faces[0];
+      if (!f.types.includes("Creature")) continue;
+      for (const t of f.subtypes) if (creatureTypeNamed(t)) n.set(t, (n.get(t) ?? 0) + 1);
+    }
+  }
+  return [...n.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0] ?? "Human";
+}
+
+/**
+ * Notes a choice for "the chosen ..." (607.2d). Made as the source enters (614.12, in its replacement), it
+ * rides on the move so the new object has it; otherwise the source itself keeps it.
+ */
+function rememberChoice(s: GameState, ctx: EvalCtx & { r: Resolution }, values: ChosenValues): Out {
+  const e = s.resolving?.replacing?.event;
+  if (e && e.kind === "move" && e.object === ctx.self) return editEvent(s, ctx, (ev) => (ev.kind === "move" ? { event: { ...ev, opts: { ...ev.opts, chosen: { ...ev.opts.chosen, ...values } } } } : null));
+  const o = maybeObj(s, ctx.self);
+  return { s: o ? setObj(s, { ...o, chosen: { ...o.chosen, ...values } }) : s };
+}
 
 // 614.10: "skip your next [step]". The next time that player's step would begin, it doesn't.
 HANDLERS.skipStep = (s, ev, ctx, a) => {

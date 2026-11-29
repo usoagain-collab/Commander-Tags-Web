@@ -56,6 +56,16 @@ Printed facts (cost, types, P/T, colors) are NOT part of a script; the engine re
   lands' "costs {1} less for each ..."). "This spell costs {N} less" is a `cost` ability with `reduce` (and `if`);
   "[Spells] you cast cost {1} less" is a static effect `costReduction: { select, amount }`. Number expressions
   include `totalPower` and `greatestPower` over a selector.
+- **Restrictions, hand size, Phyrexian mana, creature types (engine 0.8.0):** "doesn't untap during your untap
+  step", "can't attack", "can't block", "can't attack or block", "can't be blocked" and "you have no maximum hand
+  size" are `ruleEffect`s: `{ doesntUntap: self }`, `{ cantAttack: ... }`, `{ cantBlock: ..., blocking?: ... }`
+  ("X can't block Y"), `{ cantAttackOrBlock: ... }`, `{ cantBeBlocked: ... }`, `{ noMaxHandSize: you }`. As a static
+  ability's effect they apply while the source is there; as a `ruleEffect` step with `duration: "endOfTurn"` they
+  are "this turn" (the objects are fixed as it resolves). `shroud` is a keyword. Phyrexian symbols (`{W/P}`,
+  `{G/U/P}`) go in mana costs as printed; the engine offers mana or 2 life. "As this enters, choose a creature
+  type" is a self replacement on entering with `with: [{ choose: { creatureType: true, as: "t" } }]` (more steps
+  may follow, like `enterWithCounters`); the selector `chosenType: true` means "of the chosen type". Not yet:
+  becoming the chosen type, mana that can only be spent on the chosen type, untapping in other players' untap steps.
 
 ## Naming missing blocks
 
@@ -63,17 +73,13 @@ Printed facts (cost, types, P/T, colors) are NOT part of a script; the engine re
 tally groups well. Reuse these names when they fit; make a new one only when none does:
 
 - `needs: commander color identity` (mana or choices limited to your commander's colors)
-- `needs: no maximum hand size`
 - `needs: mana an opponent's lands could make`
-- `needs: can't be blocked`
 - `needs: phase out`
 - `needs: cast from another zone` (permission to cast or play from library, exile, graveyard)
 - `needs: face-down cards` (morph, manifest, foretell)
 - `needs: repeat`
 - `needs: vote`
-- `needs: choose a creature type`
 - `needs: chosen card name`
-- `needs: tap restriction` (doesn't untap, can't attack or block)
 - `needs: damage redirection`
 - `needs: player keywords` (hexproof for players, etc.)
 - `needs: saga chapters`

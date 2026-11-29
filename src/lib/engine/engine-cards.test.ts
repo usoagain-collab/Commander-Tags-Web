@@ -141,6 +141,10 @@ function usage(script: CardScript): { blocks: Set<string>; keywords: Set<string>
       cost(a.additional);
       for (const m of a.modes?.options ?? []) steps(m.effect);
       if (a.kind === "mana") blocks.add("addMana");
+      // a keyword granted by a static ability counts too (Whispersilk Cloak's shroud)
+      if (a.kind === "static")
+        for (const e of (a.effects ?? []) as any[])
+          for (const g of [e?.continuous?.do?.gainAbility ?? []].flat() as any[]) if (typeof g?.keyword === "string") keywords.add(g.keyword);
       if (a.kind === "keyword") {
         keywords.add(a.keyword);
         steps(a.effect);
@@ -165,7 +169,7 @@ describe("the cards cover the language", () => {
     expect(CORE_BLOCKS.filter((b) => !used.has(b))).toEqual([]);
   });
   it(`uses all ${KEYWORD_NAMES.length} keywords`, () => {
-    expect(KEYWORD_NAMES.length).toBe(30);
+    expect(KEYWORD_NAMES.length).toBe(31); // the 30 of v1 plus shroud (0.8.0)
     expect(KEYWORD_NAMES.filter((k) => !kws.has(k))).toEqual([]);
   });
   it("uses only blocks the language has", () => {

@@ -112,6 +112,7 @@ export function placeObject(s0: GameState, ev: GameEvent[], id: ObjectId, to: Zo
     // 707.10f, 608.3f: a copy of a permanent spell becomes a token as it resolves.
     ...(o.isToken || (o.isCopy && to === "battlefield") ? { isToken: true } : {}),
     ...(opts.onAdventure ? { onAdventure: true } : {}),
+    ...(opts.chosen && to === "battlefield" ? { chosen: opts.chosen } : {}),
     ...(opts.keep ?? {}),
   };
   s = { ...s, nextObjectId: newId + 1, nextTimestamp: s.nextTimestamp + 1, objects: pmapSet(s.objects, newId, moved) };

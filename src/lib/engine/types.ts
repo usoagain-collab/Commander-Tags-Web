@@ -146,7 +146,12 @@ export type GameObject = {
    * shuffle forgets it for that library.
    */
   knownTo?: Seat[];
+  /** 607.2d: choices made for this object as it entered or resolved ("choose a creature type"), for "the chosen ...". */
+  chosen?: ChosenValues;
 };
+
+/** Values chosen for an object ("As this enters, choose a creature type"), kept until it changes zones (400.7). */
+export type ChosenValues = { creatureType?: string };
 
 // ---------- derived characteristics ----------
 
@@ -372,6 +377,8 @@ export type MoveOptions = {
   noLoyalty?: boolean;
   /** 614.1c, 611.2e: continuous effects made while replacing this move ("enter as a copy of"), applied as it enters. */
   effects?: Omit<ContinuousEffect, "id" | "timestamp" | "objects">[];
+  /** 614.12, 607.2d: what was chosen as it enters ("choose a creature type"); the new object keeps it. */
+  chosen?: ChosenValues;
 };
 
 /**
@@ -443,6 +450,8 @@ export type CastInProgress = {
   costObjects?: ObjectId[];
   /** Life and other non-mana costs, paid when the cast completes (601.2h). */
   lifeCost?: number;
+  /** 107.4f: life paid instead of mana for Phyrexian symbols (2 each), chosen at payment. */
+  phyrexianLife?: number;
   ready?: boolean; // every choice made; only payment is left
 };
 
@@ -528,8 +537,9 @@ export type SpecialKind =
   | "unlockRoom"; // 116.2m
 
 export type Choice =
-  | { pay: "auto" } // auto-pay: tap what's needed, then pay from the pool
-  | { pay: "pool" } // pay from the pool only
+  // 107.4f, 601.2b: `life` = how many Phyrexian symbols are paid with 2 life each; without it, as few as possible
+  | { pay: "auto"; life?: number } // auto-pay: tap what's needed, then pay from the pool
+  | { pay: "pool"; life?: number } // pay from the pool only
   | { pay: "decline" } // "unless that player pays": don't pay
   | { cancel: true }
   | { objects: ObjectId[] } // in order, when the order matters
@@ -542,6 +552,7 @@ export type Choice =
   | { pile: number }
   | { top: ObjectId[]; bottom: ObjectId[] } // scry, surveil: top first
   | { color: ManaType }
+  | { creatureType: string } // chooseCreatureType (205.3m)
   | { player: Seat }
   | { attacks: { attacker: ObjectId; target: Ref }[] } // 508.1
   | { blocks: { blocker: ObjectId; attacker: ObjectId }[] } // 509.1
@@ -616,6 +627,7 @@ export type DecisionKind =
   | "legendRule"
   | "arrange"
   | "chooseColor"
+  | "chooseCreatureType"
   | "chooseNumber"
   | "manualResolve";
 

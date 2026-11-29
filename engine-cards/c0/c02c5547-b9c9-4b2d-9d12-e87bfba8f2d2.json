@@ -1,0 +1,89 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "c02c5547-b9c9-4b2d-9d12-e87bfba8f2d2",
+  "name": "Herald's Horn",
+  "oracleHash": "79b1296489a296dc",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "replacement",
+          "self": true,
+          "replaces": {
+            "event": "enters",
+            "object": "self"
+          },
+          "with": [
+            {
+              "choose": {
+                "creatureType": true,
+                "as": "t"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "static",
+          "effects": [
+            {
+              "costReduction": {
+                "select": {
+                  "type": "creature",
+                  "chosenType": true
+                },
+                "amount": 1
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "upkeep",
+            "turnOf": "you"
+          },
+          "effect": [
+            {
+              "look": {
+                "top": 1,
+                "as": "seen"
+              }
+            },
+            {
+              "if": {
+                "exists": {
+                  "kind": "card",
+                  "zone": "library",
+                  "is": "$seen",
+                  "type": "creature",
+                  "chosenType": true
+                }
+              },
+              "then": [
+                {
+                  "may": {
+                    "prompt": "Reveal it and put it into your hand?",
+                    "do": [
+                      {
+                        "reveal": {
+                          "objects": "$seen"
+                        }
+                      },
+                      {
+                        "move": {
+                          "objects": "$seen",
+                          "to": "hand"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
