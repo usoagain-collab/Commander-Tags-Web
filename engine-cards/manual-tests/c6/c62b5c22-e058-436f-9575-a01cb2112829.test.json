@@ -1,0 +1,197 @@
+{
+  "card": "c62b5c22-e058-436f-9575-a01cb2112829",
+  "name": "Redirect Lightning",
+  "tests": [
+    {
+      "name": "pay 5 life: Swords to Plowshares moves from your creature to theirs",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Swords to Plowshares",
+              "Redirect Lightning"
+            ],
+            "battlefield": [
+              "Plains",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Swords to Plowshares"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "cast": "Redirect Lightning"
+        },
+        {
+          "targets": [
+            "Swords to Plowshares"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ],
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "life": [
+            35,
+            43
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Redirect Lightning",
+            "Swords to Plowshares"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a spell with no target isn't a legal target",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought",
+              "Redirect Lightning"
+            ],
+            "battlefield": [
+              "Island",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "cast": "Redirect Lightning"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Redirect Lightning"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "can't pay 5 life with 4 and no {2}: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Swords to Plowshares",
+              "Redirect Lightning"
+            ],
+            "battlefield": [
+              "Plains",
+              "Mountain",
+              "Grizzly Bears"
+            ],
+            "life": 4
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Swords to Plowshares"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "cast": "Redirect Lightning"
+        },
+        {
+          "targets": [
+            "Swords to Plowshares"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Redirect Lightning"
+          ]
+        },
+        {
+          "life": [
+            4,
+            40
+          ]
+        },
+        {
+          "stack": 1
+        }
+      ]
+    }
+  ]
+}

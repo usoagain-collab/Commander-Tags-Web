@@ -1,0 +1,178 @@
+{
+  "card": "8539f295-5d58-4436-a73a-b9277c4c7795",
+  "name": "Rampant Growth",
+  "tests": [
+    {
+      "name": "a basic land onto the battlefield tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rampant Growth"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Rampant Growth"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Island"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Island"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Island"
+          ],
+          "count": 3
+        },
+        {
+          "tapped": "Island"
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "event": "shuffle"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Rampant Growth"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a nonbasic land isn't offered",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rampant Growth"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Zagoth Triome",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Rampant Growth"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Swamp"
+              ],
+              "notChoices": [
+                "Zagoth Triome"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Swamp"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Swamp"
+          ],
+          "lacks": [
+            "Zagoth Triome"
+          ]
+        },
+        {
+          "tapped": "Swamp"
+        }
+      ]
+    },
+    {
+      "name": "no basic land: finds nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rampant Growth"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Zagoth Triome"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Rampant Growth"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    }
+  ]
+}

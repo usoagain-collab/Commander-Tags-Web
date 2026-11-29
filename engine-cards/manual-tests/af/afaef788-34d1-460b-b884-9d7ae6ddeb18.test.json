@@ -1,0 +1,221 @@
+{
+  "card": "afaef788-34d1-460b-b884-9d7ae6ddeb18",
+  "name": "Toxic Deluge",
+  "tests": [
+    {
+      "name": "pay 3 life: all creatures get -3/-3",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Toxic Deluge"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Toxic Deluge"
+        },
+        {
+          "x": 3
+        },
+        {
+          "check": [
+            {
+              "life": [
+                37,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Toxic Deluge"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "chars": "Big Colossus",
+          "power": 4,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "until end of turn; a creature arriving later isn't affected",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Toxic Deluge",
+              "Ornithopter"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Toxic Deluge"
+        },
+        {
+          "x": 2
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Ornithopter"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Big Colossus",
+              "power": 5,
+              "toughness": 5
+            },
+            {
+              "chars": "Ornithopter",
+              "power": 0,
+              "toughness": 2
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Ornithopter",
+          "power": 0,
+          "toughness": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "chars": "Big Colossus",
+          "power": 7,
+          "toughness": 7
+        },
+        {
+          "life": [
+            38,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "X can't be more than your life: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Toxic Deluge"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "life": 5
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Toxic Deluge"
+        },
+        {
+          "x": 6
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Toxic Deluge"
+          ]
+        },
+        {
+          "life": [
+            5,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

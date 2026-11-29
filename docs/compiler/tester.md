@@ -45,7 +45,8 @@ A work packet `engine-cards/work/batch-NN.json` with each card's `oracleId`, `na
 - Two or more triggers of one player at once ask for their order (`orderTriggers`; `passTo` stops there). Answer
   `{ "default": true }` to put them on the stack in printed order (the first goes on the stack first, so it resolves last).
 - A choice with only one way to answer (exactly as many candidates as must be chosen) is made for you: no
-  question comes, so don't send a `choose` for it.
+  question comes, so don't send a `choose` for it. Costs are the exception: what to sacrifice, discard or exile for a cost is
+  always asked, even with one candidate.
 - A cost question from "unless you pay" or "you may pay" is answered `{ "pay": "auto" }` or `{ "pay": "decline" }`,
   not yes/no. An instant or sorcery goes to the graveyard once it resolves.
 - After blocks, players get priority in the declare blockers step first; reach a damage assignment with

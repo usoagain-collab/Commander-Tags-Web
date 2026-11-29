@@ -1,0 +1,230 @@
+{
+  "card": "bcc6eece-75ea-494c-b33a-d4477d504e0b",
+  "name": "Sink into Stupor // Soporific Springs",
+  "tests": [
+    {
+      "name": "return an opponent's nonland permanent to its owner's hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sink into Stupor // Soporific Springs"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sink into Stupor"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Sink into Stupor"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "return an opponent's spell to their hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sink into Stupor // Soporific Springs"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Sink into Stupor"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Soporific Springs: pay 3 life, untapped, taps for {U}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sink into Stupor // Soporific Springs"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Sink into Stupor",
+          "face": 1
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Sink into Stupor",
+              "is": false
+            },
+            {
+              "life": [
+                37,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "mana": "Sink into Stupor"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1
+          }
+        },
+        {
+          "chars": "Sink into Stupor",
+          "name": "Soporific Springs",
+          "types": [
+            "Land"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Soporific Springs: don't pay, it enters tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sink into Stupor // Soporific Springs"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Sink into Stupor",
+          "face": 1
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Sink into Stupor"
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,161 @@
+{
+  "card": "6257c2fd-005f-41e3-8a72-af76df1eb134",
+  "name": "Terminate",
+  "tests": [
+    {
+      "name": "destroy target creature",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Terminate"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Terminate"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Terminate"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "it can't be regenerated",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Terminate"
+            ],
+            "battlefield": [
+              "Drudge Skeletons",
+              "Swamp",
+              "Swamp",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Drudge Skeletons",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Terminate"
+        },
+        {
+          "targets": [
+            "Drudge Skeletons"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Drudge Skeletons"
+          ]
+        },
+        {
+          "noEvent": "regenerated"
+        }
+      ]
+    },
+    {
+      "name": "only creatures can be targeted",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Terminate"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Terminate"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Terminate"
+          ]
+        }
+      ]
+    }
+  ]
+}

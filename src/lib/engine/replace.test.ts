@@ -124,10 +124,15 @@ describe("614: replacement effects", () => {
     do: [{ passTo: { seat: 0, step: "declareAttackers", decision: "declareAttackers" } }, { attack: { "Grizzly Bears": "player:1" } }, { passTo: { seat: 0, step: "declareAttackers" } }, { pass: true }, { cast: "Fog", seat: 1 }, { resolve: true }, { passTo: { decision: "orderReplacements" } }, { check: [{ decision: "orderReplacements", seat: 1 }] }, { replacement: "Fog" }, { passTo: { seat: 0, step: "end" } }],
     expect: [{ life: 40, seat: 1 }],
   });
-  example("614.8", "regeneration replaces destruction: Drudge Skeletons survives Wrath of God, tapped", {
-    setup: { seats: [{ hand: ["Wrath of God"], battlefield: ["Drudge Skeletons", "Swamp", ...M(4, "Plains")] }, { battlefield: ["Grizzly Bears"] }] },
-    do: [{ activate: "Drudge Skeletons" }, { resolve: true }, { cast: "Wrath of God" }, { resolve: true }],
+  example("614.8", "regeneration replaces destruction: Drudge Skeletons survives Supreme Verdict, tapped", {
+    setup: { seats: [{ hand: ["Supreme Verdict"], battlefield: ["Drudge Skeletons", "Swamp", ...M(2, "Plains"), ...M(2, "Island")] }, { battlefield: ["Grizzly Bears"] }] },
+    do: [{ activate: "Drudge Skeletons" }, { resolve: true }, { cast: "Supreme Verdict" }, { resolve: true }],
     expect: [{ zone: "battlefield", seat: 0, has: ["Drudge Skeletons"] }, { tapped: "Drudge Skeletons" }, { zone: "graveyard", seat: 1, has: ["Grizzly Bears"] }],
+  });
+  example("701.19c", "can't be regenerated: Wrath of God ignores Drudge Skeletons' shield", {
+    setup: { seats: [{ hand: ["Wrath of God"], battlefield: ["Drudge Skeletons", "Swamp", ...M(4, "Plains")] }, {}] },
+    do: [{ activate: "Drudge Skeletons" }, { resolve: true }, { cast: "Wrath of God" }, { resolve: true }],
+    expect: [{ zone: "graveyard", seat: 0, has: ["Drudge Skeletons", "Wrath of God"] }, { event: "regenerated", times: 0 }],
   });
   example("614.8", "a regeneration shield is used once", {
     setup: { seats: [{ hand: ["Wrath of God", "Stoke the Flames"], battlefield: ["Drudge Skeletons", "Swamp", ...M(4, "Plains"), ...M(4)] }, {}] },

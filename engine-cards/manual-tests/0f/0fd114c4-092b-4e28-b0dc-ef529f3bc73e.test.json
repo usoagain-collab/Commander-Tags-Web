@@ -1,0 +1,195 @@
+{
+  "card": "0fd114c4-092b-4e28-b0dc-ef529f3bc73e",
+  "name": "Jeska's Will",
+  "tests": [
+    {
+      "name": "first mode: {R} for each card in target opponent's hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Jeska's Will"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears",
+              "Forest",
+              "Hill Giant"
+            ]
+          },
+          {
+            "hand": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Jeska's Will"
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "player:1",
+                "player:2"
+              ],
+              "notChoices": [
+                "player:0"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 3
+          }
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Jeska's Will"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "second mode: exile the top three, and you may play them this turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Jeska's Will"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "library": [
+              "Ruby Golem",
+              "Grizzly Bears",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Jeska's Will"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Ruby Golem",
+                "Grizzly Bears",
+                "Forest"
+              ],
+              "count": 3
+            },
+            {
+              "librarySize": 1
+            }
+          ]
+        },
+        {
+          "cast": "Ruby Golem"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears",
+            "Forest"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "without a commander you can't choose both modes",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Jeska's Will"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "hand": [
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Jeska's Will"
+        },
+        {
+          "refused": {
+            "modes": [
+              0,
+              1
+            ]
+          }
+        }
+      ],
+      "expect": []
+    }
+  ]
+}

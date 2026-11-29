@@ -506,7 +506,7 @@ const HANDLERS: Record<string, Handler> = {
     for (const id of onField(s0, objectsArg(s0, ctx, a))) {
       if (!maybeObj(s, id) || hasKeyword(s, id, "indestructible")) continue;
       let nid: ObjectId | null;
-      [s, nid] = destroyObject(s, ev, id);
+      [s, nid] = destroyObject(s, ev, id, !!a.noRegenerate);
       if (nid !== null) moved.push(nid);
     }
     return { s, bind: bindAs(a, asRefs(moved)) };

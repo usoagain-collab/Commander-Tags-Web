@@ -1,0 +1,156 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "69872a9a-fe54-4e58-940c-89395af71acd",
+  "name": "Finale of Devastation",
+  "oracleHash": "8084fcbf71cb4765",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "spell",
+          "effect": [
+            {
+              "may": {
+                "prompt": "Search your library?",
+                "as": "lib",
+                "do": [
+                  {
+                    "search": {
+                      "select": {
+                        "type": "creature",
+                        "manaValue": {
+                          "<=": {
+                            "x": true
+                          }
+                        }
+                      },
+                      "max": 1,
+                      "as": "fromLib"
+                    }
+                  },
+                  {
+                    "if": {
+                      "compare": [
+                        {
+                          "count": "$fromLib"
+                        },
+                        "==",
+                        0
+                      ]
+                    },
+                    "then": [
+                      {
+                        "search": {
+                          "zone": "graveyard",
+                          "select": {
+                            "type": "creature",
+                            "manaValue": {
+                              "<=": {
+                                "x": true
+                              }
+                            }
+                          },
+                          "max": 1,
+                          "as": "fromYard"
+                        }
+                      },
+                      {
+                        "move": {
+                          "objects": "$fromYard",
+                          "to": "battlefield"
+                        }
+                      }
+                    ],
+                    "else": [
+                      {
+                        "move": {
+                          "objects": "$fromLib",
+                          "to": "battlefield"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "not": "$lib"
+              },
+              "then": [
+                {
+                  "search": {
+                    "zone": "graveyard",
+                    "select": {
+                      "type": "creature",
+                      "manaValue": {
+                        "<=": {
+                          "x": true
+                        }
+                      }
+                    },
+                    "max": 1,
+                    "as": "fromYard"
+                  }
+                },
+                {
+                  "move": {
+                    "objects": "$fromYard",
+                    "to": "battlefield"
+                  }
+                }
+              ]
+            },
+            {
+              "if": "$lib",
+              "then": [
+                {
+                  "shuffle": "you"
+                }
+              ]
+            },
+            {
+              "if": {
+                "compare": [
+                  {
+                    "x": true
+                  },
+                  ">=",
+                  10
+                ]
+              },
+              "then": [
+                {
+                  "continuous": {
+                    "affects": {
+                      "select": {
+                        "type": "creature",
+                        "controller": "you"
+                      }
+                    },
+                    "do": {
+                      "modifyPT": [
+                        {
+                          "x": true
+                        },
+                        {
+                          "x": true
+                        }
+                      ],
+                      "gainAbility": [
+                        {
+                          "keyword": "haste"
+                        }
+                      ]
+                    },
+                    "duration": "endOfTurn"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

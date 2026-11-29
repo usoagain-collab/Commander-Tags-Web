@@ -1,0 +1,177 @@
+{
+  "card": "365548fb-5acc-4a8a-b20b-26d28b7d029f",
+  "name": "Village Rites",
+  "tests": [
+    {
+      "name": "sacrifice a creature: draw two",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Village Rites"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Village Rites"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            },
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Swamp"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Village Rites"
+          ]
+        },
+        {
+          "librarySize": 8
+        }
+      ]
+    },
+    {
+      "name": "an artifact that isn't a creature can't be sacrificed",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Village Rites"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Trinket",
+              "Ornithopter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Village Rites"
+        },
+        {
+          "choose": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "handSize": 2
+        }
+      ]
+    },
+    {
+      "name": "no creature: the cast rolls back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Village Rites"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Village Rites"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Village Rites"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    }
+  ]
+}

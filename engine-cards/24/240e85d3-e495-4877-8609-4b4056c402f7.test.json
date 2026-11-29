@@ -1,0 +1,209 @@
+{
+  "card": "240e85d3-e495-4877-8609-4b4056c402f7",
+  "name": "Victimize",
+  "tests": [
+    {
+      "name": "sacrifice a creature, return the two chosen cards tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Victimize"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Savannah Lions"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Ancient Dragon",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Victimize"
+        },
+        {
+          "targets": [
+            "Hill Giant",
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "tapped": "Hill Giant"
+        },
+        {
+          "tapped": "Ancient Dragon"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Savannah Lions",
+            "Grizzly Bears",
+            "Victimize"
+          ],
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "no creature to sacrifice: nothing returns",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Victimize"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Ancient Dragon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Victimize"
+        },
+        {
+          "targets": [
+            "Hill Giant",
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Ancient Dragon",
+            "Victimize"
+          ],
+          "count": 3
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [],
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "only creature cards in your own graveyard can be targeted",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Victimize"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Savannah Lions"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Grizzly Bears",
+              "Trinket"
+            ]
+          },
+          {
+            "graveyard": [
+              "Ancient Dragon"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Victimize"
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Hill Giant",
+            "Grizzly Bears"
+          ],
+          "notChoices": [
+            "Trinket",
+            "Ancient Dragon"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "needs two targets: one creature card isn't enough",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Victimize"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Savannah Lions"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Victimize"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Victimize"
+          ]
+        }
+      ]
+    }
+  ]
+}

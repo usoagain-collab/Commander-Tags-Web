@@ -333,6 +333,8 @@ function candidates(s: GameState, p: ProposedEvent): Candidate[] {
   if (entering) consider(asEntering(obj(s, subject!), p), "battlefield", true);
 
   for (const r of s.replacements) {
+    // 701.19c: "can't be regenerated" means regeneration shields don't apply to this destruction.
+    if (p.kind === "destroy" && p.noRegenerate && JSON.stringify(r.with).includes("\"__regenerated\"")) continue;
     const ctx: EvalCtx = { controller: r.controller, self: r.source, vars: r.vars, x: 0, castWith: [], moved: r.moved };
     const hit = matchEvent(s, ctx, r.replaces as Record<string, any>, p);
     if (!hit) continue;
@@ -533,8 +535,8 @@ function enterWithCounters(s0: GameState, ev: GameEvent[], id: ObjectId, counter
 }
 
 /** 701.8: destroys a permanent (after replacement effects such as regeneration, 614.8). Returns its new id, or null. */
-export function destroyObject(s0: GameState, ev: GameEvent[], id: ObjectId): [GameState, ObjectId | null] {
-  const [s, p] = replaceEvent(s0, ev, { kind: "destroy", object: id });
+export function destroyObject(s0: GameState, ev: GameEvent[], id: ObjectId, noRegenerate = false): [GameState, ObjectId | null] {
+  const [s, p] = replaceEvent(s0, ev, noRegenerate ? { kind: "destroy", object: id, noRegenerate } : { kind: "destroy", object: id });
   if (!p || !maybeObj(s, id) || obj(s, id).zone !== "battlefield") return [s, null];
   return moveObject(s, ev, id, "graveyard");
 }

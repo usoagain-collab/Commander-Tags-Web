@@ -11,6 +11,8 @@
 //                                         report; --push also upserts card_script_status (SUPABASE_DB_URL)
 //   npm run compiler -- tidy              after a batch: work/*.manual.json into manual.json, manual cards'
 //                                         tests to manual-tests/
+//   npm run compiler -- spot [N] [--seed S]  N random passing cards for the hands-on spot check
+//                                         (docs/compiler/spot-check.md)
 //   npm run compiler -- api [N]           writer and tester passes through the Anthropic API (ANTHROPIC_API_KEY);
 //                                         not for use until David approves the API bill (docs/engine-terms.md)
 import { createHash } from "node:crypto";
@@ -180,6 +182,15 @@ async function check(args: string[]) {
  * After a batch: adds the writers' work/*.manual.json records to manual.json, and moves the tester's games for manual cards to manual-tests/, kept for when the
  * missing blocks land. A manual card's script, if one was left behind, is removed.
  */
+/** Missing-block names that writers spelled two ways: the tally counts them as one. */
+const ALIASES: Record<string, string> = {
+  "needs: mana ability with an effect": "needs: mana ability with an extra effect",
+  "needs: X in activated ability costs": "needs: X in activated costs",
+  "needs: copy spell trigger": "needs: copy a spell trigger",
+  "needs: look at the top of your library any time": "needs: look at the top card any time",
+  "needs: change targets": "needs: change the target of a spell or ability",
+};
+
 function tidy() {
   const manualFile = join(ROOT, "manual.json");
   const manual: ManualRecord[] = readJson(manualFile, []);
@@ -201,9 +212,48 @@ function tidy() {
     }
     if (existsSync(script)) rmSync(script);
   }
-  const out = [...byId.values()].sort((a, b) => a.name.localeCompare(b.name));
+  const out = [...byId.values()]
+    .map((m) => ({ ...m, missing: [...new Set(m.missing.map((x) => ALIASES[x] ?? x))] }))
+    .sort((a, b) => a.name.localeCompare(b.name));
   writeJson(manualFile, out);
   console.log(`manual.json: ${out.length} cards; ${moved} test files moved to manual-tests/`);
+}
+
+/**
+ * The hands-on gate (tab 7): N random automated cards from the queue (seeded, so the same sheet comes back), each
+ * with its rules text, its script and the names of its test games, for a person to read against the rules and
+ * rulings. Writes docs/compiler/spot-check.md.
+ */
+function spot(args: string[]) {
+  const n = Number(args.find((a) => /^\d+$/.test(a)) ?? 25);
+  const seedAt = args.indexOf("--seed");
+  let seed = seedAt >= 0 ? Number(args[seedAt + 1]) : 6;
+  const rand = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+  const { queue, printed, scripts, suites } = readAll();
+  const inQueue = new Set(queue.map((q) => q.oracleId));
+  const passing = checkAll().filter((r) => r.status === "automated" && inQueue.has(r.oracleId));
+  const picks: CardResult[] = [];
+  const left = [...passing];
+  while (picks.length < n && left.length) picks.push(left.splice(Math.floor(rand() * left.length), 1)[0]);
+  picks.sort((a, b) => a.name.localeCompare(b.name));
+  const byId = new Map(printed.map((p) => [p.oracleId, p]));
+  const out = [
+    "# Card compiler spot check (PR 6)",
+    "",
+    `${picks.length} cards picked at random from the ${passing.length} that pass (seed ${seedAt >= 0 ? args[seedAt + 1] : 6}). For each: read the`,
+    "rules text and the card's Scryfall rulings, then the script and the tests. Mark it right or wrong; a wrong card",
+    "gets a test that would have caught it. Gate: at most 1 wrong.",
+    "",
+  ];
+  picks.forEach((r, i) => {
+    const p = byId.get(r.oracleId)!;
+    out.push(`## ${i + 1}. ${p.name}`, "", `Scryfall: https://scryfall.com/search?q=oracleid%3A${p.oracleId}`, "");
+    for (const f of p.faces) out.push(`**${f.name}** ${f.manaCost ?? ""} · ${f.typeLine}`, "", "> " + (f.oracleText ?? "(no rules text)").replace(/\n/g, "\n> "), "");
+    out.push("Tests:", ...(suites.get(r.oracleId)?.tests ?? []).map((t) => `- ${t.name}${t.pending ? " (pending)" : ""}`), "");
+    out.push("<details><summary>Script</summary>", "", "```json", JSON.stringify((scripts.get(r.oracleId) as { faces: unknown }).faces, null, 1), "```", "</details>", "", "Right / wrong: ____", "");
+  });
+  writeFileSync(join(ROOT, "../docs/compiler/spot-check.md"), out.join("\n"));
+  console.log(`docs/compiler/spot-check.md: ${picks.length} cards`);
 }
 
 const [cmd, ...rest] = process.argv.slice(2);
@@ -212,10 +262,11 @@ const commands: Record<string, (a: string[]) => unknown> = {
   next,
   check,
   tidy,
+  spot,
   api: async (a) => (await import("./api-runner.mts")).runApi(a),
 };
 if (!commands[cmd]) {
-  console.log("Usage: npm run compiler -- export [N] | export --from <file> | next [N] | check [--push] | tidy | api [N]");
+  console.log("Usage: npm run compiler -- export [N] | export --from <file> | next [N] | check [--push] | tidy | spot [N] | api [N]");
   process.exit(1);
 }
 await commands[cmd](rest);

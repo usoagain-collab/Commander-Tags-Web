@@ -1,0 +1,234 @@
+{
+  "card": "28b46183-c62f-47b1-9fee-3ba148202cab",
+  "name": "Crop Rotation",
+  "tests": [
+    {
+      "name": "sacrifice a land as a cost; any land card onto the battlefield untapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Crop Rotation"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Plains",
+              "Bojuka Bog",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Crop Rotation"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Island"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "search"
+            },
+            {
+              "choices": [
+                "Plains",
+                "Bojuka Bog",
+                "Mountain"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Island",
+            "Crop Rotation"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Plains"
+          ],
+          "count": 2
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "the land tapped for its mana can be the one sacrificed",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Crop Rotation"
+            ],
+            "battlefield": [
+              "Forest"
+            ],
+            "library": [
+              "Plains",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Forest"
+        },
+        {
+          "cast": "Crop Rotation"
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Mountain"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Crop Rotation"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mountain"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "a nonbasic land card can be found",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Crop Rotation"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island"
+            ],
+            "library": [
+              "Bojuka Bog",
+              "Plains"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Crop Rotation"
+        },
+        {
+          "choose": [
+            "Island"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Bojuka Bog"
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Bojuka Bog"
+          ]
+        },
+        {
+          "tapped": "Bojuka Bog"
+        },
+        {
+          "zone": "exile",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}
