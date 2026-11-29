@@ -16,7 +16,8 @@ import type { Action, CardDef, Choice, GameEvent, GameObject, GameState, ObjectI
 
 export type CardTests = { card: string; tests: Scenario[] };
 export type Scenario = { name: string; pending?: string; setup: Setup; do?: Move[]; expect?: Check[] };
-type Entry = string | { card: string; tapped?: boolean; sick?: boolean; counters?: Record<string, number>; face?: number; attachedTo?: string; onAdventure?: boolean };
+// chosenType: a permanent already on the battlefield with "the chosen creature type" set (607.2d)
+type Entry = string | { card: string; tapped?: boolean; sick?: boolean; counters?: Record<string, number>; face?: number; attachedTo?: string; onAdventure?: boolean; chosenType?: string };
 type SeatSetup = { hand?: Entry[]; battlefield?: Entry[]; graveyard?: Entry[]; exile?: Entry[]; library?: Entry[]; life?: number };
 type Setup = { seats: SeatSetup[]; active?: Seat; seed?: number };
 type Move = Record<string, any>;
@@ -98,7 +99,13 @@ function build(pool: CardPool, setup: Setup): GameState {
       let id: ObjectId;
       [s, id] = moveObject(s, ev, ids[i], x.z, { controller: seat, tapped: !!opts.tapped, upFace: opts.face ?? 0, onAdventure: !!opts.onAdventure });
       const o = pmapGet(s.objects, id)!;
-      s = setObj(s, { ...o, summoningSick: !!opts.sick && x.z === "battlefield", counters: { ...o.counters, ...(opts.counters ?? {}) }, ...(opts.face ? { status: { ...o.status, transformed: o.def.layout === "transform" } } : {}) });
+      s = setObj(s, {
+        ...o,
+        summoningSick: !!opts.sick && x.z === "battlefield",
+        counters: { ...o.counters, ...(opts.counters ?? {}) },
+        ...(opts.face ? { status: { ...o.status, transformed: o.def.layout === "transform" } } : {}),
+        ...(opts.chosenType ? { chosen: { creatureType: opts.chosenType } } : {}),
+      });
       placed.push({ seat, id, e: x.e });
     });
     if (seats[seat].life !== undefined) s = setSeat(s, seat, { life: seats[seat].life! });
@@ -120,9 +127,20 @@ function build(pool: CardPool, setup: Setup): GameState {
 
 // ---------------------------------------------------------------- moves
 
-function find(s: GameState, name: string, seat: Seat, zonesToLook: string[]): ObjectId {
+function find(s: GameState, name: string, seat: Seat, zonesToLook: string[], prefer?: (id: ObjectId) => boolean): ObjectId {
   const [n, at] = name.split("@");
   const owner = at === undefined ? seat : Number(at);
+  // { mana: "Island" } three times taps three Islands: an untapped one is picked first
+  if (prefer) {
+    for (const z of zonesToLook) {
+      const ids = z === "battlefield" || z === "stack" || z === "exile" ? s.zones[z] : (s.zones as any)[z][owner] ?? [];
+      for (const id of ids) {
+        const o = pmapGet(s.objects, id)!;
+        const mine = z === "battlefield" ? chars(s, id).controller === owner : o.owner === owner;
+        if (mine && named(o, n) && prefer(id)) return id;
+      }
+    }
+  }
   for (const z of zonesToLook) {
     const ids = z === "battlefield" || z === "stack" || z === "exile" ? s.zones[z] : (s.zones as any)[z][owner] ?? [];
     for (const id of ids) {
@@ -191,7 +209,9 @@ function answerOf(s: GameState, m: Move): Choice | null {
   if ("x" in m) return { number: m.x };
   if ("number" in m) return { number: m.number };
   if ("yes" in m) return { yes: m.yes, ...(m.always ? { always: true } : {}) };
-  if ("pay" in m) return { pay: m.pay };
+  // { pay: "auto", life: 1 }: one Phyrexian symbol paid with 2 life (107.4f)
+  if ("pay" in m) return { pay: m.pay, ...(m.life !== undefined ? { life: m.life } : {}) };
+  if ("creatureType" in m) return { creatureType: m.creatureType };
   if ("divide" in m) return { amounts: m.divide };
   if ("piles" in m) return { piles: (m.piles as string[][]).map((p) => idsFor(s, p, d.candidates ?? [])) };
   if ("pile" in m) return { pile: m.pile };
@@ -214,7 +234,7 @@ function actionOf(s: GameState, m: Move, seat: Seat): Action | null {
   if ("cast" in m) return { kind: "cast", object: find(s, m.cast, seat, ["hand", "graveyard", "exile"]), ...(m.face !== undefined ? { face: m.face } : {}), ...(m.via ? { via: m.via } : {}) };
   if ("play" in m) return { kind: "playLand", object: find(s, m.play, seat, ["hand"]), ...(m.face !== undefined ? { face: m.face } : {}) };
   if ("activate" in m) return { kind: "activate", object: find(s, m.activate, seat, ["battlefield", "hand", "graveyard"]), ability: m.ability ?? 0 };
-  if ("mana" in m) return { kind: "activateMana", object: find(s, m.mana, seat, ["battlefield"]), ability: m.ability ?? 0, ...(m.color ? { color: m.color } : {}) };
+  if ("mana" in m) return { kind: "activateMana", object: find(s, m.mana, seat, ["battlefield"], (id) => !pmapGet(s.objects, id)!.status.tapped), ability: m.ability ?? 0, ...(m.color ? { color: m.color } : {}) };
   if ("pass" in m) return { kind: "pass" };
   if ("concede" in m) return { kind: "concede" };
   return null;
@@ -237,7 +257,14 @@ function play(s0: GameState, m: Move, events: GameEvent[], failures: string[], w
 
   if (m.refused) {
     const inner = m.refused as Move;
-    const action = actionOf(s, inner, seat) ?? { kind: "answer" as const, decision: d.id, choice: answerOf(s, inner)! };
+    let action: Action;
+    try {
+      action = actionOf(s, inner, seat) ?? { kind: "answer" as const, decision: d.id, choice: answerOf(s, inner)! };
+    } catch (err) {
+      // a choice the decision doesn't even offer (a creature that can't block) is refused already
+      if (/isn't among the choices/.test(String(err))) return s;
+      throw err;
+    }
     const r = step(s, seat, action);
     if (!r.error) failures.push(`${where}: expected a refusal, but it was accepted`);
     else if (m.match && !new RegExp(m.match, "i").test(r.error)) failures.push(`${where}: refused with "${r.error}", expected /${m.match}/`);

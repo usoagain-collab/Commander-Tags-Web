@@ -146,11 +146,13 @@ export const BLOCKS: BlockDef[] = [
       opponent: f("bool"),
       number: f("count"),
       color: f("bool"),
+      // 205.3m, 607.2d: "choose a creature type"; binds the type, and the source remembers it as "the chosen type"
+      creatureType: f("bool"),
       player: f("player"),
       prompt: f("string"),
       as: f("bind", true),
     },
-    { oneOf: ["from", "select", "opponent", "number", "color"] },
+    { oneOf: ["from", "select", "opponent", "number", "color", "creatureType"] },
   ),
   block("splitPiles", "choices", "700.3", "now", { objects: f("objects", true), player: f("player"), piles: f("number"), as: f("bind", true) }),
   block("choosePile", "choices", "700.3", "now", { from: f("objects", true), player: f("player"), as: f("bind", true), other: f("bind") }),
@@ -260,7 +262,7 @@ export type KeywordDef = {
 
 const kw = (rule: string, runs: Runs, what: string, fields: Record<string, Field> = {}): KeywordDef => ({ rule, runs, what, fields });
 
-/** The 30 keywords of dg-card/1 v1 (docs/card-language.md, "Keywords"). */
+/** The keywords of dg-card/1: the 30 of v1 (docs/card-language.md, "Keywords"), plus shroud (engine 0.8.0). */
 export const KEYWORDS: Record<string, KeywordDef> = {
   flying: kw("702.9", "now", "can be blocked only by creatures with flying or reach (702.9b)"),
   "first strike": kw("702.7", "now", "deals combat damage in a first-strike damage step (510.4)"),
@@ -273,7 +275,7 @@ export const KEYWORDS: Record<string, KeywordDef> = {
   reach: kw("702.17", "now", "can block creatures with flying (702.17b)"),
   menace: kw("702.111", "now", "can't be blocked except by two or more creatures (702.111b)"),
   hexproof: kw("702.11", "now", "opponents' spells and abilities can't target it"),
-  shroud: kw("702.18", "now", "no spell or ability can target it"),
+  shroud: kw("702.18", "now", "no spell or ability can target it (702.18a)"),
   indestructible: kw("702.12", "now", "destroy and lethal damage don't put it in the graveyard"),
   flash: kw("702.8", "now", "cast any time you could cast an instant"),
   defender: kw("702.3", "now", "can't attack (702.3b)"),

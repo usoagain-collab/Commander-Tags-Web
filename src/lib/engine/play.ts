@@ -9,7 +9,8 @@
 
 import { castableFaces } from "./cards";
 import { chars, controllerOf, hasKeyword, rulesInForce } from "./chars";
-import { addGeneric, costWithX, isFreeCost, parseCost, payFromPool, planAutoPay, poolTotal, type ManaSource } from "./mana";
+import { ruleCovers } from "./restrictions";
+import { addGeneric, costWithX, isFreeCost, parseCost, payFromPool, phyrexianCount, planAutoPay, poolTotal, withPhyrexianLife, type ManaSource } from "./mana";
 import { pmapSet } from "./pmap";
 import { activatableAt, activatedAbilitiesOf, costAbilities, costParts, faceKeyword, manaAbilitiesOf, manaPart, spellAbility, triggerAt, type Activatable, type CostPart, type TriggerDef } from "./lang/abilities";
 import { charsOf, matches, numberOf, refKey, selectAll, test, valRefs, type EvalCtx } from "./lang/eval";
@@ -170,14 +171,6 @@ export function castActions(s: GameState, seat: Seat): Action[] {
     if (o.isCommander && o.owner === seat) for (const face of castableFaces(o.def)) tryCast(id, face);
   }
   return out;
-}
-
-/** Is `seat` one of the players a rule change names, from its controller's point of view? */
-function ruleCovers(who: unknown, controller: Seat, seat: Seat): boolean {
-  if (who === "opponent" || who === "opponents") return seat !== controller;
-  if (who === "you") return seat === controller;
-  if (typeof who === "number") return seat === who;
-  return who === "each" || who === "any" || who === true;
 }
 
 export function castRefusal(s: GameState, seat: Seat, id: ObjectId, face?: number, via?: string): string | null {
@@ -400,10 +393,8 @@ export function planFor(s: GameState, o: GameObject, c: { seat: Seat; face: numb
   collectTargets(s, ctx, effect, raw);
   const specs = raw.map((t): TargetSpec => {
     const n = t.count;
-    // { min, max } is a range ("up to"); any other number expression ({ x: true } for "X target creatures") is exact
-    const range = n !== null && typeof n === "object" && !Array.isArray(n) && ("min" in n || "max" in n);
-    const min = n === undefined ? 1 : range ? numberOf(s, ctx, n.min ?? 0) : numberOf(s, ctx, n);
-    const max = n === undefined ? 1 : range ? numberOf(s, ctx, n.max ?? n.min ?? 1) : min;
+    const min = n === undefined ? 1 : typeof n === "object" ? numberOf(s, ctx, n.min ?? 0) : numberOf(s, ctx, n);
+    const max = n === undefined ? 1 : typeof n === "object" ? numberOf(s, ctx, n.max ?? n.min ?? 1) : min;
     return { id: t.id, select: t.select, min, max, divide: t.divide === undefined ? undefined : numberOf(s, ctx, t.divide), differentFrom: t.differentFrom, prompt: t.prompt };
   });
   return { modes, kicker, hasX, effect, specs };
@@ -420,7 +411,7 @@ function collectTargets(s: GameState, ctx: EvalCtx, steps: Step[], out: any[]) {
   }
 }
 
-/** 115, 702.11b, 702.16b, 702.18a: can this be chosen as a target of the spell or ability? */
+/** 115, 702.11b, 702.16b: can this be chosen as a target of the spell or ability? */
 export function legalTarget(s: GameState, ctx: EvalCtx, stackObj: ObjectId, spec: { select: any; differentFrom?: Json }, ref: Ref): boolean {
   if (!matches(s, ctx, ref, spec.select)) return false;
   if ("o" in ref) {
@@ -429,7 +420,8 @@ export function legalTarget(s: GameState, ctx: EvalCtx, stackObj: ObjectId, spec
     // 113.6: a permanent card's hexproof and protection work only on the battlefield
     const onField = maybeObj(s, ref.o)?.zone === "battlefield";
     if (onField && c.keywords.some((k) => k.keyword === "hexproof") && c.controller !== ctx.controller) return false;
-    if (onField && c.keywords.some((k) => k.keyword === "shroud")) return false; // 702.18a
+    // 702.18a: shroud: it can't be the target of spells or abilities, its controller's included
+    if (onField && c.keywords.some((k) => k.keyword === "shroud")) return false;
     const src = charsOf(s, ctx.self);
     if (onField && src && protectedFrom(c.keywords, src.colors)) return false;
   }
@@ -682,13 +674,13 @@ export function answerCast(s0: GameState, ev: GameEvent[], choice: Choice): Game
 
 export function askPayment(s0: GameState): GameState {
   const c = s0.casting!;
-  const cost = parseCost(c.cost);
   const pool = s0.seats[c.seat].pool;
   const sources = paySources(s0, c);
   const options: Action[] = [];
   const [, nextId] = nextDecisionId(s0);
-  if (planAutoPay(pool, cost, sources)) options.push({ kind: "answer", decision: nextId, choice: { pay: "auto" } });
-  if (payFromPool(pool, cost)) options.push({ kind: "answer", decision: nextId, choice: { pay: "pool" } });
+  const ways = phyrexianWays(s0, c);
+  if (ways.some((k) => planAutoPay(pool, parseCost(withPhyrexianLife(c.cost, k)), sources))) options.push({ kind: "answer", decision: nextId, choice: { pay: "auto" } });
+  if (ways.some((k) => payFromPool(pool, parseCost(withPhyrexianLife(c.cost, k))))) options.push({ kind: "answer", decision: nextId, choice: { pay: "pool" } });
   options.push(...manaActions(s0, c.seat).filter((a) => a.kind === "activateMana" && !reservedForCost(s0, c).includes(a.object)));
   return ask(s0, { kind: "payCost", prompt: `Pay ${c.cost} for ${chars(s0, c.object).name}`, options, default: { pay: "auto" } });
 }
@@ -724,18 +716,39 @@ export function rollback(s: GameState, ev: GameEvent[], reason: string): GameSta
   return c.checkpoint;
 }
 
-function payOrRollback(s: GameState, ev: GameEvent[], choice: Choice): GameState | string {
-  const c = s.casting!;
-  if (!("pay" in choice) || choice.pay === "decline") return rollback(s, ev, "no payment given");
-  const cost = parseCost(c.cost);
-  const pool = s.seats[c.seat].pool;
+/**
+ * 107.4f, 601.2b: the ways to split a cost's Phyrexian symbols between mana and life: how many are paid with
+ * 2 life each, fewest first (so auto-pay prefers mana). 119.4: only as much life as the player has.
+ */
+function phyrexianWays(s: GameState, c: CastInProgress): number[] {
+  const n = phyrexianCount(c.cost);
+  const lifeCost = costPartsOf(s, c, obj(s, c.object)).reduce((t, p) => t + ("payLife" in p ? Number(p.payLife) : 0), 0);
+  const out: number[] = [];
+  for (let k = 0; k <= n; k++) if (k === 0 || 2 * k + lifeCost <= s.seats[c.seat].life) out.push(k);
+  return out;
+}
+
+function payOrRollback(s0: GameState, ev: GameEvent[], choice: Choice): GameState | string {
+  const c0 = s0.casting!;
+  if (!("pay" in choice) || choice.pay === "decline") return rollback(s0, ev, "no payment given");
+  const pool = s0.seats[c0.seat].pool;
+  const n = phyrexianCount(c0.cost);
+  if (choice.life !== undefined && (!Number.isInteger(choice.life) || choice.life < 0 || choice.life > n)) return `life: how many of the ${n} Phyrexian symbols to pay with 2 life each (0 to ${n})`;
+  const ways = choice.life !== undefined ? phyrexianWays(s0, c0).filter((k) => k === choice.life) : phyrexianWays(s0, c0);
+  if (!ways.length) return rollback(s0, ev, `you can't pay ${2 * (choice.life ?? 0)} life`);
+  // The cost left once the chosen Phyrexian symbols are paid with life; the life is paid with the rest (601.2h).
+  const paying = (k: number): GameState => ({ ...s0, casting: { ...c0, cost: withPhyrexianLife(c0.cost, k), ...(k ? { phyrexianLife: 2 * k } : {}) } });
   if (choice.pay === "pool") {
-    if (!payFromPool(pool, cost)) return rollback(s, ev, `can't pay ${c.cost} from the mana pool`);
-    return completeCast(s, ev, []);
+    const k = ways.find((x) => payFromPool(pool, parseCost(withPhyrexianLife(c0.cost, x))));
+    if (k === undefined) return rollback(s0, ev, `can't pay ${c0.cost} from the mana pool`);
+    return completeCast(paying(k), ev, []);
   }
-  const plan = planAutoPay(pool, cost, paySources(s, c));
-  if (!plan) return rollback(s, ev, `can't pay ${c.cost}`);
-  return completeCast(s, ev, plan);
+  for (const k of ways) {
+    const s = paying(k);
+    const plan = planAutoPay(pool, parseCost(s.casting!.cost), paySources(s, s.casting!));
+    if (plan) return completeCast(s, ev, plan);
+  }
+  return rollback(s0, ev, `can't pay ${c0.cost}`);
 }
 
 /** Pays everything (601.2h), puts the finished spell or ability in place, and gives priority back (601.2i). */
@@ -757,6 +770,11 @@ export function completeCast(s0: GameState, ev: GameEvent[], plan: ReturnType<ty
     ev.push({ type: "manaSpent", seat: c.seat, mana: spent });
   }
   s = setSeat(s, c.seat, { pool: after });
+  if (c.phyrexianLife) {
+    // 107.4f: 2 life for each Phyrexian symbol paid that way
+    s = setSeat(s, c.seat, { life: s.seats[c.seat].life - c.phyrexianLife });
+    ev.push({ type: "lifeLoss", seat: c.seat, amount: c.phyrexianLife });
+  }
   s = payNonMana(s, ev, c);
   let o = obj(s, c.object);
   o = { ...o, targets: c.targets, divide: c.divide };

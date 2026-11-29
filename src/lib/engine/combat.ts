@@ -10,6 +10,7 @@
 import { chars, hasKeyword } from "./chars";
 import { apnap } from "./lang/eval";
 import { dealDamage, protectedFrom } from "./lang/run";
+import { blockAllowed, restricted } from "./restrictions";
 import { RULES } from "./rules-refs";
 import { maybeObj, nextDecisionId, obj, setTapped } from "./state";
 import type { Choice, Combat, Decision, GameEvent, GameState, ObjectId, Ref, Seat } from "./types";
@@ -44,7 +45,8 @@ export function attackCandidates(s: GameState): ObjectId[] {
     const o = obj(s, id);
     if (chars(s, id).controller !== seat || o.status.tapped || !chars(s, id).types.includes("Creature")) return false;
     if (o.summoningSick && !hasKeyword(s, id, "haste")) return false;
-    return !hasKeyword(s, id, "defender");
+    // 508.1c: restrictions ("can't attack") from rule effects
+    return !hasKeyword(s, id, "defender") && !restricted(s, "cantAttack", id);
   });
 }
 
@@ -111,14 +113,15 @@ function defenderOf(s: GameState, target: Ref): Seat | null {
   return o && o.zone === "battlefield" ? chars(s, target.o).controller : null;
 }
 
-/** Can this creature block that attacker? (702.9b flying and 702.17b reach, 702.16f protection.) */
+/** Can this creature block that attacker? (702.9b flying and 702.17b reach, 702.16f protection, 509.1b restrictions.) */
 export function canBlock(s: GameState, blocker: ObjectId, attacker: ObjectId): boolean {
   const a = chars(s, attacker);
   const b = chars(s, blocker);
   const has = (k: string) => b.keywords.some((x) => x.keyword === k);
   if (a.keywords.some((x) => x.keyword === "flying") && !has("flying") && !has("reach")) return false;
   if (protectedFrom(a.keywords, b.colors)) return false;
-  return true;
+  // 509.1b: "can't block", "can't be blocked" and "can't block creatures you control" from rule effects
+  return blockAllowed(s, blocker, attacker);
 }
 
 function blockOptionsFor(s: GameState, seat: Seat): { blocker: ObjectId; attackers: ObjectId[] }[] {

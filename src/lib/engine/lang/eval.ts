@@ -7,7 +7,7 @@ import { chars } from "../chars";
 import { isCreatureType } from "../layers";
 import { pmapGet } from "../pmap";
 import { living, maybeObj } from "../state";
-import type { Characteristics, GameState, ObjectId, Seat } from "../types";
+import type { Characteristics, ChosenValues, GameState, ObjectId, Seat } from "../types";
 import type { Json, Ref, Val } from "./script-types";
 
 export type EvalCtx = {
@@ -23,6 +23,22 @@ export const refKey = (r: Ref) => ("o" in r ? `o${r.o}` : `p${r.p}`);
 export const isObjRef = (r: Ref): r is { o: number } => "o" in r;
 export const objIds = (refs: Ref[]) => refs.filter(isObjRef).map((r) => r.o);
 export const seatRefs = (refs: Ref[]) => refs.filter((r): r is { p: number } => "p" in r).map((r) => r.p);
+
+/**
+ * 607.2d: what was chosen for an object ("the chosen creature type"). While it is entering, the choice rides
+ * on the move being replaced (614.12) until the new object exists; after it leaves, its last known state has it.
+ */
+export function chosenOf(s: GameState, id: ObjectId): ChosenValues | undefined {
+  const o = maybeObj(s, id) ?? pmapGet(s.lastKnown, id);
+  if (o?.chosen) return o.chosen;
+  const e = s.resolving?.replacing?.event;
+  return e && e.kind === "move" && e.object === id ? e.opts.chosen : undefined;
+}
+
+/** 205.3m: does an object with these characteristics have this creature type (changeling counts as every one)? */
+export function hasCreatureType(c: Characteristics, type: string): boolean {
+  return c.subtypes.some((x) => x.toLowerCase() === type.toLowerCase()) || (!!c.allCreatureTypes && isCreatureType(type));
+}
 
 /** Characteristics now, or the last known ones if the object left its zone (608.2h, 113.7a). */
 export function charsOf(s: GameState, id: ObjectId): Characteristics | null {
@@ -169,6 +185,12 @@ export function matches(s: GameState, ctx: EvalCtx, ref: Ref, sel: any): boolean
       case "linked":
         if (!linkedIds(s, ctx, v as string).includes(ref.o)) return false;
         break;
+      case "chosenType": {
+        // 607.2d: "of the chosen type": the creature type chosen for this ability's source
+        const t = chosenOf(s, ctx.self)?.creatureType;
+        if ((t !== undefined && hasCreatureType(c, t)) !== v) return false;
+        break;
+      }
     }
   }
   return true;
