@@ -1,0 +1,111 @@
+{
+  "card": "41c84665-1f99-40ab-aaca-1188649eb263",
+  "name": "Boros Signet",
+  "tests": [
+    {
+      "name": "{1}, {T}: adds {R}{W}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Boros Signet",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Boros Signet"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1,
+            "W": 1
+          }
+        },
+        {
+          "tapped": "Boros Signet"
+        },
+        {
+          "tapped": "Swamp"
+        }
+      ]
+    },
+    {
+      "name": "needs {1} from somewhere else",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Boros Signet"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Boros Signet"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Boros Signet",
+          "is": false
+        },
+        {
+          "noEvent": "manaAdded"
+        }
+      ]
+    },
+    {
+      "name": "its mana casts a {W} creature, the {R} stays in the pool",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Savannah Lions"
+            ],
+            "battlefield": [
+              "Boros Signet",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Boros Signet"
+        },
+        {
+          "cast": "Savannah Lions"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "pool": {
+            "R": 1,
+            "W": 0
+          }
+        }
+      ]
+    }
+  ]
+}
