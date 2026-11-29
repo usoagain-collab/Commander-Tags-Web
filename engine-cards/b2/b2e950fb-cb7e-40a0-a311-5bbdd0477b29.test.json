@@ -89,7 +89,7 @@
       ]
     },
     {
-      "name": "attacks: returns a land, and vigilance keeps it untapped",
+      "name": "attacks: returns a land card from the graveyard; Sun Titan itself stays untapped (its vigilance)",
       "setup": {
         "seats": [
           {
@@ -197,6 +197,232 @@
           "has": [
             "Grizzly Bears"
           ]
+        }
+      ]
+    },
+    {
+      "name": "attacks: returns an enchantment (not only lands or creatures)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sun Titan"
+            ],
+            "graveyard": [
+              "Charm Bauble"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Sun Titan": "player:1"
+          }
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Charm Bauble"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "enters: returns an artifact; the choices are every permanent card with mana value 3 or less",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sun Titan"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "graveyard": [
+              "Trinket",
+              "Charm Bauble",
+              "Forest",
+              "Ruby Golem",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sun Titan"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket",
+                "Charm Bauble",
+                "Forest",
+                "Ruby Golem",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Sun Titan",
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "nothing qualifies (only a 4-mana creature and an instant): no question, nothing returns",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sun Titan"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Quick Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sun Titan"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Sun Titan"
+          ],
+          "count": 7
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Quick Thought"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "empty graveyard: attacking with it does nothing more",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sun Titan"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Sun Titan": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Sun Titan",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
         }
       ]
     }
