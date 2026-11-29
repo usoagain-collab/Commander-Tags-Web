@@ -63,6 +63,11 @@ A work packet `engine-cards/work/batch-NN.json` with each card's `oracleId`, `na
 - One edge from the rules or rulings: an illegal target, "up to", a condition that is false, last known
   information, a replacement that applies once, what happens with no valid choice.
 - For lands: what it taps for, and how it enters (tapped or not, a life payment, a condition).
+- A land that can enter tapped: also test that, after entering tapped, it taps for **each** color the next turn
+  (pass to seat 1's main phase, then seat 0's), so a condition on entering can't hide a condition on the mana.
+- An ability with {T} in its cost: test that a tapped one is `refused`.
+- A keyword with a mana cost (cycling, equip, flashback, kicker...): test that it can't be paid without the mana
+  (rolled back), not only that it works with it. (Spot check, Nov 29, 2026: these three were the gaps.)
 - Keep each game short (under 10 moves). Use exact expectations. A test must be able to fail if the card is wrong.
 - If a card can't be tested with these moves and checks, still write the tests you can and say so in your reply.
 
