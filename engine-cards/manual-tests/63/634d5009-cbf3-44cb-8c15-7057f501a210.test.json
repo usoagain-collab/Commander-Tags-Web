@@ -1,0 +1,235 @@
+{
+  "card": "634d5009-cbf3-44cb-8c15-7057f501a210",
+  "name": "Trailblazer's Boots",
+  "tests": [
+    {
+      "name": "Trailblazer's Boots: equipped creature can't be blocked when the defender has a nonbasic land",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Trailblazer's Boots",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Strip Mine",
+              "Tall Spider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Tall Spider",
+                "Grizzly Bears@0"
+              ]
+            ]
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Trailblazer's Boots: only basic lands, so it can be blocked",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Trailblazer's Boots",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest",
+              "Tall Spider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Tall Spider",
+              "Grizzly Bears@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "damage": "Tall Spider",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "Trailblazer's Boots equip {2}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Trailblazer's Boots",
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Trailblazer's Boots",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Trailblazer's Boots",
+          "to": "Grizzly Bears"
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Trailblazer's Boots equip without {2}: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Trailblazer's Boots",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Trailblazer's Boots",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Trailblazer's Boots",
+          "to": null
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

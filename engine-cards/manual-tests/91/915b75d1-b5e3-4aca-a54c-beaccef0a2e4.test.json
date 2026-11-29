@@ -1,0 +1,277 @@
+{
+  "card": "915b75d1-b5e3-4aca-a54c-beaccef0a2e4",
+  "name": "Innkeeper's Talent",
+  "tests": [
+    {
+      "name": "Innkeeper's Talent level 1: beginning of combat on your turn, a +1/+1 counter on target creature you control",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Innkeeper's Talent",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "beginCombat"
+              }
+            },
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Savannah Lions"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Savannah Lions",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Savannah Lions",
+          "power": 3,
+          "toughness": 2
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Innkeeper's Talent level 2 ({G}): your permanents with counters have ward {1}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Innkeeper's Talent",
+              "Forest",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "lacks": [
+                "ward"
+              ]
+            }
+          ]
+        },
+        {
+          "activate": "Innkeeper's Talent",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "ward"
+          ]
+        },
+        {
+          "keywords": "Savannah Lions",
+          "lacks": [
+            "ward"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "ward"
+          ]
+        },
+        {
+          "tapped": "Forest"
+        }
+      ]
+    },
+    {
+      "name": "Innkeeper's Talent: level 3 can't be gained before level 2 (716.2a)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Innkeeper's Talent",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Innkeeper's Talent",
+            "ability": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Forest",
+          "is": false
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Innkeeper's Talent: level 2 costs {G}; with no land it can't be paid",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Innkeeper's Talent",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Innkeeper's Talent",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "ward"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Innkeeper's Talent level 3: twice as many counters (the level 1 trigger puts two)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Innkeeper's Talent",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Innkeeper's Talent",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Innkeeper's Talent",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 4
+        }
+      ]
+    }
+  ]
+}

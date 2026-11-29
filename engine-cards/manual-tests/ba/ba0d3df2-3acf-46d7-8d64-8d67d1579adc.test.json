@@ -1,0 +1,239 @@
+{
+  "card": "ba0d3df2-3acf-46d7-8d64-8d67d1579adc",
+  "name": "Curse of Opulence",
+  "tests": [
+    {
+      "name": "Curse of Opulence: you attack the enchanted player, you get one Gold token",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Curse of Opulence"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Curse of Opulence"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Gold",
+                "Curse of Opulence"
+              ],
+              "count": 4
+            },
+            {
+              "zone": "battlefield",
+              "seat": 1,
+              "count": 0
+            }
+          ]
+        },
+        {
+          "mana": "Gold",
+          "ability": 0,
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Gold"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Curse of Opulence: another opponent attacks the enchanted player, both of you get a Gold token",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Curse of Opulence"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Curse of Opulence"
+        },
+        {
+          "targets": [
+            "player:2"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:2"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Gold"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Gold",
+            "Hill Giant"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 2,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Curse of Opulence: no trigger when a different player is attacked",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Curse of Opulence"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Curse of Opulence"
+        },
+        {
+          "targets": [
+            "player:2"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Gold"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "lacks": [
+            "Gold"
+          ]
+        }
+      ]
+    }
+  ]
+}

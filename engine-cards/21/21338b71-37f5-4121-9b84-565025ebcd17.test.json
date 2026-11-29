@@ -1,0 +1,213 @@
+{
+  "card": "21338b71-37f5-4121-9b84-565025ebcd17",
+  "name": "Black Market",
+  "tests": [
+    {
+      "name": "Black Market: a charge counter when any creature dies (an opponent's too) (the turn-1 main phase trigger, with no counters, resolves first)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Black Market"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Black Market",
+          "kind": "charge",
+          "is": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Savannah Lions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Black Market: three creatures die at once, three charge counters (the turn-1 main phase trigger resolves first)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Wrath of God"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Black Market",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Wrath of God"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "orderTriggers",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "default": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Black Market",
+          "kind": "charge",
+          "is": 3
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Black Market: at the beginning of your first main phase, {B} for each charge counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Black Market",
+                "counters": {
+                  "charge": 2
+                }
+              }
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 2
+          }
+        },
+        {
+          "counters": "Black Market",
+          "kind": "charge",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "Black Market: no mana on an opponent's main phase",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Black Market",
+                "counters": {
+                  "charge": 2
+                }
+              }
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "pool": {
+            "B": 0
+          },
+          "seat": 0
+        }
+      ]
+    }
+  ]
+}

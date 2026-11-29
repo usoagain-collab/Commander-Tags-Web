@@ -1,0 +1,188 @@
+{
+  "card": "58f83528-9110-4895-b5ea-51b90af30a8d",
+  "name": "Seize the Spoils",
+  "tests": [
+    {
+      "name": "Seize the Spoils: discard a card, draw two and create a Treasure",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Seize the Spoils",
+              "Grizzly Bears",
+              "Forest"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Seize the Spoils"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            },
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Forest"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 3
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        },
+        {
+          "librarySize": 8
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Seize the Spoils",
+            "Forest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Seize the Spoils with no other card to discard: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Seize the Spoils"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Seize the Spoils"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Seize the Spoils"
+          ]
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Seize the Spoils: the Treasure taps and sacrifices for one mana of any color",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Seize the Spoils",
+              "Forest"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Seize the Spoils"
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "mana": "Treasure",
+          "color": "U"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1
+          }
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3
+        }
+      ]
+    }
+  ]
+}

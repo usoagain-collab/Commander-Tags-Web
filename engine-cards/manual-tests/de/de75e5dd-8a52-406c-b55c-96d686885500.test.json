@@ -1,0 +1,255 @@
+{
+  "card": "de75e5dd-8a52-406c-b55c-96d686885500",
+  "name": "Castle Garenbrig",
+  "tests": [
+    {
+      "name": "Castle Garenbrig enters untapped when you control a Forest",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Castle Garenbrig"
+            ],
+            "battlefield": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Castle Garenbrig"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Castle Garenbrig",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Castle Garenbrig enters tapped without a Forest (an opponent's doesn't count)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Castle Garenbrig"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Castle Garenbrig"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Castle Garenbrig"
+        }
+      ]
+    },
+    {
+      "name": "Castle Garenbrig entered tapped, next turn taps for {G}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Castle Garenbrig"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Castle Garenbrig"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Castle Garenbrig",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Castle Garenbrig: {2}{G}{G},{T} adds six {G} that casts Big Colossus",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Big Colossus"
+            ],
+            "battlefield": [
+              "Castle Garenbrig",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Castle Garenbrig",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "G": 6
+              }
+            },
+            {
+              "tapped": "Forest"
+            },
+            {
+              "tapped": "Island",
+              "is": false
+            }
+          ]
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "cast": "Big Colossus",
+          "hold": true
+        },
+        {
+          "pay": "pool"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "pool": {
+            "G": 0,
+            "U": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Castle Garenbrig: its six {G} can't pay for a noncreature spell (Trinket)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              "Castle Garenbrig",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Castle Garenbrig",
+          "ability": 1
+        },
+        {
+          "cast": "Trinket"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "pool": {
+            "G": 6
+          }
+        }
+      ]
+    },
+    {
+      "name": "Castle Garenbrig: six {G} can't be made without {2}{G}{G} to pay",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Castle Garenbrig",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Castle Garenbrig",
+            "ability": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Castle Garenbrig",
+          "is": false
+        },
+        {
+          "pool": {
+            "G": 0
+          }
+        }
+      ]
+    }
+  ]
+}

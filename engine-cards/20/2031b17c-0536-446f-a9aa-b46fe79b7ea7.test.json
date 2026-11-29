@@ -1,0 +1,224 @@
+{
+  "card": "2031b17c-0536-446f-a9aa-b46fe79b7ea7",
+  "name": "Canyon Slough",
+  "tests": [
+    {
+      "name": "Canyon Slough enters tapped and has its two land types",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Canyon Slough"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Canyon Slough"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Canyon Slough"
+        },
+        {
+          "chars": "Canyon Slough",
+          "types": [
+            "Land"
+          ],
+          "subtypes": [
+            "Swamp",
+            "Mountain"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Canyon Slough entered tapped, next turn taps for {B} (ability 0)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Canyon Slough"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Canyon Slough"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Canyon Slough",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1,
+            "R": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Canyon Slough entered tapped, next turn taps for {R} (ability 1)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Canyon Slough"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Canyon Slough"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Canyon Slough",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1,
+            "B": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Canyon Slough: cycling {2} discards it and draws a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Canyon Slough"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ],
+            "library": [
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Canyon Slough",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Canyon Slough"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "tapped": "Plains"
+        }
+      ]
+    },
+    {
+      "name": "Canyon Slough: cycling can't be paid with only one land",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Canyon Slough"
+            ],
+            "battlefield": [
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Canyon Slough",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Canyon Slough"
+          ]
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

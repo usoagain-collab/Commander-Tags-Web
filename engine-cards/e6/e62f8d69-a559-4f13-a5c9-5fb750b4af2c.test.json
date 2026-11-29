@@ -1,0 +1,163 @@
+{
+  "card": "e62f8d69-a559-4f13-a5c9-5fb750b4af2c",
+  "name": "Grim Tutor",
+  "tests": [
+    {
+      "name": "Grim Tutor: any card to your hand, shuffle, lose 3 life",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grim Tutor"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "library": [
+              "Island",
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grim Tutor"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Island",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "shuffle"
+        },
+        {
+          "life": [
+            37,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grim Tutor"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Grim Tutor with an empty library: you still lose 3 life",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grim Tutor"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "library": []
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grim Tutor"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "life": [
+            37,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Grim Tutor needs {B}{B}: rolled back with one Swamp",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grim Tutor"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grim Tutor"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grim Tutor"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

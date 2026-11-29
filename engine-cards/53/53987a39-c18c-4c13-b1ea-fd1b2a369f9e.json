@@ -1,0 +1,102 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "53987a39-c18c-4c13-b1ea-fd1b2a369f9e",
+  "name": "Whip of Erebos",
+  "oracleHash": "d50ec48df5fcdc95",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "static",
+          "effects": [
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": {
+                  "select": {
+                    "type": "creature",
+                    "controller": "you"
+                  }
+                },
+                "do": {
+                  "gainAbility": [
+                    {
+                      "keyword": "lifelink"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "activated",
+          "cost": [
+            "{2}{B}{B}",
+            "tap"
+          ],
+          "timing": "sorcery",
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "zone": "graveyard",
+                "type": "creature",
+                "kind": "card",
+                "owner": "you"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "returnToBattlefield": {
+                "object": "$t",
+                "as": "r"
+              }
+            },
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": "$r",
+                "do": {
+                  "gainAbility": [
+                    {
+                      "keyword": "haste"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "delayed": {
+                "when": {
+                  "event": "beginStep",
+                  "step": "end"
+                },
+                "effect": [
+                  {
+                    "exile": "$r"
+                  }
+                ]
+              }
+            },
+            {
+              "addReplacement": {
+                "replaces": {
+                  "event": "zoneChange",
+                  "from": "battlefield",
+                  "object": "$r"
+                },
+                "with": {
+                  "moveTo": "exile"
+                },
+                "duration": "forever"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": "The haste has no duration, so it lasts while the returned creature stays on the battlefield."
+}
