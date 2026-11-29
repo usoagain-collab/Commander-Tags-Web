@@ -1,0 +1,243 @@
+{
+  "card": "f21d0319-0509-4ac1-b6e3-10955a26fd7a",
+  "name": "Fracture",
+  "tests": [
+    {
+      "name": "Fracture destroys the opponent's Sol Ring (artifact)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Fracture"
+            ],
+            "battlefield": [
+              "Plains",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Sol Ring",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Fracture"
+        },
+        {
+          "targets": [
+            "Sol Ring"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Sol Ring"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Fracture"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fracture offers artifacts, enchantments and planeswalkers only; it destroys Jace, the Mind Sculptor",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Fracture"
+            ],
+            "battlefield": [
+              "Plains",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Charm Bauble",
+              {
+                "card": "Jace, the Mind Sculptor",
+                "counters": {
+                  "loyalty": 3
+                }
+              },
+              "Grizzly Bears",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Fracture"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket",
+                "Charm Bauble",
+                "Jace, the Mind Sculptor"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Forest",
+                "Plains",
+                "Swamp"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Jace, the Mind Sculptor"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Jace, the Mind Sculptor"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket",
+            "Charm Bauble",
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fracture can destroy the opponent's Ruby Golem (an artifact creature) and its own controller's Charm Bauble",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Fracture"
+            ],
+            "battlefield": [
+              "Plains",
+              "Swamp",
+              "Charm Bauble"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ruby Golem"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Fracture"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Ruby Golem",
+                "Charm Bauble"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Charm Bauble"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fracture with nothing to target is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Fracture"
+            ],
+            "battlefield": [
+              "Plains",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Fracture"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Fracture"
+          ]
+        }
+      ]
+    }
+  ]
+}

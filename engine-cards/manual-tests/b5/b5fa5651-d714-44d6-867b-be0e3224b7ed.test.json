@@ -1,0 +1,169 @@
+{
+  "card": "b5fa5651-d714-44d6-867b-be0e3224b7ed",
+  "name": "Muraganda Raceway",
+  "tests": [
+    {
+      "name": "Muraganda Raceway taps for {C} (mana ability 0)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Muraganda Raceway"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Muraganda Raceway",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "without max speed, Muraganda Raceway's {C}{C} ability isn't there",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Muraganda Raceway"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Muraganda Raceway",
+            "ability": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "noEvent": "manaAdded"
+        }
+      ]
+    },
+    {
+      "name": "Muraganda Raceway: speed rises once per turn (two attackers hit each turn); at speed 3 no {C}{C}, at speed 4 (turn 5) it taps for {C}{C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Muraganda Raceway",
+              "Hasty Runner",
+              "Goblin Raider"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hasty Runner": "player:1",
+            "Goblin Raider": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hasty Runner": "player:1",
+            "Goblin Raider": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                32
+              ]
+            },
+            {
+              "turn": {
+                "number": 3
+              }
+            }
+          ]
+        },
+        {
+          "refused": {
+            "mana": "Muraganda Raceway",
+            "ability": 1
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hasty Runner": "player:1",
+            "Goblin Raider": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "mana": "Muraganda Raceway",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 2
+          }
+        },
+        {
+          "life": [
+            40,
+            28
+          ]
+        },
+        {
+          "turn": {
+            "number": 5
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,228 @@
+{
+  "card": "3d783beb-9ca6-4681-9276-fc3ad13b993f",
+  "name": "Balefire Dragon",
+  "tests": [
+    {
+      "name": "Balefire Dragon has flying; its 6 combat damage to the player also deals 6 to each creature that player controls (Grizzly Bears dies, Big Colossus survives with 6 damage), not to your own Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Balefire Dragon",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Balefire Dragon",
+              "has": [
+                "flying"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Balefire Dragon": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "damage": "Big Colossus",
+          "is": 6
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Big Colossus"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Balefire Dragon with two +1/+1 counters deals 8 to the player and 'that much' (8) to each of their creatures: Big Colossus dies",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Balefire Dragon",
+                "counters": {
+                  "+1/+1": 2
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Balefire Dragon": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            32
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Balefire Dragon blocked by Tall Spider (reach) deals no damage to the player, so its trigger doesn't happen: Grizzly Bears takes no damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Balefire Dragon"
+            ]
+          },
+          {
+            "battlefield": [
+              "Tall Spider",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Balefire Dragon": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Tall Spider",
+              "Balefire Dragon"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Tall Spider"
+          ]
+        },
+        {
+          "damage": "Grizzly Bears",
+          "is": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

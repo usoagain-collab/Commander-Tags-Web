@@ -1,0 +1,181 @@
+{
+  "card": "7777fab1-df3f-467f-b9e2-46dd2bd2166e",
+  "name": "Forsaken Monument",
+  "tests": [
+    {
+      "name": "Forsaken Monument: your colorless creatures get +2/+2, colored ones and opponents' don't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Forsaken Monument",
+              "Ornithopter",
+              "Ruby Golem",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ornithopter"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Ornithopter@0",
+          "power": 2,
+          "toughness": 4
+        },
+        {
+          "chars": "Ruby Golem",
+          "power": 5,
+          "toughness": 5
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "chars": "Ornithopter@1",
+          "power": 0,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Forsaken Monument: tapping Mind Stone for {C} adds one more {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Forsaken Monument",
+              "Mind Stone"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Mind Stone"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "Forsaken Monument: Sol Ring makes {C}{C}{C}; an Island's {U} gets nothing extra",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Forsaken Monument",
+              "Sol Ring",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Sol Ring"
+        },
+        {
+          "mana": "Island"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 3,
+            "U": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Forsaken Monument: casting a colorless spell gains 2 life, a colored one doesn't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ornithopter",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forsaken Monument",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ornithopter"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                42,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ornithopter",
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

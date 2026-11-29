@@ -1,0 +1,222 @@
+{
+  "card": "cdc4048a-73ec-4ec1-a179-2b36c397bf1a",
+  "name": "Dakmor Salvage",
+  "tests": [
+    {
+      "name": "Dakmor Salvage enters tapped, then taps for {B} on your next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dakmor Salvage"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Dakmor Salvage"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Dakmor Salvage"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Dakmor Salvage",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1
+          }
+        },
+        {
+          "tapped": "Dakmor Salvage"
+        }
+      ]
+    },
+    {
+      "name": "dredge 2: instead of the turn's draw, mill Forest and Plains and return Dakmor Salvage from the graveyard to hand",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Dakmor Salvage"
+            ],
+            "library": [
+              "Forest",
+              "Plains",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "yesNo"
+          }
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo",
+              "seat": 0
+            },
+            {
+              "turn": {
+                "seat": 0,
+                "number": 3
+              }
+            }
+          ]
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Dakmor Salvage"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Plains"
+          ],
+          "lacks": [
+            "Dakmor Salvage"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "top": [
+            "Swamp"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "dredge declined: the normal draw (Forest) and Dakmor Salvage stays in the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Dakmor Salvage"
+            ],
+            "library": [
+              "Forest",
+              "Plains",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "yesNo"
+          }
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Dakmor Salvage"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "dredge 2 needs two cards in the library (702.52b): with one card the draw just happens",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Dakmor Salvage"
+            ],
+            "library": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Dakmor Salvage"
+          ]
+        },
+        {
+          "librarySize": 0
+        }
+      ]
+    }
+  ]
+}

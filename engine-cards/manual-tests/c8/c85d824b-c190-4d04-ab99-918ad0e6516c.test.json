@@ -1,0 +1,226 @@
+{
+  "card": "c85d824b-c190-4d04-ab99-918ad0e6516c",
+  "name": "Endurance",
+  "tests": [
+    {
+      "name": "Endurance has flash and reach: cast on the opponent's turn, it puts their graveyard on the bottom of their library",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Endurance"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Endurance",
+          "seat": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Endurance"
+          ]
+        },
+        {
+          "keywords": "Endurance",
+          "has": [
+            "flash",
+            "reach"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "librarySize": 12,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Endurance: up to one target player, choosing none does nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Endurance"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Endurance"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "Endurance evoke: exile Grizzly Bears (green) from hand instead of paying; it's sacrificed, the opponent's graveyard still goes to their library",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Endurance",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Endurance",
+          "via": "evoke"
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "default": true
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Endurance"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "librarySize": 11,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Endurance evoke with no green card to exile (only Hill Giant): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Endurance",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Endurance",
+          "via": "evoke"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Endurance",
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

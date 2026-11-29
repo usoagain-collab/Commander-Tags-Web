@@ -1,0 +1,133 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "01deabbb-af6a-4998-99a7-35b7cfa9ef77",
+  "name": "Dreadhorde Invasion",
+  "oracleHash": "d1b7611fe0dcdbc3",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "upkeep",
+            "turnOf": "you"
+          },
+          "effect": [
+            {
+              "loseLife": {
+                "amount": 1,
+                "player": "you"
+              }
+            },
+            {
+              "if": {
+                "not": {
+                  "exists": {
+                    "type": "creature",
+                    "subtype": "Army",
+                    "controller": "you",
+                    "zone": "battlefield"
+                  }
+                }
+              },
+              "then": [
+                {
+                  "createToken": {
+                    "token": "army"
+                  }
+                }
+              ]
+            },
+            {
+              "choose": {
+                "select": {
+                  "type": "creature",
+                  "subtype": "Army",
+                  "controller": "you",
+                  "zone": "battlefield"
+                },
+                "count": 1,
+                "prompt": "Choose an Army you control",
+                "as": "army"
+              }
+            },
+            {
+              "addCounters": {
+                "kind": "+1/+1",
+                "amount": 1,
+                "on": "$army"
+              }
+            },
+            {
+              "continuous": {
+                "layer": "4",
+                "affects": "$army",
+                "do": {
+                  "addSubtypes": [
+                    "Zombie"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "attacks",
+            "object": {
+              "type": "creature",
+              "subtype": "Zombie",
+              "kind": "token",
+              "controller": "you",
+              "power": {
+                ">=": 6
+              }
+            },
+            "as": {
+              "object": "z"
+            }
+          },
+          "effect": [
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": "$z",
+                "do": {
+                  "gainAbility": [
+                    {
+                      "keyword": "lifelink"
+                    }
+                  ]
+                },
+                "duration": "endOfTurn"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "id": "army",
+      "name": "Zombie Army",
+      "types": [
+        "creature"
+      ],
+      "subtypes": [
+        "Zombie",
+        "Army"
+      ],
+      "colors": [
+        "black"
+      ],
+      "pt": [
+        0,
+        0
+      ]
+    }
+  ],
+  "notes": "Amass Zombies 1 is written out as rule 701.47a defines it: create a 0/0 black Zombie Army token if you control no Army, choose an Army you control, put a +1/+1 counter on it, and it becomes a Zombie in addition to its other types."
+}

@@ -1,0 +1,306 @@
+{
+  "card": "8859a692-d107-4de2-9110-4681fc2761c7",
+  "name": "Glissa Sunslayer",
+  "tests": [
+    {
+      "name": "Glissa Sunslayer: combat damage to a player, first mode: you draw and lose 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Glissa Sunslayer"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Glissa Sunslayer": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseModes"
+          }
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseModes",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            39,
+            37
+          ]
+        },
+        {
+          "handSize": 1,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Glissa Sunslayer, second mode: destroy target enchantment (Charm Bauble)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Glissa Sunslayer"
+            ]
+          },
+          {
+            "battlefield": [
+              "Charm Bauble",
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Glissa Sunslayer": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseModes"
+          }
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Charm Bauble"
+              ],
+              "notChoices": [
+                "Trinket"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "handSize": 0,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Glissa Sunslayer, third mode: remove three counters from the opponent's Grizzly Bears (it had three +1/+1)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Glissa Sunslayer"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Grizzly Bears",
+                "tapped": true,
+                "counters": {
+                  "+1/+1": 3
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Glissa Sunslayer": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseModes"
+          }
+        },
+        {
+          "modes": [
+            2
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Glissa Sunslayer: first strike and deathtouch kill a blocking Big Colossus before it deals damage; no trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Glissa Sunslayer"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Glissa Sunslayer": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Big Colossus",
+              "Glissa Sunslayer@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Glissa Sunslayer"
+          ]
+        },
+        {
+          "damage": "Glissa Sunslayer",
+          "is": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "keywords": "Glissa Sunslayer",
+          "has": [
+            "first strike",
+            "deathtouch"
+          ]
+        }
+      ]
+    }
+  ]
+}

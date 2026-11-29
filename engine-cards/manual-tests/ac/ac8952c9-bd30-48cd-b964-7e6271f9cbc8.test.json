@@ -1,0 +1,252 @@
+{
+  "card": "ac8952c9-bd30-48cd-b964-7e6271f9cbc8",
+  "name": "Sephara, Sky's Blade",
+  "tests": [
+    {
+      "name": "Sephara: other flyers you control (Sky Drake) have indestructible; Sephara itself and non-flyers don't; Sephara has flying and lifelink",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sephara, Sky's Blade",
+              "Sky Drake",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Blue Drake"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "keywords": "Sky Drake",
+          "has": [
+            "indestructible",
+            "flying"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "Sephara, Sky's Blade",
+          "has": [
+            "flying",
+            "lifelink"
+          ],
+          "lacks": [
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "Blue Drake",
+          "lacks": [
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sephara: Wrath of God destroys Sephara and Grizzly Bears, but the Sky Drake survives",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Wrath of God"
+            ],
+            "battlefield": [
+              "Sephara, Sky's Blade",
+              "Sky Drake",
+              "Grizzly Bears",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Wrath of God"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Sky Drake"
+          ],
+          "lacks": [
+            "Sephara, Sky's Blade",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Sephara, Sky's Blade",
+            "Grizzly Bears",
+            "Wrath of God"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sephara's lifelink: 7 combat damage gains 7",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sephara, Sky's Blade"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Sephara, Sky's Blade": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            47,
+            33
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sephara's alternative cost: {W} and tapping four untapped flyers you control",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sephara, Sky's Blade"
+            ],
+            "battlefield": [
+              "Plains",
+              "Sky Drake",
+              "Sky Drake",
+              "Sky Drake",
+              "Sky Drake"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sephara, Sky's Blade",
+          "via": "tapFlyers"
+        },
+        {
+          "choose": [
+            "Sky Drake",
+            "Sky Drake",
+            "Sky Drake",
+            "Sky Drake"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Sephara, Sky's Blade"
+          ]
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "tapped": "Sky Drake"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Sephara's alternative cost with only three flyers (and a non-flyer) can't be paid: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sephara, Sky's Blade"
+            ],
+            "battlefield": [
+              "Plains",
+              "Sky Drake",
+              "Sky Drake",
+              "Sky Drake",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sephara, Sky's Blade",
+          "via": "tapFlyers"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Sephara, Sky's Blade"
+          ]
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        },
+        {
+          "tapped": "Sky Drake",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

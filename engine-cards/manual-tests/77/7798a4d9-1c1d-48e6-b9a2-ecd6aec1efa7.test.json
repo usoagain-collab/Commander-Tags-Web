@@ -1,0 +1,289 @@
+{
+  "card": "7798a4d9-1c1d-48e6-b9a2-ecd6aec1efa7",
+  "name": "Palantír of Orthanc",
+  "tests": [
+    {
+      "name": "Palantír of Orthanc end step: influence counter, scry 2 (keep both), the opponent lets you draw Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Palantír of Orthanc"
+            ],
+            "library": [
+              "Hill Giant",
+              "Grizzly Bears",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "end"
+              }
+            },
+            {
+              "choices": [
+                "player:1"
+              ],
+              "notChoices": [
+                "player:0"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "arrange": {
+            "top": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ],
+            "bottom": []
+          }
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Palantír of Orthanc",
+          "kind": "influence",
+          "is": 1
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "top": [
+            "Hill Giant",
+            "Forest"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Palantír of Orthanc: the opponent refuses; you mill 1 (Hill Giant, mana value 4) and the opponent loses 4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Palantír of Orthanc"
+            ],
+            "library": [
+              "Hill Giant",
+              "Grizzly Bears",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "arrange": {
+            "top": [
+              "Hill Giant"
+            ],
+            "bottom": [
+              "Grizzly Bears"
+            ]
+          }
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "bottom": "Grizzly Bears"
+        },
+        {
+          "top": [
+            "Forest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Palantír of Orthanc with 1 influence counter already: X = 2, mill Hill Giant and Grizzly Bears, the opponent loses 6",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Palantír of Orthanc",
+                "counters": {
+                  "influence": 1
+                }
+              }
+            ],
+            "library": [
+              "Hill Giant",
+              "Grizzly Bears",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "arrange": {
+            "top": [
+              "Hill Giant",
+              "Grizzly Bears"
+            ],
+            "bottom": []
+          }
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Palantír of Orthanc",
+          "kind": "influence",
+          "is": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Grizzly Bears"
+          ],
+          "count": 2
+        },
+        {
+          "life": [
+            40,
+            34
+          ]
+        },
+        {
+          "top": [
+            "Forest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Palantír of Orthanc doesn't trigger at the opponent's end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Palantír of Orthanc"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Palantír of Orthanc",
+          "kind": "influence",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

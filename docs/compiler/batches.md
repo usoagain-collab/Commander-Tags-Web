@@ -14,6 +14,8 @@ David's subscription. No Anthropic API use (David, Nov 29, 2026). Card rows come
 | B4 | 876-1000 | 66 | 59 | 634 of 1000 (63.4%) |
 | B5 | 1001-1125 | 73 | 52 | 707 of 1125 (62.8%) |
 | B6 | 1126-1250 | 62 | 63 | 769 of 1250 (61.5%) |
+| Engine 0.9.0 (PR 198) | earlier manual | +73 | -73 | 842 of 1250 (67.4%) |
+| B7 | 1251-1375 | 65 | 60 | 907 of 1375 (66.0%) |
 
 ## Engine fixes found by the batches
 
@@ -34,6 +36,12 @@ David's subscription. No Anthropic API use (David, Nov 29, 2026). Card rows come
   they used to be skipped (Tezzeret, Cruel Captain). Engine 0.8.1.
 
 ## Known gaps to fix in a block PR
+
+- B7: mana abilities can't pay life or sacrifice another permanent as a cost (Staff of Compleation, Krark-Clan Ironworks, Skirk Prospector).
+- B7: a target list of several players reads only the first player in `seatsOf`, `relation` and `controller` (Priest of Forgotten Gods).
+- B7: an ordered `choose` asks even when only one answer is possible (Experimental Augury, Scroll Rack); Scapeshift's search asks with max 0.
+- B7: `triggerAgain` passes the schema but the engine doesn't run it (Teysa Karlov).
+- B7: protection from colorless never matches a colorless source (Giver of Runes).
 
 - B6: a question inside a mana ability's effect is answered with its default (`runNow`), so "add two mana in any
   combination" can't be written (Fire-Lit Thicket, Cascading Cataracts).

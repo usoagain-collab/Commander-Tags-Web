@@ -1,0 +1,251 @@
+{
+  "card": "a0be9bb2-3234-4c6c-b8ce-0879b1f43003",
+  "name": "Laelia, the Blade Reforged",
+  "tests": [
+    {
+      "name": "Laelia has haste: attacks the turn it arrives; its attack trigger exiles the top card (Grizzly Bears), then Laelia gets a +1/+1 counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Laelia, the Blade Reforged",
+                "sick": true
+              }
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Laelia, the Blade Reforged": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Grizzly Bears"
+              ],
+              "count": 1
+            },
+            {
+              "librarySize": 2
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Laelia, the Blade Reforged",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Laelia: the card exiled by its attack trigger (Grizzly Bears) can be cast that turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Laelia, the Blade Reforged",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Laelia, the Blade Reforged": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Laelia: Bojuka Bog exiling your own graveyard (two cards) gives one +1/+1 counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bojuka Bog"
+            ],
+            "battlefield": [
+              "Laelia, the Blade Reforged"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Bojuka Bog"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Laelia, the Blade Reforged",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Laelia: Bojuka Bog exiling an opponent's graveyard gives no counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bojuka Bog"
+            ],
+            "battlefield": [
+              "Laelia, the Blade Reforged"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Bojuka Bog"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Laelia, the Blade Reforged",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

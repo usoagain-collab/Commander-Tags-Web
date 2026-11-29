@@ -1,0 +1,360 @@
+{
+  "card": "6556c4c0-b10d-4208-821b-0c0a49abd188",
+  "name": "Wandering Archaic // Explore the Vastlands",
+  "tests": [
+    {
+      "name": "Wandering Archaic: an opponent casts Harmonize and doesn't pay {2}: you copy it and draw three",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wandering Archaic"
+            ]
+          },
+          {
+            "hand": [
+              "Harmonize"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Harmonize"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "payOrNot",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "pay": "decline"
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "event": "copied"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 3,
+          "seat": 0
+        },
+        {
+          "handSize": 3,
+          "seat": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Wandering Archaic: the opponent pays {2}, no copy",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wandering Archaic"
+            ]
+          },
+          {
+            "hand": [
+              "Harmonize"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Harmonize"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0,
+          "seat": 0
+        },
+        {
+          "handSize": 3,
+          "seat": 1
+        },
+        {
+          "noEvent": "copied"
+        }
+      ]
+    },
+    {
+      "name": "Wandering Archaic: an opponent's creature spell doesn't trigger it, nor does your own sorcery",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Harmonize"
+            ],
+            "battlefield": [
+              "Wandering Archaic",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Harmonize"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Grizzly Bears",
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "handSize": 3,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Explore the Vastlands (back face, {3}): with no land or instant/sorcery in the top five, nothing is taken; each player gains 3",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Wandering Archaic"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "library": [
+              "Hill Giant",
+              "Hill Giant",
+              "Hill Giant",
+              "Hill Giant",
+              "Hill Giant",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Wandering Archaic",
+          "face": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            43,
+            43
+          ]
+        },
+        {
+          "handSize": 0,
+          "seat": 0
+        },
+        {
+          "handSize": 0,
+          "seat": 1
+        },
+        {
+          "librarySize": 6,
+          "seat": 0
+        },
+        {
+          "librarySize": 6,
+          "seat": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Wandering Archaic"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Explore the Vastlands: you take a land (Forest) and an instant (Quick Thought) from your top five; the rest go to the bottom",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Wandering Archaic"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Forest",
+              "Hill Giant",
+              "Quick Thought",
+              "Ornithopter",
+              "Plains"
+            ]
+          },
+          {
+            "library": [
+              "Hill Giant",
+              "Hill Giant",
+              "Hill Giant",
+              "Hill Giant",
+              "Hill Giant",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Wandering Archaic",
+          "face": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Forest",
+            "Quick Thought"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Quick Thought"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 4,
+          "seat": 0
+        },
+        {
+          "top": [
+            "Plains"
+          ],
+          "seat": 0
+        },
+        {
+          "life": [
+            43,
+            43
+          ]
+        }
+      ]
+    }
+  ]
+}

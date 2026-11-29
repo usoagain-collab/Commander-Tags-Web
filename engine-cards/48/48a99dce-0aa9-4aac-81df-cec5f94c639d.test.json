@@ -1,0 +1,198 @@
+{
+  "card": "48a99dce-0aa9-4aac-81df-cec5f94c639d",
+  "name": "Archon of Sun's Grace",
+  "tests": [
+    {
+      "name": "Archon of Sun's Grace: an enchantment you control enters (Charm Bauble): a 2/2 white flying Pegasus with lifelink",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Charm Bauble"
+            ],
+            "battlefield": [
+              "Archon of Sun's Grace",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Charm Bauble"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Pegasus"
+          ]
+        },
+        {
+          "chars": "Pegasus",
+          "power": 2,
+          "toughness": 2,
+          "colors": [
+            "W"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Pegasus"
+          ]
+        },
+        {
+          "keywords": "Pegasus",
+          "has": [
+            "flying",
+            "lifelink"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Archon of Sun's Grace: an opponent's enchantment entering makes no Pegasus",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Archon of Sun's Grace"
+            ]
+          },
+          {
+            "hand": [
+              "Charm Bauble"
+            ],
+            "battlefield": [
+              "Plains"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Charm Bauble"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    },
+    {
+      "name": "Archon of Sun's Grace has flying and lifelink: attacking gains 3 life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Archon of Sun's Grace"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Archon of Sun's Grace": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            43,
+            37
+          ]
+        },
+        {
+          "keywords": "Archon of Sun's Grace",
+          "has": [
+            "flying",
+            "lifelink"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "casting Archon of Sun's Grace itself makes no Pegasus (it's not an enchantment)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Archon of Sun's Grace"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Archon of Sun's Grace"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Archon of Sun's Grace"
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    }
+  ]
+}

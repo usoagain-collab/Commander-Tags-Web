@@ -1,0 +1,214 @@
+{
+  "card": "6cfb03e5-aca6-4fe2-a3f1-93e1f0cbf9e1",
+  "name": "Nuka-Cola Vending Machine",
+  "tests": [
+    {
+      "name": "Nuka-Cola Vending Machine: {1},{T} makes a Food; sacrificing the Food (gain 3) makes a tapped Treasure",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nuka-Cola Vending Machine",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Nuka-Cola Vending Machine",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Food"
+              ]
+            },
+            {
+              "tapped": "Nuka-Cola Vending Machine"
+            }
+          ]
+        },
+        {
+          "activate": "Food",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Treasure"
+              ]
+            },
+            {
+              "tapped": "Treasure"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            43,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Food"
+          ],
+          "has": [
+            "Treasure"
+          ],
+          "count": 5
+        },
+        {
+          "tapped": "Treasure"
+        }
+      ]
+    },
+    {
+      "name": "Nuka-Cola Vending Machine: tapped, its ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Nuka-Cola Vending Machine",
+                "tapped": true
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Nuka-Cola Vending Machine",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Nuka-Cola Vending Machine: no mana for the {1}: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nuka-Cola Vending Machine"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Nuka-Cola Vending Machine",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Nuka-Cola Vending Machine",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Nuka-Cola Vending Machine: sacrificing a non-Food artifact (Trinket, to Deadly Dispute) makes no extra Treasure",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Deadly Dispute"
+            ],
+            "battlefield": [
+              "Nuka-Cola Vending Machine",
+              "Swamp",
+              "Swamp",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Deadly Dispute"
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ],
+          "count": 4
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        }
+      ]
+    }
+  ]
+}

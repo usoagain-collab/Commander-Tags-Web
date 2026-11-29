@@ -1,0 +1,264 @@
+{
+  "card": "57c1a98e-c4fb-4144-9e3e-d0fe6789ba26",
+  "name": "Simic Ascendancy",
+  "tests": [
+    {
+      "name": "Simic Ascendancy {1}{G}{U}: +1/+1 counter on your Grizzly Bears, then one growth counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Simic Ascendancy",
+              "Grizzly Bears",
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Simic Ascendancy",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Simic Ascendancy",
+          "kind": "growth",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Simic Ascendancy: that many growth counters (Hardened Scales makes it 2)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Simic Ascendancy",
+              "Hardened Scales",
+              "Grizzly Bears",
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Simic Ascendancy",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "counters": "Simic Ascendancy",
+          "kind": "growth",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "Simic Ascendancy: counters on the opponent's Hill Giant (Travel Preparations) add no growth",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Travel Preparations"
+            ],
+            "battlefield": [
+              "Simic Ascendancy",
+              "Grizzly Bears",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Travel Preparations"
+        },
+        {
+          "targets": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Simic Ascendancy",
+          "kind": "growth",
+          "is": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Simic Ascendancy with 20 growth counters: you win at your upkeep",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Simic Ascendancy",
+                "counters": {
+                  "growth": 20
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "winner": 0
+        }
+      ]
+    },
+    {
+      "name": "Simic Ascendancy with 19 growth counters: no trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Simic Ascendancy",
+                "counters": {
+                  "growth": 19
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "lost": []
+        }
+      ]
+    }
+  ]
+}

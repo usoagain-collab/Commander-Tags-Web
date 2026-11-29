@@ -1,0 +1,280 @@
+{
+  "card": "5d27c63e-d1ef-48af-b51d-01ebc6daeac9",
+  "name": "Mikaeus, the Unhallowed",
+  "tests": [
+    {
+      "name": "Mikaeus: your other non-Human Grizzly Bears gets +1/+1; your Human Squire and the opponent's Hill Giant don't; Mikaeus itself stays 5/5",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mikaeus, the Unhallowed",
+              "Grizzly Bears",
+              "Human Squire"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "chars": "Human Squire",
+          "power": 1,
+          "toughness": 1
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "chars": "Mikaeus, the Unhallowed",
+          "power": 5,
+          "toughness": 5
+        }
+      ]
+    },
+    {
+      "name": "Mikaeus grants undying: Grizzly Bears destroyed returns with a +1/+1 counter (4/4); destroyed again it stays dead",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder",
+              "Murder"
+            ],
+            "battlefield": [
+              "Mikaeus, the Unhallowed",
+              "Grizzly Bears",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Grizzly Bears"
+              ]
+            },
+            {
+              "counters": "Grizzly Bears",
+              "kind": "+1/+1",
+              "is": 1
+            },
+            {
+              "chars": "Grizzly Bears",
+              "power": 4,
+              "toughness": 4
+            }
+          ]
+        },
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mikaeus: the opponent's Human Squire deals combat damage to you and is destroyed",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Mikaeus, the Unhallowed",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Human Squire"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Human Squire": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            39,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Human Squire"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mikaeus has intimidate: the opponent's green Grizzly Bears can't block it, their Ornithopter (artifact) can",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mikaeus, the Unhallowed"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Ornithopter"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Mikaeus, the Unhallowed": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Grizzly Bears",
+                "Mikaeus, the Unhallowed"
+              ]
+            ]
+          }
+        },
+        {
+          "block": [
+            [
+              "Ornithopter",
+              "Mikaeus, the Unhallowed"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Ornithopter"
+          ]
+        }
+      ]
+    }
+  ]
+}

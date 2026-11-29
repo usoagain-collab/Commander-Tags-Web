@@ -1,0 +1,314 @@
+{
+  "card": "1bc44216-4e06-4f66-89b7-5c327004604e",
+  "name": "Valakut, the Molten Pinnacle",
+  "tests": [
+    {
+      "name": "Valakut enters tapped, then taps for {R} on your next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Valakut, the Molten Pinnacle"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Valakut, the Molten Pinnacle"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Valakut, the Molten Pinnacle"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "tapped": "Valakut, the Molten Pinnacle",
+              "is": false
+            }
+          ]
+        },
+        {
+          "mana": "Valakut, the Molten Pinnacle",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1,
+            "C": 0
+          }
+        },
+        {
+          "tapped": "Valakut, the Molten Pinnacle"
+        }
+      ]
+    },
+    {
+      "name": "a sixth Mountain entering (five other Mountains): Valakut deals 3 damage to the opponent",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mountain"
+            ],
+            "battlefield": [
+              "Valakut, the Molten Pinnacle",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Mountain"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Valakut can hit a creature: 3 damage kills the opponent's Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mountain"
+            ],
+            "battlefield": [
+              "Valakut, the Molten Pinnacle",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Mountain"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Valakut's damage is optional: declining deals none",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mountain"
+            ],
+            "battlefield": [
+              "Valakut, the Molten Pinnacle",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Mountain"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "noEvent": "damage"
+        }
+      ]
+    },
+    {
+      "name": "a fifth Mountain entering (only four other Mountains): Valakut doesn't trigger",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mountain"
+            ],
+            "battlefield": [
+              "Valakut, the Molten Pinnacle",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Mountain"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "noEvent": "trigger"
+        }
+      ]
+    },
+    {
+      "name": "an opponent's Mountain entering doesn't trigger Valakut (Mountain you control)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Valakut, the Molten Pinnacle",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "hand": [
+              "Mountain"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "play": "Mountain"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "noEvent": "trigger"
+        }
+      ]
+    }
+  ]
+}

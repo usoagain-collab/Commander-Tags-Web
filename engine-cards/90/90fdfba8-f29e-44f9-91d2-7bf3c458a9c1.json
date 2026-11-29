@@ -1,0 +1,90 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "90fdfba8-f29e-44f9-91d2-7bf3c458a9c1",
+  "name": "Molten Gatekeeper",
+  "oracleHash": "8feb901855e953e0",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": {
+              "type": "creature",
+              "controller": "you",
+              "other": true
+            }
+          },
+          "effect": [
+            {
+              "dealDamage": {
+                "amount": 1,
+                "to": {
+                  "select": {
+                    "player": "opponent"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "activated",
+          "zone": "graveyard",
+          "notes": "Unearth {R} (702.84a) written out.",
+          "cost": "{R}",
+          "timing": "sorcery",
+          "effect": [
+            {
+              "returnToBattlefield": {
+                "object": "self",
+                "as": "r"
+              }
+            },
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": "$r",
+                "do": {
+                  "gainAbility": [
+                    {
+                      "keyword": "haste"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "delayed": {
+                "when": {
+                  "event": "beginStep",
+                  "step": "end"
+                },
+                "effect": [
+                  {
+                    "exile": "$r"
+                  }
+                ]
+              }
+            },
+            {
+              "addReplacement": {
+                "replaces": {
+                  "event": "zoneChange",
+                  "from": "battlefield",
+                  "object": "$r"
+                },
+                "with": {
+                  "moveTo": "exile"
+                },
+                "duration": "forever"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": "Unearth isn't a dg-card/1 keyword, so it is written out as the activated ability 702.84a defines: return it from your graveyard, it gains haste, exile it at the beginning of the next end step, and if it would leave the battlefield, exile it instead. Sorcery speed only."
+}

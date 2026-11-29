@@ -1,0 +1,253 @@
+{
+  "card": "dfbd3afc-9905-4cff-a4f4-df08a4d0a7fa",
+  "name": "Restoration Angel",
+  "tests": [
+    {
+      "name": "Restoration Angel has flash: cast on the opponent's turn; it flickers Grizzly Bears, which comes back untapped without its +1/+1 counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Restoration Angel"
+            ],
+            "battlefield": [
+              {
+                "card": "Grizzly Bears",
+                "tapped": true,
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Savannah Lions",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Restoration Angel"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Restoration Angel",
+            "Grizzly Bears",
+            "Savannah Lions"
+          ]
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "chars": "Grizzly Bears",
+          "controller": 0
+        },
+        {
+          "keywords": "Restoration Angel",
+          "has": [
+            "flash",
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Restoration Angel's trigger targets only non-Angel creatures you control (not itself, not the opponent's Hill Giant)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Restoration Angel"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Restoration Angel"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ],
+          "notChoices": [
+            "Restoration Angel",
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Restoration Angel: choosing not to exile leaves the Grizzly Bears with its counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Restoration Angel"
+            ],
+            "battlefield": [
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Savannah Lions",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Restoration Angel"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Restoration Angel"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Restoration Angel with no other creature: the trigger has no target and does nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Restoration Angel"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Restoration Angel"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Restoration Angel"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

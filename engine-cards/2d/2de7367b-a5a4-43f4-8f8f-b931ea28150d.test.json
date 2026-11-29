@@ -1,0 +1,282 @@
+{
+  "card": "2de7367b-a5a4-43f4-8f8f-b931ea28150d",
+  "name": "Slayers' Stronghold",
+  "tests": [
+    {
+      "name": "Slayers' Stronghold taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Slayers' Stronghold"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Slayers' Stronghold",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1,
+            "R": 0,
+            "W": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "{R}{W}, {T}: target creature (Grizzly Bears, summoning sick) gets +2/+0, vigilance and haste; it attacks without tapping",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Slayers' Stronghold",
+              "Mountain",
+              "Plains",
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Slayers' Stronghold",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Savannah Lions"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 4,
+              "toughness": 2
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "vigilance",
+                "haste"
+              ]
+            },
+            {
+              "tapped": "Slayers' Stronghold"
+            },
+            {
+              "tapped": "Mountain"
+            },
+            {
+              "tapped": "Plains"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "tapped": "Grizzly Bears",
+              "is": false
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Slayers' Stronghold's bonus ends at end of turn: Grizzly Bears is 2/2 without vigilance or haste on the next turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Slayers' Stronghold",
+              "Mountain",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Slayers' Stronghold",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "vigilance",
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Slayers' Stronghold's pump needs {R}{W}: with only Islands it is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Slayers' Stronghold",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Slayers' Stronghold",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Slayers' Stronghold",
+          "is": false
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "a tapped Slayers' Stronghold can't use its {T} pump ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Slayers' Stronghold",
+                "tapped": true
+              },
+              "Mountain",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Slayers' Stronghold",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 2
+        }
+      ]
+    }
+  ]
+}

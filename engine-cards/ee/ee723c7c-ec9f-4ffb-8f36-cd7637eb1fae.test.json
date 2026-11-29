@@ -1,0 +1,222 @@
+{
+  "card": "ee723c7c-ec9f-4ffb-8f36-cd7637eb1fae",
+  "name": "Guildless Commons",
+  "tests": [
+    {
+      "name": "Guildless Commons enters tapped and returns another land you control (Forest) to hand; the opponent's land isn't offered",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Guildless Commons"
+            ],
+            "battlefield": [
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Guildless Commons"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Guildless Commons"
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 0
+            },
+            {
+              "choices": [
+                "Forest",
+                "Guildless Commons"
+              ],
+              "notChoices": [
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Guildless Commons"
+          ],
+          "lacks": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Island"
+          ]
+        },
+        {
+          "tapped": "Guildless Commons"
+        }
+      ]
+    },
+    {
+      "name": "Guildless Commons with no other land returns itself",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Guildless Commons"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Guildless Commons"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Guildless Commons"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Island"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Guildless Commons taps for {C}{C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Guildless Commons"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Guildless Commons",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "Guildless Commons entered tapped (Forest bounced) taps for {C}{C} on your next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Guildless Commons"
+            ],
+            "battlefield": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Guildless Commons"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Guildless Commons",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 2
+          }
+        },
+        {
+          "tapped": "Guildless Commons"
+        }
+      ]
+    }
+  ]
+}

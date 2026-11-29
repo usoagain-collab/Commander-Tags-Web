@@ -1,0 +1,236 @@
+{
+  "card": "ce35f262-b93f-4409-8b33-26a7ed7abac8",
+  "name": "Elenda, the Dusk Rose",
+  "tests": [
+    {
+      "name": "Elenda: an opponent's Hill Giant dying gives Elenda a +1/+1 counter; Elenda (now 2/2) dying makes two 1/1 white lifelink Vampires",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder",
+              "Murder"
+            ],
+            "battlefield": [
+              "Elenda, the Dusk Rose",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Elenda, the Dusk Rose",
+              "kind": "+1/+1",
+              "is": 1
+            },
+            {
+              "chars": "Elenda, the Dusk Rose",
+              "power": 2,
+              "toughness": 2
+            }
+          ]
+        },
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Elenda, the Dusk Rose"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Vampire"
+          ],
+          "count": 8
+        },
+        {
+          "event": "tokenCreated",
+          "times": 2
+        },
+        {
+          "chars": "Vampire",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "W"
+          ],
+          "subtypes": [
+            "Vampire"
+          ]
+        },
+        {
+          "keywords": "Vampire",
+          "has": [
+            "lifelink"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Elenda, the Dusk Rose"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Elenda dying alongside other creatures (Damnation) uses its last power, 1: one Vampire",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Damnation"
+            ],
+            "battlefield": [
+              "Elenda, the Dusk Rose",
+              "Grizzly Bears",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Damnation"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "orderTriggers"
+            }
+          ]
+        },
+        {
+          "default": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Vampire"
+          ],
+          "count": 5
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Elenda has lifelink: attacking for 1 gains 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Elenda, the Dusk Rose"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Elenda, the Dusk Rose": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            41,
+            39
+          ]
+        }
+      ]
+    }
+  ]
+}

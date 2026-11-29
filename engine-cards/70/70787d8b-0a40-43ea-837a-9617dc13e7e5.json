@@ -1,0 +1,91 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "70787d8b-0a40-43ea-837a-9617dc13e7e5",
+  "name": "Vigor",
+  "oracleHash": "8c7a1922733b87c4",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "trample"
+        },
+        {
+          "kind": "replacement",
+          "replaces": {
+            "event": "damage",
+            "to": {
+              "type": "creature",
+              "controller": "you",
+              "other": true
+            },
+            "as": {
+              "target": "c"
+            }
+          },
+          "with": [
+            {
+              "prevent": "all"
+            },
+            {
+              "addCounters": {
+                "kind": "+1/+1",
+                "amount": "$prevented",
+                "on": "$c"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "notes": "Put into a graveyard from the battlefield.",
+          "when": {
+            "event": "zoneChange",
+            "from": "battlefield",
+            "to": "graveyard",
+            "object": "self",
+            "as": {
+              "player": "p"
+            }
+          },
+          "effect": [
+            {
+              "move": {
+                "object": "self",
+                "to": "library"
+              }
+            },
+            {
+              "shuffle": "$p"
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "zone": "graveyard",
+          "notes": "Put into a graveyard from anywhere else.",
+          "when": {
+            "event": "zoneChange",
+            "to": "graveyard",
+            "object": "self",
+            "as": {
+              "player": "p"
+            }
+          },
+          "effect": [
+            {
+              "move": {
+                "object": "self",
+                "to": "library"
+              }
+            },
+            {
+              "shuffle": "$p"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": "\"Put into a graveyard from anywhere\" is two triggers with the same effect: one on the battlefield (looks back as it leaves) and one in the graveyard (every other zone). The source that moved to the graveyard is the card the trigger shuffles (400.7e); its owner shuffles."
+}
