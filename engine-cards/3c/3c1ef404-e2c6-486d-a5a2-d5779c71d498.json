@@ -1,0 +1,130 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "3c1ef404-e2c6-486d-a5a2-d5779c71d498",
+  "name": "Archdruid's Charm",
+  "oracleHash": "0322924889a3e713",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "spell",
+          "modes": {
+            "count": 1,
+            "options": [
+              {
+                "text": "Search your library for a creature or land card and reveal it. Put it onto the battlefield tapped if it's a land card. Otherwise, put it into your hand. Then shuffle.",
+                "effect": [
+                  {
+                    "search": {
+                      "select": {
+                        "type": [
+                          "creature",
+                          "land"
+                        ]
+                      },
+                      "reveal": true,
+                      "as": "found"
+                    }
+                  },
+                  {
+                    "if": {
+                      "exists": {
+                        "is": "$found",
+                        "type": "land"
+                      }
+                    },
+                    "then": [
+                      {
+                        "move": {
+                          "objects": "$found",
+                          "to": "battlefield",
+                          "tapped": true
+                        }
+                      }
+                    ],
+                    "else": [
+                      {
+                        "move": {
+                          "objects": "$found",
+                          "to": "hand"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "shuffle": "you"
+                  }
+                ]
+              },
+              {
+                "text": "Put a +1/+1 counter on target creature you control. It deals damage equal to its power to target creature you don't control.",
+                "targets": [
+                  {
+                    "id": "mine",
+                    "select": {
+                      "type": "creature",
+                      "controller": "you"
+                    }
+                  },
+                  {
+                    "id": "theirs",
+                    "select": {
+                      "type": "creature",
+                      "controller": "notYou"
+                    }
+                  }
+                ],
+                "effect": [
+                  {
+                    "addCounters": {
+                      "kind": "+1/+1",
+                      "amount": 1,
+                      "on": "$mine"
+                    }
+                  },
+                  {
+                    "if": {
+                      "exists": {
+                        "is": "$mine"
+                      }
+                    },
+                    "then": [
+                      {
+                        "dealDamage": {
+                          "amount": {
+                            "power": "$mine"
+                          },
+                          "to": "$theirs",
+                          "source": "$mine"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "text": "Exile target artifact or enchantment.",
+                "targets": [
+                  {
+                    "id": "ae",
+                    "select": {
+                      "type": [
+                        "artifact",
+                        "enchantment"
+                      ]
+                    }
+                  }
+                ],
+                "effect": [
+                  {
+                    "exile": "$ae"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,291 @@
+{
+  "card": "3c1ef404-e2c6-486d-a5a2-d5779c71d498",
+  "name": "Archdruid's Charm",
+  "tests": [
+    {
+      "name": "Archdruid's Charm mode 1: a land card goes onto the battlefield tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Archdruid's Charm"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Mountain",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Archdruid's Charm"
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Mountain"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Mountain"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mountain"
+          ]
+        },
+        {
+          "tapped": "Mountain"
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "reveal"
+        }
+      ]
+    },
+    {
+      "name": "Archdruid's Charm mode 1: a creature card goes to your hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Archdruid's Charm"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Mountain",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Archdruid's Charm"
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "notChoices": [
+                "Trinket"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Archdruid's Charm mode 2: +1/+1 counter, then it deals damage equal to its power",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Archdruid's Charm"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Archdruid's Charm"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "damage": "Grizzly Bears",
+          "is": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Archdruid's Charm mode 3: exiles an artifact or enchantment, not a creature or land",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Archdruid's Charm"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Charm Bauble",
+              "Grizzly Bears",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Archdruid's Charm"
+        },
+        {
+          "modes": [
+            2
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket",
+                "Charm Bauble"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    }
+  ]
+}

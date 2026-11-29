@@ -1,0 +1,241 @@
+{
+  "card": "cbcb6d9a-6ae5-4bcd-8013-2b657553764a",
+  "name": "Mangara, the Diplomat",
+  "tests": [
+    {
+      "name": "Mangara: an opponent attacks you with two creatures, you draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mangara, the Diplomat"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0",
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Island"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mangara: an attack with only one creature draws nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mangara, the Diplomat"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0,
+          "seat": 0
+        },
+        {
+          "life": [
+            37,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mangara: an opponent's second spell in a turn draws a card, the first doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mangara, the Diplomat"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "handSize": 0,
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Mangara has lifelink; its controller's own second spell draws nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Mangara, the Diplomat",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0,
+          "seat": 0
+        },
+        {
+          "keywords": "Mangara, the Diplomat",
+          "has": [
+            "lifelink"
+          ]
+        }
+      ]
+    }
+  ]
+}

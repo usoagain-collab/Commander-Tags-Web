@@ -1,0 +1,278 @@
+{
+  "card": "d169738e-af0b-4488-a399-3aa1d1933aa1",
+  "name": "Brotherhood Regalia",
+  "tests": [
+    {
+      "name": "Brotherhood Regalia: equip legendary creature {1}, only a legendary one",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Brotherhood Regalia",
+              "Lone Legend",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Brotherhood Regalia",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Lone Legend"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Lone Legend"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Brotherhood Regalia",
+          "to": "Lone Legend"
+        },
+        {
+          "tapped": "Island"
+        },
+        {
+          "chars": "Lone Legend",
+          "subtypes": [
+            "Assassin",
+            "Golem"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Brotherhood Regalia: equip {3} onto any creature you control",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Brotherhood Regalia",
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Brotherhood Regalia",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Brotherhood Regalia",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "subtypes": [
+            "Bear",
+            "Assassin"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "ward"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Brotherhood Regalia: equip {3} can't be paid with one land",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Brotherhood Regalia",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Brotherhood Regalia",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Brotherhood Regalia",
+          "to": null
+        }
+      ]
+    },
+    {
+      "name": "Brotherhood Regalia: the equipped creature can't be blocked",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Brotherhood Regalia",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Tall Spider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1",
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Hill Giant",
+            "Tall Spider"
+          ],
+          "notChoices": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Brotherhood Regalia: ward {2} counters an opponent's Lightning Bolt they don't pay for",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Brotherhood Regalia",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "event": "countered"
+        },
+        {
+          "damage": "Grizzly Bears",
+          "is": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

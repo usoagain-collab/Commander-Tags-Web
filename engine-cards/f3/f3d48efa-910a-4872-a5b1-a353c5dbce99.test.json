@@ -1,0 +1,245 @@
+{
+  "card": "f3d48efa-910a-4872-a5b1-a353c5dbce99",
+  "name": "Pinnacle Monk // Mystic Peak",
+  "tests": [
+    {
+      "name": "Pinnacle Monk: enters, returns target instant or sorcery card from your graveyard to hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Pinnacle Monk"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Quick Thought",
+              "Grizzly Bears",
+              "Forest"
+            ]
+          },
+          {
+            "graveyard": [
+              "Slow Thought"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Pinnacle Monk"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Quick Thought"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Forest",
+                "Slow Thought"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Slow Thought"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pinnacle Monk prowess: a noncreature spell gives +1/+1, a creature spell doesn't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought",
+              "Elvish Scout"
+            ],
+            "battlefield": [
+              "Pinnacle Monk",
+              "Island",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Elvish Scout"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Pinnacle Monk",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Mystic Peak: pay 3 life, enters untapped, taps for {R}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Pinnacle Monk"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Pinnacle Monk",
+          "face": 1
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Pinnacle Monk",
+              "is": false
+            },
+            {
+              "life": [
+                37,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "mana": "Pinnacle Monk"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "chars": "Pinnacle Monk",
+          "name": "Mystic Peak",
+          "types": [
+            "Land"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mystic Peak: don't pay, it enters tapped, and taps for {R} on a later turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Pinnacle Monk"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Pinnacle Monk",
+          "face": 1
+        },
+        {
+          "pay": "decline"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Pinnacle Monk"
+            },
+            {
+              "life": [
+                40,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Pinnacle Monk"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        }
+      ]
+    }
+  ]
+}

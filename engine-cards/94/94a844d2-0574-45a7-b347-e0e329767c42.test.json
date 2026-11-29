@@ -1,0 +1,191 @@
+{
+  "card": "94a844d2-0574-45a7-b347-e0e329767c42",
+  "name": "Necropotence",
+  "tests": [
+    {
+      "name": "Necropotence: pay 1 life, exile the top card; it comes to hand at your end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Necropotence"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Necropotence",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                39,
+                40
+              ]
+            },
+            {
+              "zone": "exile",
+              "seat": 0,
+              "count": 1
+            },
+            {
+              "handSize": 0
+            },
+            {
+              "librarySize": 9
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "exile",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Island"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Necropotence: skip your draw step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Necropotence"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0,
+          "seat": 0
+        },
+        {
+          "librarySize": 10,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Necropotence: a discarded card is exiled from your graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Forest"
+            ],
+            "battlefield": [
+              "Necropotence"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 7,
+          "seat": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "zone": "exile",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Necropotence: paying the last life loses the game",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Necropotence"
+            ],
+            "life": 1
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Necropotence",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "lost": [
+            0
+          ]
+        },
+        {
+          "winner": 1
+        }
+      ]
+    }
+  ]
+}

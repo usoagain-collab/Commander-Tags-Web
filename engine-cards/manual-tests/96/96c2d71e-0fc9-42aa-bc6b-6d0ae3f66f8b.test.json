@@ -1,0 +1,349 @@
+{
+  "card": "96c2d71e-0fc9-42aa-bc6b-6d0ae3f66f8b",
+  "name": "Hexing Squelcher",
+  "tests": [
+    {
+      "name": "Hexing Squelcher: your creature spell can't be countered by Counterspell",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Hexing Squelcher",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "hand": [
+              "Counterspell"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Counterspell",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 1,
+              "has": [
+                "Counterspell"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hexing Squelcher: the Squelcher spell itself can't be countered",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hexing Squelcher"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "hand": [
+              "Counterspell"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hexing Squelcher"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Counterspell",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Hexing Squelcher"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hexing Squelcher"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Counterspell"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hexing Squelcher ward: an opponent pays 2 life and the spell resolves",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hexing Squelcher"
+            ]
+          },
+          {
+            "hand": [
+              "Swords to Plowshares"
+            ],
+            "battlefield": [
+              "Plains"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Swords to Plowshares",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Hexing Squelcher"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "payOrNot",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hexing Squelcher"
+          ]
+        },
+        {
+          "life": [
+            42,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hexing Squelcher gives your other creature ward: an opponent who won't pay is countered",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hexing Squelcher",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Swords to Plowshares"
+            ],
+            "battlefield": [
+              "Plains"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Swords to Plowshares",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "event": "countered"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Swords to Plowshares"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hexing Squelcher: no ward on an opponent's creature or against your own spells",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Swords to Plowshares",
+              "Swords to Plowshares"
+            ],
+            "battlefield": [
+              "Hexing Squelcher",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Swords to Plowshares"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Swords to Plowshares"
+        },
+        {
+          "targets": [
+            "Hexing Squelcher"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

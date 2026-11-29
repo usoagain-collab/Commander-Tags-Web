@@ -1,0 +1,262 @@
+{
+  "card": "ed9cc560-f30b-4b60-a094-ccf93ed656a7",
+  "name": "Access Tunnel",
+  "tests": [
+    {
+      "name": "Access Tunnel taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Access Tunnel"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Access Tunnel"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Access Tunnel"
+        }
+      ]
+    },
+    {
+      "name": "Access Tunnel: a 3/3 can't be blocked this turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Access Tunnel",
+              "Island",
+              "Island",
+              "Island",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Access Tunnel",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Grizzly Bears",
+                "Hill Giant@0"
+              ]
+            ]
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Access Tunnel: a creature with power 4 or more isn't a legal target",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Access Tunnel",
+              "Island",
+              "Island",
+              "Island",
+              "Big Colossus"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Access Tunnel",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ]
+            },
+            {
+              "notChoices": [
+                "Big Colossus"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": []
+    },
+    {
+      "name": "Access Tunnel: only a 7/7 on the table, so nothing to target",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Access Tunnel",
+              "Island",
+              "Island",
+              "Island",
+              "Big Colossus"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Access Tunnel",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Access Tunnel",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Access Tunnel's ability costs {3}: with two other lands it can't be paid",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Access Tunnel",
+              "Island",
+              "Island",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Access Tunnel",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Access Tunnel",
+          "is": false
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "a tapped Access Tunnel can't be activated",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Access Tunnel",
+                "tapped": true
+              },
+              "Island",
+              "Island",
+              "Island",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Access Tunnel",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": []
+    }
+  ]
+}

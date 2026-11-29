@@ -1,0 +1,131 @@
+{
+  "card": "b45e35df-9032-4482-89a6-c7c50c6d0a79",
+  "name": "Corrupted Conviction",
+  "tests": [
+    {
+      "name": "Corrupted Conviction: sacrifice a creature as you cast it, draw two",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Corrupted Conviction"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Corrupted Conviction"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Swamp"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        },
+        {
+          "librarySize": 8
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Corrupted Conviction",
+            "Grizzly Bears"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Corrupted Conviction: no creature to sacrifice, the cast rolls back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Corrupted Conviction"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Trinket"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Corrupted Conviction"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Corrupted Conviction"
+          ]
+        },
+        {
+          "tapped": "Swamp",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

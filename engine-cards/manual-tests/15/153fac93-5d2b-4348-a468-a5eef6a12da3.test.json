@@ -1,0 +1,134 @@
+{
+  "card": "153fac93-5d2b-4348-a468-a5eef6a12da3",
+  "name": "Unwinding Clock",
+  "tests": [
+    {
+      "name": "Unwinding Clock untaps your artifacts in another player's untap step, not your lands",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Unwinding Clock",
+              {
+                "card": "Trinket",
+                "tapped": true
+              },
+              {
+                "card": "Forest",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Trinket",
+          "is": false
+        },
+        {
+          "tapped": "Forest"
+        }
+      ]
+    },
+    {
+      "name": "Unwinding Clock doesn't untap a third player's artifacts in someone else's untap step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Unwinding Clock",
+              {
+                "card": "Trinket",
+                "tapped": true
+              }
+            ]
+          },
+          {},
+          {
+            "battlefield": [
+              {
+                "card": "Trinket",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Trinket@0",
+          "is": false
+        },
+        {
+          "tapped": "Trinket@2"
+        }
+      ]
+    },
+    {
+      "name": "Unwinding Clock: an artifact you control that untaps is ready again on the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Unwinding Clock",
+              "Sol Ring"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Sol Ring"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "tapped": "Sol Ring",
+              "is": false
+            }
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "mana": "Sol Ring",
+          "seat": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 2
+          },
+          "seat": 0
+        }
+      ]
+    }
+  ]
+}

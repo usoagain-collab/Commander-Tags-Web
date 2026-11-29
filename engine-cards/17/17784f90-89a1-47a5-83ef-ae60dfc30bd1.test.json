@@ -1,0 +1,244 @@
+{
+  "card": "17784f90-89a1-47a5-83ef-ae60dfc30bd1",
+  "name": "Minamo, School at Water's Edge",
+  "tests": [
+    {
+      "name": "Minamo, School at Water's Edge taps for {U}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Minamo, School at Water's Edge"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Minamo, School at Water's Edge",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1,
+            "C": 0
+          }
+        },
+        {
+          "tapped": "Minamo, School at Water's Edge"
+        }
+      ]
+    },
+    {
+      "name": "Minamo, School at Water's Edge untaps a tapped legendary creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Minamo, School at Water's Edge",
+              "Island",
+              {
+                "card": "Ancient Dragon",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Minamo, School at Water's Edge",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Ancient Dragon",
+          "is": false
+        },
+        {
+          "tapped": "Minamo, School at Water's Edge"
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Minamo, School at Water's Edge can target only legendary permanents",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Minamo, School at Water's Edge",
+              "Island",
+              {
+                "card": "Ancient Dragon",
+                "tapped": true
+              },
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Minamo, School at Water's Edge",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Ancient Dragon",
+                "Minamo, School at Water's Edge"
+              ]
+            },
+            {
+              "notChoices": [
+                "Grizzly Bears",
+                "Island"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": []
+    },
+    {
+      "name": "Minamo, School at Water's Edge can untap itself (it's legendary)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Minamo, School at Water's Edge",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Minamo, School at Water's Edge",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Minamo, School at Water's Edge"
+          ]
+        },
+        {
+          "check": [
+            {
+              "tapped": "Minamo, School at Water's Edge"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Minamo, School at Water's Edge",
+          "is": false
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Minamo, School at Water's Edge's untap costs {U}: white mana can't pay it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Minamo, School at Water's Edge",
+              "Plains",
+              {
+                "card": "Ancient Dragon",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Minamo, School at Water's Edge",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Ancient Dragon"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Ancient Dragon"
+        },
+        {
+          "tapped": "Minamo, School at Water's Edge",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "a tapped Minamo, School at Water's Edge can't untap anything",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Minamo, School at Water's Edge",
+                "tapped": true
+              },
+              "Island",
+              {
+                "card": "Ancient Dragon",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Minamo, School at Water's Edge",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Ancient Dragon"
+        }
+      ]
+    }
+  ]
+}

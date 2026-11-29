@@ -1,0 +1,242 @@
+{
+  "card": "b01e698b-608a-4fc7-8073-b01d044743ec",
+  "name": "Thespian's Stage",
+  "tests": [
+    {
+      "name": "Thespian's Stage taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thespian's Stage"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Thespian's Stage"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Thespian's Stage"
+        }
+      ]
+    },
+    {
+      "name": "Thespian's Stage becomes a copy of a Forest and keeps its copy ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thespian's Stage",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Thespian's Stage",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest",
+                "Island",
+                "Thespian's Stage"
+              ]
+            },
+            {
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Forest@1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Thespian's Stage",
+          "name": "Forest",
+          "types": [
+            "Land"
+          ],
+          "subtypes": [
+            "Forest"
+          ]
+        },
+        {
+          "activations": "Thespian's Stage",
+          "is": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Forest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Thespian's Stage as a Forest copy taps for {G} next turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thespian's Stage",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Thespian's Stage",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Forest@1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Thespian's Stage",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1,
+            "C": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Thespian's Stage's copy costs {2}: with one other land it can't be paid",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thespian's Stage",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Thespian's Stage",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Forest@1"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "chars": "Thespian's Stage",
+          "name": "Thespian's Stage"
+        },
+        {
+          "tapped": "Thespian's Stage",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "a tapped Thespian's Stage can't copy",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Thespian's Stage",
+                "tapped": true
+              },
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Thespian's Stage",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Thespian's Stage",
+          "name": "Thespian's Stage"
+        }
+      ]
+    }
+  ]
+}

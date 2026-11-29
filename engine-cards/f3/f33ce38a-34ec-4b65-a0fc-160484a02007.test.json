@@ -1,0 +1,225 @@
+{
+  "card": "f33ce38a-34ec-4b65-a0fc-160484a02007",
+  "name": "Bonders' Enclave",
+  "tests": [
+    {
+      "name": "Bonders' Enclave taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bonders' Enclave"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Bonders' Enclave"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1,
+            "U": 0
+          }
+        },
+        {
+          "tapped": "Bonders' Enclave"
+        }
+      ]
+    },
+    {
+      "name": "Bonders' Enclave: with a 7/7 you control, {3},{T} draws a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bonders' Enclave",
+              "Big Colossus",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Bonders' Enclave",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "tapped": "Bonders' Enclave"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        },
+        {
+          "tapped": "Bonders' Enclave"
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Bonders' Enclave: a 3/3 isn't enough, so the draw can't be activated",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bonders' Enclave",
+              "Hill Giant",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Bonders' Enclave",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "tapped": "Bonders' Enclave",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Bonders' Enclave: an opponent's 7/7 doesn't count",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bonders' Enclave",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Bonders' Enclave",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "Bonders' Enclave: the draw costs {3} besides the tap; with two other lands it can't be paid",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bonders' Enclave",
+              "Big Colossus",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Bonders' Enclave",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "tapped": "Bonders' Enclave",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "a tapped Bonders' Enclave can't draw",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Bonders' Enclave",
+                "tapped": true
+              },
+              "Big Colossus",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Bonders' Enclave",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

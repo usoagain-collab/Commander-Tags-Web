@@ -1,0 +1,377 @@
+{
+  "card": "8c45bf9d-a017-43bf-9e32-67810a8a217b",
+  "name": "Talon Gates of Madara",
+  "tests": [
+    {
+      "name": "Talon Gates of Madara taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Talon Gates of Madara"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Talon Gates of Madara",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Talon Gates of Madara: {1},{T} adds one mana of any color",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Talon Gates of Madara",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Talon Gates of Madara",
+          "ability": 1,
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1,
+            "U": 0,
+            "C": 0
+          }
+        },
+        {
+          "tapped": "Talon Gates of Madara"
+        }
+      ]
+    },
+    {
+      "name": "Talon Gates of Madara: its any-color ability needs {1}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Talon Gates of Madara"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Talon Gates of Madara",
+            "ability": 1,
+            "color": "G"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Talon Gates of Madara",
+          "is": false
+        },
+        {
+          "pool": {
+            "G": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Talon Gates of Madara played: the enter trigger phases out an opponent's creature, so it can't be targeted",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Talon Gates of Madara"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Talon Gates of Madara"
+        },
+        {
+          "targets": [
+            "Grizzly Bears@1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt",
+          "seat": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "player:0"
+              ]
+            },
+            {
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Talon Gates of Madara"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Talon Gates of Madara: up to one, so choosing no target is allowed",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Talon Gates of Madara"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Talon Gates of Madara"
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt",
+          "seat": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "player:0"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears",
+            "Lightning Bolt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Talon Gates of Madara: {4} puts it from your hand onto the battlefield (not a land play)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Talon Gates of Madara",
+              "Forest"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Talon Gates of Madara",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Talon Gates of Madara"
+              ]
+            }
+          ]
+        },
+        {
+          "play": "Forest"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Talon Gates of Madara",
+            "Forest"
+          ]
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Talon Gates of Madara: the {4} ability can't be paid with three lands",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Talon Gates of Madara"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Talon Gates of Madara",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Talon Gates of Madara"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Talon Gates of Madara: the {4} ability works at instant speed, in the end step",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Talon Gates of Madara"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "activate": "Talon Gates of Madara",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Talon Gates of Madara"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "lacks": [
+            "Talon Gates of Madara"
+          ]
+        }
+      ]
+    }
+  ]
+}

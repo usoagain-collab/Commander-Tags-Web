@@ -1,0 +1,322 @@
+{
+  "card": "f78af825-023a-42e9-8374-5c52303a1417",
+  "name": "Elspeth, Storm Slayer",
+  "tests": [
+    {
+      "name": "Elspeth, Storm Slayer +1: one Soldier becomes two (her own doubling)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Elspeth, Storm Slayer",
+                "counters": {
+                  "loyalty": 5
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Elspeth, Storm Slayer",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Soldier"
+          ],
+          "count": 3
+        },
+        {
+          "chars": "Soldier",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "W"
+          ]
+        },
+        {
+          "counters": "Elspeth, Storm Slayer",
+          "kind": "loyalty",
+          "is": 6
+        }
+      ]
+    },
+    {
+      "name": "Elspeth, Storm Slayer: doubles tokens from another source (Rampaging Baloths' Beast)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              {
+                "card": "Elspeth, Storm Slayer",
+                "counters": {
+                  "loyalty": 5
+                }
+              },
+              "Rampaging Baloths"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Beast"
+          ],
+          "count": 5
+        }
+      ]
+    },
+    {
+      "name": "Elspeth, Storm Slayer: an opponent's tokens aren't doubled",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Generous Gift"
+            ],
+            "battlefield": [
+              {
+                "card": "Elspeth, Storm Slayer",
+                "counters": {
+                  "loyalty": 5
+                }
+              },
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Generous Gift"
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Elephant"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        }
+      ]
+    },
+    {
+      "name": "Elspeth, Storm Slayer 0: +1/+1 counter and flying on your creatures until your next turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Elspeth, Storm Slayer",
+                "counters": {
+                  "loyalty": 5
+                }
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Elspeth, Storm Slayer",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Grizzly Bears",
+              "kind": "+1/+1",
+              "is": 1
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "flying"
+              ]
+            },
+            {
+              "keywords": "Hill Giant",
+              "lacks": [
+                "flying"
+              ]
+            },
+            {
+              "counters": "Hill Giant",
+              "kind": "+1/+1",
+              "is": 0
+            },
+            {
+              "counters": "Elspeth, Storm Slayer",
+              "kind": "loyalty",
+              "is": 5
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "flying"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "flying"
+          ]
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Elspeth, Storm Slayer -3: destroys an opponent's creature with mana value 3 or greater",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Elspeth, Storm Slayer",
+                "counters": {
+                  "loyalty": 5
+                }
+              },
+              "Ruby Golem"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Elspeth, Storm Slayer",
+          "ability": 2
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Ruby Golem"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "counters": "Elspeth, Storm Slayer",
+          "kind": "loyalty",
+          "is": 2
+        }
+      ]
+    }
+  ]
+}

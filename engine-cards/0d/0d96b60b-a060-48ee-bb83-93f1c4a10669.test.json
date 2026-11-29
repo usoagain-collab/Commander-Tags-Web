@@ -1,0 +1,180 @@
+{
+  "card": "0d96b60b-a060-48ee-bb83-93f1c4a10669",
+  "name": "Green Sun's Zenith",
+  "tests": [
+    {
+      "name": "Green Sun's Zenith: X=2 puts a green creature with mana value 2 or less onto the battlefield, then shuffles itself in",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Green Sun's Zenith"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Savannah Lions",
+              "Elvish Scout"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Green Sun's Zenith"
+        },
+        {
+          "x": 2
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Elvish Scout"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Savannah Lions"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "library",
+          "seat": 0,
+          "has": [
+            "Green Sun's Zenith",
+            "Hill Giant",
+            "Savannah Lions",
+            "Elvish Scout"
+          ],
+          "count": 4
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Green Sun's Zenith"
+          ]
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Green Sun's Zenith: X=0 with no green 0-drop finds nothing but still goes into the library",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Green Sun's Zenith"
+            ],
+            "battlefield": [
+              "Forest"
+            ],
+            "library": [
+              "Ornithopter",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Green Sun's Zenith"
+        },
+        {
+          "x": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Ornithopter",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "library",
+          "seat": 0,
+          "has": [
+            "Green Sun's Zenith"
+          ],
+          "count": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Green Sun's Zenith: X=1 with only {G} available can't be paid (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Green Sun's Zenith"
+            ],
+            "battlefield": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Green Sun's Zenith"
+        },
+        {
+          "x": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Green Sun's Zenith"
+          ]
+        }
+      ]
+    }
+  ]
+}

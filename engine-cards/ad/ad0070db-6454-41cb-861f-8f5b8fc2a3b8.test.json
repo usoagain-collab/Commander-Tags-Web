@@ -1,0 +1,180 @@
+{
+  "card": "ad0070db-6454-41cb-861f-8f5b8fc2a3b8",
+  "name": "Ghostly Flicker",
+  "tests": [
+    {
+      "name": "Ghostly Flicker: a creature and an artifact come back as new objects (untapped, counters gone)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ghostly Flicker"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true,
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              {
+                "card": "Trinket",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ghostly Flicker"
+        },
+        {
+          "targets": [
+            "Grizzly Bears",
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Trinket"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "tapped": "Trinket",
+          "is": false
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "controller": 0
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "event": "zoneChange"
+        }
+      ]
+    },
+    {
+      "name": "Ghostly Flicker: a land comes back untapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ghostly Flicker"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              {
+                "card": "Forest",
+                "tapped": true
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ghostly Flicker"
+        },
+        {
+          "targets": [
+            "Forest",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Forest",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Grizzly Bears"
+          ],
+          "count": 5
+        }
+      ]
+    },
+    {
+      "name": "Ghostly Flicker: only your artifacts, creatures and lands",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ghostly Flicker"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears",
+              "Charm Bauble"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ghostly Flicker"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Island"
+              ],
+              "notChoices": [
+                "Charm Bauble",
+                "Hill Giant"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": []
+    }
+  ]
+}

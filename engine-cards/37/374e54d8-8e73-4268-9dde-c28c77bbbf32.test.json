@@ -1,0 +1,190 @@
+{
+  "card": "374e54d8-8e73-4268-9dde-c28c77bbbf32",
+  "name": "Aftermath Analyst",
+  "tests": [
+    {
+      "name": "Aftermath Analyst enters: mill three",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Aftermath Analyst"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Forest",
+              "Grizzly Bears",
+              "Swamp",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Aftermath Analyst"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Grizzly Bears",
+            "Swamp"
+          ],
+          "count": 3
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Aftermath Analyst: {3}{G}, sacrifice: all your land cards from your graveyard return tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Aftermath Analyst",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Island",
+              "Grizzly Bears",
+              "Swamp"
+            ]
+          },
+          {
+            "graveyard": [
+              "Plains"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Aftermath Analyst",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Aftermath Analyst"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Island",
+            "Swamp"
+          ],
+          "count": 6
+        },
+        {
+          "tapped": "Island"
+        },
+        {
+          "tapped": "Swamp"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Aftermath Analyst"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Plains"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Aftermath Analyst's ability can't be paid with three lands",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Aftermath Analyst",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Aftermath Analyst",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Aftermath Analyst"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Island"
+          ],
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

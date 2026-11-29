@@ -1,0 +1,172 @@
+{
+  "card": "bdeb440d-a714-40e8-9038-f651e6ae45fb",
+  "name": "Springleaf Drum",
+  "tests": [
+    {
+      "name": "Springleaf Drum: {T}, tap an untapped creature you control: one mana of any color",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Springleaf Drum",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "mana": "Springleaf Drum",
+          "ability": 0,
+          "color": "B"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1
+          }
+        },
+        {
+          "tapped": "Springleaf Drum"
+        },
+        {
+          "tapped": "Grizzly Bears"
+        }
+      ]
+    },
+    {
+      "name": "Springleaf Drum: a summoning-sick creature can be tapped for it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Springleaf Drum",
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Springleaf Drum",
+          "ability": 0,
+          "color": "W"
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "W": 1
+          }
+        },
+        {
+          "tapped": "Grizzly Bears"
+        }
+      ]
+    },
+    {
+      "name": "Springleaf Drum with no untapped creature is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Springleaf Drum",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Springleaf Drum",
+          "ability": 0,
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "noEvent": "manaAdded"
+        },
+        {
+          "tapped": "Springleaf Drum",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Springleaf Drum tapped: refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Springleaf Drum",
+                "tapped": true
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Springleaf Drum",
+            "ability": 0,
+            "color": "G"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        }
+      ]
+    }
+  ]
+}
