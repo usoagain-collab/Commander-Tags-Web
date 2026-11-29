@@ -1,0 +1,146 @@
+{
+  "card": "4d5df2d9-06bf-4bec-9be0-dabe75a858fb",
+  "name": "Elven Chorus",
+  "tests": [
+    {
+      "name": "Elven Chorus: Grizzly Bears on top of your library can be cast",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Elven Chorus",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Grizzly Bears"
+          },
+          "is": true
+        }
+      ]
+    },
+    {
+      "name": "Elven Chorus: a sorcery on top can't be cast, nor a creature second from the top",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Elven Chorus",
+              "Swamp",
+              "Swamp",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Slow Thought",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Slow Thought"
+          },
+          "is": false
+        },
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Grizzly Bears"
+          },
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Elven Chorus: your Grizzly Bears taps for one mana of any color (red)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Elven Chorus",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Grizzly Bears",
+          "ability": 0,
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "tapped": "Grizzly Bears"
+        }
+      ]
+    },
+    {
+      "name": "Elven Chorus: a summoning-sick Grizzly Bears can't use the mana ability, and an opponent's creature doesn't have it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Elven Chorus",
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Grizzly Bears",
+            "ability": 0,
+            "color": "G"
+          }
+        },
+        {
+          "refused": {
+            "mana": "Hill Giant",
+            "ability": 0,
+            "color": "G",
+            "seat": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

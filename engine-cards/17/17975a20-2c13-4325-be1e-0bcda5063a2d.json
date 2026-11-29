@@ -1,0 +1,89 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "17975a20-2c13-4325-be1e-0bcda5063a2d",
+  "name": "Terastodon",
+  "oracleHash": "81b378417c7aabab",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": "self"
+          },
+          "optional": true,
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "kind": "permanent",
+                "not": {
+                  "type": "creature"
+                }
+              },
+              "count": {
+                "min": 0,
+                "max": 3
+              }
+            }
+          ],
+          "effect": [
+            {
+              "destroy": "$t"
+            },
+            {
+              "forEach": {
+                "over": "$t",
+                "as": "c",
+                "do": [
+                  {
+                    "if": {
+                      "zoneOf": {
+                        "object": {
+                          "follow": "$c",
+                          "to": "graveyard"
+                        },
+                        "is": "graveyard"
+                      }
+                    },
+                    "then": [
+                      {
+                        "createToken": {
+                          "token": "elephant",
+                          "controller": {
+                            "controllerOf": "$c"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "id": "elephant",
+      "name": "Elephant",
+      "types": [
+        "creature"
+      ],
+      "subtypes": [
+        "Elephant"
+      ],
+      "colors": [
+        "green"
+      ],
+      "pt": [
+        3,
+        3
+      ]
+    }
+  ],
+  "notes": "Elephants go to the controller each destroyed permanent had (last known), only for those that reached a graveyard."
+}

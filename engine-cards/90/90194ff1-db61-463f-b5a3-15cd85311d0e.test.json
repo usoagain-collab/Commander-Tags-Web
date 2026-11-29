@@ -1,0 +1,294 @@
+{
+  "card": "90194ff1-db61-463f-b5a3-15cd85311d0e",
+  "name": "Beledros Witherbloom",
+  "tests": [
+    {
+      "name": "Beledros Witherbloom: at the opponent's upkeep you create a 1/1 black and green Pest",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Beledros Witherbloom"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Pest"
+          ],
+          "count": 2
+        },
+        {
+          "chars": "Pest",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "B",
+            "G"
+          ],
+          "subtypes": [
+            "Pest"
+          ],
+          "types": [
+            "Creature"
+          ]
+        },
+        {
+          "keywords": "Beledros Witherbloom",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Beledros Witherbloom: the Pest dies to your Lightning Bolt and you gain 1 life",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Beledros Witherbloom",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Pest"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            41,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Pest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Beledros Witherbloom: pay 10 life, untap all lands you control (not the opponent's)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Beledros Witherbloom",
+              {
+                "card": "Forest",
+                "tapped": true
+              },
+              {
+                "card": "Swamp",
+                "tapped": true
+              },
+              {
+                "card": "Island",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Plains",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Beledros Witherbloom",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "life": [
+                30,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Forest",
+          "is": false
+        },
+        {
+          "tapped": "Swamp",
+          "is": false
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        },
+        {
+          "tapped": "Plains@1",
+          "is": true
+        },
+        {
+          "life": [
+            30,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Beledros Witherbloom: the life ability only once each turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Beledros Witherbloom",
+              {
+                "card": "Forest",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Beledros Witherbloom",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "activate": "Beledros Witherbloom",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            30,
+            40
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Beledros Witherbloom: with 9 life the 10 life can't be paid, the activation rolls back",
+      "setup": {
+        "seats": [
+          {
+            "life": 9,
+            "battlefield": [
+              "Beledros Witherbloom",
+              {
+                "card": "Forest",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Beledros Witherbloom",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "life": [
+            9,
+            40
+          ]
+        },
+        {
+          "tapped": "Forest"
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

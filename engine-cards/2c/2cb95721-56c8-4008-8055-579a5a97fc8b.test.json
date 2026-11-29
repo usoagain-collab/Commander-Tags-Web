@@ -1,0 +1,270 @@
+{
+  "card": "2cb95721-56c8-4008-8055-579a5a97fc8b",
+  "name": "Gaea's Gift",
+  "tests": [
+    {
+      "name": "Gaea's Gift: your Grizzly Bears gets a +1/+1 counter (3/3) and reach, trample, hexproof, indestructible",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gaea's Gift"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Gaea's Gift"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "reach",
+            "trample",
+            "hexproof",
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gaea's Gift targets only your creatures; afterwards seat 1's Lightning Bolt can't target the hexproof Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gaea's Gift"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Gaea's Gift"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Savannah Lions"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "check": [
+            {
+              "decision": "priority",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Savannah Lions",
+                "player:0"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": []
+    },
+    {
+      "name": "Gaea's Gift's indestructible: Wrath of God leaves Grizzly Bears, destroys Savannah Lions and seat 1's Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gaea's Gift",
+              "Wrath of God"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Gaea's Gift"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Wrath of God"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "lacks": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gaea's Gift's keywords end at end of turn; the +1/+1 counter stays",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gaea's Gift"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Gaea's Gift"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "reach",
+            "trample",
+            "hexproof",
+            "indestructible"
+          ]
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    }
+  ]
+}

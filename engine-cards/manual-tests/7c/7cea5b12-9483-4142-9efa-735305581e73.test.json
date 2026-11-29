@@ -1,0 +1,281 @@
+{
+  "card": "7cea5b12-9483-4142-9efa-735305581e73",
+  "name": "Caduceus, Staff of Hermes",
+  "tests": [
+    {
+      "name": "Caduceus at 40 life: equipped Grizzly Bears is 7/7 with lifelink and indestructible, and Lightning Bolt's damage to it is prevented",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Caduceus, Staff of Hermes",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 7,
+              "toughness": 7
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "lifelink",
+                "indestructible"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Grizzly Bears",
+          "is": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Caduceus at 29 life: equipped Grizzly Bears is 2/2 with lifelink only, and Lightning Bolt kills it",
+      "setup": {
+        "seats": [
+          {
+            "life": 29,
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Caduceus, Staff of Hermes",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 2,
+              "toughness": 2
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "lifelink"
+              ],
+              "lacks": [
+                "indestructible"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Caduceus, Staff of Hermes"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Caduceus at 29 life: equipped Grizzly Bears attacks, lifelink takes you to 31, then it's 7/7",
+      "setup": {
+        "seats": [
+          {
+            "life": 29,
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Caduceus, Staff of Hermes",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            31,
+            38
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 7,
+          "toughness": 7
+        }
+      ]
+    },
+    {
+      "name": "Caduceus: equip {W}{W} with two Plains attaches it; with one Plains it rolls back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Caduceus, Staff of Hermes",
+              "Grizzly Bears",
+              "Hill Giant",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Caduceus, Staff of Hermes",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "attached": "Caduceus, Staff of Hermes",
+              "to": "Grizzly Bears"
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "lifelink"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "lifelink"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Caduceus: equip {W}{W} with one Plains rolls back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Caduceus, Staff of Hermes",
+              "Grizzly Bears",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Caduceus, Staff of Hermes",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Caduceus, Staff of Hermes",
+          "to": null
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

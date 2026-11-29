@@ -1,0 +1,236 @@
+{
+  "card": "f8d2a94f-7be1-4b17-8556-398dde531360",
+  "name": "The Water Crystal",
+  "tests": [
+    {
+      "name": "The Water Crystal: the blue Blue Drake costs {U} (one Island); the green Grizzly Bears with one Forest still costs {1}{G} and rolls back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Blue Drake",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "The Water Crystal",
+              "Island",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Blue Drake"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Blue Drake"
+              ]
+            },
+            {
+              "tapped": "Forest",
+              "is": false
+            }
+          ]
+        },
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "The Water Crystal: Hedron Crab makes seat 1 mill 3 + 4 = 7",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Island"
+            ],
+            "battlefield": [
+              "The Water Crystal",
+              "Hedron Crab"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Island"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 3,
+          "seat": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 7
+        }
+      ]
+    },
+    {
+      "name": "The Water Crystal doesn't change you milling yourself (Hedron Crab on seat 0 mills 3)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Island"
+            ],
+            "battlefield": [
+              "The Water Crystal",
+              "Hedron Crab"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Island"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 7,
+          "seat": 0
+        },
+        {
+          "librarySize": 10,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "The Water Crystal: {4}{U}{U}, {T} with two cards in hand makes seat 1 mill 2 + 4 = 6; tapped it's refused",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "The Water Crystal",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Water Crystal",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "activate": "The Water Crystal",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 4,
+          "seat": 1
+        },
+        {
+          "librarySize": 10,
+          "seat": 0
+        },
+        {
+          "handSize": 2
+        }
+      ]
+    },
+    {
+      "name": "The Water Crystal: activated with an empty hand, seat 1 mills 0 (no +4 for milling zero cards)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Water Crystal",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Water Crystal",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 10,
+          "seat": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

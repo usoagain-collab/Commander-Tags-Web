@@ -1,0 +1,167 @@
+{
+  "card": "e6e4a8bd-5c40-4654-8de1-0da9afed90fd",
+  "name": "Regrowth",
+  "tests": [
+    {
+      "name": "Regrowth returns Hill Giant from your graveyard to hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Regrowth"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Regrowth"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Plains",
+            "Regrowth"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Regrowth takes any card, a land too; seat 1's graveyard isn't offered",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Regrowth"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Plains"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Regrowth"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Plains"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Plains"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Regrowth with an empty graveyard: no legal target, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Regrowth"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Regrowth"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Regrowth"
+          ]
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

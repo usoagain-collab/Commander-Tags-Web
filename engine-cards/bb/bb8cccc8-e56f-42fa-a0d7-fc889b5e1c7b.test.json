@@ -1,0 +1,142 @@
+{
+  "card": "bb8cccc8-e56f-42fa-a0d7-fc889b5e1c7b",
+  "name": "Boltwave",
+  "tests": [
+    {
+      "name": "Boltwave deals 3 to each opponent (seats 1 and 2), not to seat 0",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Boltwave"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Boltwave"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37,
+            37
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Boltwave"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Boltwave doesn't damage creatures: seat 1's Grizzly Bears has no damage",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Boltwave"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Boltwave"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "damage": "Grizzly Bears",
+          "is": 0
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Boltwave is a sorcery: refused on seat 1's turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Boltwave"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "cast": "Boltwave",
+            "seat": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

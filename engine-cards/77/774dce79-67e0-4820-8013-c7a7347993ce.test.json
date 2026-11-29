@@ -1,0 +1,226 @@
+{
+  "card": "774dce79-67e0-4820-8013-c7a7347993ce",
+  "name": "Cathar Commando",
+  "tests": [
+    {
+      "name": "Cathar Commando: {1}, sacrifice it: destroy the opponent's Trinket (artifact)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cathar Commando",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Cathar Commando",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Cathar Commando"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Cathar Commando"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "tapped": "Plains"
+        }
+      ]
+    },
+    {
+      "name": "Cathar Commando: targets artifacts and enchantments only; destroys Charm Bauble",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cathar Commando",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Charm Bauble",
+              "Grizzly Bears",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Cathar Commando",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket",
+                "Charm Bauble"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Charm Bauble"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket",
+            "Grizzly Bears",
+            "Forest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cathar Commando has flash: cast on the opponent's turn (a 3/1)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Cathar Commando"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Cathar Commando"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Cathar Commando"
+          ]
+        },
+        {
+          "chars": "Cathar Commando",
+          "power": 3,
+          "toughness": 1
+        }
+      ]
+    },
+    {
+      "name": "Cathar Commando: with no mana the {1} can't be paid; the activation rolls back and it stays",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cathar Commando"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Cathar Commando",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Cathar Commando"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    }
+  ]
+}

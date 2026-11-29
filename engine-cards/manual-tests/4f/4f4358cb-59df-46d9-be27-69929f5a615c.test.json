@@ -1,0 +1,238 @@
+{
+  "card": "4f4358cb-59df-46d9-be27-69929f5a615c",
+  "name": "Ishgard, the Holy See // Faith & Grief",
+  "tests": [
+    {
+      "name": "Ishgard, the Holy See (the land face) enters tapped when played",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ishgard, the Holy See // Faith & Grief"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Ishgard, the Holy See"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Ishgard, the Holy See"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ishgard, the Holy See"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ishgard entered tapped; on the next turn it taps for {W}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ishgard, the Holy See // Faith & Grief"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Ishgard, the Holy See"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Ishgard, the Holy See"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Ishgard, the Holy See"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "W": 1,
+            "C": 0
+          }
+        },
+        {
+          "tapped": "Ishgard, the Holy See"
+        }
+      ]
+    },
+    {
+      "name": "Faith & Grief returns two target artifact/enchantment cards (Trinket, Charm Bauble) from your graveyard, not a creature card or an opponent's card; Ishgard waits in exile and can be played as a land",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ishgard, the Holy See // Faith & Grief"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Trinket",
+              "Charm Bauble",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "graveyard": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ishgard, the Holy See",
+          "face": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket",
+                "Charm Bauble"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ],
+              "count": 2
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket",
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Trinket",
+            "Charm Bauble"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "lacks": [
+            "Trinket",
+            "Charm Bauble"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Ishgard, the Holy See"
+          ]
+        },
+        {
+          "legal": {
+            "kind": "playLand",
+            "card": "Ishgard, the Holy See"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Faith & Grief with zero targets (up to two) still resolves and exiles the card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ishgard, the Holy See // Faith & Grief"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ishgard, the Holy See",
+          "face": 1
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Ishgard, the Holy See"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

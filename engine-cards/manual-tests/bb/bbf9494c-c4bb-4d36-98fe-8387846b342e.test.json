@@ -1,0 +1,189 @@
+{
+  "card": "bbf9494c-c4bb-4d36-98fe-8387846b342e",
+  "name": "Rings of Brighthearth",
+  "tests": [
+    {
+      "name": "Rings of Brighthearth: pay {2} to copy Mind Stone's draw ability: two cards",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rings of Brighthearth",
+              "Mind Stone",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mind Stone",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Mind Stone"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rings of Brighthearth: declining to pay leaves one draw",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rings of Brighthearth",
+              "Mind Stone",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mind Stone",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Rings of Brighthearth: a mana ability (Sol Ring) doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rings of Brighthearth",
+              "Sol Ring"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Sol Ring"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "pool": {
+            "C": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rings of Brighthearth: seat 1 activating Mind Stone doesn't trigger seat 0's Rings",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rings of Brighthearth",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Mind Stone",
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "activate": "Mind Stone",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 1
+        },
+        {
+          "stack": 0
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,153 @@
+{
+  "card": "c4d1a78f-0cca-4042-862c-8f322ee25d50",
+  "name": "Jukai Naturalist",
+  "tests": [
+    {
+      "name": "Jukai Naturalist: Charm Bauble (an enchantment, {1}) costs {0}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Jukai Naturalist"
+            ],
+            "hand": [
+              "Charm Bauble"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Charm Bauble"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Charm Bauble"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Jukai Naturalist doesn't reduce an artifact spell (Trinket) with no lands",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Jukai Naturalist"
+            ],
+            "hand": [
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "an opponent's Jukai Naturalist doesn't reduce your Charm Bauble",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Charm Bauble"
+            ]
+          },
+          {
+            "battlefield": [
+              "Jukai Naturalist"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Charm Bauble"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Charm Bauble"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Jukai Naturalist has lifelink: attacking for 2 gains 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Jukai Naturalist"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Jukai Naturalist": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            38
+          ]
+        },
+        {
+          "keywords": "Jukai Naturalist",
+          "has": [
+            "lifelink"
+          ]
+        }
+      ]
+    }
+  ]
+}

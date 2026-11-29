@@ -16,6 +16,7 @@ David's subscription. No Anthropic API use (David, Nov 29, 2026). Card rows come
 | B6 | 1126-1250 | 62 | 63 | 769 of 1250 (61.5%) |
 | Engine 0.9.0 (PR 198) | earlier manual | +73 | -73 | 842 of 1250 (67.4%) |
 | B7 | 1251-1375 | 65 | 60 | 907 of 1375 (66.0%) |
+| B8 | 1376-1500 | 65 | 60 | 972 of 1500 (64.8%) |
 
 ## Engine fixes found by the batches
 
@@ -36,6 +37,12 @@ David's subscription. No Anthropic API use (David, Nov 29, 2026). Card rows come
   they used to be skipped (Tezzeret, Cruel Captain). Engine 0.8.1.
 
 ## Known gaps to fix in a block PR
+
+- B8: a modal trigger with no mode chosen stays on the stack instead of being removed (603.3c; Rankle).
+- B8: a granted replacement ability never applies; only printed ones are read (Caduceus).
+- B8: tapForMana triggers resolve at once like mana abilities, so one that uses the stack can't be written (Treasure Nabber).
+- B8: X in an enters-with-counters replacement is always 0 (Hangarback Walker, Goldvein Hydra, Astral Cornucopia).
+- B8: most common new names: cast from another zone, station, copy a spell with new targets, triggers an additional time, attacking selector.
 
 - B7: mana abilities can't pay life or sacrifice another permanent as a cost (Staff of Compleation, Krark-Clan Ironworks, Skirk Prospector).
 - B7: a target list of several players reads only the first player in `seatsOf`, `relation` and `controller` (Priest of Forgotten Gods).

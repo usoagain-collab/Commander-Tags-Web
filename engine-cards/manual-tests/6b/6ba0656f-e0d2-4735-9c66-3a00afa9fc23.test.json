@@ -1,0 +1,311 @@
+{
+  "card": "6ba0656f-e0d2-4735-9c66-3a00afa9fc23",
+  "name": "Koma, Cosmos Serpent",
+  "tests": [
+    {
+      "name": "Koma: at the beginning of seat 1's upkeep, Koma's controller (seat 0) creates a 3/3 blue Serpent token named Koma's Coil",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Koma, Cosmos Serpent"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Koma's Coil"
+          ]
+        },
+        {
+          "chars": "Koma's Coil",
+          "power": 3,
+          "toughness": 3,
+          "colors": [
+            "U"
+          ],
+          "subtypes": [
+            "Serpent"
+          ],
+          "types": [
+            "Creature"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Koma: sacrifice another Serpent (Aesi, not Koma) to tap seat 1's Carrion Feeder; its activated ability can't be activated this turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Koma, Cosmos Serpent",
+              "Aesi, Tyrant of Gyre Strait"
+            ]
+          },
+          {
+            "battlefield": [
+              "Carrion Feeder"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Koma, Cosmos Serpent",
+          "ability": 0
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "targets": [
+            "Carrion Feeder"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Aesi, Tyrant of Gyre Strait"
+              ],
+              "notChoices": [
+                "Koma, Cosmos Serpent"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Aesi, Tyrant of Gyre Strait"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "Carrion Feeder",
+            "ability": 0,
+            "seat": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Carrion Feeder"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Aesi, Tyrant of Gyre Strait"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Koma, Cosmos Serpent"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Carrion Feeder"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Koma: second mode gives Koma indestructible, so Koma survives Wrath of God (the sacrificed Aesi is gone)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Wrath of God"
+            ],
+            "battlefield": [
+              "Koma, Cosmos Serpent",
+              "Aesi, Tyrant of Gyre Strait",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Koma, Cosmos Serpent",
+          "ability": 0
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "choose": [
+            "Aesi, Tyrant of Gyre Strait"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Koma, Cosmos Serpent",
+              "has": [
+                "indestructible"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Wrath of God"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Koma, Cosmos Serpent"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Aesi, Tyrant of Gyre Strait",
+            "Wrath of God"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Koma can't be countered: seat 1's Counterspell resolves and Koma still enters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Koma, Cosmos Serpent"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Counterspell"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Koma, Cosmos Serpent"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Counterspell",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Koma, Cosmos Serpent"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Koma, Cosmos Serpent"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Counterspell"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

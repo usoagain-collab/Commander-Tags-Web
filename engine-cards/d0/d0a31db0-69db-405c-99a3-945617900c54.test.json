@@ -1,0 +1,239 @@
+{
+  "card": "d0a31db0-69db-405c-99a3-945617900c54",
+  "name": "Obscuring Haze",
+  "tests": [
+    {
+      "name": "Obscuring Haze cast on seat 1's turn: seat 1's attacking Hill Giant deals no damage",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Obscuring Haze"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "check": [
+            {
+              "decision": "priority",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "cast": "Obscuring Haze"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Obscuring Haze"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Obscuring Haze cast for free while seat 0 controls its commander (no lands)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Obscuring Haze"
+            ],
+            "battlefield": [
+              {
+                "card": "Ancient Dragon",
+                "commander": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Obscuring Haze",
+          "via": "free"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Obscuring Haze"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Obscuring Haze doesn't prevent damage from your own creatures: seat 0's Grizzly Bears still deals 2",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Obscuring Haze"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Obscuring Haze"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Obscuring Haze for free is refused without a commander on the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Obscuring Haze"
+            ],
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "cast": "Obscuring Haze",
+            "via": "free"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Obscuring Haze"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

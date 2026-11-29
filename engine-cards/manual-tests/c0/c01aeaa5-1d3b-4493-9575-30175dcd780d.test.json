@@ -1,0 +1,198 @@
+{
+  "card": "c01aeaa5-1d3b-4493-9575-30175dcd780d",
+  "name": "Gleaming Splendor",
+  "tests": [
+    {
+      "name": "Gleaming Splendor: {2}{W} makes both players draw; the opponent's first draw this turn gives nothing, the second a Treasure",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gleaming Splendor",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Gleaming Splendor",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:0",
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            },
+            {
+              "handSize": 1,
+              "seat": 1
+            },
+            {
+              "handSize": 1,
+              "seat": 0
+            },
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "lacks": [
+                "Treasure"
+              ]
+            }
+          ]
+        },
+        {
+          "activate": "Gleaming Splendor",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:0",
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ]
+        },
+        {
+          "handSize": 2,
+          "seat": 1
+        },
+        {
+          "handSize": 2,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Gleaming Splendor: on the opponent's turn their second draw (after the draw step) creates you a Treasure",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gleaming Splendor",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "activate": "Gleaming Splendor",
+          "ability": 0,
+          "seat": 0
+        },
+        {
+          "targets": [
+            "player:0",
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ]
+        },
+        {
+          "handSize": 2,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Gleaming Splendor: with only two Plains the {2}{W} can't be paid (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gleaming Splendor",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Gleaming Splendor",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:0",
+            "player:1"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        }
+      ]
+    }
+  ]
+}
