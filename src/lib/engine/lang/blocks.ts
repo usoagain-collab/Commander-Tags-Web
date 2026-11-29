@@ -73,7 +73,8 @@ export const BLOCKS: BlockDef[] = [
     "cards",
     "701.23",
     "now",
-    { player: f("player"), zone: f("zone"), select: f("selector", true), min: f("number"), max: f("number"), count: f("count"), reveal: f("bool"), ...AS },
+    // 701.23: the player whose library (`player`) searches it, unless `searcher` says who else does
+    { player: f("player"), searcher: f("player"), zone: f("zone"), select: f("selector", true), min: f("number"), max: f("number"), count: f("count"), reveal: f("bool"), ...AS },
   ),
   block("shuffle", "cards", "701.24", "now", { player: f("player") }, { shorthand: "player" }),
   block("scry", "cards", "701.22", "now", { amount: f("number", true), player: f("player") }, { shorthand: "amount" }),
@@ -92,7 +93,8 @@ export const BLOCKS: BlockDef[] = [
   ),
   block("destroy", "moving", "701.8, 701.19c", "now", { ...OBJ, noRegenerate: f("bool"), ...AS }, { shorthand: "object", oneOf: ["object", "objects", "select"] }),
   block("exile", "moving", "406.2", "now", { ...OBJ, faceDown: f("bool"), ...AS }, { shorthand: "object", oneOf: ["object", "objects", "select"] }),
-  block("sacrifice", "moving", "701.21", "now", { ...OBJ, count: f("count"), player: f("player"), ...AS }, { shorthand: "object", oneOf: ["object", "objects", "select"] }),
+  // players: "each player sacrifices ..." (each chooses in APNAP order, then all at once); none: binds who had nothing
+  block("sacrifice", "moving", "701.21", "now", { ...OBJ, count: f("count"), player: f("player"), players: f("players"), none: f("bind"), ...AS }, { shorthand: "object", oneOf: ["object", "objects", "select"] }),
   block("bounce", "moving", "400.7", "now", { ...OBJ }, { shorthand: "object", oneOf: ["object", "objects", "select"] }),
   block("returnToBattlefield", "moving", "400.7", "now", { ...OBJ, tapped: f("bool"), underControlOf: f("player"), ...AS }, { shorthand: "object", oneOf: ["object", "objects"] }),
   block("counter", "moving", "701.6", "now", { ...OBJ }, { shorthand: "object", oneOf: ["object", "objects"] }),
@@ -107,6 +109,7 @@ export const BLOCKS: BlockDef[] = [
   block("loseLife", "numbers", "119.3", "now", { amount: f("number", true), player: f("player"), players: f("players"), ...AS }, { shorthand: "amount" }),
   block("dealDamage", "numbers", "120", "now", { amount: f("number"), divided: f("bool"), to: f("objects", true), source: f("objects") }),
   block("addCounters", "numbers", "122.1", "now", { kind: f("string", true), amount: f("number"), on: f("objects", true) }),
+  block("proliferate", "numbers", "701.34", "now", { ...AS }, { core: false }),
   block("removeCounters", "numbers", "122.1", "now", { kind: f("string", true), amount: f("number"), on: f("objects", true) }),
   block("addMana", "numbers", "106.4", "now", { mana: f("mana", true), player: f("player") }, { shorthand: "mana" }),
   block("payLife", "numbers", "119.4", "now", { amount: f("number", true), player: f("player"), ...AS }, { shorthand: "amount" }),
@@ -145,7 +148,9 @@ export const BLOCKS: BlockDef[] = [
       ordered: f("bool"),
       opponent: f("bool"),
       number: f("count"),
+      // 607.2d: "choose a color"; the source remembers it as "the chosen color". except: colors it can't be.
       color: f("bool"),
+      except: f("any"),
       // 205.3m, 607.2d: "choose a creature type"; binds the type, and the source remembers it as "the chosen type"
       creatureType: f("bool"),
       player: f("player"),
@@ -234,9 +239,11 @@ export const ABILITY_KINDS: Record<string, AbilityKindDef> = {
   triggered: {
     rule: "603",
     runs: "now",
-    fields: { when: f("any", true), if: f("condition"), effect: f("steps"), modes: f("any"), optional: f("bool"), link: f("string"), ...TARGETS },
+    // limit "oncePerTurn": "This ability triggers only once each turn" (603.2h)
+    fields: { when: f("any", true), if: f("condition"), effect: f("steps"), modes: f("any"), optional: f("bool"), link: f("string"), limit: f("string"), ...TARGETS },
   },
-  static: { rule: "604", runs: "now", fields: { effects: f("any", true) } },
+  // 611.3a: "as long as ..." (if): the effects exist only while the condition is true.
+  static: { rule: "604, 611.3a", runs: "now", fields: { effects: f("any", true), if: f("condition") } },
   replacement: { rule: "614", runs: "now", fields: { replaces: f("any", true), with: f("any", true), self: f("bool"), if: f("condition") } },
   cda: { rule: "604.3", runs: "now", fields: { do: f("any", true) } },
   cost: {

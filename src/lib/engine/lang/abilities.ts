@@ -7,6 +7,7 @@ import { printedFaceIndex } from "../cards";
 import { intrinsicMana, bundleOf, COLORS } from "../mana";
 import type { AbilityInstance, CardDef, GameObject, ManaType } from "../types";
 import type { Ability, Json, JsonObject, Step } from "./script-types";
+import type { ManaReader } from "./eval";
 
 export type ScriptAbility = { ability: Ability; face: number; index: number };
 
@@ -76,14 +77,14 @@ export type ManaAbility = {
 };
 
 /** Mana abilities from an object's abilities after layers (`chars(s, id).abilities`) and its land types (305.6). */
-export function manaAbilitiesOf(abilities: AbilityInstance[], subtypes: string[]): ManaAbility[] {
+export function manaAbilitiesOf(abilities: AbilityInstance[], subtypes: string[], read?: ManaReader): ManaAbility[] {
   const out: ManaAbility[] = intrinsicMana(subtypes).map((m, index) => ({ index, parts: [{ tap: true }], options: [[m]], fromScript: false }));
   for (const a of abilities) {
     if (a.ability.kind !== "mana") continue;
     out.push({
       index: out.length,
       parts: costParts(a.ability.cost),
-      options: manaOptions(a.ability.add),
+      options: manaOptions(a.ability.add, read),
       fromScript: true,
       ...(Array.isArray(a.ability.effect) && a.ability.effect.length ? { effect: a.ability.effect as Step[] } : {}),
       ...(a.ability.if !== undefined ? { if: a.ability.if } : {}),
@@ -92,17 +93,24 @@ export function manaAbilitiesOf(abilities: AbilityInstance[], subtypes: string[]
   return out;
 }
 
-function manaOptions(add: Json | undefined): ManaType[][] {
+/**
+ * The bundles a mana ability can add, one per color choice (106.1b). An amount may be a number expression
+ * ("{G} for each creature you control", read as the ability resolves, 605.3b); "chosen" is the color chosen as
+ * the source entered (607.2d) and `commanderColors` the controller's commander's color identity (903.4).
+ * No color to choose from (no commander, 903.4f; no color chosen) means no bundle, so it can't be activated.
+ */
+function manaOptions(add: Json | undefined, read?: ManaReader): ManaType[][] {
+  const amount = (e: Json | undefined) => (e === undefined ? 1 : typeof e === "number" ? e : read ? Math.max(0, read.num(e)) : 0);
+  // An amount of zero (no creatures of the chosen type) still lets the ability be activated; it adds nothing (one empty option, not one per color)
+  const bundles = (colors: ManaType[], n: number) => (n === 0 && colors.length ? [[]] : [...new Set(colors)].map((c) => Array<ManaType>(n).fill(c)));
   if (typeof add === "string") return [bundleOf(add)];
   if (add && typeof add === "object" && !Array.isArray(add)) {
-    if ("anyColor" in add) {
-      const n = typeof add.anyColor === "number" ? add.anyColor : 1;
-      return COLORS.map((c) => Array<ManaType>(n).fill(c));
-    }
+    if ("anyColor" in add) return bundles(COLORS, amount(add.anyColor));
     if (Array.isArray(add.oneOf)) {
-      const n = typeof add.amount === "number" ? add.amount : 1;
-      return (add.oneOf as string[]).map((c) => Array<ManaType>(n).fill(c as ManaType));
+      const colors = (add.oneOf as string[]).flatMap((c) => (c === "chosen" ? (read?.chosenColor ? [read.chosenColor] : []) : [c as ManaType]));
+      return bundles(colors, amount(add.amount));
     }
+    if (add.commanderColors === true) return bundles(read ? read.commanderColors() : [], amount(add.amount));
   }
   return [];
 }
@@ -244,6 +252,8 @@ export type TriggerDef = {
   /** Where its source must be for it to trigger (113.6): the battlefield unless the ability says otherwise. */
   zone: string;
   from: string; // "triggered", or the keyword that made it
+  /** "This ability triggers only once each turn" (603.2h, 702.179d). */
+  oncePerTurn?: boolean;
 };
 
 const triggerCache = new WeakMap<GameObject["def"], TriggerDef[]>();
@@ -286,6 +296,7 @@ function toTrigger(a: Ability, def: CardDef, face: number, index: number): Trigg
       ...base,
       when,
       ...(a.if !== undefined ? { if: a.if } : {}),
+      ...(a.limit === "oncePerTurn" ? { oncePerTurn: true } : {}),
       effect: (a.effect as Step[]) ?? [],
       ...(a.modes !== undefined ? { modes: a.modes } : {}),
       ...(a.targets !== undefined ? { targets: a.targets } : {}),

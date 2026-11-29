@@ -14,11 +14,11 @@ import { eliminate } from "../players";
 import { nextFloat, shuffled } from "../rng";
 import { ceaseToExist, freshStatus, maybeObj, nextDecisionId, obj, setObj, setSeat, setTapped } from "../state";
 import { addShield, createTokens, destroyObject, drawCard, gainLife, moveObject, putCounters, replaceEvent } from "../replace";
-import { flushTriggers } from "../triggers";
+import { flushTriggers, tapForManaTriggers } from "../triggers";
 import type { CardDef, ChosenValues, Choice, Decision, DelayedTrigger, GameEvent, GameObject, GameState, ManaType, ObjectId, ProposedEvent, ReplacementInstance, Resolution, Seat, Task } from "../types";
 import { BLOCK_BY_NAME } from "./blocks";
 import { cantBeCountered, costParts, manaAbilitiesOf, manaPart } from "./abilities";
-import { apnap, charsOf, isObjRef, matches, numberOf, objIds, refKey, refsOf, seatOf, seatsOf, selectAll, test, topOfLibrary, valRefs, type EvalCtx } from "./eval";
+import { apnap, charsOf, manaReader, isObjRef, matches, numberOf, objIds, refKey, refsOf, seatOf, seatsOf, selectAll, test, topOfLibrary, valRefs, type EvalCtx } from "./eval";
 import type { Json, JsonObject, Ref, Step, Val } from "./script-types";
 import { LANGUAGE_VERSION } from "./script-types";
 import { BUILT_IN_TOKENS, tokenDef } from "./tokens";
@@ -337,7 +337,7 @@ export function tapPlan(s0: GameState, ev: GameEvent[], seat: Seat, plan: PaySte
   let s = s0;
   for (const step of plan) {
     const c = maybeObj(s, step.object) ? chars(s, step.object) : null;
-    const m = !step.convoke && step.ability >= 0 && c ? manaAbilitiesOf(c.abilities, c.subtypes).find((x) => x.index === step.ability) : undefined;
+    const m = !step.convoke && step.ability >= 0 && c ? manaAbilitiesOf(c.abilities, c.subtypes, manaReader(s, step.object)).find((x) => x.index === step.ability) : undefined;
     if (step.paid) {
       // 605: the ability's own mana cost comes out of the pool first (a Signet's {1})
       const pool = { ...s.seats[seat].pool };
@@ -350,6 +350,10 @@ export function tapPlan(s0: GameState, ev: GameEvent[], seat: Seat, plan: PaySte
     for (const mt of new Set(step.bundle)) ev.push({ type: "manaAdded", seat, mana: mt, amount: step.bundle.filter((x) => x === mt).length });
     // 605.1a: the rest of the ability (a pain land's 1 damage to you) happens as it resolves, right away
     if (m?.effect) s = runNow(s, ev, seat, step.object, m.effect);
+    // 106.12a: tapping a permanent for mana with a {T} ability; 605.4a: triggered mana abilities resolve at once
+    if (m && step.bundle.length > 0 && m.parts.some((p) => "tap" in p)) {
+      for (const tr of tapForManaTriggers(s, step.object, step.bundle)) s = runNow(s, ev, tr.controller, tr.source, tr.effect, tr.vars);
+    }
   }
   return s;
 }
@@ -358,9 +362,9 @@ export function tapPlan(s0: GameState, ev: GameEvent[], seat: Seat, plan: PaySte
  * Runs an ability's steps at once, outside the stack (a mana ability's other effects, 605.3a). A question is
  * answered with its default; nothing waits. The resolution in progress, if any, is put back afterwards.
  */
-export function runNow(s0: GameState, ev: GameEvent[], controller: Seat, self: ObjectId, steps: Step[]): GameState {
+export function runNow(s0: GameState, ev: GameEvent[], controller: Seat, self: ObjectId, steps: Step[], vars: Record<string, Val> = {}): GameState {
   const outer = s0.resolving;
-  let s: GameState = { ...s0, resolving: { object: self, controller, self, todo: steps.map((step): Task => ({ step })), vars: {}, castWith: [], x: 0, divide: {}, moved: {}, waiting: null } };
+  let s: GameState = { ...s0, resolving: { object: self, controller, self, todo: steps.map((step): Task => ({ step })), vars, castWith: [], x: 0, divide: {}, moved: {}, waiting: null } };
   for (let guard = 0; guard < 1000; guard++) {
     const r = s.resolving!;
     if (!r.todo.length) break;
@@ -481,6 +485,9 @@ const HANDLERS: Record<string, Handler> = {
 
   search(s, ev, ctx, a, answer, data) {
     const lib = seatOf(s, ctx, a.player) ?? ctx.controller;
+    // 701.23: "its controller may search their library" (Path to Exile): the player whose library it is searches
+    // and decides; `searcher` names someone else ("search target opponent's library").
+    const who = a.searcher !== undefined ? seatOf(s, ctx, a.searcher) ?? ctx.controller : lib;
     const zone = a.zone ?? "library";
     const pool = (zone === "library" ? s.zones.library[lib] : zone === "graveyard" ? s.zones.graveyard[lib] : s.zones.hand[lib]) ?? [];
     const candidates = pool.filter((id) => matches(s, ctx, { o: id }, a.select));
@@ -488,8 +495,8 @@ const HANDLERS: Record<string, Handler> = {
     // 701.23b: a search for cards with a stated quality may find fewer, even none.
     const min = 0;
     const finish = (ids: ObjectId[]): Out => {
-      ev.push({ type: "searched", seat: ctx.controller, library: lib, found: ids.length });
-      if (a.reveal && ids.length) ev.push({ type: "reveal", seat: ctx.controller, objects: ids });
+      ev.push({ type: "searched", seat: who, library: lib, found: ids.length });
+      if (a.reveal && ids.length) ev.push({ type: "reveal", seat: who, objects: ids });
       return { s, bind: bindAs(a, asRefs(ids)) };
     };
     if (!answer) {
@@ -497,7 +504,7 @@ const HANDLERS: Record<string, Handler> = {
       return {
         s,
         ask: {
-          decision: decision({ seat: ctx.controller, kind: "chooseObjects", purpose: "search", prompt: `Search for up to ${max}`, candidates, min, max: Math.min(max, candidates.length), default: { objects: candidates.slice(0, Math.min(max, candidates.length)) }, hiddenFromOthers: true }),
+          decision: decision({ seat: who, kind: "chooseObjects", purpose: "search", prompt: `Search for up to ${max}`, candidates, min, max: Math.min(max, candidates.length), default: { objects: candidates.slice(0, Math.min(max, candidates.length)) }, hiddenFromOthers: true }),
           data: idsData(candidates),
         },
       };
@@ -549,8 +556,11 @@ const HANDLERS: Record<string, Handler> = {
     // 702.12b: indestructible permanents can't be destroyed.
     let s = s0;
     const moved: ObjectId[] = [];
-    for (const id of onField(s0, objectsArg(s0, ctx, a))) {
-      if (!maybeObj(s, id) || hasKeyword(s, id, "indestructible")) continue;
+    // 701.8a: "destroy all" destroys them at the same time, so who is indestructible is decided before any leave
+    // (Wrath of God takes Bastion Protector, but the commander it made indestructible stays).
+    const ids = onField(s0, objectsArg(s0, ctx, a)).filter((id) => !hasKeyword(s0, id, "indestructible"));
+    for (const id of ids) {
+      if (!maybeObj(s, id)) continue;
       let nid: ObjectId | null;
       [s, nid] = destroyObject(s, ev, id, !!a.noRegenerate);
       if (nid !== null) moved.push(nid);
@@ -572,6 +582,7 @@ const HANDLERS: Record<string, Handler> = {
       // "Sacrifice [this]": only a permanent its controller controls can be sacrificed (701.21a).
       return finish(onField(s, objectsArg(s, ctx, a)));
     }
+    if (a.players !== undefined) return sacrificeEach(s, ev, ctx, a, answer, data);
     const seat = seatOf(s, ctx, a.player) ?? ctx.controller;
     const candidates = s.zones.battlefield.filter((id) => chars(s, id).controller === seat && matches(s, { ...ctx, controller: seat }, { o: id }, a.select));
     const { min, max } = chooseCount(s, ctx, { count: a.count ?? 1 }, candidates.length);
@@ -587,6 +598,31 @@ const HANDLERS: Record<string, Handler> = {
     }
     const picked = pickObjects(answer, dataIds(data), min, max);
     return typeof picked === "string" ? picked : finish(picked);
+  },
+
+  proliferate(s0, ev, ctx, a, answer, data) {
+    // 701.34a: choose any number of permanents and/or players that have a counter, then give each one
+    // additional counter of each kind it already has. Players: opponents with poison counters are chosen
+    // (never yourself); permanents are the controller's choice.
+    const has = (c: Record<string, number>) => Object.values(c).some((n) => n > 0);
+    const candidates = s0.zones.battlefield.filter((id) => has(obj(s0, id).counters));
+    if (candidates.length && !answer) {
+      const mine = candidates.filter((id) => chars(s0, id).controller === ctx.controller);
+      return {
+        s: s0,
+        ask: { decision: decision({ seat: ctx.controller, kind: "chooseObjects", purpose: "choose", prompt: "Proliferate: choose permanents with counters", candidates, min: 0, max: candidates.length, default: { objects: mine } }), data: idsData(candidates) },
+      };
+    }
+    const picked = candidates.length ? pickObjects(answer, dataIds(data), 0, candidates.length) : [];
+    if (typeof picked === "string") return picked;
+    let s = s0;
+    for (const id of picked) {
+      const o = maybeObj(s, id);
+      if (!o) continue;
+      for (const [kind, n] of Object.entries(o.counters)) if (n > 0) s = putCounters(s, ev, { o: id }, kind, 1);
+    }
+    for (const p of apnap(s)) if (p !== ctx.controller && s.seats[p].poison > 0) s = putCounters(s, ev, { p }, "poison", 1);
+    return { s, bind: bindAs(a, asRefs(picked)) };
   },
 
   bounce(s0, ev, ctx, a) {
@@ -691,8 +727,15 @@ const HANDLERS: Record<string, Handler> = {
     let bundle: ManaType[];
     if (typeof a.mana === "string") bundle = bundleOf(a.mana);
     else {
-      const colors: ManaType[] = a.mana.anyColor !== undefined ? COLORS : a.mana.oneOf;
+      const read = manaReader(s, ctx.self);
+      const colors: ManaType[] =
+        a.mana.anyColor !== undefined
+          ? COLORS
+          : a.mana.commanderColors
+            ? read.commanderColors() // 903.4
+            : [...new Set((a.mana.oneOf as string[]).flatMap((c) => (c === "chosen" ? (read.chosenColor ? [read.chosenColor] : []) : [c as ManaType])))];
       const n = a.mana.anyColor !== undefined ? numberOf(s, ctx, a.mana.anyColor) : a.mana.amount === undefined ? 1 : numberOf(s, ctx, a.mana.amount);
+      if (!colors.length) return { s }; // 903.4f: no commander (or no color chosen): no mana
       // a choice with one way to answer is made for you: "add {B} for each ..." asks nothing
       const answer = colors.length === 1 ? { color: colors[0] } : asked;
       if (!answer) {
@@ -810,8 +853,21 @@ const HANDLERS: Record<string, Handler> = {
   unless(s0, ev, ctx, a, answer) {
     const seat = seatOf(s0, ctx, a.player);
     if (seat === null) return { s: s0, push: a.then };
+    // 118.12: "unless [a player] sacrifices a land" (The Gitrog Monster): object parts of the cost are
+    // paid as that player's own choice, after the mana and life parts.
+    const parts = costParts(a.pay);
+    const objectParts = parts.filter((p) => "sacrifice" in p || "discard" in p) as ({ sacrifice: JsonObject } | { discard: JsonObject })[];
+    const objectsOk = objectParts.every((p) => {
+      const spec = "sacrifice" in p ? p.sacrifice : p.discard;
+      const pool = "sacrifice" in p ? s0.zones.battlefield.filter((id) => chars(s0, id).controller === seat) : s0.zones.hand[seat];
+      const n = typeof spec.count === "number" ? spec.count : 1;
+      return pool.filter((id) => matches(s0, { ...ctx, controller: seat }, { o: id }, spec.select ?? {})).length >= n;
+    });
     if (!answer) {
-      const able = canPay(s0, seat, a.pay);
+      const able = canPay(s0, seat, a.pay) && objectsOk;
+      // 118.3: a cost with no mana in it (sacrifice a land) that can't be paid leaves nothing to ask;
+      // a mana cost is still asked, since mana abilities can be activated while paying (605.3a).
+      if (!able && !parts.some((p) => "mana" in p)) return { s: s0, push: a.then, bind: bindAs(a, false) };
       return {
         s: s0,
         ask: {
@@ -822,9 +878,17 @@ const HANDLERS: Record<string, Handler> = {
     }
     if (!("pay" in answer) || (answer.pay !== "auto" && answer.pay !== "decline")) return "pay (auto) or decline";
     if (answer.pay === "decline") return { s: s0, push: a.then, bind: bindAs(a, false) };
+    if (!objectsOk) return "can't pay that";
     const paid = payCostNow(s0, ev, seat, a.pay);
     if (!paid) return "can't pay that";
-    return { s: paid, bind: bindAs(a, true) };
+    if (!objectParts.length) return { s: paid, bind: bindAs(a, true) };
+    const payer = "__unlessPayer";
+    const steps = objectParts.map((p) =>
+      "sacrifice" in p
+        ? { sacrifice: { player: `$${payer}`, select: p.sacrifice.select ?? {}, ...(p.sacrifice.count !== undefined ? { count: p.sacrifice.count } : {}) } }
+        : { discard: { player: `$${payer}`, select: p.discard.select ?? { kind: "card" }, ...(p.discard.count !== undefined ? { count: p.discard.count } : {}) } },
+    );
+    return { s: paid, push: steps as unknown as Json[], bind: { ...bindAs(a, true), [payer]: [{ p: seat }] } };
   },
 
   choose(s, ev, ctx, a, answer, data) {
@@ -851,11 +915,17 @@ const HANDLERS: Record<string, Handler> = {
       return { ...rememberChoice(s, ctx, { creatureType: t }), bind: { [a.as]: t } };
     }
     if (a.color) {
-      if (!answer) return { s, ask: { decision: decision({ seat, kind: "chooseColor", prompt: "Choose a color", default: { color: "W" } }), data: null } };
-      if (!("color" in answer) || !COLORS.includes(answer.color as never)) return "choose a color";
-      return { s, bind: { [a.as]: answer.color } };
+      // "choose a color other than green" (Thriving lands): `except` leaves colors out
+      const except = a.except === undefined ? [] : Array.isArray(a.except) ? a.except : [a.except];
+      const allowed = COLORS.filter((c) => !except.includes(c));
+      if (!answer) return { s, ask: { decision: decision({ seat, kind: "chooseColor", prompt: "Choose a color", default: { color: allowed[0] } }), data: null } };
+      if (!("color" in answer) || !allowed.includes(answer.color as never)) return `choose a color: ${allowed.join(", ")}`;
+      // 607.2d: the source remembers it for "the chosen color" (as it enters, the choice rides on the move, 614.12)
+      return { ...rememberChoice(s, ctx, { color: answer.color as ChosenValues["color"] }), bind: { [a.as]: answer.color } };
     }
-    const candidates = a.from !== undefined ? liveIds(s, refsOf(s, ctx, a.from)) : liveIds(s, selectAll(s, ctx, a.select));
+    // 608.2c: "from among them" with a quality: `from` names the cards, `select` narrows them ("a creature card")
+    const from0 = a.from !== undefined ? liveIds(s, refsOf(s, ctx, a.from)) : null;
+    const candidates = from0 ? (a.select !== undefined ? from0.filter((id) => matches(s, ctx, { o: id }, a.select)) : from0) : liveIds(s, selectAll(s, ctx, a.select));
     const { min, max } = chooseCount(s, ctx, a, candidates.length);
     if (!answer) {
       if (max === 0) return { s, bind: { [a.as]: [] } };
@@ -1250,6 +1320,48 @@ function rememberChoice(s: GameState, ctx: EvalCtx & { r: Resolution }, values: 
   if (e && e.kind === "move" && e.object === ctx.self) return editEvent(s, ctx, (ev) => (ev.kind === "move" ? { event: { ...ev, opts: { ...ev.opts, chosen: { ...ev.opts.chosen, ...values } } } } : null));
   const o = maybeObj(s, ctx.self);
   return { s: o ? setObj(s, { ...o, chosen: { ...o.chosen, ...values } }) : s };
+}
+
+/**
+ * 701.21a, 101.4: "Each player sacrifices a creature": in APNAP order each player chooses (a later player sees
+ * nothing hidden, but the choices are made in turn), then all are sacrificed at once. `none` binds the players
+ * who had nothing to sacrifice ("Each player who can't discards a card").
+ */
+function sacrificeEach(s: GameState, ev: GameEvent[], ctx: EvalCtx & { r: Resolution }, a: A, answer: Choice | undefined, data: Val | null): Out | string {
+  const seats = seatsOf(s, ctx, a.players);
+  const candidatesOf = (seat: Seat) => s.zones.battlefield.filter((id) => chars(s, id).controller === seat && matches(s, { ...ctx, controller: seat }, { o: id }, a.select));
+  let picked: ObjectId[] = [];
+  let none: Seat[] = [];
+  let from = 0;
+  if (answer && Array.isArray(data)) {
+    const [cur, sofar, cands, empty] = data as Ref[][];
+    const seat = (cur[0] as { p: number }).p;
+    const { min, max } = chooseCount(s, { ...ctx, controller: seat }, { count: a.count ?? 1 }, cands.length);
+    const pick = pickObjects(answer, objIds(cands), min, max);
+    if (typeof pick === "string") return pick;
+    picked = [...objIds(sofar), ...pick];
+    none = (empty ?? []).flatMap((r) => ("p" in r ? [r.p] : []));
+    from = seats.indexOf(seat) + 1;
+  }
+  for (let i = from; i < seats.length; i++) {
+    const seat = seats[i];
+    const cands = candidatesOf(seat);
+    const { min, max } = chooseCount(s, { ...ctx, controller: seat }, { count: a.count ?? 1 }, cands.length);
+    if (cands.length === 0) none = [...none, seat];
+    if (cands.length <= max) {
+      picked = [...picked, ...cands];
+      continue;
+    }
+    return {
+      s,
+      ask: {
+        decision: decision({ seat, kind: "chooseObjects", purpose: "sacrifice", prompt: `Sacrifice ${max}`, candidates: cands, min, max, default: { objects: cands.slice(0, max) } }),
+        data: [[{ p: seat }], asRefs(picked), asRefs(cands), none.map((p) => ({ p }))],
+      },
+    };
+  }
+  const [s1, moved] = moveAll(s, ev, picked, "graveyard");
+  return { s: s1, bind: { ...bindAs(a, asRefs(moved)), ...(typeof a.none === "string" ? { [a.none]: none.map((p) => ({ p })) } : {}) } };
 }
 
 // 614.10: "skip your next [step]". The next time that player's step would begin, it doesn't.

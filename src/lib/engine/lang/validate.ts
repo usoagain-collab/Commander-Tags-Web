@@ -45,6 +45,7 @@ const EVENTS = [
   "lifeChange",
   "damage",
   "tapForMana",
+  "searched",
   "becomesTarget",
   "destroy",
 ];
@@ -203,7 +204,8 @@ class Checker {
       for (const k of ["alternative", "additional"]) if (a[k] !== undefined) this.cost(`${path}.${k}`, a[k], scope);
       if (a.if !== undefined) this.condition(`${path}.if`, a.if, scope);
     }
-    if (a.if !== undefined && (kind === "triggered" || kind === "activated" || kind === "mana")) this.condition(`${path}.if`, a.if, scope);
+    if (kind === "triggered" && a.limit !== undefined && a.limit !== "oncePerTurn") this.err(`${path}.limit`, 'limit is "oncePerTurn" (603.2h)');
+    if (a.if !== undefined && (kind === "triggered" || kind === "activated" || kind === "mana" || kind === "static")) this.condition(`${path}.if`, a.if, scope);
     if (kind === "activated" && a.reduce !== undefined) this.number(`${path}.reduce`, a.reduce, scope);
     if (kind === "spell") {
       if (a.modes !== undefined) this.modes(`${path}.modes`, a.modes, scope);
@@ -244,8 +246,9 @@ class Checker {
       const ok =
         from === "everything" ||
         (Array.isArray(from) && from.every((c) => typeof c === "string" && COLORS_WORDS.includes(c))) ||
+        (typeof from === "string" && /^\$[A-Za-z]\w*$/.test(from)) || // a chosen color, fixed as the effect begins (611.2c)
         isObj(from);
-      if (!ok) this.err(`${path}.from`, 'protection "from" is a list of colors, "everything", or a selector');
+      if (!ok) this.err(`${path}.from`, 'protection "from" is a list of colors, "everything", a chosen color ("$color"), or a selector');
       if (isObj(from)) this.selector(`${path}.from`, from, scope);
     }
     if (name === "companion" && a.condition !== undefined) this.deckCondition(`${path}.condition`, a.condition, scope);
@@ -308,6 +311,7 @@ class Checker {
   private ruleEffect(path: string, v: JsonObject, scope: Scope) {
     for (const k of RULE_OBJECT_KEYS) if (v[k] !== undefined) this.objects(`${path}.${k}`, v[k], scope);
     if (v.blocking !== undefined && v.cantBlock === undefined) this.err(`${path}.blocking`, "blocking goes with cantBlock (\"X can't block Y\")");
+    if (v.additionalLands !== undefined && !(Number.isInteger(v.additionalLands) && (v.additionalLands as number) > 0)) this.err(`${path}.additionalLands`, "additionalLands is how many more lands its controller may play each turn (305.2a), like 1");
     if (v.noMaxHandSize !== undefined && !["you", "opponents", "each"].includes(v.noMaxHandSize as string)) this.err(`${path}.noMaxHandSize`, 'noMaxHandSize is "you", "opponents" or "each"');
   }
 
@@ -344,6 +348,8 @@ class Checker {
   private eventPattern(path: string, v: Json, scope: Scope) {
     if (!isObj(v)) return this.err(path, "an event pattern is { event, ... }");
     if (typeof v.event !== "string" || !EVENTS.includes(v.event)) this.err(`${path}.event`, `"${String(v.event)}" is not an event (${EVENTS.join(", ")})`);
+    // 106.12a: "whenever you tap a permanent for {C}": the mana type it must have made
+    if (v.mana !== undefined && (v.event !== "tapForMana" || typeof v.mana !== "string" || !/^[WUBRGC]$/.test(v.mana))) this.err(`${path}.mana`, 'mana is one mana letter, like "C", on a tapForMana pattern');
     if (v.as !== undefined) {
       if (!isObj(v.as)) this.err(`${path}.as`, "as: binds what the trigger saw, e.g. { player: p, object: o }");
       else
@@ -507,7 +513,8 @@ class Checker {
       case "count":
         return this.selectorOrObjects(`${path}.count`, arg, scope);
       case "devotion":
-        if (typeof arg !== "string" || !COLORS_WORDS.includes(arg)) this.err(`${path}.devotion`, "devotion takes a color");
+        // 700.5a: one color, or a list for "devotion to red and green"
+        if (!(Array.isArray(arg) ? arg : [arg]).length || !(Array.isArray(arg) ? arg : [arg]).every((c: Json) => typeof c === "string" && COLORS_WORDS.includes(c))) this.err(`${path}.devotion`, "devotion takes a color or a list of colors");
         return;
       case "x":
         if (arg !== true) this.err(`${path}.x`, "use { x: true } for the X paid");
@@ -530,6 +537,7 @@ class Checker {
       case "librarySize":
       case "handSize":
       case "life":
+      case "commanderColors": // 903.4: how many colors are in the player's commanders' color identity
         return this.player(`${path}.${k}`, arg, scope);
       case "counters":
         if (!isObj(arg) || typeof arg.kind !== "string" || arg.on === undefined) return this.err(`${path}.counters`, "counters is { on, kind }");
@@ -539,7 +547,7 @@ class Checker {
       case "stormCount":
         return;
       default:
-        this.err(path, `"${k}" isn't a number operation (count, devotion, x, power, toughness, manaValue, add, times, minus, min, max, librarySize, handSize, life, counters, spellsCast, stormCount)`);
+        this.err(path, `"${k}" isn't a number operation (count, devotion, x, power, toughness, manaValue, add, times, minus, min, max, librarySize, handSize, life, counters, spellsCast, stormCount, commanderColors)`);
     }
   }
 
@@ -634,6 +642,8 @@ class Checker {
         case "other":
         case "self":
         case "chosenType": // 607.2d: has the creature type chosen for this ability's source
+        case "chosenColor": // 607.2d: is the color chosen for this ability's source
+        case "commander": // 903.3: is a commander
           if (typeof x !== "boolean") this.err(p, "should be true or false");
           break;
         case "not":
@@ -658,7 +668,7 @@ class Checker {
         default:
           this.err(
             p,
-            `unknown selector field "${k}" (type, subtype, supertype, color, controller, owner, player, zone, kind, name, manaValue, power, toughness, tapped, other, self, chosenType, not, anyOf, allOf, with, attachedTo, is)`,
+            `unknown selector field "${k}" (type, subtype, supertype, color, controller, owner, player, zone, kind, name, manaValue, power, toughness, tapped, other, self, chosenType, chosenColor, commander, not, anyOf, allOf, with, attachedTo, is)`,
           );
       }
     }
@@ -672,12 +682,16 @@ class Checker {
     if (isObj(v)) {
       if ("anyColor" in v && Object.keys(v).length === 1) return this.number(`${path}.anyColor`, v.anyColor, scope);
       if ("oneOf" in v) {
-        if (!Array.isArray(v.oneOf) || !v.oneOf.every((c) => typeof c === "string" && /^[WUBRGC]$/.test(c))) this.err(`${path}.oneOf`, 'oneOf is a list of mana letters, like ["G", "U"]');
+        if (!Array.isArray(v.oneOf) || !v.oneOf.every((c) => typeof c === "string" && /^([WUBRGC]|chosen)$/.test(c))) this.err(`${path}.oneOf`, 'oneOf is a list of mana letters or "chosen", like ["G", "U"]');
+        if (v.amount !== undefined) this.number(`${path}.amount`, v.amount, scope);
+        return;
+      }
+      if (v.commanderColors === true && Object.keys(v).every((k) => k === "commanderColors" || k === "amount")) {
         if (v.amount !== undefined) this.number(`${path}.amount`, v.amount, scope);
         return;
       }
     }
-    this.err(path, 'mana is "{G}{G}", { anyColor: 1 } or { oneOf: [...] }');
+    this.err(path, 'mana is "{G}{G}", { anyColor: 1 }, { oneOf: [...] } or { commanderColors: true }');
   }
 
   private cost(path: string, v: Json, scope: Scope) {

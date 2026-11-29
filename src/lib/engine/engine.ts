@@ -14,7 +14,7 @@
 // when something triggers during it (514.3a).
 
 import { chars, hasKeyword, rulesInForce } from "./chars";
-import { noMaxHandSize, restricted } from "./restrictions";
+import { landsPerTurn, noMaxHandSize, restricted } from "./restrictions";
 import { dropDeadEffects, endTurnEffects, nextTurnEffects, spendRuleEffect } from "./effects";
 import { needsLayers as needsLayersCheck } from "./layers";
 import { answerAssignment, answerAttackers, answerBlockers, beginCombatDamage, beginDeclareAttackers, beginDeclareBlockers, resumeCombat, secondDamageStep } from "./combat";
@@ -624,7 +624,8 @@ function landRefusal(s: GameState, seat: Seat, id: ObjectId, face?: number): str
   if (face === undefined && faces.length > 1) return "choose which face to play";
   if (s.turn.activeSeat !== seat) return "you can only play a land on your own turn";
   if (!isMain(s.turn.step) || s.zones.stack.length > 0) return "lands are played in a main phase with an empty stack";
-  if ((s.turnMemory.landsPlayed[seat] ?? 0) >= 1) return `you've already played a land this turn (${RULES.landPerTurn})`;
+  const allowed = landsPerTurn(s, seat);
+  if ((s.turnMemory.landsPlayed[seat] ?? 0) >= allowed) return allowed === 1 ? `you've already played a land this turn (${RULES.landPerTurn})` : `you've already played ${allowed} lands this turn (${RULES.landPerTurn}, ${RULES.additionalLands})`;
   return null;
 }
 
