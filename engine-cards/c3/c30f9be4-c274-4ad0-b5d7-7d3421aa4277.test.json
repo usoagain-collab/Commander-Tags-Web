@@ -1,0 +1,153 @@
+{
+  "card": "c30f9be4-c274-4ad0-b5d7-7d3421aa4277",
+  "name": "Drownyard Temple",
+  "tests": [
+    {
+      "name": "Drownyard Temple taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Drownyard Temple"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Drownyard Temple"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Drownyard Temple {3}: returns from the graveyard to the battlefield tapped",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Drownyard Temple"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Drownyard Temple",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Drownyard Temple"
+          ]
+        },
+        {
+          "tapped": "Drownyard Temple"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Drownyard Temple returned isn't the land drop: a Forest can still be played after",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Drownyard Temple"
+            ],
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Drownyard Temple",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "play": "Forest"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Drownyard Temple",
+            "Forest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Drownyard Temple in the graveyard with only two Islands: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Drownyard Temple"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Drownyard Temple",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Drownyard Temple"
+          ]
+        }
+      ]
+    }
+  ]
+}

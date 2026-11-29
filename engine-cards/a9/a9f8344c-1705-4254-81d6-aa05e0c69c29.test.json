@@ -1,0 +1,248 @@
+{
+  "card": "a9f8344c-1705-4254-81d6-aa05e0c69c29",
+  "name": "Sunhome, Fortress of the Legion",
+  "tests": [
+    {
+      "name": "Sunhome taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sunhome, Fortress of the Legion"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Sunhome, Fortress of the Legion"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sunhome {2}{R}{W},{T}: Grizzly Bears gains double strike and deals 4 to the player",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sunhome, Fortress of the Legion",
+              "Mountain",
+              "Plains",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sunhome, Fortress of the Legion",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "double strike"
+              ]
+            },
+            {
+              "tapped": "Sunhome, Fortress of the Legion"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sunhome can target an opponent's creature (seat 1's Hill Giant); double strike ends at end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sunhome, Fortress of the Legion",
+              "Mountain",
+              "Plains",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sunhome, Fortress of the Legion",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant@1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Hill Giant",
+              "has": [
+                "double strike"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "double strike"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sunhome's ability can't be paid without {W} (Mountain, Island, Island, Island): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sunhome, Fortress of the Legion",
+              "Mountain",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sunhome, Fortress of the Legion",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Sunhome, Fortress of the Legion",
+          "is": false
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "double strike"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a tapped Sunhome can't use its double strike ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Sunhome, Fortress of the Legion",
+                "tapped": true
+              },
+              "Mountain",
+              "Plains",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Sunhome, Fortress of the Legion",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

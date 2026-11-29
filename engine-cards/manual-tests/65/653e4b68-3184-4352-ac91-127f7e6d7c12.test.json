@@ -1,0 +1,259 @@
+{
+  "card": "653e4b68-3184-4352-ac91-127f7e6d7c12",
+  "name": "Port Razer",
+  "tests": [
+    {
+      "name": "Port Razer hits the opponent: untap your creatures, then an additional combat in which Port Razer can't attack that player again",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Port Razer",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Port Razer": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Port Razer",
+              "is": false
+            },
+            {
+              "tapped": "Grizzly Bears",
+              "is": false
+            },
+            {
+              "life": [
+                40,
+                34
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "number": 1,
+                "step": "declareAttackers"
+              }
+            }
+          ]
+        },
+        {
+          "refused": {
+            "attack": {
+              "Port Razer": "player:1"
+            }
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            32
+          ]
+        },
+        {
+          "turn": {
+            "seat": 0,
+            "number": 1,
+            "step": "main2"
+          }
+        },
+        {
+          "tapped": "Port Razer",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Port Razer (3 players): after hitting seat 1 it attacks seat 2 in the additional combat",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Port Razer"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Port Razer": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Port Razer": "player:2"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36,
+            36
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Port Razer blocked by Big Colossus deals no damage to a player: no untap, no extra combat",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Port Razer",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Port Razer": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Big Colossus",
+              "Port Razer"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "turn": {
+            "seat": 0,
+            "number": 1,
+            "step": "main2"
+          }
+        }
+      ]
+    }
+  ]
+}

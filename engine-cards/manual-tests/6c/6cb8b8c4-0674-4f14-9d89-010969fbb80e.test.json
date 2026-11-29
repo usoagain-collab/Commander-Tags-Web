@@ -1,0 +1,218 @@
+{
+  "card": "6cb8b8c4-0674-4f14-9d89-010969fbb80e",
+  "name": "Grave Researcher // Reanimate",
+  "tests": [
+    {
+      "name": "Grave Researcher: at seat 0's upkeep, surveil 1 puts Hill Giant in the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grave Researcher"
+            ],
+            "library": [
+              "Island",
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "arrange",
+              "purpose": "surveil"
+            }
+          ]
+        },
+        {
+          "arrange": {
+            "bottom": [
+              "Hill Giant"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Grave Researcher: surveil 1 at upkeep, keep it on top: seat 0 then draws Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grave Researcher"
+            ],
+            "library": [
+              "Island",
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "arrange": {
+            "top": [
+              "Hill Giant"
+            ]
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Grave Researcher is a 3/3 for {2}{B}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grave Researcher"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grave Researcher"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grave Researcher",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Grave Researcher prepared (3 creature cards in the graveyard after surveil): cast a copy of Reanimate on Hill Giant, lose 4 life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grave Researcher",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ],
+            "library": [
+              "Island",
+              "Dusk Imp",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "pending": "needs the prepare mechanic (no move to cast the prepared copy yet)",
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "arrange": {
+            "bottom": [
+              "Dusk Imp"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

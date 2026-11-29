@@ -1,0 +1,354 @@
+{
+  "card": "49136bdc-bc50-49a2-999a-1ef9c16ea130",
+  "name": "Smuggler's Copter",
+  "tests": [
+    {
+      "name": "Smuggler's Copter isn't a creature until crewed; crew 1 with Elvish Scout makes it a 3/3 flying artifact creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Smuggler's Copter",
+              "Elvish Scout"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Smuggler's Copter",
+              "notTypes": [
+                "Creature"
+              ]
+            }
+          ]
+        },
+        {
+          "activate": "Smuggler's Copter",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "check": [
+            {
+              "tapped": "Elvish Scout"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Smuggler's Copter",
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "keywords": "Smuggler's Copter",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Smuggler's Copter crew 1 can't be paid by Ornithopter (power 0)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Smuggler's Copter",
+              "Ornithopter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Smuggler's Copter",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Ornithopter",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Smuggler's Copter attacks: may draw (Grizzly Bears), then discards Hill Giant; seat 1 takes 3",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Smuggler's Copter",
+              "Elvish Scout"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Smuggler's Copter",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Smuggler's Copter": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Smuggler's Copter attacks: declining the loot leaves hand and library alone",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Smuggler's Copter",
+              "Elvish Scout"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Smuggler's Copter",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Smuggler's Copter": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Smuggler's Copter blocks (crewed on seat 1's turn): the block trigger loots",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Smuggler's Copter",
+              "Elvish Scout"
+            ],
+            "library": [
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Goblin Raider"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Goblin Raider": "player:0"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "activate": "Smuggler's Copter",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Smuggler's Copter",
+              "Goblin Raider"
+            ]
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

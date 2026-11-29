@@ -1,0 +1,75 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "c5abd58f-3e00-447b-a978-64cb88ad501b",
+  "name": "Hellkite Courser",
+  "oracleHash": "80c247df467968dc",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "flying"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": "self"
+          },
+          "effect": [
+            {
+              "choose": {
+                "select": {
+                  "commander": true,
+                  "zone": "command",
+                  "owner": "you"
+                },
+                "min": 0,
+                "max": 1,
+                "prompt": "You may put a commander you own from the command zone onto the battlefield",
+                "as": "c"
+              }
+            },
+            {
+              "move": {
+                "objects": "$c",
+                "to": "battlefield",
+                "as": "m"
+              }
+            },
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": "$m",
+                "do": {
+                  "gainAbility": [
+                    {
+                      "keyword": "haste"
+                    }
+                  ]
+                },
+                "duration": "forever"
+              }
+            },
+            {
+              "delayed": {
+                "when": {
+                  "event": "beginStep",
+                  "step": "end"
+                },
+                "effect": [
+                  {
+                    "move": {
+                      "objects": "$m",
+                      "to": "command"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

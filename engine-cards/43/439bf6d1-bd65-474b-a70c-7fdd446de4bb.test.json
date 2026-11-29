@@ -1,0 +1,260 @@
+{
+  "card": "439bf6d1-bd65-474b-a70c-7fdd446de4bb",
+  "name": "Honest Rutstein",
+  "tests": [
+    {
+      "name": "Honest Rutstein enters: returns Grizzly Bears (a creature card in your graveyard) to hand; not Quick Thought or seat 1's Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Honest Rutstein"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Quick Thought"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Honest Rutstein"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Quick Thought",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Honest Rutstein"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "with Honest Rutstein out, Grizzly Bears ({1}{G}) costs {G}: one Forest casts it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Honest Rutstein",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Forest"
+        }
+      ]
+    },
+    {
+      "name": "Honest Rutstein doesn't reduce a noncreature spell: Slow Thought ({1}{B}) with one Swamp rolls back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Slow Thought"
+            ],
+            "battlefield": [
+              "Honest Rutstein",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Slow Thought"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Slow Thought"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Honest Rutstein doesn't reduce its own cost: Swamp and Forest alone roll its cast back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Honest Rutstein",
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Forest"
+            ],
+            "graveyard": [
+              "Quick Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Honest Rutstein"
+        },
+        {
+          "check": [
+            {
+              "event": "castRolledBack"
+            },
+            {
+              "zone": "hand",
+              "seat": 0,
+              "has": [
+                "Honest Rutstein"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Honest Rutstein enters with only a land and an instant in the graveyard: the trigger has no target",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Honest Rutstein"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Forest",
+              "Quick Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Honest Rutstein"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 2
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,260 @@
+{
+  "card": "675281ff-b81f-4e5e-9f85-9f8cd202b50b",
+  "name": "Inkmoth Nexus",
+  "tests": [
+    {
+      "name": "Inkmoth Nexus taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Inkmoth Nexus"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Inkmoth Nexus"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Inkmoth Nexus {1}: a 1/1 Phyrexian Blinkmoth artifact creature land with flying and infect",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Inkmoth Nexus",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "activate": "Inkmoth Nexus",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Inkmoth Nexus",
+          "power": 1,
+          "toughness": 1,
+          "types": [
+            "Artifact",
+            "Creature",
+            "Land"
+          ],
+          "subtypes": [
+            "Phyrexian",
+            "Blinkmoth"
+          ]
+        },
+        {
+          "keywords": "Inkmoth Nexus",
+          "has": [
+            "flying",
+            "infect"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Inkmoth Nexus attacking unblocked: infect damage doesn't change seat 1's life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Inkmoth Nexus",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "activate": "Inkmoth Nexus",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Inkmoth Nexus": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "tapped": "Inkmoth Nexus"
+        }
+      ]
+    },
+    {
+      "name": "Inkmoth Nexus blocked by Tall Spider (reach): the Spider gets a -1/-1 counter, no damage; the Nexus dies",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Inkmoth Nexus",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Tall Spider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "activate": "Inkmoth Nexus",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Inkmoth Nexus": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Tall Spider",
+              "Inkmoth Nexus@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Tall Spider",
+          "kind": "-1/-1",
+          "is": 1
+        },
+        {
+          "damage": "Tall Spider",
+          "is": 0
+        },
+        {
+          "chars": "Tall Spider",
+          "power": 0,
+          "toughness": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Inkmoth Nexus"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Inkmoth Nexus is only a land again next turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Inkmoth Nexus",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "activate": "Inkmoth Nexus",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Inkmoth Nexus",
+          "notTypes": [
+            "Creature",
+            "Artifact"
+          ]
+        }
+      ]
+    }
+  ]
+}

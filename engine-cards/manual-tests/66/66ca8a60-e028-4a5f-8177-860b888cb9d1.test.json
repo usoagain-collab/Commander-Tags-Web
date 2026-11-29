@@ -1,0 +1,239 @@
+{
+  "card": "66ca8a60-e028-4a5f-8177-860b888cb9d1",
+  "name": "Angel's Grace",
+  "tests": [
+    {
+      "name": "Angel's Grace: at 3 life, Lightning Bolt to you leaves you at 1 and you don't lose",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Angel's Grace"
+            ],
+            "battlefield": [
+              "Plains"
+            ],
+            "life": 3
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Angel's Grace"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            1,
+            40
+          ]
+        },
+        {
+          "lost": []
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Angel's Grace split second: the opponent can't cast Lightning Bolt while Angel's Grace is on the stack",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Angel's Grace"
+            ],
+            "battlefield": [
+              "Plains"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Angel's Grace"
+        },
+        {
+          "pass": true
+        },
+        {
+          "check": [
+            {
+              "decision": "priority",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "refused": {
+            "cast": "Lightning Bolt"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Angel's Grace: damage while you're already at 1 life keeps you at 1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Angel's Grace"
+            ],
+            "battlefield": [
+              "Plains"
+            ],
+            "life": 1
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Angel's Grace"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            1,
+            40
+          ]
+        },
+        {
+          "lost": []
+        }
+      ]
+    },
+    {
+      "name": "Angel's Grace ends with the turn: Lightning Bolt in the opponent's next turn takes you from 3 to 0 and you lose",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Angel's Grace"
+            ],
+            "battlefield": [
+              "Plains"
+            ],
+            "life": 3
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Angel's Grace"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "lost": [
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

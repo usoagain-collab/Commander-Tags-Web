@@ -1,0 +1,224 @@
+{
+  "card": "8e04a5e0-e22c-430b-a39a-c9f38e16ea86",
+  "name": "Guardian of Faith",
+  "tests": [
+    {
+      "name": "Guardian of Faith (flash, in seat 1's turn): Grizzly Bears and Savannah Lions phase out, then phase in on seat 0's next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Guardian of Faith"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Guardian of Faith",
+          "seat": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Savannah Lions"
+              ],
+              "notChoices": [
+                "Guardian of Faith",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "lacks": [
+                "Grizzly Bears",
+                "Savannah Lions"
+              ]
+            },
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Guardian of Faith"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Savannah Lions",
+            "Guardian of Faith"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Guardian of Faith: any number includes zero; nothing phases out",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Guardian of Faith"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Guardian of Faith"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Guardian of Faith"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Guardian of Faith has flash and vigilance; a 3/2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Guardian of Faith"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Guardian of Faith",
+          "has": [
+            "flash",
+            "vigilance"
+          ]
+        },
+        {
+          "chars": "Guardian of Faith",
+          "power": 3,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Guardian of Faith attacks with vigilance: it stays untapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Guardian of Faith"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Guardian of Faith": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Guardian of Faith",
+          "is": false
+        },
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+{
+  "card": "0e2575be-c596-4c8c-bf07-7941ca065721",
+  "name": "Dreamstone Hedron",
+  "tests": [
+    {
+      "name": "Dreamstone Hedron taps for {C}{C}{C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dreamstone Hedron"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Dreamstone Hedron",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 3
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dreamstone Hedron {3},{T}, sacrifice: draw three",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dreamstone Hedron",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Dreamstone Hedron",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Dreamstone Hedron"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 3
+        },
+        {
+          "librarySize": 7
+        }
+      ]
+    },
+    {
+      "name": "Dreamstone Hedron can't pay its own {3}: two Islands roll it back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dreamstone Hedron",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Dreamstone Hedron",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Dreamstone Hedron"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Dreamstone Hedron already tapped: both abilities refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Dreamstone Hedron",
+                "tapped": true
+              },
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Dreamstone Hedron",
+            "ability": 0
+          }
+        },
+        {
+          "refused": {
+            "mana": "Dreamstone Hedron",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,311 @@
+{
+  "card": "e2b472dd-047d-47eb-9ebb-df6aa4b52dd4",
+  "name": "Perilous Landscape",
+  "tests": [
+    {
+      "name": "Perilous Landscape taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Perilous Landscape"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Perilous Landscape"
+        },
+        {
+          "mana": "Perilous Landscape",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Perilous Landscape"
+        }
+      ]
+    },
+    {
+      "name": "Perilous Landscape {T}, sacrifice: a basic Island onto the battlefield tapped, then shuffle",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Perilous Landscape"
+            ],
+            "library": [
+              "Swamp",
+              "Forest",
+              "Grizzly Bears",
+              "Island",
+              "Mountain",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Perilous Landscape",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Perilous Landscape"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "search"
+            },
+            {
+              "choices": [
+                "Island",
+                "Mountain",
+                "Plains"
+              ],
+              "notChoices": [
+                "Swamp",
+                "Forest",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Island"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Island"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Island"
+        },
+        {
+          "librarySize": 5
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Perilous Landscape: with no basic Island/Mountain/Plains in the library it finds nothing but is still sacrificed",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Perilous Landscape"
+            ],
+            "library": [
+              "Swamp",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Perilous Landscape",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Perilous Landscape"
+          ]
+        },
+        {
+          "librarySize": 3
+        }
+      ]
+    },
+    {
+      "name": "Perilous Landscape tapped: its sacrifice ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Perilous Landscape",
+                "tapped": true
+              }
+            ],
+            "library": [
+              "Island",
+              "Mountain",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Perilous Landscape",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Perilous Landscape"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Perilous Landscape cycling {U}{R}{W} from hand: discard it, draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Perilous Landscape"
+            ],
+            "battlefield": [
+              "Island",
+              "Mountain",
+              "Plains"
+            ],
+            "library": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Perilous Landscape",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Perilous Landscape"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Island"
+        },
+        {
+          "tapped": "Mountain"
+        },
+        {
+          "tapped": "Plains"
+        }
+      ]
+    },
+    {
+      "name": "Perilous Landscape cycling can't be paid without {W} (Island, Mountain, Mountain): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Perilous Landscape"
+            ],
+            "battlefield": [
+              "Island",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Perilous Landscape",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Perilous Landscape"
+          ]
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

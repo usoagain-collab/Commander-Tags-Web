@@ -1,0 +1,291 @@
+{
+  "card": "dcb9c2a7-ae54-4ddc-a567-640bf4bf4366",
+  "name": "Solitude",
+  "tests": [
+    {
+      "name": "Solitude cast for {3}{W}{W}: exiles seat 1's Hill Giant (not itself); seat 1 gains 3",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Solitude"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Solitude"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Solitude"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "life": [
+            40,
+            43
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Solitude"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Solitude: up to one target, choosing none exiles nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Solitude"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Solitude"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Solitude evoked by exiling Savannah Lions (white; Grizzly Bears isn't offered): exiles Hill Giant and is sacrificed",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Solitude",
+              "Savannah Lions",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Solitude",
+          "via": "evoke"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Savannah Lions"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "orderTriggers"
+            }
+          ]
+        },
+        {
+          "default": true
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Savannah Lions",
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Solitude"
+          ]
+        },
+        {
+          "life": [
+            40,
+            43
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Solitude's evoke with no other white card in hand (only Grizzly Bears): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Solitude",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Solitude",
+          "via": "evoke"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Solitude",
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Solitude has flash and lifelink",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Solitude"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Solitude",
+          "has": [
+            "flash",
+            "lifelink"
+          ]
+        }
+      ]
+    }
+  ]
+}

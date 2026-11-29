@@ -1,0 +1,240 @@
+{
+  "card": "5b677e88-bcc9-4a55-9c89-8bbd0e2344dc",
+  "name": "Junk Winder",
+  "tests": [
+    {
+      "name": "Junk Winder: a Goblin token you create (Krenko) taps seat 1's Hill Giant (not its Forest), which skips seat 1's next untap step only",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Junk Winder",
+              "Krenko, Mob Boss"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Krenko, Mob Boss",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Forest",
+                "Junk Winder",
+                "Krenko, Mob Boss"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Hill Giant"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "tapped": "Hill Giant"
+            },
+            {
+              "tapped": "Forest@1",
+              "is": false
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Junk Winder: a nontoken creature (Grizzly Bears) entering doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Junk Winder",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Junk Winder affinity for tokens: with four Goblin tokens it costs {1}{U}{U} (three Islands)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Junk Winder"
+            ],
+            "battlefield": [
+              "Krenko, Mob Boss",
+              "Goblin Raider",
+              "Goblin Raider",
+              "Goblin Raider",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Krenko, Mob Boss",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "count": 11
+            }
+          ]
+        },
+        {
+          "cast": "Junk Winder"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Junk Winder"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Junk Winder affinity: three Goblin tokens leave it at {2}{U}{U}, so three Islands roll it back; Goblin Raiders (nontoken) don't count",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Junk Winder"
+            ],
+            "battlefield": [
+              "Krenko, Mob Boss",
+              "Goblin Raider",
+              "Goblin Raider",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Krenko, Mob Boss",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Junk Winder"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Junk Winder"
+          ]
+        }
+      ]
+    }
+  ]
+}

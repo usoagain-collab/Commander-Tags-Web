@@ -1,0 +1,228 @@
+{
+  "card": "41820f91-27cf-41c0-bb5e-9adf6845a6a4",
+  "name": "Phyrexian Obliterator",
+  "tests": [
+    {
+      "name": "Phyrexian Obliterator: seat 1's Lightning Bolt deals 3, seat 1 sacrifices 3 of its permanents",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Phyrexian Obliterator"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Island",
+              "Forest",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Phyrexian Obliterator"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Island",
+            "Forest",
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Mountain",
+            "Grizzly Bears"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Phyrexian Obliterator"
+          ]
+        },
+        {
+          "damage": "Phyrexian Obliterator",
+          "is": 3
+        }
+      ]
+    },
+    {
+      "name": "Phyrexian Obliterator: seat 0's own Lightning Bolt on it makes seat 0 sacrifice 3 (it keeps Obliterator)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Phyrexian Obliterator",
+              "Mountain",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Phyrexian Obliterator"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Mountain",
+            "Swamp",
+            "Swamp"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Phyrexian Obliterator"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Phyrexian Obliterator blocked by Grizzly Bears: Bears dies, 3 tramples over, seat 1 sacrifices 2 permanents (Forest, Island)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Phyrexian Obliterator"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Forest",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Phyrexian Obliterator": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Grizzly Bears",
+              "Phyrexian Obliterator@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears",
+            "Forest",
+            "Island"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "keywords": "Phyrexian Obliterator",
+          "has": [
+            "trample"
+          ]
+        }
+      ]
+    }
+  ]
+}

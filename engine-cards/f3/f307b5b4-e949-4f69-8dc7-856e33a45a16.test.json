@@ -1,0 +1,130 @@
+{
+  "card": "f307b5b4-e949-4f69-8dc7-856e33a45a16",
+  "name": "Tormenting Voice",
+  "tests": [
+    {
+      "name": "Tormenting Voice: discard Hill Giant as a cost, draw two",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tormenting Voice",
+              "Hill Giant",
+              "Forest"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Tormenting Voice"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Hill Giant",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Grizzly Bears",
+            "Savannah Lions"
+          ],
+          "count": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Tormenting Voice"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Tormenting Voice with no other card in hand can't be cast: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tormenting Voice"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Tormenting Voice"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Tormenting Voice"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    }
+  ]
+}

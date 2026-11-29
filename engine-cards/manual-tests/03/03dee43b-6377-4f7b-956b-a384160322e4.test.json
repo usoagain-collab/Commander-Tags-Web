@@ -1,0 +1,140 @@
+{
+  "card": "03dee43b-6377-4f7b-956b-a384160322e4",
+  "name": "Drumbellower",
+  "tests": [
+    {
+      "name": "Drumbellower: seat 0's tapped Grizzly Bears untaps during seat 1's untap step; the tapped Forest doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Drumbellower",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              },
+              {
+                "card": "Forest",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "tapped": "Forest"
+        }
+      ]
+    },
+    {
+      "name": "Drumbellower attacks (tapped), then untaps on seat 1's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Drumbellower"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Drumbellower": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "tapped": "Drumbellower"
+            },
+            {
+              "life": [
+                40,
+                38
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Drumbellower",
+          "is": false
+        },
+        {
+          "keywords": "Drumbellower",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "without Drumbellower on the battlefield (in the graveyard), the tapped Grizzly Bears stays tapped on seat 1's turn",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Drumbellower"
+            ],
+            "battlefield": [
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears"
+        }
+      ]
+    }
+  ]
+}

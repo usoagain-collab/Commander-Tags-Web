@@ -1,0 +1,174 @@
+{
+  "card": "b6c8ac69-daa7-4e2e-a1d9-439731a81870",
+  "name": "Jace's Archivist",
+  "tests": [
+    {
+      "name": "Jace's Archivist {U}, {T}: you discard 2, seat 1 discards 3; each player draws 3",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Jace's Archivist",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Jace's Archivist",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 3,
+          "seat": 0
+        },
+        {
+          "handSize": 3,
+          "seat": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 3
+        },
+        {
+          "librarySize": 7,
+          "seat": 0
+        },
+        {
+          "librarySize": 7,
+          "seat": 1
+        },
+        {
+          "tapped": "Jace's Archivist"
+        }
+      ]
+    },
+    {
+      "name": "Jace's Archivist with every hand empty: nobody draws",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Jace's Archivist",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Jace's Archivist",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0,
+          "seat": 0
+        },
+        {
+          "handSize": 0,
+          "seat": 1
+        },
+        {
+          "librarySize": 10,
+          "seat": 0
+        },
+        {
+          "librarySize": 10,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Jace's Archivist: a tapped Archivist can't activate (refused)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Jace's Archivist",
+                "tapped": true
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Jace's Archivist",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Jace's Archivist without {U} (only a Forest): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Jace's Archivist",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Jace's Archivist",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Jace's Archivist",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

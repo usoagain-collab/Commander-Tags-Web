@@ -1,0 +1,237 @@
+{
+  "card": "64687880-03f9-4f38-985b-1027c797e33f",
+  "name": "Power Depot",
+  "tests": [
+    {
+      "name": "Power Depot enters tapped with a +1/+1 counter (modular 1)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Power Depot"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Power Depot"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Power Depot"
+        },
+        {
+          "counters": "Power Depot",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Power Depot",
+          "types": [
+            "Artifact",
+            "Land"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Power Depot entered tapped; next turn it taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Power Depot"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Power Depot"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Power Depot",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Power Depot entered tapped; next turn its restricted {R} casts Trinket (an artifact spell)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Power Depot",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Power Depot"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Power Depot",
+          "ability": 1,
+          "color": "R"
+        },
+        {
+          "cast": "Trinket"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Power Depot's {G} can't pay for Grizzly Bears (not an artifact): with a Forest besides, the cast is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Power Depot",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Power Depot",
+          "ability": 1,
+          "color": "G"
+        },
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Power Depot destroyed by Wasteland: modular puts its +1/+1 counter on Ornithopter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Power Depot",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Wasteland",
+              "Ornithopter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Wasteland",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Power Depot"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Power Depot"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Ornithopter",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Ornithopter",
+          "power": 1,
+          "toughness": 3
+        }
+      ]
+    }
+  ]
+}

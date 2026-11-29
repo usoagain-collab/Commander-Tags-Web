@@ -1,0 +1,139 @@
+{
+  "card": "05878e49-93ad-4144-9c50-a0bb86126c2e",
+  "name": "Chart a Course",
+  "tests": [
+    {
+      "name": "Chart a Course without attacking: draw two, then discard a card (Hill Giant)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Chart a Course",
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Chart a Course"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "discard"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "lacks": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Chart a Course"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 8
+        }
+      ]
+    },
+    {
+      "name": "Chart a Course after Grizzly Bears attacked this turn: draw two, no discard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Chart a Course",
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "cast": "Chart a Course"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Chart a Course"
+          ],
+          "count": 1
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "decision": "priority"
+        }
+      ]
+    }
+  ]
+}

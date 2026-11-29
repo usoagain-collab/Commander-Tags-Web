@@ -1,0 +1,169 @@
+{
+  "card": "9cdc9f99-c6fa-40cd-90b0-e47d43a8cc3c",
+  "name": "Search for Tomorrow",
+  "tests": [
+    {
+      "name": "Search for Tomorrow puts a basic Plains from the library onto the battlefield untapped, then shuffles",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Search for Tomorrow"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Plains",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Search for Tomorrow"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Plains",
+                "Island"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ],
+          "count": 4
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "shuffle"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Search for Tomorrow"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Search for Tomorrow with no basic land in the library finds nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Search for Tomorrow"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Search for Tomorrow"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Search for Tomorrow"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Search for Tomorrow costs {2}{G}: two Forests can't pay it (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Search for Tomorrow"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Search for Tomorrow"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Search for Tomorrow"
+          ]
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    }
+  ]
+}

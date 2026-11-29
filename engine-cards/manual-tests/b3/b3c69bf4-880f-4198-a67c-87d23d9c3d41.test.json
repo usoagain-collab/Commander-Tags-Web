@@ -1,0 +1,151 @@
+{
+  "card": "b3c69bf4-880f-4198-a67c-87d23d9c3d41",
+  "name": "Homunculus Horde",
+  "tests": [
+    {
+      "name": "Homunculus Horde: Harmonize draws three; the second draw creates one token copy of the Horde (the third doesn't)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Harmonize"
+            ],
+            "battlefield": [
+              "Homunculus Horde",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Harmonize"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "handSize": 3
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Homunculus Horde"
+          ],
+          "count": 6
+        },
+        {
+          "chars": "Homunculus Horde",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Homunculus Horde: only one card drawn this turn (seat 0's turn-3 draw step): no token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Homunculus Horde"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Homunculus Horde: seat 1 drawing two cards doesn't trigger seat 0's Horde",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Homunculus Horde"
+            ]
+          },
+          {
+            "hand": [
+              "Harmonize"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Harmonize"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        },
+        {
+          "handSize": 3,
+          "seat": 1
+        }
+      ]
+    }
+  ]
+}
