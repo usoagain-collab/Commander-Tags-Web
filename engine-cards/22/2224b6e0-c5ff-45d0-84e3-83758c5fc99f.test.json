@@ -1,0 +1,124 @@
+{
+  "card": "2224b6e0-c5ff-45d0-84e3-83758c5fc99f",
+  "name": "Sky Diamond",
+  "tests": [
+    {
+      "name": "Sky Diamond: enters tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sky Diamond"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sky Diamond"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Sky Diamond"
+          ]
+        },
+        {
+          "tapped": "Sky Diamond"
+        }
+      ]
+    },
+    {
+      "name": "Sky Diamond: tapped, it can't add mana",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Sky Diamond",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Sky Diamond"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "noEvent": "manaAdded"
+        }
+      ]
+    },
+    {
+      "name": "Sky Diamond: entered tapped, next turn it taps for {U}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sky Diamond"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sky Diamond"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Sky Diamond"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1
+          }
+        },
+        {
+          "turn": {
+            "seat": 0,
+            "number": 3
+          }
+        }
+      ]
+    }
+  ]
+}

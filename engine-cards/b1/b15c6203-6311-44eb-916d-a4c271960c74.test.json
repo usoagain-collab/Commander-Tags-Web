@@ -1,0 +1,191 @@
+{
+  "card": "b15c6203-6311-44eb-916d-a4c271960c74",
+  "name": "Kaya's Ghostform",
+  "tests": [
+    {
+      "name": "Kaya's Ghostform: only a creature you control can be enchanted",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Kaya's Ghostform"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Kaya's Ghostform"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Kaya's Ghostform",
+          "to": "Grizzly Bears"
+        }
+      ]
+    },
+    {
+      "name": "Kaya's Ghostform: the enchanted creature dies, it returns to the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Grizzly Bears",
+              {
+                "card": "Kaya's Ghostform",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Kaya's Ghostform",
+            "Lightning Bolt"
+          ],
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "damage": "Grizzly Bears",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Kaya's Ghostform: the enchanted creature is exiled, it returns to the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Swords to Plowshares"
+            ],
+            "battlefield": [
+              "Plains",
+              "Grizzly Bears",
+              {
+                "card": "Kaya's Ghostform",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Swords to Plowshares"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "exile",
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "life": [
+            42,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

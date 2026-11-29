@@ -400,8 +400,10 @@ export function planFor(s: GameState, o: GameObject, c: { seat: Seat; face: numb
   collectTargets(s, ctx, effect, raw);
   const specs = raw.map((t): TargetSpec => {
     const n = t.count;
-    const min = n === undefined ? 1 : typeof n === "object" ? numberOf(s, ctx, n.min ?? 0) : numberOf(s, ctx, n);
-    const max = n === undefined ? 1 : typeof n === "object" ? numberOf(s, ctx, n.max ?? n.min ?? 1) : min;
+    // { min, max } is a range ("up to"); any other number expression ({ x: true } for "X target creatures") is exact
+    const range = n !== null && typeof n === "object" && !Array.isArray(n) && ("min" in n || "max" in n);
+    const min = n === undefined ? 1 : range ? numberOf(s, ctx, n.min ?? 0) : numberOf(s, ctx, n);
+    const max = n === undefined ? 1 : range ? numberOf(s, ctx, n.max ?? n.min ?? 1) : min;
     return { id: t.id, select: t.select, min, max, divide: t.divide === undefined ? undefined : numberOf(s, ctx, t.divide), differentFrom: t.differentFrom, prompt: t.prompt };
   });
   return { modes, kicker, hasX, effect, specs };
@@ -418,7 +420,7 @@ function collectTargets(s: GameState, ctx: EvalCtx, steps: Step[], out: any[]) {
   }
 }
 
-/** 115, 702.11b, 702.16b: can this be chosen as a target of the spell or ability? */
+/** 115, 702.11b, 702.16b, 702.18a: can this be chosen as a target of the spell or ability? */
 export function legalTarget(s: GameState, ctx: EvalCtx, stackObj: ObjectId, spec: { select: any; differentFrom?: Json }, ref: Ref): boolean {
   if (!matches(s, ctx, ref, spec.select)) return false;
   if ("o" in ref) {
@@ -427,6 +429,7 @@ export function legalTarget(s: GameState, ctx: EvalCtx, stackObj: ObjectId, spec
     // 113.6: a permanent card's hexproof and protection work only on the battlefield
     const onField = maybeObj(s, ref.o)?.zone === "battlefield";
     if (onField && c.keywords.some((k) => k.keyword === "hexproof") && c.controller !== ctx.controller) return false;
+    if (onField && c.keywords.some((k) => k.keyword === "shroud")) return false; // 702.18a
     const src = charsOf(s, ctx.self);
     if (onField && src && protectedFrom(c.keywords, src.colors)) return false;
   }

@@ -1,0 +1,250 @@
+{
+  "card": "f2f09757-1931-47c0-a5f0-39280445489d",
+  "name": "Gilded Goose",
+  "tests": [
+    {
+      "name": "Gilded Goose enters: a Food token",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gilded Goose"
+            ],
+            "battlefield": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Gilded Goose"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Gilded Goose",
+            "Food"
+          ]
+        },
+        {
+          "chars": "Food",
+          "types": [
+            "Artifact"
+          ],
+          "subtypes": [
+            "Food"
+          ]
+        },
+        {
+          "keywords": "Gilded Goose",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gilded Goose: {T}, sacrifice a Food for one mana of any color",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gilded Goose"
+            ],
+            "battlefield": [
+              "Gilded Goose",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Gilded Goose"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "mana": "Gilded Goose",
+          "ability": 0,
+          "color": "R"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Food"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "zone": "battlefield",
+          "lacks": [
+            "Food"
+          ]
+        },
+        {
+          "tapped": "Gilded Goose"
+        }
+      ]
+    },
+    {
+      "name": "Gilded Goose: {1}{G}, {T}: create a Food",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gilded Goose",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Gilded Goose",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Food"
+          ]
+        },
+        {
+          "tapped": "Gilded Goose"
+        },
+        {
+          "tapped": "Forest"
+        }
+      ]
+    },
+    {
+      "name": "Gilded Goose's Food: {2}, {T}, sacrifice it: gain 3 life",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gilded Goose"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Gilded Goose"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Food",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            43,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "lacks": [
+            "Food"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a tapped Gilded Goose can't make a Food",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Gilded Goose",
+                "tapped": true
+              },
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Gilded Goose",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "lacks": [
+            "Food"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,156 @@
+{
+  "card": "f55a3781-fe33-4301-9bb5-6a54b9c13c4f",
+  "name": "Raise the Palisade",
+  "tests": [
+    {
+      "name": "Raise the Palisade naming Bear: every creature that isn't a Bear returns to its owner's hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Raise the Palisade"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Grizzly Bears",
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Raise the Palisade"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Bear"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears",
+            "Trinket"
+          ]
+        }
+      ],
+      "pending": "no scenario move names a creature type"
+    },
+    {
+      "name": "Raise the Palisade costs {4}{U}: four lands aren't enough",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Raise the Palisade"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Raise the Palisade"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Raise the Palisade"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Raise the Palisade is a sorcery: not on an opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Raise the Palisade"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "cast": "Raise the Palisade",
+            "seat": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Raise the Palisade"
+          ]
+        }
+      ]
+    }
+  ]
+}

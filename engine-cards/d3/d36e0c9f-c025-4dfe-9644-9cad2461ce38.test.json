@@ -1,0 +1,138 @@
+{
+  "card": "d36e0c9f-c025-4dfe-9644-9cad2461ce38",
+  "name": "Gruul Signet",
+  "tests": [
+    {
+      "name": "Gruul Signet: {1}, {T}: adds {R}{G}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gruul Signet",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Gruul Signet"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1,
+            "G": 1
+          }
+        },
+        {
+          "tapped": "Gruul Signet"
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Gruul Signet: needs {1} from another source",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gruul Signet"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Gruul Signet"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Gruul Signet",
+          "is": false
+        },
+        {
+          "noEvent": "manaAdded"
+        }
+      ]
+    },
+    {
+      "name": "Gruul Signet: tapped, it can't be used",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Gruul Signet",
+                "tapped": true
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Gruul Signet"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Gruul Signet: its mana casts a G creature",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Goblin Raider"
+            ],
+            "battlefield": [
+              "Gruul Signet",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Gruul Signet"
+        },
+        {
+          "cast": "Goblin Raider"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Goblin Raider"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

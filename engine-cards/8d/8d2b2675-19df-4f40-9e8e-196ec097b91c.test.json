@@ -1,0 +1,147 @@
+{
+  "card": "8d2b2675-19df-4f40-9e8e-196ec097b91c",
+  "name": "Sunscorched Divide",
+  "tests": [
+    {
+      "name": "Sunscorched Divide: {1}, {T}: adds {R}{W}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sunscorched Divide",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Sunscorched Divide"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1,
+            "W": 1,
+            "C": 0
+          }
+        },
+        {
+          "tapped": "Sunscorched Divide"
+        },
+        {
+          "tapped": "Swamp"
+        }
+      ]
+    },
+    {
+      "name": "Sunscorched Divide: needs {1} from another source",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sunscorched Divide"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Sunscorched Divide"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Sunscorched Divide",
+          "is": false
+        },
+        {
+          "noEvent": "manaAdded"
+        }
+      ]
+    },
+    {
+      "name": "Sunscorched Divide: a tapped one can't make mana",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Sunscorched Divide",
+                "tapped": true
+              },
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Sunscorched Divide"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Swamp",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Sunscorched Divide: its {R}{W} pays for a {R} creature and a {W} creature",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hasty Runner",
+              "Savannah Lions"
+            ],
+            "battlefield": [
+              "Sunscorched Divide",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Sunscorched Divide"
+        },
+        {
+          "cast": "Hasty Runner"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Savannah Lions"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hasty Runner",
+            "Savannah Lions"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

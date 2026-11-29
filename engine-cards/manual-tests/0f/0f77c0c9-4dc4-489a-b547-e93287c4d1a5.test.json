@@ -1,0 +1,211 @@
+{
+  "card": "0f77c0c9-4dc4-489a-b547-e93287c4d1a5",
+  "name": "Eldritch Evolution",
+  "tests": [
+    {
+      "name": "Eldritch Evolution: sacrifice a 2-drop, put a creature with mana value 4 or less onto the battlefield, exile itself",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Eldritch Evolution"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Island",
+              "Big Colossus",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Eldritch Evolution"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Big Colossus",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "lacks": [
+            "Eldritch Evolution"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Eldritch Evolution"
+          ]
+        },
+        {
+          "event": "shuffle"
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Eldritch Evolution: a 0-drop allows mana value 2 or less",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Eldritch Evolution"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Ornithopter"
+            ],
+            "library": [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Eldritch Evolution"
+        },
+        {
+          "choose": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "lacks": [
+            "Ornithopter"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Eldritch Evolution with no creature to sacrifice rolls back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Eldritch Evolution"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Eldritch Evolution"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Eldritch Evolution"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

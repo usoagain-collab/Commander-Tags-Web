@@ -1,0 +1,187 @@
+{
+  "card": "ddd649f4-dbaf-48ec-8ff7-95581257772d",
+  "name": "Isochron Scepter",
+  "tests": [
+    {
+      "name": "Isochron Scepter: imprint Dark Ritual, then {2}, {T}: cast a copy for free (adds {B}{B}{B})",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Isochron Scepter",
+              "Dark Ritual"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Isochron Scepter"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Dark Ritual"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Dark Ritual"
+              ]
+            },
+            {
+              "handSize": 0
+            }
+          ]
+        },
+        {
+          "activate": "Isochron Scepter",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 3
+          }
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Dark Ritual"
+          ]
+        },
+        {
+          "tapped": "Isochron Scepter"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Isochron Scepter: only an instant with mana value 2 or less can be imprinted",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Isochron Scepter",
+              "Dark Ritual",
+              "Beast Within",
+              "Slow Thought"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Isochron Scepter"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Dark Ritual"
+              ],
+              "notChoices": [
+                "Beast Within",
+                "Slow Thought"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": []
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 3
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Isochron Scepter: the {T} ability of a tapped Scepter is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Isochron Scepter",
+                "tapped": true
+              },
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Isochron Scepter",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,153 @@
+{
+  "card": "62c15af0-40e1-407d-b056-7a3d909e3fdb",
+  "name": "Ferrous Lake",
+  "tests": [
+    {
+      "name": "Ferrous Lake: {1}, {T}: adds {U}{R}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ferrous Lake",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Ferrous Lake"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1,
+            "R": 1,
+            "C": 0
+          }
+        },
+        {
+          "tapped": "Ferrous Lake"
+        },
+        {
+          "tapped": "Swamp"
+        }
+      ]
+    },
+    {
+      "name": "Ferrous Lake: needs {1} from another source",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ferrous Lake"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Ferrous Lake"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Ferrous Lake",
+          "is": false
+        },
+        {
+          "noEvent": "manaAdded"
+        }
+      ]
+    },
+    {
+      "name": "Ferrous Lake: a tapped one can't make mana",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Ferrous Lake",
+                "tapped": true
+              },
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Ferrous Lake"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Swamp",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Ferrous Lake: its {U}{R} pays for a {U} instant and a {R} creature",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought",
+              "Hasty Runner"
+            ],
+            "battlefield": [
+              "Ferrous Lake",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Ferrous Lake"
+        },
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Hasty Runner"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hasty Runner"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

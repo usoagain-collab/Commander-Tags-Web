@@ -37,15 +37,26 @@ export const BASIC_LAND_TYPES = ["Plains", "Island", "Swamp", "Mountain", "Fores
 /** 205.3i: every land type (the basic ones, then the rest, Nov 2026 rules). */
 export const LAND_TYPES = [...BASIC_LAND_TYPES, "Cave", "Desert", "Gate", "Lair", "Locus", "Mine", "Planet", "Power-Plant", "Sphere", "Tower", "Town", "Urza's"];
 /** Subtypes that are never creature types (205.3g-k, 205.3n), so "every creature type" doesn't include them. */
-const NON_CREATURE_SUBTYPES = new Set([
-  ...LAND_TYPES,
-  // artifact types
-  "Attraction", "Blood", "Bobblehead", "Clue", "Contraption", "Equipment", "Food", "Fortification", "Gold", "Incubator", "Infinity", "Junk", "Lander", "Map", "Powerstone", "Spacecraft", "Stone", "Treasure", "Vehicle",
-  // enchantment types
-  "Aura", "Background", "Cartouche", "Case", "Class", "Curse", "Plan", "Role", "Room", "Rune", "Saga", "Shard", "Shrine",
-  // spell types
-  "Adventure", "Arcane", "Chorus", "Lesson", "Omen", "Trap",
-]);
+const ARTIFACT_TYPES = ["Attraction", "Blood", "Bobblehead", "Clue", "Contraption", "Equipment", "Food", "Fortification", "Gold", "Incubator", "Infinity", "Junk", "Lander", "Map", "Powerstone", "Spacecraft", "Stone", "Treasure", "Vehicle"];
+const ENCHANTMENT_TYPES = ["Aura", "Background", "Cartouche", "Case", "Class", "Curse", "Plan", "Role", "Room", "Rune", "Saga", "Shard", "Shrine"];
+const SPELL_TYPES = ["Adventure", "Arcane", "Chorus", "Lesson", "Omen", "Trap"];
+const NON_CREATURE_SUBTYPES = new Set([...LAND_TYPES, ...ARTIFACT_TYPES, ...ENCHANTMENT_TYPES, ...SPELL_TYPES]);
+
+/** The card types a subtype belongs to (205.3). Other words are creature or planeswalker types. */
+function typesOfSubtype(t: string): string[] {
+  if (LAND_TYPES.includes(t)) return ["Land"];
+  if (ARTIFACT_TYPES.includes(t)) return ["Artifact"];
+  if (ENCHANTMENT_TYPES.includes(t)) return ["Enchantment"];
+  if (SPELL_TYPES.includes(t)) return ["Instant", "Sorcery"];
+  return ["Creature", "Kindred", "Planeswalker"];
+}
+
+/** 205.1a: when a card type is removed, its subtypes go too, unless they also belong to a type it still has. */
+function keepSubtypes(c: Characteristics, types: string[]): Characteristics {
+  const subtypes = c.subtypes.filter((t) => typesOfSubtype(t).some((x) => types.includes(x)));
+  const creatureLike = types.some((x) => x === "Creature" || x === "Kindred");
+  return { ...c, types, subtypes, ...(c.allCreatureTypes && !creatureLike ? { allCreatureTypes: false } : {}) };
+}
 
 export const isCreatureType = (t: string) => !NON_CREATURE_SUBTYPES.has(t);
 const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
@@ -365,10 +376,11 @@ function applyOp(s: GameState, table: Table, part: Part, args: Json, c: Characte
       return { ...c, types: [...new Set([...c.types, ...capAll(arg)])] };
     case "removeTypes": {
       const drop = capAll(arg);
-      return { ...c, types: c.types.filter((t) => !drop.includes(t)) };
+      return keepSubtypes(c, c.types.filter((t) => !drop.includes(t)));
     }
     case "setTypes":
-      return { ...c, types: capAll(arg) };
+      // 205.1a: the new types replace the old ones; instant and sorcery stay
+      return keepSubtypes(c, [...new Set([...capAll(arg), ...c.types.filter((t) => t === "Instant" || t === "Sorcery")])]);
     case "addSupertypes":
       return { ...c, supertypes: [...new Set([...c.supertypes, ...capAll(arg)])] };
     case "removeSupertypes": {

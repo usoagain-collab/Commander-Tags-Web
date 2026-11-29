@@ -273,6 +273,7 @@ export const KEYWORDS: Record<string, KeywordDef> = {
   reach: kw("702.17", "now", "can block creatures with flying (702.17b)"),
   menace: kw("702.111", "now", "can't be blocked except by two or more creatures (702.111b)"),
   hexproof: kw("702.11", "now", "opponents' spells and abilities can't target it"),
+  shroud: kw("702.18", "now", "no spell or ability can target it"),
   indestructible: kw("702.12", "now", "destroy and lethal damage don't put it in the graveyard"),
   flash: kw("702.8", "now", "cast any time you could cast an instant"),
   defender: kw("702.3", "now", "can't attack (702.3b)"),

@@ -9,6 +9,7 @@ David's subscription. No Anthropic API use (David, Nov 29, 2026). Card rows come
 | PR 6 + 6b | 1-500 | 348 | 152 | 348 of 500 (69.6%) |
 | B1 | 501-625 | 71 | 54 | 419 of 625 (67.0%) |
 | B2 | 626-750 | 64 | 61 | 483 of 750 (64.4%) |
+| B3 | 751-875 | 66 | 59 | 549 of 875 (62.7%) |
 
 ## Engine fixes found by the batches
 
@@ -16,6 +17,14 @@ David's subscription. No Anthropic API use (David, Nov 29, 2026). Card rows come
 - B1: `greatestPower` can be negative when every creature's power is (Overwhelming Stampede); 0 with no creatures.
   Cost reductions and draws already treat a negative number as 0.
 - B2: a mana choice with only one color ("add {B} for each charge counter") no longer asks (Black Market).
+
+- B3: shroud is a keyword now (702.18). Lightning Greaves granted it but nothing enforced it, and one of its tests
+  targeted the equipped creature with Swords to Plowshares; that test now uses Wrath of God, and new ones check shroud.
+  Argothian Enchantress (rank 3,839) is added early so a card prints the keyword.
+- B3: a target count written as a number expression (`{ "x": true }`, "X target creatures") is exact; only
+  `{ min, max }` is a range. It used to read as 0 to 1 (Curse of the Swine).
+- B3: setting or removing card types drops the subtypes of the types that are gone (205.1a), so Kenrith's
+  Transformation on an Equipment creature leaves no Equipment.
 
 ## Known gaps to fix in a block PR
 
