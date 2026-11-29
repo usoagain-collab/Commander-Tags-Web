@@ -142,6 +142,8 @@ let hidden = [false, false, false, false];
 let selected = -1;        // selected corner index
 let dragging = -1;
 let printing = null;      // {id, face, name, set, collector_number}
+let cornersGuess = false; // corners are the corner finder's, untouched
+let printingGuess = false; // printing is the model's guess, not picked by hand
 let fit = { s: 1, ox: 0, oy: 0 };
 let mouse = null;         // image coords of the pointer
 
@@ -217,6 +219,14 @@ async function openFrame(i) {
   const sibling = frames.find((g) => g !== f && videoOf(g.name) === videoOf(f.name) && g.label?.printing);
   const src = l?.printing ? l : sibling?.label;
   printing = src?.printing ?? null;
+  const g = !l ? f.guess : null;
+  cornersGuess = false;
+  printingGuess = false;
+  if (g && !corners.length) {
+    corners = g.corners.map(([x, y]) => [x * img.naturalWidth, y * img.naturalHeight]);
+    cornersGuess = true;
+  }
+  if (g && !printing) { printing = g.printing; printingGuess = true; }
   $("foil").checked = !!src?.foil;
   $("sleeved").checked = !!src?.sleeved;
   $("note").value = l?.note ?? "";
@@ -224,7 +234,10 @@ async function openFrame(i) {
   if (printing && !l?.printing) showPrintings(printing.name);
   drawList();
   draw();
-  say(l ? (l.skip ? "Marked as no usable card." : "Already labeled; changes need Save.") : "");
+  const others = g?.others?.map((o) => o.name).join(", ");
+  say(l ? (l.skip ? "Marked as no usable card." : "Already labeled; changes need Save.")
+    : printingGuess ? `Model's guess: check the card and printing, then Save. Next guesses: ${others || "none"}.`
+    : g ? "Corners are the model's; fix them if you like, or just pick the printing and Save." : "");
 }
 
 function resize() {
@@ -358,7 +371,7 @@ view.addEventListener("pointerdown", (ev) => {
 });
 view.addEventListener("pointermove", (ev) => {
   mouse = toImage(ev);
-  if (dragging >= 0) corners[dragging] = mouse;
+  if (dragging >= 0) { corners[dragging] = mouse; cornersGuess = false; }
   draw();
 });
 view.addEventListener("pointerup", (ev) => { dragging = -1; floatLoupe(ev, false); draw(); });
@@ -406,7 +419,7 @@ function renderPrints() {
     if (printing && printing.id === p.id && String(printing.face) === String(p.face)) fig.className = "sel";
     fig.innerHTML = `<img loading="lazy" src="/img/${p.id}${p.face !== "0" ? "_" + p.face : ""}.jpg">` +
       `<figcaption>${p.set.toUpperCase()} #${escapeHtml(p.collector_number)}${p.lang !== "en" ? " " + p.lang : ""}<br>${p.released_at.slice(0, 4)}</figcaption>`;
-    fig.onclick = () => { printing = { ...p, face: Number(p.face) }; showChosen(); renderPrints(); };
+    fig.onclick = () => { printing = { ...p, face: Number(p.face) }; printingGuess = false; showChosen(); renderPrints(); };
     $("prints").appendChild(fig);
   }
 }
@@ -422,6 +435,7 @@ async function save(skip = false) {
     Object.assign(body, {
       corners: corners.map(([x, y]) => [x / img.naturalWidth, y / img.naturalHeight]),
       hidden, printing, foil: $("foil").checked, sleeved: $("sleeved").checked,
+      corners_guess: cornersGuess, printing_guess: printingGuess,
     });
   }
   const r = await api("/api/label", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -438,7 +452,7 @@ $("save").onclick = () => save();
 $("skip").onclick = () => save(true);
 $("prev").onclick = () => openFrame(idx - 1);
 $("next").onclick = () => openFrame(idx + 1);
-$("reset").onclick = () => { corners = []; hidden = [false, false, false, false]; selected = -1; draw(); };
+$("reset").onclick = () => { cornersGuess = false; corners = []; hidden = [false, false, false, false]; selected = -1; draw(); };
 $("hide").onclick = () => { if (selected >= 0) { hidden[selected] = !hidden[selected]; draw(); } };
 
 document.addEventListener("keydown", (ev) => {

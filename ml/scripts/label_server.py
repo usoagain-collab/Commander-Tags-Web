@@ -32,6 +32,7 @@ DATA = ML / "data"
 FRAMES = DATA / "frames" / "cards"
 IMAGES = DATA / "images"
 LABELS = DATA / "labels" / "labels.json"
+GUESSES = DATA / "labels" / "guesses.json"   # scripts/guess_labels.py: the model's guess for unlabeled frames
 PAGE = Path(__file__).resolve().parent / "label_page.html"
 
 FRAME_NAME = re.compile(r"^[\w.-]+\.jpg$")
@@ -93,6 +94,10 @@ def clean_label(body: dict) -> dict:
         out["printing"] = {"id": str(p["id"]), "face": int(p.get("face", 0)),
                            "name": str(p.get("name", "")), "set": str(p.get("set", "")),
                            "collector_number": str(p.get("collector_number", ""))}
+    if body.get("corners_guess"):
+        out["corners_guess"] = True   # corners left as the corner finder put them: corner training skips these
+    if body.get("printing_guess"):
+        out["printing_guess"] = True  # the model's printing, confirmed by pressing Save
     out["foil"] = bool(body.get("foil"))
     out["sleeved"] = bool(body.get("sleeved"))
     out["note"] = str(body.get("note", ""))[:200]
@@ -149,8 +154,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_file(PAGE, "text/html; charset=utf-8")
         if path == "/api/frames":
             labels = read_labels()
+            guesses = json.loads(GUESSES.read_text(encoding="utf-8")) if GUESSES.exists() else {}
             frames = sorted(p.name for p in FRAMES.glob("*.jpg"))
-            return self.send_json([{"name": f, "label": labels.get(f)} for f in frames])
+            return self.send_json([{"name": f, "label": labels.get(f), "guess": guesses.get(f)} for f in frames])
         if path.startswith("/frames/"):
             name = path[len("/frames/"):]
             if not FRAME_NAME.match(name):
