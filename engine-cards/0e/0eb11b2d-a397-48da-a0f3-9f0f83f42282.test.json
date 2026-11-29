@@ -1,0 +1,358 @@
+{
+  "card": "0eb11b2d-a397-48da-a0f3-9f0f83f42282",
+  "name": "Tezzeret, Cruel Captain",
+  "tests": [
+    {
+      "name": "Tezzeret, Cruel Captain gets a loyalty counter when your Trinket enters (4 to 5)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              "Tezzeret, Cruel Captain",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Tezzeret, Cruel Captain",
+          "kind": "loyalty",
+          "is": 5
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tezzeret, Cruel Captain: Grizzly Bears (not an artifact) entering adds no loyalty",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Tezzeret, Cruel Captain",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Tezzeret, Cruel Captain",
+          "kind": "loyalty",
+          "is": 4
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Tezzeret, Cruel Captain 0: untaps your tapped Ornithopter (artifact creature) and gives it a +1/+1 counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tezzeret, Cruel Captain",
+              {
+                "card": "Ornithopter",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tezzeret, Cruel Captain",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Ornithopter",
+          "is": false
+        },
+        {
+          "counters": "Ornithopter",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Tezzeret, Cruel Captain",
+          "kind": "loyalty",
+          "is": 4
+        }
+      ]
+    },
+    {
+      "name": "Tezzeret, Cruel Captain 0: untaps tapped Grizzly Bears with no counter; a land isn't a target",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tezzeret, Cruel Captain",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              },
+              {
+                "card": "Forest",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tezzeret, Cruel Captain",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "tapped": "Forest"
+        }
+      ]
+    },
+    {
+      "name": "Tezzeret, Cruel Captain -3: finds Sol Ring or Ornithopter (mana value 1 or less), not Lightning Greaves or Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tezzeret, Cruel Captain"
+            ],
+            "library": [
+              "Lightning Greaves",
+              "Sol Ring",
+              "Hill Giant",
+              "Ornithopter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tezzeret, Cruel Captain",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Sol Ring",
+                "Ornithopter"
+              ],
+              "notChoices": [
+                "Lightning Greaves",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Sol Ring"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Sol Ring"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "event": "reveal"
+        },
+        {
+          "event": "shuffle"
+        },
+        {
+          "counters": "Tezzeret, Cruel Captain",
+          "kind": "loyalty",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Tezzeret, Cruel Captain -7: the emblem at beginning of combat makes your Trinket a 3/3 Robot artifact creature with three +1/+1 counters",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Tezzeret, Cruel Captain",
+                "counters": {
+                  "loyalty": 7
+                }
+              },
+              "Trinket",
+              "Ornithopter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tezzeret, Cruel Captain",
+          "ability": 2
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Tezzeret, Cruel Captain"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat",
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket",
+                "Ornithopter"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Trinket",
+          "kind": "+1/+1",
+          "is": 3
+        },
+        {
+          "chars": "Trinket",
+          "power": 3,
+          "toughness": 3,
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "subtypes": [
+            "Robot"
+          ]
+        },
+        {
+          "chars": "Ornithopter",
+          "power": 0
+        }
+      ]
+    }
+  ]
+}

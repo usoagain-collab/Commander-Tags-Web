@@ -1,0 +1,275 @@
+{
+  "card": "5f627e45-deee-4a4f-8128-57b0d8ebc553",
+  "name": "Force of Vigor",
+  "tests": [
+    {
+      "name": "Force of Vigor: pay {2}{G}{G}, destroy the opponent's Trinket and Charm Bauble",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Force of Vigor"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Charm Bauble",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Force of Vigor"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket",
+                "Charm Bauble"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket",
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket",
+            "Charm Bauble"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Force of Vigor"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Force of Vigor: up to two, so one target (Trinket) is fine",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Force of Vigor"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Charm Bauble"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Force of Vigor"
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Charm Bauble"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Force of Vigor: three Forests can't pay the mana cost",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Force of Vigor"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Force of Vigor"
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Force of Vigor: on the opponent's turn, exile green Grizzly Bears from hand instead of paying",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Force of Vigor",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Force of Vigor",
+          "seat": 0,
+          "via": "exileGreenCard"
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ],
+      "pending": "the alternative cost's `via` name is the writer's choice; set it to the script's name for exiling a green card"
+    },
+    {
+      "name": "Force of Vigor: on your own turn the free cast isn't allowed",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Force of Vigor",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "cast": "Force of Vigor",
+            "via": "exileGreenCard"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Force of Vigor",
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "pending": "the alternative cost's `via` name is the writer's choice; set it to the script's name for exiling a green card"
+    }
+  ]
+}

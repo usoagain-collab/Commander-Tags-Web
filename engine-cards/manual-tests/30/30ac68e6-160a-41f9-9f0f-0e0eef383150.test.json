@@ -1,0 +1,305 @@
+{
+  "card": "30ac68e6-160a-41f9-9f0f-0e0eef383150",
+  "name": "Arcane Lighthouse",
+  "tests": [
+    {
+      "name": "Arcane Lighthouse taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Arcane Lighthouse"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Arcane Lighthouse",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Without Arcane Lighthouse's ability, Murder can't target the opponent's hexproof Sylvan Caryatid",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Arcane Lighthouse",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Sylvan Caryatid",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Sylvan Caryatid"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "After Arcane Lighthouse's {1},{T}, the opponent's Sylvan Caryatid loses hexproof and Murder destroys it; your own Caryatid keeps hexproof",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Arcane Lighthouse",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Island",
+              "Sylvan Caryatid"
+            ]
+          },
+          {
+            "battlefield": [
+              "Sylvan Caryatid"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Arcane Lighthouse",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "tapped": "Arcane Lighthouse"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Sylvan Caryatid@1",
+              "lacks": [
+                "hexproof"
+              ]
+            },
+            {
+              "keywords": "Sylvan Caryatid@0",
+              "has": [
+                "hexproof"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Sylvan Caryatid@1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Sylvan Caryatid"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Sylvan Caryatid"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Arcane Lighthouse: opponents' creatures can't gain hexproof this turn (Snakeskin Veil in response gives no hexproof)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Arcane Lighthouse",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Snakeskin Veil"
+            ],
+            "battlefield": [
+              "Forest",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Arcane Lighthouse",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Snakeskin Veil"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "lacks": [
+                "hexproof"
+              ]
+            },
+            {
+              "counters": "Grizzly Bears",
+              "kind": "+1/+1",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears",
+            "Snakeskin Veil"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Murder"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Arcane Lighthouse: a tapped Lighthouse can't use its ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Arcane Lighthouse",
+                "tapped": true
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Arcane Lighthouse",
+            "ability": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Arcane Lighthouse: with no other mana its {1},{T} can't be paid",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Arcane Lighthouse"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Arcane Lighthouse",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Arcane Lighthouse",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,210 @@
+{
+  "card": "3875aef0-3102-4fbf-be90-e4139f7a2348",
+  "name": "Wayward Swordtooth",
+  "tests": [
+    {
+      "name": "Wayward Swordtooth: its controller may play a second land this turn, but not a third",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "battlefield": [
+              "Wayward Swordtooth"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "play": "Forest"
+        },
+        {
+          "refused": {
+            "play": "Forest"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Wayward Swordtooth can't attack without the city's blessing (2 permanents); Grizzly Bears can",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wayward Swordtooth",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Wayward Swordtooth"
+              ]
+            }
+          ]
+        },
+        {
+          "refused": {
+            "attack": {
+              "Wayward Swordtooth": "player:1"
+            }
+          }
+        }
+      ],
+      "expect": [
+        {
+          "decision": "declareAttackers"
+        }
+      ]
+    },
+    {
+      "name": "Wayward Swordtooth with ten permanents (itself and nine Forests) has the city's blessing and attacks for 5",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wayward Swordtooth",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Wayward Swordtooth": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wayward Swordtooth can't block without the city's blessing; Tall Spider can",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wayward Swordtooth",
+              "Tall Spider"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Tall Spider"
+              ],
+              "notChoices": [
+                "Wayward Swordtooth"
+              ]
+            }
+          ]
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Wayward Swordtooth",
+                "Grizzly Bears"
+              ]
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "decision": "declareBlockers",
+          "seat": 0
+        }
+      ]
+    }
+  ]
+}

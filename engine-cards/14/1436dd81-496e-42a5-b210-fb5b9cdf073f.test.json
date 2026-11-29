@@ -1,0 +1,135 @@
+{
+  "card": "1436dd81-496e-42a5-b210-fb5b9cdf073f",
+  "name": "Selesnya Signet",
+  "tests": [
+    {
+      "name": "Selesnya Signet: {1}, {T}: adds {G}{W}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Selesnya Signet",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Selesnya Signet"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1,
+            "W": 1
+          }
+        },
+        {
+          "tapped": "Selesnya Signet"
+        },
+        {
+          "tapped": "Swamp"
+        }
+      ]
+    },
+    {
+      "name": "Selesnya Signet: needs {1} from somewhere else",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Selesnya Signet"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Selesnya Signet"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Selesnya Signet",
+          "is": false
+        },
+        {
+          "noEvent": "manaAdded"
+        }
+      ]
+    },
+    {
+      "name": "Selesnya Signet: its mana casts Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Selesnya Signet",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Selesnya Signet"
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Selesnya Signet: a tapped Signet is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Selesnya Signet",
+                "tapped": true
+              },
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Selesnya Signet"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Swamp",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

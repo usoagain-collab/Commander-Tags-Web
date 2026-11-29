@@ -71,7 +71,8 @@ export function flushTriggers(s0: GameState, ev: GameEvent[]): GameState {
   // Printed triggered abilities, source by source in a stable order (battlefield, then the other zones).
   for (const holder of holders(look, s0)) {
     for (const t of holder.triggers) {
-      if (t.zone !== holder.zone) continue;
+      // An emblem's abilities work in the command zone (114.4), whatever zone the ability names.
+      if (t.zone !== holder.zone && !(holder.zone === "command" && holder.o.def.layout === "emblem")) continue;
       const hits: Seen[] = [];
       for (const e of fresh) {
         // A look-back state only for events that took something off the battlefield (603.10a); otherwise

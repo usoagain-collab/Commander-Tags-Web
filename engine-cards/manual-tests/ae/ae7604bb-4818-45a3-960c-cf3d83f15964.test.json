@@ -1,0 +1,262 @@
+{
+  "card": "ae7604bb-4818-45a3-960c-cf3d83f15964",
+  "name": "Teferi, Time Raveler",
+  "tests": [
+    {
+      "name": "Teferi, Time Raveler: seat 1 can't cast Quick Thought in response to your Grizzly Bears, but can in their own main phase",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Teferi, Time Raveler",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "cast": "Quick Thought",
+            "seat": 1
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Quick Thought"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Teferi, Time Raveler +1: you cast Slow Thought (a sorcery) while your Grizzly Bears is on the stack",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears",
+              "Slow Thought"
+            ],
+            "battlefield": [
+              "Teferi, Time Raveler",
+              "Forest",
+              "Forest",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Teferi, Time Raveler",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "cast": "Slow Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Teferi, Time Raveler",
+          "kind": "loyalty",
+          "is": 5
+        },
+        {
+          "stack": 2
+        }
+      ]
+    },
+    {
+      "name": "Teferi, Time Raveler: without the +1, Slow Thought is refused while Grizzly Bears is on the stack",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears",
+              "Slow Thought"
+            ],
+            "battlefield": [
+              "Teferi, Time Raveler",
+              "Forest",
+              "Forest",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "refused": {
+            "cast": "Slow Thought"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Teferi, Time Raveler -3 returns seat 1's Hill Giant to their hand and you draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Teferi, Time Raveler"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Teferi, Time Raveler",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "notChoices": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "counters": "Teferi, Time Raveler",
+          "kind": "loyalty",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Teferi, Time Raveler -3 with no target chosen (up to one) still draws a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Teferi, Time Raveler"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Teferi, Time Raveler",
+          "ability": 1
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "counters": "Teferi, Time Raveler",
+          "kind": "loyalty",
+          "is": 1
+        }
+      ]
+    }
+  ]
+}

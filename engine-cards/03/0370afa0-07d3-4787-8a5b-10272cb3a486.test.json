@@ -1,0 +1,252 @@
+{
+  "card": "0370afa0-07d3-4787-8a5b-10272cb3a486",
+  "name": "Oketra's Monument",
+  "tests": [
+    {
+      "name": "Oketra's Monument: Selfless Spirit costs just {W}, and casting it makes a 1/1 white Warrior with vigilance",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Selfless Spirit"
+            ],
+            "battlefield": [
+              "Oketra's Monument",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Selfless Spirit"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Warrior",
+              "power": 1,
+              "toughness": 1,
+              "colors": [
+                "W"
+              ],
+              "types": [
+                "Creature"
+              ],
+              "subtypes": [
+                "Warrior"
+              ]
+            },
+            {
+              "keywords": "Warrior",
+              "has": [
+                "vigilance"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Selfless Spirit",
+            "Warrior"
+          ]
+        },
+        {
+          "tapped": "Plains"
+        }
+      ]
+    },
+    {
+      "name": "Oketra's Monument: green Grizzly Bears isn't cheaper (one Forest isn't enough)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Oketra's Monument",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Warrior"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Oketra's Monument: a green creature spell still makes a Warrior",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Oketra's Monument",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Warrior"
+          ],
+          "count": 5
+        }
+      ]
+    },
+    {
+      "name": "Oketra's Monument: a noncreature spell (Quick Thought) makes no Warrior",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Oketra's Monument",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Oketra's Monument: the opponent casting a creature makes no Warrior for you",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Oketra's Monument"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "lacks": [
+            "Warrior"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,336 @@
+{
+  "card": "b4d6747c-3516-4e71-be30-af007c6b1dc4",
+  "name": "Apex Devastator",
+  "tests": [
+    {
+      "name": "Apex Devastator: casting it gives four cascade triggers",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Apex Devastator"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Elvish Scout",
+              "Savannah Lions",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Apex Devastator"
+        },
+        {
+          "default": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 5
+        },
+        {
+          "zone": "stack",
+          "has": [
+            "Apex Devastator"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Apex Devastator: the first cascade skips a Forest and casts Grizzly Bears for free; the Forest goes to the bottom",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Apex Devastator"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Forest",
+              "Grizzly Bears",
+              "Hill Giant",
+              "Elvish Scout",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Apex Devastator"
+        },
+        {
+          "default": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo"
+            }
+          ]
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "stack",
+          "has": [
+            "Grizzly Bears",
+            "Apex Devastator"
+          ]
+        },
+        {
+          "stack": 5
+        },
+        {
+          "bottom": "Forest"
+        },
+        {
+          "top": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "librarySize": 4
+        }
+      ]
+    },
+    {
+      "name": "Apex Devastator: all four cascades cast Grizzly Bears, Hill Giant, Elvish Scout, Savannah Lions",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Apex Devastator"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Elvish Scout",
+              "Savannah Lions",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Apex Devastator"
+        },
+        {
+          "default": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Apex Devastator",
+            "Grizzly Bears",
+            "Hill Giant",
+            "Elvish Scout",
+            "Savannah Lions"
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Apex Devastator: declining puts Grizzly Bears on the bottom",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Apex Devastator"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Elvish Scout",
+              "Savannah Lions",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Apex Devastator"
+        },
+        {
+          "default": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "bottom": "Grizzly Bears"
+        },
+        {
+          "stack": 4
+        },
+        {
+          "zone": "exile",
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Apex Devastator can't be cast with nine Forests (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Apex Devastator"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Apex Devastator"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Apex Devastator"
+          ]
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

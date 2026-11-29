@@ -1,0 +1,238 @@
+{
+  "card": "65d63518-3261-40b5-87b8-19c152b29ee3",
+  "name": "Roiling Regrowth",
+  "tests": [
+    {
+      "name": "Roiling Regrowth: sacrifice a Forest, put Plains and Mountain from the library onto the battlefield tapped, shuffle",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Roiling Regrowth"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Plains",
+              "Mountain",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Roiling Regrowth"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Plains",
+                "Mountain"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains",
+            "Mountain"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Roiling Regrowth"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Plains",
+            "Mountain",
+            "Forest"
+          ],
+          "count": 4
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "tapped": "Mountain"
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "event": "shuffle"
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Roiling Regrowth finds only basic lands: Zagoth Triome isn't offered, one Swamp is taken",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Roiling Regrowth"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Zagoth Triome",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Roiling Regrowth"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Swamp"
+              ],
+              "notChoices": [
+                "Zagoth Triome"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Swamp"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Swamp"
+          ],
+          "count": 3
+        },
+        {
+          "tapped": "Swamp"
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Roiling Regrowth with no basic land in the library: the Forest is still sacrificed, nothing found",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Roiling Regrowth"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Roiling Regrowth"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Roiling Regrowth"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

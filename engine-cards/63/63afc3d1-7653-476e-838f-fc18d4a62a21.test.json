@@ -1,0 +1,170 @@
+{
+  "card": "63afc3d1-7653-476e-838f-fc18d4a62a21",
+  "name": "Mishra's Bauble",
+  "tests": [
+    {
+      "name": "Mishra's Bauble: sacrifice it to look at the opponent's top card; you draw at the next turn's upkeep",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mishra's Bauble"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mishra's Bauble",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Mishra's Bauble"
+              ]
+            },
+            {
+              "handSize": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "librarySize": 9,
+          "seat": 0
+        },
+        {
+          "handSize": 0,
+          "seat": 1
+        },
+        {
+          "event": "look"
+        }
+      ]
+    },
+    {
+      "name": "Mishra's Bauble: the delayed draw happens once; your own next turn only draws for the draw step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mishra's Bauble"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mishra's Bauble",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "handSize": 1,
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2,
+          "seat": 0
+        },
+        {
+          "librarySize": 8,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Mishra's Bauble: a tapped Bauble is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Mishra's Bauble",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Mishra's Bauble",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mishra's Bauble"
+          ]
+        }
+      ]
+    }
+  ]
+}

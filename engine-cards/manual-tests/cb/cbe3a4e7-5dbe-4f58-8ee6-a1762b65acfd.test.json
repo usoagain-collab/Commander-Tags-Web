@@ -1,0 +1,209 @@
+{
+  "card": "cbe3a4e7-5dbe-4f58-8ee6-a1762b65acfd",
+  "name": "K'rrik, Son of Yawgmoth",
+  "tests": [
+    {
+      "name": "K'rrik cast with four Islands and 6 life for its three {B/P}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "K'rrik, Son of Yawgmoth"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "K'rrik, Son of Yawgmoth",
+          "hold": true
+        },
+        {
+          "pay": "auto",
+          "life": 3
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "K'rrik, Son of Yawgmoth"
+          ]
+        },
+        {
+          "life": [
+            34,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "K'rrik: Murder ({1}{B}{B}) cast with one Island and 4 life; Murder is black, so K'rrik gets a counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "K'rrik, Son of Yawgmoth",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder",
+          "hold": true
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "pay": "auto",
+          "life": 2
+        },
+        {
+          "check": [
+            {
+              "life": [
+                36,
+                40
+              ]
+            },
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "counters": "K'rrik, Son of Yawgmoth",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "life": [
+            36,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "K'rrik: Grizzly Bears (green) adds no counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "K'rrik, Son of Yawgmoth",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "K'rrik, Son of Yawgmoth",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "K'rrik has lifelink: attacking for 2 gains 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "K'rrik, Son of Yawgmoth"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "K'rrik, Son of Yawgmoth": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            38
+          ]
+        }
+      ]
+    }
+  ]
+}

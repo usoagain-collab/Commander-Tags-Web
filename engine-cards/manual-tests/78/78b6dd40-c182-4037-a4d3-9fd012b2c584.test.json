@@ -1,0 +1,261 @@
+{
+  "card": "78b6dd40-c182-4037-a4d3-9fd012b2c584",
+  "name": "Herd Heirloom",
+  "tests": [
+    {
+      "name": "Herd Heirloom: its {G} plus a Forest casts Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Herd Heirloom",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Herd Heirloom",
+          "ability": 0,
+          "color": "G"
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "G": 1
+              }
+            }
+          ]
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Herd Heirloom"
+        },
+        {
+          "tapped": "Forest"
+        }
+      ]
+    },
+    {
+      "name": "Herd Heirloom: its mana can't cast a noncreature spell (Charm Bauble)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Charm Bauble"
+            ],
+            "battlefield": [
+              "Herd Heirloom"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Herd Heirloom",
+          "ability": 0,
+          "color": "G"
+        },
+        {
+          "cast": "Charm Bauble"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Charm Bauble"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Herd Heirloom: only your creatures with power 4 or more can be targeted (Big Colossus, Bears with two +1/+1 counters; not Hill Giant or the opponent's Ancient Dragon)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Herd Heirloom",
+              "Big Colossus",
+              "Hill Giant",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 2
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Ancient Dragon"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Herd Heirloom",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Big Colossus",
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Ancient Dragon"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "trample"
+          ]
+        },
+        {
+          "keywords": "Big Colossus",
+          "lacks": [
+            "trample"
+          ]
+        },
+        {
+          "tapped": "Herd Heirloom"
+        }
+      ]
+    },
+    {
+      "name": "Herd Heirloom: Big Colossus with the granted ability deals combat damage to a player: draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Herd Heirloom",
+              "Big Colossus"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Herd Heirloom",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Big Colossus": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            33
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        }
+      ]
+    },
+    {
+      "name": "Herd Heirloom: a tapped Heirloom can't use its trample ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Herd Heirloom",
+                "tapped": true
+              },
+              "Big Colossus"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Herd Heirloom",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Big Colossus",
+          "lacks": [
+            "trample"
+          ]
+        }
+      ]
+    }
+  ]
+}

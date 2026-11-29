@@ -12,6 +12,7 @@ David's subscription. No Anthropic API use (David, Nov 29, 2026). Card rows come
 | B3 | 751-875 | 66 | 59 | 549 of 875 (62.7%) |
 | Engine 0.8.0 (PR 192) | earlier manual | +19 | -19 | 568 of 875 (64.9%) |
 | B4 | 876-1000 | 66 | 59 | 634 of 1000 (63.4%) |
+| B5 | 1001-1125 | 73 | 52 | 707 of 1125 (62.8%) |
 
 ## Engine fixes found by the batches
 
@@ -28,7 +29,14 @@ David's subscription. No Anthropic API use (David, Nov 29, 2026). Card rows come
 - B3: setting or removing card types drops the subtypes of the types that are gone (205.1a), so Kenrith's
   Transformation on an Equipment creature leaves no Equipment.
 
+- B5: an emblem's triggered abilities work in the command zone without the ability naming that zone (114.4);
+  they used to be skipped (Tezzeret, Cruel Captain). Engine 0.8.1.
+
 ## Known gaps to fix in a block PR
+
+- B5: player hexproof can be written (layer 6) but targeting never checks it for players (Shalai).
+- B5: `"defending"` passes the schema as a player but resolves to no one; use the attack target instead (Kozilek).
+- B5: a damage replacement's `to` can't match a player and a permanent in one pattern; write two entries.
 
 - B4: a token id from a script's `tokens` list makes nothing when the source card already left (Sokenzan's channel
   discards itself as a cost); Sokenzan uses an inline token definition instead.

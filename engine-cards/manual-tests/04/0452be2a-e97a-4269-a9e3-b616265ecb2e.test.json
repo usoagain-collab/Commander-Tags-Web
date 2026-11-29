@@ -1,0 +1,218 @@
+{
+  "card": "0452be2a-e97a-4269-a9e3-b616265ecb2e",
+  "name": "Vivi Ornitier",
+  "tests": [
+    {
+      "name": "Vivi Ornitier with power 2 adds two mana ({R}{R} chosen)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Vivi Ornitier",
+                "counters": {
+                  "+1/+1": 2
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Vivi Ornitier",
+          "ability": 0,
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vivi Ornitier's mana ability works only once each turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Vivi Ornitier",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Vivi Ornitier",
+          "ability": 0,
+          "color": "U"
+        },
+        {
+          "refused": {
+            "mana": "Vivi Ornitier",
+            "ability": 0,
+            "color": "U"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vivi Ornitier's mana ability can't be used on the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Vivi Ornitier",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "mana": "Vivi Ornitier",
+            "ability": 0,
+            "color": "U"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vivi Ornitier: casting Quick Thought (noncreature) puts a counter on Vivi and deals 1 to each opponent",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Vivi Ornitier",
+              "Island"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Vivi Ornitier",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Vivi Ornitier",
+          "power": 1,
+          "toughness": 4
+        },
+        {
+          "life": [
+            40,
+            39,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Vivi Ornitier: casting Grizzly Bears (a creature) doesn't trigger",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Vivi Ornitier",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Vivi Ornitier",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

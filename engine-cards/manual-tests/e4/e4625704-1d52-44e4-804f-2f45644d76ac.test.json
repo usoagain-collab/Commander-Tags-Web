@@ -1,0 +1,228 @@
+{
+  "card": "e4625704-1d52-44e4-804f-2f45644d76ac",
+  "name": "Muldrotha, the Gravetide",
+  "tests": [
+    {
+      "name": "Muldrotha: cast Grizzly Bears from the graveyard; then a second creature (Savannah Lions) can't be, but an artifact (Trinket) still can",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Muldrotha, the Gravetide",
+              "Forest",
+              "Forest",
+              "Plains",
+              "Island"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Grizzly Bears"
+              }
+            },
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Savannah Lions"
+              }
+            }
+          ]
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Grizzly Bears"
+              ]
+            },
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Savannah Lions"
+              },
+              "is": false
+            },
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Trinket"
+              }
+            }
+          ]
+        },
+        {
+          "refused": {
+            "cast": "Savannah Lions"
+          }
+        },
+        {
+          "cast": "Trinket"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Savannah Lions"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Muldrotha: a land card (Forest) in the graveyard can be played; an instant (Quick Thought) can't be cast from there",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Muldrotha, the Gravetide",
+              "Island"
+            ],
+            "graveyard": [
+              "Forest",
+              "Quick Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "legal": {
+            "kind": "playLand",
+            "card": "Forest"
+          }
+        },
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Quick Thought"
+          },
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Muldrotha: an enchantment (Charm Bauble) from the graveyard, and only cards from its controller's own graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Muldrotha, the Gravetide",
+              "Island"
+            ],
+            "graveyard": [
+              "Charm Bauble"
+            ]
+          },
+          {
+            "graveyard": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Trinket"
+              },
+              "is": false
+            }
+          ]
+        },
+        {
+          "cast": "Charm Bauble"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Muldrotha: without it, Grizzly Bears in the graveyard can't be cast",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "cast": "Grizzly Bears"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Grizzly Bears"
+          },
+          "is": false
+        }
+      ]
+    }
+  ]
+}

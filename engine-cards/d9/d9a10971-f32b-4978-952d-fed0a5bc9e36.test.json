@@ -1,0 +1,248 @@
+{
+  "card": "d9a10971-f32b-4978-952d-fed0a5bc9e36",
+  "name": "Krosan Verge",
+  "tests": [
+    {
+      "name": "Krosan Verge enters tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Krosan Verge"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Krosan Verge"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Krosan Verge"
+        }
+      ]
+    },
+    {
+      "name": "Krosan Verge entered tapped; next turn it taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Krosan Verge"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Krosan Verge"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Krosan Verge",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Krosan Verge"
+        }
+      ]
+    },
+    {
+      "name": "Krosan Verge: {2},{T}, sacrifice it: a Forest and a Plains onto the battlefield tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Krosan Verge",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Island",
+              "Forest",
+              "Grizzly Bears",
+              "Plains",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Krosan Verge",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Krosan Verge"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "search"
+            },
+            {
+              "choices": [
+                "Forest"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Swamp",
+                "Plains"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Plains"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Swamp",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Plains"
+          ],
+          "lacks": [
+            "Krosan Verge"
+          ],
+          "count": 4
+        },
+        {
+          "tapped": "Forest"
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Krosan Verge: {2} can't be paid with one other land",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Krosan Verge",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Krosan Verge",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Krosan Verge"
+          ]
+        },
+        {
+          "tapped": "Krosan Verge",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Krosan Verge: a tapped Verge can't be activated",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Krosan Verge",
+                "tapped": true
+              },
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Krosan Verge",
+            "ability": 0
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "7b8528b0-71eb-4c9e-bed9-aa2d2e84038f",
+  "name": "Kozilek, Butcher of Truth",
+  "oracleHash": "c17372dcdaa6da36",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "cast",
+            "object": "self"
+          },
+          "effect": [
+            {
+              "draw": 4
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "notes": "Annihilator 4 (702.86a), written out: whenever this creature attacks, defending player sacrifices four permanents.",
+          "when": {
+            "event": "attacks",
+            "object": "self",
+            "as": {
+              "target": "d"
+            }
+          },
+          "effect": [
+            {
+              "sacrifice": {
+                "player": "$d",
+                "select": {
+                  "kind": "permanent"
+                },
+                "count": 4
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "notes": "Put into a graveyard from the battlefield.",
+          "when": {
+            "event": "zoneChange",
+            "from": "battlefield",
+            "to": "graveyard",
+            "object": "self",
+            "as": {
+              "player": "p"
+            }
+          },
+          "effect": [
+            {
+              "move": {
+                "select": {
+                  "zone": "graveyard",
+                  "owner": "$p"
+                },
+                "to": "library"
+              }
+            },
+            {
+              "shuffle": "$p"
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "zone": "graveyard",
+          "notes": "Put into a graveyard from anywhere else (hand, library, stack, exile).",
+          "when": {
+            "event": "zoneChange",
+            "to": "graveyard",
+            "object": "self",
+            "as": {
+              "player": "p"
+            }
+          },
+          "effect": [
+            {
+              "move": {
+                "select": {
+                  "zone": "graveyard",
+                  "owner": "$p"
+                },
+                "to": "library"
+              }
+            },
+            {
+              "shuffle": "$p"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": "Annihilator isn't a dg-card/1 keyword, so it is written out as the triggered ability 702.86a defines; the defending player is the attacked player, or the controller of the attacked planeswalker or battle. \"Put into a graveyard from anywhere\" is two triggers with the same effect: one on the battlefield (looks back as it leaves) and one in the graveyard (for every other zone)."
+}
