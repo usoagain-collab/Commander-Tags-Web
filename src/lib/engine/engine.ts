@@ -14,6 +14,7 @@
 // when something triggers during it (514.3a).
 
 import { chars, hasKeyword, rulesInForce } from "./chars";
+import { noMaxHandSize, restricted } from "./restrictions";
 import { dropDeadEffects, endTurnEffects, nextTurnEffects, spendRuleEffect } from "./effects";
 import { needsLayers as needsLayersCheck } from "./layers";
 import { answerAssignment, answerAttackers, answerBlockers, beginCombatDamage, beginDeclareAttackers, beginDeclareBlockers, resumeCombat, secondDamageStep } from "./combat";
@@ -469,11 +470,14 @@ function beginStep(s0: GameState, ev: GameEvent[]): GameState {
     case "untap": {
       if (gone) return advanceStep(s, ev);
       // 502.2-502.3: the active player's permanents lose summoning sickness and untap. No priority (502.4).
+      // 502.3: effects can keep some from untapping ("doesn't untap during your untap step"); which ones is
+      // decided first, then they all untap at once.
+      const stay = new Set(s.zones.battlefield.filter((id) => restricted(s, "doesntUntap", id)));
       for (const id of s.zones.battlefield) {
         const o = obj(s, id);
         if (chars(s, id).controller !== activeSeat) continue; // after layer 2 (a stolen creature untaps for its new controller)
         if (o.summoningSick) s = setObj(s, { ...o, summoningSick: false });
-        s = setTapped(s, ev, id, false);
+        if (!stay.has(id)) s = setTapped(s, ev, id, false);
       }
       return advanceStep(s, ev);
     }
@@ -537,7 +541,8 @@ export function advanceStep(s0: GameState, ev: GameEvent[]): GameState {
 function cleanup(s0: GameState, ev: GameEvent[]): GameState {
   const seat = s0.turn.activeSeat;
   const hand = s0.zones.hand[seat];
-  const excess = s0.seats[seat].lost ? 0 : hand.length - s0.seats[seat].maxHandSize;
+  // 402.2, 514.1: discard down to the maximum hand size, unless an effect says the player has none.
+  const excess = s0.seats[seat].lost || noMaxHandSize(s0, seat) ? 0 : hand.length - s0.seats[seat].maxHandSize;
   if (excess > 0) {
     // 514.1: discard down to maximum hand size.
     const [s, id] = nextDecisionId(s0);

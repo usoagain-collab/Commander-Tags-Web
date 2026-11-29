@@ -597,6 +597,7 @@ export function createTokens(s0: GameState, ev: GameEvent[], seat: Seat, def: Ca
     if (e?.kind === "move" && maybeObj(s, id)) {
       const o = obj(s, id);
       if (!!e.opts.tapped !== o.status.tapped) s = setObj(s, { ...o, status: { ...o.status, tapped: !!e.opts.tapped } });
+      if (e.opts.chosen) s = setObj(s, { ...obj(s, id), chosen: e.opts.chosen });
       s = enterWithCounters(s, ev, id, e.counters);
     }
     out.push(id);

@@ -22,7 +22,10 @@ type Scope = Set<string>;
 const isObj = (v: unknown): v is JsonObject => typeof v === "object" && v !== null && !Array.isArray(v);
 const VAR = /^\$[A-Za-z_][A-Za-z0-9_]*$/;
 const NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
-const MANA_STRING = /^(\{([WUBRGCSX]|\d+|[WUBRG]\/[WUBRGP]|T|Q)\})+$/;
+// 107.4f: Phyrexian {W/P} and hybrid Phyrexian {W/U/P} are mana symbols too
+const MANA_STRING = /^(\{([WUBRGCSX]|\d+|[WUBRG]\/[WUBRGP]|[WUBRG]\/[WUBRG]\/P|T|Q)\})+$/;
+/** Rule-change fields that name objects (restrictions.ts). */
+const RULE_OBJECT_KEYS = ["cantAttack", "cantBlock", "cantAttackOrBlock", "cantBeBlocked", "doesntUntap", "blocking"];
 const COLORS_WORDS = ["white", "blue", "black", "red", "green", "W", "U", "B", "R", "G", "colorless", "multicolored", "monocolored"];
 const KIND_WORDS = ["permanent", "card", "spell", "ability", "token", "player", "nontoken"];
 const PLAYER_REL = ["you", "opponent", "notYou", "any"];
@@ -297,7 +300,15 @@ class Checker {
       else if (k === "costReduction") this.costReduction(`${p}.costReduction`, e[k], scope);
       else if (k !== "ruleEffect" && k !== "permission") this.err(p, `"${k}" isn't a static effect (continuous, ruleEffect, permission, costReduction)`);
       else if (!isObj(e[k])) this.err(`${p}.${k}`, "should be an object");
+      else if (k === "ruleEffect") this.ruleEffect(`${p}.${k}`, e[k] as JsonObject, scope);
     });
+  }
+
+  /** 613.11 rule changes: the restriction fields (restrictions.ts) name objects or players; other fields are the engine's. */
+  private ruleEffect(path: string, v: JsonObject, scope: Scope) {
+    for (const k of RULE_OBJECT_KEYS) if (v[k] !== undefined) this.objects(`${path}.${k}`, v[k], scope);
+    if (v.blocking !== undefined && v.cantBlock === undefined) this.err(`${path}.blocking`, "blocking goes with cantBlock (\"X can't block Y\")");
+    if (v.noMaxHandSize !== undefined && !["you", "opponents", "each"].includes(v.noMaxHandSize as string)) this.err(`${path}.noMaxHandSize`, 'noMaxHandSize is "you", "opponents" or "each"');
   }
 
   /** 601.2f: "[Spells] you cast cost {N} less to cast": { select (the spell), amount, player? }. */
@@ -407,6 +418,7 @@ class Checker {
     this.fields(p, args, def.fields, inner, name);
     if (def.oneOf && !def.oneOf.some((k) => k in (args as JsonObject))) this.err(p, `${name} needs one of: ${def.oneOf.join(", ")}`);
     if (def.name === "continuous") this.continuous(p, args, scope);
+    if (def.name === "ruleEffect") this.ruleEffect(p, args, scope);
     // a may / unless step's own `as` is visible after it
     if ((def.name === "may" || def.name === "unless") && typeof args.as === "string") scope.add(args.as);
   }
@@ -621,6 +633,7 @@ class Checker {
         case "tapped":
         case "other":
         case "self":
+        case "chosenType": // 607.2d: has the creature type chosen for this ability's source
           if (typeof x !== "boolean") this.err(p, "should be true or false");
           break;
         case "not":
@@ -645,7 +658,7 @@ class Checker {
         default:
           this.err(
             p,
-            `unknown selector field "${k}" (type, subtype, supertype, color, controller, owner, player, zone, kind, name, manaValue, power, toughness, tapped, other, self, not, anyOf, allOf, with, attachedTo, is)`,
+            `unknown selector field "${k}" (type, subtype, supertype, color, controller, owner, player, zone, kind, name, manaValue, power, toughness, tapped, other, self, chosenType, not, anyOf, allOf, with, attachedTo, is)`,
           );
       }
     }

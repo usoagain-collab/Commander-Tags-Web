@@ -1,6 +1,7 @@
 // Mana costs, pools and payment.
-// Pays generic, colored, colorless ({C}) and hybrid ({W/B}) symbols, and {X} once X is chosen.
-// Phyrexian and snow costs are refused as "not yet" until a top-500 card needs them (docs/engine-rules-cut.md).
+// Pays generic, colored, colorless ({C}), hybrid ({W/B}) and Phyrexian ({W/P}) symbols, and {X} once X is chosen.
+// A Phyrexian symbol is parsed as its colored mana (107.4f); paying 2 life for it instead is decided at the
+// payment step (play.ts, `withPhyrexianLife`). Snow costs are refused as "not yet" until a card needs them.
 
 import type { Color, ManaPool, ManaType } from "./types";
 
@@ -32,9 +33,26 @@ export function parseCost(cost: string | null): ParsedCost {
     else if ((MANA_TYPES as string[]).includes(sym)) out.symbols[sym as ManaType] += 1;
     else if (sym === "X") out.x += 1;
     else if (/^[WUBRG]\/[WUBRG]$/.test(sym)) out.hybrid.push(sym.split("/") as ManaType[]);
+    // 107.4f: paid with mana, one of its color(s); the 2-life way is taken off the cost string first
+    else if (/^[WUBRG](\/[WUBRG])?\/P$/.test(sym)) {
+      const colors = sym.split("/").slice(0, -1) as ManaType[];
+      if (colors.length === 1) out.symbols[colors[0]] += 1;
+      else out.hybrid.push(colors);
+    }
     else out.unsupported.push(`{${sym}}`);
   }
   return out;
+}
+
+/** 107.4f: how many Phyrexian mana symbols a cost has. */
+export function phyrexianCount(cost: string): number {
+  return (cost.match(/\{[WUBRG](\/[WUBRG])?\/P\}/g) ?? []).length;
+}
+
+/** The cost with its first `n` Phyrexian symbols taken out (each is paid with 2 life instead, 107.4f). */
+export function withPhyrexianLife(cost: string, n: number): string {
+  let left = n;
+  return cost.replace(/\{[WUBRG](\/[WUBRG])?\/P\}/g, (m) => (left-- > 0 ? "" : m));
 }
 
 /** The cost with X replaced by its value (107.3a), as a cost string. */
