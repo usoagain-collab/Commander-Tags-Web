@@ -1,0 +1,266 @@
+{
+  "card": "e68dc47c-692f-4420-9799-eee104017273",
+  "name": "Temur Ascendancy",
+  "tests": [
+    {
+      "name": "Temur Ascendancy: your summoning-sick Grizzly Bears has haste and can attack; an opponent's creature doesn't get haste",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Temur Ascendancy",
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "sick": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "haste"
+              ]
+            },
+            {
+              "keywords": "Hill Giant",
+              "lacks": [
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Temur Ascendancy: Big Colossus (power 7) enters under your control, you may draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Big Colossus"
+            ],
+            "battlefield": [
+              "Temur Ascendancy",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Big Colossus"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        }
+      ]
+    },
+    {
+      "name": "Temur Ascendancy: declining the draw draws nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Big Colossus"
+            ],
+            "battlefield": [
+              "Temur Ascendancy",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Big Colossus"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "Temur Ascendancy: Hill Giant (power 3) entering doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Temur Ascendancy",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Temur Ascendancy: an opponent's Big Colossus entering doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Temur Ascendancy"
+            ]
+          },
+          {
+            "hand": [
+              "Big Colossus"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Big Colossus",
+          "seat": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 0,
+          "seat": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Big Colossus"
+          ]
+        }
+      ]
+    }
+  ]
+}

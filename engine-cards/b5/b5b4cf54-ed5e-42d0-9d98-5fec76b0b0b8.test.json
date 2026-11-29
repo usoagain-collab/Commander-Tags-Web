@@ -1,0 +1,221 @@
+{
+  "card": "b5b4cf54-ed5e-42d0-9d98-5fec76b0b0b8",
+  "name": "Darksteel Plate",
+  "tests": [
+    {
+      "name": "Darksteel Plate equip {2}: Grizzly Bears gains indestructible",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Darksteel Plate",
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Darksteel Plate",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Darksteel Plate",
+          "to": "Grizzly Bears"
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "indestructible"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Darksteel Plate equip without {2} (one Island) is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Darksteel Plate",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Darksteel Plate",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Darksteel Plate",
+          "to": null
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Darksteel Plate: Wrath of God doesn't destroy the equipped Grizzly Bears or the Plate; Hill Giant dies",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Wrath of God"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Darksteel Plate",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Wrath of God"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Darksteel Plate"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "attached": "Darksteel Plate",
+          "to": "Grizzly Bears"
+        }
+      ]
+    },
+    {
+      "name": "Darksteel Plate is itself indestructible: Abrade's destroy-artifact mode doesn't destroy it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Abrade"
+            ],
+            "battlefield": [
+              "Darksteel Plate",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Abrade"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "targets": [
+            "Darksteel Plate"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Darksteel Plate"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Abrade"
+          ],
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

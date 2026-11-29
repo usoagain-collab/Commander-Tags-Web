@@ -1,0 +1,296 @@
+{
+  "card": "5b9a2b81-a645-43be-8001-03817ac210ca",
+  "name": "Throne of Eldraine",
+  "tests": [
+    {
+      "name": "Throne of Eldraine: choose green as it enters, {T} adds four green mana",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Throne of Eldraine"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Throne of Eldraine"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "color": "G"
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Throne of Eldraine"
+              ]
+            }
+          ]
+        },
+        {
+          "mana": "Throne of Eldraine",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 4,
+            "W": 0,
+            "U": 0,
+            "B": 0,
+            "R": 0
+          }
+        },
+        {
+          "tapped": "Throne of Eldraine"
+        }
+      ]
+    },
+    {
+      "name": "Throne of Eldraine's mana (red chosen) casts Hill Giant, a monocolored red spell",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Throne of Eldraine",
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Throne of Eldraine"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "color": "R"
+        },
+        {
+          "mana": "Throne of Eldraine",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "R": 4
+              }
+            }
+          ]
+        },
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "pool": {
+            "R": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Throne of Eldraine's red mana can't pay the generic part of a green spell (Grizzly Bears, {G} from a Forest): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Throne of Eldraine",
+              "Grizzly Bears",
+              "Forest"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Throne of Eldraine"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "color": "R"
+        },
+        {
+          "play": "Forest"
+        },
+        {
+          "mana": "Throne of Eldraine",
+          "ability": 0
+        },
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "pool": {
+            "R": 4
+          }
+        }
+      ]
+    },
+    {
+      "name": "Throne of Eldraine {3},{T}: draw two, paid with three Forests when green was chosen",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Throne of Eldraine"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Throne of Eldraine"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "color": "G"
+        },
+        {
+          "activate": "Throne of Eldraine",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        },
+        {
+          "librarySize": 8
+        },
+        {
+          "tapped": "Throne of Eldraine"
+        }
+      ]
+    },
+    {
+      "name": "Throne of Eldraine draw ability can't be paid with mana of another color (three Forests, white chosen): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Throne of Eldraine"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Throne of Eldraine"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "color": "W"
+        },
+        {
+          "activate": "Throne of Eldraine",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "tapped": "Throne of Eldraine",
+          "is": false
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    }
+  ]
+}

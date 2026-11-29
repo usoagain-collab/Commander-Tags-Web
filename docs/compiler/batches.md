@@ -10,6 +10,8 @@ David's subscription. No Anthropic API use (David, Nov 29, 2026). Card rows come
 | B1 | 501-625 | 71 | 54 | 419 of 625 (67.0%) |
 | B2 | 626-750 | 64 | 61 | 483 of 750 (64.4%) |
 | B3 | 751-875 | 66 | 59 | 549 of 875 (62.7%) |
+| Engine 0.8.0 (PR 192) | earlier manual | +19 | -19 | 568 of 875 (64.9%) |
+| B4 | 876-1000 | 66 | 59 | 634 of 1000 (63.4%) |
 
 ## Engine fixes found by the batches
 
@@ -27,6 +29,14 @@ David's subscription. No Anthropic API use (David, Nov 29, 2026). Card rows come
   Transformation on an Equipment creature leaves no Equipment.
 
 ## Known gaps to fix in a block PR
+
+- B4: a token id from a script's `tokens` list makes nothing when the source card already left (Sokenzan's channel
+  discards itself as a cost); Sokenzan uses an inline token definition instead.
+- B4: "one or more ... deals combat damage to a player" groups into one trigger in total, but the card should trigger
+  once per player (Grim Hireling, Thopter Spy Network).
+- B4: trigger bindings (`$o`) aren't available while the trigger's targets are chosen (Scrap Trawler).
+- B4: auto-pay can't cast a spell through a filter-style `{1}, {T}` land (Desolate Mire); activate it by hand.
+- B4: tokens listed in a test setup aren't tokens (`isToken` unset); make them with a card instead (Jaheira).
 
 - Copies don't offer new targets ("you may choose new targets for the copy"): Twincast's hand-written script copies
   with the same targets. Dualcaster Mage, Narset's Reversal, Strionic Resonator and Return the Favor wait on it.

@@ -1,0 +1,197 @@
+{
+  "card": "39d8406a-90c3-460c-b4e8-0f590573db51",
+  "name": "Mechanized Production",
+  "tests": [
+    {
+      "name": "Mechanized Production: enchants an artifact you control only (your Trinket; not your Grizzly Bears or the opponent's Ruby Golem)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mechanized Production"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Trinket",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ruby Golem"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mechanized Production"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Ruby Golem"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Mechanized Production",
+          "to": "Trinket"
+        }
+      ]
+    },
+    {
+      "name": "Mechanized Production: at your upkeep, a token copy of the enchanted Trinket",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Trinket",
+              {
+                "card": "Mechanized Production",
+                "attachedTo": "Trinket"
+              }
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ],
+          "count": 3
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        },
+        {
+          "lost": []
+        }
+      ]
+    },
+    {
+      "name": "Mechanized Production: the copy makes eight Trinkets, you win",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Trinket",
+              "Trinket",
+              "Trinket",
+              "Trinket",
+              "Trinket",
+              "Trinket",
+              "Trinket",
+              {
+                "card": "Mechanized Production",
+                "attachedTo": "Trinket"
+              }
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "winner": 0
+        },
+        {
+          "lost": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mechanized Production: seven Trinkets and two Ornithopters (nine artifacts, no eight of one name) don't win",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Trinket",
+              "Trinket",
+              "Trinket",
+              "Trinket",
+              "Trinket",
+              "Trinket",
+              "Ornithopter",
+              "Ornithopter",
+              {
+                "card": "Mechanized Production",
+                "attachedTo": "Trinket"
+              }
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "lost": []
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 10
+        },
+        {
+          "turn": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ]
+    }
+  ]
+}

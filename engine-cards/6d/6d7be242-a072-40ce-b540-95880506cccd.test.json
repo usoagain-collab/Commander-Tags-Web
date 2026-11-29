@@ -1,0 +1,166 @@
+{
+  "card": "6d7be242-a072-40ce-b540-95880506cccd",
+  "name": "Dispel",
+  "tests": [
+    {
+      "name": "Dispel: counters the opponent's Quick Thought (instant)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Dispel"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Dispel",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "countered"
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Dispel"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dispel: a sorcery (Slow Thought) can't be targeted, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Slow Thought"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "hand": [
+              "Dispel"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Slow Thought"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Dispel",
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Dispel"
+          ]
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Dispel: a creature spell (Grizzly Bears) can't be targeted, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "hand": [
+              "Dispel"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Dispel",
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "stack": 1
+        }
+      ]
+    }
+  ]
+}

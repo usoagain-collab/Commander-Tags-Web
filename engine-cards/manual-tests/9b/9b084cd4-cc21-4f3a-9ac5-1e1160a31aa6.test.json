@@ -1,0 +1,229 @@
+{
+  "card": "9b084cd4-cc21-4f3a-9ac5-1e1160a31aa6",
+  "name": "Disrupt Decorum",
+  "tests": [
+    {
+      "name": "Disrupt Decorum: an opponent's goaded creatures must attack on their turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Disrupt Decorum"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Disrupt Decorum"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {}
+          }
+        },
+        {
+          "refused": {
+            "attack": {
+              "Grizzly Bears": "player:0"
+            }
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0",
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            35,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Disrupt Decorum: with three players, goaded creatures must attack someone other than you",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Disrupt Decorum"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Disrupt Decorum"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {
+              "Grizzly Bears": "player:0"
+            }
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:2"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Disrupt Decorum: your own creatures aren't goaded, and the goad ends at your next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Disrupt Decorum"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Disrupt Decorum"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {}
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 1,
+                "number": 4
+              }
+            }
+          ]
+        },
+        {
+          "attack": {}
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            38,
+            40
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

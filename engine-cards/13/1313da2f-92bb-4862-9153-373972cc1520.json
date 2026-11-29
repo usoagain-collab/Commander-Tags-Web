@@ -1,0 +1,65 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "1313da2f-92bb-4862-9153-373972cc1520",
+  "name": "Descent into Avernus",
+  "oracleHash": "2ed7ab6017260887",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "upkeep",
+            "turnOf": "you"
+          },
+          "effect": [
+            {
+              "addCounters": {
+                "kind": "descent",
+                "amount": 2,
+                "on": "self"
+              }
+            },
+            {
+              "let": {
+                "X": {
+                  "counters": {
+                    "on": "self",
+                    "kind": "descent"
+                  }
+                }
+              }
+            },
+            {
+              "forEach": {
+                "player": "each",
+                "as": "pl",
+                "do": [
+                  {
+                    "createToken": {
+                      "token": "Treasure",
+                      "count": "$X",
+                      "controller": "$pl"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "dealDamage": {
+                "amount": "$X",
+                "to": {
+                  "select": {
+                    "kind": "player"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": "X is counted after the two counters are put on; each player's Treasures are made, then the damage is dealt to each player."
+}

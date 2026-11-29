@@ -1,0 +1,264 @@
+{
+  "card": "c5ee72d5-3a9e-4fe5-8802-3286ee612055",
+  "name": "Sokenzan, Crucible of Defiance",
+  "tests": [
+    {
+      "name": "Sokenzan taps for {R}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sokenzan, Crucible of Defiance"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Sokenzan, Crucible of Defiance"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sokenzan channel {3}{R}: two 1/1 colorless Spirits with haste",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sokenzan, Crucible of Defiance"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sokenzan, Crucible of Defiance",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Sokenzan, Crucible of Defiance"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Spirit"
+          ],
+          "count": 6
+        },
+        {
+          "chars": "Spirit",
+          "power": 1,
+          "toughness": 1,
+          "colors": [],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Spirit"
+          ]
+        },
+        {
+          "keywords": "Spirit",
+          "has": [
+            "haste"
+          ]
+        },
+        {
+          "tapped": "Mountain"
+        }
+      ]
+    },
+    {
+      "name": "Sokenzan's Spirits lose haste at end of turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sokenzan, Crucible of Defiance"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sokenzan, Crucible of Defiance",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Spirit",
+          "lacks": [
+            "haste"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 6
+        }
+      ]
+    },
+    {
+      "name": "Sokenzan channel costs {1} less per legendary creature: two legends make it {1}{R}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sokenzan, Crucible of Defiance"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Lone Legend",
+              "Ancient Dragon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sokenzan, Crucible of Defiance",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Spirit"
+          ],
+          "count": 6
+        },
+        {
+          "tapped": "Mountain"
+        }
+      ]
+    },
+    {
+      "name": "Sokenzan channel without enough mana: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sokenzan, Crucible of Defiance"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sokenzan, Crucible of Defiance",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Sokenzan, Crucible of Defiance"
+          ]
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Sokenzan channel works only from the hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sokenzan, Crucible of Defiance",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Sokenzan, Crucible of Defiance",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        }
+      ]
+    }
+  ]
+}

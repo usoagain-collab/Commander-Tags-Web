@@ -1,0 +1,224 @@
+{
+  "card": "49be65fd-3755-410d-b0dc-2e5861ea2552",
+  "name": "Thopter Spy Network",
+  "tests": [
+    {
+      "name": "Thopter Spy Network: your upkeep with a Trinket (artifact) makes a 1/1 flying Thopter artifact creature token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thopter Spy Network",
+              "Trinket"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Thopter"
+          ],
+          "count": 3
+        },
+        {
+          "chars": "Thopter",
+          "power": 1,
+          "toughness": 1,
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "subtypes": [
+            "Thopter"
+          ],
+          "colors": []
+        },
+        {
+          "keywords": "Thopter",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "Thopter Spy Network: no artifact at your upkeep, no Thopter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thopter Spy Network",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Thopter"
+          ],
+          "count": 2
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    },
+    {
+      "name": "Thopter Spy Network: an opponent's upkeep makes no Thopter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thopter Spy Network",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    },
+    {
+      "name": "Thopter Spy Network: Ruby Golem and Big Colossus (artifact creatures) both connect: draw exactly one card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thopter Spy Network",
+              "Ruby Golem",
+              "Big Colossus"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Ruby Golem": "player:1",
+            "Big Colossus": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "life": [
+            40,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Thopter Spy Network: a non-artifact Grizzly Bears connecting draws nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thopter Spy Network",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0,
+          "seat": 0
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    }
+  ]
+}

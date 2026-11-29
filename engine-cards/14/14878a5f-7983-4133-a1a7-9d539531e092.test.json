@@ -1,0 +1,263 @@
+{
+  "card": "14878a5f-7983-4133-a1a7-9d539531e092",
+  "name": "Angel of the Ruins",
+  "tests": [
+    {
+      "name": "Angel of the Ruins enters: exile the opponent's Trinket and Charm Bauble; Grizzly Bears isn't a legal target",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Angel of the Ruins"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Charm Bauble",
+              "Grizzly Bears",
+              "Ruby Golem"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Angel of the Ruins"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket",
+                "Charm Bauble",
+                "Ruby Golem"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Plains"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket",
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Trinket",
+            "Charm Bauble"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears",
+            "Ruby Golem"
+          ],
+          "count": 2
+        },
+        {
+          "keywords": "Angel of the Ruins",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Angel of the Ruins: up to two, so choosing no targets exiles nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Angel of the Ruins"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Angel of the Ruins"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": []
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Angel of the Ruins: plainscycling {2} from hand finds a Plains",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Angel of the Ruins"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Island",
+              "Plains",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Angel of the Ruins",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Angel of the Ruins"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "search"
+            },
+            {
+              "notChoices": [
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Angel of the Ruins: plainscycling {2} can't be paid with one Island: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Angel of the Ruins"
+            ],
+            "battlefield": [
+              "Island"
+            ],
+            "library": [
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Angel of the Ruins",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Angel of the Ruins"
+          ]
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    }
+  ]
+}

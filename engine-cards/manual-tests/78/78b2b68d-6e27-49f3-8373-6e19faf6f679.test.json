@@ -1,0 +1,169 @@
+{
+  "card": "78b2b68d-6e27-49f3-8373-6e19faf6f679",
+  "name": "Inspiring Statuary",
+  "tests": [
+    {
+      "name": "Inspiring Statuary: Hill Giant ({3}{R}) cast with a Mountain plus improvise tapping Inspiring Statuary, Trinket and Ornithopter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Inspiring Statuary",
+              "Trinket",
+              "Ornithopter",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Inspiring Statuary"
+        },
+        {
+          "tapped": "Trinket"
+        },
+        {
+          "tapped": "Ornithopter"
+        },
+        {
+          "tapped": "Mountain"
+        }
+      ]
+    },
+    {
+      "name": "Inspiring Statuary: an artifact spell (Ruby Golem) doesn't get improvise: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ruby Golem"
+            ],
+            "battlefield": [
+              "Inspiring Statuary",
+              "Trinket",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ruby Golem"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "tapped": "Trinket",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Inspiring Statuary: improvise pays only generic mana, not Grizzly Bears' {G}: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Inspiring Statuary",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Inspiring Statuary gives improvise only to its controller's spells: an opponent's Hill Giant can't use their Trinkets",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Inspiring Statuary"
+            ]
+          },
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Trinket",
+              "Trinket",
+              "Trinket"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Hill Giant",
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

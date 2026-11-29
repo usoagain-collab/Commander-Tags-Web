@@ -1,0 +1,337 @@
+{
+  "card": "0c7ba712-6a99-4d2f-9242-a2163a11f69c",
+  "name": "Padeem, Consul of Innovation",
+  "tests": [
+    {
+      "name": "Padeem gives your artifacts hexproof, not itself or an opponent's artifact",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Padeem, Consul of Innovation",
+              "Trinket",
+              "Ornithopter"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ruby Golem"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "keywords": "Trinket",
+          "has": [
+            "hexproof"
+          ]
+        },
+        {
+          "keywords": "Ornithopter",
+          "has": [
+            "hexproof"
+          ]
+        },
+        {
+          "keywords": "Padeem, Consul of Innovation",
+          "lacks": [
+            "hexproof"
+          ]
+        },
+        {
+          "keywords": "Ruby Golem",
+          "lacks": [
+            "hexproof"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Padeem: an opponent's Nature's Claim can't target your Trinket, only their own Charm Bauble",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Nature's Claim"
+            ],
+            "battlefield": [
+              "Forest",
+              "Charm Bauble"
+            ]
+          },
+          {
+            "battlefield": [
+              "Padeem, Consul of Innovation",
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Nature's Claim"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "Charm Bauble"
+              ],
+              "notChoices": [
+                "Trinket"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Charm Bauble"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Padeem: you can still target your own artifact",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Nature's Claim"
+            ],
+            "battlefield": [
+              "Forest",
+              "Padeem, Consul of Innovation",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Nature's Claim"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Padeem: at your upkeep, controlling the artifact with the greatest mana value (Ruby Golem), draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Padeem, Consul of Innovation",
+              "Ruby Golem"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "handSize": 0
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Padeem: tied for the greatest mana value still draws",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Padeem, Consul of Innovation",
+              "Trinket"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Padeem: an opponent's artifact has the greater mana value, no trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Padeem, Consul of Innovation",
+              "Trinket"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ruby Golem"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 0,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Padeem: no artifacts at all, no trigger; not at an opponent's upkeep",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Padeem, Consul of Innovation"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 0,
+          "seat": 0
+        }
+      ]
+    }
+  ]
+}

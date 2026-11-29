@@ -1,0 +1,208 @@
+{
+  "card": "328d5ef0-b25e-4f2a-80fe-35c6ae419e8a",
+  "name": "Crashing Drawbridge",
+  "tests": [
+    {
+      "name": "Crashing Drawbridge's {T}: your summoning-sick Grizzly Bears gains haste and attacks; the opponent's Hill Giant doesn't gain haste",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Crashing Drawbridge",
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Crashing Drawbridge",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "haste"
+              ]
+            },
+            {
+              "keywords": "Hill Giant",
+              "lacks": [
+                "haste"
+              ]
+            },
+            {
+              "tapped": "Crashing Drawbridge"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Crashing Drawbridge has defender: it isn't offered as an attacker",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Crashing Drawbridge",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Crashing Drawbridge"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Crashing Drawbridge",
+          "has": [
+            "defender"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Crashing Drawbridge: its {T} ability is refused while it is tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Crashing Drawbridge",
+                "tapped": true
+              },
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Crashing Drawbridge",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Crashing Drawbridge: a Grizzly Bears cast after the ability resolved doesn't have haste (611.2c)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Crashing Drawbridge",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Crashing Drawbridge",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "haste"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

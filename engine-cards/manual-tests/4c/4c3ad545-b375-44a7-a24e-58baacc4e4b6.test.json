@@ -1,0 +1,287 @@
+{
+  "card": "4c3ad545-b375-44a7-a24e-58baacc4e4b6",
+  "name": "Annie Joins Up",
+  "tests": [
+    {
+      "name": "Annie Joins Up: enters, 5 damage to the opponent's Big Colossus; only the opponent's creatures can be targeted",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Annie Joins Up"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Forest",
+              "Plains",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Annie Joins Up"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Big Colossus",
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "player:1",
+                "player:0"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Big Colossus",
+          "is": 5
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Big Colossus"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Annie Joins Up: the 5 damage kills the opponent's Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Annie Joins Up"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Forest",
+              "Plains",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Annie Joins Up"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Annie Joins Up: no opponent creature, the trigger has no target and does nothing to your Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Annie Joins Up"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Forest",
+              "Plains",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Annie Joins Up"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "damage": "Grizzly Bears",
+          "is": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Annie Joins Up",
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Annie Joins Up: your legendary Tatyova's landfall triggers twice (gain 2, draw 2)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              "Annie Joins Up",
+              "Tatyova, Benthic Druid"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "check": [
+            {
+              "decision": "orderTriggers",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "default": true
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            40
+          ]
+        },
+        {
+          "handSize": 2,
+          "seat": 0
+        },
+        {
+          "librarySize": 8,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Annie Joins Up: an opponent's legendary Tatyova triggers only once",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Annie Joins Up"
+            ]
+          },
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              "Tatyova, Benthic Druid"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            41
+          ]
+        },
+        {
+          "handSize": 1,
+          "seat": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

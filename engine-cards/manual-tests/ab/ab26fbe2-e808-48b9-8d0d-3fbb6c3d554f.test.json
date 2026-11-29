@@ -1,0 +1,227 @@
+{
+  "card": "ab26fbe2-e808-48b9-8d0d-3fbb6c3d554f",
+  "name": "Narset, Parter of Veils",
+  "tests": [
+    {
+      "name": "Narset −2: a noncreature, nonland card from the top four to hand, the rest to the bottom",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Narset, Parter of Veils"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Quick Thought",
+              "Forest",
+              "Trinket",
+              "Swamp",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Narset, Parter of Veils",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "counters": "Narset, Parter of Veils",
+              "kind": "loyalty",
+              "is": 3
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Quick Thought",
+                "Trinket"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Forest",
+                "Swamp"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Quick Thought"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 5
+        },
+        {
+          "top": [
+            "Swamp",
+            "Plains"
+          ]
+        },
+        {
+          "counters": "Narset, Parter of Veils",
+          "kind": "loyalty",
+          "is": 3
+        }
+      ]
+    },
+    {
+      "name": "Narset −2 with only creatures and lands on top: nothing to hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Narset, Parter of Veils"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Forest",
+              "Hill Giant",
+              "Island",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Narset, Parter of Veils",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 5
+        },
+        {
+          "top": [
+            "Swamp"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Narset: an opponent can't draw more than one card each turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Narset, Parter of Veils"
+            ]
+          },
+          {
+            "hand": [
+              "Brainstorm"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Brainstorm"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0,
+          "seat": 1
+        },
+        {
+          "librarySize": 10,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Narset doesn't limit her controller's draws",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Brainstorm"
+            ],
+            "battlefield": [
+              "Narset, Parter of Veils",
+              "Island"
+            ],
+            "library": [
+              "Forest",
+              "Plains",
+              "Swamp",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Brainstorm"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "handSize": 3
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest",
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Swamp"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 3
+        }
+      ]
+    }
+  ]
+}
