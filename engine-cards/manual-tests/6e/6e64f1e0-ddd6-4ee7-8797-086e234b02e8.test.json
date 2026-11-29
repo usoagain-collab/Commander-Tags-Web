@@ -1,0 +1,241 @@
+{
+  "card": "6e64f1e0-ddd6-4ee7-8797-086e234b02e8",
+  "name": "Steel Hellkite",
+  "tests": [
+    {
+      "name": "Steel Hellkite {2}: gets +1/+0 until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Steel Hellkite",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Steel Hellkite",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Steel Hellkite",
+          "power": 6,
+          "toughness": 5
+        },
+        {
+          "keywords": "Steel Hellkite",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Steel Hellkite {2} without mana rolls back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Steel Hellkite",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Steel Hellkite",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "chars": "Steel Hellkite",
+          "power": 5
+        }
+      ]
+    },
+    {
+      "name": "Steel Hellkite deals combat damage, then X=1 destroys the opponent's mana value 1 nonland permanents (Trinket, Charm Bauble) only; your Trinket and their Ruby Golem, Ornithopter and Island stay",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Steel Hellkite",
+              "Island",
+              "Trinket"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Charm Bauble",
+              "Ruby Golem",
+              "Ornithopter",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Steel Hellkite": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                35
+              ]
+            }
+          ]
+        },
+        {
+          "activate": "Steel Hellkite",
+          "ability": 1
+        },
+        {
+          "x": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket",
+            "Charm Bauble"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Ruby Golem",
+            "Ornithopter",
+            "Island"
+          ],
+          "count": 3
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Steel Hellkite: with no combat damage dealt this turn, X=0 destroys nothing (opponent's Ornithopter stays)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Steel Hellkite"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ornithopter"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Steel Hellkite",
+          "ability": 1
+        },
+        {
+          "x": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Steel Hellkite's X ability: only once each turn (second activation refused)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Steel Hellkite"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Steel Hellkite",
+          "ability": 1
+        },
+        {
+          "x": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "activate": "Steel Hellkite",
+            "ability": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

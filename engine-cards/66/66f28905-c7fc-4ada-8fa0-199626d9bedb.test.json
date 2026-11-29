@@ -1,0 +1,152 @@
+{
+  "card": "66f28905-c7fc-4ada-8fa0-199626d9bedb",
+  "name": "Lórien Revealed",
+  "tests": [
+    {
+      "name": "Lórien Revealed: draw three cards",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lórien Revealed"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lórien Revealed"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 3
+        },
+        {
+          "librarySize": 7
+        }
+      ]
+    },
+    {
+      "name": "Lórien Revealed islandcycling {1}: discard it, find an Island",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lórien Revealed"
+            ],
+            "battlefield": [
+              "Plains"
+            ],
+            "library": [
+              "Forest",
+              "Island",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Lórien Revealed",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Lórien Revealed"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "notChoices": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Island"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Island"
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "tapped": "Plains"
+        }
+      ]
+    },
+    {
+      "name": "Lórien Revealed islandcycling with no mana can't be paid: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lórien Revealed"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Lórien Revealed",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Lórien Revealed"
+          ]
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,230 @@
+{
+  "card": "cb15a8dd-57fe-466f-847e-66476b690a1f",
+  "name": "Xenagos, God of Revels",
+  "tests": [
+    {
+      "name": "Xenagos alone (devotion to red and green 2): Xenagos isn't a creature, still an indestructible enchantment",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Xenagos, God of Revels"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Xenagos, God of Revels",
+          "types": [
+            "Enchantment"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "keywords": "Xenagos, God of Revels",
+          "has": [
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "devotion to red and green exactly 7 (Xenagos 2 + Goblin Raider, Hasty Runner, Hill Giant, Grizzly Bears, Elvish Scout): Xenagos is a 6/5 creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Xenagos, God of Revels",
+              "Goblin Raider",
+              "Hasty Runner",
+              "Hill Giant",
+              "Grizzly Bears",
+              "Elvish Scout"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Xenagos, God of Revels",
+          "types": [
+            "Creature",
+            "Enchantment"
+          ],
+          "power": 6,
+          "toughness": 5
+        }
+      ]
+    },
+    {
+      "name": "devotion 6 (no Elvish Scout): Xenagos still isn't a creature; opponent's red and green permanents don't count",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Xenagos, God of Revels",
+              "Goblin Raider",
+              "Hasty Runner",
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Elvish Scout",
+              "Goblin Raider"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Xenagos, God of Revels",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Xenagos's beginning of combat trigger: another target creature you control (Hill Giant with two +1/+1 counters, 5/5) gets +5/+5 and haste until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Xenagos, God of Revels",
+              {
+                "card": "Hill Giant",
+                "counters": {
+                  "+1/+1": 2
+                },
+                "sick": true
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "beginCombat"
+              }
+            },
+            {
+              "choices": [
+                "Hill Giant",
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Savannah Lions",
+                "Xenagos, God of Revels"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Hill Giant",
+              "power": 10,
+              "toughness": 10
+            },
+            {
+              "keywords": "Hill Giant",
+              "has": [
+                "haste"
+              ]
+            },
+            {
+              "chars": "Grizzly Bears",
+              "power": 2
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "power": 5,
+          "toughness": 5
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Xenagos doesn't trigger at the beginning of combat on an opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Xenagos, God of Revels",
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 3
+        }
+      ]
+    }
+  ]
+}

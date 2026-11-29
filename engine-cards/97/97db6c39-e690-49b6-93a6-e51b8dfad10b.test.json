@@ -1,0 +1,186 @@
+{
+  "card": "97db6c39-e690-49b6-93a6-e51b8dfad10b",
+  "name": "Spore Frog",
+  "tests": [
+    {
+      "name": "Spore Frog: sacrificed during the opponent's attack, the attacking Hill Giant deals no combat damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Spore Frog"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers"
+          }
+        },
+        {
+          "seat": 1,
+          "pass": true
+        },
+        {
+          "activate": "Spore Frog",
+          "seat": 0,
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Spore Frog"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "event": "prevented"
+        }
+      ]
+    },
+    {
+      "name": "Spore Frog: the prevention covers combat damage only; Lightning Bolt still deals 3",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Spore Frog",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Spore Frog",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Spore Frog",
+            "Lightning Bolt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Spore Frog: without the sacrifice, the attacking Hill Giant deals 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Spore Frog"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            37,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

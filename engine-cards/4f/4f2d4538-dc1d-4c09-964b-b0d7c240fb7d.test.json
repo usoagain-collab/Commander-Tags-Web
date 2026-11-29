@@ -1,0 +1,236 @@
+{
+  "card": "4f2d4538-dc1d-4c09-964b-b0d7c240fb7d",
+  "name": "Archangel of Thune",
+  "tests": [
+    {
+      "name": "Archangel of Thune has flying and lifelink",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Archangel of Thune"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "keywords": "Archangel of Thune",
+          "has": [
+            "flying",
+            "lifelink"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Archangel of Thune attacks unblocked: lifelink gains 3 at once, one trigger, a +1/+1 counter on each creature you control only",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Archangel of Thune",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Archangel of Thune": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            43,
+            37
+          ]
+        },
+        {
+          "counters": "Archangel of Thune",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Savannah Lions",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "chars": "Archangel of Thune",
+          "power": 4,
+          "toughness": 5
+        }
+      ]
+    },
+    {
+      "name": "Archangel of Thune: Soul Warden's 1 life (Grizzly Bears enters) puts a counter on Archangel, Soul Warden and Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Archangel of Thune",
+              "Soul Warden",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": 41,
+              "seat": 0
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Archangel of Thune",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Soul Warden",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Archangel of Thune: an opponent gaining life (their Soul Warden) doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Archangel of Thune",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Soul Warden"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            41
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Archangel of Thune",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "counters": "Soul Warden",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

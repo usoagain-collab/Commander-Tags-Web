@@ -1,0 +1,217 @@
+{
+  "card": "7c209753-121b-4859-944b-4e33f885e777",
+  "name": "Vilis, Broker of Blood",
+  "tests": [
+    {
+      "name": "Vilis has flying and is an 8/8",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vilis, Broker of Blood"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "keywords": "Vilis, Broker of Blood",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "chars": "Vilis, Broker of Blood",
+          "power": 8,
+          "toughness": 8
+        }
+      ]
+    },
+    {
+      "name": "Vilis: losing 3 life to the opponent's Lightning Bolt draws Vilis's controller 3 cards",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vilis, Broker of Blood"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "life": [
+                37,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 3,
+          "seat": 0
+        },
+        {
+          "librarySize": 7,
+          "seat": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Vilis: {B}, pay 2 life gives the opponent's Grizzly Bears -1/-1, and the 2 life lost draws 2 cards",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vilis, Broker of Blood",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Vilis, Broker of Blood",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "life": [
+                38,
+                40
+              ]
+            },
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "handSize": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 1,
+          "toughness": 1
+        },
+        {
+          "handSize": 2
+        },
+        {
+          "life": [
+            38,
+            40
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Vilis: the -1/-1 ability can't be paid with only an Island (no {B}): rolled back, no life paid",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vilis, Broker of Blood",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Vilis, Broker of Blood",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    }
+  ]
+}

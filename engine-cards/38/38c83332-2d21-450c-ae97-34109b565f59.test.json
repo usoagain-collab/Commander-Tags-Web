@@ -1,0 +1,294 @@
+{
+  "card": "38c83332-2d21-450c-ae97-34109b565f59",
+  "name": "Tyrite Sanctum",
+  "tests": [
+    {
+      "name": "Tyrite Sanctum taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tyrite Sanctum"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Tyrite Sanctum"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tyrite Sanctum {2},{T}: Lone Legend (legendary) becomes a God and gets a +1/+1 counter; Grizzly Bears can't be targeted",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tyrite Sanctum",
+              "Island",
+              "Island",
+              "Lone Legend",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tyrite Sanctum",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Lone Legend"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Lone Legend"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Lone Legend",
+          "subtypes": [
+            "God",
+            "Golem"
+          ],
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "counters": "Lone Legend",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "tapped": "Tyrite Sanctum"
+        }
+      ]
+    },
+    {
+      "name": "Tyrite Sanctum with no legendary creature: the {2} ability can't be activated (no target)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tyrite Sanctum",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tyrite Sanctum",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Tyrite Sanctum",
+          "is": false
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Tyrite Sanctum: Lone Legend made a God stays one; next turn {4},{T}, sacrifice puts an indestructible counter on it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tyrite Sanctum",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Lone Legend",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tyrite Sanctum",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Lone Legend"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "activate": "Tyrite Sanctum",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Lone Legend"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Lone Legend"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Lone Legend",
+          "kind": "indestructible",
+          "is": 1
+        },
+        {
+          "keywords": "Lone Legend",
+          "has": [
+            "indestructible"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Tyrite Sanctum"
+          ]
+        },
+        {
+          "chars": "Lone Legend",
+          "subtypes": [
+            "God"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tyrite Sanctum: the indestructible-counter ability needs a God (Lone Legend isn't one yet)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tyrite Sanctum",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Lone Legend"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tyrite Sanctum",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Tyrite Sanctum"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a tapped Tyrite Sanctum can't use its {2},{T} ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Tyrite Sanctum",
+                "tapped": true
+              },
+              "Island",
+              "Island",
+              "Lone Legend"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Tyrite Sanctum",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

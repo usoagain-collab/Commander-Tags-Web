@@ -1,0 +1,312 @@
+{
+  "card": "217062f5-96f1-454c-9507-17f34ef37070",
+  "name": "Sheoldred's Edict",
+  "tests": [
+    {
+      "name": "Sheoldred's Edict mode 1: the opponent sacrifices a nontoken creature of their choice (Hill Giant; Grizzly Bears stays)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sheoldred's Edict"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sheoldred's Edict"
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ],
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sheoldred's Edict mode 1 with three players: each opponent sacrifices (seat 1's Grizzly Bears, seat 2's Hill Giant); your own creature stays",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sheoldred's Edict"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sheoldred's Edict"
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 2,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Savannah Lions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sheoldred's Edict mode 3: the opponent sacrifices their planeswalker Elspeth, Sun's Champion; Grizzly Bears stays",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sheoldred's Edict"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Elspeth, Sun's Champion",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sheoldred's Edict"
+        },
+        {
+          "modes": [
+            2
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Elspeth, Sun's Champion"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Sheoldred's Edict mode 2: the opponent sacrifices one of their Soldier tokens, not the nontoken Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ],
+            "hand": [
+              "Sheoldred's Edict"
+            ]
+          },
+          {
+            "battlefield": [
+              "Elspeth, Sun's Champion",
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "activate": "Elspeth, Sun's Champion",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Sheoldred's Edict"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 1
+            },
+            {
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Soldier"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears",
+            "Elspeth, Sun's Champion"
+          ],
+          "count": 4
+        }
+      ]
+    },
+    {
+      "name": "Sheoldred's Edict mode 2 when the opponent has no creature tokens: nothing is sacrificed",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sheoldred's Edict"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sheoldred's Edict"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

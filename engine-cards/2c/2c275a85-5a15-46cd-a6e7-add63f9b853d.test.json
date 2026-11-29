@@ -1,0 +1,186 @@
+{
+  "card": "2c275a85-5a15-46cd-a6e7-add63f9b853d",
+  "name": "Sterling Grove",
+  "tests": [
+    {
+      "name": "Sterling Grove: your other enchantment (Charm Bauble) has shroud; Sterling Grove itself and the opponent's Charm Bauble don't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sterling Grove",
+              "Charm Bauble"
+            ]
+          },
+          {
+            "battlefield": [
+              "Charm Bauble"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "keywords": "Charm Bauble@0",
+          "has": [
+            "shroud"
+          ]
+        },
+        {
+          "keywords": "Sterling Grove",
+          "lacks": [
+            "shroud"
+          ]
+        },
+        {
+          "keywords": "Charm Bauble@1",
+          "lacks": [
+            "shroud"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sterling Grove: the opponent's Disenchant can target Sterling Grove but not your shrouded Charm Bauble",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sterling Grove",
+              "Charm Bauble"
+            ]
+          },
+          {
+            "hand": [
+              "Disenchant"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Trinket"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Disenchant"
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Sterling Grove",
+            "Trinket"
+          ],
+          "notChoices": [
+            "Charm Bauble"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sterling Grove {1}, sacrifice: find Charm Bauble, put it on top of the library",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sterling Grove",
+              "Island"
+            ],
+            "library": [
+              "Island",
+              "Island",
+              "Charm Bauble",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sterling Grove",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Sterling Grove"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Charm Bauble"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Charm Bauble"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "top": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "librarySize": 5
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Sterling Grove's ability can't be paid without {1} (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sterling Grove"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sterling Grove",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Sterling Grove"
+          ]
+        }
+      ]
+    }
+  ]
+}

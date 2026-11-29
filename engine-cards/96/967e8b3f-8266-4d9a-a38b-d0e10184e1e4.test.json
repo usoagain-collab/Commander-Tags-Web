@@ -1,0 +1,178 @@
+{
+  "card": "967e8b3f-8266-4d9a-a38b-d0e10184e1e4",
+  "name": "Akroma's Memorial",
+  "tests": [
+    {
+      "name": "Akroma's Memorial: your Grizzly Bears has flying, first strike, vigilance, trample, haste and protection; the opponent's Hill Giant doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Akroma's Memorial",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "flying",
+            "first strike",
+            "vigilance",
+            "trample",
+            "haste",
+            "protection"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "flying",
+            "first strike",
+            "vigilance",
+            "trample",
+            "haste",
+            "protection"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Akroma's Memorial: protection from red: Lightning Bolt can't target your Grizzly Bears, only the opponent's Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Akroma's Memorial",
+              "Grizzly Bears",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Hill Giant"
+          ],
+          "notChoices": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Akroma's Memorial: protection from black: Murder can't target your Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Akroma's Memorial",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Hill Giant"
+          ],
+          "notChoices": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Akroma's Memorial: haste and vigilance: a Grizzly Bears that arrived this turn attacks and stays untapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Akroma's Memorial",
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "tapped": "Grizzly Bears",
+              "is": false
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    }
+  ]
+}

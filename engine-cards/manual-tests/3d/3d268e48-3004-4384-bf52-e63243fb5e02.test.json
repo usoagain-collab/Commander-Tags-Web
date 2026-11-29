@@ -1,0 +1,296 @@
+{
+  "card": "3d268e48-3004-4384-bf52-e63243fb5e02",
+  "name": "Magda, Brazen Outlaw",
+  "tests": [
+    {
+      "name": "Magda attacks: becoming tapped makes a Treasure",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Magda, Brazen Outlaw"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Magda, Brazen Outlaw": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        },
+        {
+          "chars": "Magda, Brazen Outlaw",
+          "power": 2,
+          "toughness": 1
+        }
+      ]
+    },
+    {
+      "name": "Magda: a non-Dwarf (Grizzly Bears) attacking makes no Treasure and gets no bonus",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Magda, Brazen Outlaw",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 2
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Treasure"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Magda: sacrifice five Treasures, search for Ancient Dragon (a Dragon card) onto the battlefield; Hill Giant isn't offered",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Magda, Brazen Outlaw",
+              "Treasure",
+              "Treasure",
+              "Treasure",
+              "Treasure",
+              "Treasure"
+            ],
+            "library": [
+              "Hill Giant",
+              "Ancient Dragon",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Magda, Brazen Outlaw",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Treasure",
+            "Treasure",
+            "Treasure",
+            "Treasure",
+            "Treasure"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Ancient Dragon",
+                "Trinket"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Ancient Dragon"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Treasure"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Magda: sacrifice five Treasures can find an artifact card (Trinket)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Magda, Brazen Outlaw",
+              "Treasure",
+              "Treasure",
+              "Treasure",
+              "Treasure",
+              "Treasure"
+            ],
+            "library": [
+              "Trinket",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Magda, Brazen Outlaw",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Treasure",
+            "Treasure",
+            "Treasure",
+            "Treasure",
+            "Treasure"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Magda: with only four Treasures the ability rolls back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Magda, Brazen Outlaw",
+              "Treasure",
+              "Treasure",
+              "Treasure",
+              "Treasure"
+            ],
+            "library": [
+              "Ancient Dragon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Magda, Brazen Outlaw",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    }
+  ]
+}

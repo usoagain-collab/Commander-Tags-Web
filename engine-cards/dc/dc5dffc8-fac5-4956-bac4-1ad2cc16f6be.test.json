@@ -1,0 +1,210 @@
+{
+  "card": "dc5dffc8-fac5-4956-bac4-1ad2cc16f6be",
+  "name": "Deflecting Palm",
+  "tests": [
+    {
+      "name": "Deflecting Palm: choosing the opponent's Lightning Bolt prevents its 3 damage to you and deals 3 to the Bolt's controller",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Deflecting Palm"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Plains"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Deflecting Palm"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Deflecting Palm"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Deflecting Palm: choosing the attacking Hill Giant prevents its 3 combat damage to you and deals 3 to its controller",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Deflecting Palm"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Deflecting Palm"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Deflecting Palm: a source that wasn't chosen still deals damage (chose Grizzly Bears, the Hill Giant hits for 3)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Deflecting Palm"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0",
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Deflecting Palm"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            37,
+            38
+          ]
+        }
+      ]
+    }
+  ]
+}

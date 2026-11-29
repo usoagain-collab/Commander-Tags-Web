@@ -1,0 +1,269 @@
+{
+  "card": "8cf77dc4-763b-41b7-a5da-0ef2734f08e6",
+  "name": "Dragon's Hoard",
+  "tests": [
+    {
+      "name": "Dragon's Hoard: a Dragon you control (Ancient Dragon) enters: a gold counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ancient Dragon"
+            ],
+            "battlefield": [
+              "Dragon's Hoard",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ancient Dragon"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Dragon's Hoard",
+          "kind": "gold",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Dragon's Hoard: a non-Dragon (Hill Giant) entering puts no gold counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Dragon's Hoard",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Dragon's Hoard",
+          "kind": "gold",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Dragon's Hoard: an opponent's Dragon entering puts no gold counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dragon's Hoard"
+            ]
+          },
+          {
+            "hand": [
+              "Ancient Dragon"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Ancient Dragon"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Dragon's Hoard",
+          "kind": "gold",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Dragon's Hoard: {T}, remove a gold counter: draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Dragon's Hoard",
+                "counters": {
+                  "gold": 2
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Dragon's Hoard",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "counters": "Dragon's Hoard",
+              "kind": "gold",
+              "is": 1
+            },
+            {
+              "tapped": "Dragon's Hoard"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        }
+      ]
+    },
+    {
+      "name": "Dragon's Hoard draw ability refused with no gold counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dragon's Hoard"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Dragon's Hoard",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Dragon's Hoard",
+          "is": false
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Dragon's Hoard {T}: add one mana of any color (green)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dragon's Hoard"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Dragon's Hoard",
+          "ability": 0,
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "tapped": "Dragon's Hoard"
+        }
+      ]
+    },
+    {
+      "name": "Dragon's Hoard mana ability refused while tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Dragon's Hoard",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Dragon's Hoard",
+            "ability": 0,
+            "color": "R"
+          }
+        }
+      ]
+    }
+  ]
+}
