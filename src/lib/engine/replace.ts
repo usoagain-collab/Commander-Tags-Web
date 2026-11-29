@@ -386,7 +386,8 @@ export function replaceEvent(s0: GameState, ev: GameEvent[], p0: ProposedEvent):
       c = pool[(choice as { replacement: number }).replacement];
     }
     applied.add(c.key);
-    if (c.optional !== undefined) {
+    const always = c.builtin === "commander" && s.seats[c.optional ?? -1]?.commanderAlways;
+    if (c.optional !== undefined && !always) {
       const commander = c.builtin === "commander";
       const yes = takeAnswer(
         {
@@ -400,8 +401,13 @@ export function replaceEvent(s0: GameState, ev: GameEvent[], p0: ProposedEvent):
           hiddenFromOthers: false,
         },
         (ch) => ("yes" in ch ? null : "answer yes or no"),
-      );
-      if (!(yes as { yes: boolean }).yes) continue;
+      ) as { yes: boolean; always?: boolean };
+      if (!yes.yes) continue;
+      // "Always": this player stops being asked, from now on (903.9a too)
+      if (commander && yes.always) {
+        s = setSeat(s, c.optional, { commanderAlways: true });
+        ev.push({ type: "preferenceSet", seat: c.optional, commanderAlways: true });
+      }
     }
     ev.push({ type: "replaced", event: now.kind, by: c.name, source: c.source });
     if (c.builtin === "commander" && now.kind === "move") {

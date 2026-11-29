@@ -196,6 +196,8 @@ export type PlayerState = {
   lost: boolean;
   lossReason: string | null;
   maxHandSize: number;
+  /** "Always send my commander to the command zone": 903.9a and 903.9b stop asking this player (default off). */
+  commanderAlways: boolean;
 };
 
 export type Step =
@@ -524,7 +526,7 @@ export type Choice =
   | { targets: Ref[] }
   | { modes: number[] }
   | { number: number }
-  | { yes: boolean }
+  | { yes: boolean; always?: boolean } // commanderToCommandZone: always = stop asking (yes only)
   | { amounts: number[] }
   | { piles: ObjectId[][] }
   | { pile: number }
@@ -545,6 +547,7 @@ export type Action =
   | { kind: "special"; special: SpecialKind; object?: ObjectId }
   | { kind: "answer"; decision: DecisionId; choice: Choice }
   | { kind: "concede" }
+  | { kind: "setPreference"; commanderAlways: boolean } // any time, any seat; doesn't use priority
   | { kind: "manual"; edit: unknown; suppressTriggers?: boolean } // PR 5
   | { kind: "rewind"; toAction: number }; // PR 5
 
@@ -671,6 +674,7 @@ export type GameEvent =
   | { type: "triggerRemoved"; source: ObjectId; reason: string } // 603.3c-d, 603.4: removed without resolving
   | { type: "targeted"; object: ObjectId; target: ObjectId; seat: Seat } // a spell or ability chose a target (for ward, 702.21a)
   | { type: "delayedCreated"; seat: Seat; source: ObjectId } // 603.7
+  | { type: "preferenceSet"; seat: Seat; commanderAlways: boolean }
   | { type: "replaced"; event: ProposedEvent["kind"]; by: string; source: ObjectId | null } // 614: a replacement effect applied
   | { type: "prevented"; source: ObjectId; to: Ref; amount: number } // 615: damage prevented (615.13 triggers)
   | { type: "regenerated"; object: ObjectId } // 701.19

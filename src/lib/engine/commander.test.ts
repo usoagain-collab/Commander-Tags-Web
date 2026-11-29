@@ -126,6 +126,41 @@ describe("commander tax (903.8) and returns (903.9a, 903.9b)", () => {
     expect(s.zones.hand[0].map((id) => byId(s, id).def.faces[0].name)).toEqual(["Ravager of the Wilds"]);
   });
 
+  it("\"always\": answering yes with always stops the questions for both 903.9b and 903.9a", () => {
+    let s = table([{ battlefield: lands, hand: [BOUNCE, KILL], commanders: [RAVAGER] }, {}]);
+    s = resolveAll(castAndPay(s, commanderIn(s, 0)!).s);
+    s = castAndPay(s, s.zones.hand[0].find((id) => byId(s, id).def.faces[0].name === "Test Bounce")!, [{ o: onField(s, "Ravager of the Wilds", 0) }]).s;
+    s = passUntil(s, (x) => x.pendingDecision?.kind === "commanderToCommandZone");
+    s = answer(s, { yes: true, always: true });
+    expect(s.seats[0].commanderAlways).toBe(true);
+    expect(commanderIn(s, 0)).toBeDefined();
+    // destroyed later: straight to the command zone, nobody is asked (903.9a)
+    s = resolveAll(castAndPay(s, commanderIn(s, 0)!).s);
+    s = castAndPay(s, s.zones.hand[0][0], [{ o: onField(s, "Ravager of the Wilds", 0) }]).s;
+    s = passUntil(s, (x) => x.pendingDecision?.kind === "commanderToCommandZone" || (x.zones.stack.length === 0 && x.pendingDecision?.kind === "priority"));
+    expect(s.pendingDecision!.kind).toBe("priority");
+    expect(commanderIn(s, 0)).toBeDefined();
+    expect(s.zones.graveyard[0].some((id) => byId(s, id).isCommander)).toBe(false);
+  });
+
+  it("\"always\" can be set before the game and turned off at any time (setPreference)", () => {
+    let s = table([{ battlefield: lands, hand: [BOUNCE, KILL], commanders: [RAVAGER], commanderAlways: true }, {}]);
+    s = resolveAll(castAndPay(s, commanderIn(s, 0)!).s);
+    s = resolveAll(castAndPay(s, s.zones.hand[0].find((id) => byId(s, id).def.faces[0].name === "Test Bounce")!, [{ o: onField(s, "Ravager of the Wilds", 0) }]).s);
+    expect(commanderIn(s, 0)).toBeDefined(); // bounced: no question
+    // any seat can change its own setting while another seat holds priority; it uses no priority
+    const r = step(s, 1, { kind: "setPreference", commanderAlways: false });
+    expect(r.error).toBeUndefined();
+    expect(r.state.seats[0].commanderAlways).toBe(true);
+    s = step(s, 0, { kind: "setPreference", commanderAlways: false }).state;
+    expect(s.seats[0].commanderAlways).toBe(false);
+    expect(s.pendingDecision!.kind).toBe("priority");
+    s = resolveAll(castAndPay(s, commanderIn(s, 0)!).s);
+    s = castAndPay(s, s.zones.hand[0][0], [{ o: onField(s, "Ravager of the Wilds", 0) }]).s; // Test Kill
+    s = passUntil(s, (x) => x.pendingDecision?.kind === "commanderToCommandZone");
+    expect(s.pendingDecision!.seat).toBe(0); // asked again (903.9a)
+  });
+
   it("partners are two commanders, each with its own tax (702.124)", () => {
     let s = table([{ battlefield: lands, commanders: [PARTNER_A, PARTNER_B] }, {}]);
     const casts = s.pendingDecision!.options.filter((o) => o.kind === "cast");

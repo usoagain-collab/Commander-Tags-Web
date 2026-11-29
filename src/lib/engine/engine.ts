@@ -91,6 +91,7 @@ export function step(state: GameState, seat: Seat, action: Action): StepResult {
   if (rc) {
     // A replacement effect asked mid-action (616.1, 903.9b). Conceding drops the action; an answer replays it.
     if (action.kind === "concede") return run(rc.base, seat, action, [], state);
+    if (action.kind === "setPreference") return { state, events: [], decision: state.pendingDecision, error: "answer the pending choice first (it can say always)" };
     const d = state.pendingDecision!;
     if (seat !== d.seat) return { state, events: [], decision: d, error: `waiting for seat ${d.seat}` };
     if (action.kind !== "answer" || action.decision !== d.id) return { state, events: [], decision: d, error: "answer the pending choice first" };
@@ -129,6 +130,11 @@ function stepNow(state: GameState, seat: Seat, action: Action): StepResult {
   };
 
   if (action.kind === "concede") return done(afterLoss(eliminate(state, ev, seat, "conceded"), ev));
+  if (action.kind === "setPreference") {
+    if (typeof action.commanderAlways !== "boolean") return refuse("commanderAlways is true or false");
+    ev.push({ type: "preferenceSet", seat, commanderAlways: action.commanderAlways });
+    return { state: { ...state, seats: { ...state.seats, [seat]: { ...state.seats[seat], commanderAlways: action.commanderAlways } } }, events: ev, decision: state.pendingDecision };
+  }
   if (action.kind === "manual" || action.kind === "rewind") return refuse(`not yet: ${action.kind} actions arrive in PR 5`);
 
   const d = state.pendingDecision;
@@ -293,7 +299,7 @@ function settle(s0: GameState, ev: GameEvent[]): GameState {
     s = stateBasedActions(noticeControl(flushTriggers(s, ev), ev), ev);
     if (s.over) return s;
     // State-based actions with a choice (legend rule, commander to the command zone) ask before priority.
-    const c = sbaChoice(s);
+    const c = sbaChoice(s, ev);
     if (c) {
       if (c.pendingDecision) return c;
       s = c;
