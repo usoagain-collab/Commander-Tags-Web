@@ -1,0 +1,178 @@
+{
+  "card": "4567a528-75f0-4ea6-b927-3a500caf76ac",
+  "name": "Arbor Elf",
+  "tests": [
+    {
+      "name": "Arbor Elf untaps target Forest",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Arbor Elf",
+              {
+                "card": "Forest",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Arbor Elf",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Forest",
+          "is": false
+        },
+        {
+          "tapped": "Arbor Elf"
+        }
+      ]
+    },
+    {
+      "name": "Arbor Elf can target only a Forest, not an Island",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Arbor Elf",
+              {
+                "card": "Forest",
+                "tapped": true
+              },
+              {
+                "card": "Island",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Forest",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Arbor Elf",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest"
+              ],
+              "notChoices": [
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Forest@1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Forest@1",
+          "is": false
+        },
+        {
+          "tapped": "Forest@0"
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Arbor Elf: summoning sick, its {T} ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Arbor Elf",
+                "sick": true
+              },
+              {
+                "card": "Forest",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Arbor Elf",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Forest"
+        }
+      ]
+    },
+    {
+      "name": "Arbor Elf: already tapped, its ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Arbor Elf",
+                "tapped": true
+              },
+              {
+                "card": "Forest",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Arbor Elf",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Forest"
+        }
+      ]
+    }
+  ]
+}

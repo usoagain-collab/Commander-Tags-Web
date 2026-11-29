@@ -1,0 +1,231 @@
+{
+  "card": "dbcbdf37-c40f-4068-b4a7-a849cab1056c",
+  "name": "Six",
+  "tests": [
+    {
+      "name": "Six: attacks, mills three, may put a land card from among them into hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Six"
+            ],
+            "library": [
+              "Forest",
+              "Grizzly Bears",
+              "Plains",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Six": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest",
+                "Plains"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Plains"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Six: retrace casts a creature card from your graveyard by discarding a land",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              "Six",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Six: retrace needs a land card to discard (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Six",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Six: no retrace for an instant card or a land card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              "Six",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Quick Thought",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Quick Thought"
+          },
+          "is": false
+        },
+        {
+          "legal": {
+            "kind": "playLand",
+            "card": "Plains"
+          },
+          "is": false
+        },
+        {
+          "keywords": "Six",
+          "has": [
+            "reach"
+          ]
+        }
+      ]
+    }
+  ]
+}

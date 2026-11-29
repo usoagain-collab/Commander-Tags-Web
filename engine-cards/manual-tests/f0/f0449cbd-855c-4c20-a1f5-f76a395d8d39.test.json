@@ -1,0 +1,204 @@
+{
+  "card": "f0449cbd-855c-4c20-a1f5-f76a395d8d39",
+  "name": "Reprieve",
+  "tests": [
+    {
+      "name": "Reprieve: returns an opponent's creature spell to its owner's hand, then you draw",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reprieve"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Reprieve",
+          "seat": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "lacks": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Reprieve"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Reprieve: targets spells, not permanents",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reprieve"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island",
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Reprieve",
+          "seat": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Quick Thought"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Island"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": []
+    },
+    {
+      "name": "Reprieve: a returned instant goes to its owner's hand and does nothing (Lightning Bolt)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reprieve"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Reprieve",
+          "seat": 0
+        },
+        {
+          "targets": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

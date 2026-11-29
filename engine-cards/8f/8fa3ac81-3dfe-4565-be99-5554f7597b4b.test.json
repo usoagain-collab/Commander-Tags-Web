@@ -1,0 +1,227 @@
+{
+  "card": "8fa3ac81-3dfe-4565-be99-5554f7597b4b",
+  "name": "Boros Garrison",
+  "tests": [
+    {
+      "name": "Boros Garrison enters tapped and returns another land to hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Boros Garrison"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Boros Garrison"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Boros Garrison"
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 0
+            },
+            {
+              "choices": [
+                "Mountain",
+                "Boros Garrison"
+              ]
+            },
+            {
+              "notChoices": [
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Mountain"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Mountain"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Boros Garrison"
+          ],
+          "lacks": [
+            "Mountain"
+          ]
+        },
+        {
+          "tapped": "Boros Garrison"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Boros Garrison with no other land of yours returns itself",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Boros Garrison"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Boros Garrison"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Boros Garrison"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Island"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Boros Garrison taps for {R}{W}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Boros Garrison"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Boros Garrison"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1,
+            "W": 1,
+            "C": 0
+          }
+        },
+        {
+          "tapped": "Boros Garrison"
+        }
+      ]
+    },
+    {
+      "name": "Boros Garrison entered tapped: next turn it taps for {R}{W}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Boros Garrison"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Boros Garrison"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Mountain"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Boros Garrison"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1,
+            "W": 1,
+            "C": 0
+          }
+        },
+        {
+          "tapped": "Boros Garrison"
+        }
+      ]
+    }
+  ]
+}

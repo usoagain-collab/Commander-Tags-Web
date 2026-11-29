@@ -1,0 +1,198 @@
+{
+  "card": "5d998c09-7d89-4265-ada4-6d80cbf56dae",
+  "name": "Blind Obedience",
+  "tests": [
+    {
+      "name": "Blind Obedience: an opponent's creature enters tapped, their land doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Blind Obedience"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears",
+              "Forest"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears@1"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 4
+        }
+      ]
+    },
+    {
+      "name": "Blind Obedience: an opponent's artifact enters tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Blind Obedience"
+            ]
+          },
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Trinket@1"
+        }
+      ]
+    },
+    {
+      "name": "Blind Obedience extort: pay {W/B}, each opponent loses 1 and you gain 2",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Elvish Scout"
+            ],
+            "battlefield": [
+              "Blind Obedience",
+              "Forest",
+              "Plains"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Elvish Scout"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            39,
+            39
+          ]
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Elvish Scout"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Blind Obedience: extort declined changes nothing; your own creature enters untapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Elvish Scout"
+            ],
+            "battlefield": [
+              "Blind Obedience",
+              "Forest",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Elvish Scout"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        },
+        {
+          "tapped": "Elvish Scout",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

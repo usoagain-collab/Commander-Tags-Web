@@ -1,0 +1,198 @@
+{
+  "card": "352b64d2-2ae5-44ee-a64f-94932ef545d3",
+  "name": "Dread Return",
+  "tests": [
+    {
+      "name": "Dread Return: returns a creature card from your graveyard to the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dread Return"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Dread Return"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Dread Return"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Dread Return flashback: sacrifice three creatures, cast from the graveyard, then exiled",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Elvish Scout"
+            ],
+            "graveyard": [
+              "Dread Return",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Dread Return",
+          "via": "flashback"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears",
+            "Savannah Lions",
+            "Elvish Scout"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Savannah Lions",
+            "Elvish Scout"
+          ],
+          "count": 3
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Dread Return"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dread Return flashback: only two creatures to sacrifice, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Savannah Lions"
+            ],
+            "graveyard": [
+              "Dread Return",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Dread Return",
+          "via": "flashback"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Dread Return",
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ]
+        }
+      ]
+    }
+  ]
+}

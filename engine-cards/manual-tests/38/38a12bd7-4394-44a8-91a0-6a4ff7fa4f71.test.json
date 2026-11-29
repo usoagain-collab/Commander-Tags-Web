@@ -1,0 +1,297 @@
+{
+  "card": "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71",
+  "name": "Maze of Ith",
+  "tests": [
+    {
+      "name": "Maze of Ith untaps an attacker and prevents its combat damage to you",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Maze of Ith"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "check": [
+            {
+              "tapped": "Grizzly Bears"
+            }
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "activate": "Maze of Ith",
+          "ability": 0,
+          "seat": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears@1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Grizzly Bears",
+              "is": false
+            },
+            {
+              "tapped": "Maze of Ith"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Maze of Ith prevents damage dealt to and by the creature when it's blocked",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Maze of Ith",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "check": [
+            {
+              "tapped": "Grizzly Bears"
+            }
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "activate": "Maze of Ith",
+          "ability": 0,
+          "seat": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears@1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Hill Giant",
+              "Grizzly Bears@1"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "damage": "Grizzly Bears",
+          "is": 0
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Maze of Ith needs an attacking creature: none, so it can't be activated",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Maze of Ith"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Maze of Ith",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Maze of Ith",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "without Maze of Ith, the attacker deals its damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Maze of Ith"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            38,
+            40
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears"
+        }
+      ]
+    },
+    {
+      "name": "Maze of Ith has no mana ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Maze of Ith"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Maze of Ith"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Maze of Ith",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

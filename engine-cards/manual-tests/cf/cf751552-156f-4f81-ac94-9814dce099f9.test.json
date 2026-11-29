@@ -1,0 +1,220 @@
+{
+  "card": "cf751552-156f-4f81-ac94-9814dce099f9",
+  "name": "Strionic Resonator",
+  "tests": [
+    {
+      "name": "Strionic Resonator copies Soul Warden's trigger: gain 2",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Strionic Resonator",
+              "Soul Warden",
+              "Forest",
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "activate": "Strionic Resonator",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Soul Warden"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            40
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "tapped": "Strionic Resonator"
+        }
+      ]
+    },
+    {
+      "name": "Strionic Resonator can't copy a triggered ability an opponent controls",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Strionic Resonator",
+              "Forest",
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Soul Warden"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Strionic Resonator",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Strionic Resonator",
+          "is": false
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Strionic Resonator: {2} can't be paid without the mana (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Strionic Resonator",
+              "Soul Warden",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Strionic Resonator",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Soul Warden"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Strionic Resonator",
+          "is": false
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Strionic Resonator: a tapped one is refused",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              {
+                "card": "Strionic Resonator",
+                "tapped": true
+              },
+              "Soul Warden",
+              "Forest",
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "activate": "Strionic Resonator",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        }
+      ]
+    }
+  ]
+}

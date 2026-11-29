@@ -1,0 +1,102 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "726d9d2c-736a-4852-9938-a0f50d8fd89f",
+  "name": "Marionette Apprentice",
+  "oracleHash": "68313123288fd2cf",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "notes": "fabricate 1 (702.123a) written out: the language has no fabricate keyword; if it can't get the counter (gone), you make the Servo",
+          "when": {
+            "event": "enters",
+            "object": "self"
+          },
+          "effect": [
+            {
+              "if": {
+                "zoneOf": {
+                  "object": "self",
+                  "is": "battlefield"
+                }
+              },
+              "then": [
+                {
+                  "may": {
+                    "prompt": "Put a +1/+1 counter on it? (No: create a 1/1 Servo)",
+                    "do": [
+                      {
+                        "addCounters": {
+                          "kind": "+1/+1",
+                          "amount": 1,
+                          "on": "self"
+                        }
+                      }
+                    ],
+                    "as": "counter"
+                  }
+                },
+                {
+                  "if": {
+                    "not": "$counter"
+                  },
+                  "then": [
+                    {
+                      "createToken": "servo"
+                    }
+                  ]
+                }
+              ],
+              "else": [
+                {
+                  "createToken": "servo"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "dies",
+            "object": {
+              "type": [
+                "creature",
+                "artifact"
+              ],
+              "controller": "you",
+              "other": true
+            }
+          },
+          "effect": [
+            {
+              "loseLife": {
+                "amount": 1,
+                "players": "opponent"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "id": "servo",
+      "name": "Servo",
+      "types": [
+        "artifact",
+        "creature"
+      ],
+      "subtypes": [
+        "Servo"
+      ],
+      "colors": [],
+      "pt": [
+        1,
+        1
+      ]
+    }
+  ]
+}

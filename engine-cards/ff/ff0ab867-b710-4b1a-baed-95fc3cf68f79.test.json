@@ -1,0 +1,217 @@
+{
+  "card": "ff0ab867-b710-4b1a-baed-95fc3cf68f79",
+  "name": "Valakut Awakening // Valakut Stoneforge",
+  "tests": [
+    {
+      "name": "Valakut Awakening: two cards to the bottom, draw three",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Valakut Awakening",
+              "Forest",
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Valakut Awakening"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest",
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 3
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Island"
+          ],
+          "lacks": [
+            "Forest",
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "library",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Hill Giant"
+          ]
+        },
+        {
+          "librarySize": 9
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Valakut Awakening"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Valakut Awakening: putting back nothing still draws one",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Valakut Awakening",
+              "Forest"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Valakut Awakening"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": []
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Island"
+          ]
+        },
+        {
+          "librarySize": 9
+        }
+      ]
+    },
+    {
+      "name": "Valakut Stoneforge: played as a land, it enters tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Valakut Awakening"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Valakut Awakening",
+          "face": 1
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Valakut Stoneforge"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Valakut Stoneforge"
+        },
+        {
+          "face": "Valakut Stoneforge",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Valakut Stoneforge: after entering tapped, taps for {R} on the next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Valakut Awakening"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Valakut Awakening",
+          "face": 1
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "tapped": "Valakut Stoneforge",
+              "is": false
+            }
+          ]
+        },
+        {
+          "mana": "Valakut Stoneforge",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "tapped": "Valakut Stoneforge"
+        }
+      ]
+    }
+  ]
+}

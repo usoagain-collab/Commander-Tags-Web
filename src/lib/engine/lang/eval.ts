@@ -425,8 +425,11 @@ export function numberOf(s: GameState, ctx: EvalCtx, expr: Json | undefined): nu
     case "totalPower":
       // "the total power of creatures you control" (Ghalta): negative power counts as 0 here, as a sum of costs
       return objIds(objectsOf(s, ctx, arg)).reduce((n, id) => n + Math.max(0, charsOf(s, id)?.power ?? 0), 0);
-    case "greatestPower":
-      return objIds(objectsOf(s, ctx, arg)).reduce((n, id) => Math.max(n, charsOf(s, id)?.power ?? 0), 0);
+    case "greatestPower": {
+      // 0 with no creatures; otherwise the real greatest, which can be negative (Overwhelming Stampede's +X/+X)
+      const powers = objIds(objectsOf(s, ctx, arg)).map((id) => charsOf(s, id)?.power ?? 0);
+      return powers.length ? Math.max(...powers) : 0;
+    }
     case "add":
       return (arg as Json[]).reduce((n: number, x) => n + numberOf(s, ctx, x), 0);
     case "times":

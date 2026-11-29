@@ -1,0 +1,160 @@
+{
+  "card": "a3c8d817-7949-4dae-b9f5-f9d952479270",
+  "name": "Crypt Ghast",
+  "tests": [
+    {
+      "name": "Crypt Ghast: tapping a Swamp for mana adds an extra {B}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Crypt Ghast",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Swamp"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "Crypt Ghast: a Forest adds only its own {G}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Crypt Ghast",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Forest"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1,
+            "B": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Crypt Ghast extort: pay {W/B}, each opponent loses 1 and you gain that much",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Elvish Scout"
+            ],
+            "battlefield": [
+              "Crypt Ghast",
+              "Forest",
+              "Plains"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Elvish Scout"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "payOrNot",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "pay": "auto"
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            39,
+            39
+          ]
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Crypt Ghast extort: declining changes nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Elvish Scout"
+            ],
+            "battlefield": [
+              "Crypt Ghast",
+              "Forest",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Elvish Scout"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

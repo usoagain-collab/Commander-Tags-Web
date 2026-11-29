@@ -594,8 +594,10 @@ function answerDiscard(
   if (!picked.every((id) => d.candidates?.includes(id) && s0.zones.hand[d.seat].includes(id))) return refuse("you can only discard cards in your hand");
   let s = s0;
   for (const id of picked) {
-    [s] = moveObject(s, ev, id, "graveyard");
-    ev.push({ type: "discard", seat: d.seat, object: id });
+    let nid: ObjectId;
+    [s, nid] = moveObject(s, ev, id, "graveyard");
+    // the discarded card's new object (400.7), as card-effect discards report it, so "that card" finds it
+    ev.push({ type: "discard", seat: d.seat, object: nid });
   }
   return done(finishCleanup({ ...s, pendingDecision: null }, ev));
 }

@@ -1,0 +1,227 @@
+{
+  "card": "42bb7ea9-f6e4-4551-8d93-3b1eae84b865",
+  "name": "Clever Concealment",
+  "tests": [
+    {
+      "name": "Clever Concealment: phased-out permanents survive Wrath of God and phase back in on your next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Clever Concealment",
+              "Wrath of God"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears",
+              "Trinket"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Clever Concealment"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Wrath of God"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 1,
+              "has": [
+                "Hill Giant"
+              ]
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "lacks": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Clever Concealment: only nonland permanents you control can be targeted",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Clever Concealment"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears",
+              "Trinket"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Clever Concealment"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Trinket"
+              ],
+              "notChoices": [
+                "Plains",
+                "Hill Giant"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": []
+    },
+    {
+      "name": "Clever Concealment: convoke, two creatures pay for two of its mana",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Clever Concealment"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Clever Concealment"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "noEvent": "castRolledBack"
+        },
+        {
+          "tapped": "Savannah Lions"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Clever Concealment"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Clever Concealment: without enough mana or creatures the cast rolls back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Clever Concealment"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Clever Concealment"
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Clever Concealment"
+          ]
+        }
+      ]
+    }
+  ]
+}

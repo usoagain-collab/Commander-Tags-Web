@@ -1,0 +1,167 @@
+{
+  "card": "a1cc5e37-b09a-4b7f-afd5-77c1c35aa425",
+  "name": "Carrion Feeder",
+  "tests": [
+    {
+      "name": "Carrion Feeder: sacrifice a creature, put a +1/+1 counter on it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Carrion Feeder",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Carrion Feeder",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Carrion Feeder"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Carrion Feeder",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Carrion Feeder",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Carrion Feeder: can't block",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Carrion Feeder",
+              "Elvish Scout"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Elvish Scout"
+          ],
+          "notChoices": [
+            "Carrion Feeder"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Carrion Feeder: with nothing else, sacrificing itself works but the counter has nowhere to go",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Carrion Feeder"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Carrion Feeder",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Carrion Feeder"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Carrion Feeder"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

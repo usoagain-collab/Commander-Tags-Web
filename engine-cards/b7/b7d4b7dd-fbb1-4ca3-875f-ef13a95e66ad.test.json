@@ -1,0 +1,187 @@
+{
+  "card": "b7d4b7dd-fbb1-4ca3-875f-ef13a95e66ad",
+  "name": "Liquimetal Torque",
+  "tests": [
+    {
+      "name": "Liquimetal Torque taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Liquimetal Torque"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Liquimetal Torque",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Liquimetal Torque"
+        }
+      ]
+    },
+    {
+      "name": "Liquimetal Torque makes a nonland permanent an artifact until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Liquimetal Torque"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Liquimetal Torque",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "types": [
+                "Artifact",
+                "Creature"
+              ],
+              "subtypes": [
+                "Bear"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "types": [
+            "Creature"
+          ],
+          "notTypes": [
+            "Artifact"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Liquimetal Torque can't target a land",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Liquimetal Torque",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Charm Bauble",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Liquimetal Torque",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Charm Bauble"
+              ],
+              "notChoices": [
+                "Forest",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Charm Bauble",
+          "types": [
+            "Artifact",
+            "Enchantment"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Liquimetal Torque tapped: its ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Liquimetal Torque",
+                "tapped": true
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Liquimetal Torque",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "notTypes": [
+            "Artifact"
+          ]
+        }
+      ]
+    }
+  ]
+}
