@@ -1,0 +1,220 @@
+{
+  "card": "1b301478-b14f-4ef8-94e6-9647d582eabe",
+  "name": "Golgari Rot Farm",
+  "tests": [
+    {
+      "name": "enters tapped, returns another land you control to hand (not an opponent's)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Golgari Rot Farm"
+            ],
+            "battlefield": [
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Golgari Rot Farm"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Golgari Rot Farm"
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 0
+            },
+            {
+              "choices": [
+                "Forest",
+                "Golgari Rot Farm"
+              ],
+              "notChoices": [
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Golgari Rot Farm"
+          ],
+          "lacks": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Island"
+          ]
+        },
+        {
+          "tapped": "Golgari Rot Farm"
+        }
+      ]
+    },
+    {
+      "name": "with no other land it returns itself",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Golgari Rot Farm"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Golgari Rot Farm"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Golgari Rot Farm"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Island"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a tapped land can be returned too",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Golgari Rot Farm"
+            ],
+            "battlefield": [
+              {
+                "card": "Swamp",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Golgari Rot Farm"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Swamp"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Swamp"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Golgari Rot Farm"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "taps for {B}{G}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Golgari Rot Farm"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Golgari Rot Farm"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1,
+            "G": 1,
+            "C": 0
+          }
+        },
+        {
+          "tapped": "Golgari Rot Farm"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "2ef75cf3-30dc-4852-a6d1-1d6391fad022",
+  "name": "Forgotten Ancient",
+  "oracleHash": "953ab1d900685a2d",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "cast"
+          },
+          "optional": true,
+          "effect": [
+            {
+              "addCounters": {
+                "kind": "+1/+1",
+                "amount": 1,
+                "on": "self"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "upkeep",
+            "turnOf": "you"
+          },
+          "optional": true,
+          "effect": [
+            {
+              "if": {
+                "compare": [
+                  {
+                    "counters": {
+                      "on": "self",
+                      "kind": "+1/+1"
+                    }
+                  },
+                  ">",
+                  0
+                ]
+              },
+              "then": [
+                {
+                  "choose": {
+                    "select": {
+                      "type": "creature",
+                      "other": true
+                    },
+                    "count": {
+                      "min": 0
+                    },
+                    "prompt": "Choose creatures to move +1/+1 counters onto",
+                    "as": "dests"
+                  }
+                },
+                {
+                  "forEach": {
+                    "over": "$dests",
+                    "as": "dest",
+                    "do": [
+                      {
+                        "choose": {
+                          "number": {
+                            "min": 0,
+                            "max": {
+                              "counters": {
+                                "on": "self",
+                                "kind": "+1/+1"
+                              }
+                            }
+                          },
+                          "prompt": "How many +1/+1 counters to move onto this creature?",
+                          "as": "n"
+                        }
+                      },
+                      {
+                        "removeCounters": {
+                          "kind": "+1/+1",
+                          "amount": "$n",
+                          "on": "self"
+                        }
+                      },
+                      {
+                        "addCounters": {
+                          "kind": "+1/+1",
+                          "amount": "$n",
+                          "on": "$dest"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

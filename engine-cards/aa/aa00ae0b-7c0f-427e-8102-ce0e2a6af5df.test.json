@@ -1,0 +1,154 @@
+{
+  "card": "aa00ae0b-7c0f-427e-8102-ce0e2a6af5df",
+  "name": "Orzhov Basilica",
+  "tests": [
+    {
+      "name": "enters tapped, returns another land to hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Orzhov Basilica"
+            ],
+            "battlefield": [
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Orzhov Basilica"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Orzhov Basilica"
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 0
+            },
+            {
+              "choices": [
+                "Plains",
+                "Orzhov Basilica"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Orzhov Basilica"
+          ],
+          "lacks": [
+            "Plains"
+          ]
+        },
+        {
+          "tapped": "Orzhov Basilica"
+        }
+      ]
+    },
+    {
+      "name": "with no other land it returns itself",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Orzhov Basilica"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Orzhov Basilica"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Orzhov Basilica"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Island"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "taps for {W}{B}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Orzhov Basilica"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Orzhov Basilica"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "W": 1,
+            "B": 1,
+            "C": 0
+          }
+        }
+      ]
+    }
+  ]
+}

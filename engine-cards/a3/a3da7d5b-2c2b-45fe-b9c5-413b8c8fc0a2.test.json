@@ -1,0 +1,206 @@
+{
+  "card": "a3da7d5b-2c2b-45fe-b9c5-413b8c8fc0a2",
+  "name": "Academy Ruins",
+  "tests": [
+    {
+      "name": "taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Academy Ruins"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Academy Ruins"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "puts target Trinket from your graveyard on top of your library",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Academy Ruins",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Trinket",
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Forest"
+            ]
+          },
+          {
+            "graveyard": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Academy Ruins",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket@0"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket@0"
+          ]
+        },
+        {
+          "check": [
+            {
+              "tapped": "Academy Ruins"
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "top": [
+            "Trinket",
+            "Forest"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "lacks": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "can't target a card in an opponent's graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Academy Ruins",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "graveyard": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Academy Ruins",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Academy Ruins",
+          "is": false
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "an artifact creature card is an artifact card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Academy Ruins",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Ornithopter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Academy Ruins",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "top": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

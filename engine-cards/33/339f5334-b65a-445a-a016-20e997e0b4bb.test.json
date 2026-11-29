@@ -1,0 +1,238 @@
+{
+  "card": "339f5334-b65a-445a-a016-20e997e0b4bb",
+  "name": "Mistrise Village",
+  "tests": [
+    {
+      "name": "enters untapped with a Forest (a Mountain works the same), taps for {U}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mistrise Village"
+            ],
+            "battlefield": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Mistrise Village"
+        },
+        {
+          "mana": "Mistrise Village",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "only the next spell is protected: the second one can be countered",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mistrise Village",
+              "Island",
+              "Island",
+              "Forest",
+              "Forest"
+            ],
+            "hand": [
+              "Quick Thought",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Mana Leak"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mistrise Village",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Mana Leak",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Quick Thought"
+          ]
+        },
+        {
+          "event": "countered",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "enters tapped with neither (an opponent's Forest doesn't count)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mistrise Village"
+            ],
+            "battlefield": [
+              "Island",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest",
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Mistrise Village"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Mistrise Village"
+        }
+      ]
+    },
+    {
+      "name": "{U}, {T}: the next spell this turn can't be countered",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mistrise Village",
+              "Island",
+              "Forest",
+              "Forest"
+            ],
+            "hand": [
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Mana Leak"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mistrise Village",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "tapped": "Mistrise Village"
+            },
+            {
+              "tapped": "Island@0"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Mana Leak",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "noEvent": "countered"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Mana Leak"
+          ]
+        }
+      ]
+    }
+  ]
+}

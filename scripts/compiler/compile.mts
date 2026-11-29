@@ -9,10 +9,12 @@
 //   npm run compiler -- check --batch F   checks only the cards in a work packet, with every problem in full
 //   npm run compiler -- check [--push]    checks every card, writes engine-cards/report.json and prints the
 //                                         report; --push also upserts card_script_status (SUPABASE_DB_URL)
+//   npm run compiler -- tidy              after a batch: work/*.manual.json into manual.json, manual cards'
+//                                         tests to manual-tests/
 //   npm run compiler -- api [N]           writer and tester passes through the Anthropic API (ANTHROPIC_API_KEY);
 //                                         not for use until David approves the API bill (docs/engine-terms.md)
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { buildPool, oracleSource, type ManualRecord, type Printed, type QueueEntry } from "../../src/lib/engine/compiler/catalog.ts";
 import { checkCard, formatReport, report, type CardResult } from "../../src/lib/engine/compiler/check.ts";
@@ -174,15 +176,46 @@ async function check(args: string[]) {
   }
 }
 
+/**
+ * After a batch: adds the writers' work/*.manual.json records to manual.json, and moves the tester's games for manual cards to manual-tests/, kept for when the
+ * missing blocks land. A manual card's script, if one was left behind, is removed.
+ */
+function tidy() {
+  const manualFile = join(ROOT, "manual.json");
+  const manual: ManualRecord[] = readJson(manualFile, []);
+  const byId = new Map(manual.map((m) => [m.oracleId, m]));
+  const work = join(ROOT, "work");
+  for (const f of existsSync(work) ? readdirSync(work).filter((x) => x.endsWith(".manual.json")).sort() : []) {
+    for (const m of readJson<ManualRecord[]>(join(work, f), [])) byId.set(m.oracleId, m);
+  }
+  let moved = 0;
+  for (const m of byId.values()) {
+    const dir = join(ROOT, m.oracleId.slice(0, 2));
+    const script = join(dir, `${m.oracleId}.json`);
+    const test = join(dir, `${m.oracleId}.test.json`);
+    if (existsSync(test)) {
+      const to = join(ROOT, "manual-tests", m.oracleId.slice(0, 2));
+      mkdirSync(to, { recursive: true });
+      renameSync(test, join(to, `${m.oracleId}.test.json`));
+      moved++;
+    }
+    if (existsSync(script)) rmSync(script);
+  }
+  const out = [...byId.values()].sort((a, b) => a.name.localeCompare(b.name));
+  writeJson(manualFile, out);
+  console.log(`manual.json: ${out.length} cards; ${moved} test files moved to manual-tests/`);
+}
+
 const [cmd, ...rest] = process.argv.slice(2);
 const commands: Record<string, (a: string[]) => unknown> = {
   export: exportCards,
   next,
   check,
+  tidy,
   api: async (a) => (await import("./api-runner.mts")).runApi(a),
 };
 if (!commands[cmd]) {
-  console.log("Usage: npm run compiler -- export [N] | export --from <file> | next [N] | check [--push] | api [N]");
+  console.log("Usage: npm run compiler -- export [N] | export --from <file> | next [N] | check [--push] | tidy | api [N]");
   process.exit(1);
 }
 await commands[cmd](rest);

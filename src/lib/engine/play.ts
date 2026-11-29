@@ -463,6 +463,8 @@ export function nextCastStep(s: GameState, ev: GameEvent[]): GameState {
   const parts = costPartsOf(s, c, o);
   if (c.costObjects === undefined) {
     const need = costChoice(s, c, parts);
+    // Too few objects to sacrifice, discard or exile: the cost can't be paid, so the cast rolls back (601.2h).
+    if (need && need.kind === "chooseObjects" && (need.candidates?.length ?? 0) < (need.min ?? 0)) return rollback(s, ev, `nothing to ${need.purpose === "crew" ? "crew with" : "pay the cost with"}`);
     if (need) return ask(s, need);
     return nextCastStep({ ...s, casting: { ...c, costObjects: [] } }, ev);
   }

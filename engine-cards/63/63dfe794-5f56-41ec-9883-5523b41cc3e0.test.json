@@ -1,0 +1,177 @@
+{
+  "card": "63dfe794-5f56-41ec-9883-5523b41cc3e0",
+  "name": "Arena of Glory",
+  "tests": [
+    {
+      "name": "enters untapped with a Mountain, taps for {R}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Arena of Glory"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Arena of Glory"
+        },
+        {
+          "mana": "Arena of Glory",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "enters tapped without a Mountain (an opponent's doesn't count)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Arena of Glory"
+            ],
+            "battlefield": [
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Arena of Glory"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Arena of Glory"
+        }
+      ]
+    },
+    {
+      "name": "{R}, {T}, exert: add {R}{R}; a creature spell paid with it gains haste",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Arena of Glory",
+              "Mountain"
+            ],
+            "hand": [
+              "Goblin Raider"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Mountain"
+        },
+        {
+          "mana": "Arena of Glory",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "R": 2
+              }
+            },
+            {
+              "tapped": "Arena of Glory"
+            }
+          ]
+        },
+        {
+          "cast": "Goblin Raider"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Goblin Raider"
+          ]
+        },
+        {
+          "keywords": "Goblin Raider",
+          "has": [
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "exerted, it doesn't untap during your next untap step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Arena of Glory",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Mountain"
+        },
+        {
+          "mana": "Arena of Glory",
+          "ability": 1
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "turn": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "tapped": "Arena of Glory"
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

@@ -26,7 +26,7 @@ const manual: ManualRecord[] = JSON.parse(readFileSync(join(ROOT, "manual.json")
 const manualById = new Map(manual.map((m) => [m.oracleId, m]));
 
 const files = readdirSync(ROOT, { withFileTypes: true })
-  .filter((d) => d.isDirectory())
+  .filter((d) => d.isDirectory() && /^[0-9a-f]{2}$/.test(d.name))
   .flatMap((d) => readdirSync(join(ROOT, d.name)).map((f) => join(ROOT, d.name, f)));
 const scriptFiles = files.filter((f) => f.endsWith(".json") && !f.endsWith(".test.json"));
 const testFiles = files.filter((f) => f.endsWith(".test.json"));

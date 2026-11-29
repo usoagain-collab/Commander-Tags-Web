@@ -212,7 +212,7 @@ function matchEvent(s: GameState, ctx: EvalCtx, w: Record<string, any>, p: Propo
       const o = obj(s, p.object);
       const controller = p.created ? o.controller : p.opts.controller ?? o.controller;
       // 614.12: the object is checked as it would exist on the battlefield ("permanents enter tapped")
-      const there = o.zone === "battlefield" ? s : setObj(s, asEntering(o, p));
+      const there = o.zone === "battlefield" ? s : onBattlefield(s, asEntering(o, p));
       if (!objectIs(there, ctx, p.object, w.object)) return null;
       if (w.controller !== undefined && !playerIs(ctx, controller, w.controller)) return null;
       return { object: [{ o: p.object }], player: [{ p: controller }] };
@@ -260,6 +260,12 @@ function bindings(w: JsonObject, hit: Record<string, Val>): Record<string, Val> 
 
 const rankOf = (w: Json, self: boolean) => (self ? 0 : JSON.stringify(w ?? null).includes('"copyOf"') ? 2 : 4);
 
+/** A look-ahead state with `o` on the battlefield, so layer effects from other permanents reach it (614.12). */
+function onBattlefield(s: GameState, o: GameObject): GameState {
+  const t = setObj(s, o);
+  return t.zones.battlefield.includes(o.id) ? t : { ...t, zones: { ...t.zones, battlefield: [...t.zones.battlefield, o.id] } };
+}
+
 /** An object as it would be on the battlefield (614.12: its own "as this enters" abilities apply as it moves). */
 function asEntering(o: GameObject, p: Extract<ProposedEvent, { kind: "move" }>): GameObject {
   return { ...o, zone: "battlefield", status: freshStatus(p.opts.upFace ?? 0), controller: p.opts.controller ?? o.controller };
@@ -273,7 +279,12 @@ function candidates(s: GameState, p: ProposedEvent): Candidate[] {
   const consider = (o: GameObject, zone: ZoneName, asItEnters: boolean) => {
     if (!mayReplace(o.def)) return;
     // On the battlefield, the abilities it has after layers (Humility can take a replacement away); elsewhere, printed.
-    const list = zone === "battlefield" && !asItEnters && maybeObj(s, o.id) ? chars(s, o.id).abilities : printedAbilities(o);
+    // As it enters (614.12), the abilities it will have there, after other permanents' effects (Blood Moon, Humility).
+    const list = asItEnters
+      ? chars(onBattlefield(s, o), o.id).abilities
+      : zone === "battlefield" && maybeObj(s, o.id)
+        ? chars(s, o.id).abilities
+        : printedAbilities(o);
     for (const { ability: a, face, index } of list) {
       if (a.kind !== "replacement") continue;
       const w = a.replaces as JsonObject;
