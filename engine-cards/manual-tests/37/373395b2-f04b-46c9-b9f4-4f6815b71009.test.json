@@ -1,0 +1,216 @@
+{
+  "card": "373395b2-f04b-46c9-b9f4-4f6815b71009",
+  "name": "Moonsilver Key",
+  "tests": [
+    {
+      "name": "Moonsilver Key: {1}, {T}, sacrifice: offers artifacts with mana abilities (Sol Ring, Arcane Signet) and basic lands (Forest), not Trinket, Grizzly Bears or Evolving Wilds; Sol Ring to hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Moonsilver Key",
+              "Island"
+            ],
+            "library": [
+              "Trinket",
+              "Sol Ring",
+              "Grizzly Bears",
+              "Forest",
+              "Evolving Wilds",
+              "Arcane Signet"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Moonsilver Key",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Sol Ring",
+                "Arcane Signet",
+                "Forest"
+              ],
+              "notChoices": [
+                "Trinket",
+                "Grizzly Bears",
+                "Evolving Wilds"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Sol Ring"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Sol Ring"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Moonsilver Key"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 5
+        },
+        {
+          "tapped": "Island"
+        },
+        {
+          "event": "reveal"
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Moonsilver Key with nothing that qualifies in the library (Trinket, Grizzly Bears, Evolving Wilds) finds nothing but is still sacrificed",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Moonsilver Key",
+              "Island"
+            ],
+            "library": [
+              "Trinket",
+              "Grizzly Bears",
+              "Evolving Wilds"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Moonsilver Key",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Moonsilver Key"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Moonsilver Key: a tapped Key can't be activated",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Moonsilver Key",
+                "tapped": true
+              },
+              "Island"
+            ],
+            "library": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Moonsilver Key",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Moonsilver Key"
+          ]
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Moonsilver Key with no mana for {1}: rolled back, the Key stays untapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Moonsilver Key"
+            ],
+            "library": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Moonsilver Key",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Moonsilver Key"
+          ]
+        },
+        {
+          "tapped": "Moonsilver Key",
+          "is": false
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

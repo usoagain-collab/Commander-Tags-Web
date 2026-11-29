@@ -1,0 +1,273 @@
+{
+  "card": "f0ab7166-9fcf-46e5-af2c-b7f628db4789",
+  "name": "Golgari Charm",
+  "tests": [
+    {
+      "name": "Golgari Charm mode 1: all creatures -1/-1 until end of turn; seat 0's Savannah Lions and seat 1's Elvish Scout die, Hill Giant is 2/2 then 3/3 next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Golgari Charm"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Forest",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Elvish Scout",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Golgari Charm"
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Hill Giant",
+              "power": 2,
+              "toughness": 2
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Savannah Lions",
+            "Golgari Charm"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Golgari Charm mode 2: destroy target enchantment (seat 1's Charm Bauble; Trinket and Grizzly Bears not offered)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Golgari Charm"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Charm Bauble",
+              "Trinket",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Golgari Charm"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Charm Bauble"
+              ],
+              "notChoices": [
+                "Trinket",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket",
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Golgari Charm mode 3: regenerated Grizzly Bears survives Lightning Bolt, tapped with no damage",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Golgari Charm",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Forest",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Golgari Charm"
+        },
+        {
+          "modes": [
+            2
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "damage": "Grizzly Bears",
+          "is": 0
+        },
+        {
+          "event": "regenerated"
+        }
+      ]
+    },
+    {
+      "name": "Golgari Charm mode 3 regenerates only seat 0's creatures: seat 1's Grizzly Bears dies to Lightning Bolt",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Golgari Charm",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Forest",
+              "Mountain",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Golgari Charm"
+        },
+        {
+          "modes": [
+            2
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "noEvent": "regenerated"
+        }
+      ]
+    }
+  ]
+}

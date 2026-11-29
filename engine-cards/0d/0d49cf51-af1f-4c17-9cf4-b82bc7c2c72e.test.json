@@ -1,0 +1,218 @@
+{
+  "card": "0d49cf51-af1f-4c17-9cf4-b82bc7c2c72e",
+  "name": "Traverse the Outlands",
+  "tests": [
+    {
+      "name": "Traverse the Outlands: X = greatest power you control (3): three basic lands onto the battlefield tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Traverse the Outlands"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Hill Giant",
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Island",
+              "Swamp",
+              "Mountain",
+              "Hill Giant",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Traverse the Outlands"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Island",
+                "Swamp",
+                "Mountain",
+                "Plains"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Island",
+            "Swamp",
+            "Mountain"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Island",
+            "Swamp",
+            "Mountain"
+          ],
+          "count": 10
+        },
+        {
+          "tapped": "Island"
+        },
+        {
+          "tapped": "Swamp"
+        },
+        {
+          "tapped": "Mountain"
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Traverse the Outlands: an opponent's bigger creature doesn't count; X = 2 limits the search",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Traverse the Outlands"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Island",
+              "Swamp",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Traverse the Outlands"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "choose": [
+              "Island",
+              "Swamp",
+              "Mountain"
+            ]
+          }
+        },
+        {
+          "choose": [
+            "Island",
+            "Swamp"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Island",
+            "Swamp"
+          ],
+          "lacks": [
+            "Mountain"
+          ],
+          "count": 8
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Traverse the Outlands with no creatures: X = 0, no lands",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Traverse the Outlands"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Island",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Traverse the Outlands"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": []
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Traverse the Outlands"
+          ]
+        }
+      ]
+    }
+  ]
+}

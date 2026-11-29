@@ -1,0 +1,285 @@
+{
+  "card": "5f3f68b5-8c6a-4181-bb8a-9c73967d198a",
+  "name": "Glen Elendra Archmage",
+  "tests": [
+    {
+      "name": "Glen Elendra Archmage {U}, sacrifice: counters the opponent's Slow Thought, then persist returns it as a 1/1 with a -1/-1 counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Glen Elendra Archmage",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Slow Thought"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Slow Thought"
+        },
+        {
+          "pass": true
+        },
+        {
+          "activate": "Glen Elendra Archmage",
+          "ability": 0,
+          "seat": 0
+        },
+        {
+          "targets": [
+            "Slow Thought"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 3
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Glen Elendra Archmage"
+              ]
+            },
+            {
+              "tapped": "Island"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Slow Thought"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Glen Elendra Archmage"
+          ]
+        },
+        {
+          "counters": "Glen Elendra Archmage",
+          "kind": "-1/-1",
+          "is": 1
+        },
+        {
+          "chars": "Glen Elendra Archmage",
+          "power": 1,
+          "toughness": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Glen Elendra Archmage with a -1/-1 counter already: sacrificed, it stays in the graveyard (persist doesn't return it)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Glen Elendra Archmage",
+                "counters": {
+                  "-1/-1": 1
+                }
+              },
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Slow Thought"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Slow Thought"
+        },
+        {
+          "pass": true
+        },
+        {
+          "activate": "Glen Elendra Archmage",
+          "ability": 0,
+          "seat": 0
+        },
+        {
+          "targets": [
+            "Slow Thought"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Glen Elendra Archmage"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Slow Thought"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Glen Elendra Archmage"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Glen Elendra Archmage can't counter a creature spell (Grizzly Bears): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Glen Elendra Archmage",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "pass": true
+        },
+        {
+          "activate": "Glen Elendra Archmage",
+          "ability": 0,
+          "seat": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Glen Elendra Archmage"
+          ]
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Glen Elendra Archmage without {U}: rolled back, still on the battlefield; it has flying",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Glen Elendra Archmage",
+              "Forest"
+            ]
+          },
+          {
+            "hand": [
+              "Slow Thought"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Slow Thought"
+        },
+        {
+          "pass": true
+        },
+        {
+          "activate": "Glen Elendra Archmage",
+          "ability": 0,
+          "seat": 0
+        },
+        {
+          "targets": [
+            "Slow Thought"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Glen Elendra Archmage"
+          ]
+        },
+        {
+          "keywords": "Glen Elendra Archmage",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    }
+  ]
+}

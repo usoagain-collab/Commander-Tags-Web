@@ -1,0 +1,182 @@
+{
+  "card": "c9d8c983-2845-42e6-b6b8-bf7cf2729b23",
+  "name": "Shore Up",
+  "tests": [
+    {
+      "name": "Shore Up: your tapped creature gets +1/+1, hexproof, and untaps",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Shore Up"
+            ],
+            "battlefield": [
+              "Island",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Shore Up"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "hexproof"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Shore Up: an opponent's Lightning Bolt can't target the creature after",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Shore Up"
+            ],
+            "battlefield": [
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Shore Up"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "player:0"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "decision": "chooseTargets",
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Shore Up's bonus and hexproof end at end of turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Shore Up"
+            ],
+            "battlefield": [
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Shore Up"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "hexproof"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,236 @@
+{
+  "card": "7d95e72a-461e-4993-a190-847466a4b17c",
+  "name": "Gwenna, Eyes of Gaea",
+  "tests": [
+    {
+      "name": "Gwenna, Eyes of Gaea taps for two mana in any combination ({G}{U})",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gwenna, Eyes of Gaea"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Gwenna, Eyes of Gaea",
+          "ability": 0,
+          "bundle": "{G}{U}"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1,
+            "U": 1
+          }
+        },
+        {
+          "tapped": "Gwenna, Eyes of Gaea"
+        }
+      ]
+    },
+    {
+      "name": "Gwenna's {G}{G} casts Grizzly Bears (a creature spell)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Gwenna, Eyes of Gaea"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Gwenna, Eyes of Gaea",
+          "ability": 0,
+          "bundle": "{G}{G}"
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gwenna's mana can't be spent on Trinket (not a creature spell): the cast rolls back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              "Gwenna, Eyes of Gaea"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Gwenna, Eyes of Gaea",
+          "ability": 0,
+          "bundle": "{G}{G}"
+        },
+        {
+          "cast": "Trinket"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Gwenna: casting Big Colossus (power 7) puts a +1/+1 counter on Gwenna and untaps it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Big Colossus"
+            ],
+            "battlefield": [
+              "Gwenna, Eyes of Gaea",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Gwenna, Eyes of Gaea",
+          "ability": 0,
+          "bundle": "{U}{U}"
+        },
+        {
+          "cast": "Big Colossus"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            },
+            {
+              "tapped": "Gwenna, Eyes of Gaea"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Gwenna, Eyes of Gaea",
+          "is": false
+        },
+        {
+          "counters": "Gwenna, Eyes of Gaea",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Gwenna, Eyes of Gaea",
+          "power": 3,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "Gwenna: casting Hill Giant (power 3) doesn't trigger; a tapped Gwenna can't tap for mana",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              {
+                "card": "Gwenna, Eyes of Gaea",
+                "tapped": true
+              },
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "mana": "Gwenna, Eyes of Gaea",
+            "ability": 0,
+            "bundle": "{G}{G}"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Gwenna, Eyes of Gaea"
+        },
+        {
+          "counters": "Gwenna, Eyes of Gaea",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "pool": {
+            "G": 0
+          }
+        }
+      ]
+    }
+  ]
+}

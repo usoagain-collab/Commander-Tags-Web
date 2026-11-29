@@ -1,0 +1,241 @@
+{
+  "card": "92b91910-9b65-4421-8eef-a33793161089",
+  "name": "Molten Duplication",
+  "tests": [
+    {
+      "name": "Molten Duplication: the token copy of your creature is also an artifact (only it can be Disenchanted)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Molten Duplication"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Disenchant"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Molten Duplication"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "count": 4
+            }
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Disenchant"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "count": 1
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 3
+        },
+        {
+          "chars": "Grizzly Bears",
+          "notTypes": [
+            "Artifact"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Molten Duplication: the token has haste and attacks; it's sacrificed at the next end step",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Molten Duplication"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Molten Duplication"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 3
+        },
+        {
+          "chars": "Grizzly Bears",
+          "notTypes": [
+            "Artifact"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Molten Duplication copies a noncreature artifact you control",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Molten Duplication"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Trinket"
+            ]
+          },
+          {
+            "battlefield": [
+              "Charm Bauble"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Molten Duplication"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket"
+              ],
+              "notChoices": [
+                "Charm Bauble",
+                "Mountain"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ],
+          "count": 4
+        },
+        {
+          "event": "tokenCreated"
+        }
+      ]
+    }
+  ]
+}

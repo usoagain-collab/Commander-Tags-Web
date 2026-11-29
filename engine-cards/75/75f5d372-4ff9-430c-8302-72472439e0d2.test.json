@@ -1,0 +1,192 @@
+{
+  "card": "75f5d372-4ff9-430c-8302-72472439e0d2",
+  "name": "Blood Money",
+  "tests": [
+    {
+      "name": "Blood Money destroys all creatures; you create a tapped Treasure for each, yours and theirs",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Blood Money"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Savannah Lions",
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Blood Money"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant",
+            "Savannah Lions"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ],
+          "count": 10
+        },
+        {
+          "tapped": "Treasure"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ],
+          "count": 1
+        },
+        {
+          "event": "tokenCreated"
+        }
+      ]
+    },
+    {
+      "name": "Blood Money: destroyed creature tokens (Elspeth's Soldiers) make no Treasure",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Blood Money"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Elspeth, Sun's Champion",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Elspeth, Sun's Champion",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Soldier"
+              ],
+              "count": 12
+            }
+          ]
+        },
+        {
+          "cast": "Blood Money"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure",
+            "Elspeth, Sun's Champion"
+          ],
+          "lacks": [
+            "Soldier",
+            "Grizzly Bears"
+          ],
+          "count": 9
+        }
+      ]
+    },
+    {
+      "name": "Blood Money with no creatures: nothing happens",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Blood Money"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Blood Money"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 7
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    }
+  ]
+}

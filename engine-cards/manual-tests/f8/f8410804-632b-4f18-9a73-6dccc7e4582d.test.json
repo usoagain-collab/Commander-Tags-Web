@@ -1,0 +1,259 @@
+{
+  "card": "f8410804-632b-4f18-9a73-6dccc7e4582d",
+  "name": "Kazuul's Fury // Kazuul's Cliffs",
+  "tests": [
+    {
+      "name": "Kazuul's Fury: sacrifice Hill Giant with two +1/+1 counters, 5 damage to seat 1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Kazuul's Fury"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              {
+                "card": "Hill Giant",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Kazuul's Fury"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Hill Giant",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Kazuul's Fury"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kazuul's Fury: sacrifice Savannah Lions (power 2) to kill seat 1's Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Kazuul's Fury"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Kazuul's Fury"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "choose": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kazuul's Fury with no creature to sacrifice is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Kazuul's Fury"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Kazuul's Fury"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Kazuul's Fury"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Kazuul's Cliffs (back face) enters tapped, then taps for {R} on seat 0's next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Kazuul's Fury"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Kazuul's Fury",
+          "face": 1
+        },
+        {
+          "check": [
+            {
+              "tapped": "Kazuul's Cliffs"
+            },
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Kazuul's Cliffs"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Kazuul's Cliffs",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "tapped": "Kazuul's Cliffs"
+        }
+      ]
+    }
+  ]
+}

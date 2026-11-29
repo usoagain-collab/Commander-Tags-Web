@@ -1,0 +1,149 @@
+{
+  "card": "eb23aed0-c450-4e57-96f2-2866dceca004",
+  "name": "Jin-Gitaxias, Core Augur",
+  "tests": [
+    {
+      "name": "Jin-Gitaxias, Core Augur: at your end step, draw seven cards",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Jin-Gitaxias, Core Augur"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 7
+        },
+        {
+          "librarySize": 3
+        }
+      ]
+    },
+    {
+      "name": "Jin-Gitaxias: the opponent's maximum hand size is 0, so they discard everything at cleanup; you keep 7 (no end-step draw on their turn)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Jin-Gitaxias, Core Augur"
+            ]
+          },
+          {
+            "hand": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0,
+          "seat": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 4
+        },
+        {
+          "handSize": 8,
+          "seat": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "turn": {
+            "seat": 0,
+            "number": 3
+          }
+        }
+      ]
+    },
+    {
+      "name": "Jin-Gitaxias has flash: cast on the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Jin-Gitaxias, Core Augur"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Jin-Gitaxias, Core Augur"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Jin-Gitaxias, Core Augur"
+          ]
+        },
+        {
+          "turn": {
+            "seat": 1
+          }
+        }
+      ]
+    }
+  ]
+}

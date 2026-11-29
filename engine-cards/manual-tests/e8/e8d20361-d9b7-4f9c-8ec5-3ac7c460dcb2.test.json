@@ -1,0 +1,214 @@
+{
+  "card": "e8d20361-d9b7-4f9c-8ec5-3ac7c460dcb2",
+  "name": "Horizon Explorer",
+  "tests": [
+    {
+      "name": "Horizon Explorer: Barren Moor (enters tapped) enters untapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Barren Moor"
+            ],
+            "battlefield": [
+              "Horizon Explorer"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Barren Moor"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Barren Moor",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Horizon Explorer: the opponent's Barren Moor still enters tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Horizon Explorer"
+            ]
+          },
+          {
+            "hand": [
+              "Barren Moor"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "play": "Barren Moor"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Barren Moor",
+          "is": true
+        }
+      ]
+    },
+    {
+      "name": "Horizon Explorer: attacking a player with two creatures makes one Lander token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Horizon Explorer",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Horizon Explorer": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Lander"
+          ],
+          "count": 3
+        },
+        {
+          "chars": "Lander",
+          "types": [
+            "Artifact"
+          ]
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "Horizon Explorer: the Lander fetches a basic land, which enters untapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Horizon Explorer",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Swamp",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Horizon Explorer": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "activate": "Lander",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Swamp",
+                "Island"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Swamp"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Swamp"
+          ],
+          "lacks": [
+            "Lander"
+          ]
+        },
+        {
+          "tapped": "Swamp",
+          "is": false
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    }
+  ]
+}

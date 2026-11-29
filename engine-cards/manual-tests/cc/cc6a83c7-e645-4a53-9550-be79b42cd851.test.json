@@ -1,0 +1,252 @@
+{
+  "card": "cc6a83c7-e645-4a53-9550-be79b42cd851",
+  "name": "Loyal Warhound",
+  "tests": [
+    {
+      "name": "Loyal Warhound enters while the opponent has more lands: fetches the Plains tapped and shuffles",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Loyal Warhound"
+            ],
+            "battlefield": [
+              "Treasure",
+              "Island"
+            ],
+            "library": [
+              "Island",
+              "Plains",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "mana": "Treasure",
+          "color": "W"
+        },
+        {
+          "cast": "Loyal Warhound"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Plains"
+              ],
+              "notChoices": [
+                "Island",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Loyal Warhound",
+            "Plains",
+            "Island"
+          ],
+          "count": 3
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Loyal Warhound: no trigger when the opponent has the same number of lands (1 each)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Loyal Warhound"
+            ],
+            "battlefield": [
+              "Treasure",
+              "Island"
+            ],
+            "library": [
+              "Island",
+              "Plains",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "mana": "Treasure",
+          "color": "W"
+        },
+        {
+          "cast": "Loyal Warhound"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Loyal Warhound"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Loyal Warhound: opponent has more lands but no Plains in the library: finds nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Loyal Warhound"
+            ],
+            "battlefield": [
+              "Treasure",
+              "Island"
+            ],
+            "library": [
+              "Island",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "mana": "Treasure",
+          "color": "W"
+        },
+        {
+          "cast": "Loyal Warhound"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Loyal Warhound"
+          ],
+          "count": 2
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Loyal Warhound has vigilance: it attacks without tapping",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Loyal Warhound"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Loyal Warhound": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Loyal Warhound",
+          "is": false
+        },
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    }
+  ]
+}

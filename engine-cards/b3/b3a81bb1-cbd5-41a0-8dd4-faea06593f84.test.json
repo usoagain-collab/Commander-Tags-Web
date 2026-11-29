@@ -1,0 +1,179 @@
+{
+  "card": "b3a81bb1-cbd5-41a0-8dd4-faea06593f84",
+  "name": "Relic of Sauron",
+  "tests": [
+    {
+      "name": "Relic of Sauron taps for {U}{R}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Relic of Sauron"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Relic of Sauron",
+          "ability": 0,
+          "bundle": "{U}{R}"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1,
+            "R": 1,
+            "B": 0,
+            "G": 0
+          }
+        },
+        {
+          "tapped": "Relic of Sauron"
+        }
+      ]
+    },
+    {
+      "name": "Relic of Sauron taps for {B}{B} but not for green",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Relic of Sauron"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Relic of Sauron",
+            "ability": 0,
+            "bundle": "{G}{U}"
+          }
+        },
+        {
+          "mana": "Relic of Sauron",
+          "ability": 0,
+          "bundle": "{B}{B}"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 2,
+            "G": 0,
+            "U": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Relic of Sauron {3}, {T}: draw Grizzly Bears and Hill Giant, then discard Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Relic of Sauron",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Relic of Sauron",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            },
+            {
+              "handSize": 2
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "tapped": "Relic of Sauron"
+        }
+      ]
+    },
+    {
+      "name": "Relic of Sauron: the draw ability can't be activated while the Relic is tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Relic of Sauron",
+                "tapped": true
+              },
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Relic of Sauron",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    }
+  ]
+}

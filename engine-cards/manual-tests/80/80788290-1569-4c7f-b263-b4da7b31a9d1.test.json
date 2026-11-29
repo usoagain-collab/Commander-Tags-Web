@@ -1,0 +1,347 @@
+{
+  "card": "80788290-1569-4c7f-b263-b4da7b31a9d1",
+  "name": "Grenzo, Havoc Raiser",
+  "tests": [
+    {
+      "name": "Grenzo, Havoc Raiser deals combat damage: goad mode makes seat 1's Grizzly Bears attack on its next turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grenzo, Havoc Raiser"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grenzo, Havoc Raiser": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseModes"
+          }
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears@1"
+              ],
+              "notChoices": [
+                "Grenzo, Havoc Raiser"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears@1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                38
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {}
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            38,
+            38
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears@1"
+        }
+      ]
+    },
+    {
+      "name": "Grenzo, Havoc Raiser: Hill Giant's combat damage exiles seat 1's top card (Sky Drake); seat 0 casts it with Mountains in main 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grenzo, Havoc Raiser",
+              "Hill Giant",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "library": [
+              "Sky Drake",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseModes"
+          }
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Sky Drake"
+              ]
+            },
+            {
+              "librarySize": 3,
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "cast": "Sky Drake@1"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Sky Drake"
+          ]
+        },
+        {
+          "chars": "Sky Drake",
+          "controller": 0
+        },
+        {
+          "tapped": "Mountain"
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Grenzo, Havoc Raiser: the exiled Sky Drake can't be cast after that turn ends",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grenzo, Havoc Raiser",
+              "Hill Giant",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "library": [
+              "Sky Drake",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseModes"
+          }
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "number": 3
+              }
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Sky Drake"
+          },
+          "is": false
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Sky Drake"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Grenzo, Havoc Raiser doesn't trigger when the opponent's Grizzly Bears deals combat damage to seat 0",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grenzo, Havoc Raiser"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            38,
+            40
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

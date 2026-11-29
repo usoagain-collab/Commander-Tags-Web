@@ -1,0 +1,127 @@
+{
+  "card": "3f6f4c98-ed7e-4fb1-8bfe-4210a39f77f2",
+  "name": "Unstoppable Plan",
+  "tests": [
+    {
+      "name": "Unstoppable Plan: at seat 0's end step, the attacking Grizzly Bears and tapped Sol Ring untap; the tapped Forest and seat 1's tapped Hill Giant don't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Unstoppable Plan",
+              "Grizzly Bears",
+              {
+                "card": "Sol Ring",
+                "tapped": true
+              },
+              {
+                "card": "Forest",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "tapped": "Grizzly Bears"
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "tapped": "Sol Ring",
+          "is": false
+        },
+        {
+          "tapped": "Forest",
+          "is": true
+        },
+        {
+          "tapped": "Hill Giant",
+          "is": true
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Unstoppable Plan doesn't trigger at seat 1's end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Unstoppable Plan",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": true
+        }
+      ]
+    }
+  ]
+}

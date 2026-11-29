@@ -1,0 +1,243 @@
+{
+  "card": "8ed932ff-986c-4592-ad70-53b3fac80d69",
+  "name": "Nurturing Peatland",
+  "tests": [
+    {
+      "name": "Nurturing Peatland: {T}, pay 1 life adds {B}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nurturing Peatland"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Nurturing Peatland",
+          "ability": 0,
+          "color": "B"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1,
+            "G": 0
+          }
+        },
+        {
+          "life": [
+            39,
+            40
+          ]
+        },
+        {
+          "tapped": "Nurturing Peatland"
+        }
+      ]
+    },
+    {
+      "name": "Nurturing Peatland: {T}, pay 1 life adds {G}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nurturing Peatland"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Nurturing Peatland",
+          "ability": 0,
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1,
+            "B": 0
+          }
+        },
+        {
+          "life": [
+            39,
+            40
+          ]
+        },
+        {
+          "tapped": "Nurturing Peatland"
+        }
+      ]
+    },
+    {
+      "name": "Nurturing Peatland: {1}, {T}, sacrifice it: draw a card, no life paid",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nurturing Peatland",
+              "Swamp"
+            ],
+            "library": [
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Nurturing Peatland",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Nurturing Peatland"
+              ]
+            },
+            {
+              "stack": 1
+            },
+            {
+              "tapped": "Swamp"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Swamp"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Nurturing Peatland: the draw ability needs {1} from another source: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nurturing Peatland"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Nurturing Peatland",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Nurturing Peatland"
+          ]
+        },
+        {
+          "tapped": "Nurturing Peatland",
+          "is": false
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Nurturing Peatland: while tapped, neither its mana ability nor its draw ability can be used",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Nurturing Peatland",
+                "tapped": true
+              },
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Nurturing Peatland",
+            "ability": 0
+          }
+        },
+        {
+          "refused": {
+            "mana": "Nurturing Peatland",
+            "ability": 0,
+            "color": "B"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Nurturing Peatland"
+          ]
+        },
+        {
+          "tapped": "Swamp",
+          "is": false
+        },
+        {
+          "life": 40
+        }
+      ]
+    }
+  ]
+}

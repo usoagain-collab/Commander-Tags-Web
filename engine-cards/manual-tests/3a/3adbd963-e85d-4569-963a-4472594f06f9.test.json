@@ -1,0 +1,361 @@
+{
+  "card": "3adbd963-e85d-4569-963a-4472594f06f9",
+  "name": "Woe Strider",
+  "tests": [
+    {
+      "name": "Woe Strider enters: creates a 0/1 white Goat creature token",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Woe Strider"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Woe Strider"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Goat",
+          "power": 0,
+          "toughness": 1,
+          "colors": [
+            "W"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Goat"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Woe Strider",
+            "Goat"
+          ],
+          "count": 5
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "Woe Strider: sacrifice another creature (Grizzly Bears) to scry 1; Woe Strider itself isn't offered",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Woe Strider",
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Woe Strider",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Woe Strider"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "arrange",
+              "purpose": "scry"
+            }
+          ]
+        },
+        {
+          "arrange": {
+            "bottom": [
+              "Hill Giant"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "bottom": "Hill Giant"
+        },
+        {
+          "top": [
+            "Island",
+            "Island"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Woe Strider"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Woe Strider alone (the opponent's Grizzly Bears can't be sacrificed): the sacrifice ability rolls back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Woe Strider"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Woe Strider",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Woe Strider"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Woe Strider escapes from the graveyard for {3}{B}{B} and four other cards, with two +1/+1 counters, and makes a Goat",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Woe Strider",
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Woe Strider",
+          "via": "escape"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "notChoices": [
+                "Woe Strider"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Island",
+            "Island",
+            "Island",
+            "Island"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Woe Strider",
+            "Goat"
+          ]
+        },
+        {
+          "counters": "Woe Strider",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Woe Strider",
+          "power": 5,
+          "toughness": 4
+        },
+        {
+          "zone": "exile",
+          "count": 4
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Woe Strider's escape needs {3}{B}{B}: with four Swamps the cast rolls back",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Woe Strider",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Woe Strider",
+          "via": "escape"
+        },
+        {
+          "choose": [
+            "Island",
+            "Island",
+            "Island",
+            "Island"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Woe Strider"
+          ],
+          "count": 5
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

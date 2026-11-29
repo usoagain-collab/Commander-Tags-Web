@@ -1,0 +1,224 @@
+{
+  "card": "17b29350-4f37-4552-8192-4856b15345f9",
+  "name": "Smuggler's Share",
+  "tests": [
+    {
+      "name": "Smuggler's Share: seat 1 draws 3 on their turn (draw step + Night's Whisper); at seat 1's end step seat 0 draws one card and makes no Treasure",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Smuggler's Share"
+            ]
+          },
+          {
+            "hand": [
+              "Night's Whisper"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Night's Whisper",
+          "seat": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "handSize": 0,
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "handSize": 3,
+          "seat": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1,
+          "lacks": [
+            "Treasure"
+          ]
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Smuggler's Share: seat 1 has two lands enter (Forest played, Forest from Rampant Growth) and draws only one; seat 0 gets one Treasure and no card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Smuggler's Share"
+            ]
+          },
+          {
+            "hand": [
+              "Forest",
+              "Rampant Growth"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Island",
+              "Forest",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "play": "Forest",
+          "seat": 1
+        },
+        {
+          "cast": "Rampant Growth",
+          "seat": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 1,
+              "count": 4
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ],
+          "count": 2
+        },
+        {
+          "handSize": 0,
+          "seat": 0
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "Smuggler's Share ignores its controller: seat 0 drawing two (Night's Whisper) and playing a land gives nothing at seat 0's end step",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Night's Whisper",
+              "Forest"
+            ],
+            "battlefield": [
+              "Smuggler's Share",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Night's Whisper"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "play": "Forest"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2,
+          "seat": 0
+        },
+        {
+          "librarySize": 8,
+          "seat": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4,
+          "lacks": [
+            "Treasure"
+          ]
+        }
+      ]
+    }
+  ]
+}

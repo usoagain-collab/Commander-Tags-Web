@@ -1,0 +1,308 @@
+{
+  "card": "bcfe1653-e602-4d38-abe7-bfcc7f203f9d",
+  "name": "Foreboding Landscape",
+  "tests": [
+    {
+      "name": "Foreboding Landscape enters untapped and taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Foreboding Landscape"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Foreboding Landscape"
+        },
+        {
+          "mana": "Foreboding Landscape",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Foreboding Landscape"
+        }
+      ]
+    },
+    {
+      "name": "Foreboding Landscape {T}, sacrifice: a basic Swamp, Forest or Island onto the battlefield tapped, then shuffle",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Foreboding Landscape"
+            ],
+            "library": [
+              "Plains",
+              "Mountain",
+              "Grizzly Bears",
+              "Forest",
+              "Swamp",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Foreboding Landscape",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Foreboding Landscape"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "search"
+            },
+            {
+              "choices": [
+                "Forest",
+                "Swamp",
+                "Island"
+              ],
+              "notChoices": [
+                "Plains",
+                "Mountain",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Forest"
+        },
+        {
+          "librarySize": 5
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Foreboding Landscape: with only Plains and Mountain in the library it finds nothing but is still sacrificed",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Foreboding Landscape"
+            ],
+            "library": [
+              "Plains",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Foreboding Landscape",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Foreboding Landscape"
+          ]
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Foreboding Landscape tapped: its sacrifice ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Foreboding Landscape",
+                "tapped": true
+              }
+            ],
+            "library": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Foreboding Landscape",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Foreboding Landscape"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Foreboding Landscape cycling {B}{G}{U} from hand: discard it, draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Foreboding Landscape"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Forest",
+              "Island"
+            ],
+            "library": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Foreboding Landscape",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Foreboding Landscape"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Swamp"
+        },
+        {
+          "tapped": "Forest"
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Foreboding Landscape cycling can't be paid without {U} (Swamp, Forest, Forest): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Foreboding Landscape"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Foreboding Landscape",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Foreboding Landscape"
+          ]
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "tapped": "Swamp",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

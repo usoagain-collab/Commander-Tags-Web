@@ -1,0 +1,165 @@
+{
+  "card": "27a1f42c-0b86-4609-9609-1fa9cab7e7c9",
+  "name": "Profane Tutor",
+  "tests": [
+    {
+      "name": "Profane Tutor has no mana cost: it can't be cast from hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Profane Tutor"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Profane Tutor"
+          },
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Profane Tutor suspended with one time counter: cast free next upkeep, search a card to hand",
+      "setup": {
+        "seats": [
+          {
+            "exile": [
+              {
+                "card": "Profane Tutor",
+                "counters": {
+                  "time": 1
+                }
+              }
+            ],
+            "library": [
+              "Hill Giant",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseObjects"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "upkeep"
+              }
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Profane Tutor"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Forest",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Profane Tutor"
+          ]
+        },
+        {
+          "zone": "exile",
+          "lacks": [
+            "Profane Tutor"
+          ]
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Profane Tutor with two time counters: one comes off in your upkeep, it stays exiled",
+      "setup": {
+        "seats": [
+          {
+            "exile": [
+              {
+                "card": "Profane Tutor",
+                "counters": {
+                  "time": 2
+                }
+              }
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Profane Tutor",
+          "kind": "time",
+          "is": 1
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Profane Tutor"
+          ]
+        }
+      ]
+    }
+  ]
+}
