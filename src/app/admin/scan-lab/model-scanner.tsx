@@ -13,6 +13,8 @@ import { DECIDE, judge, type Look, type Verdict } from "@/lib/scan/model/decide"
 import { loadScanner, scannerBase, SCANNER_VERSION, type Scanner } from "@/lib/scan/model/runtime";
 import { MODEL_RESULTS_KEY, modelResultsText, readModelResults, summarizeModel, type CaptureMeta, type ModelResult } from "@/lib/scan/model/results";
 import { searchCards, type Printing } from "@/lib/scan/pipeline";
+import { printingCandidates } from "@/lib/scan/model/printing";
+import { flattenGray, pictureGray, runPrintingStep } from "@/lib/scan/model/printing-browser";
 import { findTorchCamera, hasTorch, setTorch as setTorchOn } from "@/lib/scan/torch";
 
 type Phase = "idle" | "loading" | "scanning" | "result";
@@ -23,6 +25,13 @@ interface Shot {
   corners: [number, number][] | null;
   present: number;
 }
+// The printing step: among the winning artwork's printings, which one (compares the corner, copyright and frame
+// with each printing's Scryfall picture; src/lib/scan/model/printing.ts).
+type PrintStep =
+  | { state: "running"; count: number }
+  | { state: "done"; pick: CatalogPrinting; margin: number; ms: number; count: number }
+  | { state: "failed"; message: string };
+
 interface Truth {
   id: string;
   face: number;
@@ -56,6 +65,8 @@ export function ModelScanner() {
   const [copied, setCopied] = useState(false);
   const [torch, setTorch] = useState<boolean | null>(null); // light on / off; null = no camera open
   const [lightNote, setLightNote] = useState<string | null>(null);
+  const [printStep, setPrintStep] = useState<PrintStep | null>(null);
+  const printJobRef = useRef(0);
 
   const scannerRef = useRef<Scanner | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -176,6 +187,44 @@ export function ModelScanner() {
     ctx.fill();
   };
 
+  // Same-art printings look alike to the fingerprint; compare the kept frames with each printing's picture.
+  const checkPrinting = useCallback((scanner: Scanner, v: Verdict) => {
+    const job = ++printJobRef.current;
+    const cat = scanner.catalog;
+    const cands = printingCandidates(printingsOfArt(cat, v.hits[0].art, v.sims).map((r) => printingAt(cat, r)));
+    if (cands.length < 2) {
+      setPrintStep(null);
+      return;
+    }
+    let photos: Float32Array[];
+    try {
+      // copy the pixels now: the kept frames are dropped when the next scan starts
+      photos = shotsRef.current.filter((s) => s.corners).map((s) => flattenGray(s.bitmap, s.w, s.h, s.corners!));
+    } catch (e) {
+      setPrintStep({ state: "failed", message: e instanceof Error ? e.message : String(e) });
+      return;
+    }
+    if (!photos.length) {
+      setPrintStep(null);
+      return;
+    }
+    setPrintStep({ state: "running", count: cands.length });
+    void (async () => {
+      try {
+        const templates = await Promise.all(cands.map((c) => pictureGray(printingImage(c.id, c.face, "normal"))));
+        const answer = await runPrintingStep(photos, templates);
+        if (job !== printJobRef.current) return;
+        if ("error" in answer) throw new Error(answer.error);
+        const pick = cands[answer.pick.best];
+        setPrintStep({ state: "done", pick, margin: answer.pick.margin, ms: answer.ms, count: cands.length });
+        // follow the check unless David already tapped another printing
+        if (v.sure) setChosen((c) => (c && c.id === cands[0].id && c.face === cands[0].face ? fromCatalog(pick) : c));
+      } catch (e) {
+        if (job === printJobRef.current) setPrintStep({ state: "failed", message: e instanceof Error ? e.message : String(e) });
+      }
+    })();
+  }, []);
+
   const loop = useCallback(async () => {
     const video = videoRef.current;
     const scanner = scannerRef.current;
@@ -243,13 +292,14 @@ export function ModelScanner() {
         beep(v.sure);
         setVerdict(v);
         setChosen(v.sure ? fromCatalog(best) : null);
+        checkPrinting(scanner, v);
         setFound(null);
         setQuery("");
         setPhase("result");
         break;
       }
     }
-  }, [resetCard]);
+  }, [resetCard, checkPrinting]);
 
   const startScanning = useCallback((waitClear = false) => {
     waitClearRef.current = waitClear;
@@ -257,6 +307,8 @@ export function ModelScanner() {
     setVerdict(null);
     setChosen(null);
     setNote("");
+    printJobRef.current++;
+    setPrintStep(null);
     setPhase("scanning");
     runningRef.current = true;
     void loop();
@@ -299,12 +351,14 @@ export function ModelScanner() {
     draw(null, 1, 1, false);
   };
 
-  const guess = verdict && scannerRef.current ? printingAt(scannerRef.current.catalog, verdict.hits[0].rows[0]) : null;
+  const pictureGuess = verdict && scannerRef.current ? printingAt(scannerRef.current.catalog, verdict.hits[0].rows[0]) : null;
+  const guess = printStep?.state === "done" ? printStep.pick : pictureGuess;
 
   const record = async () => {
     const scanner = scannerRef.current;
     if (!scanner || !verdict || !guess || !chosen) return;
     const rightCard = guess.oracleId === chosen.oracleId;
+    const step = printStep?.state === "done" ? printStep : null;
     const rightPrinting = guess.id === chosen.id && guess.face === chosen.face;
     let saved = false;
     if (save && shotsRef.current.length) {
@@ -342,6 +396,8 @@ export function ModelScanner() {
       runMs: runs[Math.floor(runs.length / 2)] ?? 0,
       backend: scanner.backend,
       saved,
+      pictureGuess: pictureGuess?.id,
+      printingMs: step ? Math.round(step.ms) : undefined,
     };
     const next = [...results, row];
     setResults(next);
@@ -406,6 +462,16 @@ export function ModelScanner() {
           <p className={`text-sm font-semibold ${verdict.sure ? "text-green-400" : "text-amber-300"}`}>
             {verdict.sure ? "Sure" : "Not sure"}: {guess.name} ({guess.set.toUpperCase()} {guess.number}) · ahead by {verdict.gap.toFixed(3)} · {verdict.frames} frames
           </p>
+          {printStep && (
+            <p className="mt-1 text-sm opacity-80" role="status">
+              {printStep.state === "running" && `Checking which of ${printStep.count} printings of this art it is…`}
+              {printStep.state === "done" &&
+                `Printing check: ${printStep.pick.set.toUpperCase()} ${printStep.pick.number} of ${printStep.count} printings (ahead by ${printStep.margin.toFixed(3)}, ${(printStep.ms / 1000).toFixed(1)} s)${
+                  pictureGuess && printStep.pick.row !== pictureGuess.row ? `; the picture alone said ${pictureGuess.set.toUpperCase()} ${pictureGuess.number}` : ""
+                }`}
+              {printStep.state === "failed" && `Printing check failed: ${printStep.message}`}
+            </p>
+          )}
           <p className="mt-1 text-sm opacity-75">Tap the printing you scanned{chosen ? `: ${chosen.name} (${chosen.set.toUpperCase()} ${chosen.number})` : ""}.</p>
 
           <h3 className="eyebrow mt-3">Best guess and its other printings</h3>
