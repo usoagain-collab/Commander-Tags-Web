@@ -27,10 +27,26 @@ export function replay(log: GameLog, onEvent?: (e: GameEvent) => void): GameStat
   const start = createGame(log.setup);
   start.events.forEach((e) => onEvent?.(e));
   let s = start.state;
-  for (const { seat, action } of log.actions) {
+  for (const { seat, action } of effectiveActions(log.actions)) {
     const r = step(s, seat, action);
     r.events.forEach((e) => onEvent?.(e));
     s = r.state;
   }
   return s;
 }
+
+/**
+ * The actions that make up the game now: a rewind (session.ts) drops every action after the point it went
+ * back to, so `{ kind: "rewind", toAction: n }` keeps the first n of the actions before it.
+ */
+export function effectiveActions(actions: LoggedAction[]): LoggedAction[] {
+  const out: LoggedAction[] = [];
+  for (const a of actions) {
+    if (a.action.kind === "rewind") out.length = Math.max(0, Math.min(out.length, a.action.toAction));
+    else out.push(a);
+  }
+  return out;
+}
+
+/** Did this game use a rewind? Such games are marked, and the deck lab and stats never count them (engine-design.md section 7). */
+export const usedRewind = (log: GameLog) => log.actions.some((a) => a.action.kind === "rewind");

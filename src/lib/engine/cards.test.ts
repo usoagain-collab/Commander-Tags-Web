@@ -69,6 +69,6 @@ describe("special actions (116.2)", () => {
     const s = stacked([deckOf([FOREST, 20]), deckOf([FOREST, 20])]);
     expect(step(s, 0, { kind: "special", special: "foretell" }).error).toMatch(/not yet: Foretell \(116.2h\)/);
     expect(step(s, 0, { kind: "activate", object: s.zones.hand[0][0], ability: 0 }).error).toMatch(/no such ability/);
-    expect(step(s, 0, { kind: "rewind", toAction: 0 }).error).toMatch(/PR 5/);
+    expect(step(s, 0, { kind: "rewind", toAction: 0 }).error).toMatch(/session/); // PR 5: undo goes through session.ts
   });
 });

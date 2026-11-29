@@ -2,6 +2,7 @@
 // sorcery, and one card of each multi-face layout PR 1 handles. Oracle ids here are made up.
 
 import { face } from "./cards";
+import omoDeck from "./fixtures/omo-deck.json";
 import type { CardDef, FaceDef, Layout } from "./types";
 
 const card = (oracleId: string, layout: Layout, ...faces: FaceDef[]): CardDef => ({ oracleId, layout, faces, script: null });
@@ -247,3 +248,27 @@ export const SWAPPER = scripted("Test Swap", "Sorcery", "{3}", [
 
 /** Layer cards for random games (PR 4c). */
 export const LAYER_CARDS: CardDef[] = [ANTHEM, HUMBLER, OPAL, MOON, SWAMP_MAKER, THIEF_AURA, BORROW, PUMP, FROG, SWITCH, ECHO, MIMIC, SWAPPER];
+
+// ---------------------------------------------------------------- PR 5: a real deck with no scripts
+
+
+type OmoRow = [string, string, string, string, string, string?, string?];
+
+function printedCard([name, layout, cost, typeLine, text, power, toughness]: OmoRow): CardDef {
+  const names = name.split(" // ");
+  const costs = cost.split(" // ");
+  const types = typeLine.split(" // ");
+  const texts = text.split(" // ");
+  const faces = names.map((n, i) =>
+    face({ name: n, typeLine: types[i] ?? types[0], manaCost: costs[i] ? costs[i] : null, oracleText: texts[i] ?? "", ...(i === 0 ? { power: power ?? null, toughness: toughness ?? null } : {}) }),
+  );
+  return { oracleId: `omo-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`, layout: layout as Layout, faces, script: null };
+}
+
+/** The Omo test deck (fixtures/omo-deck.json) with no scripts at all: 99 cards and the commander, every card a manual card. */
+export function omoManualDeck(): { commander: CardDef; deck: CardDef[]; distinct: CardDef[] } {
+  const commander = printedCard(omoDeck.commander as OmoRow);
+  const distinct = (omoDeck.cards as unknown as [number, ...OmoRow][]).map(([, ...row]) => printedCard(row));
+  const deck = (omoDeck.cards as unknown as [number, ...OmoRow][]).flatMap(([n], i) => Array<CardDef>(n).fill(distinct[i]));
+  return { commander, deck, distinct };
+}
