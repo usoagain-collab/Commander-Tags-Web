@@ -1,0 +1,230 @@
+{
+  "card": "311a449d-dc74-46e6-9a47-6a597931f736",
+  "name": "Consecrated Sphinx",
+  "tests": [
+    {
+      "name": "Consecrated Sphinx: an opponent draws in their draw step, you may draw two",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Consecrated Sphinx"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "yesNo"
+          }
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo",
+              "seat": 0
+            },
+            {
+              "turn": {
+                "seat": 1,
+                "step": "draw"
+              }
+            }
+          ]
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2,
+          "seat": 0
+        },
+        {
+          "handSize": 1,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Consecrated Sphinx: the draw can be declined",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Consecrated Sphinx"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "yesNo"
+          }
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0,
+          "seat": 0
+        },
+        {
+          "handSize": 1,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Consecrated Sphinx: your own draws don't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Night's Whisper"
+            ],
+            "battlefield": [
+              "Consecrated Sphinx",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Night's Whisper"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 2,
+          "seat": 0
+        },
+        {
+          "life": [
+            38,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Consecrated Sphinx: an opponent drawing two cards triggers it twice",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sign in Blood"
+            ],
+            "battlefield": [
+              "Consecrated Sphinx",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sign in Blood"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "orderTriggers",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "default": true
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 4,
+          "seat": 0
+        },
+        {
+          "handSize": 2,
+          "seat": 1
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Consecrated Sphinx has flying",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Consecrated Sphinx"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "keywords": "Consecrated Sphinx",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "chars": "Consecrated Sphinx",
+          "power": 4,
+          "toughness": 6
+        }
+      ]
+    }
+  ]
+}

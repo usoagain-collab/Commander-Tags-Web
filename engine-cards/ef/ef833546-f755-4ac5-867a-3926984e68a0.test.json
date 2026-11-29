@@ -1,0 +1,256 @@
+{
+  "card": "ef833546-f755-4ac5-867a-3926984e68a0",
+  "name": "Archaeomancer's Map",
+  "tests": [
+    {
+      "name": "Archaeomancer's Map enters: up to two basic Plains to your hand, then shuffle",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Archaeomancer's Map"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "library": [
+              "Plains",
+              "Island",
+              "Plains",
+              "Forest",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Archaeomancer's Map"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Plains"
+              ],
+              "notChoices": [
+                "Island",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains",
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Archaeomancer's Map: an opponent pulling ahead on lands lets you put a land from hand onto the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mountain",
+              "Forest",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Archaeomancer's Map",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "play": "Forest",
+          "seat": 1
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Mountain",
+                "Forest"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Mountain"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mountain"
+          ],
+          "count": 5
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Grizzly Bears"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Archaeomancer's Map: no trigger when the opponent only ties you on lands",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mountain"
+            ],
+            "battlefield": [
+              "Archaeomancer's Map",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "play": "Forest",
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Mountain"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Archaeomancer's Map: your own land entering doesn't trigger",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mountain",
+              "Forest"
+            ],
+            "battlefield": [
+              "Archaeomancer's Map"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Mountain"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        }
+      ]
+    }
+  ]
+}

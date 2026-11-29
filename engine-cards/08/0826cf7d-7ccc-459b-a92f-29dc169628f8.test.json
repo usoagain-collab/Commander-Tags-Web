@@ -1,0 +1,281 @@
+{
+  "card": "0826cf7d-7ccc-459b-a92f-29dc169628f8",
+  "name": "Muddle the Mixture",
+  "tests": [
+    {
+      "name": "Muddle the Mixture: counters an instant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Muddle the Mixture"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Muddle the Mixture"
+        },
+        {
+          "targets": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Muddle the Mixture: a creature spell isn't a legal target",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Muddle the Mixture"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Muddle the Mixture"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Muddle the Mixture"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Muddle the Mixture transmute {1}{U}{U}: discard it, find a card with mana value 2",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Muddle the Mixture"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Hill Giant",
+              "Grizzly Bears",
+              "Quick Thought",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Muddle the Mixture",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Muddle the Mixture"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Quick Thought",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "event": "reveal"
+        }
+      ]
+    },
+    {
+      "name": "Muddle the Mixture transmute: only as a sorcery",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Muddle the Mixture"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "Muddle the Mixture",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Muddle the Mixture"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Muddle the Mixture transmute: {1}{U}{U} can't be paid with two lands",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Muddle the Mixture"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Muddle the Mixture",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Muddle the Mixture"
+          ]
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    }
+  ]
+}

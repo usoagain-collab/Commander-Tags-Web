@@ -1,0 +1,193 @@
+{
+  "card": "ac8fba34-512c-4f24-999a-ab72f1ce4acb",
+  "name": "Life from the Loam",
+  "tests": [
+    {
+      "name": "Life from the Loam returns up to three land cards from your graveyard to your hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Life from the Loam"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Forest",
+              "Mountain",
+              "Plains",
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "graveyard": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Life from the Loam"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Mountain",
+                "Plains",
+                "Swamp"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Mountain",
+            "Plains",
+            "Swamp"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Mountain",
+            "Plains",
+            "Swamp"
+          ]
+        },
+        {
+          "handSize": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Grizzly Bears",
+            "Life from the Loam"
+          ],
+          "count": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Island"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Life from the Loam with zero targets still resolves",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Life from the Loam"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Life from the Loam"
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Life from the Loam",
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Life from the Loam dredge 3: instead of the draw, mill three and return it to hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Forest"
+            ],
+            "graveyard": [
+              "Life from the Loam"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "draw"
+          }
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Life from the Loam"
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 3
+        },
+        {
+          "librarySize": 7
+        }
+      ],
+      "pending": "how dredge's replacement is offered at the draw isn't known to the tester"
+    }
+  ]
+}

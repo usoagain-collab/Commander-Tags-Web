@@ -1,0 +1,176 @@
+{
+  "card": "d64e9152-ef24-4394-aeb0-9c3befc56549",
+  "name": "Altar of Dementia",
+  "tests": [
+    {
+      "name": "Altar of Dementia: sacrifice Hill Giant, target player mills 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Altar of Dementia",
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Altar of Dementia",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            },
+            {
+              "choices": [
+                "Hill Giant",
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Altar of Dementia"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 7,
+          "seat": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 3
+        },
+        {
+          "librarySize": 10,
+          "seat": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Altar of Dementia: uses the power the creature had with its counters (last known)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Altar of Dementia",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Altar of Dementia",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 6,
+          "seat": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "name": "Altar of Dementia: no creature to sacrifice, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Altar of Dementia",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Altar of Dementia",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "librarySize": 10,
+          "seat": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

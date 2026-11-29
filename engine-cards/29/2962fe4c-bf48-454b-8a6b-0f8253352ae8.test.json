@@ -1,0 +1,242 @@
+{
+  "card": "2962fe4c-bf48-454b-8a6b-0f8253352ae8",
+  "name": "Spelunking",
+  "tests": [
+    {
+      "name": "Spelunking: draw, then put a land from hand onto the battlefield; it enters untapped even if it would enter tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Spelunking",
+              "Savai Triome"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Spelunking"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Savai Triome"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Savai Triome"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Savai Triome"
+          ]
+        },
+        {
+          "tapped": "Savai Triome",
+          "is": false
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Spelunking: a Cave put onto the battlefield this way gains you 4 life",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Spelunking",
+              "Urza's Cave"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Spelunking"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Urza's Cave"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Urza's Cave"
+          ]
+        },
+        {
+          "life": [
+            44,
+            40
+          ]
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Spelunking: a non-Cave land gains no life; you may also put none",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Spelunking",
+              "Forest"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Spelunking"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": []
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        },
+        {
+          "handSize": 2
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Spelunking: lands you play enter untapped; an opponent's don't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Savai Triome"
+            ],
+            "battlefield": [
+              "Spelunking"
+            ]
+          },
+          {
+            "hand": [
+              "Savai Triome"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Savai Triome"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Savai Triome@0",
+              "is": false
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "play": "Savai Triome"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Savai Triome@1",
+          "is": true
+        }
+      ]
+    }
+  ]
+}

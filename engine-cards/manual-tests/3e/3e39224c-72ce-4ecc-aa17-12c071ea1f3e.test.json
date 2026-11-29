@@ -1,0 +1,190 @@
+{
+  "card": "3e39224c-72ce-4ecc-aa17-12c071ea1f3e",
+  "name": "Krosan Grip",
+  "tests": [
+    {
+      "name": "Krosan Grip: destroys an artifact",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Krosan Grip"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Sol Ring"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Krosan Grip"
+        },
+        {
+          "targets": [
+            "Sol Ring"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Sol Ring"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Krosan Grip"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Krosan Grip split second: no spells or non-mana abilities in response, mana abilities are fine",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Krosan Grip"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "hand": [
+              "Counterspell"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Mind Stone",
+              "Charm Bauble"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Krosan Grip"
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "cast": "Counterspell"
+          }
+        },
+        {
+          "refused": {
+            "activate": "Mind Stone",
+            "ability": 0
+          }
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "U": 1
+              },
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Counterspell"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Mind Stone"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Krosan Grip: only artifacts and enchantments",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Krosan Grip"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Trinket",
+              "Charm Bauble",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Krosan Grip"
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Trinket",
+            "Charm Bauble"
+          ],
+          "notChoices": [
+            "Grizzly Bears",
+            "Island"
+          ]
+        }
+      ]
+    }
+  ]
+}

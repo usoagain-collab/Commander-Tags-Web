@@ -1,0 +1,170 @@
+{
+  "card": "ce19962d-94f9-4b2b-b668-963c0acce308",
+  "name": "Borne Upon a Wind",
+  "tests": [
+    {
+      "name": "Borne Upon a Wind: draw a card, then cast a creature as though it had flash later this turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Borne Upon a Wind",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Borne Upon a Wind"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "handSize": 2
+            },
+            {
+              "librarySize": 9
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Island"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Borne Upon a Wind: no flash while it is still on the stack",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Borne Upon a Wind",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Borne Upon a Wind"
+        },
+        {
+          "refused": {
+            "cast": "Grizzly Bears"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Borne Upon a Wind: cast on an opponent's turn, your creature can be cast that turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Borne Upon a Wind",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Borne Upon a Wind"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "turn": {
+            "seat": 1
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,259 @@
+{
+  "card": "e3955573-3db5-490e-903e-65e0172a9202",
+  "name": "Hammer of Nazahn",
+  "tests": [
+    {
+      "name": "Hammer of Nazahn enters: may attach it to a creature you control, +2/+0 and indestructible",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hammer of Nazahn"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hammer of Nazahn"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Savannah Lions"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Hammer of Nazahn",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 2
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hammer of Nazahn: another Equipment entering may be attached too",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Greaves"
+            ],
+            "battlefield": [
+              "Hammer of Nazahn",
+              "Island",
+              "Island",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Greaves"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Lightning Greaves",
+          "to": "Savannah Lions"
+        },
+        {
+          "attached": "Hammer of Nazahn",
+          "to": null
+        }
+      ]
+    },
+    {
+      "name": "Hammer of Nazahn: the equipped creature survives lethal damage",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Grizzly Bears",
+              {
+                "card": "Hammer of Nazahn",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "damage": "Grizzly Bears",
+          "is": 3
+        }
+      ]
+    },
+    {
+      "name": "Hammer of Nazahn equip {4}, and without {4} it's rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hammer of Nazahn",
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hammer of Nazahn",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Hammer of Nazahn",
+          "to": null
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Hammer of Nazahn equip {4} attaches it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hammer of Nazahn",
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hammer of Nazahn",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Hammer of Nazahn",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 2
+        }
+      ]
+    }
+  ]
+}

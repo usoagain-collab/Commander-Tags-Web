@@ -685,13 +685,15 @@ const HANDLERS: Record<string, Handler> = {
     return { s };
   },
 
-  addMana(s, ev, ctx, a, answer) {
+  addMana(s, ev, ctx, a, asked) {
     const seat = seatOf(s, ctx, a.player) ?? ctx.controller;
     let bundle: ManaType[];
     if (typeof a.mana === "string") bundle = bundleOf(a.mana);
     else {
       const colors: ManaType[] = a.mana.anyColor !== undefined ? COLORS : a.mana.oneOf;
       const n = a.mana.anyColor !== undefined ? numberOf(s, ctx, a.mana.anyColor) : a.mana.amount === undefined ? 1 : numberOf(s, ctx, a.mana.amount);
+      // a choice with one way to answer is made for you: "add {B} for each ..." asks nothing
+      const answer = colors.length === 1 ? { color: colors[0] } : asked;
       if (!answer) {
         return {
           s,

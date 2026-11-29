@@ -1,0 +1,191 @@
+{
+  "card": "c68faebc-b2cd-461b-b93e-e1fcd4816810",
+  "name": "Midnight Clock",
+  "tests": [
+    {
+      "name": "Midnight Clock: {T} adds {U}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Midnight Clock"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Midnight Clock"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Midnight Clock: {2}{U} puts an hour counter on it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Midnight Clock",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Midnight Clock",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Midnight Clock",
+          "kind": "hour",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Midnight Clock: an hour counter at each upkeep, the opponent's too",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Midnight Clock"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Midnight Clock",
+              "kind": "hour",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Midnight Clock",
+          "kind": "hour",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "Midnight Clock: the twelfth counter shuffles hand and graveyard in, draws seven, exiles it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              {
+                "card": "Midnight Clock",
+                "counters": {
+                  "hour": 11
+                }
+              },
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Midnight Clock",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 7
+        },
+        {
+          "librarySize": 5
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Midnight Clock"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Midnight Clock"
+          ]
+        }
+      ]
+    }
+  ]
+}

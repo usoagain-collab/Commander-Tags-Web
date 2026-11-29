@@ -1,0 +1,253 @@
+{
+  "card": "713f16db-95ec-479e-a48c-7a69f7668d7f",
+  "name": "Void Rend",
+  "tests": [
+    {
+      "name": "Void Rend destroys target nonland permanent (an artifact); lands aren't offered",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Void Rend"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Grizzly Bears",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Void Rend"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket",
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Forest",
+                "Plains"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears",
+            "Forest"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Void Rend"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Void Rend destroys an enchantment",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Void Rend"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Charm Bauble"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Void Rend"
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Charm Bauble"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Void Rend can't be countered: Counterspell resolves but Void Rend still destroys",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Void Rend"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island",
+              "Swamp"
+            ]
+          },
+          {
+            "hand": [
+              "Counterspell"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Void Rend"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Counterspell",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Void Rend"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "zone": "graveyard",
+              "seat": 1,
+              "has": [
+                "Counterspell"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant",
+            "Counterspell"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Void Rend"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Void Rend with only lands to target: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Void Rend"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Void Rend"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Void Rend"
+          ]
+        }
+      ]
+    }
+  ]
+}
