@@ -30,7 +30,7 @@ const TPL_PLAY = 4;
 const MIN_DIFFER = 0.05;
 const BOTTOM_BAND = 0.86;
 const BOTTOM_SHARE = 0.7;
-export const PRINTING_MAX_CANDIDATES = 8;
+export const PRINTING_MAX_CANDIDATES = 12; // 8 left out the right printing of much-reprinted cards (David's phone batch, Nov 29, 2026)
 
 // A gray picture, values 0..1, row by row.
 export interface Gray {

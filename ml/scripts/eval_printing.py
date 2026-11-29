@@ -40,7 +40,7 @@ def load(path: Path, dev) -> torch.Tensor:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--test", action="store_true", help="also score the locked test frames")
-    ap.add_argument("--k", type=int, default=8, help="printings compared at most")
+    ap.add_argument("--k", type=int, default=printing.MAX_CANDIDATES, help="printings compared at most")
     ap.add_argument("--lang", default="en", help="language setting ('' = any)")
     ap.add_argument("--show", action="store_true", help="list every printing miss")
     args = ap.parse_args()
@@ -48,6 +48,7 @@ def main() -> None:
     frames = json.loads((DIR / "frames.json").read_text(encoding="utf-8"))
     parts = ("dev", "test") if args.test else ("dev",)
     pics: dict[str, torch.Tensor] = {}
+    all_sets = {c["set"] for o in frames for c in o["candidates"]}
 
     def pic(c):
         key = f"{c['id']}_{c['face']}"
@@ -63,7 +64,8 @@ def main() -> None:
             if args.lang:  # the scanner's language setting: only that language's printings, when there are any
                 cands = [c for c in cands if c["lang"] == args.lang] or cands
             cands = cands[: args.k]
-            r = printing.pick(load(DIR / o["frame"], dev), torch.stack([pic(c) for c in cands])) if len(cands) > 1 else None
+            prior = printing.prior([c["set"] for c in cands], [c["score"] for c in cands], all_sets)
+            r = printing.pick(load(DIR / o["frame"], dev), torch.stack([pic(c) for c in cands]), prior) if len(cands) > 1 else None
             o["_scores"] = {c["id"]: float(r["scores"][i]) for i, c in enumerate(cands)} if r else {cands[0]["id"]: 1.0}
             o["_margin"] = r["margin"] if r else 1.0
             chosen = cands[r["best"]]["id"] if r else cands[0]["id"]

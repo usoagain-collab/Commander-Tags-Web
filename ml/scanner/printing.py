@@ -30,8 +30,8 @@ TILE = 24
 STRIDE = 12
 REST_STRIDE = 24     # outside the bottom band, every other tile (most of the work, and the vote is an average)
 EDGE = 0.025         # skip tiles this close to the card's edge (rounded corners, sleeves)
-BLUR = 1.0           # the clean pictures are sharper than any phone photo
-HIGHPASS = 4.0       # detail = picture minus this blur
+BLUR = float(__import__("os").environ.get("PR_BLUR", "1.0"))
+HIGHPASS = float(__import__("os").environ.get("PR_HP", "4.0"))
 # alignment
 ALIGN_STRIDE = 40
 SEARCH = 24          # px searched around each alignment tile
@@ -44,6 +44,22 @@ TPL_PLAY = 4         # px, between candidates' pictures when measuring how much 
 MIN_DIFFER = 0.05    # tiles where the candidates agree better than this don't vote
 BOTTOM_BAND = 0.86   # below this (share of the card's height): the collector line, artist and copyright
 BOTTOM_SHARE = 0.7   # how much the bottom band's vote counts
+import os
+MAX_CANDIDATES = int(os.environ.get("PR_K", "12"))
+PROMO = float(os.environ.get("PR_PROMO", "0"))
+PICTURE = float(os.environ.get("PR_PIC", "0"))
+
+
+def is_promo(code: str, sets: set) -> bool:
+    """The List, and promo sets named after their main set (pneo next to neo)."""
+    return code == "plst" or (code.startswith("p") and len(code) >= 4 and code[1:] in sets)
+
+
+def prior(codes: list, scores: list, sets: set) -> list:
+    """Before looking at details: promo twins are less likely than the main printing, and the fingerprint's own
+    score says a little."""
+    top = max(scores)
+    return [-PROMO * is_promo(c, sets) + PICTURE * (s - top) for c, s in zip(codes, scores)]
 
 
 def gray(x: torch.Tensor) -> torch.Tensor:
@@ -165,7 +181,7 @@ def differing(t: torch.Tensor) -> tuple[list[tuple[int, int]], torch.Tensor, tor
 
 
 @torch.no_grad()
-def pick(photo: torch.Tensor, templates: torch.Tensor) -> dict:
+def pick(photo: torch.Tensor, templates: torch.Tensor, prior: list | None = None) -> dict:
     """photo (3, h, w) flat card 0..1; templates (K, 3, h', w') the candidates' clean pictures.
     Returns scores (K,), the chosen index, margin, and how many tiles voted."""
     k = templates.shape[0]
@@ -189,5 +205,7 @@ def pick(photo: torch.Tensor, templates: torch.Tensor) -> dict:
     vb = (ev * bottom[:, None]).sum(0) / max(nb, 1)
     vr = (ev * (1 - bottom)[:, None]).sum(0) / max(nr, 1)
     s = vb if nr == 0 else vr if nb == 0 else BOTTOM_SHARE * vb + (1 - BOTTOM_SHARE) * vr
+    if prior is not None:
+        s = s + torch.tensor(prior, device=s.device, dtype=s.dtype)
     order = torch.argsort(s, descending=True)
     return {"scores": s.cpu(), "best": int(order[0]), "margin": float(s[order[0]] - s[order[1]]), "tiles": len(pos)}
