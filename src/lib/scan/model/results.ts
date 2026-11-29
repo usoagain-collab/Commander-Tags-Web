@@ -16,6 +16,8 @@ export interface ModelResult {
   runMs: number; // typical time per frame (corners + recognizer)
   backend: string;
   saved: boolean; // uploaded as a test capture
+  pictureGuess?: string; // printing the fingerprint alone picked (before the printing check, Nov 29, 2026)
+  printingMs?: number; // how long the printing check took, when it ran
 }
 
 export function readModelResults(raw: string | null): ModelResult[] {
@@ -31,6 +33,9 @@ export interface ModelSummary {
   scans: number;
   rightCard: number;
   rightPrinting: number;
+  rightPrintingPicture: number; // from the fingerprint alone
+  printingChecks: number;
+  medianPrintingMs: number;
   sure: number;
   sureWrong: number; // sure, but the wrong card: the number that must stay near 0
   medianMs: number;
@@ -49,6 +54,9 @@ export function summarizeModel(rows: ModelResult[]): ModelSummary {
     scans: rows.length,
     rightCard: rows.filter((r) => r.rightCard).length,
     rightPrinting: rows.filter((r) => r.rightPrinting).length,
+    rightPrintingPicture: rows.filter((r) => (r.pictureGuess ?? r.guess) === r.truth).length,
+    printingChecks: rows.filter((r) => r.printingMs !== undefined).length,
+    medianPrintingMs: Math.round(median(rows.flatMap((r) => (r.printingMs === undefined ? [] : [r.printingMs])))),
     sure: rows.filter((r) => r.sure).length,
     sureWrong: rows.filter((r) => r.sure && !r.rightCard).length,
     medianMs: Math.round(median(rows.map((r) => r.ms))),
@@ -64,6 +72,7 @@ export function modelResultsText(rows: ModelResult[]): string {
   return [
     `Scanner v0.1, ${s.scans} scans (${s.saved} saved as test captures)`,
     `Right card ${pct(s.rightCard, s.scans)} (${s.rightCard}), right printing ${pct(s.rightPrinting, s.scans)} (${s.rightPrinting})`,
+    `Right printing from the picture alone ${pct(s.rightPrintingPicture, s.scans)} (${s.rightPrintingPicture}); printing check ran ${s.printingChecks} times, typical ${(s.medianPrintingMs / 1000).toFixed(1)} s`,
     `Sure on its own ${pct(s.sure, s.scans)} (${s.sure}), sure but wrong card ${s.sureWrong}`,
     `Typical time to a decision ${(s.medianMs / 1000).toFixed(1)} s, per frame ${s.medianRunMs} ms`,
     ...rows.map((r) => `${r.at.slice(0, 19)}  ${r.rightCard ? (r.rightPrinting ? "right" : "card ok, printing wrong") : "WRONG"}  ${r.sure ? "sure" : "unsure"} gap ${r.gap.toFixed(3)}  ${r.frames} frames  ${r.backend}`),

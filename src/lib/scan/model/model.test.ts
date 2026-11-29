@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { pool, printingAt, printingImage, printingsOfArt, readCatalog, similarities, topArtworks } from "./catalog";
 import { cropBox, DECIDE, judge, quadWidth, type Look } from "./decide";
 import { modelResultsText, readModelResults, summarizeModel, type ModelResult } from "./results";
+import { detail, pickPrinting, printingCandidates, PH, PW, toGray, type Gray } from "./printing";
 
 // A tiny catalog in the same file layout ml/scripts/export_web.py writes.
 function makeCatalog(rows: { v: number[]; art: number; card: number; face?: number; id: string }[], names: string[], oracleIds: string[]) {
@@ -130,5 +131,53 @@ describe("scanner results", () => {
   it("reads saved results safely", () => {
     expect(readModelResults("nope")).toEqual([]);
     expect(readModelResults(JSON.stringify([row({}), { bad: 1 }]))).toHaveLength(1);
+  });
+});
+
+describe("printing results", () => {
+  const row = (o: Partial<ModelResult>): ModelResult => ({
+    at: "2026-11-29T10:00:00.000Z", guess: "a", truth: "a", rightCard: true, rightPrinting: true, sure: true, gap: 0.2, frames: 3,
+    ms: 1000, runMs: 200, backend: "webgpu", saved: true, ...o,
+  });
+  it("counts the picture's own printing pick apart from the check's", () => {
+    const rows = [row({ pictureGuess: "b", printingMs: 900 }), row({}), row({ guess: "b", truth: "c", rightPrinting: false, printingMs: 1500 })];
+    expect(summarizeModel(rows)).toMatchObject({ rightPrinting: 2, rightPrintingPicture: 1, printingChecks: 2, medianPrintingMs: 1500 });
+  });
+});
+
+describe("printing step", () => {
+  // A fake card: noise everywhere (the shared art), plus a small mark in the bottom band that differs by printing.
+  function card(seed: number, mark: number, shift = 0): Gray {
+    const px = new Float32Array(PW * PH);
+    let s = seed;
+    const rnd = () => ((s = (s * 1103515245 + 12345) >>> 0) / 2 ** 32);
+    const base = Array.from({ length: (PW + 40) * (PH + 40) }, rnd);
+    for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) px[y * PW + x] = base[(y + 20 - shift) * (PW + 40) + x + 20 - shift] * 0.6;
+    // the collector line: a bright block at a place that depends on the printing
+    for (let y = 610; y < 630; y++) for (let x = 40 + mark * 60; x < 80 + mark * 60; x++) px[y * PW + x] = 1;
+    return { w: PW, h: PH, px };
+  }
+  it("picks the printing whose corner matches, even when the photo is a few pixels off", () => {
+    const templates = [0, 1, 2].map((m) => detail(card(7, m), true));
+    const photo = detail(card(7, 2, 3), false);
+    const r = pickPrinting([photo], templates);
+    expect(r.best).toBe(2);
+    expect(r.margin).toBeGreaterThan(0.02);
+    expect(r.tiles).toBeGreaterThan(0);
+  });
+  it("adds up several frames, and needs no work for one printing", () => {
+    const templates = [0, 1].map((m) => detail(card(3, m), true));
+    expect(pickPrinting([detail(card(3, 1, -2), false), detail(card(3, 1, 2), false)], templates).best).toBe(1);
+    expect(pickPrinting([detail(card(3, 1), false)], templates.slice(0, 1))).toMatchObject({ best: 0, tiles: 0 });
+  });
+  it("prefers the scanner's language and keeps at most 8", () => {
+    const rows = [{ lang: "es", n: 1 }, { lang: "en", n: 2 }, ...Array.from({ length: 10 }, (_, i) => ({ lang: "en", n: 3 + i }))];
+    const c = printingCandidates(rows);
+    expect(c).toHaveLength(8);
+    expect(c.every((r) => r.lang === "en")).toBe(true);
+    expect(printingCandidates([{ lang: "es" }, { lang: "de" }])).toHaveLength(2);
+  });
+  it("turns RGBA into gray", () => {
+    expect(Array.from(toGray(Uint8Array.from([255, 255, 255, 255, 0, 0, 0, 255]), 2, 1).px).map((v) => +v.toFixed(3))).toEqual([1, 0]);
   });
 });

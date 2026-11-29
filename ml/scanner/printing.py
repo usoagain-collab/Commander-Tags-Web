@@ -1,18 +1,24 @@
 """Stage 2: which printing of the winning artwork is this?
 
 Same-art printings differ only in small details: the collector line in the bottom corner (set code,
-number, foil star, The List's icon), the set symbol, the copyright line, sometimes the frame. The
+number, foil star, The List's icon), the copyright line, the set symbol, sometimes the frame. The
 recognizer's fingerprint (224 px wide) can't see those. So compare the flat photo with each candidate's
-clean Scryfall picture, at 488 x 680, only where the candidates differ from each other:
+clean Scryfall picture at 488 x 680, only where the candidates differ from each other. Works on old cards
+too (no set code in the corner before 2015), unlike reading the corner's text.
 
-1. Cut the card into overlapping tiles. A tile counts as much as the candidates' pictures disagree in it
-   (1 - correlation, allowing a few pixels of shift because Scryfall's scans aren't lined up exactly).
-   Tiles that are the same in every candidate (the art, usually) count for nothing.
-2. For each tile that counts, find where it sits in the photo (corner errors move it by up to about 5%
-   of the card's width), searching with the candidates' average tile.
-3. Each candidate's score is its correlation with the photo there (a few pixels of play), averaged over
-   the tiles by weight. Highest wins; the margin over the next says how sure.
+1. Both pictures go to gray "detail" (picture minus a blurred copy), so glare, haze and colour casts
+   count for little and print and edges for a lot.
+2. Line the photo up with the pictures: find where each textured tile of the candidates' average picture
+   sits in the photo, fit a homography (corner errors move things by up to about 5% of the card's width).
+3. Cut the card into small overlapping tiles and keep the ones where the candidates' pictures disagree
+   (1 - correlation, with a few px of play because Scryfall's scans aren't lined up exactly).
+4. Each kept tile votes: how much better each candidate matches the photo there than the candidates'
+   average does, against how much the candidates differ there, so one changed digit counts fully.
+5. The bottom band (collector line, copyright) averages its votes, the rest of the card averages its own,
+   and the bottom counts 70%. Scryfall's pictures of foil-only printings carry printed-on shine in the art
+   and title bar that real cards don't show, which outvoted the corner when every tile counted alike.
 
+Settings tuned on the dev frames only (Nov 29, 2026); the locked test set was scored once afterwards.
 This is the reference for the browser version (src/lib/scan/model/printing.ts); keep them in step.
 """
 
@@ -20,24 +26,24 @@ import torch
 import torch.nn.functional as F
 
 W, H = 488, 680
-import os
-TILE = int(os.environ.get("PR_TILE", "40"))
-STRIDE = TILE // 2
-EDGE = 0.025        # skip tiles this close to the card's edge (rounded corners, sleeves)
-SEARCH = 24         # px, where the tile sits in the photo (shared by all candidates)
-PLAY = 4            # px, each candidate's own extra shift after alignment
-TPL_PLAY = 4        # px, between candidates' pictures when measuring how much a tile differs
-MIN_WEIGHT = float(os.environ.get("PR_MINW", "0.15"))  # tiles whose candidates agree better than this don't count
-BLUR = 1.0          # the clean pictures are sharper than any phone photo
-MIDDLE = float(__import__("os").environ.get("PR_MIDDLE", "0.25"))  # tiles between the bands count this much
-SIDE = float(__import__("os").environ.get("PR_SIDE", "0.15"))  # and the side columns (frame edges, set symbol)
-TOP_BAND = 0.10     # (the art and rules text: foil scans carry fake shine there, and the art is shared anyway)
-BOTTOM_BAND = 0.86  # the collector line, artist and copyright: where same-art printings differ most
-HIGHPASS = 4.0      # detail = picture minus this blur
-SHIFT = 30          # px, most a tile may move after alignment
-ALIGN_STRIDE = 40  # (alignment tiles use the same TILE size)   # tiles used to measure how the photo sits
-MIN_TEXTURE = 0.01  # an alignment tile needs this much detail
-MIN_MATCH = 0.4     # and must be found this clearly
+TILE = 24
+STRIDE = 12
+REST_STRIDE = 24     # outside the bottom band, every other tile (most of the work, and the vote is an average)
+EDGE = 0.025         # skip tiles this close to the card's edge (rounded corners, sleeves)
+BLUR = 1.0           # the clean pictures are sharper than any phone photo
+HIGHPASS = 4.0       # detail = picture minus this blur
+# alignment
+ALIGN_STRIDE = 40
+SEARCH = 24          # px searched around each alignment tile
+MIN_TEXTURE = 0.01   # an alignment tile needs this much detail
+MIN_MATCH = 0.4      # and must be found this clearly
+SHIFT = 30           # px, most a tile may move after alignment
+# voting
+PLAY = 4             # px, each candidate's own extra shift after alignment
+TPL_PLAY = 4         # px, between candidates' pictures when measuring how much a tile differs
+MIN_DIFFER = 0.05    # tiles where the candidates agree better than this don't vote
+BOTTOM_BAND = 0.86   # below this (share of the card's height): the collector line, artist and copyright
+BOTTOM_SHARE = 0.7   # how much the bottom band's vote counts
 
 
 def gray(x: torch.Tensor) -> torch.Tensor:
@@ -61,7 +67,6 @@ def zncc_map(win: torch.Tensor, tpl: torch.Tensor) -> torch.Tensor:
     n = th * tw
     t = tpl - tpl.mean((2, 3), keepdim=True)
     tn = t.flatten(1).norm(dim=1).clamp_min(1e-6)
-    # one convolution per batch item: grouped conv
     num = F.conv2d(win.view(1, b, *win.shape[2:]), t, groups=b)[0]
     s1 = F.avg_pool2d(win, (th, tw), stride=1)[:, 0] * n
     s2 = F.avg_pool2d(win * win, (th, tw), stride=1)[:, 0] * n
@@ -75,9 +80,7 @@ def tiles(stride: int) -> list[tuple[int, int]]:
 
 
 def prepare(img: torch.Tensor, sharp: bool) -> torch.Tensor:
-    """(3, h, w) 0..1 -> (1, 1, H, W) gray detail (the picture minus a blurred copy), so slow brightness
-    changes (glare, haze, the rainbow some foil scans carry) count for little and print and edges for a lot.
-    Clean pictures are blurred a little first to look like a photo."""
+    """(3, h, w) 0..1 -> (1, 1, H, W) gray detail. Clean pictures are blurred a little first."""
     g = F.interpolate(gray(img)[None], size=(H, W), mode="bilinear", align_corners=False, antialias=True)
     if sharp:
         g = blur(g, BLUR)
@@ -107,9 +110,9 @@ def crops(img: torch.Tensor, pos: list[tuple[int, int]], size: int) -> torch.Ten
 
 
 def where(p: torch.Tensor, mean: torch.Tensor) -> torch.Tensor:
-    """How the photo sits against the pictures: a homography (picture px -> photo px) fitted to where each
-    textured tile of the candidates' average picture is found in the photo (art included: it's shared)."""
-    pos = [(x, y) for x, y in tiles(ALIGN_STRIDE)]
+    """Homography (picture px -> photo px) fitted to where each textured tile of the candidates' average
+    picture is found in the photo (art included: it's shared)."""
+    pos = tiles(ALIGN_STRIDE)
     tl = crops(mean, pos, TILE)
     ok = tl.flatten(1).std(1) >= MIN_TEXTURE
     pos = [q for q, o in zip(pos, ok.tolist()) if o]
@@ -140,12 +143,14 @@ def where(p: torch.Tensor, mean: torch.Tensor) -> torch.Tensor:
     return Hm
 
 
-def weights(t: torch.Tensor) -> tuple[list[tuple[int, int]], torch.Tensor, torch.Tensor]:
-    """Tiles where the candidates' pictures (K, 1, H, W) disagree: their positions, weights (N,) and
-    the candidates' tiles (K, N, 1, T, T)."""
+def differing(t: torch.Tensor) -> tuple[list[tuple[int, int]], torch.Tensor, torch.Tensor, torch.Tensor]:
+    """Tiles where the candidates' pictures (K, 1, H, W) disagree: positions, how much they differ (N,),
+    whether each is in the bottom band (N,), and the candidates' tiles (K, N, 1, T, T)."""
     k = t.shape[0]
-    pos = tiles(STRIDE)
-    tl = torch.stack([crops(t[i:i + 1], pos, TILE) for i in range(k)])              # (K, N, 1, T, T)
+    x0, y0 = tiles(STRIDE)[0]
+    pos = [(x, y) for x, y in tiles(STRIDE)
+           if (y + TILE / 2) / H > BOTTOM_BAND or ((x - x0) % REST_STRIDE == 0 and (y - y0) % REST_STRIDE == 0)]
+    tl = torch.stack([crops(t[i:i + 1], pos, TILE) for i in range(k)])
     tp = F.pad(t, (TPL_PLAY,) * 4, mode="replicate")
     win = torch.stack([crops(tp[i:i + 1], pos, TILE + 2 * TPL_PLAY) for i in range(k)])
     dis = torch.zeros(len(pos), device=t.device)
@@ -154,25 +159,22 @@ def weights(t: torch.Tensor) -> tuple[list[tuple[int, int]], torch.Tensor, torch
             if i != j:
                 dis = torch.maximum(dis, 1 - zncc_map(win[j], tl[i]).flatten(1).max(1).values)
     cy = torch.tensor([(y + TILE / 2) / H for _, y in pos], device=t.device)
-    cx = torch.tensor([(x + TILE / 2) / W for x, _ in pos], device=t.device)
-    full = (cy < TOP_BAND) | (cy > BOTTOM_BAND) | (cx < SIDE) | (cx > 1 - SIDE)
-    band = torch.where(full, torch.ones_like(cy), torch.full_like(cy, MIDDLE))
-    w = torch.where(dis >= MIN_WEIGHT, dis * band, torch.zeros_like(dis))
-    keep = w > 0
-    return [q for q, o in zip(pos, keep.tolist()) if o], w[keep], tl[:, keep]
+    bottom = (cy > BOTTOM_BAND).float()
+    keep = dis >= MIN_DIFFER
+    return [q for q, o in zip(pos, keep.tolist()) if o], dis[keep], bottom[keep], tl[:, keep]
 
 
 @torch.no_grad()
 def pick(photo: torch.Tensor, templates: torch.Tensor) -> dict:
     """photo (3, h, w) flat card 0..1; templates (K, 3, h', w') the candidates' clean pictures.
-    Returns scores (K,), the chosen index, margin, and how many tiles counted."""
+    Returns scores (K,), the chosen index, margin, and how many tiles voted."""
     k = templates.shape[0]
     if k == 1:
         return {"scores": torch.ones(1), "best": 0, "margin": 1.0, "tiles": 0}
     p = prepare(photo, False)                                        # (1, 1, H, W)
     t = torch.cat([prepare(x, True) for x in templates])            # (K, 1, H, W)
     Hm = where(p, t.mean(0, keepdim=True))
-    pos, w, tl = weights(t)
+    pos, dis, bottom, tl = differing(t)
     if not pos:
         return {"scores": torch.zeros(k), "best": 0, "margin": 0.0, "tiles": 0}
     c = TILE / 2
@@ -182,6 +184,10 @@ def pick(photo: torch.Tensor, templates: torch.Tensor) -> dict:
     pp = F.pad(p, (S,) * 4, mode="replicate")
     local = crops(pp, [(x + ox + SHIFT, y + oy + SHIFT) for (x, y), (ox, oy) in zip(pos, off)], TILE + 2 * PLAY)
     sc = torch.stack([zncc_map(local, tl[i]).flatten(1).max(1).values for i in range(k)], 1)   # (N, K)
-    s = (sc * w[:, None]).sum(0) / w.sum()
+    ev = ((sc - sc.mean(1, keepdim=True)) / dis.clamp_min(MIN_DIFFER)[:, None]).clamp(-1, 1)
+    nb, nr = float(bottom.sum()), float((1 - bottom).sum())
+    vb = (ev * bottom[:, None]).sum(0) / max(nb, 1)
+    vr = (ev * (1 - bottom)[:, None]).sum(0) / max(nr, 1)
+    s = vb if nr == 0 else vr if nb == 0 else BOTTOM_SHARE * vb + (1 - BOTTOM_SHARE) * vr
     order = torch.argsort(s, descending=True)
     return {"scores": s.cpu(), "best": int(order[0]), "margin": float(s[order[0]] - s[order[1]]), "tiles": len(pos)}
