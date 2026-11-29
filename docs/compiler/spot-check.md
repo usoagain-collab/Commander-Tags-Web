@@ -12,7 +12,7 @@ check land that entered tapped, a fetch land that was already tapped, or cycling
 writes {T} as `"tap"` and leaves cycling's {3} plus discard to the engine. Each now has a test that fails if the
 script is wrong (checked by breaking the script), and every card shows a "Costs as the engine reads them" line. A
 scan of all 409 scripts (tap costs, mana in costs, conditions on mana abilities, colors a land adds, keyword costs,
-additional costs) found no card with these faults. 23 (Sun Titan): no fault found; waiting on what David saw.
+additional costs) found no card with these faults. 23 (Sun Titan): a misleading test name and missing tests (any permanent type, nothing that qualifies); both fixed.
 
 
 ## 1. Bayou
@@ -1304,8 +1304,12 @@ Scryfall: https://scryfall.com/search?q=oracleid%3Ab2e950fb-cb7e-40a0-a311-5bbdd
 
 Tests:
 - enters: return a permanent card with mana value 3 or less from your graveyard
-- attacks: returns a land, and vigilance keeps it untapped
+- attacks: returns a land card from the graveyard; Sun Titan itself stays untapped (its vigilance)
 - the return may be declined
+- attacks: returns an enchantment (not only lands or creatures)
+- enters: returns an artifact; the choices are every permanent card with mana value 3 or less
+- nothing qualifies (only a 4-mana creature and an instant): no question, nothing returns
+- empty graveyard: attacking with it does nothing more
 
 <details><summary>Script</summary>
 
@@ -1397,7 +1401,7 @@ Tests:
 ```
 </details>
 
-Result: David: wrong, no reason given. Checked against the rules text and rulings (permanent card, mana value 3 or less, your graveyard only, the choice is made on resolution, triggers on entering and on attacking): no fault found. Waiting on David to say what he saw.
+Result: David: wrong. The attack test's name read as if vigilance kept the returned land untapped (it means Sun Titan itself), the tests only returned lands and creatures, and nothing tested a graveyard with no card that qualifies. The script already returned any permanent card with mana value 3 or less; renamed that test and added tests for an enchantment, an artifact, the full list of choices, nothing qualifying, and an empty graveyard.
 
 ## 24. Underground Sea
 
