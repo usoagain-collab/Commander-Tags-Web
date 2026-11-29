@@ -1,0 +1,262 @@
+// Scanner v0.1 in the browser (Nov 29, 2026): loads the two models and the catalog, and turns one video frame into
+// corners and a fingerprint. Browser-only (canvas, WebGPU, Cache Storage).
+//
+// - The models run with onnxruntime-web, loaded from the jsDelivr CDN on first use (like Tesseract), on WebGPU when the
+//   phone has it, else on WebAssembly (one thread: the site isn't cross-origin isolated, which would break Scryfall
+//   pictures). Phone tests (Nov 27, 2026): fp16 on WebGPU 110-189 ms a run, on WebAssembly 209-332 ms.
+// - Files come from the public Supabase Storage bucket "scanner" (uploaded by scripts/upload-scanner.mjs) and are kept
+//   in the browser's Cache Storage, so they download once per version (about 70 MB).
+
+import { homography, warp, type Pt } from "@/lib/scan/image";
+import { readCatalog, type Catalog } from "./catalog";
+import { cropBox, quadWidth } from "./decide";
+
+export const SCANNER_VERSION = "v0.1";
+const ORT_VERSION = "1.23.2";
+const ORT_BASE = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ORT_VERSION}/dist/`;
+const CACHE = "deck-genome-scanner";
+
+export function scannerBase(): string {
+  return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/scanner/${SCANNER_VERSION}/`;
+}
+
+// The few parts of onnxruntime-web used here (its own types would need the whole package installed).
+interface OrtTensor {
+  data: Float32Array;
+  dims: readonly number[];
+}
+interface OrtSession {
+  run(feeds: Record<string, OrtTensor>): Promise<Record<string, OrtTensor>>;
+  release(): Promise<void>;
+}
+interface Ort {
+  env: { wasm: { wasmPaths: string; numThreads: number }; logLevel?: string };
+  Tensor: new (type: "float32", data: Float32Array, dims: number[]) => OrtTensor;
+  InferenceSession: { create(model: Uint8Array, opts: Record<string, unknown>): Promise<OrtSession> };
+}
+
+let ortPromise: Promise<Ort> | null = null;
+function loadOrt(): Promise<Ort> {
+  if (!ortPromise) {
+    ortPromise = (import(/* webpackIgnore: true */ `${ORT_BASE}ort.webgpu.min.mjs`) as Promise<Ort & { default?: Ort }>).then((m) => {
+      const ort = (m.default ?? m) as Ort;
+      ort.env.wasm.wasmPaths = ORT_BASE;
+      ort.env.wasm.numThreads = 1;
+      ort.env.logLevel = "error";
+      return ort;
+    });
+    ortPromise.catch(() => (ortPromise = null));
+  }
+  return ortPromise;
+}
+
+export type Progress = (label: string, done: number, total: number) => void;
+
+// One file, from the browser's cache when it's there, else downloaded (with progress) and cached.
+async function fetchFile(url: string, label: string, progress: Progress): Promise<ArrayBuffer> {
+  const cache = typeof caches !== "undefined" ? await caches.open(CACHE).catch(() => null) : null;
+  const hit = await cache?.match(url);
+  if (hit) {
+    const buf = await hit.arrayBuffer();
+    progress(label, buf.byteLength, buf.byteLength);
+    return buf;
+  }
+  const res = await fetch(url);
+  if (!res.ok || !res.body) throw new Error(`Couldn't download ${label} (HTTP ${res.status}).`);
+  const total = Number(res.headers.get("content-length")) || 0;
+  const reader = res.body.getReader();
+  const parts: Uint8Array[] = [];
+  let done = 0;
+  for (;;) {
+    const { value, done: end } = await reader.read();
+    if (end) break;
+    parts.push(value);
+    done += value.length;
+    progress(label, done, total || done);
+  }
+  const out = new Uint8Array(done);
+  let at = 0;
+  for (const p of parts) {
+    out.set(p, at);
+    at += p.length;
+  }
+  await cache?.put(url, new Response(out, { headers: { "content-type": "application/octet-stream" } })).catch(() => {});
+  return out.buffer;
+}
+
+// Remove files the browser kept that the current manifest no longer names (they're big).
+async function dropOthers(keep: Set<string>): Promise<void> {
+  if (typeof caches === "undefined") return;
+  const cache = await caches.open(CACHE).catch(() => null);
+  if (!cache) return;
+  for (const req of await cache.keys()) if (!keep.has(req.url)) await cache.delete(req);
+}
+
+interface Manifest {
+  version: string;
+  recognizer: string;
+  corners: string;
+  catalog: string;
+  hashes?: Record<string, string>;
+}
+
+export interface FrameResult {
+  quad: Pt[] | null; // frame pixels, card's own top-left first, clockwise
+  present: number; // logit
+  fp: Float32Array | null; // fingerprint (128, length 1)
+  flat: ImageData | null; // what the recognizer saw (224 × 308)
+  ms: { corners: number; recognize: number };
+}
+
+export interface Scanner {
+  catalog: Catalog;
+  backend: "webgpu" | "wasm";
+  frame(src: CanvasImageSource, w: number, h: number): Promise<FrameResult>;
+  release(): Promise<void>;
+}
+
+const CORNER_W = 256;
+const CORNER_H = 384;
+export const FLAT_W = 224;
+export const FLAT_H = 308;
+
+function canvas(w: number, h: number): HTMLCanvasElement {
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  return c;
+}
+
+// RGB pixels -> 1 × 3 × h × w floats 0..1.
+function toChw(img: ImageData): Float32Array {
+  const { width: w, height: h, data } = img;
+  const n = w * h;
+  const out = new Float32Array(3 * n);
+  for (let i = 0; i < n; i++) {
+    out[i] = data[i * 4] / 255;
+    out[n + i] = data[i * 4 + 1] / 255;
+    out[2 * n + i] = data[i * 4 + 2] / 255;
+  }
+  return out;
+}
+
+async function session(ort: Ort, buf: ArrayBuffer, gpu: boolean): Promise<OrtSession> {
+  return ort.InferenceSession.create(new Uint8Array(buf), { executionProviders: [gpu ? "webgpu" : "wasm"], graphOptimizationLevel: "all" });
+}
+
+export async function loadScanner(progress: Progress): Promise<Scanner> {
+  const base = scannerBase();
+  const res = await fetch(`${base}manifest.json`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`Couldn't read the scanner's file list (HTTP ${res.status}).`);
+  const m = (await res.json()) as Manifest;
+  const url = (file: string) => `${base}${file}?h=${m.hashes?.[file] ?? "0"}`;
+  const urls = [url(m.recognizer), url(m.corners), url(m.catalog)];
+  void dropOthers(new Set(urls));
+  const [ort, recBuf, cornerBuf, catBuf] = await Promise.all([
+    loadOrt(),
+    fetchFile(urls[0], "recognizer", progress),
+    fetchFile(urls[1], "corner finder", progress),
+    fetchFile(urls[2], "catalog", progress),
+  ]);
+  const catalog = readCatalog(catBuf);
+  let gpu = typeof navigator !== "undefined" && "gpu" in navigator;
+  let rec: OrtSession;
+  let corners: OrtSession;
+  try {
+    if (!gpu) throw new Error("no WebGPU");
+    rec = await session(ort, recBuf, true);
+    corners = await session(ort, cornerBuf, true);
+  } catch {
+    gpu = false;
+    rec = await session(ort, recBuf, false);
+    corners = await session(ort, cornerBuf, false);
+  }
+
+  const small = canvas(CORNER_W, CORNER_H);
+  const sctx = small.getContext("2d", { willReadFrequently: true })!;
+  sctx.imageSmoothingQuality = "high";
+  const big = canvas(1, 1);
+  const bctx = big.getContext("2d", { willReadFrequently: true })!;
+
+  // the corner finder on box (frame pixels) of the source, stretched to 256 × 384; corners back in frame pixels
+  async function findCorners(src: CanvasImageSource, w: number, h: number, box: { x: number; y: number; w: number; h: number }) {
+    sctx.fillStyle = "#000";
+    sctx.fillRect(0, 0, CORNER_W, CORNER_H);
+    // the part of the box inside the frame (outside stays black)
+    const x0 = Math.max(0, box.x);
+    const y0 = Math.max(0, box.y);
+    const x1 = Math.min(w, box.x + box.w);
+    const y1 = Math.min(h, box.y + box.h);
+    if (x1 > x0 && y1 > y0) {
+      const kx = CORNER_W / box.w;
+      const ky = CORNER_H / box.h;
+      sctx.drawImage(src, x0, y0, x1 - x0, y1 - y0, (x0 - box.x) * kx, (y0 - box.y) * ky, (x1 - x0) * kx, (y1 - y0) * ky);
+    }
+    const t = new ort.Tensor("float32", toChw(sctx.getImageData(0, 0, CORNER_W, CORNER_H)), [1, 3, CORNER_H, CORNER_W]);
+    const out = await run("corners", { image: t });
+    const c = out.corners.data;
+    const quad: Pt[] = [0, 1, 2, 3].map((i) => [box.x + c[i * 2] * box.w, box.y + c[i * 2 + 1] * box.h]);
+    return { quad, present: out.present.data[0] };
+  }
+
+  // flatten the card to 224 × 308: first shrink its area so the card is about 270 px wide (no skipped pixels), then warp
+  function flatten(src: CanvasImageSource, w: number, h: number, quad: Pt[]): ImageData {
+    const xs = quad.map((p) => p[0]);
+    const ys = quad.map((p) => p[1]);
+    const bx = Math.max(0, Math.floor(Math.min(...xs)) - 2);
+    const by = Math.max(0, Math.floor(Math.min(...ys)) - 2);
+    const bw = Math.min(w, Math.ceil(Math.max(...xs)) + 2) - bx;
+    const bh = Math.min(h, Math.ceil(Math.max(...ys)) + 2) - by;
+    const f = Math.min(1, (1.2 * FLAT_W) / Math.max(1, quadWidth(quad)));
+    big.width = Math.max(1, Math.round(bw * f));
+    big.height = Math.max(1, Math.round(bh * f));
+    bctx.imageSmoothingQuality = "high";
+    bctx.drawImage(src, bx, by, bw, bh, 0, 0, big.width, big.height);
+    const px = bctx.getImageData(0, 0, big.width, big.height);
+    const to = quad.map(([x, y]) => [(x - bx) * f, (y - by) * f]) as [Pt, Pt, Pt, Pt];
+    const data = warp(px, homography(FLAT_W, FLAT_H, to), FLAT_W, FLAT_H);
+    return new ImageData(new Uint8ClampedArray(data), FLAT_W, FLAT_H);
+  }
+
+  // Some WebGPU drivers refuse a shader on the first real run; then start again on WebAssembly, once.
+  async function run(which: "rec" | "corners", feeds: Record<string, OrtTensor>) {
+    try {
+      return await (which === "rec" ? rec : corners).run(feeds);
+    } catch (e) {
+      if (!gpu) throw e;
+      gpu = false;
+      scanner.backend = "wasm";
+      void rec.release().catch(() => {});
+      void corners.release().catch(() => {});
+      rec = await session(ort, recBuf, false);
+      corners = await session(ort, cornerBuf, false);
+      return (which === "rec" ? rec : corners).run(feeds);
+    }
+  }
+
+  const scanner: Scanner = {
+    catalog,
+    backend: gpu ? "webgpu" : "wasm",
+    async frame(src, w, h) {
+      const t0 = performance.now();
+      const first = await findCorners(src, w, h, { x: 0, y: 0, w, h });
+      let quad = first.quad;
+      let present = first.present;
+      if (present > -2) {
+        const second = await findCorners(src, w, h, cropBox(quad));
+        quad = second.quad;
+        present = Math.max(present, second.present);
+      }
+      const t1 = performance.now();
+      if (present <= 0 || quadWidth(quad) < 60) return { quad: present > 0 ? quad : null, present, fp: null, flat: null, ms: { corners: t1 - t0, recognize: 0 } };
+      const flat = flatten(src, w, h, quad);
+      const out = await run("rec", { image: new ort.Tensor("float32", toChw(flat), [1, 3, FLAT_H, FLAT_W]) });
+      const fp = new Float32Array(out.fingerprint.data);
+      return { quad, present, fp, flat, ms: { corners: t1 - t0, recognize: performance.now() - t1 } };
+    },
+    async release() {
+      await Promise.allSettled([rec.release(), corners.release()]);
+    },
+  };
+  return scanner;
+}
