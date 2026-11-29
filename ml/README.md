@@ -74,7 +74,7 @@ Labeling tips (also on the page): start at the card's own top-left corner (left 
 | Command | What it does | Time |
 | --- | --- | --- |
 | `uv run python -I scripts/corner_errors.py runs/corners-v2/best.pt` | Measures the corner finder's misses on your labeled frames as the recognizer sees them; writes `data/corner_errors.npy`, which the fakes copy | 20 s |
-| `runs\detached.cmd runs\dino-fakes scriptsuild_dino_fakes.py --passes 4` | Fakes of every printing with real-sized corner misses, through frozen DINOv2; caches the features in `data/cache/dino_fakes.npy` (707 MB). Resumable | about 100 min |
+| `runs\detached.cmd runs\dino-fakes scriptsbuild_dino_fakes.py --passes 4` | Fakes of every printing with real-sized corner misses, through frozen DINOv2; caches the features in `data/cache/dino_fakes.npy` (707 MB). Resumable | about 100 min |
 | `uv run python -I scripts/train_dino_head.py --name dino-head-v1` | Trains the small head on the cached features; scores your frames (hand and corner finder corners) every 250 steps. `runs/<name>/head.pt`, `last.pt`, `log.csv` | 7 min |
 | `uv run python -I scripts/eval_pipeline.py --head runs/dino-head-v1/last.pt --k 8` | The whole single-frame chain: corner finder, top 8 artworks, snap the corners onto each (`scanner/align.py`), re-check | 4 min |
 | `uv run python -I scripts/eval_align.py` | How much snapping fixes the corners, and whether its match score tells right cards from look-alikes | 14 min |
