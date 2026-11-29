@@ -1,0 +1,127 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "de1ae205-ca5b-4d26-8194-ca85f1406e53",
+  "name": "Ba Sing Se",
+  "oracleHash": "f98a8356a791e2a1",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "replacement",
+          "self": true,
+          "replaces": {
+            "event": "enters",
+            "object": "self"
+          },
+          "if": {
+            "not": {
+              "exists": {
+                "type": "land",
+                "supertype": "basic",
+                "controller": "you"
+              }
+            }
+          },
+          "with": {
+            "enterTapped": true
+          }
+        },
+        {
+          "kind": "mana",
+          "cost": "tap",
+          "add": "{G}"
+        },
+        {
+          "kind": "activated",
+          "cost": "{2}{G}{T}",
+          "timing": "sorcery",
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "land",
+                "controller": "you"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "continuous": {
+                "affects": "$t",
+                "do": {
+                  "addTypes": [
+                    "creature"
+                  ],
+                  "setBasePT": [
+                    0,
+                    0
+                  ],
+                  "gainAbility": [
+                    {
+                      "keyword": "haste"
+                    }
+                  ]
+                },
+                "duration": "forever"
+              }
+            },
+            {
+              "addCounters": {
+                "kind": "+1/+1",
+                "amount": 2,
+                "on": "$t"
+              }
+            },
+            {
+              "delayed": {
+                "when": {
+                  "event": "zoneChange",
+                  "from": "battlefield",
+                  "to": "graveyard",
+                  "object": {
+                    "is": "$t"
+                  }
+                },
+                "effect": [
+                  {
+                    "returnToBattlefield": {
+                      "object": {
+                        "follow": "$t",
+                        "to": "graveyard"
+                      },
+                      "tapped": true
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "delayed": {
+                "when": {
+                  "event": "zoneChange",
+                  "from": "battlefield",
+                  "to": "exile",
+                  "object": {
+                    "is": "$t"
+                  }
+                },
+                "effect": [
+                  {
+                    "returnToBattlefield": {
+                      "object": {
+                        "follow": "$t",
+                        "to": "exile"
+                      },
+                      "tapped": true
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": "Earthbend 2 written out from its reminder text: the land becomes a 0/0 creature with haste for as long as it stays, gets two +1/+1 counters, and two one-shot delayed triggers return it tapped when it dies or is exiled."
+}

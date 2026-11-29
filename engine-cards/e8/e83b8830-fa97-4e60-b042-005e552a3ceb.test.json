@@ -1,0 +1,222 @@
+{
+  "card": "e83b8830-fa97-4e60-b042-005e552a3ceb",
+  "name": "Ophidian Eye",
+  "tests": [
+    {
+      "name": "Ophidian Eye has flash: cast it on your Grizzly Bears during the opponent's main phase",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ophidian Eye"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Ophidian Eye",
+          "seat": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Ophidian Eye",
+          "to": "Grizzly Bears"
+        },
+        {
+          "turn": {
+            "seat": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ophidian Eye: the enchanted Grizzly Bears hits the opponent, you may draw (yes)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Ophidian Eye",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ophidian Eye: the draw is optional (no)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Ophidian Eye",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "Ophidian Eye on the opponent's Hill Giant: it hitting you isn't damage to your opponent",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Ophidian Eye",
+                "attachedTo": "Hill Giant"
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "combatDamage"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "life": [
+            37,
+            40
+          ]
+        },
+        {
+          "handSize": 0,
+          "seat": 0
+        }
+      ]
+    }
+  ]
+}

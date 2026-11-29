@@ -1,0 +1,167 @@
+{
+  "card": "af247e2f-b271-4f5b-ab98-4579d2c17c21",
+  "name": "Archfiend of Depravity",
+  "tests": [
+    {
+      "name": "Archfiend of Depravity: at the opponent's end step they keep Hill Giant and Grizzly Bears and sacrifice Savannah Lions; their Trinket and Forest stay",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Archfiend of Depravity"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Trinket",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 1
+            },
+            {
+              "notChoices": [
+                "Trinket",
+                "Forest",
+                "Archfiend of Depravity"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant",
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant",
+            "Grizzly Bears",
+            "Trinket",
+            "Forest"
+          ],
+          "lacks": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Savannah Lions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Archfiend of Depravity: choosing none sacrifices all three of the opponent's creatures",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Archfiend of Depravity"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": []
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Archfiend of Depravity: nothing at your own end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Archfiend of Depravity",
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Elvish Scout"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        }
+      ]
+    }
+  ]
+}

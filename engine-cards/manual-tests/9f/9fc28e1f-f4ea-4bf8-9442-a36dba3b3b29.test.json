@@ -1,0 +1,298 @@
+{
+  "card": "9fc28e1f-f4ea-4bf8-9442-a36dba3b3b29",
+  "name": "Goblin Welder",
+  "tests": [
+    {
+      "name": "Goblin Welder swaps the opponent's Trinket for Big Colossus from that player's graveyard; your own Ruby Golem card can't be the second target",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Goblin Welder",
+              "Ornithopter"
+            ],
+            "graveyard": [
+              "Ruby Golem"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ],
+            "graveyard": [
+              "Big Colossus",
+              "Lone Legend",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Goblin Welder",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket",
+                "Ornithopter"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Big Colossus",
+                "Lone Legend"
+              ],
+              "notChoices": [
+                "Ruby Golem",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Big Colossus"
+          ],
+          "lacks": [
+            "Trinket"
+          ]
+        },
+        {
+          "chars": "Big Colossus",
+          "controller": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket",
+            "Lone Legend",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "tapped": "Goblin Welder"
+        }
+      ]
+    },
+    {
+      "name": "Goblin Welder on your own artifacts: Trinket goes to your graveyard and Ruby Golem returns",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Goblin Welder",
+              "Trinket"
+            ],
+            "graveyard": [
+              "Ruby Golem"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Goblin Welder",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "targets": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ruby Golem"
+          ],
+          "lacks": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ],
+          "lacks": [
+            "Ruby Golem"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Goblin Welder: Trinket destroyed by Disenchant in response makes that target illegal, so Big Colossus stays in the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Goblin Welder",
+              "Plains",
+              "Plains"
+            ],
+            "hand": [
+              "Disenchant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ],
+            "graveyard": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Goblin Welder",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "targets": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "cast": "Disenchant"
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 1,
+              "has": [
+                "Trinket"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket",
+            "Big Colossus"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "lacks": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Goblin Welder: a tapped Welder can't activate",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Goblin Welder",
+                "tapped": true
+              },
+              "Trinket"
+            ],
+            "graveyard": [
+              "Ruby Golem"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Goblin Welder",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Ruby Golem"
+          ]
+        }
+      ]
+    }
+  ]
+}

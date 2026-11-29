@@ -1,0 +1,435 @@
+{
+  "card": "04eeb9ad-5c59-411b-8809-db8349838588",
+  "name": "Westvale Abbey // Ormendahl, Profane Prince",
+  "tests": [
+    {
+      "name": "Westvale Abbey: {T} adds {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Westvale Abbey"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Westvale Abbey"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Westvale Abbey"
+        }
+      ]
+    },
+    {
+      "name": "Westvale Abbey: {5}, {T}, pay 1 life makes a 1/1 white and black Human Cleric token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Westvale Abbey",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Westvale Abbey",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "tapped": "Westvale Abbey"
+            },
+            {
+              "life": [
+                39,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Human Cleric"
+          ],
+          "count": 7
+        },
+        {
+          "chars": "Human Cleric",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "W",
+            "B"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Human",
+            "Cleric"
+          ]
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        },
+        {
+          "life": [
+            39,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Westvale Abbey: the token ability needs {5} from other sources: with four Islands it rolls back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Westvale Abbey",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Westvale Abbey",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Westvale Abbey",
+          "is": false
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    },
+    {
+      "name": "Westvale Abbey: {5}, {T}, sacrifice five of six creatures transforms it into Ormendahl, untapped; the sixth (Ornithopter) stays",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Westvale Abbey",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Hill Giant",
+              "Elvish Scout",
+              "Human Squire",
+              "Ornithopter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Westvale Abbey",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears",
+            "Savannah Lions",
+            "Hill Giant",
+            "Elvish Scout",
+            "Human Squire"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "count": 5
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "face": "Westvale Abbey",
+          "is": 1
+        },
+        {
+          "chars": "Westvale Abbey",
+          "name": "Ormendahl, Profane Prince",
+          "power": 9,
+          "toughness": 7,
+          "types": [
+            "Creature"
+          ],
+          "notTypes": [
+            "Land"
+          ],
+          "subtypes": [
+            "Demon"
+          ],
+          "colors": [
+            "B"
+          ]
+        },
+        {
+          "keywords": "Westvale Abbey",
+          "has": [
+            "flying",
+            "lifelink",
+            "indestructible",
+            "haste"
+          ]
+        },
+        {
+          "tapped": "Westvale Abbey",
+          "is": false
+        },
+        {
+          "event": "transformed",
+          "times": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Savannah Lions",
+            "Hill Giant",
+            "Elvish Scout",
+            "Human Squire"
+          ],
+          "count": 5
+        }
+      ]
+    },
+    {
+      "name": "Westvale Abbey: with only four creatures the transform ability can't pay its sacrifice cost and rolls back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Westvale Abbey",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Hill Giant",
+              "Elvish Scout"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Westvale Abbey",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "face": "Westvale Abbey",
+          "is": 0
+        },
+        {
+          "tapped": "Westvale Abbey",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 10
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Ormendahl (transformed Westvale Abbey) has haste and lifelink: attacks the turn it transforms for 9",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Westvale Abbey",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Hill Giant",
+              "Elvish Scout",
+              "Human Squire"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Westvale Abbey",
+          "ability": 1
+        },
+        {
+          "choose": [
+            "Grizzly Bears",
+            "Savannah Lions",
+            "Hill Giant",
+            "Elvish Scout",
+            "Human Squire"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Westvale Abbey": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            49,
+            31
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Westvale Abbey: a tapped Abbey can't use its token ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Westvale Abbey",
+                "tapped": true
+              },
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Westvale Abbey",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

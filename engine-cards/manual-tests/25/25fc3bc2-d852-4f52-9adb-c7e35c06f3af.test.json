@@ -1,0 +1,169 @@
+{
+  "card": "25fc3bc2-d852-4f52-9adb-c7e35c06f3af",
+  "name": "Patriarch's Bidding",
+  "tests": [
+    {
+      "name": "Patriarch's Bidding: seat 0 names Bear, seat 1 names Goblin; seat 0 gets Grizzly Bears back, seat 1 gets Goblin Raider back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Patriarch's Bidding"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Zombie Thrall"
+            ]
+          },
+          {
+            "graveyard": [
+              "Dusk Imp",
+              "Goblin Raider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Patriarch's Bidding"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseCreatureType",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "creatureType": "Bear"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseCreatureType",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "creatureType": "Goblin"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "lacks": [
+            "Zombie Thrall"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Zombie Thrall",
+            "Patriarch's Bidding"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Goblin Raider"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Dusk Imp"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Patriarch's Bidding: every chosen type counts for every player; seat 0 (Zombie) and seat 1 (Bear) return both of seat 0's creatures, none of seat 1's",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Patriarch's Bidding"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Zombie Thrall"
+            ]
+          },
+          {
+            "graveyard": [
+              "Dusk Imp",
+              "Goblin Raider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Patriarch's Bidding"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "creatureType": "Zombie"
+        },
+        {
+          "creatureType": "Bear"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Zombie Thrall"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Dusk Imp",
+            "Goblin Raider"
+          ],
+          "count": 2
+        }
+      ]
+    }
+  ]
+}

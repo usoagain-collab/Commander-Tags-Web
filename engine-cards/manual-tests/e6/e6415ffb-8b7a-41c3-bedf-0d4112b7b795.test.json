@@ -1,0 +1,140 @@
+{
+  "card": "e6415ffb-8b7a-41c3-bedf-0d4112b7b795",
+  "name": "Sunken Ruins",
+  "tests": [
+    {
+      "name": "Sunken Ruins taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sunken Ruins"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Sunken Ruins",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1,
+            "U": 0,
+            "B": 0
+          }
+        },
+        {
+          "tapped": "Sunken Ruins"
+        }
+      ]
+    },
+    {
+      "name": "Sunken Ruins: auto-pay filters an Island's mana into {B} to cast a {2}{B} creature",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dusk Imp"
+            ],
+            "battlefield": [
+              "Sunken Ruins",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Dusk Imp"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Dusk Imp"
+          ]
+        },
+        {
+          "tapped": "Sunken Ruins"
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Sunken Ruins: the filter ability needs {U/B} from another source",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sunken Ruins",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Sunken Ruins",
+            "ability": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Sunken Ruins",
+          "is": false
+        },
+        {
+          "noEvent": "manaAdded"
+        }
+      ]
+    },
+    {
+      "name": "Sunken Ruins: a tapped one can't make mana",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Sunken Ruins",
+                "tapped": true
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Sunken Ruins",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

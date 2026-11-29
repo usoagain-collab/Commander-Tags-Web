@@ -1,0 +1,216 @@
+{
+  "card": "28c1a4a0-f58c-4d07-a918-51ff8a74f050",
+  "name": "High Fae Trickster",
+  "tests": [
+    {
+      "name": "High Fae Trickster has flash: cast it on an opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "High Fae Trickster"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "High Fae Trickster",
+          "seat": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "High Fae Trickster"
+          ]
+        },
+        {
+          "keywords": "High Fae Trickster",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "chars": "High Fae Trickster",
+          "power": 4,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "High Fae Trickster: you may cast a creature spell while a spell is on the stack",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "High Fae Trickster",
+              "Island",
+              "Forest",
+              "Forest"
+            ],
+            "hand": [
+              "Quick Thought",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "High Fae Trickster: you may cast a sorcery on an opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "High Fae Trickster",
+              "Swamp",
+              "Swamp"
+            ],
+            "hand": [
+              "Slow Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Slow Thought",
+          "seat": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Slow Thought"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "High Fae Trickster: the opponent doesn't get flash",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "High Fae Trickster",
+              "Island"
+            ],
+            "hand": [
+              "Quick Thought"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ],
+            "hand": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "cast": "Grizzly Bears"
+          },
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "stack": 1
+        }
+      ]
+    }
+  ]
+}

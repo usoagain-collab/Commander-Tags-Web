@@ -1,0 +1,215 @@
+{
+  "card": "8d0adc5c-3fdd-4e22-b783-5651f8e57b65",
+  "name": "Final Fortune",
+  "tests": [
+    {
+      "name": "Final Fortune (3 players): seat 0 takes turn 2 as an extra turn and loses at that turn's end step; the game goes on",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Final Fortune"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Final Fortune"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "event": "extraTurn"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "number": 2
+              }
+            },
+            {
+              "lost": []
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "lost": [
+            0
+          ]
+        },
+        {
+          "turn": {
+            "number": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "Final Fortune cast on seat 1's turn (3 players): seat 0's extra turn comes right after it, then seat 2's turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Final Fortune"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {},
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Final Fortune",
+          "seat": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "number": 2
+              }
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 2,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "turn": {
+            "seat": 2,
+            "number": 3
+          }
+        },
+        {
+          "lost": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Final Fortune (2 players): seat 0 loses at the end of the extra turn, seat 1 wins",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Final Fortune"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Final Fortune"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "number": 2
+              }
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "lost": [
+            0
+          ]
+        },
+        {
+          "winner": 1
+        }
+      ]
+    }
+  ]
+}

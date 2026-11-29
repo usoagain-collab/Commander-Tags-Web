@@ -76,3 +76,7 @@ A work packet `engine-cards/work/batch-NN.json` with each card's `oracleId`, `na
 
 When you finish, reply with: files written, and any card where the rules text was unclear or you weren't sure
 of a ruling.
+
+Notes from batch 9:
+- Targets are always asked, even when only one object is legal. The "one way to answer is made for you" rule doesn't apply to targets.
+- A sacrifice or discard cost of a non-mana activated ability is asked with `purpose: "cost"`; only a mana ability's sacrifice uses `"sacrifice"`.

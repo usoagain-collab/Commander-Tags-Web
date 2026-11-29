@@ -1,0 +1,238 @@
+{
+  "card": "bda83ef4-e345-495d-878c-4da171f997ba",
+  "name": "Elvish Warmaster",
+  "tests": [
+    {
+      "name": "Elvish Warmaster: the first Elvish Scout entering makes a 1/1 green Elf Warrior token; the second Scout the same turn makes none",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Elvish Warmaster",
+              "Forest",
+              "Forest"
+            ],
+            "hand": [
+              "Elvish Scout",
+              "Elvish Scout"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Elvish Scout"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Elvish Scout"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Elf Warrior"
+          ],
+          "count": 6
+        },
+        {
+          "chars": "Elf Warrior",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "G"
+          ],
+          "subtypes": [
+            "Elf",
+            "Warrior"
+          ]
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "Elvish Warmaster: the non-Elf Grizzly Bears entering makes no token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Elvish Warmaster",
+              "Forest",
+              "Forest"
+            ],
+            "hand": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Elf Warrior"
+          ],
+          "count": 4
+        }
+      ]
+    },
+    {
+      "name": "Elvish Warmaster: {5}{G}{G}: Elves get +2/+2 and deathtouch until end of turn; Grizzly Bears doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Elvish Warmaster",
+              "Elvish Scout",
+              "Grizzly Bears",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Elvish Warmaster",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Elvish Warmaster",
+              "power": 4,
+              "toughness": 4
+            },
+            {
+              "chars": "Elvish Scout",
+              "power": 3,
+              "toughness": 3
+            },
+            {
+              "keywords": "Elvish Scout",
+              "has": [
+                "deathtouch"
+              ]
+            },
+            {
+              "chars": "Grizzly Bears",
+              "power": 2,
+              "toughness": 2
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "lacks": [
+                "deathtouch"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Elvish Scout",
+          "power": 1,
+          "toughness": 1
+        },
+        {
+          "keywords": "Elvish Scout",
+          "lacks": [
+            "deathtouch"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Elvish Warmaster: six Forests can't pay {5}{G}{G}: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Elvish Warmaster",
+              "Elvish Scout",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Elvish Warmaster",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "chars": "Elvish Scout",
+          "power": 1,
+          "toughness": 1
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

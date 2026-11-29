@@ -1,0 +1,276 @@
+{
+  "card": "2e467fab-e808-44d3-99bf-e3621baeb7cb",
+  "name": "Erode",
+  "tests": [
+    {
+      "name": "Erode destroys seat 1's Hill Giant; seat 1 may search and puts a basic Forest onto the battlefield tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Erode"
+            ],
+            "battlefield": [
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Forest",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Erode"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest",
+                "Island"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Forest@1"
+        },
+        {
+          "librarySize": 2,
+          "seat": 1
+        },
+        {
+          "zone": "library",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears",
+            "Island"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Erode"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Erode can target seat 1's planeswalker Elspeth (not Trinket or a Forest); seat 1 declines the search",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Erode"
+            ],
+            "battlefield": [
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Elspeth, Sun's Champion",
+              "Grizzly Bears",
+              "Trinket",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Erode"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Elspeth, Sun's Champion",
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Trinket",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Elspeth, Sun's Champion"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Elspeth, Sun's Champion"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears",
+            "Trinket",
+            "Forest"
+          ],
+          "count": 3
+        },
+        {
+          "librarySize": 10,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Erode on seat 0's own Grizzly Bears: seat 0 (its controller) gets the search for a basic Swamp",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Erode"
+            ],
+            "battlefield": [
+              "Plains",
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Swamp",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Erode"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "yes": true
+        },
+        {
+          "choose": [
+            "Swamp"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Erode"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Swamp",
+            "Plains"
+          ],
+          "count": 2
+        },
+        {
+          "tapped": "Swamp"
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,342 @@
+{
+  "card": "ee302659-59ed-4eef-babe-451b9ccf7f14",
+  "name": "Uro, Titan of Nature's Wrath",
+  "tests": [
+    {
+      "name": "Uro, Titan of Nature's Wrath cast from hand: gain 3 and draw Grizzly Bears, then Uro is sacrificed (it didn't escape)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Forest",
+              "Island",
+              "Island"
+            ],
+            "hand": [
+              "Uro, Titan of Nature's Wrath"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Uro, Titan of Nature's Wrath"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "orderTriggers"
+            }
+          ]
+        },
+        {
+          "default": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            43,
+            40
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Uro, Titan of Nature's Wrath"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Uro, Titan of Nature's Wrath"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Uro, Titan of Nature's Wrath: after drawing, put Plains from your hand onto the battlefield (the drawn Island stays in hand)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Forest",
+              "Island",
+              "Island"
+            ],
+            "hand": [
+              "Uro, Titan of Nature's Wrath",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Uro, Titan of Nature's Wrath"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "default": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Plains",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ],
+          "lacks": [
+            "Uro, Titan of Nature's Wrath"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Island"
+          ],
+          "lacks": [
+            "Plains"
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "life": [
+            43,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Uro, Titan of Nature's Wrath escapes for {G}{G}{U}{U} and five other graveyard cards exiled, and stays on the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Uro, Titan of Nature's Wrath",
+              "Grizzly Bears",
+              "Hill Giant",
+              "Savannah Lions",
+              "Elvish Scout",
+              "Dusk Imp",
+              "Zombie Thrall"
+            ],
+            "library": [
+              "Ruby Golem",
+              "Ruby Golem"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Uro, Titan of Nature's Wrath",
+          "via": "escape"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            },
+            {
+              "notChoices": [
+                "Uro, Titan of Nature's Wrath"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears",
+            "Hill Giant",
+            "Savannah Lions",
+            "Elvish Scout",
+            "Dusk Imp"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "default": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Uro, Titan of Nature's Wrath"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 5,
+          "lacks": [
+            "Zombie Thrall",
+            "Uro, Titan of Nature's Wrath"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Zombie Thrall"
+          ],
+          "count": 1
+        },
+        {
+          "life": [
+            43,
+            40
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Uro, Titan of Nature's Wrath attacking: gain 3, draw an Island and put it onto the battlefield, then 6 combat damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Uro, Titan of Nature's Wrath"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Uro, Titan of Nature's Wrath": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Island"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            43,
+            34
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Island",
+            "Uro, Titan of Nature's Wrath"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

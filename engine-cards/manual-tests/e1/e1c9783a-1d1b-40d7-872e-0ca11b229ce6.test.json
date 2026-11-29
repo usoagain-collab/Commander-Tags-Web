@@ -1,0 +1,297 @@
+{
+  "card": "e1c9783a-1d1b-40d7-872e-0ca11b229ce6",
+  "name": "Uthros Research Craft",
+  "tests": [
+    {
+      "name": "Uthros Research Craft: station by tapping Hill Giant gives 3 charge counters; then casting Trinket draws a card and adds a charge counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Uthros Research Craft",
+              "Hill Giant",
+              "Island"
+            ],
+            "hand": [
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Uthros Research Craft",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Uthros Research Craft",
+              "kind": "charge",
+              "is": 3
+            },
+            {
+              "tapped": "Hill Giant"
+            }
+          ]
+        },
+        {
+          "cast": "Trinket"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        },
+        {
+          "counters": "Uthros Research Craft",
+          "kind": "charge",
+          "is": 4
+        }
+      ]
+    },
+    {
+      "name": "Uthros Research Craft with 2 charge counters: casting Trinket draws nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Uthros Research Craft",
+                "counters": {
+                  "charge": 2
+                }
+              },
+              "Island"
+            ],
+            "hand": [
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "counters": "Uthros Research Craft",
+          "kind": "charge",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "Uthros Research Craft with 3 charge counters: the non-artifact Grizzly Bears spell draws nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Uthros Research Craft",
+                "counters": {
+                  "charge": 3
+                }
+              },
+              "Forest",
+              "Forest"
+            ],
+            "hand": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "counters": "Uthros Research Craft",
+          "kind": "charge",
+          "is": 3
+        }
+      ]
+    },
+    {
+      "name": "Uthros Research Craft with 12 charge counters: a flying artifact creature, +1/+0 for each artifact (itself and Trinket): 2/8",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Uthros Research Craft",
+                "counters": {
+                  "charge": 12
+                }
+              },
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Uthros Research Craft",
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "power": 2,
+          "toughness": 8
+        },
+        {
+          "keywords": "Uthros Research Craft",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Uthros Research Craft with 11 charge counters: not a creature and no flying",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Uthros Research Craft",
+                "counters": {
+                  "charge": 11
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Uthros Research Craft",
+          "types": [
+            "Artifact"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "keywords": "Uthros Research Craft",
+          "lacks": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Uthros Research Craft: station only as a sorcery (refused in the opponent's turn)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Uthros Research Craft",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "check": [
+            {
+              "decision": "priority",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "refused": {
+            "activate": "Uthros Research Craft",
+            "ability": 0,
+            "seat": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Uthros Research Craft",
+          "kind": "charge",
+          "is": 0
+        },
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

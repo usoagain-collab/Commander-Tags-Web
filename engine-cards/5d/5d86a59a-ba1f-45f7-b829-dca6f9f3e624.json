@@ -1,0 +1,80 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "5d86a59a-ba1f-45f7-b829-dca6f9f3e624",
+  "name": "Phelia, Exuberant Shepherd",
+  "oracleHash": "fe175897f7401ef2",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "flash"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "attacks",
+            "object": "self"
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "not": {
+                  "type": "land"
+                },
+                "other": true
+              },
+              "count": {
+                "min": 0,
+                "max": 1
+              }
+            }
+          ],
+          "effect": [
+            {
+              "exile": {
+                "objects": "$t",
+                "as": "ex"
+              }
+            },
+            {
+              "delayed": {
+                "when": {
+                  "event": "beginStep",
+                  "step": "end"
+                },
+                "effect": [
+                  {
+                    "returnToBattlefield": {
+                      "objects": "$ex",
+                      "as": "back"
+                    }
+                  },
+                  {
+                    "if": {
+                      "exists": {
+                        "is": "$back",
+                        "controller": "you"
+                      }
+                    },
+                    "then": [
+                      {
+                        "addCounters": {
+                          "kind": "+1/+1",
+                          "amount": 1,
+                          "on": "self"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": "returnToBattlefield without underControlOf puts the card under its owner's control."
+}

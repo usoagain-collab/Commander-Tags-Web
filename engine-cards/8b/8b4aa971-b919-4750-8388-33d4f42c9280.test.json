@@ -1,0 +1,110 @@
+{
+  "card": "8b4aa971-b919-4750-8388-33d4f42c9280",
+  "name": "Tree of Tales",
+  "tests": [
+    {
+      "name": "Tree of Tales taps for {G}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tree of Tales"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Tree of Tales"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1,
+            "C": 0
+          }
+        },
+        {
+          "tapped": "Tree of Tales"
+        }
+      ]
+    },
+    {
+      "name": "Tree of Tales is an artifact land played as the land drop, untapped; a second land the same turn is refused",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tree of Tales",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Tree of Tales"
+        },
+        {
+          "refused": {
+            "play": "Forest"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Tree of Tales",
+          "is": false
+        },
+        {
+          "chars": "Tree of Tales",
+          "types": [
+            "Artifact",
+            "Land"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tree of Tales: a tapped one can't tap for mana",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Tree of Tales",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Tree of Tales"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "noEvent": "manaAdded"
+        }
+      ]
+    }
+  ]
+}

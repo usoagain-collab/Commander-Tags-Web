@@ -1,0 +1,351 @@
+{
+  "card": "36041cf2-159f-4809-9377-930ac4db545f",
+  "name": "Iroas, God of Victory",
+  "tests": [
+    {
+      "name": "Iroas alone (devotion 2) isn't a creature, still an indestructible legendary enchantment",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Iroas, God of Victory"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Iroas, God of Victory",
+          "types": [
+            "Enchantment"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "keywords": "Iroas, God of Victory",
+          "has": [
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Iroas with devotion to red and white 6 (Iroas 2, Lions, Lions, Squire, Raider) isn't a creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Iroas, God of Victory",
+              "Savannah Lions",
+              "Savannah Lions",
+              "Human Squire",
+              "Goblin Raider"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Iroas, God of Victory",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Iroas with devotion 7 (add Hasty Runner) is a 7/4 creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Iroas, God of Victory",
+              "Savannah Lions",
+              "Savannah Lions",
+              "Human Squire",
+              "Goblin Raider",
+              "Hasty Runner"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Iroas, God of Victory",
+          "types": [
+            "Enchantment",
+            "Creature"
+          ],
+          "power": 7,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "Iroas is indestructible: Disenchant doesn't destroy it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Iroas, God of Victory"
+            ]
+          },
+          {
+            "hand": [
+              "Disenchant"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Disenchant"
+        },
+        {
+          "targets": [
+            "Iroas, God of Victory"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Iroas, God of Victory"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Disenchant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Iroas gives your Grizzly Bears menace: the opponent's lone Hill Giant can't block it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Iroas, God of Victory",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "menace"
+              ]
+            },
+            {
+              "keywords": "Hill Giant",
+              "lacks": [
+                "menace"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "check": [
+            {
+              "decision": "priority",
+              "seat": 0
+            },
+            {
+              "turn": {
+                "step": "declareBlockers"
+              }
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Iroas prevents the opponent's Lightning Bolt damage to your attacking Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Iroas, God of Victory",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "damage": "Grizzly Bears",
+              "is": 0
+            },
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Grizzly Bears"
+              ]
+            },
+            {
+              "event": "prevented"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Iroas doesn't prevent damage to a creature that isn't attacking: Lightning Bolt kills your Savannah Lions",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Iroas, God of Victory",
+              "Savannah Lions",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Savannah Lions",
+            "Lightning Bolt"
+          ]
+        }
+      ]
+    }
+  ]
+}

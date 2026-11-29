@@ -1,0 +1,222 @@
+{
+  "card": "5674f6ae-ed5d-441e-a534-b5dd415165fd",
+  "name": "Eerie Ultimatum",
+  "tests": [
+    {
+      "name": "Eerie Ultimatum returns Grizzly Bears, Hill Giant, Forest and Trinket (not Quick Thought or seat 1's Savannah Lions)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Eerie Ultimatum"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Forest",
+              "Quick Thought",
+              "Trinket"
+            ]
+          },
+          {
+            "graveyard": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Eerie Ultimatum"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            },
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Hill Giant",
+                "Forest",
+                "Trinket"
+              ],
+              "notChoices": [
+                "Quick Thought",
+                "Savannah Lions"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears",
+            "Hill Giant",
+            "Forest",
+            "Trinket"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant",
+            "Trinket"
+          ],
+          "count": 11
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Quick Thought",
+            "Eerie Ultimatum"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Savannah Lions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Eerie Ultimatum: two Grizzly Bears share a name, so both together are refused; one comes back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Eerie Ultimatum"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Eerie Ultimatum"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "choose": [
+              "Grizzly Bears",
+              "Grizzly Bears"
+            ]
+          }
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 8
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Eerie Ultimatum"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Eerie Ultimatum: choosing nothing returns nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Eerie Ultimatum"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Eerie Ultimatum"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": []
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 7
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Trinket",
+            "Eerie Ultimatum"
+          ],
+          "count": 3
+        }
+      ]
+    }
+  ]
+}

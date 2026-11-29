@@ -1,0 +1,245 @@
+{
+  "card": "9464ddf2-4bcb-44f6-b945-89a132544de6",
+  "name": "Maestros Theater",
+  "tests": [
+    {
+      "name": "Maestros Theater: sacrificed as it enters; when you do, a basic Swamp onto the battlefield tapped, shuffle, gain 1 life",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Maestros Theater"
+            ],
+            "library": [
+              "Forest",
+              "Plains",
+              "Swamp",
+              "Mountain",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Maestros Theater"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Maestros Theater"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Swamp",
+                "Mountain",
+                "Island"
+              ],
+              "notChoices": [
+                "Forest",
+                "Plains",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Swamp"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Swamp"
+          ],
+          "lacks": [
+            "Maestros Theater"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Swamp"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Maestros Theater"
+          ]
+        },
+        {
+          "life": [
+            41,
+            40
+          ]
+        },
+        {
+          "event": "shuffle"
+        },
+        {
+          "librarySize": 5
+        }
+      ]
+    },
+    {
+      "name": "Maestros Theater finds Mountain as well (any of the three basic types)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Maestros Theater"
+            ],
+            "library": [
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Maestros Theater"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Mountain"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mountain"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Mountain"
+        },
+        {
+          "life": [
+            41,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Maestros Theater with no basic of those types in the library: nothing found, still gain 1 life",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Maestros Theater"
+            ],
+            "library": [
+              "Forest",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Maestros Theater"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Maestros Theater"
+          ]
+        },
+        {
+          "life": [
+            41,
+            40
+          ]
+        },
+        {
+          "librarySize": 3
+        }
+      ]
+    },
+    {
+      "name": "Maestros Theater has no mana ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Maestros Theater"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Maestros Theater",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "noEvent": "manaAdded"
+        }
+      ]
+    }
+  ]
+}

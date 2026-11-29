@@ -1,0 +1,348 @@
+{
+  "card": "f2000fb8-39c6-4ad6-a020-5245faaa1eba",
+  "name": "Fire Nation Palace",
+  "tests": [
+    {
+      "name": "Fire Nation Palace enters untapped when you control a basic Mountain, and taps for {R}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Fire Nation Palace"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Fire Nation Palace"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Fire Nation Palace",
+              "is": false
+            }
+          ]
+        },
+        {
+          "mana": "Fire Nation Palace"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Fire Nation Palace enters tapped with only Evolving Wilds; the opponent's Mountain doesn't count",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Fire Nation Palace"
+            ],
+            "battlefield": [
+              "Evolving Wilds"
+            ]
+          },
+          {
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Fire Nation Palace"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Fire Nation Palace"
+        }
+      ]
+    },
+    {
+      "name": "Fire Nation Palace entered tapped; on the next turn it taps for {R}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Fire Nation Palace"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Fire Nation Palace"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Fire Nation Palace"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Fire Nation Palace"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "tapped": "Fire Nation Palace"
+        }
+      ]
+    },
+    {
+      "name": "Fire Nation Palace: Grizzly Bears gains firebending 4; when it attacks, add {R}{R}{R}{R} that empties at end of combat",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fire Nation Palace",
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Fire Nation Palace",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "R": 4
+              }
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 0
+          }
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fire Nation Palace: firebending ends with the turn: Grizzly Bears attacking next turn adds no mana",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fire Nation Palace",
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Fire Nation Palace",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "pool": {
+            "R": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Fire Nation Palace: its firebending ability needs {1}{R}: two Islands can't pay, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fire Nation Palace",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Fire Nation Palace",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Fire Nation Palace",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Fire Nation Palace: a tapped Palace can't use its firebending ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Fire Nation Palace",
+                "tapped": true
+              },
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Fire Nation Palace",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Mountain",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

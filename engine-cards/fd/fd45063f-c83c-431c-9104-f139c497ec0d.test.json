@@ -1,0 +1,225 @@
+{
+  "card": "fd45063f-c83c-431c-9104-f139c497ec0d",
+  "name": "Silent Clearing",
+  "tests": [
+    {
+      "name": "Silent Clearing: {T}, pay 1 life adds {W}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Silent Clearing"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Silent Clearing",
+          "ability": 0,
+          "color": "W"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "W": 1,
+            "B": 0
+          }
+        },
+        {
+          "life": [
+            39,
+            40
+          ]
+        },
+        {
+          "tapped": "Silent Clearing"
+        }
+      ]
+    },
+    {
+      "name": "Silent Clearing: {T}, pay 1 life adds {B}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Silent Clearing"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Silent Clearing",
+          "ability": 0,
+          "color": "B"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1,
+            "W": 0
+          }
+        },
+        {
+          "life": [
+            39,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Silent Clearing: {1}, {T}, sacrifice it draws a card (no life paid)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Silent Clearing",
+              "Island"
+            ],
+            "library": [
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Silent Clearing",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Silent Clearing"
+              ]
+            },
+            {
+              "stack": 1
+            },
+            {
+              "tapped": "Island"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Silent Clearing: the draw ability needs {1} from another source: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Silent Clearing"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Silent Clearing",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Silent Clearing"
+          ]
+        },
+        {
+          "tapped": "Silent Clearing",
+          "is": false
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Silent Clearing: tapped, neither ability can be used",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Silent Clearing",
+                "tapped": true
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Silent Clearing",
+            "ability": 0
+          }
+        },
+        {
+          "refused": {
+            "mana": "Silent Clearing",
+            "ability": 0,
+            "color": "W"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": 40
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

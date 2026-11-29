@@ -17,6 +17,8 @@ David's subscription. No Anthropic API use (David, Nov 29, 2026). Card rows come
 | Engine 0.9.0 (PR 198) | earlier manual | +73 | -73 | 842 of 1250 (67.4%) |
 | B7 | 1251-1375 | 65 | 60 | 907 of 1375 (66.0%) |
 | B8 | 1376-1500 | 65 | 60 | 972 of 1500 (64.8%) |
+| Engine 0.10.0 (PR 201) | earlier manual | +86 | -86 | 1058 of 1500 (70.5%) |
+| B9 | 1501-1625 | 71 | 54 | 1129 of 1625 (69.5%; one rank had no printed card) |
 
 ## Engine fixes found by the batches
 
@@ -37,6 +39,11 @@ David's subscription. No Anthropic API use (David, Nov 29, 2026). Card rows come
   they used to be skipped (Tezzeret, Cruel Captain). Engine 0.8.1.
 
 ## Known gaps to fix in a block PR
+
+- B9: a target `count` written as an object expression (`{x: true}`) is read as min/max and comes out "0 to 1"; write `{min: X, max: X}` (`planFor` in play.ts; Heliod's Intervention).
+- B9: `copy` of a source that left the battlefield makes nothing; it should use last known values (Bloodforged Battle-Axe).
+- B9: `additionalLands` covers only its controller (Rites of Flourishing); `protectedFrom` can't say multicolored (Stonecoil Serpent); only poison counters exist on players (Meren).
+- B9: `compiler check --batch` reports only "needs 2 or more tests" for a script that has no tests yet, hiding schema errors.
 
 - B8: a granted replacement ability never applies; only printed ones are read (Caduceus).
 - B8: tapForMana triggers resolve at once like mana abilities, so one that uses the stack can't be written (Treasure Nabber).
