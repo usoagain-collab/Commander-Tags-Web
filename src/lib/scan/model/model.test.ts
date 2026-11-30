@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { artSeriesRows, pool, printingAt, printingImage, printingsOfArt, readCatalog, similarities, topArtworks } from "./catalog";
+import { artSeriesRows, pool, promoRows, printingAt, printingImage, printingsOfArt, readCatalog, similarities, topArtworks } from "./catalog";
 import { cropBox, DECIDE, judge, quadWidth, type Look } from "./decide";
 import { modelResultsText, readModelResults, summarizeModel, type ModelResult } from "./results";
-import { detail, pickPrinting, printingCandidates, PH, PW, toGray, type Gray } from "./printing";
+import { detail, isPromoSet, pickPrinting, printingCandidates, PH, PROMO_PRIOR, PW, toGray, withPromoPrior, type Gray } from "./printing";
 
 // A tiny catalog in the same file layout ml/scripts/export_web.py writes.
 function makeCatalog(rows: { v: number[]; art: number; card: number; face?: number; id: string }[], names: string[], oracleIds: string[]) {
@@ -186,5 +186,22 @@ describe("artSeriesRows", () => {
   it("skips Art Series printings of sets in the catalog, keeps real sets that start with a", () => {
     const prints = ["mh2|52|en", "amh2|52|en", "afr|1|en", "akh|3|en", "awoe|28|en", "a25|1|en"];
     expect([...artSeriesRows(prints)]).toEqual([0, 1, 0, 0, 0, 0]);
+  });
+});
+
+describe("promo twins", () => {
+  it("knows The List and promo sets named after a set in the catalog, not real sets that start with p", () => {
+    const sets = new Set(["neo", "pneo", "plst", "pip", "plc", "lc"]);
+    // pip (Fallout) has no "ip" set; plc (Planar Chaos) is 3 letters, like every real set before 2008
+    expect(["neo", "pneo", "plst", "pip", "plc"].map((s) => isPromoSet(s, sets))).toEqual([false, true, true, false, false]);
+    expect([...promoRows(["neo|278|en", "pneo|278s|en", "plst|NEO-278|en", "pip|1|en"])]).toEqual([0, 1, 1, 0]);
+  });
+  it("starts them a little behind, per frame, and redoes best and margin", () => {
+    const pick = { scores: [0.5, 0.52, 0.1], best: 1, margin: 0.02, tiles: 9 };
+    const r = withPromoPrior(pick, [false, true, false], 3);
+    expect(r.best).toBe(0);
+    expect(r.scores[1]).toBeCloseTo(0.52 - 3 * PROMO_PRIOR);
+    expect(r.margin).toBeCloseTo(3 * PROMO_PRIOR - 0.02);
+    expect(withPromoPrior(pick, [false, false, false], 3)).toBe(pick);
   });
 });
