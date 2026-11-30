@@ -121,7 +121,7 @@ export function placeObject(s0: GameState, ev: GameEvent[], id: ObjectId, to: Zo
     controller: to === "battlefield" || to === "stack" ? opts.controller ?? o.controller : o.owner,
     zone: to,
     // 712.11a: put onto the battlefield transformed: back face up
-    status: { ...freshStatus(upFace), tapped: to === "battlefield" && !!opts.tapped, faceDown: opts.faceDown ? "other" : null, transformed: upFace === 1 && o.def.layout === "transform" },
+    status: { ...freshStatus(upFace), tapped: to === "battlefield" && !!opts.tapped, faceDown: !opts.faceDown ? null : opts.faceDown === true ? "other" : opts.faceDown, transformed: upFace === 1 && o.def.layout === "transform" },
     counters: {},
     damage: 0,
     deathtouchHit: false,

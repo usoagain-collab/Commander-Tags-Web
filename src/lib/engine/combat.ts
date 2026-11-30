@@ -8,7 +8,9 @@
 // over (give the active player priority). Nothing here mutates; every function returns a new state.
 
 import { chars, hasKeyword } from "./chars";
-import { apnap, selectAll } from "./lang/eval";
+import { apnap, selectAll, test } from "./lang/eval";
+import type { Json } from "./lang/script-types";
+import { exertObject } from "./exert";
 import { dealDamage, protectedFrom } from "./lang/run";
 import { attackCountRefusal, attackLimits, attackRequirements, attackTax, blockAllowed, blockersLeft, restricted } from "./restrictions";
 import { phyrexianCount, withPhyrexianLife } from "./mana";
@@ -106,6 +108,8 @@ export function answerAttackers(s0: GameState, ev: GameEvent[], d: Decision, cho
     if (!legal.has(a.attacker)) return `that creature can't attack (it must be an untapped creature you control that has been there since the turn began, or has haste, and doesn't have defender: ${RULES.declareAttackers})`;
     if (!a.target || !targets.has(refKey(a.target))) return "a creature can attack only an opponent or a planeswalker an opponent controls";
   }
+  // 701.43d (engine 0.23.0): "you may exert this creature as it attacks": only one with that ability, if it allows it now
+  for (const a of attacks) if (a.exert && !canExertAsAttacks(s0, a.attacker)) return `${chars(s0, a.attacker).name} can't be exerted as it attacks (701.43d)`;
   // engine 0.18.0 (508.1c): "no more than N creatures can attack [you] each combat"
   const over = attackCountRefusal(s0, attacks);
   if (over) return over;
@@ -143,6 +147,8 @@ export function answerAttackers(s0: GameState, ev: GameEvent[], d: Decision, cho
     if (!hasKeyword(s, a.attacker, "vigilance")) s = setTapped(s, ev, a.attacker, true);
     ev.push({ type: "attack", object: a.attacker, target: a.target });
   }
+  // 701.43d (engine 0.23.0): exerted as it attacks (after it became tapped, 508.1f)
+  for (const a of attacks) if (a.exert) s = exertObject(s, ev, s0.turn.activeSeat, a.attacker);
   // 508.3d (engine 0.18.0): "whenever [a player] attacks" and "whenever [a player] attacks [a player]"
   if (attacks.length) {
     const seat = s0.turn.activeSeat;
@@ -154,6 +160,13 @@ export function answerAttackers(s0: GameState, ev: GameEvent[], d: Decision, cho
   s = { ...s, turn: { ...s.turn, attackersDeclared: attacks.length > 0 } };
   void d;
   return then(s);
+}
+
+/** 701.43d (engine 0.23.0): does this creature have "you may exert it as it attacks", and may it be exerted now? */
+export function canExertAsAttacks(s: GameState, id: ObjectId): boolean {
+  const k = chars(s, id).keywords.find((x) => x.keyword === "exert");
+  if (!k) return false;
+  return k.if === undefined || test(s, { controller: chars(s, id).controller, self: id, vars: {}, x: 0, castWith: [] }, k.if as Json);
 }
 
 /** 508.1h-i: pays an attack cost, with as few Phyrexian symbols paid in life as possible (107.4f). */

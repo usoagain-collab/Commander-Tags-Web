@@ -59,6 +59,8 @@ const WATCHED = new Set<GameEvent["type"]>([
   "untap", // engine 0.15.0: becomesUntapped
   "tappedForMana", // engine 0.20.0: tapForMana abilities that use the stack (605.1b)
   "activate", // engine 0.19.0: activates (602.2)
+  "exerted", // engine 0.23.0: exerted (701.43)
+  "ringTempts", // engine 0.23.0: ringTempts, ringBearerChosen (701.54)
 ]);
 
 /** 603.10a: events that took something off the battlefield, whose triggers look back in time. */
@@ -397,6 +399,8 @@ function matchEvent(now: GameState, sx: GameState, ctx: EvalCtx, when: JsonObjec
       const bind: Record<string, Val> = { object: [{ o: id }] };
       if (e.type === "attack") bind.target = [e.target];
       if (e.type === "block") bind.attacker = [{ o: e.attacker }];
+      // engine 0.23.0: "whenever [it] becomes blocked by a creature": `attacker` names the creature blocked
+      if (w.attacker !== undefined && (e.type !== "block" || !objectIs(now, ctx, e.attacker, w.attacker))) return null;
       return seen(bind, `${e.type}${id}`);
     }
     case "lifeChange": {
@@ -464,6 +468,20 @@ function matchEvent(now: GameState, sx: GameState, ctx: EvalCtx, when: JsonObjec
       if (e.type !== "searched") return null;
       if (!playerIs(ctx, e.seat, w.player)) return null;
       return seen({ player: [{ p: e.seat }] }, `se${e.seat}:${e.library}`);
+    }
+    case "ringTempts":
+    case "ringBearerChosen": {
+      // 701.54c (engine 0.23.0): "whenever the Ring tempts you" (even with no creature to choose); "whenever you choose a
+      // creature as your Ring-bearer" (only when one was chosen, the same one again included, 701.54b)
+      if (e.type !== "ringTempts" || !playerIs(ctx, e.seat, w.player)) return null;
+      if (w.event === "ringBearerChosen" && (e.bearer === null || !objectIs(now, ctx, e.bearer, w.object))) return null;
+      return seen({ player: [{ p: e.seat }], ...(e.bearer !== null ? { object: [{ o: e.bearer }] } : {}) }, `rt${e.seat}:${e.bearer ?? "none"}`);
+    }
+    case "exerted": {
+      // 701.43 (engine 0.23.0): a permanent was exerted ("When you do", the reflexive trigger of 701.43d)
+      if (e.type !== "exerted" || !maybeObj(now, e.object)) return null;
+      if (!objectIs(now, ctx, e.object, w.object) || !playerIs(ctx, e.seat, w.player)) return null;
+      return seen({ object: [{ o: e.object }], player: [{ p: e.seat }] }, `x${e.object}`);
     }
     case "becomesTapped":
     case "becomesUntapped": {

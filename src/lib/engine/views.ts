@@ -125,6 +125,12 @@ function objectView(s: GameState, o: GameObject, viewer: Viewer): ObjectView {
   if (o.status.faceDown && !canSee(o, viewer)) return { ...base, upFace: 0, name: null };
   const c = chars(s, o.id);
   const f = o.ability ? null : printedFace(o);
+  // 708.5, 406.3 (engine 0.23.0): a seat that may look at a face-down card sees its face; it is still a 2/2 with no
+  // name for the game (power and toughness stay the face-down values)
+  if (o.status.faceDown && !o.ability) {
+    const real = o.def.faces[0];
+    return { ...base, name: real.name, manaCost: real.manaCost, typeLine: real.typeLine, text: real.oracleText, power: c.power, toughness: c.toughness, ...(o.isCommander ? { commander: true as const } : {}) };
+  }
   return {
     ...base,
     name: o.ability ? `Ability of ${c.name}` : c.name,

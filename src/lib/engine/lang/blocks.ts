@@ -84,6 +84,10 @@ export const BLOCKS: BlockDef[] = [
   block("discover", "cards", "701.57", "now", { amount: f("number", true), player: f("player"), ...AS }, { shorthand: "amount" }),
   // engine 0.17.0, 701.50: "connives (N)": draw N, discard N, a +1/+1 counter on it for each nonland card discarded
   block("connive", "cards", "701.50", "now", { object: f("objects", true), amount: f("number") }, { shorthand: "object", core: false }),
+  // engine 0.23.0, 701.54a: "the Ring tempts you": choose your Ring-bearer, and the Ring emblem gains its next ability
+  block("ringTempts", "game", "701.54", "now", { player: f("player") }, { core: false }),
+  // engine 0.23.0, 701.40a: "manifest the top card of your library": face down as a 2/2 creature
+  block("manifest", "moving", "701.40", "now", { player: f("player"), amount: f("number"), ...AS }, { core: false }),
   // engine 0.20.0, 701.47a: "amass Orcs N"
   block("amass", "making", "701.47", "now", { subtype: f("string", true), amount: f("number", true), ...AS }, { core: false }),
   block("revealUntil", "cards", "701.20", "now", { select: f("selector", true), count: f("number"), player: f("player"), exile: f("bool"), as: f("bind"), rest: f("bind") }),
@@ -255,6 +259,7 @@ export const BLOCKS: BlockDef[] = [
     free: f("bool"),
     optional: f("bool"),
     gainsHaste: f("bool"),
+    lands: f("bool"), // engine 0.23.0 (305.2a): "play" rather than "cast": a land among them is played
     count: f("any"),
     player: f("player"),
     prompt: f("string"),
@@ -466,6 +471,11 @@ export const KEYWORDS: Record<string, KeywordDef> = {
   }),
   classLevel: kw("717.2a", "now", "a Class's level bar: \"[cost]: Level N\" ({ to: N, cost }), only at level N-1, only as a sorcery; the level is a designation (717.2b)", { to: f("number", true), cost: f("cost", true) }),
   station: kw("702.184", "now", "tap another untapped creature you control: put charge counters equal to its power on this, only as a sorcery (702.184a)"),
+  // engine 0.23.0: 701.43d "You may exert this creature as it attacks. When you do, [effect]"; `if` limits when it may be exerted
+  exert: kw("701.43d", "now", "it may be exerted as it attacks (chosen while declaring attackers); when it is, `effect` triggers (a reflexive trigger, 603.12)", { if: f("condition"), effect: f("steps", true), targets: f("any") }),
+  // engine 0.23.0: face-down cards (708)
+  morph: kw("702.37", "now", "cast it face down as a 2/2 creature for {3}; turn it face up any time you have priority by paying its morph cost (a special action, 116.2b); `mega: true` for megamorph, which adds a +1/+1 counter as it turns up (702.37a-b)", { cost: f("cost", true), mega: f("bool") }),
+  foretell: kw("702.143", "now", "during your turn, pay {2} and exile it from your hand face down (a special action, 116.2h); cast it after this turn for its foretell cost (702.143a)", { cost: f("cost", true) }),
   companion: kw("702.139", "now", "deck condition and the {3} special action (116.2g); the condition is checked when the deck is built, not by the engine", { condition: f("any", true) }),
 };
 
@@ -495,6 +505,7 @@ export const LAYER_OF_DO: Record<string, string[]> = {
   removeAllAbilities: ["6"],
   // engine 0.18.0: "can't have or gain [keywords]": applied after every other layer 6 effect
   cantHave: ["6"],
+  gainActivatedOf: ["6"], // engine 0.23.0
   setBasePT: ["7a", "7b"],
   modifyPT: ["7c"],
   switchPT: ["7d"],

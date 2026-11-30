@@ -7,7 +7,9 @@
 // end, all together (601.2h).
 /* eslint-disable @typescript-eslint/no-explicit-any -- scripts are checked by validate.ts before they get here */
 
-import { castableFaces } from "./cards";
+import { castableFaces, FACE_DOWN } from "./cards";
+import { exertObject } from "./exert";
+import { castableForetold } from "./face-down";
 import { chars, controllerOf, hasKeyword, playerAbilities, rulesInForce } from "./chars";
 import { activationForbidden, lifeLocked, ruleCovers, splitSecondOnStack } from "./restrictions";
 import { findPermission, grantedFlashback, hasFlashPermission, noteUse, permissionFor, permittedCandidates, spendsAnyColor } from "./permissions";
@@ -265,6 +267,7 @@ export function activateManaAbility(
   for (const p of m.parts) {
     if ("tap" in p) s = setTapped(s, ev, id, true);
     if ("untap" in p) s = setTapped(s, ev, id, false);
+    if ("exert" in p) s = exertObject(s, ev, seat, id); // 701.43a (engine 0.23.0): "Exert this permanent"
   }
   s = payFixedParts(s, ev, seat, id, m.parts);
   // engine 0.22.0: counters removed from the source as the cost (122.1)
@@ -306,6 +309,9 @@ export const commanderTax = (s: GameState, card: number): number => s.gameMemory
 // ---------------------------------------------------------------- what can be cast and activated
 
 /** Alternative costs from a keyword, cast from the hand (702.74a evoke, 702.185a warp, 702.109a dash, 702.152a blitz). */
+/** 702.37c: a card with morph may be cast face down for {3}. */
+export const MORPH_CAST_COST = "{3}";
+
 export const ALT_KEYWORDS = ["evoke", "warp", "dash", "blitz"] as const;
 
 /** The ways a card can be cast now (601.3), as actions. Payment isn't checked: an unpayable cast rolls back. */
@@ -322,6 +328,8 @@ export function castActions(s: GameState, seat: Seat): Action[] {
       for (const k of ALT_KEYWORDS) if (faceKeyword(o, face, k)) tryCast(id, face, k);
       for (const c of costAbilities(o, face)) if (c.alternative !== undefined && typeof c.name === "string") tryCast(id, face, c.name);
     }
+    // 702.37c (engine 0.23.0): cast face down for {3}
+    if (faceKeyword(o, 0, "morph")) tryCast(id, 0, "morph");
   }
   for (const id of s.zones.graveyard[seat] ?? []) {
     const o = obj(s, id);
@@ -331,6 +339,8 @@ export function castActions(s: GameState, seat: Seat): Action[] {
   for (const id of s.zones.exile) {
     const o = obj(s, id);
     if (o.onAdventure && o.owner === seat) tryCast(id, 0);
+    // 702.143a (engine 0.23.0): a foretold card, after the turn it was foretold, for its foretell cost
+    if (castableForetold(s, seat, id)) for (const face of castableFaces(o.def)) if (faceKeyword(o, face, "foretell")) tryCast(id, face, "foretell");
   }
   // 601.3b: permissions to cast from other zones (Lurrus, Bonehoard Dracosaur), or without paying (Omniscience, 118.9).
   for (const id of permittedCandidates(s, seat)) {
@@ -362,7 +372,16 @@ export function castRefusal(s: GameState, seat: Seat, id: ObjectId, face?: numbe
   // 702.61a: no other spell while a spell with split second is on the stack
   if (splitSecondOnStack(s)) return "a spell with split second is on the stack (702.61a)";
   // Where it can be cast from (601.3).
-  if (via === "flashback" || via === "escape") {
+  if (via === "morph") {
+    // 702.37c (engine 0.23.0): "You may cast this card as a 2/2 face-down creature with no text, no name, no
+    // subtypes, and no mana cost by paying {3} rather than paying its mana cost." From your hand only here.
+    if (o.zone !== "hand" || o.owner !== seat) return "a card is cast face down from your hand";
+    if (!faceKeyword(o, 0, "morph")) return "that card has no morph";
+  } else if (via === "foretell") {
+    // 702.143a (engine 0.23.0): cast a card you foretold, after the turn you foretold it, for its foretell cost
+    if (!castableForetold(s, seat, id)) return "foretell casts a card you foretold in an earlier turn from exile";
+    if (!faceKeyword(o, fi, "foretell")) return "that face has no foretell cost";
+  } else if (via === "flashback" || via === "escape") {
     // 702.34a flashback, 702.138a escape (engine 0.15.0): cast from your graveyard for that cost
     if (o.zone !== "graveyard" || o.owner !== seat) return `${via} casts a card from your graveyard`;
     if (!faceKeyword(o, fi, via) && !(via === "flashback" && grantedFlashback(s, id))) return `that card has no ${via}`;
@@ -388,17 +407,18 @@ export function castRefusal(s: GameState, seat: Seat, id: ObjectId, face?: numbe
   // engine 0.21.0: 702.109a dash, 702.152a blitz (from your hand, like warp)
   if (via && (ALT_KEYWORDS as readonly string[]).includes(via) && !faceKeyword(o, fi, via)) return `that card has no ${via}`;
   if ((via === "warp" || via === "dash" || via === "blitz") && o.zone !== "hand") return `${via} casts a card from your hand`;
-  if (via && via !== "flashback" && via !== "escape" && via !== "overload" && via !== "lifeInstead" && !(ALT_KEYWORDS as readonly string[]).includes(via) && !(via === "free" && !namedAlt)) {
+  if (via && via !== "flashback" && via !== "escape" && via !== "overload" && via !== "lifeInstead" && via !== "foretell" && via !== "morph" && !(ALT_KEYWORDS as readonly string[]).includes(via) && !(via === "free" && !namedAlt)) {
     const alt = costAbilities(o, fi).find((c) => c.name === via && c.alternative !== undefined);
     if (!alt) return `that card has no alternative cost "${via}"`;
     if (alt.if !== undefined && !test(s, { controller: seat, self: id, vars: {}, x: 0, castWith: [via] }, alt.if as Json)) return `you can't use "${via}" now`;
   }
-  const f = o.def.faces[fi];
+  // 708.4 (engine 0.23.0): a face-down spell is a 2/2 creature spell with no name, text or mana cost
+  const f = via === "morph" ? FACE_DOWN : o.def.faces[fi];
   if (!via && f.manaCost === null) return "a card with no mana cost can't be cast without another way to pay";
   const cost = parseCost(f.manaCost);
   if (cost.unsupported.length) return `not yet: costs with ${cost.unsupported.join(" ")}`;
   // 702.8a, 601.3e: "as though it had flash" (Vedalken Orrery, Borne Upon a Wind)
-  const instant = f.types.includes("Instant") || !!faceKeyword(o, fi, "flash") || hasFlashPermission(s, seat, id);
+  const instant = f.types.includes("Instant") || (via !== "morph" && !!faceKeyword(o, fi, "flash")) || hasFlashPermission(s, seat, id);
   // 307.1, 702.8a: sorcery timing unless it's an instant or has flash.
   if (!instant && !sorceryTime(s, seat)) return "that can only be cast in your main phase with an empty stack";
   // engine 0.15.0, 101.2: "Each opponent can cast spells only any time they could cast a sorcery" (Teferi, Time Raveler)
@@ -491,7 +511,7 @@ const crewCandidates = (s: GameState, seat: Seat, self: ObjectId) =>
 export function beginCast(s1: GameState, ev: GameEvent[], seat: Seat, id: ObjectId, face: number, via?: string, preset: Partial<CastInProgress> = {}): GameState {
   const o = obj(s1, id);
   // A cast by a permission uses it up for the turn ("once each turn"; rolled back with the cast).
-  const byPermission = via === "free" || via === "lifeInstead" ? o.zone !== "stack" : o.zone !== "hand" && !(o.zone === "exile" && o.onAdventure) && !(o.zone === "command" && o.isCommander) && via !== "flashback" && via !== "escape";
+  const byPermission = via === "free" || via === "lifeInstead" ? o.zone !== "stack" : o.zone !== "hand" && !(o.zone === "exile" && o.onAdventure) && !(o.zone === "command" && o.isCommander) && via !== "flashback" && via !== "escape" && via !== "foretell";
   const found = byPermission ? findPermission(s1, seat, id, "spell", via === "free", via === "lifeInstead" ? "payLife" : undefined) : null;
   // 107.3b (engine 0.22.0): an alternative cost without X (life equal to its mana value) makes X 0
   const pre: Partial<CastInProgress> = via === "lifeInstead" && preset.x === undefined ? { ...preset, x: 0 } : preset;
@@ -499,6 +519,7 @@ export function beginCast(s1: GameState, ev: GameEvent[], seat: Seat, id: Object
   // 601.2a: the card moves to the stack. Its upFace says which face is being cast (712.8f).
   const [s, spell] = moveObject({ ...s0, pendingDecision: null }, ev, id, "stack", {
     controller: seat,
+    ...(via === "morph" ? { faceDown: "morph" as const } : {}), // 708.4: cast face down
     upFace: o.def.layout === "modal_dfc" ? face : 0,
     castInfo: { face, fromZone: o.zone, turn: s0.turn.number, ...(via ? { via } : {}), ...(s0.turn.activeSeat === seat && (s0.turn.step === "main1" || s0.turn.step === "main2") ? { mainPhase: true } : {}) },
   });
@@ -661,6 +682,8 @@ export function planFor(s: GameState, o: GameObject, c: { seat: Seat; face: numb
     }
     // 107.3, 601.2b: X in an activated ability's cost ({X}{R}{G}, "Sacrifice X Treasures", "−X") is announced as it is activated
     hasX = !!a && (a.loyaltyX === true || parseCost(manaPart(a.parts)).x > 0 || a.parts.some((p) => Object.values(p).some((v) => !!v && typeof v === "object" && (v as any).count?.x === true)));
+  } else if (o.status.faceDown) {
+    // 708.2a, 708.4 (engine 0.23.0): a face-down spell has no text; it resolves as a 2/2 creature and nothing else
   } else {
     const sp = spellAbility(o, c.face);
     kicker = faceKeyword(o, c.face, "kicker")?.cost as Json | undefined;
@@ -899,10 +922,14 @@ function costPartsOf(s: GameState, c: CastInProgress, o: GameObject): CostPart[]
     return a?.parts ?? [];
   }
   const f = c.face;
+  // 702.37c, 708.4 (engine 0.23.0): a face-down spell costs {3}, and it has no additional costs from its text
+  if (c.via === "morph") return [{ mana: MORPH_CAST_COST }];
   let base: CostPart[];
   // 702.34a (engine 0.18.0): flashback given by an effect costs the card's mana cost
   if (c.via === "flashback" && !faceKeyword(o, f, "flashback")) base = costParts(o.def.faces[f].manaCost ?? "");
   else if (c.via === "flashback" || c.via === "escape") base = costParts(faceKeyword(o, f, c.via)?.cost as Json);
+  // 702.143a (engine 0.23.0): a foretold card is cast for its foretell cost
+  else if (c.via === "foretell") base = costParts(faceKeyword(o, f, "foretell")?.cost as Json);
   else if (c.via === "overload" || (ALT_KEYWORDS as readonly string[]).includes(c.via ?? "")) base = costParts(faceKeyword(o, f, c.via!)?.cost as Json);
   // 118.9 (engine 0.22.0): life equal to its mana value (202.3: X is 0 here, 107.3b), rather than its mana cost
   else if (c.via === "lifeInstead") base = manaValue(o.def.faces[f].manaCost) > 0 ? [{ payLife: manaValue(o.def.faces[f].manaCost) }] : [];
@@ -1364,7 +1391,9 @@ export function completeCast(s0: GameState, ev: GameEvent[], plan: ReturnType<ty
     s = { ...s, turnMemory: { ...s.turnMemory, nextSpell: s.turnMemory.nextSpell!.filter((_, i) => i !== nextAt) } };
     if (next.counters) riderCounters.push({ kind: next.counters.kind, amount: next.counters.amount, controller: next.seat, source: next.source });
   }
-  const spentInfo = { ...(Object.keys(spent).length ? { spent } : {}), ...(paid.uncounterable || next?.uncounterable ? { uncounterable: true } : {}), ...(riderCounters.length ? { riderCounters } : {}) };
+  // 106.6 (engine 0.23.0): "If any of that mana is spent on a creature spell, it gains haste until end of turn"
+  const riderHaste = paid.riders.some((r) => (r.spend.rider as JsonObject | undefined)?.haste === true);
+  const spentInfo = { ...(riderHaste ? { riderHaste: true as const } : {}), ...(Object.keys(spent).length ? { spent } : {}), ...(paid.uncounterable || next?.uncounterable ? { uncounterable: true } : {}), ...(riderCounters.length ? { riderCounters } : {}) };
   if (!o.ability) o = { ...o, castInfo: { ...o.castInfo!, ...(c.modes ? { modes: c.modes } : {}), ...(c.kicked ? { kicked: true } : {}), ...(c.kicks ? { kicks: c.kicks } : {}), ...(c.gainsHaste ? { gainsHaste: true } : {}), ...(c.offspring ? { offspring: true } : {}), ...(c.gift !== undefined && c.gift !== null ? { gift: c.gift } : {}), ...(c.costChoice !== undefined ? { costChoice: c.costChoice } : {}), ...(c.x !== undefined ? { x: c.x } : {}), ...spentInfo } };
   s = { ...setObj(s, o), casting: null, pendingDecision: null };
   if (o.ability && (c.x !== undefined || c.modes)) {
@@ -1431,6 +1460,7 @@ function payNonMana(s0: GameState, ev: GameEvent[], c: CastInProgress): GameStat
   for (const p of parts) {
     if ("tap" in p) s = setTapped(s, ev, self, true);
     else if ("untap" in p) s = setTapped(s, ev, self, false);
+    else if ("exert" in p) s = exertObject(s, ev, c.seat, self); // 701.43a (engine 0.23.0)
     else if ("payLife" in p) {
       const n = lifeOf(s, c, p);
       s = setSeat(s, c.seat, { life: s.seats[c.seat].life - n });

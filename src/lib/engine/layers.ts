@@ -20,7 +20,7 @@
 // objects that are creatures after layer 4.
 
 import { printedFace } from "./cards";
-import { printedAbilities } from "./lang/abilities";
+import { activatedAbilitiesOf, printedAbilities } from "./lang/abilities";
 import { KEYWORDS, LAYER_OF_DO } from "./lang/blocks";
 import { charsOf, chosenOf, numberOf, objIds, refsOf, seatOf, selectAll, test, type EvalCtx } from "./lang/eval";
 import type { Ability, Json, JsonObject } from "./lang/script-types";
@@ -329,9 +329,27 @@ function evalArgs(s: GameState, table: Table, part: Part): Json {
       // The fingerprint is how dependency sees "what it does" change (another copy effect on the original first).
       return c ? [id, `${c.name}|${c.types.join(",")}|${c.subtypes.join(",")}|${c.power}/${c.toughness}|${c.abilities.map((a) => a.key).join(",")}`] : null;
     }
+    case "gainActivatedOf": {
+      // engine 0.23.0: whose activated abilities it gains, and which ones (the keys show "what it does" changing, 613.8)
+      return affectedNow(s, ctx, arg).map((id) => [id, ...activatedOf(lookAt(s, table, id)).map((a) => a.key)]);
+    }
     default:
       return arg;
   }
+}
+
+/** An object's characteristics while the table is being built: from the table, else as printed (a card in exile). */
+function lookAt(s: GameState, table: Table, id: ObjectId): Characteristics | undefined {
+  const hit = table.get(id);
+  if (hit) return hit;
+  const o = pmapGet(s.objects, id);
+  return o ? printedChars(o) : undefined;
+}
+
+/** The activated abilities (mana abilities included) among an object's abilities that work on the battlefield (602.1, 605.1a). */
+function activatedOf(c: Characteristics | null | undefined): AbilityInstance[] {
+  if (!c) return [];
+  return c.abilities.filter((a) => (a.ability.kind === "mana" ? ((a.ability.zone as string | undefined) ?? "battlefield") === "battlefield" : activatedAbilitiesOf([a]).some((x) => x.zone === "battlefield")));
 }
 
 const fingerprint = (p: Plan) => (p.exists ? JSON.stringify([p.ids, p.args]) : "-");
@@ -362,7 +380,7 @@ const keywordNames = (arg: Json): string[] =>
 
 const withAbilities = (c: Characteristics, abilities: AbilityInstance[]): Characteristics => ({ ...c, abilities, keywords: keywordsIn(abilities) });
 
-function applyOp(s: GameState, table: Table, part: Part, args: Json, c: Characteristics): Characteristics {
+function applyOp(s: GameState, table: Table, part: Part, args: Json, c: Characteristics, self?: ObjectId): Characteristics {
   const arg = args;
   switch (part.op) {
     // ---- layer 1 (707.2: the copiable values of the original, after its own copy effects)
@@ -464,6 +482,21 @@ function applyOp(s: GameState, table: Table, part: Part, args: Json, c: Characte
       const fresh = add.filter((a) => !c.abilities.some((x) => x.key === a.key));
       return fresh.length ? withAbilities(c, [...c.abilities, ...fresh]) : c;
     }
+    case "gainActivatedOf": {
+      // engine 0.23.0, 613.1f: "has all activated abilities of ..." (Marvin, Drana and Linvala, Agatha's Soul Cauldron).
+      // Each copy keeps where its text lives (the other object's card), so on the stack it works like that ability
+      // with this object as its source (113.7a, 602.2a).
+      const add: AbilityInstance[] = [];
+      for (const entry of (Array.isArray(arg) ? arg : []) as Json[]) {
+        const id = Array.isArray(entry) ? (entry[0] as number) : undefined;
+        if (id === undefined || id === self) continue;
+        for (const a of activatedOf(lookAt(s, table, id))) {
+          const key = `a${part.effectKey}#${part.order}:${id}:${a.key}`;
+          if (!c.abilities.some((x) => x.key === key) && !add.some((x) => x.key === key)) add.push({ ...a, key, printed: false });
+        }
+      }
+      return add.length ? withAbilities(c, [...c.abilities, ...add]) : c;
+    }
     // cantHave removes like removeAbility, but derive runs it after every
     // other layer-6 part, so a later grant can't bring the keyword back.
     case "removeAbility":
@@ -498,7 +531,7 @@ function applyPart(s: GameState, table: Table, part: Part, p: Plan, base: (id: O
     const c = next.get(id) ?? base(id);
     if (!c) continue;
     const args = perObject ? withView(s, next, () => evalArgs(s, next, { ...part, ctx: { ...part.ctx, vars: { ...part.ctx.vars, each: [{ o: id }] } } })) : p.args;
-    next.set(id, applyOp(s, next, part, args, c));
+    next.set(id, applyOp(s, next, part, args, c, id));
   }
   return next;
 }

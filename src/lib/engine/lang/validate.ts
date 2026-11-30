@@ -62,6 +62,9 @@ const EVENTS = [
   "playerAttacks", // 508.3d (engine 0.18.0): "whenever [a player] attacks" / "attacks [a player]" (defender)
   "playsLand", // 305.1 (engine 0.17.0): "whenever a player plays a land" (not a land put onto the battlefield)
   "activates", // 602.2 (engine 0.19.0): an activated ability is activated (player, source); never a mana ability
+  "exerted", // 701.43 (engine 0.23.0): a permanent is exerted (object, player: who exerted it)
+  "ringTempts", // 701.54c (engine 0.23.0): "whenever the Ring tempts you" (player)
+  "ringBearerChosen", // 701.54c (engine 0.23.0): "whenever you choose a creature as your Ring-bearer" (player, object)
 ];
 
 /** engine 0.16.0: a token filter { type, subtype, name }, each a word or a list of words. */
@@ -233,10 +236,11 @@ class Checker {
         }
     }
     // 106.6 (engine 0.22.0): rider: { spells, effect?, counters?: { kind, amount } }: the mana pays for anything
+    // engine 0.23.0: haste: true ("it gains haste until end of turn", Arena of Glory)
     if (kind === "mana" && a.rider !== undefined) {
       const r = a.rider;
-      if (!isObj(r) || r.spells === undefined || (r.effect === undefined && r.counters === undefined) || Object.keys(r).some((k) => !["spells", "effect", "counters"].includes(k)))
-        this.err(`${path}.rider`, "rider is { spells, effect?, counters?: { kind, amount } } (one of effect and counters)");
+      if (!isObj(r) || r.spells === undefined || (r.effect === undefined && r.counters === undefined && r.haste !== true) || Object.keys(r).some((k) => !["spells", "effect", "counters", "haste"].includes(k)))
+        this.err(`${path}.rider`, "rider is { spells, effect?, counters?: { kind, amount }, haste?: true } (at least one of effect, counters and haste)");
       else {
         this.selector(`${path}.rider.spells`, r.spells, scope);
         if (a.spend !== undefined) this.err(`${path}.rider`, "a rider's mana may be spent on anything, so it doesn't go with spend");
@@ -591,6 +595,11 @@ class Checker {
       this.err(`${path}.notTo`, 'notTo is a zone, on a zoneChange pattern ("leaves the battlefield without dying" is from battlefield, notTo graveyard)');
     if (v.last !== undefined && (v.event !== "countersRemoved" || v.last !== true)) this.err(`${path}.last`, "last: true goes on a countersRemoved pattern (\"when the last ... counter is removed\")");
     if (v.defender !== undefined && v.event !== "playerAttacks") this.err(`${path}.defender`, "defender goes on a playerAttacks pattern");
+    // engine 0.23.0: "whenever [a creature] becomes blocked by a creature": attacker on a blocks pattern
+    if (v.attacker !== undefined) {
+      if (v.event !== "blocks") this.err(`${path}.attacker`, "attacker goes on a blocks pattern (the creature it blocks)");
+      else this.selector(`${path}.attacker`, v.attacker, scope);
+    }
     // 506.5 (engine 0.15.0): "attacks alone"
     if (v.alone !== undefined && (v.event !== "attacks" || v.alone !== true)) this.err(`${path}.alone`, "alone: true goes on an attacks pattern (\"attacks alone\")");
     // 715.2: a chapter ability: { event: "chapter", chapter: 2 } or chapter: [1, 2] ("I, II —")
@@ -1006,6 +1015,8 @@ class Checker {
         return this.player(`${path}.attacked`, arg, scope);
       case "controlSinceUpkeep": // 702.30a (engine 0.21.0): echo's "came under your control since your last upkeep"
         return this.objects(`${path}.controlSinceUpkeep`, arg, scope);
+      case "exertedThisTurn": // 701.43 (engine 0.23.0): "if this creature has been exerted this turn"
+        return this.objects(`${path}.exertedThisTurn`, arg, scope);
       case "firstCombatPhase": // 505.1, 506.1: "if it's the first combat phase of the turn"
         if (typeof arg !== "boolean") this.err(`${path}.firstCombatPhase`, "firstCombatPhase is true or false");
         return;
@@ -1083,6 +1094,7 @@ class Checker {
         case "chosenCardType": // engine 0.17.0: has the card type chosen with choose { option }
         case "attackedThisTurn": // 508.1: was declared as an attacker this turn
         case "enteredThisTurn": // entered the battlefield this turn
+        case "ringBearer": // 701.54a (engine 0.23.0): is its controller's Ring-bearer
         case "commander": // 903.3: is a commander
         case "blocking": // 509.1g: is blocking
         case "blocked": // 509.1h: is attacking and became blocked
@@ -1127,7 +1139,7 @@ class Checker {
         default:
           this.err(
             p,
-            `unknown selector field "${k}" (type, subtype, supertype, color, controller, owner, player, zone, kind, name, manaValue, power, toughness, tapped, other, self, chosenType, chosenColor, chosenCardType, attackedThisTurn, enteredThisTurn, commander, attacking, blocking, blocked, unblocked, targetCount, targets, abilityKind, sharesCreatureType, sharesCardType, sameName, lki, modified, not, anyOf, allOf, with, attachedTo, is)`,
+            `unknown selector field "${k}" (type, subtype, supertype, color, controller, owner, player, zone, kind, name, manaValue, power, toughness, tapped, other, self, chosenType, chosenColor, chosenCardType, attackedThisTurn, enteredThisTurn, ringBearer, commander, attacking, blocking, blocked, unblocked, targetCount, targets, abilityKind, sharesCreatureType, sharesCardType, sameName, lki, modified, not, anyOf, allOf, with, attachedTo, is)`,
           );
       }
     }
@@ -1196,7 +1208,7 @@ class Checker {
       if (!MANA_STRING.test(v)) this.err(path, `"${v}" isn't a cost (a mana cost like "{2}{U}", or tap)`);
       return;
     }
-    if (!isObj(v) || Object.keys(v).length !== 1) return this.err(path, "a cost part is a mana string, tap, or one of { payLife }, { sacrifice }, { discard }, { removeCounters }, { exile }, { tapCreatures }, { tapUntapped }, { untapTapped }, { returnToHand }, { mill }, { putCounters }");
+    if (!isObj(v) || Object.keys(v).length !== 1) return this.err(path, "a cost part is a mana string, tap, or one of { payLife }, { sacrifice }, { discard }, { removeCounters }, { exile }, { tapCreatures }, { tapUntapped }, { untapTapped }, { returnToHand }, { mill }, { putCounters }, { exert }");
     const [k] = Object.keys(v);
     const arg = v[k];
     switch (k) {
@@ -1246,11 +1258,15 @@ class Checker {
         this.selector(`${path}.untapTapped.select`, arg.select, scope);
         if (arg.count !== undefined && !(Number.isInteger(arg.count) && (arg.count as number) > 0)) this.err(`${path}.untapTapped.count`, "count is a whole number, 1 or more");
         return;
+      case "exert":
+        // 701.43a (engine 0.23.0): "Exert this permanent" as a cost (always the source)
+        if (arg !== true) this.err(`${path}.exert`, "exert is { exert: true }");
+        return;
       case "tapCreatures":
         if (!isObj(arg) || arg.power === undefined) return this.err(`${path}.tapCreatures`, "tapCreatures is { power } (crew)");
         return this.number(`${path}.tapCreatures.power`, arg.power, scope);
       default:
-        this.err(path, `"${k}" isn't a cost part (payLife, sacrifice, discard, exile, removeCounters, tapCreatures, tapUntapped, untapTapped, returnToHand, mill, putCounters)`);
+        this.err(path, `"${k}" isn't a cost part (payLife, sacrifice, discard, exile, removeCounters, tapCreatures, tapUntapped, untapTapped, returnToHand, mill, putCounters, exert)`);
     }
   }
 

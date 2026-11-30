@@ -290,7 +290,8 @@ function onBattlefield(s: GameState, o: GameObject): GameState {
 
 /** An object as it would be on the battlefield (614.12: its own "as this enters" abilities apply as it moves). */
 function asEntering(o: GameObject, p: Extract<ProposedEvent, { kind: "move" }>): GameObject {
-  return { ...o, zone: "battlefield", status: freshStatus(p.opts.upFace ?? 0), controller: p.opts.controller ?? o.controller };
+  const faceDown = !p.opts.faceDown ? null : p.opts.faceDown === true ? "other" : p.opts.faceDown; // 708.3 (engine 0.23.0)
+  return { ...o, zone: "battlefield", status: { ...freshStatus(p.opts.upFace ?? 0), faceDown }, controller: p.opts.controller ?? o.controller };
 }
 
 /**

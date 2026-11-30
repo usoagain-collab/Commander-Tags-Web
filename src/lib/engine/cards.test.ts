@@ -67,7 +67,8 @@ describe("special actions (116.2)", () => {
       "116.2b", "116.2c", "116.2d", "116.2e", "116.2f", "116.2g", "116.2h", "116.2i", "116.2j", "116.2k", "116.2m",
     ]);
     const s = stacked([deckOf([FOREST, 20]), deckOf([FOREST, 20])]);
-    expect(step(s, 0, { kind: "special", special: "foretell" }).error).toMatch(/not yet: Foretell \(116.2h\)/);
+    expect(step(s, 0, { kind: "special", special: "plot" }).error).toMatch(/not yet: Plot \(116.2k\)/);
+    expect(step(s, 0, { kind: "special", special: "foretell" }).error).toMatch(/name the card to foretell/); // engine 0.23.0
     expect(step(s, 0, { kind: "activate", object: s.zones.hand[0][0], ability: 0 }).error).toMatch(/no such ability/);
     expect(step(s, 0, { kind: "rewind", toAction: 0 }).error).toMatch(/session/); // PR 5: undo goes through session.ts
   });

@@ -5,7 +5,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- scripts are checked by validate.ts before they get here */
 
 import { phaseOut } from "../phasing";
-import { castableFaces } from "../cards";
+import { castableFaces, playableLandFaces } from "../cards";
+import { bearerCandidates, ringTempts } from "../ring";
 import { chars, controllerOf, hasKeyword, playerAbilities, rulesInForce } from "../chars";
 import { addEffect, continuousFrom, freezeExcept, type NewEffect } from "../effects";
 import { creatureTypeNamed } from "../creature-types";
@@ -13,7 +14,7 @@ import { copiableValues } from "../layers";
 import { pmapGet, pmapSet } from "../pmap";
 import { planAutoPay, parseCost, payFromPool, addToPool, bundleOf, COLORS, type PayStep } from "../mana";
 import { eliminate } from "../players";
-import { cantLose, cantWin, lifeFloor, lifeLocked, manaMultiplier } from "../restrictions";
+import { cantLose, cantWin, landsPerTurn, lifeFloor, lifeLocked, manaMultiplier } from "../restrictions";
 import { nextFloat, nextInt, shuffled } from "../rng";
 import { ceaseToExist, freshStatus, maybeObj, nextDecisionId, obj, setObj, setSeat, setTapped } from "../state";
 import { addRestricted } from "../spend";
@@ -1556,6 +1557,43 @@ HANDLERS.amass = (s, ev, ctx, a) => {
   return { s, push: push as unknown as Step[] };
 };
 
+// 701.40a (engine 0.23.0): "manifest the top card of your library": that player puts it onto the battlefield face down
+// as a 2/2 creature with no text, no name, no subtypes and no mana cost; several are manifested one at a time (701.40f).
+// It can be turned face up for its mana cost if it's a creature card (701.40b, face-down.ts). `as` binds them.
+HANDLERS.manifest = (s0, ev, ctx, a) => {
+  let s = s0;
+  const seat = seatOf(s, ctx, a.player);
+  if (seat === null) return { s };
+  const n = a.amount === undefined ? 1 : numberOf(s, ctx, a.amount);
+  const out: ObjectId[] = [];
+  for (let i = 0; i < n && s.zones.library[seat].length; i++) {
+    const top = s.zones.library[seat][s.zones.library[seat].length - 1];
+    let nid: ObjectId;
+    [s, nid] = moveObject(s, ev, top, "battlefield", { controller: seat, faceDown: "manifest" });
+    if (maybeObj(s, nid)?.zone === "battlefield") out.push(nid);
+  }
+  return { s, bind: bindAs(a, asRefs(out)) };
+};
+
+// 701.54a (engine 0.23.0): "the Ring tempts you": the player chooses a creature they control as their Ring-bearer
+// (none to choose: nothing is chosen, 701.54c), then the Ring emblem gets its next ability (ring.ts).
+HANDLERS.ringTempts = (s, ev, ctx, a, answer, data) => {
+  const seat = seatOf(s, ctx, a.player) ?? ctx.controller;
+  const candidates = bearerCandidates(s, seat);
+  if (candidates.length <= 1) return { s: ringTempts(s, ev, seat, candidates[0] ?? null) };
+  if (!answer) {
+    return {
+      s,
+      ask: {
+        decision: decision({ seat, kind: "chooseObjects", purpose: "choose", prompt: "Choose your Ring-bearer", candidates, min: 1, max: 1, default: { objects: [candidates[0]] }, hiddenFromOthers: false }),
+        data: idsData(candidates),
+      },
+    };
+  }
+  const picked = pickObjects(answer, dataIds(data), 1, 1);
+  return typeof picked === "string" ? picked : { s: ringTempts(s, ev, seat, picked[0]) };
+};
+
 HANDLERS.discover = (s0, ev, ctx, a) => {
   let s = s0;
   const seat = seatOf(s, ctx, a.player) ?? ctx.controller;
@@ -1614,6 +1652,9 @@ HANDLERS.revealUntil = (s0, ev, ctx, a) => {
   return { s, bind };
 };
 
+/** 305.2b, 305.3 (engine 0.23.0): can this player play a land now, during a resolution (their turn, a land play left)? */
+const canPlayLandNow = (s: GameState, seat: Seat) => s.turn.activeSeat === seat && (s.turnMemory.landsPlayed[seat] ?? 0) < landsPerTurn(s, seat);
+
 // 608.2g, 601.2: "you may cast [a spell] from among them [without paying its mana cost]" while resolving.
 // One card at a time: the player picks one (or none), casts it, and the step comes back for the next.
 // `as` binds whether a card was cast; a cast that is cancelled or can't be paid leaves it false.
@@ -1625,7 +1666,11 @@ HANDLERS.castSpell = (s, ev, ctx, a, answer, data) => {
   const ok = (id: ObjectId) => {
     const o = obj(s, id);
     if (!["hand", "graveyard", "exile", "library", "command"].includes(o.zone)) return false;
-    if (!castableFaces(o.def).length) return false; // 305.9: lands can't be cast
+    // engine 0.23.0 (305.2a-b, 305.3): `lands: true` ("you may play that card"): a land is played instead, only on the
+    // player's own turn while they have a land play left
+    const land = !castableFaces(o.def).length && playableLandFaces(o.def).length > 0;
+    if (land && !(a.lands === true && canPlayLandNow(s, seat))) return false;
+    if (!land && !castableFaces(o.def).length) return false; // 305.9: lands can't be cast
     return a.select === undefined || matches(s, ctx, { o: id }, a.select);
   };
   const candidates = answer ? dataIds(data) : pool.filter(ok);
@@ -1650,6 +1695,15 @@ HANDLERS.castSpell = (s, ev, ctx, a, answer, data) => {
   const more: Step[] = left > 1 && rest.length ? [{ castSpell: { ...a, objects: asRefs(rest) as unknown as Json, count: left === Infinity ? "any" : left - 1 } }] : [];
   // The cast may be cancelled: then the step counts as not cast (the checkpoint), and the rest still follow.
   const before: GameState = { ...s, resolving: { ...r, todo: [...more.map((st): Task => ({ step: st })), ...r.todo], vars: asKey ? { ...r.vars, [asKey]: already } : r.vars } };
+  if (!castableFaces(obj(s, id).def).length) {
+    // engine 0.23.0 (305.2a): playing a land during resolution counts as the turn's land play
+    const face = playableLandFaces(obj(s, id).def)[0];
+    const [s1, nid] = moveObject(before, ev, id, "battlefield", { controller: seat, upFace: face });
+    ev.push({ type: "landPlayed", seat, object: nid });
+    const s2 = { ...s1, turnMemory: { ...s1.turnMemory, landsPlayed: { ...s1.turnMemory.landsPlayed, [seat]: (s1.turnMemory.landsPlayed[seat] ?? 0) + 1 } } };
+    if (!asKey || !s2.resolving) return { s: s2 };
+    return { s: { ...s2, resolving: { ...s2.resolving, vars: { ...s2.resolving.vars, [asKey]: true } } } };
+  }
   const after = castFree(before, ev, seat, id, { free: !!a.free, checkpoint: before, ...(a.gainsHaste ? { gainsHaste: true } : {}) });
   if (!asKey || !after.resolving) return { s: after };
   return { s: { ...after, resolving: { ...after.resolving, vars: { ...after.resolving.vars, [asKey]: true } } } };
