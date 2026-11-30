@@ -11,7 +11,7 @@ import { castableFaces, FACE_DOWN } from "./cards";
 import { exertObject } from "./exert";
 import { castableForetold } from "./face-down";
 import { chars, controllerOf, hasKeyword, playerAbilities, rulesInForce } from "./chars";
-import { activationForbidden, lifeLocked, ruleCovers, splitSecondOnStack } from "./restrictions";
+import { activationForbidden, cantBeSacrificed, lifeLocked, ruleCovers, splitSecondOnStack } from "./restrictions";
 import { findPermission, grantedFlashback, hasFlashPermission, noteUse, permissionFor, permittedCandidates, spendsAnyColor } from "./permissions";
 import { addGeneric, anyColorCost, costWithX, isFreeCost, manaValue, parseCost, payFromPool, phyrexianCount, planAutoPay, poolTotal, withPhyrexianLife, type ManaSource } from "./mana";
 import { pmapGet, pmapSet } from "./pmap";
@@ -148,7 +148,7 @@ function manaCostRefusal(s: GameState, id: ObjectId, parts: CostPart[], cond?: J
 /** 605.3a, 701.21a: what a mana ability's "Sacrifice a creature" can sacrifice: its controller's permanents that match. */
 function sacrificeCandidates(s: GameState, seat: Seat, self: ObjectId, spec: any): ObjectId[] {
   const ctx: EvalCtx = { controller: seat, self, vars: {}, x: 0, castWith: [] };
-  return s.zones.battlefield.filter((id) => controllerOf(s, id) === seat && (spec.select === undefined || matches(s, ctx, { o: id }, spec.select)));
+  return s.zones.battlefield.filter((id) => controllerOf(s, id) === seat && !cantBeSacrificed(s, id) && (spec.select === undefined || matches(s, ctx, { o: id }, spec.select)));
 }
 
 /** 701.26a: what a mana ability's "Tap an untapped creature you control" can tap (Springleaf Drum). */
@@ -841,7 +841,7 @@ export function nextCastStep(s: GameState, ev: GameEvent[]): GameState {
     if (!opps.length) return nextCastStep({ ...s, casting: { ...c, gift: null } }, ev);
     return ask(s, { kind: "yesNo", purpose: "gift", prompt: `Promise a gift for ${name}?`, default: { yes: false } });
   }
-  if (plan.hasX && c.x === undefined) return ask(s, { kind: "chooseX", prompt: `Choose X for ${name}`, min: 0, max: xLimit(s, o), default: { number: 0 } });
+  if (plan.hasX && c.x === undefined) return ask(s, { kind: "chooseX", prompt: `Choose X for ${name}`, min: 0, max: xLimit(s, o, c.face), default: { number: 0 } });
   const ctx = castCtx(s, c);
   for (const spec of plan.specs) {
     if (!(spec.id in c.targets)) {
@@ -902,16 +902,19 @@ function costOptionPayable(s: GameState, c: CastInProgress, cost: Json, i: numbe
     if ("sacrifice" in p && (p.sacrifice as any)?.object !== "self") {
       const spec = p.sacrifice as any;
       const n = typeof spec?.count === "number" ? spec.count : 1;
-      if (s.zones.battlefield.filter((id) => chars(s, id).controller === c.seat && (!spec?.select || matches(s, ctx, { o: id }, spec.select))).length < n) return false;
+      if (s.zones.battlefield.filter((id) => chars(s, id).controller === c.seat && !cantBeSacrificed(s, id) && (!spec?.select || matches(s, ctx, { o: id }, spec.select))).length < n) return false;
     }
   }
   return true;
 }
 
 /** 107.3: the most X can be: a "−X" loyalty ability removes at most the loyalty it has (606.6); otherwise 99. */
-function xLimit(s: GameState, o: GameObject): number {
+function xLimit(s: GameState, o: GameObject, face: number): number {
   const a = o.ability ? stackActivatable(o) : null;
   if (a?.loyaltyX) return Math.max(0, obj(s, selfOf(o)).counters.loyalty ?? 0);
+  // engine 0.24.0 (601.2b): a spell's own limit on X ("X can't be greater than the number of players in the game")
+  const max = !o.ability ? (spellAbility(o, face)?.maxX as Json | undefined) : undefined;
+  if (max !== undefined) return Math.max(0, numberOf(s, { controller: o.controller, self: o.id, vars: {}, x: 0, castWith: [] }, max));
   return 99;
 }
 
@@ -1110,7 +1113,7 @@ function costChoice(s: GameState, c: CastInProgress, parts: CostPart[]): Paramet
       const ctx = castCtx(s, c);
       // 118.3: "exile a card from your hand" (Force of Will) picks from the hand when the selector says so
       const pool = k === "discard" ? s.zones.hand[c.seat] : k === "exile" ? (spec.select?.zone === "hand" ? s.zones.hand[c.seat] : [...s.zones.graveyard[c.seat], ...s.zones.battlefield]) : s.zones.battlefield;
-      const candidates = pool.filter((id) => ((k !== "sacrifice" && k !== "returnToHand") || controllerOf(s, id) === c.seat) && matches(s, ctx, { o: id }, spec.select));
+      const candidates = pool.filter((id) => ((k !== "sacrifice" && k !== "returnToHand") || controllerOf(s, id) === c.seat) && (k !== "sacrifice" || !cantBeSacrificed(s, id)) && matches(s, ctx, { o: id }, spec.select));
       // 107.3: "Sacrifice X Treasures", "Discard X cards": X was announced before (601.2b)
       const n = typeof spec.count === "number" ? spec.count : spec.count?.x === true ? c.x ?? 0 : 1;
       if (n === 0) continue;

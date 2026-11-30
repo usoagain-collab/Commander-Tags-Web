@@ -403,6 +403,10 @@ export type TurnMemory = {
   landsEntered?: Record<Seat, number>;
   /** engine 0.23.0 (701.43): permanents exerted this turn ("if this creature hasn't been exerted this turn"). */
   exerted?: ObjectId[];
+  /** engine 0.24.0 (508.1): every attack declared this turn: the creature and what it attacked (Moraug, Port Razer, Scourge of the Throne). */
+  attackLog?: { o: ObjectId; target: Ref }[];
+  /** engine 0.24.0 (510.2): the players each creature dealt combat damage to this turn (Steel Hellkite). */
+  combatDamaged?: Record<ObjectId, Seat[]>;
 };
 
 /** engine 0.22.0: one "next spell you cast this turn" effect (select read from the source's point of view). */
@@ -850,7 +854,7 @@ export type GameEvent =
   | { type: "controlChanged"; object: ObjectId; from: Seat; to: Seat }
   | { type: "activate"; seat: Seat; object: ObjectId; source: ObjectId }
   | { type: "fizzle"; object: ObjectId } // 608.2b: every target illegal
-  | { type: "countered"; object: ObjectId }
+  | { type: "countered"; object: ObjectId; by?: Seat } // engine 0.24.0: by = the controller of the spell or ability that countered it
   | { type: "cantBeCountered"; object: ObjectId }
   | { type: "reveal"; seat: Seat; objects: ObjectId[] }
   | { type: "look"; seat: Seat; objects: ObjectId[] } // seen only by `seat` (views, PR 5)
@@ -870,6 +874,7 @@ export type GameEvent =
   /** 508.3d (engine 0.18.0): a player attacked: once with defender null for the whole declaration, then once per player attacked directly. */
   | { type: "attacksDeclared"; seat: Seat; defender: Seat | null; objects: ObjectId[] }
   | { type: "block"; object: ObjectId; attacker: ObjectId }
+  | { type: "blockStatus"; object: ObjectId; blocked: boolean; defender: Seat | null } // 509.1h (engine 0.24.0): each attacker once blockers are declared
   | { type: "commanderDamage"; seat: Seat; card: CardInstanceId; total: number }
   | { type: "mulligan"; seat: Seat; count: number }
   | { type: "keep"; seat: Seat; cards: number }

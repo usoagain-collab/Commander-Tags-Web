@@ -5,6 +5,10 @@
 // resolves, 611.2c). One rule change may hold several of these keys:
 //
 //   cantAttack: <objects>                 508.1c: these creatures can't attack
+//     defender?: "you" | "owner" | "attackedThisTurn"   (engine 0.24.0) only that player can't be attacked: the
+//                                         rule's controller, the creature's owner, or a player it already attacked
+//                                         this turn; planeswalkers?: true also covers that player's planeswalkers
+//   cantBeSacrificed: <objects>           701.21a (engine 0.24.0): these permanents can't be sacrificed
 //   cantBlock: <objects>, blocking?: <objects>   509.1b: these can't block (only those attackers, with `blocking`)
 //   cantAttackOrBlock: <objects>          both of the above
 //   cantBeBlocked: <objects>              509.1b: no creature can block these
@@ -26,6 +30,7 @@
 
 import { chars, controllerOf, rulesInForce } from "./chars";
 import { pmapGet } from "./pmap";
+import { maybeObj } from "./state";
 import { matches, numberOf, objIds, refsOf, type EvalCtx } from "./lang/eval";
 import type { Json, JsonObject } from "./lang/script-types";
 import type { RuleChange } from "./layers";
@@ -61,7 +66,34 @@ const anyRule = (s: GameState, key: string) => rulesInForce(s).some((r) => r.rul
 export function restricted(s: GameState, key: RestrictionKey, id: ObjectId): boolean {
   const keys: string[] = key === "cantAttack" || key === "cantBlock" ? [key, "cantAttackOrBlock"] : [key];
   if (!keys.some((k) => anyRule(s, k))) return false;
-  return rulesInForce(s).some((r) => keys.some((k) => r.rule[k] !== undefined && (k !== "cantBlock" || r.rule.blocking === undefined) && ruleObjects(s, r, r.rule[k]).includes(id)));
+  return rulesInForce(s).some((r) => keys.some((k) => r.rule[k] !== undefined && (k !== "cantBlock" || r.rule.blocking === undefined) && (k !== "cantAttack" || r.rule.defender === undefined) && ruleObjects(s, r, r.rule[k]).includes(id)));
+}
+
+/**
+ * 508.1c (engine 0.24.0): may this creature attack that player or planeswalker, as far as rule effects naming a
+ * defender go? ("can't attack you or planeswalkers you control", Promise of Loyalty; "can't attack its owner",
+ * Alexios; "can't attack a player it has already attacked this turn", Port Razer). Returns a refusal, or null.
+ */
+export function attackTargetForbidden(s: GameState, attacker: ObjectId, target: Ref): string | null {
+  if (!anyRule(s, "defender")) return null;
+  const seat = "p" in target ? target.p : controllerOf(s, target.o);
+  for (const r of rulesInForce(s)) {
+    if (r.rule.cantAttack === undefined || r.rule.defender === undefined) continue;
+    if (!("p" in target) && r.rule.planeswalkers !== true && r.rule.defender !== "attackedThisTurn") continue;
+    if (!ruleObjects(s, r, r.rule.cantAttack).includes(attacker)) continue;
+    const who = r.rule.defender;
+    if (who === "you" && seat === r.controller) return "it can't attack that player (508.1c)";
+    if (who === "owner" && seat === maybeObj(s, attacker)?.owner) return "it can't attack its owner (508.1c)";
+    // only players count as "a player it has already attacked" (a planeswalker attacked doesn't)
+    if (who === "attackedThisTurn" && "p" in target && (s.turnMemory.attackLog ?? []).some((a) => a.o === attacker && "p" in a.target && a.target.p === seat)) return "it can't attack a player it has already attacked this turn (508.1c)";
+  }
+  return null;
+}
+
+/** 701.21a (engine 0.24.0): "can't be sacrificed" (Alexios): a rule effect naming the permanent. */
+export function cantBeSacrificed(s: GameState, id: ObjectId): boolean {
+  if (!anyRule(s, "cantBeSacrificed")) return false;
+  return rulesInForce(s).some((r) => r.rule.cantBeSacrificed !== undefined && ruleObjects(s, r, r.rule.cantBeSacrificed).includes(id));
 }
 
 /**

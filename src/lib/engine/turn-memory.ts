@@ -23,6 +23,12 @@ export function noteTurnEvents(s: GameState, fresh: GameEvent[]): GameState {
         break;
       case "damage":
         if ("p" in e.to && e.amount > 0) m = { ...m, damageTaken: add(m.damageTaken, e.to.p, e.amount) };
+        // engine 0.24.0 (510.2): the players a creature dealt combat damage to this turn
+        if ("p" in e.to && e.amount > 0 && e.combat) {
+          const to = e.to.p;
+          const list = m.combatDamaged?.[e.source] ?? [];
+          if (!list.includes(to)) m = { ...m, combatDamaged: { ...m.combatDamaged, [e.source]: [...list, to] } };
+        }
         break;
       case "attack": {
         // 508.1: declared as an attacker; its controller attacked this turn
@@ -30,6 +36,8 @@ export function noteTurnEvents(s: GameState, fresh: GameEvent[]): GameState {
         const seat = o ? o.controller : s.turn.activeSeat;
         const list = m.attackers?.[seat] ?? [];
         if (!list.includes(e.object)) m = { ...m, attackers: { ...m.attackers, [seat]: [...list, e.object] } };
+        // engine 0.24.0: each declaration with its target (a creature can attack in several combats)
+        m = { ...m, attackLog: [...(m.attackLog ?? []), { o: e.object, target: e.target }] };
         break;
       }
       case "zoneChange": {
@@ -56,6 +64,11 @@ export function noteTurnEvents(s: GameState, fresh: GameEvent[]): GameState {
     }
   }
   return m === s.turnMemory ? s : { ...s, turnMemory: m };
+}
+
+/** engine 0.24.0: how many times this creature was declared as an attacker this turn (Moraug, dethrone's "first time"). */
+export function timesAttacked(s: GameState, id: ObjectId): number {
+  return (s.turnMemory.attackLog ?? []).filter((a) => a.o === id).length;
 }
 
 /** A land that entered: its controller (as it is now, or as it last was on the battlefield), else null. */

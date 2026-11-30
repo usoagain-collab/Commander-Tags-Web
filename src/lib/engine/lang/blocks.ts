@@ -190,6 +190,8 @@ export const BLOCKS: BlockDef[] = [
       count: f("count"),
       ordered: f("bool"),
       opponent: f("bool"),
+      // engine 0.24.0: "choose a player with the most life or tied for most life": one living player fitting this selector
+      playerWith: f("selector"),
       number: f("count"),
       // 607.2d: "choose a color"; the source remembers it as "the chosen color". except: colors it can't be.
       color: f("bool"),
@@ -205,7 +207,7 @@ export const BLOCKS: BlockDef[] = [
       prompt: f("string"),
       as: f("bind", true),
     },
-    { oneOf: ["from", "select", "opponent", "number", "color", "creatureType", "option"] },
+    { oneOf: ["from", "select", "opponent", "playerWith", "number", "color", "creatureType", "option"] },
   ),
   block("splitPiles", "choices", "700.3", "now", { objects: f("objects", true), player: f("player"), piles: f("number"), as: f("bind", true) }),
   block("choosePile", "choices", "700.3", "now", { from: f("objects", true), player: f("player"), as: f("bind", true), other: f("bind") }),
@@ -315,7 +317,8 @@ const TARGETS = { targets: f("any"), resolvesWithoutTargets: f("bool") };
 
 export const ABILITY_KINDS: Record<string, AbilityKindDef> = {
   keyword: { rule: "702", runs: "now", fields: {} }, // fields depend on the keyword (KEYWORDS below)
-  spell: { rule: "608", runs: "now", fields: { effect: f("steps"), modes: f("any"), ...TARGETS } },
+  // engine 0.24.0 (107.3, 601.2b): maxX: "X can't be greater than ..." (Open the Way)
+  spell: { rule: "608", runs: "now", fields: { effect: f("steps"), modes: f("any"), maxX: f("number"), ...TARGETS } },
   activated: {
     rule: "602",
     runs: "now",
@@ -402,6 +405,9 @@ export const KEYWORDS: Record<string, KeywordDef> = {
   infect: kw("702.90", "now", "deals damage to players as poison counters and to creatures as -1/-1 counters (702.90b)"),
   wither: kw("702.80", "now", "deals damage to creatures as -1/-1 counters (702.80a)"),
   toxic: kw("702.164", "now", "players dealt combat damage by this creature also get N poison counters (702.164c)", { amount: f("number", true) }),
+  evolve: kw("702.100", "now", "an enters trigger: a bigger creature you control entering puts a +1/+1 counter on this one (702.100a)", {}),
+  dethrone: kw("702.105", "now", "an attack trigger: attacking the player with the most life puts a +1/+1 counter on it (702.105a)", {}),
+  afflict: kw("702.130", "now", "a becomes-blocked trigger: the defending player loses N life (702.130a)", { amount: f("number", true) }),
   annihilator: kw("702.86", "now", "an attack trigger: the defending player sacrifices N permanents (702.86a)", { amount: f("number", true) }),
   // engine 0.18.0
   hideaway: kw("702.75", "now", "an enters trigger: look at the top N cards, exile one face down (linked as \"hideaway\"), put the rest on the bottom in a random order (702.75a)", { amount: f("number", true) }),

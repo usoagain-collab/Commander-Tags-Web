@@ -35,6 +35,7 @@ David's subscription. No Anthropic API use (David, Nov 29, 2026). Card rows come
 | Engine 0.21.0 (PR 228) | earlier manual | +22 | -22 | 1827 of 2000 (91.4%) |
 | Engine 0.22.0 (PR 230) | earlier manual | +20 | -20 | 1847 of 2000 (92.4%) |
 | Engine 0.23.0 (PR 231) | earlier manual | +12 | -12 | 1859 of 2000 (93.0%) |
+| Engine 0.24.0 (PR 232) | earlier manual | +22 | -22 | 1881 of 2000 (94.1%) |
 
 ## Engine fixes found by the batches
 
@@ -59,11 +60,11 @@ David's subscription. No Anthropic API use (David, Nov 29, 2026). Card rows come
 - B9: a target `count` written as an object expression (`{x: true}`) is read as min/max and comes out "0 to 1"; write `{min: X, max: X}` (`planFor` in play.ts; Heliod's Intervention).
 - B9: `additionalLands` covers only its controller (Rites of Flourishing); `protectedFrom` can't say multicolored (Stonecoil Serpent); only poison counters exist on players (Meren).
 - B9: `compiler check --batch` reports only "needs 2 or more tests" for a script that has no tests yet, hiding schema errors.
-- B10 (fixed in 0.17.0: `perPlayer`): "one or more creatures deal combat damage" is not grouped per player (Professional Face-Breaker is wrong in multiplayer). Still open: trigger once per counter put (Fathom Mage); rule effects that cover objects arriving later (Orim's Chant, Gingerbrute).
+- B10 (fixed in 0.17.0: `perPlayer`): "one or more creatures deal combat damage" is not grouped per player (Professional Face-Breaker is wrong in multiplayer). Still open (trigger once per counter put fixed in 0.24.0: `each`): rule effects that cover objects arriving later (Orim's Chant, Gingerbrute).
 - B11: modes sharing one target id ask only one target (Casualties of War, use distinct ids).
 - B11: no "if you cast it" condition (Zacama is written as a nontoken moving from the stack to the battlefield); cost increases can't be written (reductions clamp at 0); toxic, explore, discover, impending, encore (warp added in 0.13.0).
 - B12: cards put on the bottom "in any order" go in engine order with no question (Teferi's Puzzle Box, like Thassa's Oracle); a damage source that left reads its owner as controller (Phyrexian Obliterator edge case); no choose-a-basic-land-type question.
-- B12: a spell that moves itself to the library stops resolving, so a later shuffle never runs (Black Sun's Zenith); no per-player count of exiled objects by last controller (Winds of Abandon).
+- B12 (fixed in 0.24.0): a spell that moves itself to the library stops resolving (Black Sun's Zenith). Still open: no per-player count of exiled objects by last controller (Winds of Abandon).
 
 - B8: a granted replacement ability never applies; only printed ones are read (Caduceus).
 - B8: tapForMana triggers resolve at once like mana abilities, so one that uses the stack can't be written (Treasure Nabber).

@@ -1,0 +1,77 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "e1d294e8-67b1-4a4a-86b8-f98f28a327d9",
+  "name": "Promise of Loyalty",
+  "oracleHash": "4b006b9bf55903ed",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "spell",
+          "effect": [
+            {
+              "forEach": {
+                "player": "each",
+                "as": "p",
+                "do": [
+                  {
+                    "choose": {
+                      "select": {
+                        "type": "creature",
+                        "controller": "$p"
+                      },
+                      "count": 1,
+                      "player": "$p",
+                      "prompt": "Choose a creature to keep (it gets a vow counter)",
+                      "as": "k"
+                    }
+                  },
+                  {
+                    "addCounters": {
+                      "kind": "vow",
+                      "amount": 1,
+                      "on": "$k"
+                    }
+                  },
+                  {
+                    "sacrifice": {
+                      "select": {
+                        "type": "creature",
+                        "not": {
+                          "is": "$k"
+                        }
+                      },
+                      "player": "$p",
+                      "count": {
+                        "count": {
+                          "type": "creature",
+                          "controller": "$p",
+                          "not": {
+                            "is": "$k"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "ruleEffect": {
+                      "cantAttack": {
+                        "select": {
+                          "is": "$k",
+                          "withCounter": "vow"
+                        }
+                      },
+                      "live": true,
+                      "defender": "you",
+                      "planeswalkers": true
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
