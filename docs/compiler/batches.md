@@ -23,6 +23,7 @@ David's subscription. No Anthropic API use (David, Nov 29, 2026). Card rows come
 | B11 | 1751-1875 | 69 | 53 | 1261 of 1875 (67.3%; three ranks had no printed card) |
 | B12 | 1876-2000 | 70 | 54 | 1331 of 2000 (66.6%; one rank had no printed card) |
 | Engine 0.11.0 | earlier manual | +83 | -83 | 1414 of 2000 (70.7%) |
+| Engine 0.12.0 (PR ...) | earlier manual | +36 | -36 | 1450 of 2000 (72.5%) |
 
 ## Engine fixes found by the batches
 
@@ -47,15 +48,14 @@ David's subscription. No Anthropic API use (David, Nov 29, 2026). Card rows come
 - B9: a target `count` written as an object expression (`{x: true}`) is read as min/max and comes out "0 to 1"; write `{min: X, max: X}` (`planFor` in play.ts; Heliod's Intervention).
 - B9: `additionalLands` covers only its controller (Rites of Flourishing); `protectedFrom` can't say multicolored (Stonecoil Serpent); only poison counters exist on players (Meren).
 - B9: `compiler check --batch` reports only "needs 2 or more tests" for a script that has no tests yet, hiding schema errors.
-- B10: "one or more creatures deal combat damage" is not grouped per player (Professional Face-Breaker is wrong in multiplayer); trigger once per counter put (Fathom Mage); rule effects that cover objects arriving later (Orim's Chant, Gingerbrute); class levels, station.
+- B10: "one or more creatures deal combat damage" is not grouped per player (Professional Face-Breaker is wrong in multiplayer); trigger once per counter put (Fathom Mage); rule effects that cover objects arriving later (Orim's Chant, Gingerbrute).
 - B11: modes sharing one target id ask only one target (Casualties of War, use distinct ids).
 - B11: no "if you cast it" condition (Zacama is written as a nontoken moving from the stack to the battlefield); cost increases can't be written (reductions clamp at 0); toxic, explore, discover, warp, impending, encore.
 - B12: cards put on the bottom "in any order" go in engine order with no question (Teferi's Puzzle Box, like Thassa's Oracle); a damage source that left reads its owner as controller (Phyrexian Obliterator edge case); no choose-a-basic-land-type question.
-- B12: an effect discard ignores its card-type filter (Thirst for Knowledge); a spell that moves itself to the library stops resolving, so a later shuffle never runs (Black Sun's Zenith); no per-player count of exiled objects by last controller (Winds of Abandon).
+- B12: a spell that moves itself to the library stops resolving, so a later shuffle never runs (Black Sun's Zenith); no per-player count of exiled objects by last controller (Winds of Abandon).
 
 - B8: a granted replacement ability never applies; only printed ones are read (Caduceus).
 - B8: tapForMana triggers resolve at once like mana abilities, so one that uses the stack can't be written (Treasure Nabber).
-- B8: most common new names: station.
 
 - B7: a target list of several players reads only the first player in `seatsOf`, `relation` and `controller` (Priest of Forgotten Gods).
 - B7: an ordered `choose` asks even when only one answer is possible (Experimental Augury, Scroll Rack); Scapeshift's search asks with max 0.
@@ -66,7 +66,8 @@ David's subscription. No Anthropic API use (David, Nov 29, 2026). Card rows come
 
 - B5: player hexproof can be written (layer 6) but targeting never checks it for players (Shalai).
 - B5: `"defending"` passes the schema as a player but resolves to no one; use the attack target instead (Kozilek).
-- B5: a damage replacement's `to` can't match a player and a permanent in one pattern; write two entries.
+
+- 0.12.0: a cost asks for only one object choice, so two different sacrifice costs ("Sacrifice a Swamp and a Forest", Jarad) can't be written; improvise can't tap an artifact that has a mana ability (it taps for mana instead).
 
 - B4: a token id from a script's `tokens` list makes nothing when the source card already left (Sokenzan's channel
   discards itself as a cost); Sokenzan uses an inline token definition instead.

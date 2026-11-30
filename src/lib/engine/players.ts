@@ -36,6 +36,7 @@ export function eliminate(s0: GameState, ev: GameEvent[], seat: Seat, reason: st
       stack: keep(z.stack),
       exile: keep(z.exile),
       command: keep(z.command),
+      ...(z.phased ? { phased: keep(z.phased) } : {}), // 702.26k: phased-out permanents a leaver owns leave too
     },
   };
   for (const id of [...z.library[seat], ...z.hand[seat], ...z.graveyard[seat]]) gone.push(id);

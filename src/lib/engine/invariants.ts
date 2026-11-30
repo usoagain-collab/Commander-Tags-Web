@@ -22,6 +22,7 @@ export function checkInvariants(s: GameState): string[] {
     note("graveyard", s.zones.graveyard[seat] ?? [], seat);
   }
   note("battlefield", s.zones.battlefield);
+  note("battlefield", s.zones.phased ?? []);
   note("stack", s.zones.stack);
   note("exile", s.zones.exile);
   note("command", s.zones.command);

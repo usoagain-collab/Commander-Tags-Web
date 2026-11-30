@@ -6,4 +6,5 @@
 // 0.9.0: mana from a count, commander selectors and identity, conditional statics, proliferate, other-player searches, extra land drops, sacrifice by each player, chosen color, once-a-turn and tapped-for-mana triggers.
 // 0.10.0: cast and play from other zones by permission, as though it had flash, free casts while resolving, attacking selectors, mixed mana bundles, mana costs of life or a sacrifice, X counters, triggers an additional time, extra combats, new targets, reflexive triggers.
 // 0.11.0: sacrificed event, restricted and uncounterable mana, X in activated costs and loyalty -X, copies with exceptions, mana spent and converge, conditions over players, draws and casts this turn, attack requirements and goad, tap-untapped and exile-from-hand costs, tokens entering attacking and myriad.
-export const ENGINE_VERSION = "0.11.0";
+// 0.12.0: phasing, Saga chapters and lore counters, Class levels, station, spree mode costs, improvise, what a cost tapped or sacrificed ($paidSacrificed), discard of named or matching cards, total mana value, return transformed.
+export const ENGINE_VERSION = "0.12.0";

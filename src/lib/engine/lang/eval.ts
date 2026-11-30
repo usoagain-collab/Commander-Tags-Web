@@ -139,6 +139,8 @@ export function matches(s: GameState, ctx: EvalCtx, ref: Ref, sel: any): boolean
   if ("p" in ref) return matchesPlayer(s, ctx, ref.p, sel);
   const o = maybeObj(s, ref.o);
   if (!o) return false;
+  // 702.26b: a phased-out permanent is treated as though it doesn't exist.
+  if (o.status.phasedOut) return false;
   const c = chars(s, ref.o);
   for (const [k, v] of Object.entries(sel)) {
     switch (k) {
@@ -215,7 +217,7 @@ export function matches(s: GameState, ctx: EvalCtx, ref: Ref, sel: any): boolean
       case "with": {
         const w = v as { keyword?: string; counter?: string };
         if (w.keyword && !c.keywords.some((x) => x.keyword === w.keyword)) return false;
-        if (w.counter && !((o.counters[w.counter] ?? 0) > 0)) return false;
+        if (w.counter === "any" ? !Object.values(o.counters).some((n) => n > 0) : w.counter && !((o.counters[w.counter] ?? 0) > 0)) return false; // "any": with counters on it
         break;
       }
       case "attachedTo": {
@@ -532,6 +534,9 @@ export function numberOf(s: GameState, ctx: EvalCtx, expr: Json | undefined): nu
     case "totalPower":
       // "the total power of creatures you control" (Ghalta): negative power counts as 0 here, as a sum of costs
       return objIds(objectsOf(s, ctx, arg)).reduce((n, id) => n + Math.max(0, charsOf(s, id)?.power ?? 0), 0);
+    case "totalManaValue":
+      // 202.3: "the total mana value of other permanents you control" (Summon: Bahamut)
+      return objIds(objectsOf(s, ctx, arg)).reduce((n, id) => n + (charsOf(s, id)?.manaValue ?? 0), 0);
     case "greatestPower": {
       // 0 with no creatures; otherwise the real greatest, which can be negative (Overwhelming Stampede's +X/+X)
       const powers = objIds(objectsOf(s, ctx, arg)).map((id) => charsOf(s, id)?.power ?? 0);

@@ -29,6 +29,9 @@ const RULE_OBJECT_KEYS = ["cantAttack", "cantBlock", "cantAttackOrBlock", "cantB
 const COLORS_WORDS = ["white", "blue", "black", "red", "green", "W", "U", "B", "R", "G", "colorless", "multicolored", "monocolored"];
 const KIND_WORDS = ["permanent", "card", "spell", "ability", "token", "player", "nontoken"];
 const PLAYER_REL = ["you", "opponent", "notYou", "any"];
+/** Bound in every spell, activated and loyalty ability: the objects its costs used (118.3). */
+export const PAID_VARS = ["paidTapped", "paidSacrificed", "paidDiscarded", "paidExiled"];
+
 const EVENTS = [
   "zoneChange",
   "enters",
@@ -49,6 +52,8 @@ const EVENTS = [
   "becomesTarget",
   "destroy",
   "sacrificed",
+  "chapter",
+  "levelUp",
 ];
 
 export function validateScript(input: unknown, printed?: PrintedFacts): ValidateResult {
@@ -188,7 +193,10 @@ class Checker {
       return this.err(`${path}.kind`, `"${String(kind)}" is not an ability kind (${Object.keys(ABILITY_KINDS).join(", ")})`);
     const scope: Scope = new Set();
     if (kind === "keyword") return this.keyword(path, a, scope);
+    // 118.3: what the costs used, as the effect resolves (the sacrificed creature's power).
+    if (kind === "activated" || kind === "spell" || kind === "loyalty") for (const n of PAID_VARS) scope.add(n);
     const def = ABILITY_KINDS[kind];
+    this.gate(path, a);
     const allowed: Record<string, Field> = { ...ABILITY_COMMON, ...def.fields };
     for (const k of Object.keys(a)) if (!(k in allowed)) this.err(`${path}.${k}`, `unknown field "${k}" in a ${kind} ability (allowed: ${Object.keys(allowed).join(", ")})`);
     for (const [k, spec] of Object.entries(allowed)) if (spec.required && !(k in a)) this.err(path, `a ${kind} ability needs "${k}"`);
@@ -230,6 +238,12 @@ class Checker {
     if ("zone" in a) this.value(`${path}.zone`, a.zone, { kind: "zone" }, scope);
   }
 
+  /** 717.2a, 722.2a: `level` and `station` are whole numbers (a level 2 or more, a station threshold 1 or more). */
+  private gate(path: string, a: JsonObject) {
+    if (a.level !== undefined && (typeof a.level !== "number" || !Number.isInteger(a.level) || a.level < 2)) this.err(`${path}.level`, "level is a Class level, 2 or more (level 1 abilities have no level)");
+    if (a.station !== undefined && (typeof a.station !== "number" || !Number.isInteger(a.station) || a.station < 1)) this.err(`${path}.station`, "station is the charge counters needed, 1 or more (\"12+\" is 12)");
+  }
+
   /** A replacement's `with`: a list of steps, or an object of replace steps ({ enterTapped: true }). */
   private withDepth = 0;
   private replacementWith(path: string, v: Json, scope: Scope) {
@@ -248,6 +262,8 @@ class Checker {
     if (typeof name !== "string" || !(name in KEYWORDS))
       return this.err(`${path}.keyword`, `"${String(name)}" is not a dg-card/1 keyword (${Object.keys(KEYWORDS).join(", ")})`);
     const def = KEYWORDS[name];
+    this.gate(path, a);
+    if (name === "classLevel" && (typeof a.to !== "number" || !Number.isInteger(a.to) || a.to < 2)) this.err(`${path}.to`, "to is the level this bar reaches, 2 or more");
     const allowed: Record<string, Field> = { ...ABILITY_COMMON, keyword: { kind: "string", required: true }, ...def.fields };
     for (const k of Object.keys(a)) if (!(k in allowed)) this.err(`${path}.${k}`, `unknown field "${k}" for ${name} (allowed: ${Object.keys(allowed).join(", ")})`);
     for (const [k, spec] of Object.entries(allowed)) if (spec.required && !(k in a)) this.err(path, `${name} needs "${k}"`);
@@ -280,8 +296,10 @@ class Checker {
     v.options.forEach((m, i) => {
       const p = `${path}.options[${i}]`;
       if (!isObj(m)) return this.err(p, "a mode is { targets?, effect }");
-      for (const k of Object.keys(m)) if (!["targets", "effect", "text"].includes(k)) this.err(`${p}.${k}`, `unknown field "${k}" in a mode (allowed: targets, effect, text)`);
+      for (const k of Object.keys(m)) if (!["targets", "effect", "text", "cost"].includes(k)) this.err(`${p}.${k}`, `unknown field "${k}" in a mode (allowed: targets, effect, text, cost)`);
       const inner = new Set(scope);
+      // 702.172a: spree: a mode's own additional cost ("+ {1}")
+      if (m.cost !== undefined) this.cost(`${p}.cost`, m.cost, inner);
       if (m.targets !== undefined) this.targets(`${p}.targets`, m.targets, inner);
       if (m.effect === undefined) this.err(p, 'a mode needs "effect"');
       else this.steps(`${p}.effect`, m.effect, inner);
@@ -415,6 +433,12 @@ class Checker {
     // 106.12a: "whenever you tap a permanent for {C}": the mana type it must have made
     if (v.mana !== undefined && (v.event !== "tapForMana" || typeof v.mana !== "string" || !/^[WUBRGC]$/.test(v.mana))) this.err(`${path}.mana`, 'mana is one mana letter, like "C", on a tapForMana pattern');
     if (v.nth !== undefined && ((v.event !== "draw" && v.event !== "cast") || typeof v.nth !== "number" || !Number.isInteger(v.nth) || v.nth < 1)) this.err(`${path}.nth`, 'nth is a whole number 1 or more, on a draw or cast pattern ("their second card each turn" = 2)');
+    // 715.2: a chapter ability: { event: "chapter", chapter: 2 } or chapter: [1, 2] ("I, II —")
+    if (v.event === "chapter") {
+      const list = Array.isArray(v.chapter) ? v.chapter : [v.chapter];
+      if (!list.length || list.some((n) => typeof n !== "number" || !Number.isInteger(n) || n < 1)) this.err(`${path}.chapter`, "chapter is a chapter number 1 or more, or a list of them");
+    } else if (v.chapter !== undefined) this.err(`${path}.chapter`, "chapter goes on a chapter pattern");
+    if (v.event === "levelUp" && (typeof v.level !== "number" || !Number.isInteger(v.level) || v.level < 2)) this.err(`${path}.level`, "level is the level the Class becomes, 2 or more");
     if (v.as !== undefined) {
       if (!isObj(v.as)) this.err(`${path}.as`, "as: binds what the trigger saw, e.g. { player: p, object: o }");
       else
@@ -600,6 +624,7 @@ class Checker {
         if (arg !== true) this.err(`${path}.x`, "use { x: true } for the X paid");
         return;
       case "totalPower":
+      case "totalManaValue":
       case "greatestPower":
         return this.selectorOrObjects(`${path}.${k}`, arg, scope);
       case "power":

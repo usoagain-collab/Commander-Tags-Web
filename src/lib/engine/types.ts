@@ -144,6 +144,8 @@ export type GameObject = {
   targets?: Record<string, Ref[]>;
   /** Divided amounts (601.2d), by target id, in the same order as `targets`. */
   divide?: Record<string, number[]>;
+  /** 118.3: what its costs tapped, sacrificed, discarded or exiled (paidTapped, paidSacrificed, ...), read by its effect. */
+  paid?: Record<string, Ref[]>;
   /** A card exiled by its own Adventure (715.4): its owner may cast the creature half from exile. */
   onAdventure?: boolean;
   /** Linked abilities (607): objects one ability of this object noted for another, by link name. */
@@ -156,6 +158,12 @@ export type GameObject = {
   knownTo?: Seat[];
   /** 607.2d: choices made for this object as it entered or resolved ("choose a creature type"), for "the chosen ...". */
   chosen?: ChosenValues;
+  /** 702.26d: a phased-out permanent remembers the player it phased out under (it phases in on their untap step). */
+  phasedController?: Seat;
+  /** 702.26g: it phased out because the permanent it is attached to did; it phases in only with that one. */
+  phasedIndirect?: boolean;
+  /** 717.2b: a Class's level (a designation, not a counter, not copiable). Missing means level 1 (717.2d). */
+  classLevel?: number;
 };
 
 /** Values chosen for an object ("As this enters, choose a creature type"), kept until it changes zones (400.7). */
@@ -526,6 +534,8 @@ export type GameState = {
     stack: ObjectId[]; // top = last
     exile: ObjectId[];
     command: ObjectId[];
+    /** 702.26: phased-out permanents. Their zone is still the battlefield, but they're kept out of that list (702.26b). */
+    phased?: ObjectId[];
   };
   lki: PMap<Characteristics>; // last known characteristics of objects that left the battlefield or stack
   /** 603.10a: permanents as they last existed on the battlefield, for abilities that look back in time. Kept for the turn. */
@@ -746,12 +756,15 @@ export type GameEvent =
   | { type: "companion"; seat: Seat; object: ObjectId }
   | { type: "lifeGain"; seat: Seat; amount: number }
   | { type: "lifeLoss"; seat: Seat; amount: number }
-  | { type: "counters"; object: ObjectId | null; seat?: Seat; kind: string; amount: number } // amount < 0: removed
+  | { type: "counters"; object: ObjectId | null; seat?: Seat; kind: string; amount: number; total?: number } // amount < 0: removed; total = how many now (715.2b)
   | { type: "tokenCreated"; object: ObjectId; name: string }
   | { type: "copied"; original: ObjectId; object: ObjectId; controller: Seat } // 707.10
   | { type: "emblemCreated"; object: ObjectId; seat: Seat } // 114
   | { type: "attached"; object: ObjectId; to: ObjectId | null }
   | { type: "transformed"; object: ObjectId; face: number }
+  | { type: "phasedOut"; objects: ObjectId[] } // 702.26b (directly and indirectly)
+  | { type: "phasedIn"; objects: ObjectId[] } // 702.26c
+  | { type: "levelUp"; object: ObjectId; level: number } // 717.2a
   | { type: "extraTurn"; seat: Seat }
   | { type: "phaseAdded"; after: Step; steps: Step[] } // 500.8
   | { type: "ceased"; object: ObjectId } // a token off the battlefield (704.5d) or an ability leaving the stack

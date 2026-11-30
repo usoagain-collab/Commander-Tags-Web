@@ -16,7 +16,7 @@ import { pmapSet } from "./pmap";
 import { activatableAt, activatedAbilitiesOf, costAbilities, costParts, faceKeyword, manaAbilitiesOf, manaPart, spellAbility, triggerAt, type Activatable, type CostPart, type TriggerDef } from "./lang/abilities";
 import { charsOf, manaReader, matches, numberOf, refKey, selectAll, test, valRefs, type EvalCtx } from "./lang/eval";
 import { protectedFrom, tapPlan } from "./lang/run";
-import type { Json, Step } from "./lang/script-types";
+import type { Json, JsonObject, Step } from "./lang/script-types";
 import { freshStatus, maybeObj, nextDecisionId, obj, setObj, setSeat, setTapped } from "./state";
 import { moveObject, sacrificeObject } from "./replace";
 import { freezeSpend, mayPayFor, poolFor, spendFor } from "./spend";
@@ -47,7 +47,7 @@ const conditionHolds = (s: GameState, seat: Seat, id: ObjectId, cond: Json | und
  * What auto-pay may tap for the seat: untapped permanents with mana abilities whose only cost is {T}
  * (it never sacrifices a Treasure on its own). With `convoke`, untapped creatures can be tapped too.
  */
-export function manaSources(s: GameState, seat: Seat, convoke = false, except: ObjectId[] = [], forObject?: ObjectId): ManaSource[] {
+export function manaSources(s: GameState, seat: Seat, convoke = false, except: ObjectId[] = [], forObject?: ObjectId, improvise = false): ManaSource[] {
   const out: ManaSource[] = [];
   for (const id of s.zones.battlefield) {
     const o = obj(s, id);
@@ -66,6 +66,8 @@ export function manaSources(s: GameState, seat: Seat, convoke = false, except: O
       : [];
     const src: ManaSource = { object: id, options };
     if (convoke && c.types.includes("Creature")) src.convoke = c.colors.slice();
+    // 702.126a: improvise: each artifact tapped pays for {1} (no colors). One with mana abilities taps for mana instead.
+    else if (improvise && c.types.includes("Artifact")) src.convoke = [];
     if (options.length || src.convoke) out.push(src);
   }
   return out;
@@ -326,6 +328,7 @@ export function activateRefusal(s: GameState, seat: Seat, id: ObjectId, ability:
   }
   if (a.oncePerTurn && s.turnMemory.activated.includes(`${o.cardId}:${a.face}:${a.index}`)) return "only once each turn";
   if (!conditionHolds(s, seat, id, a.if)) return "its condition isn't met (602.5b)";
+  if (a.levelUp !== undefined && (o.classLevel ?? 1) !== a.levelUp - 1) return `only while this Class is level ${a.levelUp - 1} (717.2a)`;
   for (const p of a.parts) {
     if ("tap" in p && (o.status.tapped || !canTapForCost(s, id))) return o.status.tapped ? "it's already tapped" : "it arrived this turn (no haste)";
     if ("untap" in p && !o.status.tapped) return "it isn't tapped";
@@ -621,6 +624,9 @@ function costPartsOf(s: GameState, c: CastInProgress, o: GameObject): CostPart[]
     extra.push(...costParts(a.additional as Json));
   }
   if (c.kicked) extra.push(...costParts(faceKeyword(o, f, "kicker")?.cost as Json));
+  // 702.172a: spree: each chosen mode adds its own cost (also when cast without paying the mana cost, 702.172b)
+  const opts = ((spellAbility(o, f)?.modes as JsonObject | undefined)?.options as JsonObject[] | undefined) ?? [];
+  for (const i of c.modes ?? []) if (opts[i]?.cost !== undefined) extra.push(...costParts(opts[i].cost));
   return [...base, ...extra];
 }
 
@@ -831,7 +837,8 @@ function reservedForCost(s: GameState, c: CastInProgress): ObjectId[] {
 function paySources(s: GameState, c: CastInProgress): ManaSource[] {
   const o = obj(s, c.object);
   const convoke = !o.ability && hasKeyword(s, o.id, "convoke");
-  return manaSources(s, c.seat, convoke, reservedForCost(s, c), c.object);
+  const improvise = !o.ability && hasKeyword(s, o.id, "improvise");
+  return manaSources(s, c.seat, convoke, reservedForCost(s, c), c.object, improvise);
 }
 
 export function rollback(s: GameState, ev: GameEvent[], reason: string): GameState {
@@ -959,6 +966,9 @@ function payNonMana(s0: GameState, ev: GameEvent[], c: CastInProgress): GameStat
   const parts = costPartsOf(s, c, o);
   const self = selfOf(o);
   let chosen = c.costObjects ?? [];
+  // 118.3, 608.2h: what the costs used ("the sacrificed creature's power"), kept for the effect as $paidTapped and so on.
+  const paid: Record<string, Ref[]> = {};
+  const note = (k: string, id: ObjectId) => void (paid[k] = [...(paid[k] ?? []), { o: id }]);
   for (const p of parts) {
     if ("tap" in p) s = setTapped(s, ev, self, true);
     else if ("untap" in p) s = setTapped(s, ev, self, false);
@@ -967,7 +977,10 @@ function payNonMana(s0: GameState, ev: GameEvent[], c: CastInProgress): GameStat
       s = setSeat(s, c.seat, { life: s.seats[c.seat].life - n });
       ev.push({ type: "lifeLoss", seat: c.seat, amount: n });
     } else if ("tapCreatures" in p || "tapUntapped" in p) {
-      for (const id of chosen) s = setTapped(s, ev, id, true);
+      for (const id of chosen) {
+        s = setTapped(s, ev, id, true);
+        note("paidTapped", id);
+      }
       chosen = [];
     } else if ("removeCounters" in p) {
       const r = p.removeCounters as any;
@@ -985,6 +998,7 @@ function payNonMana(s0: GameState, ev: GameEvent[], c: CastInProgress): GameStat
         if (spec.object !== "self") chosen = [];
         for (const id of ids) {
           if (!maybeObj(s, id)) continue;
+          note(k === "sacrifice" ? "paidSacrificed" : k === "discard" ? "paidDiscarded" : "paidExiled", id);
           let nid: ObjectId;
           [s, nid] = k === "sacrifice" ? sacrificeObject(s, ev, id) : moveObject(s, ev, id, k === "exile" ? "exile" : "graveyard");
           if (k === "discard") ev.push({ type: "discard", seat: c.seat, object: nid });
@@ -1000,6 +1014,7 @@ function payNonMana(s0: GameState, ev: GameEvent[], c: CastInProgress): GameStat
     s = setObj(s, { ...pw, counters: { ...pw.counters, loyalty: (pw.counters.loyalty ?? 0) + change } });
     ev.push({ type: "counters", object: self, kind: "loyalty", amount: change });
   }
+  if (Object.keys(paid).length && maybeObj(s, c.object)) s = setObj(s, { ...obj(s, c.object), paid });
   return s;
 }
 

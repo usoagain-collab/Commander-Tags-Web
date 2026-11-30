@@ -44,6 +44,7 @@ const WATCHED = new Set<GameEvent["type"]>([
   "lifeLoss",
   "damage",
   "counters",
+  "levelUp",
   "targeted",
   "searched",
   "sacrificed",
@@ -333,6 +334,23 @@ function matchEvent(now: GameState, sx: GameState, ctx: EvalCtx, when: JsonObjec
       const r: Ref | null = e.object !== null ? { o: e.object } : e.seat !== undefined ? { p: e.seat } : null;
       if (!r || !refIs(now, ctx, r, w.on)) return null;
       return seen({ object: [r], amount: e.amount }, `n${"o" in r ? r.o : `p${r.p}`}`);
+    }
+    case "chapter": {
+      // 715.2b: lore counters put on its Saga bring the count from below N to N or more.
+      if (e.type !== "counters" || e.kind !== "lore" || e.amount <= 0 || e.object === null) return null;
+      if (!objectIs(now, ctx, e.object, "self")) return null;
+      const total = e.total ?? (maybeObj(now, e.object)?.counters.lore ?? 0);
+      const before = total - e.amount;
+      const list: number[] = Array.isArray(w.chapter) ? w.chapter : [w.chapter];
+      const hit = list.find((n) => before < n && n <= total);
+      if (hit === undefined) return null;
+      return seen({ object: [{ o: e.object }], amount: hit }, `ch${e.object}:${hit}`);
+    }
+    case "levelUp": {
+      // 717.2a: "When this Class becomes level N"
+      if (e.type !== "levelUp" || !objectIs(now, ctx, e.object, w.object ?? "self")) return null;
+      if (w.level !== undefined && w.level !== e.level) return null;
+      return seen({ object: [{ o: e.object }] }, `lv${e.object}:${e.level}`);
     }
     case "createTokens": {
       if (e.type !== "tokenCreated" || !maybeObj(now, e.object)) return null;
