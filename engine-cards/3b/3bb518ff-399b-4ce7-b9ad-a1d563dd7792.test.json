@@ -1,0 +1,193 @@
+{
+  "card": "3bb518ff-399b-4ce7-b9ad-a1d563dd7792",
+  "name": "Arch of Orazca",
+  "tests": [
+    {
+      "name": "Arch of Orazca taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Arch of Orazca"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Arch of Orazca"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Arch of Orazca"
+        }
+      ]
+    },
+    {
+      "name": "Arch of Orazca: with 9 permanents (no city's blessing) the draw ability can't be activated",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Arch of Orazca",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Arch of Orazca",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Arch of Orazca",
+          "is": false
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Arch of Orazca: playing a 10th permanent gives the city's blessing, then {5}, {T}: draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Arch of Orazca",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "hand": [
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Island"
+        },
+        {
+          "activate": "Arch of Orazca",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "tapped": "Arch of Orazca"
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "cityBlessing"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Arch of Orazca with the city's blessing but only four untapped Islands: {5} can't be paid, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Arch of Orazca",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              {
+                "card": "Island",
+                "tapped": true
+              },
+              {
+                "card": "Island",
+                "tapped": true
+              },
+              {
+                "card": "Island",
+                "tapped": true
+              },
+              {
+                "card": "Island",
+                "tapped": true
+              },
+              {
+                "card": "Island",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Arch of Orazca",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Arch of Orazca",
+          "is": false
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

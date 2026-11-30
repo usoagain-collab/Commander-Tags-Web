@@ -1,0 +1,177 @@
+{
+  "card": "34f83b7a-45a7-40a8-abcb-31d7aae4cea1",
+  "name": "Roiling Vortex",
+  "tests": [
+    {
+      "name": "Roiling Vortex deals 1 damage to the opponent at their upkeep",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Roiling Vortex"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Roiling Vortex: casting Ornithopter with no mana spent deals 5 damage to its caster",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ornithopter"
+            ],
+            "battlefield": [
+              "Roiling Vortex"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ornithopter"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            35,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Roiling Vortex: Grizzly Bears paid with mana doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Roiling Vortex",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Roiling Vortex {R}: the opponent can't gain life this turn (Swords to Plowshares on their Hill Giant gives them nothing)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Swords to Plowshares"
+            ],
+            "battlefield": [
+              "Roiling Vortex",
+              "Mountain",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Roiling Vortex",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Swords to Plowshares"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "tapped": "Mountain"
+        }
+      ]
+    }
+  ]
+}

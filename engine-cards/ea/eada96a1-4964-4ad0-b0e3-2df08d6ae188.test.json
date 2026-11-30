@@ -1,0 +1,373 @@
+{
+  "card": "eada96a1-4964-4ad0-b0e3-2df08d6ae188",
+  "name": "Wilhelt, the Rotcleaver",
+  "tests": [
+    {
+      "name": "Wilhelt: your Zombie Thrall dies, create a 2/2 black Zombie token with decayed",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wilhelt, the Rotcleaver",
+              "Zombie Thrall",
+              "Mountain"
+            ],
+            "hand": [
+              "Lightning Bolt"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Zombie Thrall"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Zombie",
+          "power": 2,
+          "toughness": 2,
+          "colors": [
+            "B"
+          ],
+          "types": [
+            "Creature"
+          ]
+        },
+        {
+          "keywords": "Zombie",
+          "has": [
+            "decayed"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Zombie Thrall"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wilhelt: a non-Zombie (Grizzly Bears) dying makes nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wilhelt, the Rotcleaver",
+              "Grizzly Bears",
+              "Mountain"
+            ],
+            "hand": [
+              "Lightning Bolt"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Zombie"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Wilhelt: the decayed Zombie token dying makes no new token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wilhelt, the Rotcleaver",
+              "Zombie Thrall",
+              "Mountain",
+              "Mountain"
+            ],
+            "hand": [
+              "Lightning Bolt",
+              "Lightning Bolt"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Zombie Thrall"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Zombie"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Zombie"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Zombie"
+          ],
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Wilhelt: an opponent's Zombie dying makes nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wilhelt, the Rotcleaver",
+              "Mountain"
+            ],
+            "hand": [
+              "Lightning Bolt"
+            ]
+          },
+          {
+            "battlefield": [
+              "Zombie Thrall"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Zombie Thrall"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Zombie"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "lacks": [
+            "Zombie"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wilhelt at your end step: sacrifice Zombie Thrall to draw a card (and its death makes a decayed Zombie)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wilhelt, the Rotcleaver",
+              "Zombie Thrall"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "payOrNot",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Wilhelt, the Rotcleaver",
+                "Zombie Thrall"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Zombie Thrall"
+          ]
+        },
+        {
+          "check": [
+            {
+              "handSize": 1
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Zombie Thrall"
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Wilhelt, the Rotcleaver",
+            "Zombie"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wilhelt at your end step: declining draws nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wilhelt, the Rotcleaver",
+              "Zombie Thrall"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Wilhelt, the Rotcleaver",
+            "Zombie Thrall"
+          ]
+        }
+      ]
+    }
+  ]
+}

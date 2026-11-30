@@ -1,0 +1,247 @@
+{
+  "card": "93989dd7-2d3e-46e2-8e92-8d0479796087",
+  "name": "Twinferno",
+  "tests": [
+    {
+      "name": "Twinferno second mode: your Grizzly Bears gains double strike and deals 4 combat damage",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Twinferno"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Twinferno"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "double strike"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "double strike"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Twinferno first mode: your next Lightning Bolt this turn is copied; a second Bolt isn't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Twinferno",
+              "Lightning Bolt",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Twinferno"
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                34
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            31
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "event": "copied",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "Twinferno second mode can't target a creature you don't control: with none of your own it's rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Twinferno"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Twinferno"
+        },
+        {
+          "modes": [
+            1
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Twinferno"
+          ]
+        }
+      ]
+    }
+  ]
+}

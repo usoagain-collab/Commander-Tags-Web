@@ -1,0 +1,155 @@
+{
+  "card": "152e7e91-4eda-4e72-a9fb-bd5cb2e68239",
+  "name": "Survivors' Encampment",
+  "tests": [
+    {
+      "name": "Survivors' Encampment taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Survivors' Encampment"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Survivors' Encampment",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Survivors' Encampment"
+        }
+      ]
+    },
+    {
+      "name": "Survivors' Encampment: {T}, tap an untapped creature you control: one mana of any color",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Survivors' Encampment",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "mana": "Survivors' Encampment",
+          "ability": 1,
+          "color": "B"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            },
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1
+          }
+        },
+        {
+          "tapped": "Survivors' Encampment"
+        },
+        {
+          "tapped": "Grizzly Bears"
+        }
+      ]
+    },
+    {
+      "name": "Survivors' Encampment with no untapped creature: the colored ability is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Survivors' Encampment",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Survivors' Encampment",
+          "ability": 1,
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Survivors' Encampment",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Survivors' Encampment already tapped can't tap for mana",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Survivors' Encampment",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Survivors' Encampment",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Survivors' Encampment"
+        }
+      ]
+    }
+  ]
+}

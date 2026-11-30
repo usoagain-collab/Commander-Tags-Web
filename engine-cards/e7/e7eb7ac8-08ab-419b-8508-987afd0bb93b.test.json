@@ -1,0 +1,194 @@
+{
+  "card": "e7eb7ac8-08ab-419b-8508-987afd0bb93b",
+  "name": "Cunning Rhetoric",
+  "tests": [
+    {
+      "name": "Cunning Rhetoric: the opponent attacks you, the top of their library (Hill Giant) is exiled, and you cast it on your turn with Islands (mana as any color)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cunning Rhetoric",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island",
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Hill Giant@1"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "life": [
+            38,
+            40
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Cunning Rhetoric triggers once for an attack with two creatures",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cunning Rhetoric"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0",
+            "Savannah Lions": "player:0"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "count": 1
+        },
+        {
+          "librarySize": 9,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Cunning Rhetoric: an opponent attacking another player (not you) doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cunning Rhetoric"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

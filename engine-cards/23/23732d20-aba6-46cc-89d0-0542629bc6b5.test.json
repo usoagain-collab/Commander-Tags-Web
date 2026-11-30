@@ -1,0 +1,205 @@
+{
+  "card": "23732d20-aba6-46cc-89d0-0542629bc6b5",
+  "name": "Glittering Massif",
+  "tests": [
+    {
+      "name": "Glittering Massif enters tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Glittering Massif"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Glittering Massif"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Glittering Massif"
+        }
+      ]
+    },
+    {
+      "name": "Glittering Massif entered tapped: next turn it taps for {W} (Plains)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Glittering Massif"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Glittering Massif"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Glittering Massif",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "W": 1,
+            "R": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Glittering Massif entered tapped: next turn it taps for {R} (Mountain)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Glittering Massif"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Glittering Massif"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Glittering Massif",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1,
+            "W": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Glittering Massif cycling {2}: discard it, draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Glittering Massif"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Glittering Massif",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Glittering Massif"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Glittering Massif cycling {2} with one Island: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Glittering Massif"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Glittering Massif",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Glittering Massif"
+          ]
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

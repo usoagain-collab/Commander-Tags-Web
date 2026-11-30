@@ -1,0 +1,222 @@
+{
+  "card": "d7ac4be1-dcca-49b6-8ddb-d1b0e6cf2dcf",
+  "name": "Queen Marchesa",
+  "tests": [
+    {
+      "name": "Queen Marchesa enters: you become the monarch; she has deathtouch and haste",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mountain",
+              "Plains",
+              "Swamp",
+              "Swamp"
+            ],
+            "hand": [
+              "Queen Marchesa"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Queen Marchesa"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "becameMonarch"
+        },
+        {
+          "keywords": "Queen Marchesa",
+          "has": [
+            "deathtouch",
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Queen Marchesa at your upkeep with the opponent the monarch (Court of Ambition): a 1/1 black Assassin with deathtouch and haste",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Queen Marchesa"
+            ]
+          },
+          {
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "hand": [
+              "Court of Ambition"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Court of Ambition"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Assassin",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "B"
+          ],
+          "types": [
+            "Creature"
+          ]
+        },
+        {
+          "keywords": "Assassin",
+          "has": [
+            "deathtouch",
+            "haste"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Assassin"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Queen Marchesa: when you are the monarch, no Assassin at your upkeep",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mountain",
+              "Plains",
+              "Swamp",
+              "Swamp"
+            ],
+            "hand": [
+              "Queen Marchesa"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Queen Marchesa"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Assassin"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Queen Marchesa: when nobody is the monarch, no Assassin at your upkeep",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Queen Marchesa"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Assassin"
+          ],
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

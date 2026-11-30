@@ -1,0 +1,239 @@
+{
+  "card": "9cf99129-f51a-4418-a8cc-8ca2992b17fa",
+  "name": "Tamiyo, Field Researcher",
+  "tests": [
+    {
+      "name": "Tamiyo +1 on your Grizzly Bears: it deals combat damage to seat 1 and you draw a card; loyalty 5",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tamiyo, Field Researcher",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tamiyo, Field Researcher",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "handSize": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "counters": "Tamiyo, Field Researcher",
+          "kind": "loyalty",
+          "is": 5
+        }
+      ]
+    },
+    {
+      "name": "Tamiyo -2: tap seat 1's Hill Giant and Trinket; they skip seat 1's next untap step, then untap the turn after",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tamiyo, Field Researcher"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Trinket",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tamiyo, Field Researcher",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Trinket"
+              ],
+              "notChoices": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant",
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Hill Giant"
+            },
+            {
+              "tapped": "Trinket"
+            },
+            {
+              "counters": "Tamiyo, Field Researcher",
+              "kind": "loyalty",
+              "is": 2
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "tapped": "Hill Giant"
+            },
+            {
+              "tapped": "Trinket"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        },
+        {
+          "tapped": "Trinket",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Tamiyo -7: draw three and get an emblem; Hill Giant is then cast from hand for free",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              {
+                "card": "Tamiyo, Field Researcher",
+                "counters": {
+                  "loyalty": 7
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tamiyo, Field Researcher",
+          "ability": 2
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "handSize": 4
+            },
+            {
+              "event": "emblemCreated"
+            }
+          ]
+        },
+        {
+          "cast": "Hill Giant",
+          "via": "free"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "handSize": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Tamiyo, Field Researcher"
+          ]
+        }
+      ]
+    }
+  ]
+}

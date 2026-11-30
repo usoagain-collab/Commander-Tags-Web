@@ -1,0 +1,254 @@
+{
+  "card": "dae4815e-9025-4993-ab46-52a3f1a7219e",
+  "name": "Thornbite Staff",
+  "tests": [
+    {
+      "name": "Thornbite Staff: equip {4} to Grizzly Bears, then the Bears' {2},{T} deals 1 damage to the opponent",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thornbite Staff",
+              "Grizzly Bears",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Thornbite Staff",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "attached": "Thornbite Staff",
+              "to": "Grizzly Bears"
+            },
+            {
+              "activations": "Grizzly Bears",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "activate": "Grizzly Bears",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears"
+        }
+      ]
+    },
+    {
+      "name": "Thornbite Staff: equip without {4} is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thornbite Staff",
+              "Grizzly Bears",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Thornbite Staff",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Thornbite Staff",
+          "to": null
+        }
+      ]
+    },
+    {
+      "name": "Thornbite Staff: the equipped Bears ping kills Savannah Lions, and the creature dying untaps the Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Thornbite Staff",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Grizzly Bears",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Grizzly Bears",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 1,
+              "has": [
+                "Savannah Lions"
+              ]
+            },
+            {
+              "tapped": "Grizzly Bears"
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Thornbite Staff: a Shaman (Allosaurus Shepherd) entering, you may attach the Staff to it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thornbite Staff",
+              "Forest"
+            ],
+            "hand": [
+              "Allosaurus Shepherd"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Allosaurus Shepherd"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Thornbite Staff",
+          "to": "Allosaurus Shepherd"
+        }
+      ]
+    },
+    {
+      "name": "Thornbite Staff: a non-Shaman (Grizzly Bears) entering doesn't trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thornbite Staff",
+              "Forest",
+              "Forest"
+            ],
+            "hand": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "attached": "Thornbite Staff",
+          "to": null
+        }
+      ]
+    }
+  ]
+}

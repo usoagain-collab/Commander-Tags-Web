@@ -1,0 +1,209 @@
+{
+  "card": "50b14338-9318-4327-a1dd-c0ef38903cc4",
+  "name": "Skysovereign, Consul Flagship",
+  "tests": [
+    {
+      "name": "Skysovereign enters: 3 damage to target creature an opponent controls (Hill Giant dies); your own Grizzly Bears isn't offered",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Skysovereign, Consul Flagship"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Skysovereign, Consul Flagship"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "player:1"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Skysovereign, Consul Flagship",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "chars": "Skysovereign, Consul Flagship",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Skysovereign crewed by Hill Giant (crew 3) is a 6/5 flying artifact creature; it attacks, 3 damage kills the opponent's Grizzly Bears, seat 1 takes 6",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Skysovereign, Consul Flagship",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Skysovereign, Consul Flagship",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Skysovereign, Consul Flagship",
+              "types": [
+                "Artifact",
+                "Creature"
+              ],
+              "power": 6,
+              "toughness": 5
+            },
+            {
+              "keywords": "Skysovereign, Consul Flagship",
+              "has": [
+                "flying"
+              ]
+            },
+            {
+              "tapped": "Hill Giant"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Skysovereign, Consul Flagship": "player:1"
+          }
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "life": [
+            40,
+            34
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Skysovereign: crew 3 can't be paid by Grizzly Bears alone (power 2)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Skysovereign, Consul Flagship",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Skysovereign, Consul Flagship",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "chars": "Skysovereign, Consul Flagship",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    }
+  ]
+}

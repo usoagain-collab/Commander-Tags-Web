@@ -1,0 +1,174 @@
+{
+  "card": "959acb66-84ca-4535-bca2-ad591895735e",
+  "name": "Niv-Mizzet, the Firemind",
+  "tests": [
+    {
+      "name": "Niv-Mizzet, the Firemind: {T}: draw a card, and the draw deals 1 damage to the opponent",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Niv-Mizzet, the Firemind"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Niv-Mizzet, the Firemind",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets",
+              "seat": 0
+            },
+            {
+              "handSize": 1
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Niv-Mizzet, the Firemind: the draw-step draw deals 1 damage and kills Savannah Lions",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Niv-Mizzet, the Firemind"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "draw"
+              }
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Savannah Lions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Niv-Mizzet, the Firemind summoning sick can't use {T}: draw",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Niv-Mizzet, the Firemind",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Niv-Mizzet, the Firemind",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Niv-Mizzet, the Firemind has flying",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Niv-Mizzet, the Firemind"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Niv-Mizzet, the Firemind",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    }
+  ]
+}

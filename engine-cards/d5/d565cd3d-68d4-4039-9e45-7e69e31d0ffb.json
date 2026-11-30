@@ -1,0 +1,81 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "d565cd3d-68d4-4039-9e45-7e69e31d0ffb",
+  "name": "Ugin's Labyrinth",
+  "oracleHash": "b59bd4c19680514a",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": "self"
+          },
+          "effect": [
+            {
+              "choose": {
+                "select": {
+                  "zone": "hand",
+                  "owner": "you",
+                  "kind": "card",
+                  "color": "colorless",
+                  "manaValue": {
+                    ">=": 7
+                  }
+                },
+                "min": 0,
+                "max": 1,
+                "prompt": "Imprint: you may exile a colorless card with mana value 7 or greater from your hand",
+                "as": "pick"
+              }
+            },
+            {
+              "exile": {
+                "objects": "$pick",
+                "as": "imprinted"
+              }
+            },
+            {
+              "link": {
+                "name": "imprint",
+                "objects": "$imprinted"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "mana",
+          "cost": "tap",
+          "add": {
+            "if": {
+              "exists": {
+                "linked": "imprint",
+                "zone": "exile"
+              }
+            },
+            "then": "{C}{C}",
+            "else": "{C}"
+          }
+        },
+        {
+          "kind": "activated",
+          "cost": "tap",
+          "effect": [
+            {
+              "move": {
+                "objects": {
+                  "select": {
+                    "linked": "imprint",
+                    "zone": "exile"
+                  }
+                },
+                "to": "hand"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

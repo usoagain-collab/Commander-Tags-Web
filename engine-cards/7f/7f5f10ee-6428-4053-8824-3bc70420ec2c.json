@@ -1,0 +1,82 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "7f5f10ee-6428-4053-8824-3bc70420ec2c",
+  "name": "Estrid's Invocation",
+  "oracleHash": "8a3fc4b9c7dcc692",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "replacement",
+          "self": true,
+          "replaces": {
+            "event": "enters",
+            "object": "self"
+          },
+          "with": [
+            {
+              "may": {
+                "prompt": "Enter as a copy of an enchantment you control?",
+                "do": [
+                  {
+                    "choose": {
+                      "select": {
+                        "type": "enchantment",
+                        "zone": "battlefield",
+                        "controller": "you"
+                      },
+                      "prompt": "Choose an enchantment to copy",
+                      "as": "orig"
+                    }
+                  },
+                  {
+                    "continuous": {
+                      "affects": "self",
+                      "do": {
+                        "copyOf": {
+                          "of": "$orig",
+                          "except": {
+                            "abilities": [
+                              {
+                                "kind": "triggered",
+                                "when": {
+                                  "event": "beginStep",
+                                  "step": "upkeep",
+                                  "turnOf": "you"
+                                },
+                                "effect": [
+                                  {
+                                    "may": {
+                                      "prompt": "Exile this enchantment and return it?",
+                                      "do": [
+                                        {
+                                          "exile": {
+                                            "object": "self",
+                                            "as": "ex"
+                                          }
+                                        },
+                                        {
+                                          "returnToBattlefield": {
+                                            "objects": "$ex"
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

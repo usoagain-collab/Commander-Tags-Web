@@ -1,0 +1,271 @@
+{
+  "card": "daf6c421-e7f7-4fc6-967c-65f4ab96fcfd",
+  "name": "Skithiryx, the Blight Dragon",
+  "tests": [
+    {
+      "name": "Skithiryx: {B} gives a summoning-sick Skithiryx haste; it attacks with infect, so seat 1 loses no life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Skithiryx, the Blight Dragon",
+                "sick": true
+              },
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Skithiryx, the Blight Dragon",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Skithiryx, the Blight Dragon",
+              "has": [
+                "haste",
+                "flying",
+                "infect"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Skithiryx, the Blight Dragon": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "tapped": "Skithiryx, the Blight Dragon"
+        },
+        {
+          "tapped": "Swamp"
+        }
+      ]
+    },
+    {
+      "name": "Skithiryx (infect) blocked by Tall Spider: 4 -1/-1 counters kill the Spider, Skithiryx takes 1 damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Skithiryx, the Blight Dragon"
+            ]
+          },
+          {
+            "battlefield": [
+              "Tall Spider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Skithiryx, the Blight Dragon": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Tall Spider",
+              "Skithiryx, the Blight Dragon@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Tall Spider"
+          ]
+        },
+        {
+          "damage": "Skithiryx, the Blight Dragon",
+          "is": 1
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Skithiryx: {B}{B} regenerates it; blocking Big Colossus it survives tapped and gives the Colossus four -1/-1 counters",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Skithiryx, the Blight Dragon",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Big Colossus": "player:0"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "activate": "Skithiryx, the Blight Dragon",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Skithiryx, the Blight Dragon",
+              "Big Colossus@1"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Skithiryx, the Blight Dragon"
+          ]
+        },
+        {
+          "tapped": "Skithiryx, the Blight Dragon"
+        },
+        {
+          "damage": "Skithiryx, the Blight Dragon",
+          "is": 0
+        },
+        {
+          "event": "regenerated"
+        },
+        {
+          "counters": "Big Colossus",
+          "kind": "-1/-1",
+          "is": 4
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Skithiryx: {B}{B} regeneration can't be paid with one Swamp (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Skithiryx, the Blight Dragon",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Skithiryx, the Blight Dragon",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Swamp",
+          "is": false
+        }
+      ]
+    }
+  ]
+}
