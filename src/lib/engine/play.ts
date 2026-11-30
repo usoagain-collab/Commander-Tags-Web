@@ -15,6 +15,7 @@ import { tapForManaTriggers } from "./triggers";
 import { chars, controllerOf, hasKeyword, playerAbilities, rulesInForce } from "./chars";
 import { activationForbidden, cantBeSacrificed, lifeLocked, ruleCovers, splitSecondOnStack } from "./restrictions";
 import { findPermission, grantedEscape, grantedFlashback, hasRetrace, hasFlashPermission, noteUse, permissionFor, permittedCandidates, spendsAnyColor } from "./permissions";
+import { becomeUnprepared } from "./prepare";
 import { addGeneric, anyColorCost, anyTypeCost, costWithX, isFreeCost, manaValue, parseCost, payFromPool, phyrexianCount, planAutoPay, poolTotal, withPhyrexianLife, type ManaSource } from "./mana";
 import { pmapGet, pmapSet } from "./pmap";
 import { activatableAt, activatedAbilitiesOf, costAbilities, costParts, faceKeyword, manaAbilitiesOf, manaPart, spellAbility, spendOf, triggerAt, type Activatable, type CostPart, type TriggerDef } from "./lang/abilities";
@@ -1863,6 +1864,8 @@ export function completeCast(s0: GameState, ev: GameEvent[], plan: ReturnType<ty
       s = { ...s, gameMemory: { ...gm, commanderCasts: { ...gm.commanderCasts, [o.cardId]: commanderTax(s, o.cardId) + 1 } } };
     }
     ev.push({ type: "cast", seat: c.seat, object: o.id, face: o.castInfo?.face ?? 0, nth, ...(o.castInfo?.fromZone ? { from: o.castInfo.fromZone } : {}) });
+    // 723.3c, 601.2i (engine 0.31.0): casting a prepare spell's copy unprepares its permanent as the spell becomes cast
+    if (o.preparedFrom !== undefined) s = becomeUnprepared(s, ev, o.preparedFrom);
     // 106.6, 603.7a (engine 0.22.0): "When that mana is spent to cast ...": one trigger for each such mana spent (106.6a),
     // controlled by the player who made the mana, waiting like any other triggered ability (603.3)
     for (const r of paid.riders) {

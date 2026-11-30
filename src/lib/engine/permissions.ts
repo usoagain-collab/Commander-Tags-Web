@@ -65,6 +65,8 @@ export function permissionsInForce(s: GameState): Found[] {
     const o = maybeObj(s, src);
     if (!o || o.status.phasedOut || (o.zone === "command" && o.def.layout !== "emblem")) continue;
     const c = chars(s, src);
+    // 723.3c (engine 0.31.0): a prepared permanent's controller may cast the copy of its prepare spell
+    if (o.prepared !== undefined) out.push({ p: { objects: [o.prepared], what: "spells" }, controller: c.controller, source: src, key: `prep:${o.cardId}` });
     for (const inst of c.abilities) {
       if (inst.ability.kind !== "static" || !Array.isArray(inst.ability.effects)) continue;
       const hasPerm = (inst.ability.effects as any[]).some((e) => e?.permission);

@@ -31,7 +31,8 @@ export type Layout =
   | "leveler"
   | "omen"
   | "token"
-  | "emblem";
+  | "emblem"
+  | "prepare"; // 723 (engine 0.31.0): preparation cards
 
 export type Color = "W" | "U" | "B" | "R" | "G";
 
@@ -217,6 +218,12 @@ export type GameObject = {
   harnessed?: boolean;
   /** 720.3b (engine 0.28.0): a solved Case, a designation kept until it leaves the battlefield (not copiable). */
   solved?: boolean;
+  /** 709.5 (engine 0.31.0): a Room permanent's unlocked doors (half indexes), a designation kept until it leaves the battlefield. */
+  unlocked?: number[];
+  /** 723.3a, 723.3c (engine 0.31.0): prepared; the id of the prepare spell's copy waiting in exile. */
+  prepared?: ObjectId;
+  /** 723.3c (engine 0.31.0): this is the copy of a prepared permanent's prepare spell (that permanent's id). */
+  preparedFrom?: ObjectId;
 };
 
 /** Values chosen for an object ("As this enters, choose a creature type"), kept until it changes zones (400.7). */
@@ -745,7 +752,16 @@ export type GameState = {
   table: TableRules;
   winner: Seat | null;
   over: boolean;
+  /** 724 (engine 0.31.0): effects that give one player control of another during that player's next turn. */
+  playerControl?: PlayerControl[];
 };
+
+/**
+ * 724.1 (engine 0.31.0): "gain control of target opponent during that player's next turn". Waiting until that
+ * player's next turn begins (`turn` unset), then in force for that whole turn (`turn` = its number); it ends as the
+ * next turn begins. `extraTurnAfter`: "After that turn, that player takes an extra turn" (Emrakul, the Promised End).
+ */
+export type PlayerControl = { controller: Seat; player: Seat; timestamp: number; source: ObjectId; turn?: number; extraTurnAfter?: boolean };
 
 // ---------- actions ----------
 
@@ -795,7 +811,7 @@ export type Action =
   | { kind: "activate"; object: ObjectId; ability: number }
   | { kind: "activateMana"; object: ObjectId; ability: number; color?: ManaType; mana?: ManaType[]; sacrifice?: ObjectId[] }
   // engine 0.23.0: `via` picks how a face-down permanent is turned face up ("morph" cost, or "manifest": its mana cost)
-  | { kind: "special"; special: SpecialKind; object?: ObjectId; via?: string }
+  | { kind: "special"; special: SpecialKind; object?: ObjectId; via?: string; door?: number }
   | { kind: "answer"; decision: DecisionId; choice: Choice }
   | { kind: "concede" }
   | { kind: "setPreference"; commanderAlways: boolean } // any time, any seat; doesn't use priority
@@ -874,7 +890,7 @@ export type Decision = {
   default?: Choice;
   hiddenFromOthers: boolean;
   /** chooseObjects / arrange / yesNo: what the choice is for. */
-  purpose?: "openingHand" | "openingHandExile" | "discard" | "sacrifice" | "search" | "choose" | "scry" | "surveil" | "kicker" | "multikicker" | "offspring" | "bargain" | "optionalCost" | "gift" | "may" | "crew" | "cost" | "unless" | "cast" | "option" | "splice" | "counters";
+  purpose?: "openingHand" | "openingHandExile" | "discard" | "sacrifice" | "search" | "choose" | "scry" | "surveil" | "kicker" | "multikicker" | "offspring" | "bargain" | "optionalCost" | "gift" | "may" | "crew" | "cost" | "unless" | "cast" | "option" | "splice" | "counters" | "secret";
   candidates?: ObjectId[];
   /** chooseTargets: every legal target (objects and players). */
   refs?: Ref[];
@@ -898,6 +914,15 @@ export type Decision = {
   counterChoices?: { object: ObjectId; kind: string; max: number }[];
   /** orderReplacements: the effects that could apply; answer with the index of the one to apply (616.1). */
   replacements?: { name: string; source: ObjectId | null }[];
+  /**
+   * 724.5 (engine 0.31.0): the player who makes this decision for `seat`, who is controlled by them (a player's
+   * controlled turn, Opposition Agent during a search). `seat` is still the player the decision is for.
+   */
+  by?: Seat;
+  /** engine 0.31.0: a search (purpose "search"): whose library is being searched. */
+  library?: Seat;
+  /** engine 0.31.0: a secret choice (purpose "secret"): earlier answers stay hidden until everyone has chosen. */
+  secret?: true;
 };
 
 // ---------- events ----------
@@ -995,6 +1020,11 @@ export type GameEvent =
   | { type: "notYet"; block: string; runs: string; object: ObjectId } // a step this engine version doesn't run yet
   | { type: "manual"; seat: Seat; op: ManualEdit["op"]; object?: ObjectId; effects: boolean } // a change made by hand (logged for everyone)
   | { type: "manualResolve"; object: ObjectId; seat: Seat } // a manual card resolving by hand
+  | { type: "playerControlled"; seat: Seat; by: Seat } // 724.1 (engine 0.31.0): a player's controlled turn began
+  | { type: "playerControlEnded"; seat: Seat; by: Seat } // 724.1: it ended as the next turn began
+  | { type: "numbersRevealed"; numbers: { seat: Seat; number: number }[] } // engine 0.31.0: secret choices revealed at once
+  | { type: "unlocked"; object: ObjectId; door: number; seat: Seat } // 709.5c-h (engine 0.31.0): a Room door unlocked
+  | { type: "prepared"; object: ObjectId; copy: ObjectId | null; prepared: boolean } // 723.3 (engine 0.31.0): became prepared or unprepared
   | { type: "turnSkipped"; seat: Seat }; // 614.10 (engine 0.26.0): an extra turn that player would have begun is skipped
 
 export type StepResult = {

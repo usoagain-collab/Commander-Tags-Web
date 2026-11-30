@@ -1,6 +1,7 @@
 // Small copy-on-write helpers. Each returns a new state that shares every unchanged part with the old one.
 // Events are pushed onto the `ev` list the caller passes in (the list is the caller's, the state is not).
 
+import { isRoom } from "./cards";
 import { chars, rulesInForce } from "./chars";
 import { emptyPool } from "./mana";
 import { pmapDelete, pmapEmpty, pmapGet, pmapSet } from "./pmap";
@@ -167,6 +168,10 @@ export function placeObject(s0: GameState, ev: GameEvent[], id: ObjectId, to: Zo
     ...(o.isCopy && to === "stack" ? { isCopy: true } : {}),
     ...(opts.onAdventure ? { onAdventure: true } : {}),
     ...(opts.chosen && to === "battlefield" ? { chosen: opts.chosen } : {}),
+    // 709.5d (engine 0.31.0): the half of a Room that was cast is unlocked as the permanent enters
+    ...(to === "battlefield" && o.zone === "stack" && o.castInfo && isRoom(o.def) ? { unlocked: [o.castInfo.face] } : {}),
+    // 723.3c (engine 0.31.0): a prepare spell's copy being cast stays tied to its permanent until it becomes cast
+    ...(o.preparedFrom !== undefined && to === "stack" ? { preparedFrom: o.preparedFrom } : {}),
     ...(opts.keep ?? {}),
   };
   s = { ...s, nextObjectId: newId + 1, nextTimestamp: s.nextTimestamp + 1, objects: pmapSet(s.objects, newId, moved) };
@@ -183,6 +188,8 @@ export function placeObject(s0: GameState, ev: GameEvent[], id: ObjectId, to: Zo
   const at = opts.fromTop !== undefined && to === "library" ? Math.max(0, list.length - (opts.fromTop - 1)) : opts.bottom ? 0 : list.length;
   s = withZoneList(s, to, toSeat, [...list.slice(0, at), newId, ...list.slice(at)]);
   ev.push({ type: "zoneChange", card: o.cardId, oldId: id, newId, from: o.zone, to, owner: o.owner });
+  // 709.5h (engine 0.31.0): entering with a door unlocked is unlocking it ("When you unlock this door" triggers)
+  if (moved.unlocked?.length) for (const door of moved.unlocked) ev.push({ type: "unlocked", object: newId, door, seat: moved.controller });
   return [s, newId];
 }
 

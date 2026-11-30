@@ -57,8 +57,11 @@ import { flushTriggers, stateTriggers } from "./triggers";
 import { answerOrder, placeNextTrigger } from "./trigger-stack";
 import { RULES } from "./rules-refs";
 import { specialRefusal } from "./special";
+import { beginTurnControl, routeDecision } from "./player-control";
 import { suspendActions, suspendCard, suspendRefusal } from "./suspend";
 import { noteUse, permissionFor, permittedCandidates } from "./permissions";
+import { preparedCopyKept } from "./prepare";
+import { unlockActions, unlockDoor, unlockRefusal } from "./room";
 import { faceUpActions, faceUpRefusal, foretellActions, foretellCard, foretellRefusal, turnFaceUp } from "./face-down";
 import { applyManual, beginManualResolve, manualRefusal, resolvesByHand } from "./manual";
 import { noteKnowledge } from "./views";
@@ -103,7 +106,22 @@ const isMain = (step: Step) => step === "main1" || step === "main2";
 
 // ---------------------------------------------------------------- public entry point
 
-export function step(state: GameState, seat: Seat, action: Action): StepResult {
+export function step(state: GameState, seat0: Seat, action: Action): StepResult {
+  // 724.5 (engine 0.31.0): a controlled player's decisions are made by the player controlling them, and played as
+  // the controlled player; the controlled player may still concede (724.6) and set their own preferences.
+  let seat = seat0;
+  const pd = state.pendingDecision;
+  if (pd?.by !== undefined && action.kind !== "concede" && action.kind !== "setPreference") {
+    if (seat0 === pd.by) seat = pd.seat;
+    else if (seat0 === pd.seat) return { state, events: [], decision: pd, error: `seat ${pd.seat} is controlled by seat ${pd.by} right now (724.5)` };
+  }
+  const r = stepRouted(state, seat, action);
+  if (r.error) return r;
+  const routed = routeDecision(r.state);
+  return routed === r.state ? r : { ...r, state: routed, decision: routed.pendingDecision };
+}
+
+function stepRouted(state: GameState, seat: Seat, action: Action): StepResult {
   const rc = state.replacementChoice;
   if (rc) {
     // A replacement effect asked mid-action (616.1, 903.9b). Conceding drops the action; an answer replays it.
@@ -339,6 +357,12 @@ function priorityAction(
         if (why) return refuse(why);
         return done(givePriority(foretellCard(s, ev, seat, action.object!), ev, seat));
       }
+      if (action.special === "unlockRoom") {
+        // 116.2m, 709.5e (engine 0.31.0)
+        const why = unlockRefusal(s, seat, action.object, action.door);
+        if (why) return refuse(why);
+        return done(givePriority(unlockDoor(s, ev, seat, action.object!, action.door!), ev, seat));
+      }
       if (action.special !== "companion") return refuse(specialRefusal(action.special));
       const why = companionRefusal(s, seat);
       if (why) return refuse(why);
@@ -364,6 +388,7 @@ export function legalStartingActions(s: GameState, seat: Seat): Action[] {
   for (const object of suspendActions(s, seat)) out.push({ kind: "special", special: "suspend", object });
   for (const a of faceUpActions(s, seat)) out.push({ kind: "special", special: "turnFaceUp", object: a.object, via: a.via });
   for (const object of foretellActions(s, seat)) out.push({ kind: "special", special: "foretell", object });
+  for (const a of unlockActions(s, seat)) out.push({ kind: "special", special: "unlockRoom", object: a.object, door: a.door });
   return out;
 }
 
@@ -531,7 +556,8 @@ export function startTurn(s1: GameState, ev: GameEvent[], seat: Seat, extraTag?:
     },
   };
   ev.push({ type: "turnBegin", turn: number, seat });
-  return beginStep(s, ev);
+  // 724.1 (engine 0.31.0): control from the last turn ends; control of this turn's player begins
+  return beginStep(beginTurnControl(s, ev, seat), ev);
 }
 
 function beginStep(s0: GameState, ev: GameEvent[]): GameState {
@@ -992,7 +1018,8 @@ export function stateBasedActions(s0: GameState, ev: GameEvent[]): GameState {
     const gone: ObjectId[] = [];
     // 704.5e (engine 0.29.0): so does a copy of a card outside the stack and the battlefield (a copy not cast, 707.12)
     for (const zone of ["graveyard", "hand", "library"] as const) for (const seat of s.seatOrder) for (const id of s.zones[zone][seat] ?? []) if (obj(s, id).isToken || obj(s, id).isCopy) gone.push(id);
-    for (const id of [...s.zones.exile, ...s.zones.command]) if (obj(s, id).isToken || obj(s, id).isCopy) gone.push(id);
+    // 723.3c (engine 0.31.0): except a prepared permanent's prepare spell copy, while that permanent stays prepared
+    for (const id of [...s.zones.exile, ...s.zones.command]) if (obj(s, id).isToken || (obj(s, id).isCopy && !preparedCopyKept(s, obj(s, id)))) gone.push(id);
     // 704.5s (engine 0.29.0): of the Role tokens one player controls on one permanent, only the newest stays
     const newestRole = new Map<string, GameObject>();
     for (const id of s.zones.battlefield) {

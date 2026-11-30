@@ -19,7 +19,7 @@ import { maybeObj, obj, setObj, setSeat } from "./state";
 import type { GameEvent, GameState, ObjectId, Seat } from "./types";
 
 /** Auto-pays a mana cost (taps what's needed, then pays from the pool), or null when it can't be paid. */
-function payMana(s0: GameState, ev: GameEvent[], seat: Seat, text: string): GameState | null {
+export function payMana(s0: GameState, ev: GameEvent[], seat: Seat, text: string): GameState | null {
   const cost = parseCost(text);
   if (cost.unsupported.length) return null;
   const plan = planAutoPay(s0.seats[seat].pool, cost, manaSources(s0, seat));
@@ -34,7 +34,7 @@ function payMana(s0: GameState, ev: GameEvent[], seat: Seat, text: string): Game
   return s;
 }
 
-const canPay = (s: GameState, seat: Seat, text: string) => {
+export const canPay = (s: GameState, seat: Seat, text: string) => {
   const cost = parseCost(text);
   return !cost.unsupported.length && !!planAutoPay(s.seats[seat].pool, cost, manaSources(s, seat));
 };

@@ -65,6 +65,7 @@ const WATCHED = new Set<GameEvent["type"]>([
   "countered", // engine 0.24.0: countersSpell (701.6a)
   "crime", // engine 0.25.0: commitsCrime (700.13)
   "becameMonarch", // engine 0.25.0: becomesMonarch (726)
+  "unlocked", // engine 0.31.0: unlocksDoor (709.5h)
 ]);
 
 /** 603.10a: events that took something off the battlefield, whose triggers look back in time. */
@@ -527,6 +528,12 @@ function matchEvent(now: GameState, sx: GameState, ctx: EvalCtx, when: JsonObjec
       const hit = list.find((n) => before < n && n <= total);
       if (hit === undefined) return null;
       return seen({ object: [{ o: e.object }], amount: hit }, `ch${e.object}:${hit}`);
+    }
+    case "unlocksDoor": {
+      // 709.5h (engine 0.31.0): "When you unlock this door": `door` is the half (0 or 1) the ability is printed on
+      if (e.type !== "unlocked" || !objectIs(now, ctx, e.object, w.object ?? "self")) return null;
+      if (w.door !== undefined && w.door !== e.door) return null;
+      return seen({ object: [{ o: e.object }], player: [{ p: e.seat }] }, `ul${e.object}:${e.door}`);
     }
     case "levelUp": {
       // 717.2a: "When this Class becomes level N"

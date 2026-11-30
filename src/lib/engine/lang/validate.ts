@@ -74,6 +74,7 @@ const EVENTS = [
   "unblocked", // 509.3g (engine 0.24.0): "whenever [a creature] attacks and isn't blocked" (object, player, defender)
   "commitsCrime", // 700.13 (engine 0.25.0): "whenever [a player] commits a crime" (player)
   "becomesMonarch", // 726 (engine 0.25.0): "whenever [a player] becomes the monarch" (player)
+  "unlocksDoor", // 709.5h (engine 0.31.0): "When you unlock this door" (object: the Room, door: the half's index)
   "state", // 603.8 (engine 0.26.0): a state trigger, { event: "state", if: <condition> } ("when this has no ice counters on it")
 ];
 
@@ -463,6 +464,9 @@ class Checker {
     // 614.1a (engine 0.27.0): searchTop { players?, count }: those players search only the top N cards of a library
     if (v.searchTop !== undefined && (!isObj(v.searchTop) || !Number.isInteger(v.searchTop.count) || (v.searchTop.players !== undefined && !["you", "opponents", "each"].includes(v.searchTop.players as string)) || Object.keys(v.searchTop).some((k) => !["players", "count"].includes(k))))
       this.err(`${path}.searchTop`, 'searchTop is { players?: "you" | "opponents" | "each" (default opponents), count: N }');
+    // 724.2 (engine 0.31.0): controlSearches "opponents": you control your opponents while they search their libraries
+    // (Opposition Agent); exileFound "opponents": they exile each card they find, noted on the source as "found" (607.2a)
+    for (const k of ["controlSearches", "exileFound"]) if (v[k] !== undefined && v[k] !== "opponents") this.err(`${path}.${k}`, `${k} is "opponents"`);
     if (v.maxBlockers !== undefined && (!isObj(v.maxBlockers) || !Number.isInteger(v.maxBlockers.count) || Object.keys(v.maxBlockers).length !== 1)) this.err(`${path}.maxBlockers`, "maxBlockers is { count: N }");
     if (v.keepMana !== undefined && (!isObj(v.keepMana) || (v.keepMana.players !== undefined && !["you", "opponents", "each"].includes(v.keepMana.players as string)) || (v.keepMana.mana !== undefined && (!Array.isArray(v.keepMana.mana) || v.keepMana.mana.some((m) => !["W", "U", "B", "R", "G", "C"].includes(m as string))))))
       this.err(`${path}.keepMana`, 'keepMana is { players?: "you" | "opponents" | "each", mana?: ["R", ...] } (no mana list: every type)');

@@ -14,6 +14,7 @@ import { createGame } from "../setup";
 import { placeObject as moveObject, setObj, setSeat } from "../state";
 import type { Action, CardDef, Choice, Color, GameEvent, GameObject, GameState, ManaType, ObjectId, Ref, Seat } from "../types";
 import { topOfLibrary } from "./eval";
+import { decider } from "../player-control";
 
 export type CardTests = { card: string; tests: Scenario[] };
 export type Scenario = { name: string; pending?: string; setup: Setup; do?: Move[]; expect?: Check[] };
@@ -129,7 +130,7 @@ function build(pool: CardPool, setup: Setup): GameState {
   // everyone passes until the active player's first main phase
   const active = setup.active ?? 0;
   for (let i = 0; i < 50 && !(s.turn.activeSeat === active && s.turn.step === "main1" && s.pendingDecision?.kind === "priority"); i++) {
-    s = step(s, s.pendingDecision!.seat, { kind: "pass" }).state;
+    s = step(s, decider(s.pendingDecision!), { kind: "pass" }).state;
   }
   if (s.turn.step !== "main1") throw new Error("couldn't reach the first main phase");
   for (const g of sagas) {
@@ -263,7 +264,14 @@ function actionOf(s: GameState, m: Move, seat: Seat): Action | null {
     const o = pmapGet(s.objects, id)!;
     return o.zone !== "library" || topOfLibrary(s, o.owner, 1)[0] === id;
   };
-  if ("cast" in m) return { kind: "cast", object: find(s, m.cast, seat, ["hand", "graveyard", "exile", "command", "library"], top), ...(m.face !== undefined ? { face: m.face } : {}), ...(m.via ? { via: m.via } : {}) };
+  if ("cast" in m) {
+    const object = find(s, m.cast, seat, ["hand", "graveyard", "exile", "command", "library"], top);
+    // engine 0.31.0: a split card named by one half ("cast": "Walk-In Closet") casts that half
+    const def = pmapGet(s.objects, object)!.def;
+    const half = m.face === undefined && def.layout === "split" ? def.faces.findIndex((f) => f.name === String(m.cast).replace(/@\d+$/, "")) : -1;
+    const face = m.face ?? (half >= 0 ? half : undefined);
+    return { kind: "cast", object, ...(face !== undefined ? { face } : {}), ...(m.via ? { via: m.via } : {}) };
+  }
   if ("play" in m) return { kind: "playLand", object: find(s, m.play, seat, ["hand", "graveyard", "exile", "library"], top), ...(m.face !== undefined ? { face: m.face } : {}) };
   if ("activate" in m) return { kind: "activate", object: find(s, m.activate, seat, ["battlefield", "hand", "graveyard"]), ability: m.ability ?? 0 };
   if ("mana" in m) {
@@ -282,7 +290,8 @@ function actionOf(s: GameState, m: Move, seat: Seat): Action | null {
   if ("concede" in m) return { kind: "concede" };
   // engine 0.18.0: a special action, { special: "suspend", card: "Name" } (116.2)
   // engine 0.23.0: { special: "turnFaceUp", card, via?: "morph" | "manifest" }, { special: "foretell", card }
-  if ("special" in m) return { kind: "special", special: m.special, ...(m.card ? { object: find(s, m.card, seat, ["hand", "exile", "battlefield"]) } : {}), ...(typeof m.via === "string" ? { via: m.via } : {}) };
+  // engine 0.31.0: { special: "unlockRoom", card, door: 0 | 1 } (116.2m, 709.5e)
+  if ("special" in m) return { kind: "special", special: m.special, ...(m.card ? { object: find(s, m.card, seat, ["hand", "exile", "battlefield"]) } : {}), ...(typeof m.via === "string" ? { via: m.via } : {}), ...(typeof m.door === "number" ? { door: m.door } : {}) };
   return null;
 }
 
@@ -299,7 +308,7 @@ function play(s0: GameState, m: Move, events: GameEvent[], failures: string[], w
   let s = s0;
   const d = s.pendingDecision;
   if (!d) throw new Error("nothing is pending (the game is over?)");
-  const seat: Seat = m.seat ?? d.seat;
+  const seat: Seat = m.seat ?? decider(d);
 
   if (m.refused) {
     const inner = m.refused as Move;
@@ -324,7 +333,7 @@ function play(s0: GameState, m: Move, events: GameEvent[], failures: string[], w
     const n = s.zones.stack.length;
     if (n === 0) throw new Error("the stack is empty");
     const top = s.zones.stack[n - 1];
-    for (let i = 0; i < 20 && s.zones.stack.includes(top) && s.pendingDecision?.kind === "priority"; i++) s = send(s, s.pendingDecision.seat, { kind: "pass" }, events, where);
+    for (let i = 0; i < 20 && s.zones.stack.includes(top) && s.pendingDecision?.kind === "priority"; i++) s = send(s, decider(s.pendingDecision), { kind: "pass" }, events, where);
     return s;
   }
 
@@ -336,9 +345,9 @@ function play(s0: GameState, m: Move, events: GameEvent[], failures: string[], w
       if (!p || (s.turn.activeSeat === want.seat && s.turn.step === want.step && p.kind === (want.decision ?? "priority"))) break;
       // { passTo: { decision } } with no step: the first such question, wherever it comes
       if (want.step === undefined && p.kind === want.decision) break;
-      if (p.kind === "chooseObjects" && p.purpose === "discard" && !s.resolving) s = send(s, p.seat, { kind: "answer", decision: p.id, choice: p.default ?? { objects: (p.candidates ?? []).slice(0, p.min) } }, events, where);
-      else if (TURN_ACTIONS.has(p.kind)) s = send(s, p.seat, { kind: "answer", decision: p.id, choice: p.default! }, events, where);
-      else if (p.kind === "priority") s = send(s, p.seat, { kind: "pass" }, events, where);
+      if (p.kind === "chooseObjects" && p.purpose === "discard" && !s.resolving) s = send(s, decider(p), { kind: "answer", decision: p.id, choice: p.default ?? { objects: (p.candidates ?? []).slice(0, p.min) } }, events, where);
+      else if (TURN_ACTIONS.has(p.kind)) s = send(s, decider(p), { kind: "answer", decision: p.id, choice: p.default! }, events, where);
+      else if (p.kind === "priority") s = send(s, decider(p), { kind: "pass" }, events, where);
       else throw new Error(`passTo stopped at a ${p.kind} decision`);
     }
     return s;
@@ -349,10 +358,10 @@ function play(s0: GameState, m: Move, events: GameEvent[], failures: string[], w
   else {
     const choice = answerOf(s, m);
     if (!choice) throw new Error("unknown move");
-    s = send(s, d.seat, { kind: "answer", decision: d.id, choice }, events, where);
+    s = send(s, decider(d), { kind: "answer", decision: d.id, choice }, events, where);
   }
   // a cast that reaches payment pays automatically unless the move says hold
-  if (!m.hold && s.pendingDecision?.kind === "payCost") s = send(s, s.pendingDecision.seat, { kind: "answer", decision: s.pendingDecision.id, choice: { pay: "auto" } }, events, where);
+  if (!m.hold && s.pendingDecision?.kind === "payCost") s = send(s, decider(s.pendingDecision), { kind: "answer", decision: s.pendingDecision.id, choice: { pay: "auto" } }, events, where);
   return s;
 }
 
@@ -416,7 +425,7 @@ function check(s: GameState, events: GameEvent[], checks: Check[], where: string
     } else if (c.decision !== undefined) {
       const d = s.pendingDecision;
       if (c.decision === null ? d !== null : d?.kind !== c.decision) fail(c, `pending is ${d?.kind ?? "nothing"}`);
-      else if (d && c.seat !== undefined && d.seat !== c.seat) fail(c, `asked of seat ${d.seat}`);
+      else if (d && c.seat !== undefined && decider(d) !== c.seat) fail(c, `asked of seat ${decider(d)}`);
       if (d && c.purpose && d.purpose !== c.purpose) fail(c, `purpose is ${d.purpose}`);
     } else if (c.choices !== undefined || c.notChoices !== undefined) {
       const d = s.pendingDecision;
