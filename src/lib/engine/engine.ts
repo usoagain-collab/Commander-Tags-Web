@@ -16,7 +16,7 @@
 import { phaseInFor } from "./phasing";
 import { sagaChapters, sagasToSacrifice } from "./saga";
 import { chars, hasKeyword, rulesInForce } from "./chars";
-import { landsPerTurn, noMaxHandSize, restricted, untapsForOthers } from "./restrictions";
+import { cantLose, landsPerTurn, maxHandSize, noMaxHandSize, restricted, untapsForOthers } from "./restrictions";
 import { dropDeadEffects, endTurnEffects, nextTurnEffects, spendRuleEffect } from "./effects";
 import { needsLayers as needsLayersCheck } from "./layers";
 import { answerAssignment, answerAttackers, answerBlockers, beginCombatDamage, beginDeclareAttackers, beginDeclareBlockers, resumeCombat, secondDamageStep } from "./combat";
@@ -620,7 +620,7 @@ function cleanup(s0: GameState, ev: GameEvent[]): GameState {
   const seat = s0.turn.activeSeat;
   const hand = s0.zones.hand[seat];
   // 402.2, 514.1: discard down to the maximum hand size, unless an effect says the player has none.
-  const excess = s0.seats[seat].lost || noMaxHandSize(s0, seat) ? 0 : hand.length - s0.seats[seat].maxHandSize;
+  const excess = s0.seats[seat].lost || noMaxHandSize(s0, seat) ? 0 : hand.length - maxHandSize(s0, seat);
   if (excess > 0) {
     // 514.1: discard down to maximum hand size.
     const [s, id] = nextDecisionId(s0);
@@ -811,6 +811,8 @@ export function stateBasedActions(s0: GameState, ev: GameEvent[]): GameState {
       else if (p.poison >= 10) losers.push([seat, `10 or more poison counters (${RULES.sbaPoison})`]);
       else if (Object.values(p.commanderDamage).some((n) => n >= 21)) losers.push([seat, `21 or more combat damage from one commander (${RULES.sbaCommanderDamage})`]);
     }
+    // engine 0.15.0: a player who can't lose the game doesn't (Platinum Angel); the condition stays true meanwhile
+    for (let i = losers.length - 1; i >= 0; i--) if (cantLose(s, losers[i][0])) losers.splice(i, 1);
     const dying: ObjectId[] = [];
     const destroyed: ObjectId[] = []; // 704.5g-h destroy (regeneration can replace it, 614.8); the rest just go
 

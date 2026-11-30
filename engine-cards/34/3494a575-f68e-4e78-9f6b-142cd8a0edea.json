@@ -1,0 +1,71 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "3494a575-f68e-4e78-9f6b-142cd8a0edea",
+  "name": "Combustible Gearhulk",
+  "oracleHash": "208f2b1333650945",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "first strike"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": "self"
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "kind": "player",
+                "player": "opponent"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "may": {
+                "player": "$t",
+                "prompt": "Have them draw three cards?",
+                "do": [
+                  {
+                    "draw": {
+                      "amount": 3,
+                      "player": "you"
+                    }
+                  }
+                ],
+                "as": "drew"
+              }
+            },
+            {
+              "if": {
+                "not": "$drew"
+              },
+              "then": [
+                {
+                  "mill": {
+                    "amount": 3,
+                    "player": "you",
+                    "as": "m"
+                  }
+                },
+                {
+                  "dealDamage": {
+                    "amount": {
+                      "totalManaValue": "$m"
+                    },
+                    "to": "$t"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

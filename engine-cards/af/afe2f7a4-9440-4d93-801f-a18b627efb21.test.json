@@ -1,0 +1,399 @@
+{
+  "card": "afe2f7a4-9440-4d93-801f-a18b627efb21",
+  "name": "Great Train Heist",
+  "tests": [
+    {
+      "name": "Great Train Heist, {2} mode: your Grizzly Bears get +1/+0 and first strike until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Great Train Heist"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Great Train Heist"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 3,
+              "toughness": 2
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "first strike"
+              ]
+            },
+            {
+              "chars": "Hill Giant",
+              "power": 3
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "first strike"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Great Train Heist, {R} mode on seat 1: Grizzly Bears and Savannah Lions deal combat damage to seat 1, two tapped Treasures",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Great Train Heist"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Great Train Heist"
+        },
+        {
+          "modes": [
+            2
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1",
+            "Savannah Lions": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "orderTriggers"
+          }
+        },
+        {
+          "default": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ],
+          "count": 6
+        },
+        {
+          "tapped": "Treasure"
+        }
+      ]
+    },
+    {
+      "name": "Great Train Heist, {2}{R} mode during combat: Grizzly Bears untap and there's an additional combat phase (two attacks, 4 damage)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Great Train Heist"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "cast": "Great Train Heist"
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Grizzly Bears",
+              "is": false
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                38
+              ]
+            }
+          ]
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears"
+        }
+      ]
+    },
+    {
+      "name": "Great Train Heist, {2}{R} mode in your main phase untaps your tapped Grizzly Bears but adds no combat (one attack, 2 damage)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Great Train Heist"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Great Train Heist"
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Grizzly Bears",
+              "is": false
+            },
+            {
+              "tapped": "Hill Giant"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "turn": {
+            "seat": 1,
+            "number": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "Great Train Heist with all three modes ({R}+{2}{R}+{2}+{R}) can't be paid with three Mountains: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Great Train Heist"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Great Train Heist"
+        },
+        {
+          "modes": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Great Train Heist"
+          ]
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,206 @@
+{
+  "card": "9b55fb72-237d-4935-b645-8ebc6eb4140e",
+  "name": "Consuming Aberration",
+  "tests": [
+    {
+      "name": "Consuming Aberration counts only the opponent's graveyard: 3 cards there, 2 in its controller's: 3/3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Consuming Aberration"
+            ],
+            "graveyard": [
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "graveyard": [
+              "Forest",
+              "Forest",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Consuming Aberration",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Consuming Aberration: casting Quick Thought makes the opponent reveal Grizzly Bears, Hill Giant, Forest and put them into their graveyard (with the Plains already there: 4/4)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Consuming Aberration",
+              "Island"
+            ],
+            "hand": [
+              "Quick Thought"
+            ]
+          },
+          {
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Forest",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "graveyard": [
+              "Plains"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant",
+            "Forest"
+          ],
+          "count": 4
+        },
+        {
+          "librarySize": 4,
+          "seat": 1
+        },
+        {
+          "top": [
+            "Plains"
+          ],
+          "seat": 1
+        },
+        {
+          "chars": "Consuming Aberration",
+          "power": 4,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "Consuming Aberration: with no land in the opponent's library, all of it (Grizzly Bears, Hill Giant) goes to the graveyard; 3/3 with the Plains already there",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Consuming Aberration",
+              "Island"
+            ],
+            "hand": [
+              "Quick Thought"
+            ]
+          },
+          {
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ],
+            "graveyard": [
+              "Plains"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 3
+        },
+        {
+          "librarySize": 0,
+          "seat": 1
+        },
+        {
+          "chars": "Consuming Aberration",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Consuming Aberration: the opponent's own Grizzly Bears spell doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Consuming Aberration"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ],
+            "hand": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "librarySize": 10,
+          "seat": 1
+        }
+      ]
+    }
+  ]
+}

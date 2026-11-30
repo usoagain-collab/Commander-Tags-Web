@@ -7,7 +7,7 @@
 import { apnap } from "./lang/eval";
 import { nextCastStep } from "./play";
 import { pmapSet } from "./pmap";
-import { freshStatus, nextDecisionId } from "./state";
+import { freshStatus, maybeObj, nextDecisionId } from "./state";
 import type { CastInProgress, Choice, Decision, GameEvent, GameObject, GameState, PendingTrigger } from "./types";
 
 /**
@@ -53,6 +53,12 @@ export function answerOrder(s: GameState, d: Decision, choice: Choice): GameStat
   return { ...s, pendingTriggers: [...mine, ...others], pendingDecision: null };
 }
 
+/** A trigger from a spell on the stack ("when you cast this spell") keeps how that spell was cast (its X). */
+function sourceCastOf(s: GameState, t: PendingTrigger): PendingTrigger["trigger"] {
+  const src = maybeObj(s, t.source);
+  return src && src.zone === "stack" && !src.ability && src.castInfo ? { ...t.trigger, sourceCast: src.castInfo } : t.trigger;
+}
+
 /** 603.3: the ability goes on the stack as an object controlled by its controller, then its choices are made. */
 function place(s0: GameState, ev: GameEvent[], t: PendingTrigger): GameState {
   const checkpoint: GameState = { ...s0, pendingTriggers: s0.pendingTriggers.filter((x) => x.id !== t.id), pendingDecision: null, priority: { ...s0.priority, passedInRow: [] } };
@@ -71,7 +77,7 @@ function place(s0: GameState, ev: GameEvent[], t: PendingTrigger): GameState {
     summoningSick: false,
     attachedTo: null,
     timestamp: checkpoint.nextTimestamp,
-    ability: { source: t.source, sourceCard: t.sourceCard, face: t.face, index: t.index, trigger: t.trigger },
+    ability: { source: t.source, sourceCard: t.sourceCard, face: t.face, index: t.index, trigger: sourceCastOf(s0, t) },
   };
   const s: GameState = {
     ...checkpoint,

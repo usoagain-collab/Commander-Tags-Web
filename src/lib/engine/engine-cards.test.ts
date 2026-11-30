@@ -113,6 +113,8 @@ function usage(script: CardScript): { blocks: Set<string>; keywords: Set<string>
       if (a && typeof a === "object") {
         for (const f of ["do", "then", "else"]) steps(a[f]);
         if (k === "addReplacement") withSteps(a.with);
+        // a keyword granted by a resolved continuous effect counts too (Odric's skulk)
+        if (k === "continuous") for (const g of [a.do?.gainAbility ?? []].flat() as any[]) if (typeof g?.keyword === "string") keywords.add(g.keyword);
       }
     }
   };
@@ -132,8 +134,9 @@ function usage(script: CardScript): { blocks: Set<string>; keywords: Set<string>
       }
     }
   };
-  for (const f of script.faces) {
-    for (const a of f.abilities as any[]) {
+  // a token's own abilities count too (White Sun's Twilight's Mites have toxic 1)
+  for (const f of [...script.faces, ...((script.tokens ?? []) as any[])]) {
+    for (const a of (f.abilities ?? []) as any[]) {
       steps(a.effect);
       if (a.kind === "replacement") withSteps(a.with);
       cost(a.cost);
@@ -145,7 +148,7 @@ function usage(script: CardScript): { blocks: Set<string>; keywords: Set<string>
       if (a.kind === "static")
         for (const e of (a.effects ?? []) as any[])
           for (const g of [e?.continuous?.do?.gainAbility ?? []].flat() as any[]) if (typeof g?.keyword === "string") keywords.add(g.keyword);
-      if (a.kind === "keyword") {
+      if (a.kind === "keyword" || (a.kind === undefined && typeof a.keyword === "string")) {
         keywords.add(a.keyword);
         steps(a.effect);
         cost(a.cost);
@@ -169,7 +172,7 @@ describe("the cards cover the language", () => {
     expect(CORE_BLOCKS.filter((b) => !used.has(b))).toEqual([]);
   });
   it(`uses all ${KEYWORD_NAMES.length} keywords`, () => {
-    expect(KEYWORD_NAMES.length).toBe(41); // the 30 of v1 plus shroud (0.8.0), myriad (0.11.0), classLevel, station and improvise (0.12.0), split second, evoke and warp (0.13.0), ascend, landwalk and beginOnBattlefield (0.14.0)
+    expect(KEYWORD_NAMES.length).toBe(54); // the 30 of v1 plus shroud (0.8.0), myriad (0.11.0), classLevel, station and improvise (0.12.0), split second, evoke and warp (0.13.0), ascend, landwalk and beginOnBattlefield (0.14.0), changeling, fear, intimidate, shadow, skulk, infect, wither, toxic, annihilator, exalted, undying, persist and escape (0.15.0)
     expect(KEYWORD_NAMES.filter((k) => !kws.has(k))).toEqual([]);
   });
   it("uses only blocks the language has", () => {

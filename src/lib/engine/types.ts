@@ -118,6 +118,8 @@ export type StackTrigger = {
   targets?: Json;
   /** Modes chosen as it was put on the stack (603.3c). */
   modes?: number[];
+  /** A trigger whose source is a spell on the stack: how that spell was cast (its X, kicker), kept as it is put on the stack. */
+  sourceCast?: GameObject["castInfo"];
 };
 
 export type GameObject = {
@@ -470,6 +472,8 @@ export type DelayedTrigger = {
   effect: ScriptStep[];
   vars: Record<string, Val>; // captured from the resolution that made it (603.7c)
   moved: Record<number, number>;
+  /** engine 0.15.0: "whenever ... this turn": triggers each time during this turn number, then ends (603.7c) */
+  thisTurn?: number;
 };
 
 /** A triggered ability waiting to be put on the stack the next time a player would receive priority (603.3). */

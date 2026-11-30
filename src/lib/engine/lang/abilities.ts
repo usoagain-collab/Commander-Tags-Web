@@ -416,6 +416,37 @@ function toTrigger(a: Ability, def: CardDef, face: number, index: number): Trigg
         zone: "battlefield",
         from: "myriad",
       };
+    case "annihilator":
+      // 702.86a: "Whenever this creature attacks, defending player sacrifices N permanents."
+      return { ...base, when: { event: "attacks", object: "self" }, effect: [{ sacrifice: { select: { kind: "permanent" }, count: a.amount as Json, player: "defending" } }], zone: "battlefield", from: "annihilator" };
+    case "exalted":
+      // 702.83a: "Whenever a creature you control attacks alone, that creature gets +1/+1 until end of turn."
+      // Each instance triggers separately (702.83b).
+      return {
+        ...base,
+        when: { event: "attacks", object: { type: "creature", controller: "you" }, alone: true, as: { object: "exaltedO" } },
+        effect: [{ continuous: { layer: "7c", affects: "$exaltedO", do: { modifyPT: [1, 1] }, duration: "endOfTurn" } }],
+        zone: "battlefield",
+        from: "exalted",
+      };
+    case "undying":
+    case "persist": {
+      // 702.93a: "When this permanent is put into a graveyard from the battlefield, if it had no +1/+1 counters on
+      // it, return it to the battlefield under its owner's control with a +1/+1 counter on it." 702.79a: persist,
+      // the same with -1/-1 counters.
+      const kind = a.keyword === "undying" ? "+1/+1" : "-1/-1";
+      return {
+        ...base,
+        when: { event: "dies", object: "self", as: { object: "diedO" } },
+        if: { compare: [{ counters: { on: "$diedO", kind } }, "==", 0] },
+        effect: [
+          { addReplacement: { replaces: { event: "enters", object: "self" }, with: { enterWithCounters: { kind, amount: 1 } }, uses: 1, duration: "endOfTurn" } },
+          { returnToBattlefield: { objects: "self", underControlOf: { ownerOf: "self" } } },
+        ],
+        zone: "battlefield",
+        from: a.keyword,
+      };
+    }
     case "storm":
       // 702.40a: "When you cast this spell, copy it for each other spell that was cast before it this turn."
       // Copying a spell (707.10) arrives with PR 4c; until then the copies are a notYet event.
