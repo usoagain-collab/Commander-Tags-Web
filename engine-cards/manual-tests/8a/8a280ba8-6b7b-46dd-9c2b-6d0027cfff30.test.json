@@ -1,0 +1,370 @@
+{
+  "card": "8a280ba8-6b7b-46dd-9c2b-6d0027cfff30",
+  "name": "Fighter Class",
+  "tests": [
+    {
+      "name": "Fighter Class enters: search for an Equipment card (Lightning Greaves) to hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Fighter Class"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Plains"
+            ],
+            "library": [
+              "Island",
+              "Lightning Greaves",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Fighter Class"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Lightning Greaves"
+              ],
+              "notChoices": [
+                "Island",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Lightning Greaves"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Lightning Greaves"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Fighter Class"
+          ]
+        },
+        {
+          "event": "reveal"
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Fighter Class: no Equipment in the library, nothing is found",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Fighter Class"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Plains"
+            ],
+            "library": [
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Fighter Class"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Fighter Class level 2 ({1}{R}{W}): equip {2} of Sword of Fire and Ice costs nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fighter Class",
+              "Mountain",
+              "Plains",
+              "Island",
+              "Sword of Fire and Ice",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Fighter Class",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Sword of Fire and Ice",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Sword of Fire and Ice",
+          "to": "Grizzly Bears"
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Fighter Class at level 1: level 3 can't be gained before level 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fighter Class",
+              "Mountain",
+              "Plains",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Fighter Class",
+            "ability": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Mountain",
+          "is": false
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Fighter Class at level 1: equip {2} isn't reduced, one Island can't pay it (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fighter Class",
+              "Sword of Fire and Ice",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sword of Fire and Ice",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Sword of Fire and Ice",
+          "to": null
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Fighter Class level 3: when Grizzly Bears attacks, the target Hill Giant must block it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fighter Class",
+              "Grizzly Bears",
+              "Mountain",
+              "Mountain",
+              "Plains",
+              "Plains",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Fighter Class",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Fighter Class",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": []
+          }
+        },
+        {
+          "block": [
+            [
+              "Hill Giant",
+              "Grizzly Bears@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 2
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

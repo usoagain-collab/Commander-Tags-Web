@@ -1,0 +1,204 @@
+{
+  "card": "7e6b9b59-cd68-4e3c-827b-38833c92d6eb",
+  "name": "Atraxa, Praetors' Voice",
+  "tests": [
+    {
+      "name": "Atraxa has flying, vigilance, deathtouch and lifelink",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Atraxa, Praetors' Voice"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "keywords": "Atraxa, Praetors' Voice",
+          "has": [
+            "flying",
+            "vigilance",
+            "deathtouch",
+            "lifelink"
+          ]
+        },
+        {
+          "chars": "Atraxa, Praetors' Voice",
+          "power": 4,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "Atraxa at your end step: proliferate your Grizzly Bears' +1/+1 counter, not the opponent's Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Atraxa, Praetors' Voice",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Atraxa attacks: vigilance keeps it untapped, lifelink gains 4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Atraxa, Praetors' Voice"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Atraxa, Praetors' Voice": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            44,
+            36
+          ]
+        },
+        {
+          "tapped": "Atraxa, Praetors' Voice",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Atraxa doesn't proliferate at the opponent's end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Atraxa, Praetors' Voice",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 2
+        }
+      ]
+    }
+  ]
+}

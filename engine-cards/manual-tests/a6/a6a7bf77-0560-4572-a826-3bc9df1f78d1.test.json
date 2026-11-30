@@ -1,0 +1,169 @@
+{
+  "card": "a6a7bf77-0560-4572-a826-3bc9df1f78d1",
+  "name": "Y'shtola Rhul",
+  "tests": [
+    {
+      "name": "Y'shtola Rhul: at your end step it flickers your tapped Grizzly Bears (returns untapped, counter gone), then a second end step triggers once more, no third",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Y'shtola Rhul",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true,
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "end",
+                "number": 1
+              }
+            },
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Y'shtola Rhul"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Grizzly Bears"
+              ]
+            },
+            {
+              "tapped": "Grizzly Bears",
+              "is": false
+            },
+            {
+              "counters": "Grizzly Bears",
+              "kind": "+1/+1",
+              "is": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "end",
+                "number": 1
+              }
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Y'shtola Rhul"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "turn": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Y'shtola Rhul",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Y'shtola Rhul doesn't trigger at an opponent's end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Y'shtola Rhul",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "turn": {
+            "seat": 0,
+            "step": "main1",
+            "number": 2
+          }
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

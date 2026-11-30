@@ -1,0 +1,202 @@
+{
+  "card": "1f3f6336-6f99-4181-be3c-1814f7b8ef36",
+  "name": "Court of Garenbrig",
+  "tests": [
+    {
+      "name": "Court of Garenbrig, not the monarch: your upkeep puts two +1/+1 counters on Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Court of Garenbrig",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "upkeep"
+              }
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "Court of Garenbrig enters: you're the monarch, so in your upkeep one counter each on Grizzly Bears and Savannah Lions, then doubled on each creature you control",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Court of Garenbrig"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Grizzly Bears",
+              "Savannah Lions",
+              {
+                "card": "Hill Giant",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Court of Garenbrig"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "upkeep"
+              }
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "divide"
+            }
+          ]
+        },
+        {
+          "divide": [
+            1,
+            1
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "counters": "Savannah Lions",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "counters": "Hill Giant@0",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "counters": "Hill Giant@1",
+          "kind": "+1/+1",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Court of Garenbrig: nothing in the opponent's upkeep",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Court of Garenbrig",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

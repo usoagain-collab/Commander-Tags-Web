@@ -46,6 +46,7 @@ David's subscription. No Anthropic API use (David, Nov 29, 2026). Card rows come
 | Engine 0.32.0 (PR 241) | earlier manual | +1 | -1 | 2000 of 2000 (100%) |
 | B13 (PR 243) | 2001-2125 | 110 | 15 | 2110 of 2125 (99.3%) |
 | B14 (PR 244) | 2126-2250 | 107 | 18 | 2217 of 2250 (98.5%) |
+| B15 (PR TBD) | 2251-2375 | 103 | 22 | 2320 of 2375 (97.7%) |
 
 ## Engine fixes found by the batches
 
@@ -121,3 +122,4 @@ David's subscription. No Anthropic API use (David, Nov 29, 2026). Card rows come
 - Auto-pay never sacrifices a Treasure; a test has to tap it by hand.
 - B13: generators in a shared scratchpad overwrote each other once; give each agent its own generator file name. Test fixes: Oko's Elk loses Artifact (205.1a), `tapUntapped` costs always ask which objects, Ojer Kaslem asks for the creature and the land in two questions, a single forced choice is picked automatically. tester.md's note that `color` is ignored on fixed-color mana abilities is wrong: the engine refuses it.
 - B14: each agent kept helpers in its own scratchpad folder (no overwrites). Test fixes: a test checking `tapped` on one of two same-name lands is ambiguous; a sacrifice cost is asked before mana, so a rollback test must answer it first. Common manual needs: ninjutsu, "can't gain life" alone, damage can't be prevented, can't enter the battlefield, cards from outside the game, paradigm.
+- B15: test fixes: a creature with its own mana ability pays for itself unless `sick`; when no creature can block, the engine asks no blockers question, so don't send `block: []`; prowess is a triggered ability, not a keyword; `passTo` your own current step needs a pass to the opponent's turn first. Engine gaps found: a flicker that returns every exiled object would bring tokens back (111.8; Blur and Displace filter nontoken, Ephemerate still has it), and a forced split still asks a `divide` question. Common manual needs: ripple, buyback, monstrosity, extra beginning phase or end step, "first time each turn" triggers, coin flips.

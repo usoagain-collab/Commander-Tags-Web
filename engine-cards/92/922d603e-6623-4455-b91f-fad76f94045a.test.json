@@ -1,0 +1,145 @@
+{
+  "card": "922d603e-6623-4455-b91f-fad76f94045a",
+  "name": "Starfield of Nyx",
+  "tests": [
+    {
+      "name": "Starfield of Nyx: in your upkeep you may return Charm Bauble (an enchantment card) from your graveyard to the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Starfield of Nyx"
+            ],
+            "graveyard": [
+              "Charm Bauble",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Charm Bauble"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Starfield of Nyx with five enchantments: the other non-Aura ones (Charm Baubles) are 1/1 creatures; Rancor and Starfield aren't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Starfield of Nyx",
+              "Charm Bauble",
+              "Charm Bauble",
+              "Charm Bauble",
+              "Grizzly Bears",
+              {
+                "card": "Rancor",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Charm Bauble",
+          "types": [
+            "Enchantment",
+            "Creature"
+          ],
+          "power": 1,
+          "toughness": 1
+        },
+        {
+          "chars": "Rancor",
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "chars": "Starfield of Nyx",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Starfield of Nyx with four enchantments you control (the opponent's don't count): Charm Bauble stays a non-creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Starfield of Nyx",
+              "Charm Bauble",
+              "Charm Bauble",
+              "Charm Bauble"
+            ]
+          },
+          {
+            "battlefield": [
+              "Charm Bauble"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Charm Bauble@0",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    }
+  ]
+}

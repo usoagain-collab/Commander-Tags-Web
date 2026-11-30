@@ -1,0 +1,196 @@
+{
+  "card": "af6e4c3e-0276-4f72-9a70-25868fe8bba5",
+  "name": "Ioreth of the Healing House",
+  "tests": [
+    {
+      "name": "Ioreth {T}: untap a tapped Island; Ioreth itself not a target",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ioreth of the Healing House",
+              {
+                "card": "Island",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ioreth of the Healing House",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Island"
+              ],
+              "notChoices": [
+                "Ioreth of the Healing House"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Island"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Island",
+          "is": false
+        },
+        {
+          "tapped": "Ioreth of the Healing House"
+        }
+      ]
+    },
+    {
+      "name": "Ioreth {T}: untap two other legendary creatures; Grizzly Bears not offered",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ioreth of the Healing House",
+              {
+                "card": "Lone Legend",
+                "tapped": true
+              },
+              {
+                "card": "Ancient Dragon",
+                "tapped": true
+              },
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ioreth of the Healing House",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Lone Legend",
+                "Ancient Dragon"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Ioreth of the Healing House"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Lone Legend",
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Lone Legend",
+          "is": false
+        },
+        {
+          "tapped": "Ancient Dragon",
+          "is": false
+        },
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "tapped": "Ioreth of the Healing House"
+        }
+      ]
+    },
+    {
+      "name": "Ioreth's second ability needs two other legendary creatures (rolled back with one)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ioreth of the Healing House",
+              {
+                "card": "Lone Legend",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ioreth of the Healing House",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Ioreth of the Healing House",
+          "is": false
+        },
+        {
+          "tapped": "Lone Legend"
+        }
+      ]
+    },
+    {
+      "name": "Ioreth: a tapped Ioreth can't activate",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Ioreth of the Healing House",
+                "tapped": true
+              },
+              {
+                "card": "Island",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Ioreth of the Healing House",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Island"
+        }
+      ]
+    }
+  ]
+}

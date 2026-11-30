@@ -1,0 +1,208 @@
+{
+  "card": "27a7610e-acbe-4a2b-9f61-81b383eb20a5",
+  "name": "The Regalia",
+  "tests": [
+    {
+      "name": "The Regalia crewed by Elvish Scout attacks the turn it arrives (haste): reveals until Forest, Forest enters tapped, the rest go to the bottom",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "The Regalia",
+                "sick": true
+              },
+              "Elvish Scout"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Regalia",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "The Regalia": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Forest"
+              ]
+            },
+            {
+              "tapped": "Forest"
+            },
+            {
+              "librarySize": 4
+            },
+            {
+              "top": [
+                "Island",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Regalia attacks with no land in the library: nothing enters, every card goes back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Regalia",
+              "Elvish Scout"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Big Colossus"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Regalia",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "The Regalia": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 3
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "The Regalia isn't a creature until crewed; crew 1 can't be paid by Ornithopter (power 0)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Regalia",
+              "Ornithopter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "The Regalia",
+              "notTypes": [
+                "Creature"
+              ]
+            },
+            {
+              "keywords": "The Regalia",
+              "has": [
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "refused": {
+            "activate": "The Regalia",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Ornithopter",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

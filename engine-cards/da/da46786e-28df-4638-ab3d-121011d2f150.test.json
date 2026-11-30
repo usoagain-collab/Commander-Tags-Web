@@ -1,0 +1,243 @@
+{
+  "card": "da46786e-28df-4638-ab3d-121011d2f150",
+  "name": "Master Transmuter",
+  "tests": [
+    {
+      "name": "Master Transmuter: {U}, {T}, return Trinket to hand: put Big Colossus from hand onto the battlefield (Hill Giant not offered)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Big Colossus",
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Master Transmuter",
+              "Trinket",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Master Transmuter",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Big Colossus",
+                "Trinket"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Big Colossus"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Big Colossus",
+            "Master Transmuter"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Trinket",
+            "Hill Giant"
+          ],
+          "count": 2
+        },
+        {
+          "tapped": "Master Transmuter"
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Master Transmuter: may put nothing; the returned artifact stays in hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Big Colossus"
+            ],
+            "battlefield": [
+              "Master Transmuter",
+              "Trinket",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Master Transmuter",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": []
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Big Colossus",
+            "Trinket"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Big Colossus",
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Master Transmuter can return itself as the cost and still put Big Colossus onto the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Big Colossus"
+            ],
+            "battlefield": [
+              "Master Transmuter",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Master Transmuter",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Master Transmuter"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Master Transmuter"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Big Colossus"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Master Transmuter"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Big Colossus"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Master Transmuter: a tapped Transmuter can't activate",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Big Colossus"
+            ],
+            "battlefield": [
+              {
+                "card": "Master Transmuter",
+                "tapped": true
+              },
+              "Trinket",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Master Transmuter",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Big Colossus"
+          ]
+        }
+      ]
+    }
+  ]
+}

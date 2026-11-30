@@ -1,0 +1,262 @@
+{
+  "card": "e5e8e116-10fe-48b0-b3d8-6edb39bd5f90",
+  "name": "Alibou, Ancient Witness",
+  "tests": [
+    {
+      "name": "Alibou gives other artifact creatures you control haste, not itself, a non-artifact or an opponent's",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Alibou, Ancient Witness",
+                "sick": true
+              },
+              {
+                "card": "Ruby Golem",
+                "sick": true
+              },
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Ornithopter"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "keywords": "Ruby Golem",
+          "has": [
+            "haste"
+          ]
+        },
+        {
+          "keywords": "Alibou, Ancient Witness",
+          "lacks": [
+            "haste"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "haste"
+          ]
+        },
+        {
+          "keywords": "Ornithopter",
+          "lacks": [
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Alibou: Ruby Golem that just arrived attacks (haste); one trigger, X = 3 tapped artifacts (Alibou, Golem, Trinket): 3 damage and scry 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Alibou, Ancient Witness",
+              {
+                "card": "Ruby Golem",
+                "sick": true
+              },
+              {
+                "card": "Trinket",
+                "tapped": true
+              }
+            ],
+            "library": [
+              "Forest",
+              "Mountain",
+              "Plains",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Alibou, Ancient Witness": "player:1",
+            "Ruby Golem": "player:1"
+          }
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "arrange"
+            },
+            {
+              "choices": [
+                "Forest",
+                "Mountain",
+                "Plains"
+              ],
+              "notChoices": [
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "arrange": {
+            "top": [
+              "Plains"
+            ],
+            "bottom": [
+              "Forest",
+              "Mountain"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "top": [
+            "Plains",
+            "Island"
+          ]
+        },
+        {
+          "librarySize": 4
+        }
+      ]
+    },
+    {
+      "name": "Alibou: only a non-artifact creature attacking doesn't trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Alibou, Ancient Witness",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Alibou alone attacks: X = 1 (only Alibou is a tapped artifact): 1 damage to the opponent's Grizzly Bears, scry 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Alibou, Ancient Witness"
+            ],
+            "library": [
+              "Forest",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Alibou, Ancient Witness": "player:1"
+          }
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "arrange": {
+            "top": [
+              "Forest"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Grizzly Bears",
+          "is": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "top": [
+            "Forest"
+          ]
+        }
+      ]
+    }
+  ]
+}

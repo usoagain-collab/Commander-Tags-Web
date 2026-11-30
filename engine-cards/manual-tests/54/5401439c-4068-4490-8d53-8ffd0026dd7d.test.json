@@ -1,0 +1,340 @@
+{
+  "card": "5401439c-4068-4490-8d53-8ffd0026dd7d",
+  "name": "Valgavoth, Harrower of Souls",
+  "tests": [
+    {
+      "name": "Valgavoth is a 4/4 with flying and ward",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Valgavoth, Harrower of Souls"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Valgavoth, Harrower of Souls",
+          "has": [
+            "flying",
+            "ward"
+          ]
+        },
+        {
+          "chars": "Valgavoth, Harrower of Souls",
+          "power": 4,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "Valgavoth: an opponent loses life on their turn (Sign in Blood) -> counter and a card; their second loss that turn does nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Valgavoth, Harrower of Souls"
+            ]
+          },
+          {
+            "hand": [
+              "Sign in Blood",
+              "Sign in Blood"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Sign in Blood"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Valgavoth, Harrower of Souls",
+              "kind": "+1/+1",
+              "is": 1
+            },
+            {
+              "handSize": 1,
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "cast": "Sign in Blood"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Valgavoth, Harrower of Souls",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "chars": "Valgavoth, Harrower of Souls",
+          "power": 5,
+          "toughness": 5
+        }
+      ]
+    },
+    {
+      "name": "Valgavoth: an opponent losing life during your own turn (your Lightning Bolt) doesn't trigger",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Valgavoth, Harrower of Souls",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Valgavoth, Harrower of Souls",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "handSize": 0,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Valgavoth's ward: the opponent pays 2 life on their turn, which itself triggers Valgavoth (5/5, a card) before the Bolt deals 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Valgavoth, Harrower of Souls"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Valgavoth, Harrower of Souls"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "payOrNot",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                38
+              ]
+            },
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Valgavoth, Harrower of Souls",
+              "kind": "+1/+1",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Valgavoth, Harrower of Souls"
+          ]
+        },
+        {
+          "damage": "Valgavoth, Harrower of Souls",
+          "is": 3
+        },
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Valgavoth's ward: declining to pay 2 life counters Lightning Bolt",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Valgavoth, Harrower of Souls"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Valgavoth, Harrower of Souls"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "damage": "Valgavoth, Harrower of Souls",
+          "is": 0
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,191 @@
+{
+  "card": "50e7ae38-2a66-4e32-bfb3-fefbae0caa61",
+  "name": "Swarmyard Massacre",
+  "tests": [
+    {
+      "name": "Swarmyard Massacre: two Squirrels, then other creatures get -2/-2 (Grizzly Bears dies, Hill Giant is 1/1, the Squirrels are untouched)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Swarmyard Massacre"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Grizzly Bears",
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Swarmyard Massacre"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Squirrel"
+          ],
+          "count": 7
+        },
+        {
+          "chars": "Squirrel",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "G"
+          ],
+          "subtypes": [
+            "Squirrel"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 1,
+          "toughness": 1
+        },
+        {
+          "chars": "Big Colossus",
+          "power": 5,
+          "toughness": 5
+        },
+        {
+          "event": "tokenCreated"
+        }
+      ]
+    },
+    {
+      "name": "Swarmyard Massacre also shrinks your own non-Squirrel creatures (your Savannah Lions dies); the -X/-X ends at end of turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Swarmyard Massacre"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Savannah Lions",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Swarmyard Massacre"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Savannah Lions"
+              ]
+            },
+            {
+              "chars": "Hill Giant",
+              "power": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Swarmyard Massacre: the amount is locked in as it resolves (a Grizzly Bears cast afterwards is 2/2)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Swarmyard Massacre",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Swarmyard Massacre"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Squirrel"
+          ]
+        }
+      ]
+    }
+  ]
+}
