@@ -105,7 +105,8 @@ export const BLOCKS: BlockDef[] = [
     "now",
     // counters (engine 0.16.0): { kind: amount } it enters the battlefield with (614.1c)
     // attachTo (engine 0.19.0): an Aura or Equipment put onto the battlefield attached to that permanent (303.4i, 301.5e)
-    { ...OBJ, to: f("zone", true), tapped: f("bool"), faceDown: f("bool"), underControlOf: f("player"), position: f("string", false, ["top", "bottom"]), counters: f("any"), attachTo: f("objects"), ...AS },
+    // position (engine 0.26.0): "top", "bottom", or N: Nth from the top (401.7)
+    { ...OBJ, to: f("zone", true), tapped: f("bool"), faceDown: f("bool"), underControlOf: f("player"), position: f("any"), counters: f("any"), attachTo: f("objects"), ...AS },
     { oneOf: ["object", "objects", "select"] },
   ),
   block("destroy", "moving", "701.8, 701.19c", "now", { ...OBJ, noRegenerate: f("bool"), ...AS }, { shorthand: "object", oneOf: ["object", "objects", "select"] }),
@@ -211,11 +212,13 @@ export const BLOCKS: BlockDef[] = [
       // engine 0.17.0, 607.2d: "choose artifact, creature, ... or sorcery" / "choose Dragons or Jeskai": one of these words,
       // asked like a mode (chooseModes); the source remembers it as its chosen option
       option: f("any"),
+      // engine 0.26.0, 201.3: "choose a card name": binds the name (a string) for selector `named`
+      cardName: f("bool"),
       player: f("player"),
       prompt: f("string"),
       as: f("bind", true),
     },
-    { oneOf: ["from", "select", "opponent", "playerWith", "number", "color", "creatureType", "option"] },
+    { oneOf: ["from", "select", "opponent", "playerWith", "number", "color", "creatureType", "option", "cardName"] },
   ),
   block("splitPiles", "choices", "700.3", "now", { objects: f("objects", true), player: f("player"), piles: f("number"), as: f("bind", true) }),
   block("choosePile", "choices", "700.3", "now", { from: f("objects", true), player: f("player"), as: f("bind", true), other: f("bind") }),
@@ -258,6 +261,7 @@ export const BLOCKS: BlockDef[] = [
     what: f("string", false, ["cards", "spells", "lands"]),
     free: f("bool"),
     anyColor: f("bool"), // 609.4b (engine 0.18.0)
+    anyType: f("bool"), // 609.4b (engine 0.26.0): "mana of any type can be spent to cast that spell" (colorless too)
     player: f("player"),
     duration: f("string", false, ["endOfTurn", "untilEndOfYourNextTurn", "untilYourNextTurn", "untilYourNextEndStep", "forever"]),
   }, { core: false }),
@@ -293,6 +297,8 @@ export const BLOCKS: BlockDef[] = [
   block("enterWithCounters", "replace", "614.1c", "now", { kind: f("string", true), amount: f("number") }),
   block("multiplyCount", "replace", "614.1a", "now", { by: f("number", true) }, { shorthand: "by" }),
   block("addCount", "replace", "614.1a", "now", { amount: f("number", true) }, { shorthand: "amount" }),
+  // engine 0.26.0: "half that many ... instead" (the pattern's as: { amount } binds the old number)
+  block("setCount", "replace", "614.1a", "now", { amount: f("number", true) }, { shorthand: "amount", core: false }),
   block("prevent", "replace", "615", "now", { amount: f("any") }, { shorthand: "amount" }),
   // engine 0.15.0: `counter` puts a counter of that kind on the card in its new zone ("exile it with a void counter on it", 122.1)
   // engine 0.22.0: `link` notes the card in its new zone on the effect's source, like a linked ability (607.2a: "exiled with Valgavoth")
@@ -428,6 +434,11 @@ export const KEYWORDS: Record<string, KeywordDef> = {
   exalted: kw("702.83", "now", "a trigger: whenever a creature you control attacks alone, it gets +1/+1 until end of turn (702.83a)"),
   undying: kw("702.93", "now", "a dies trigger: if it had no +1/+1 counters, return it with a +1/+1 counter (702.93a)"),
   persist: kw("702.79", "now", "a dies trigger: if it had no -1/-1 counters, return it with a -1/-1 counter (702.79a)"),
+  // engine 0.26.0
+  mayhem: kw("702.187", "now", "as long as you discarded this card this turn, you may cast it from your graveyard for its mayhem cost (702.187b)", { cost: f("cost", true) }),
+  boast: kw("702.142", "now", "an activated ability: activate only if this creature attacked this turn and only once each turn (702.142a); rule boastTwice lets it twice", { cost: f("cost", true), effect: f("steps", true), targets: f("any") }),
+  encore: kw("702.141", "now", "from your graveyard, pay and exile it: for each opponent a hasty token copy that attacks that opponent this turn if able, sacrificed at the next end step; only as a sorcery (702.141a)", { cost: f("cost", true) }),
+  compleated: kw("702.150", "now", "a planeswalker whose caster paid life for Phyrexian symbols enters with two fewer loyalty counters for each (702.150a)"),
   indestructible: kw("702.12", "now", "destroy and lethal damage don't put it in the graveyard"),
   flash: kw("702.8", "now", "cast any time you could cast an instant"),
   "split second": kw("702.61", "now", "while it is on the stack, players can't cast other spells or activate abilities that aren't mana abilities (702.61a)"),

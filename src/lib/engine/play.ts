@@ -13,14 +13,15 @@ import { energyOf, payEnergy } from "./monarch";
 import { castableForetold } from "./face-down";
 import { chars, controllerOf, hasKeyword, playerAbilities, rulesInForce } from "./chars";
 import { activationForbidden, cantBeSacrificed, lifeLocked, ruleCovers, splitSecondOnStack } from "./restrictions";
-import { findPermission, grantedEscape, grantedFlashback, hasFlashPermission, noteUse, permissionFor, permittedCandidates, spendsAnyColor } from "./permissions";
-import { addGeneric, anyColorCost, costWithX, isFreeCost, manaValue, parseCost, payFromPool, phyrexianCount, planAutoPay, poolTotal, withPhyrexianLife, type ManaSource } from "./mana";
+import { findPermission, grantedEscape, grantedFlashback, hasRetrace, hasFlashPermission, noteUse, permissionFor, permittedCandidates, spendsAnyColor } from "./permissions";
+import { addGeneric, anyColorCost, anyTypeCost, costWithX, isFreeCost, manaValue, parseCost, payFromPool, phyrexianCount, planAutoPay, poolTotal, withPhyrexianLife, type ManaSource } from "./mana";
 import { pmapGet, pmapSet } from "./pmap";
 import { activatableAt, activatedAbilitiesOf, costAbilities, costParts, faceKeyword, manaAbilitiesOf, manaPart, spellAbility, spendOf, triggerAt, type Activatable, type CostPart, type TriggerDef } from "./lang/abilities";
 import { apnap, charsOf, inSharedTypeGroup, isObjRef, manaReader, matches, numberOf, refKey, selectAll, test, topOfLibrary, valRefs, type EvalCtx } from "./lang/eval";
 import { groupRefusal, protectedFrom, tapPlan } from "./lang/run";
 import type { Json, JsonObject, Step } from "./lang/script-types";
 import { castWords, freshStatus, maybeObj, nextDecisionId, obj, setObj, setSeat, setTapped } from "./state";
+import { attackedThisTurn } from "./turn-memory";
 import { moveObject, putCounters, sacrificeObject } from "./replace";
 import { freezeSpend, mayPayFor, poolFor, spendFor } from "./spend";
 import type { Action, CastInProgress, Choice, Decision, GameEvent, GameObject, GameState, ManaPool, ManaType, NextSpell, ObjectId, PendingTrigger, Ref, RiderCounters, Seat } from "./types";
@@ -38,6 +39,15 @@ export function canTapForCost(s: GameState, id: ObjectId): boolean {
   // engine 0.20.0, 302.6: "You may activate abilities of creatures you control as though those creatures had haste"
   // (Thousand-Year Elixir): rule hasteForAbilities: <selector>, read from the rule's controller's point of view
   return rulesInForce(s).some((r) => r.rule.hasteForAbilities !== undefined && matches(s, { controller: r.controller, self: r.source, vars: {}, x: 0, castWith: [] }, { o: id }, r.rule.hasteForAbilities));
+}
+
+/**
+ * 702.142a: how many times a creature may boast this turn. Rule boastTwice ("you" = during the rule's
+ * controller's turns, for creatures they control: Birgi) raises it to two.
+ */
+function boastLimit(s: GameState, id: ObjectId, seat: Seat): number {
+  const twice = rulesInForce(s).some((r) => r.rule.boastTwice === "you" && r.controller === seat && s.turn.activeSeat === seat && controllerOf(s, id) === seat);
+  return twice ? 2 : 1;
 }
 
 /** Auto-pay may use a mana ability whose cost is {T}, or {T} plus mana from the pool (a Signet's "{1}, {T}"). */
@@ -193,7 +203,7 @@ function payFixedParts(s0: GameState, ev: GameEvent[], seat: Seat, self: ObjectI
     if ("putCounters" in p && maybeObj(s, self)) {
       const spec = p.putCounters as any;
       const n = spec.amount === undefined ? 1 : Math.max(0, numberOf(s, { controller: seat, self, vars: {}, x, castWith: [] }, spec.amount));
-      s = putCounters(s, ev, { o: self }, spec.kind, n);
+      s = putCounters(s, ev, { o: self }, spec.kind, n, seat);
     }
   }
   return s;
@@ -342,6 +352,10 @@ export function castActions(s: GameState, seat: Seat): Action[] {
     const o = obj(s, id);
     for (const face of castableFaces(o.def)) if (faceKeyword(o, face, "flashback") || grantedFlashback(s, id)) tryCast(id, face, "flashback");
     for (const face of castableFaces(o.def)) if (faceKeyword(o, face, "escape") || grantedEscape(s, id) !== null) tryCast(id, face, "escape");
+    // 702.187b (engine 0.26.0): mayhem: a card you discarded this turn, cast from your graveyard for its mayhem cost
+    if ((s.turnMemory.discarded ?? []).includes(id)) for (const face of castableFaces(o.def)) if (faceKeyword(o, face, "mayhem")) tryCast(id, face, "mayhem");
+    // 702.81a (engine 0.26.0): retrace: cast from your graveyard, discarding a land card as an additional cost
+    if (hasRetrace(s, id)) for (const face of castableFaces(o.def)) tryCast(id, face, "retrace");
     // 702.127a (engine 0.25.0): an aftermath half may be cast from your graveyard
     for (const face of castableFaces(o.def)) if (faceKeyword(o, face, "aftermath")) tryCast(id, face);
   }
@@ -419,6 +433,15 @@ export function castRefusal(s: GameState, seat: Seat, id: ObjectId, face?: numbe
       const need = escapeExileCount(o, fi) ?? grantedEscape(s, id) ?? 0;
       if ((s.zones.graveyard[seat]?.length ?? 0) - 1 < need) return `escape needs ${need} other cards in your graveyard to exile`;
     }
+  } else if (via === "mayhem") {
+    // 702.187b (engine 0.26.0): "As long as you discarded this card this turn, you may cast it from your graveyard by paying [cost]"
+    if (o.zone !== "graveyard" || o.owner !== seat) return "mayhem casts a card from your graveyard";
+    if (!faceKeyword(o, fi, "mayhem")) return "that card has no mayhem";
+    if (!(s.turnMemory.discarded ?? []).includes(id)) return "mayhem needs that card to have been discarded this turn";
+  } else if (via === "retrace") {
+    // 702.81a (engine 0.26.0): from your graveyard, for its mana cost plus discarding a land card
+    if (o.zone !== "graveyard" || o.owner !== seat) return "retrace casts a card from your graveyard";
+    if (!hasRetrace(s, id)) return "that card has no retrace";
   } else if (via === "lifeInstead") {
     // 118.9b (engine 0.22.0): only a permission that says so lets a spell be cast for life (Bolas's Citadel)
     if (!permissionFor(s, seat, id, "spell", false, "payLife")) return "nothing lets you pay life rather than that card's mana cost";
@@ -443,7 +466,7 @@ export function castRefusal(s: GameState, seat: Seat, id: ObjectId, face?: numbe
   // engine 0.21.0: 702.109a dash, 702.152a blitz (from your hand, like warp)
   if (via && (ALT_KEYWORDS as readonly string[]).includes(via) && !faceKeyword(o, fi, via)) return `that card has no ${via}`;
   if ((via === "warp" || via === "dash" || via === "blitz") && o.zone !== "hand") return `${via} casts a card from your hand`;
-  if (via && via !== "flashback" && via !== "escape" && via !== "overload" && via !== "lifeInstead" && via !== "foretell" && via !== "morph" && !(ALT_KEYWORDS as readonly string[]).includes(via) && !(via === "free" && !namedAlt)) {
+  if (via && via !== "flashback" && via !== "escape" && via !== "retrace" && via !== "mayhem" && via !== "overload" && via !== "lifeInstead" && via !== "foretell" && via !== "morph" && !(ALT_KEYWORDS as readonly string[]).includes(via) && !(via === "free" && !namedAlt)) {
     const alt = costAbilities(o, fi).find((c) => c.name === via && c.alternative !== undefined);
     if (!alt) return `that card has no alternative cost "${via}"`;
     if (alt.if !== undefined && !test(s, { controller: seat, self: id, vars: {}, x: 0, castWith: [via] }, alt.if as Json)) return `you can't use "${via}" now`;
@@ -510,6 +533,13 @@ export function activateRefusal(s: GameState, seat: Seat, id: ObjectId, ability:
     if ((a.loyalty ?? 0) < 0 && (o.counters.loyalty ?? 0) < -(a.loyalty ?? 0)) return "not enough loyalty";
   }
   if (a.oncePerTurn && s.turnMemory.activated.includes(`${o.cardId}:${a.face}:${a.index}`)) return "only once each turn";
+  if (a.boast) {
+    // 702.142a: only if this creature attacked this turn, and only once each turn (twice under a boastTwice rule)
+    if (!attackedThisTurn(s, id)) return "boast only if this creature attacked this turn (702.142a)";
+    const key = `${o.cardId}:${a.face}:${a.index}`;
+    const used = s.turnMemory.activated.filter((k) => k === key).length;
+    if (used >= boastLimit(s, id, seat)) return used === 1 ? "this creature already boasted this turn" : "no more boasts this turn";
+  }
   if (!conditionHolds(s, seat, id, a.if)) return "its condition isn't met (602.5b)";
   if (a.levelUp !== undefined && (o.classLevel ?? 1) !== a.levelUp - 1) return `only while this Class is level ${a.levelUp - 1} (717.2a)`;
   for (const p of a.parts) {
@@ -549,7 +579,7 @@ const crewCandidates = (s: GameState, seat: Seat, self: ObjectId) =>
 export function beginCast(s1: GameState, ev: GameEvent[], seat: Seat, id: ObjectId, face: number, via?: string, preset: Partial<CastInProgress> = {}): GameState {
   const o = obj(s1, id);
   // A cast by a permission uses it up for the turn ("once each turn"; rolled back with the cast).
-  const byPermission = via === "free" || via === "lifeInstead" ? o.zone !== "stack" : o.zone !== "hand" && !(o.zone === "exile" && o.onAdventure) && !(o.zone === "command" && o.isCommander) && via !== "flashback" && via !== "escape" && via !== "foretell";
+  const byPermission = via === "free" || via === "lifeInstead" ? o.zone !== "stack" : o.zone !== "hand" && !(o.zone === "exile" && o.onAdventure) && !(o.zone === "command" && o.isCommander) && via !== "flashback" && via !== "escape" && via !== "retrace" && via !== "mayhem" && via !== "foretell";
   const found = byPermission ? findPermission(s1, seat, id, "spell", via === "free", via === "lifeInstead" ? "payLife" : undefined) : null;
   // 107.3b (engine 0.22.0): an alternative cost without X (life equal to its mana value) makes X 0
   const pre: Partial<CastInProgress> = via === "lifeInstead" && preset.x === undefined ? { ...preset, x: 0 } : preset;
@@ -561,7 +591,7 @@ export function beginCast(s1: GameState, ev: GameEvent[], seat: Seat, id: Object
     upFace: o.def.layout === "modal_dfc" ? face : 0,
     castInfo: { face, fromZone: o.zone, turn: s0.turn.number, ...(via ? { via } : {}), ...(s0.turn.activeSeat === seat && (s0.turn.step === "main1" || s0.turn.step === "main2") ? { mainPhase: true } : {}) },
   });
-  const casting: CastInProgress = { kind: "spell", object: spell, seat, cost: "", checkpoint: s1, face, targets: {}, divide: {}, ...(via ? { via } : {}), ...(found?.p.anyColor ? { anyColor: true } : {}), ...pre };
+  const casting: CastInProgress = { kind: "spell", object: spell, seat, cost: "", checkpoint: s1, face, targets: {}, divide: {}, ...(via ? { via } : {}), ...(found?.p.anyColor ? { anyColor: true } : {}), ...(found?.p.anyType ? { anyType: true } : {}), ...pre };
   return nextCastStep({ ...s, casting }, ev);
 }
 
@@ -912,11 +942,14 @@ export function nextCastStep(s: GameState, ev: GameEvent[]): GameState {
   }
   const parts = costPartsOf(s, c, o);
   if (c.costObjects === undefined) {
-    const need = costChoice(s, c, parts);
+    // engine 0.26.0 (601.2h): each cost part that needs objects is asked in turn; one object pays only one part
+    const picks = c.costPicks ?? [];
+    const need = costChoice(s, c, parts, picks.length, picks.flat());
+    if (need === "none") return nextCastStep({ ...s, casting: { ...c, costPicks: [...picks, []] } }, ev);
     // Too few objects to sacrifice, discard or exile: the cost can't be paid, so the cast rolls back (601.2h).
     if (need && need.kind === "chooseObjects" && (need.candidates?.length ?? 0) < (need.min ?? 0)) return rollback(s, ev, `nothing to ${need.purpose === "crew" ? "crew with" : "pay the cost with"}`);
     if (need) return ask(s, need);
-    return nextCastStep({ ...s, casting: { ...c, costObjects: [] } }, ev);
+    return nextCastStep({ ...s, casting: { ...c, costObjects: picks.flat() } }, ev);
   }
   const why = nonManaRefusal(s, c, parts);
   if (why) return rollback(s, ev, why);
@@ -980,10 +1013,12 @@ function costPartsOf(s: GameState, c: CastInProgress, o: GameObject): CostPart[]
   if (c.via === "flashback" && !faceKeyword(o, f, "flashback")) base = costParts(o.def.faces[f].manaCost ?? "");
   // 702.138a (engine 0.25.0): escape given by a static rule: the card's mana cost plus exiling other graveyard cards
   else if (c.via === "escape" && !faceKeyword(o, f, "escape")) base = [...costParts(o.def.faces[f].manaCost ?? ""), { exile: { select: { zone: "graveyard", owner: "you", kind: "card", other: true }, count: grantedEscape(s, c.object, true) ?? 0 } }];
+  // 702.81a (engine 0.26.0): retrace is not an alternative cost: the mana cost, plus discarding a land card
+  else if (c.via === "retrace") base = [...costParts(o.def.faces[f].manaCost ?? ""), { discard: { select: { kind: "card", type: "land" } } }];
   else if (c.via === "flashback" || c.via === "escape") base = costParts(faceKeyword(o, f, c.via)?.cost as Json);
   // 702.143a (engine 0.23.0): a foretold card is cast for its foretell cost
   else if (c.via === "foretell") base = costParts(faceKeyword(o, f, "foretell")?.cost as Json);
-  else if (c.via === "overload" || c.via === "miracle" || (ALT_KEYWORDS as readonly string[]).includes(c.via ?? "")) base = costParts(faceKeyword(o, f, c.via!)?.cost as Json);
+  else if (c.via === "overload" || c.via === "miracle" || c.via === "mayhem" || (ALT_KEYWORDS as readonly string[]).includes(c.via ?? "")) base = costParts(faceKeyword(o, f, c.via!)?.cost as Json);
   // 118.9 (engine 0.22.0): life equal to its mana value (202.3: X is 0 here, 107.3b), rather than its mana cost
   else if (c.via === "lifeInstead") base = manaValue(o.def.faces[f].manaCost) > 0 ? [{ payLife: manaValue(o.def.faces[f].manaCost) }] : [];
   else if (c.via) base = costParts(costAbilities(o, f).find((a) => a.name === c.via)?.alternative as Json);
@@ -1135,10 +1170,20 @@ function costReduction(s: GameState, c: CastInProgress, o: GameObject): number {
   return n;
 }
 
+/** A cost part whose objects are chosen as the cost is paid (601.2h): each one gets its own entry in `costPicks`. */
+function isChoicePart(p: CostPart): boolean {
+  if ("tapCreatures" in p || "tapUntapped" in p || "untapTapped" in p) return true;
+  return (["sacrifice", "discard", "exile", "returnToHand"] as const).some((k) => {
+    if (!(k in p)) return false;
+    const spec = (p as any)[k];
+    return spec.object !== "self" && spec.select !== undefined;
+  });
+}
+
 /** A cost that needs objects chosen: sacrifice or discard something, or tap creatures to crew. */
-function costChoice(s: GameState, c: CastInProgress, parts: CostPart[]): Parameters<typeof ask>[1] | null {
+function costChoice(s: GameState, c: CastInProgress, parts: CostPart[], skip = 0, taken: ObjectId[] = []): Parameters<typeof ask>[1] | "none" | null {
   const self = selfOf(obj(s, c.object));
-  for (const p of parts) {
+  for (const p of parts.filter(isChoicePart).slice(skip)) {
     if ("tapCreatures" in p) {
       const need = Number((p.tapCreatures as any).power ?? 0);
       const candidates = crewCandidates(s, c.seat, self);
@@ -1167,8 +1212,9 @@ function costChoice(s: GameState, c: CastInProgress, parts: CostPart[]): Paramet
       const candidates = pool.filter((id) => ((k !== "sacrifice" && k !== "returnToHand") || controllerOf(s, id) === c.seat) && (k !== "sacrifice" || !cantBeSacrificed(s, id)) && matches(s, ctx, { o: id }, spec.select));
       // 107.3: "Sacrifice X Treasures", "Discard X cards": X was announced before (601.2b)
       const n = typeof spec.count === "number" ? spec.count : spec.count?.x === true ? c.x ?? 0 : 1;
-      if (n === 0) continue;
-      return { kind: "chooseObjects", purpose: "cost", prompt: `Choose ${n} to ${k === "returnToHand" ? "return to hand" : k}`, candidates, min: n, max: n, default: { objects: candidates.slice(0, n) } };
+      if (n === 0) return "none";
+      const free = candidates.filter((id) => !taken.includes(id));
+      return { kind: "chooseObjects", purpose: "cost", prompt: `Choose ${n} to ${k === "returnToHand" ? "return to hand" : k}`, candidates: free, min: n, max: n, default: { objects: free.slice(0, n) } };
     }
   }
   return null;
@@ -1304,7 +1350,7 @@ export function answerCast(s0: GameState, ev: GameEvent[], choice: Choice): Game
         const total = picked.reduce((n, id) => n + Math.max(0, chars(s, id).power ?? 0), 0);
         if (total < (d.power ?? 0)) return `those have total power ${total}; crew needs ${d.power}`;
       }
-      return go({ costObjects: picked });
+      return go({ costPicks: [...(c.costPicks ?? []), picked] });
     }
     case "payCost":
       return payOrRollback(s, ev, choice);
@@ -1319,6 +1365,7 @@ export function answerCast(s0: GameState, ev: GameEvent[], choice: Choice): Game
 function payCost(s: GameState, c: CastInProgress, cost: string): ReturnType<typeof parseCost> {
   const p = parseCost(cost);
   const o = obj(s, c.object);
+  if (c.anyType) return anyTypeCost(p); // 609.4b (engine 0.26.0): any type of mana, colorless included
   return spendsAnyColor(s, c.seat, o.ability ? o.ability.source : c.object, !!o.ability, c.anyColor) ? anyColorCost(p) : p;
 }
 
@@ -1462,7 +1509,7 @@ export function completeCast(s0: GameState, ev: GameEvent[], plan: ReturnType<ty
   // 106.6 (engine 0.23.0): "If any of that mana is spent on a creature spell, it gains haste until end of turn"
   const riderHaste = paid.riders.some((r) => (r.spend.rider as JsonObject | undefined)?.haste === true);
   const spentInfo = { ...(riderHaste ? { riderHaste: true as const } : {}), ...(Object.keys(spent).length ? { spent } : {}), ...(paid.uncounterable || next?.uncounterable ? { uncounterable: true } : {}), ...(riderCounters.length ? { riderCounters } : {}) };
-  if (!o.ability) o = { ...o, castInfo: { ...o.castInfo!, ...(c.modes ? { modes: c.modes } : {}), ...(c.kicked ? { kicked: true } : {}), ...(c.kicks ? { kicks: c.kicks } : {}), ...(c.gainsHaste ? { gainsHaste: true } : {}), ...(c.offspring ? { offspring: true } : {}), ...(c.bargained ? { bargained: true } : {}), ...(c.gift !== undefined && c.gift !== null ? { gift: c.gift } : {}), ...(c.costChoice !== undefined ? { costChoice: c.costChoice } : {}), ...(c.x !== undefined ? { x: c.x } : {}), ...spentInfo } };
+  if (!o.ability) o = { ...o, castInfo: { ...o.castInfo!, ...(c.modes ? { modes: c.modes } : {}), ...(c.kicked ? { kicked: true } : {}), ...(c.phyrexianLife ? { phyrexianPaid: c.phyrexianLife / 2 } : {}), ...(c.kicks ? { kicks: c.kicks } : {}), ...(c.gainsHaste ? { gainsHaste: true } : {}), ...(c.offspring ? { offspring: true } : {}), ...(c.bargained ? { bargained: true } : {}), ...(c.gift !== undefined && c.gift !== null ? { gift: c.gift } : {}), ...(c.costChoice !== undefined ? { costChoice: c.costChoice } : {}), ...(c.x !== undefined ? { x: c.x } : {}), ...spentInfo } };
   s = { ...setObj(s, o), casting: null, pendingDecision: null };
   if (o.ability && (c.x !== undefined || c.modes)) {
     o = { ...o, ability: { ...o.ability, ...(c.x !== undefined ? { x: c.x } : {}), ...(c.modes ? { modes: c.modes } : {}) } };
@@ -1476,7 +1523,7 @@ export function completeCast(s0: GameState, ev: GameEvent[], plan: ReturnType<ty
       turnMemory: {
         ...tm,
         loyaltyUsed: a.kind === "loyalty" ? [...tm.loyaltyUsed, o.ability.source] : tm.loyaltyUsed,
-        activated: a.oncePerTurn ? [...tm.activated, `${o.ability.sourceCard}:${a.face}:${a.index}`] : tm.activated,
+        activated: a.oncePerTurn || a.boast ? [...tm.activated, `${o.ability.sourceCard}:${a.face}:${a.index}`] : tm.activated,
       },
     };
     ev.push({ type: "activate", seat: c.seat, object: o.id, source: o.ability.source });
@@ -1486,6 +1533,9 @@ export function completeCast(s0: GameState, ev: GameEvent[], plan: ReturnType<ty
     const ch = chars(s, o.id);
     const cast = { seat: c.seat, object: o.id, types: ch.types, colors: ch.colors, manaValue: ch.manaValue };
     s = { ...s, turnMemory: { ...s.turnMemory, spellsCast, casts: [...(s.turnMemory.casts ?? []), cast] } };
+    // engine 0.26.0: names cast this game ("you've cast another spell named Approach of the Second Sun this game")
+    const names = s.gameMemory.castNames ?? {};
+    s = { ...s, gameMemory: { ...s.gameMemory, castNames: { ...names, [c.seat]: [...(names[c.seat] ?? []), ch.name] } } };
     if (o.castInfo?.fromZone === "command") {
       const gm = s.gameMemory;
       s = { ...s, gameMemory: { ...gm, commanderCasts: { ...gm.commanderCasts, [o.cardId]: commanderTax(s, o.cardId) + 1 } } };
@@ -1521,11 +1571,13 @@ function payNonMana(s0: GameState, ev: GameEvent[], c: CastInProgress): GameStat
   const o = obj(s, c.object);
   const parts = costPartsOf(s, c, o);
   const self = selfOf(o);
-  let chosen = c.costObjects ?? [];
+  const picks = [...(c.costPicks ?? [])];
+  let chosen: ObjectId[] = [];
   // 118.3, 608.2h: what the costs used ("the sacrificed creature's power"), kept for the effect as $paidTapped and so on.
   const paid: Record<string, Ref[]> = {};
   const note = (k: string, id: ObjectId) => void (paid[k] = [...(paid[k] ?? []), { o: id }]);
   for (const p of parts) {
+    if (isChoicePart(p)) chosen = picks.shift() ?? [];
     if ("tap" in p) s = setTapped(s, ev, self, true);
     else if ("untap" in p) s = setTapped(s, ev, self, false);
     else if ("exert" in p) s = exertObject(s, ev, c.seat, self); // 701.43a (engine 0.23.0)

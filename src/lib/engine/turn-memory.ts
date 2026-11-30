@@ -54,6 +54,13 @@ export function noteTurnEvents(s: GameState, fresh: GameEvent[]): GameState {
         }
         break;
       }
+      // engine 0.26.0: "cards in your hand drawn this turn" (Sylvan Library), "if you discarded it this turn" (mayhem, 702.187b)
+      case "draw":
+        m = { ...m, drawn: [...(m.drawn ?? []), e.object] };
+        break;
+      case "discard":
+        m = { ...m, discarded: [...(m.discarded ?? []), e.object] };
+        break;
       case "tokenCreated": {
         const o = maybeObj(s, e.object);
         if (o) m = { ...m, tokensCreated: add(m.tokensCreated, o.controller, 1), entered: [...(m.entered ?? []), e.object] };

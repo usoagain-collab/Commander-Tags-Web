@@ -341,6 +341,18 @@ export function matches(s: GameState, ctx: EvalCtx, ref: Ref, sel: any): boolean
         if (bearer !== v) return false;
         break;
       }
+      case "named": {
+        // engine 0.26.0 (201.3): has the chosen name ("a card with the chosen name"); a two-faced card has either face's
+        // name or its full name
+        const want = String(typeof v === "string" && v.startsWith("$") ? ctx.vars[v.slice(1)] : v).toLowerCase();
+        const names = [c.name, ...o.def.faces.map((f) => f.name), o.def.faces.map((f) => f.name).join(" // ")].map((n) => n.toLowerCase());
+        if (!names.includes(want)) return false;
+        break;
+      }
+      case "drawnThisTurn":
+        // engine 0.26.0 (121.1): a card in a hand that was drawn this turn (Sylvan Library); it keeps its id while it stays there
+        if ((o.zone === "hand" && !!s.turnMemory.drawn?.includes(ref.o)) !== v) return false;
+        break;
       case "enteredThisTurn":
         // a permanent that entered the battlefield this turn
         if ((o.zone === "battlefield" && !!s.turnMemory.entered?.includes(ref.o)) !== v) return false;
@@ -599,6 +611,8 @@ export function refsOf(s: GameState, ctx: EvalCtx, expr: Json | undefined): Ref[
   if (Array.isArray(expr)) return expr.flatMap((e) => refsOf(s, ctx, e));
   if (typeof expr !== "object") return [];
   const e = expr as Record<string, any>;
+  // a plain object reference, as a step the engine writes for itself carries it (castSpell's next pick, engine 0.26.0)
+  if (typeof e.o === "number" && Object.keys(e).length === 1) return [{ o: e.o }];
   if ("select" in e) return selectAll(s, ctx, e.select);
   if ("minus" in e) {
     const [first, ...rest] = e.minus as Json[];
@@ -856,6 +870,11 @@ export function numberOf(s: GameState, ctx: EvalCtx, expr: Json | undefined): nu
     case "playersInGame":
       // engine 0.24.0 (102.1, 800.4a): the players still in the game
       return living(s).length;
+    case "castThisGame": {
+      // engine 0.26.0 (601.2i): how many spells with this name you've cast this game (this one included while it's on the stack or resolving)
+      const want = String(arg).toLowerCase();
+      return (s.gameMemory.castNames?.[ctx.controller] ?? []).filter((n) => n.toLowerCase() === want).length;
+    }
     case "turnsTaken": {
       // engine 0.17.0: how many turns that player has begun this game, counting the current one
       const seat = seatOf(s, ctx, arg);

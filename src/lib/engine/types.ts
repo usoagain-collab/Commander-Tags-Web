@@ -84,6 +84,8 @@ export type CastInfo = {
   /** How it was cast: "flashback", "overload", or a cost ability's name (an alternative cost, 118.9). */
   via?: string;
   kicked?: boolean;
+  /** 107.4f (engine 0.26.0): how many of its Phyrexian symbols were paid with life (compleated, 702.150a). */
+  phyrexianPaid?: number;
   /** 702.33c (engine 0.18.0): multikicker: the number of times it was kicked. */
   kicks?: number;
   /** 702.62a (engine 0.18.0): cast as the last time counter came off (suspend): the permanent gains haste. */
@@ -407,6 +409,9 @@ export type TurnMemory = {
   landsEntered?: Record<Seat, number>;
   /** engine 0.23.0 (701.43): permanents exerted this turn ("if this creature hasn't been exerted this turn"). */
   exerted?: ObjectId[];
+  /** engine 0.26.0 (121.1, 701.9): the cards drawn this turn (their ids in the hand) and discarded this turn (their ids in the graveyard). */
+  drawn?: ObjectId[];
+  discarded?: ObjectId[];
   /** engine 0.24.0 (508.1): every attack declared this turn: the creature and what it attacked (Moraug, Port Razer, Scourge of the Throne). */
   attackLog?: { o: ObjectId; target: Ref }[];
   /** engine 0.24.0 (510.2): the players each creature dealt combat damage to this turn (Steel Hellkite). */
@@ -431,6 +436,8 @@ export type GameMemory = {
   extraTurnTags?: (number | null)[];
   /** While extra turns run: whose regular turn came before them, so play resumes after that seat. */
   resumeAfter?: Seat;
+  /** engine 0.26.0 (601.2i): the names of the spells each player has cast this game, in order. */
+  castNames?: Record<Seat, string[]>;
   /** 700.2 (engine 0.25.0): "choose one that hasn't been chosen": modes each object's ability has chosen (source:face:index). */
   modesChosen?: Record<string, number[]>;
 };
@@ -505,6 +512,8 @@ export type MoveOptions = {
   /** 614.1c, 122.6 (engine 0.16.0): counters it enters with ("return it to the battlefield with a +1/+1 counter on it"). */
   counters?: Record<string, number>;
   bottom?: boolean; // library bottom instead of top
+  /** engine 0.26.0 (401.7): "put it into its owner's library Nth from the top" (the bottom if the library is too short) */
+  fromTop?: number;
   upFace?: number;
   castInfo?: GameObject["castInfo"];
   tapped?: boolean; // enters the battlefield tapped
@@ -535,7 +544,7 @@ export type ProposedEvent =
   | { kind: "gainLife"; seat: Seat; amount: number }
   // engine 0.22.0 (119.3, 120.3a): a player losing life from an effect or from damage (paying life is a cost, 119.4, not this)
   | { kind: "loseLife"; seat: Seat; amount: number }
-  | { kind: "counters"; on: Ref; counter: string; amount: number }
+  | { kind: "counters"; on: Ref; counter: string; amount: number; by: Seat } // by: who puts them (engine 0.26.0)
   // engine 0.16.0: `def` is the token being made; `extra` holds other tokens a replacement adds to the same event
   // ("those tokens plus that many 1/1 Squirrels", 614.1a), each group with its own count
   | { kind: "tokens"; controller: Seat; count: number; tapped: boolean; name: string; def: CardDef; extra?: { def: CardDef; count: number }[] };
@@ -598,12 +607,15 @@ export type CastInProgress = {
   gift?: Seat | null; // 702.174a (engine 0.16.0): null = asked and not promised
   gainsHaste?: boolean; // 702.62a (engine 0.18.0): cast by suspend; the creature it becomes has haste
   anyColor?: boolean; // 609.4b (engine 0.18.0): cast by a permission that lets mana be spent as any color
+  anyType?: boolean; // 609.4b (engine 0.26.0): cast by a permission that lets mana of any type be spent
   costChoice?: number; // 601.2b (engine 0.16.0): the chosen one of a cost ability's `choice` costs
   x?: number;
   targets: Record<string, Ref[]>;
   divide: Record<string, number[]>;
   /** Objects chosen to pay non-mana costs: sacrifice, discard, crew. */
   costObjects?: ObjectId[];
+  /** engine 0.26.0 (601.2h): the objects chosen for each cost part that needs a choice, in order ("Sacrifice a Swamp and a Forest"). */
+  costPicks?: ObjectId[][];
   /** Life and other non-mana costs, paid when the cast completes (601.2h). */
   lifeCost?: number;
   /** 107.4f: life paid instead of mana for Phyrexian symbols (2 each), chosen at payment. */
@@ -715,6 +727,7 @@ export type Choice =
   | { top: ObjectId[]; bottom: ObjectId[] } // scry, surveil: top first
   | { color: ManaType }
   | { creatureType: string } // chooseCreatureType (205.3m)
+  | { cardName: string } // chooseCardName (201.3, engine 0.26.0)
   | { player: Seat }
   | { attacks: { attacker: ObjectId; target: Ref; exert?: boolean }[] } // 508.1; exert: 701.43d (engine 0.23.0)
   | { blocks: { blocker: ObjectId; attacker: ObjectId }[] } // 509.1
@@ -791,6 +804,7 @@ export type DecisionKind =
   | "arrange"
   | "chooseColor"
   | "chooseCreatureType"
+  | "chooseCardName"
   | "chooseNumber"
   | "manualResolve";
 
@@ -894,7 +908,7 @@ export type GameEvent =
   | { type: "companion"; seat: Seat; object: ObjectId }
   | { type: "lifeGain"; seat: Seat; amount: number }
   | { type: "lifeLoss"; seat: Seat; amount: number }
-  | { type: "counters"; object: ObjectId | null; seat?: Seat; kind: string; amount: number; total?: number } // amount < 0: removed; total = how many now (715.2b)
+  | { type: "counters"; object: ObjectId | null; seat?: Seat; kind: string; amount: number; total?: number; by?: Seat } // amount < 0: removed; total = how many now (715.2b)
   | { type: "tokenCreated"; object: ObjectId; name: string }
   | { type: "copied"; original: ObjectId; object: ObjectId; controller: Seat } // 707.10
   | { type: "emblemCreated"; object: ObjectId; seat: Seat } // 114
@@ -920,7 +934,8 @@ export type GameEvent =
   | { type: "replacementCreated"; seat: Seat; source: ObjectId } // 614.3: a shield from a resolving spell or ability
   | { type: "notYet"; block: string; runs: string; object: ObjectId } // a step this engine version doesn't run yet
   | { type: "manual"; seat: Seat; op: ManualEdit["op"]; object?: ObjectId; effects: boolean } // a change made by hand (logged for everyone)
-  | { type: "manualResolve"; object: ObjectId; seat: Seat }; // a manual card resolving by hand
+  | { type: "manualResolve"; object: ObjectId; seat: Seat } // a manual card resolving by hand
+  | { type: "turnSkipped"; seat: Seat }; // 614.10 (engine 0.26.0): an extra turn that player would have begun is skipped
 
 export type StepResult = {
   state: GameState;

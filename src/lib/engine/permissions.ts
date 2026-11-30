@@ -13,6 +13,7 @@ import { chars, rulesInForce } from "./chars";
 import { matches, test, topOfLibrary, type EvalCtx } from "./lang/eval";
 import { maybeObj, obj } from "./state";
 import type { GameState, ObjectId, Seat } from "./types";
+import type { JsonObject } from "./lang/script-types";
 
 export type Permission = {
   from?: string | string[];
@@ -29,6 +30,8 @@ export type Permission = {
   afterTurn?: number;
   /** 609.4b (engine 0.18.0): mana may be spent as though it were mana of any color to cast it (Grenzo). */
   anyColor?: boolean;
+  /** 609.4b (engine 0.26.0): mana of any type can be spent to cast it, colorless included (Hostage Taker). */
+  anyType?: boolean;
   /**
    * 118.9, 118.9b (engine 0.22.0): "If you cast a spell this way, pay life equal to its mana value rather than pay its
    * mana cost" (Bolas's Citadel, Valgavoth): a spell cast by this permission must use that alternative cost (via "payLife").
@@ -173,6 +176,33 @@ export function hasFlashPermission(s: GameState, seat: Seat, id: ObjectId): bool
 /** 702.34a (engine 0.18.0): does an effect give this card flashback (with its mana cost as the cost)? */
 export function grantedFlashback(s: GameState, id: ObjectId): boolean {
   return rulesInForce(s).some((r) => Array.isArray(r.rule.grantFlashback) && (r.rule.grantFlashback as ObjectId[]).includes(id));
+}
+
+/**
+ * 702.81a (engine 0.26.0): does this graveyard card have retrace, printed or from a static rule (Six: "During your
+ * turn, nonland permanent cards in your graveyard have retrace")?
+ */
+export function hasRetrace(s: GameState, id: ObjectId): boolean {
+  const o = maybeObj(s, id);
+  if (!o) return false;
+  // a card with printed retrace grants it to itself: a graveyard static ({ zone: "graveyard", effects: [{ ruleEffect:
+  // { grantRetrace: { select: { self: true } } } }] }); rule effects otherwise come from the battlefield only
+  const own: { rule: JsonObject; controller: Seat; source: ObjectId }[] = [];
+  if (o.zone === "graveyard") {
+    for (const f of o.def.script?.faces ?? []) {
+      for (const a of f.abilities) {
+        if (a.kind !== "static" || (a as { zone?: string }).zone !== "graveyard") continue;
+        for (const e of ((a as { effects?: JsonObject[] }).effects ?? [])) if (e?.ruleEffect) own.push({ rule: e.ruleEffect as JsonObject, controller: o.owner, source: id });
+      }
+    }
+  }
+  for (const r of [...rulesInForce(s), ...own]) {
+    const g = r.rule.grantRetrace as { select?: unknown } | undefined;
+    if (!g) continue;
+    const ctx: EvalCtx = { controller: r.controller, self: r.source, vars: {}, x: 0, castWith: [] };
+    if (matches(s, ctx, { o: id }, { zone: "graveyard", owner: "you", ...((g.select ?? {}) as Record<string, unknown>) })) return true;
+  }
+  return false;
 }
 
 /**

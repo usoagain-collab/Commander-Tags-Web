@@ -254,7 +254,9 @@ function matchEvent(s: GameState, ctx: EvalCtx, w: Record<string, any>, p: Propo
       if (p.kind !== "counters") return null;
       if (w.kind !== undefined && w.kind !== p.counter) return null;
       if (!refIs(s, ctx, p.on, w.on)) return null;
-      return { object: [p.on], amount: p.amount };
+      // engine 0.26.0: by: who puts the counters ("if an opponent would put one or more counters", Vorinclex)
+      if (w.by !== undefined && !playerIs(ctx, p.by, w.by)) return null;
+      return { object: [p.on], amount: p.amount, player: [{ p: p.by }] };
     }
     case "createTokens": {
       if (p.kind !== "tokens" || !playerIs(ctx, p.controller, w.controller)) return null;
@@ -643,6 +645,9 @@ function enterWithCounters(s0: GameState, ev: GameEvent[], id: ObjectId, counter
   const all = { ...counters };
   const c = chars(s, id);
   if (c.types.includes("Planeswalker") && c.loyalty !== null) all.loyalty = (all.loyalty ?? 0) + c.loyalty;
+  // 702.150a (engine 0.26.0): compleated: two fewer loyalty counters for each Phyrexian symbol its caster paid with life
+  const paidLife = obj(s, id).castInfo?.phyrexianPaid ?? 0;
+  if (paidLife && (all.loyalty ?? 0) > 0 && c.keywords.some((k) => k.keyword === "compleated")) all.loyalty = Math.max(0, all.loyalty - 2 * paidLife);
   // 715.3a (714.3a): as a Saga with chapter abilities enters, its controller puts a lore counter on it.
   if (sagaChapters(s, id).length) all.lore = (all.lore ?? 0) + 1;
   for (const [kind, n] of Object.entries(all)) s = putCounters(s, ev, { o: id }, kind, n);
@@ -722,23 +727,29 @@ export function lifeLossAfterReplacement(s0: GameState, ev: GameEvent[], seat: S
 }
 
 /** 122.1: puts counters on a permanent or a player (after replacement effects, 614.16). */
-export function putCounters(s0: GameState, ev: GameEvent[], on: Ref, kind: string, amount: number): GameState {
+/**
+ * Puts counters on an object or a player. `by` is the player who puts them (engine 0.26.0: All Will Be One, Vorinclex):
+ * the controller of the spell or ability that does it; without one, the object's controller (a permanent entering
+ * with counters: the player it enters under) or the player getting them.
+ */
+export function putCounters(s0: GameState, ev: GameEvent[], on: Ref, kind: string, amount: number, by?: Seat): GameState {
   if (amount <= 0) return s0;
   // engine 0.15.0: a card in exile can have counters too (122.1; void counters, suspend's time counters)
   const counterZone = (z: string | undefined) => z === "battlefield" || z === "exile";
   if ("o" in on && !counterZone(maybeObj(s0, on.o)?.zone)) return s0;
-  const [s, p] = replaceEvent(s0, ev, { kind: "counters", on, counter: kind, amount });
+  const putter = by ?? ("p" in on ? on.p : maybeObj(s0, on.o) ? chars(s0, on.o).controller : 0);
+  const [s, p] = replaceEvent(s0, ev, { kind: "counters", on, counter: kind, amount, by: putter });
   if (!p || p.kind !== "counters" || p.amount <= 0) return s;
   const n = p.amount;
   if ("p" in on) {
     const seat = s.seats[on.p];
     const s1 = kind === "poison" ? setSeat(s, on.p, { poison: seat.poison + n }) : setSeat(s, on.p, { counters: { ...(seat.counters ?? {}), [kind]: (seat.counters?.[kind] ?? 0) + n } });
-    ev.push({ type: "counters", object: null, seat: on.p, kind, amount: n });
+    ev.push({ type: "counters", object: null, seat: on.p, kind, amount: n, by: p.by });
     return s1;
   }
   const o = maybeObj(s, on.o);
   if (!o || !counterZone(o.zone)) return s;
-  ev.push({ type: "counters", object: o.id, kind, amount: n, total: (o.counters[kind] ?? 0) + n });
+  ev.push({ type: "counters", object: o.id, kind, amount: n, total: (o.counters[kind] ?? 0) + n, by: p.by });
   return setObj(s, { ...o, counters: { ...o.counters, [kind]: (o.counters[kind] ?? 0) + n } });
 }
 

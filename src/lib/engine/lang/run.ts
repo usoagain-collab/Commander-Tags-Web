@@ -184,13 +184,13 @@ function rebound(s0: GameState, ev: GameEvent[], o: GameObject): GameState {
 }
 
 /** A spell leaving the stack without resolving, or after: flashback exiles it wherever it was going (702.34a). */
-export function leaveStack(s: GameState, ev: GameEvent[], id: ObjectId, to: "graveyard" | "hand" | "exile" | "library"): GameState {
+export function leaveStack(s: GameState, ev: GameEvent[], id: ObjectId, to: "graveyard" | "hand" | "exile" | "library", where: { bottom?: boolean; fromTop?: number } = {}): GameState {
   const o = obj(s, id);
   if (o.ability || o.isCopy) return ceaseToExist(s, ev, id); // 707.10a: a copy of a spell off the stack ceases to exist
   if (o.castInfo?.via === "flashback") return moveObject(s, ev, id, "exile")[0];
   // 702.127a (engine 0.25.0): an aftermath half cast from a graveyard is exiled whenever it would leave the stack
   if (o.castInfo?.fromZone === "graveyard" && o.def.script?.faces[o.castInfo.face]?.abilities.some((a) => a.kind === "keyword" && (a as { keyword?: string }).keyword === "aftermath")) return moveObject(s, ev, id, "exile")[0];
-  return moveObject(s, ev, id, to)[0];
+  return moveObject(s, ev, id, to, to === "library" ? where : {})[0];
 }
 
 // ---------------------------------------------------------------- helpers
@@ -216,7 +216,7 @@ function moveAll(s0: GameState, ev: GameEvent[], ids: ObjectId[], to: Parameters
   for (const id of ids) {
     if (!maybeObj(s, id)) continue;
     if (obj(s, id).zone === "stack") {
-      s = leaveStack(s, ev, id, to === "battlefield" || to === "command" || to === "stack" ? "exile" : (to as "graveyard" | "hand" | "exile" | "library"));
+      s = leaveStack(s, ev, id, to === "battlefield" || to === "command" || to === "stack" ? "exile" : (to as "graveyard" | "hand" | "exile" | "library"), { bottom: opts.bottom, fromTop: opts.fromTop });
       continue;
     }
     let nid: ObjectId;
@@ -415,7 +415,7 @@ function dealDamageNow(s0: GameState, ev: GameEvent[], source: ObjectId, to: Ref
       // 702.90b, 702.80a: damage from a source with infect or wither is dealt to a creature as -1/-1 counters
       const asCounters = !!src?.keywords.some((k) => k.keyword === "infect" || k.keyword === "wither");
       s = setObj(s, { ...o, damage: o.damage + (asCounters ? 0 : amount), deathtouchHit: o.deathtouchHit || deathtouch });
-      if (asCounters) s = putCounters(s, ev, to, "-1/-1", amount);
+      if (asCounters) s = putCounters(s, ev, to, "-1/-1", amount, src?.controller);
     }
     if (c.types.includes("Planeswalker")) {
       const now = obj(s, to.o);
@@ -424,7 +424,7 @@ function dealDamageNow(s0: GameState, ev: GameEvent[], source: ObjectId, to: Ref
   } else {
     if (s.seats[to.p]?.lost) return [s, 0];
     // 702.90b: damage from a source with infect is dealt to a player as poison counters, not life loss
-    if (src?.keywords.some((k) => k.keyword === "infect")) s = putCounters(s, ev, to, "poison", amount);
+    if (src?.keywords.some((k) => k.keyword === "infect")) s = putCounters(s, ev, to, "poison", amount, src.controller);
     else if (!lifeLocked(s, to.p)) {
       // 119.3a: damage makes its player lose that much life (not while their life total can't change, 119.10)
       // engine 0.22.0: the life lost after replacement effects ("they lose twice that much life instead", Bloodletter)
@@ -438,7 +438,7 @@ function dealDamageNow(s0: GameState, ev: GameEvent[], source: ObjectId, to: Ref
     }
     // 702.164c: a player dealt combat damage by a creature with toxic N also gets N poison counters (toxic adds up)
     const toxic = opts.combat ? (src?.keywords ?? []).reduce((n, k) => n + (k.keyword === "toxic" ? Number((k as { amount?: number }).amount ?? 0) : 0), 0) : 0;
-    if (toxic > 0) s = putCounters(s, ev, to, "poison", toxic);
+    if (toxic > 0) s = putCounters(s, ev, to, "poison", toxic, src?.controller);
     // 903.10a, 704.6c: combat damage a commander deals to a player is counted, per commander card.
     const from = maybeObj(s, source);
     if (opts.combat && from?.isCommander) {
@@ -866,7 +866,7 @@ const HANDLERS: Record<string, Handler> = {
     const ids0 = liveIds(s0, objectsArg(s0, ctx, a));
     const host = a.attachTo !== undefined && a.to === "battlefield" ? onField(s0, refsOf(s0, ctx, a.attachTo))[0] ?? null : undefined;
     const ids = host === undefined ? ids0 : ids0.filter((id) => auraMayEnter(s0, ctx, id, host, controller ?? obj(s0, id).owner));
-    const [s1, moved] = moveAll(s0, ev, ids, a.to, { tapped: !!a.tapped, faceDown: !!a.faceDown, bottom: a.position === "bottom", ...(controller !== undefined ? { controller } : {}), ...(a.counters ? { counters: countersArg(s0, ctx, a.counters) } : {}) });
+    const [s1, moved] = moveAll(s0, ev, ids, a.to, { tapped: !!a.tapped, faceDown: !!a.faceDown, bottom: a.position === "bottom", ...(typeof a.position === "number" ? { fromTop: a.position } : {}), ...(controller !== undefined ? { controller } : {}), ...(a.counters ? { counters: countersArg(s0, ctx, a.counters) } : {}) });
     const s = host === undefined || host === null ? s1 : attachOnEntry(s1, ev, moved, host);
     return { s, bind: bindAs(a, asRefs(moved)) };
   },
@@ -943,11 +943,11 @@ const HANDLERS: Record<string, Handler> = {
     for (const id of picked) {
       const o = maybeObj(s, id);
       if (!o) continue;
-      for (const [kind, n] of Object.entries(o.counters)) if (n > 0) s = putCounters(s, ev, { o: id }, kind, 1);
+      for (const [kind, n] of Object.entries(o.counters)) if (n > 0) s = putCounters(s, ev, { o: id }, kind, 1, ctx.controller);
     }
-    for (const p of apnap(s)) if (p !== ctx.controller && s.seats[p].poison > 0) s = putCounters(s, ev, { p }, "poison", 1);
+    for (const p of apnap(s)) if (p !== ctx.controller && s.seats[p].poison > 0) s = putCounters(s, ev, { p }, "poison", 1, ctx.controller);
     // engine 0.18.0: the proliferating player also chooses themself for their other counters (experience, energy)
-    for (const [kind, n] of Object.entries(s.seats[ctx.controller].counters ?? {})) if (n > 0) s = putCounters(s, ev, { p: ctx.controller }, kind, 1);
+    for (const [kind, n] of Object.entries(s.seats[ctx.controller].counters ?? {})) if (n > 0) s = putCounters(s, ev, { p: ctx.controller }, kind, 1, ctx.controller);
     return { s, bind: bindAs(a, asRefs(picked)) };
   },
 
@@ -1052,7 +1052,7 @@ const HANDLERS: Record<string, Handler> = {
     let s = s0;
     const n = a.amount === undefined ? 1 : numberOf(s, ctx, a.amount);
     if (n <= 0) return { s };
-    for (const r of refsOf(s, ctx, a.on)) s = putCounters(s, ev, r, a.kind, n);
+    for (const r of refsOf(s, ctx, a.on)) s = putCounters(s, ev, r, a.kind, n, ctx.controller);
     return { s };
   },
 
@@ -1103,7 +1103,7 @@ const HANDLERS: Record<string, Handler> = {
       picks = r.picks;
     }
     s = takeCounters(s, ev, from, picks);
-    for (const [k, n] of Object.entries(picks)) if (n > 0) s = putCounters(s, ev, to, k, n);
+    for (const [k, n] of Object.entries(picks)) if (n > 0) s = putCounters(s, ev, to, k, n, ctx.controller);
     return { s };
   },
 
@@ -1115,7 +1115,7 @@ const HANDLERS: Record<string, Handler> = {
     const had = (maybeObj(s, from) ?? pmapGet(s.lastKnown, from))?.counters ?? {};
     for (const r of refsOf(s, ctx, a.on)) {
       if ("o" in r && maybeObj(s, r.o)?.zone !== "battlefield") continue;
-      for (const [k, n] of Object.entries(had)) if (n > 0) s = putCounters(s, ev, r, k, n);
+      for (const [k, n] of Object.entries(had)) if (n > 0) s = putCounters(s, ev, r, k, n, ctx.controller);
     }
     return { s };
   },
@@ -1123,7 +1123,7 @@ const HANDLERS: Record<string, Handler> = {
   // engine 0.19.0: "double the number of each kind of counter on [them]": put as many more of each kind
   doubleCounters(s0, ev, ctx, a) {
     let s = s0;
-    for (const id of onField(s, objectsArg(s, ctx, a))) for (const [k, n] of Object.entries(obj(s, id).counters)) if (n > 0 && maybeObj(s, id)) s = putCounters(s, ev, { o: id }, k, n);
+    for (const id of onField(s, objectsArg(s, ctx, a))) for (const [k, n] of Object.entries(obj(s, id).counters)) if (n > 0 && maybeObj(s, id)) s = putCounters(s, ev, { o: id }, k, n, ctx.controller);
     return { s };
   },
 
@@ -1389,6 +1389,13 @@ const HANDLERS: Record<string, Handler> = {
       if (!("modes" in answer) || answer.modes.length !== 1 || !Number.isInteger(answer.modes[0]) || answer.modes[0] < 0 || answer.modes[0] >= words.length) return `choose one of ${words.join(", ")} (modes: [index])`;
       const w = words[answer.modes[0]];
       return { ...rememberChoice(s, ctx, { option: w }), bind: { [a.as]: w } };
+    }
+    if (a.cardName) {
+      // 201.3 (engine 0.26.0): "choose a card name": the name of a card (the screen offers real card names; the
+      // engine takes any name, since cards outside the game can be named too)
+      if (!answer) return { s, ask: { decision: decision({ seat, kind: "chooseCardName", prompt: a.prompt ?? "Choose a card name", default: { cardName: s.zones.library[seat].length ? obj(s, s.zones.library[seat][0]).def.faces[0].name : "Island" } }), data: null } };
+      if (!("cardName" in answer) || typeof answer.cardName !== "string" || !answer.cardName.trim()) return `choose a card name, like { cardName: "Island" }`;
+      return { s, bind: { [a.as]: answer.cardName.trim() } };
     }
     if (a.creatureType) {
       // 205.3m: any one creature type; 607.2d: the source remembers it for "the chosen type"
@@ -1807,7 +1814,7 @@ HANDLERS.grantPermission = (s, ev, ctx, a) => {
   const ids = liveIds(s, refsOf(s, ctx, a.objects));
   if (!ids.length) return { s };
   const player = seatOf(s, ctx, a.player) ?? ctx.controller;
-  const permission: JsonObject = { objects: ids, what: a.what ?? "cards", player, ...(a.free ? { free: true } : {}), ...(a.anyColor ? { anyColor: true } : {}) };
+  const permission: JsonObject = { objects: ids, what: a.what ?? "cards", player, ...(a.free ? { free: true } : {}), ...(a.anyColor ? { anyColor: true } : {}), ...(a.anyType ? { anyType: true } : {}) };
   return { s: addEffect(s, ev, ruleEffectFrom(s, ctx, { permission }, a.duration ?? "endOfTurn")) };
 };
 
@@ -1895,6 +1902,10 @@ HANDLERS.multiplyCount = (s, ev, ctx, a) => editEvent(s, ctx, (e) => ({ event: s
 
 // 614.1a: "that many plus one ... instead" (Hardened Scales).
 HANDLERS.addCount = (s, ev, ctx, a) => editEvent(s, ctx, (e) => ({ event: scaled(e, (n) => Math.max(0, n + numberOf(s, ctx, a.amount))) ?? e }));
+
+// 614.1a (engine 0.26.0): "half that many ..., rounded down, instead" (Vorinclex): the event's number becomes `amount`
+// (the pattern's `as: { amount }` binds the number it would have been).
+HANDLERS.setCount = (s, ev, ctx, a) => editEvent(s, ctx, (e) => ({ event: scaled(e, () => Math.max(0, numberOf(s, ctx, a.amount))) ?? e }));
 
 // 614.1a (engine 0.16.0): "that many 4/4 Angel tokens are created instead" (Divine Visitation): the tokens that fit
 // `only` (all of them without it) become the given token, in the same numbers.
@@ -2327,6 +2338,12 @@ HANDLERS.ruleEffect = (s, ev, ctx, a) => {
     const seat = seatOf(s, ctx, rule.cantCastSpells);
     if (seat === undefined || seat === null) return { s };
     rule.cantCastSpells = seat;
+  }
+  // engine 0.26.0 (508.1d): mustAttack's attackPlayer ("attacks that opponent this turn if able") becomes that seat
+  if (typeof rule.attackPlayer === "string") {
+    const seat = seatOf(s, ctx, rule.attackPlayer);
+    if (seat === undefined || seat === null) return { s };
+    rule.attackPlayer = seat;
   }
   return { s: addEffect(s, ev, ruleEffectFrom(s, ctx, rule, duration)) };
 };

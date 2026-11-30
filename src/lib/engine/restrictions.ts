@@ -116,6 +116,20 @@ export function attackRequirements(s: GameState, candidates: ObjectId[]): Map<Ob
   return out;
 }
 
+/**
+ * 508.1d (engine 0.26.0): "attacks that player this turn if able" (encore, 702.141a): rule { mustAttack, attackPlayer }
+ * names the player each of those creatures must attack when it can.
+ */
+export function attackPlayerRequirements(s: GameState, candidates: ObjectId[]): Map<ObjectId, Seat> {
+  const out = new Map<ObjectId, Seat>();
+  if (!anyRule(s, "attackPlayer")) return out;
+  for (const r of rulesInForce(s)) {
+    if (r.rule.mustAttack === undefined || typeof r.rule.attackPlayer !== "number") continue;
+    for (const id of ruleObjects(s, r, r.rule.mustAttack)) if (candidates.includes(id)) out.set(id, r.rule.attackPlayer);
+  }
+  return out;
+}
+
 /** 509.1b: may `blocker` block `attacker`, as far as rule effects go? ("can't block", "can't be blocked", Champion of Lambholt) */
 export function blockAllowed(s: GameState, blocker: ObjectId, attacker: ObjectId): boolean {
   if (!anyRule(s, "cantBlock") && !anyRule(s, "cantAttackOrBlock") && !anyRule(s, "cantBeBlocked")) return true;

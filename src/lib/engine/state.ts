@@ -148,7 +148,9 @@ export function placeObject(s0: GameState, ev: GameEvent[], id: ObjectId, to: Zo
 
   const toSeat = zoneSeat(moved);
   const list = zoneList(s, to, toSeat);
-  s = withZoneList(s, to, toSeat, opts.bottom ? [newId, ...list] : [...list, newId]);
+  // 401.7 (engine 0.26.0): Nth from the top; a library with fewer than N - 1 cards gets it on the bottom
+  const at = opts.fromTop !== undefined && to === "library" ? Math.max(0, list.length - (opts.fromTop - 1)) : opts.bottom ? 0 : list.length;
+  s = withZoneList(s, to, toSeat, [...list.slice(0, at), newId, ...list.slice(at)]);
   ev.push({ type: "zoneChange", card: o.cardId, oldId: id, newId, from: o.zone, to, owner: o.owner });
   return [s, newId];
 }

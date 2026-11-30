@@ -220,6 +220,8 @@ export type Activatable = {
   levelUp?: number;
   /** engine 0.18.0: the second ability of a keyword that has two (reconfigure's unattach). */
   part?: number;
+  /** engine 0.26.0: a boast ability (702.142a): only if this creature attacked this turn, once a turn (twice with boastTwice). */
+  boast?: boolean;
 };
 
 /** Activated abilities among an object's abilities after layers (`chars(s, id).abilities`), in order. */
@@ -285,6 +287,9 @@ function toActivatable(a: Ability, def: CardDef, face: number, index: number): A
           ]
         : [{ draw: 1 }];
       return { ...base, kind: "activated", zone: "hand", parts: [...costParts(a.cost), { discard: { object: "self" } }], effect, sorcery: false, oncePerTurn: false, from: "cycling" };
+    } else if (k === "boast") {
+      // 702.142a: "[Cost]: [Effect]. Activate only if this creature attacked this turn and only once each turn."
+      return { ...base, kind: "activated", zone: "battlefield", parts: costParts(a.cost), targets: a.targets, effect: (a.effect as Step[]) ?? [], sorcery: false, oncePerTurn: false, boast: true, from: "boast" };
     } else if (k === "equip") {
       // 702.6a: "[Cost]: Attach to target creature you control. Equip only as a sorcery."
       return {
@@ -312,6 +317,33 @@ function toActivatable(a: Ability, def: CardDef, face: number, index: number): A
         sorcery: true,
         oncePerTurn: false,
         from: "eternalize",
+      };
+    } else if (k === "encore") {
+      // 702.141a (engine 0.26.0): "[Cost], Exile this card from your graveyard: For each opponent, create a token
+      // that's a copy of this card that attacks that opponent this turn if able. The tokens gain haste. Sacrifice
+      // them at the beginning of the next end step. Activate only as a sorcery."
+      return {
+        ...base,
+        kind: "activated",
+        zone: "graveyard",
+        parts: [...costParts(a.cost), { exile: { object: "self" } }],
+        effect: [
+          {
+            forEach: {
+              player: "opponent",
+              as: "encoreFoe",
+              do: [
+                { copy: { object: "$paidExiled", as: "encoreToken" } },
+                { continuous: { layer: "6", affects: "$encoreToken", do: { gainAbility: { keyword: "haste" } } } },
+                { ruleEffect: { mustAttack: "$encoreToken", attackPlayer: "$encoreFoe", duration: "endOfTurn" } },
+                { delayed: { when: { event: "beginStep", step: "end" }, effect: [{ sacrifice: "$encoreToken" }] } },
+              ],
+            },
+          },
+        ],
+        sorcery: true,
+        oncePerTurn: false,
+        from: "encore",
       };
     } else if (k === "crew") {
       // 702.122a: "Tap any number of untapped creatures you control with total power N or more: This Vehicle

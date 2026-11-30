@@ -12,7 +12,7 @@ import { apnap, selectAll, test } from "./lang/eval";
 import type { Json } from "./lang/script-types";
 import { exertObject } from "./exert";
 import { dealDamage, protectedFrom } from "./lang/run";
-import { attackCountRefusal, attackLimits, attackRequirements, attackTargetForbidden, attackTax, blockAllowed, blockersLeft, restricted } from "./restrictions";
+import { attackCountRefusal, attackLimits, attackPlayerRequirements, attackRequirements, attackTargetForbidden, attackTax, blockAllowed, blockersLeft, restricted } from "./restrictions";
 import { phyrexianCount, withPhyrexianLife } from "./mana";
 import { payCostNow } from "./lang/run";
 import { RULES } from "./rules-refs";
@@ -83,8 +83,9 @@ export function beginDeclareAttackers(s0: GameState, ev: GameEvent[], then: Then
   // 508.1d: a requirement never makes a player pay an attack cost, so the default leaves out taxed attacks
   // engine 0.24.0 (508.1c): nor a target it can't attack ("can't attack its owner")
   const free = (attacker: ObjectId) => refs.filter((r) => !attackTax(s, [{ attacker, target: r }]) && !attackTargetForbidden(s, attacker, r));
+  const toPlayer = attackPlayerRequirements(s, candidates);
   const attacks = [...must]
-    .map(([attacker, avoid]) => ({ attacker, target: free(attacker).find((r) => !avoid.includes(defenderSeat(s, r))) ?? free(attacker)[0] }))
+    .map(([attacker, avoid]) => ({ attacker, target: free(attacker).find((r) => "p" in r && r.p === toPlayer.get(attacker)) ?? free(attacker).find((r) => !avoid.includes(defenderSeat(s, r))) ?? free(attacker)[0] }))
     .filter((a) => a.target !== undefined);
   return ask(s, {
     seat: s.turn.activeSeat,
@@ -136,6 +137,11 @@ export function answerAttackers(s0: GameState, ev: GameEvent[], d: Decision, cho
     }
     // 701.15b: a goaded creature attacks a player other than the goading player if able
     if (avoid.includes(defenderSeat(s0, a.target)) && untaxed(id).some((r) => !avoid.includes(defenderSeat(s0, r)))) return `${name} is goaded: it attacks a player other than the one who goaded it, if able (701.15b)`;
+  }
+  // engine 0.26.0 (508.1d): "attacks that player this turn if able" (encore, 702.141a)
+  for (const [id, p] of attackPlayerRequirements(s0, [...legal])) {
+    const a = attacks.find((x) => x.attacker === id);
+    if (a && !("p" in a.target && a.target.p === p) && untaxed(id).some((r) => "p" in r && r.p === p)) return `${chars(s0, id).name} attacks player ${p + 1} this turn if able (508.1d)`;
   }
   let s: GameState = { ...s0, pendingDecision: null };
   // 508.1g-i: the total attack cost is locked in, then paid (mana from the pool first, then auto-pay; each

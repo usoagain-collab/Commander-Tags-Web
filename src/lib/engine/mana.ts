@@ -86,6 +86,12 @@ export function anyColorCost(p: ParsedCost): ParsedCost {
   return { ...p, generic: generic + p.hybrid.length, symbols, hybrid: [] };
 }
 
+/** 609.4b (engine 0.26.0): "mana of any type can be spent": every symbol, {C} included, can be paid by any mana. */
+export function anyTypeCost(p: ParsedCost): ParsedCost {
+  const c = anyColorCost(p);
+  return { ...c, generic: c.generic + c.symbols.C, symbols: { ...c.symbols, C: 0 } };
+}
+
 export function isFreeCost(p: ParsedCost): boolean {
   return p.generic === 0 && p.hybrid.length === 0 && Object.values(p.symbols).every((n) => n === 0);
 }
