@@ -12,13 +12,13 @@ None.
 None.
 
 
-## Same ability written in 3+ scripts (101)
+## Same ability written in 3+ scripts (102)
 
-- **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 164 cards: Adagia, Windswept Bastion, Arcane Sanctum, Arid Archway, Azorius Chancery, Azorius Guildgate, Bala Ged Recovery // Bala Ged Sanctuary, Barren Moor, Bloodfell Caves, Bloodsoaked Insight // Sanguine Morass, Blossoming Sands, Bojuka Bog, Boros Garrison, …
+- **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 169 cards: Adagia, Windswept Bastion, Arcane Sanctum, Arid Archway, Azorius Chancery, Azorius Guildgate, Bala Ged Recovery // Bala Ged Sanctuary, Barren Moor, Bloodfell Caves, Bloodsoaked Insight // Sanguine Morass, Blossoming Sands, Bojuka Bog, Boros Garrison, …
   - `{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":{"enterTapped":true}}`
-- **{"add":{"anyColor":1},"cost":"tap","kind":"mana"}** in 26 cards: Arbor Adherent, Bender's Waterskin, Birds of Paradise, Bugenhagen, Wise Elder, Chromatic Lantern, City of Brass, Darksteel Ingot, Decanter of Endless Water, Dragon's Hoard, Dragonstorm Globe, Esika, God of the Tree // The Prismatic Bridge, Firdoch Core, …
+- **{"add":{"anyColor":1},"cost":"tap","kind":"mana"}** in 28 cards: Arbor Adherent, Bender's Waterskin, Birds of Paradise, Bugenhagen, Wise Elder, Chromatic Lantern, City of Brass, Darksteel Ingot, Decanter of Endless Water, Dragon's Hoard, Dragonstorm Globe, Elvish Harbinger, Esika, God of the Tree // The Prismatic Bridge, …
   - `{"add":{"anyColor":1},"cost":"tap","kind":"mana"}`
-- **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 20 cards: Bloodline Pretender, Cavern of Souls, Chronicle of Victory, Collective Inferno, Cover of Darkness, Door of Destinies, Herald's Horn, Kindred Discovery, Molten Echoes, Morophon, the Boundless, Patchwork Banner, Realmwalker, …
+- **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 21 cards: Bloodline Pretender, Cavern of Souls, Chronicle of Victory, Collective Inferno, Cover of Darkness, Door of Destinies, Gathering Stone, Herald's Horn, Kindred Discovery, Molten Echoes, Morophon, the Boundless, Patchwork Banner, …
   - `{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":[{"choose":{"as":"t","creatureType":true}}]}`
 - **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 16 cards: Agadeem's Awakening // Agadeem, the Undercrypt, Boggart Trawler // Boggart Bog, Bridgeworks Battle // Tanglespan Bridgeworks, Disciple of Freyalise // Garden of Freyalise, Emeria's Call // Emeria, Shattered Skyclave, Fell the Profane // Fell Mire, Hydroelectric Specimen // Hydroelectric Laboratory, Pinnacle Monk // Mystic Peak, Razorgrass Ambush // Razorgrass Field, Sea Gate Restoration // Sea Gate, Reborn, Shatterskull Smashing // Shatterskull, the Hammer Pass, Sink into Stupor // Soporific Springs, …
   - `{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":[{"unless":{"pay":{"payLife":3},"player":"you","then":[{"enterTapped":true}]}}]}`
@@ -48,6 +48,8 @@ None.
   - `{"add":{"oneOf":["R","W"]},"cost":"tap","kind":"mana"}`
 - **{"add":{"oneOf":["U","B"]},"cost":"tap","kind":"mana"}** in 10 cards: Choked Estuary, Darkslick Shores, Dimir Guildgate, Dismal Backwater, Drowned Catacomb, Mistvault Bridge, Morphic Pool, Shipwreck Marsh, Temple of Deceit, Waterlogged Teachings // Inundated Archive
   - `{"add":{"oneOf":["U","B"]},"cost":"tap","kind":"mana"}`
+- **{"add":{"oneOf":["W","B"]},"cost":"tap","kind":"mana"}** in 10 cards: Concealed Courtyard, Glasswing Grace // Age-Graced Chapel, Goldmire Bridge, Isolated Chapel, Orzhov Guildgate, Scoured Barrens, Shattered Sanctum, Shineshadow Snarl, Temple of Silence, Vault of Champions
+  - `{"add":{"oneOf":["W","B"]},"cost":"tap","kind":"mana"}`
 - **{"cost":["{1}","tap",{"sacrifice":{"object":"self"}}],"effect":[{"draw":1}],"kin** in 10 cards: Fiery Islet, Horizon Canopy, Horizon of Progress, Mind Stone, Nurturing Peatland, Silent Clearing, Soul-Guide Lantern, Sunbaked Canyon, Vexing Bauble, Waterlogged Grove
   - `{"cost":["{1}","tap",{"sacrifice":{"object":"self"}}],"effect":[{"draw":1}],"kind":"activated"}`
 - **{"effects":[{"ruleEffect":{"lookAtTop":"you"}}],"kind":"static"}** in 10 cards: Augur of Autumn, Bolas's Citadel, Crystal Skull, Isu Spyglass, Eladamri, Korvecdal, Elven Chorus, Mystic Forge, One with the Multiverse, Realmwalker, The Reality Chip, Traveling Chocobo
@@ -56,12 +58,12 @@ None.
   - `{"if":{"compare":[{"count":{"controller":"you","other":true,"type":"land"}},"<",2]},"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":{"enterTapped":true}}`
 - **{"if":{"compare":[{"count":{"controller":"you","other":true,"type":"land"}},">",** in 10 cards: Blackcleave Cliffs, Blooming Marsh, Botanical Sanctum, Concealed Courtyard, Copperline Gorge, Darkslick Shores, Inspiring Vantage, Razorverge Thicket, Seachrome Coast, Spirebluff Canal
   - `{"if":{"compare":[{"count":{"controller":"you","other":true,"type":"land"}},">",2]},"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":{"enterTapped":true}}`
+- **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 10 cards: Benevolent Hydra, Goldvein Hydra, Hangarback Walker, Jacked Rabbit, Primordial Hydra, Steelbane Hydra, Stonecoil Serpent, The Goose Mother, Voracious Hydra, Walking Ballista
+  - `{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":{"enterWithCounters":{"amount":{"x":true},"kind":"+1/+1"}}}`
 - **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 10 cards: Blood Crypt, Breeding Pool, Godless Shrine, Hallowed Fountain, Overgrown Tomb, Sacred Foundry, Steam Vents, Stomping Ground, Temple Garden, Watery Grave
   - `{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":[{"unless":{"pay":{"payLife":2},"player":"you","then":[{"enterTapped":true}]}}]}`
 - **{"add":{"oneOf":["U","R"]},"cost":"tap","kind":"mana"}** in 9 cards: Frostboil Snarl, Izzet Guildgate, Silverbluff Bridge, Spirebluff Canal, Stormcarved Coast, Sulfur Falls, Swiftwater Cliffs, Temple of Epiphany, Training Center
   - `{"add":{"oneOf":["U","R"]},"cost":"tap","kind":"mana"}`
-- **{"add":{"oneOf":["W","B"]},"cost":"tap","kind":"mana"}** in 9 cards: Concealed Courtyard, Goldmire Bridge, Isolated Chapel, Orzhov Guildgate, Scoured Barrens, Shattered Sanctum, Shineshadow Snarl, Temple of Silence, Vault of Champions
-  - `{"add":{"oneOf":["W","B"]},"cost":"tap","kind":"mana"}`
 - **{"add":{"oneOf":["W","U"]},"cost":"tap","kind":"mana"}** in 9 cards: Azorius Guildgate, Deserted Beach, Glacial Fortress, Port Town, Razortide Bridge, Sea of Clouds, Seachrome Coast, Temple of Enlightenment, Tranquil Cove
   - `{"add":{"oneOf":["W","U"]},"cost":"tap","kind":"mana"}`
 - **{"effects":[{"ruleEffect":{"additionalLands":1}}],"kind":"static"}** in 9 cards: Aesi, Tyrant of Gyre Strait, Case of the Locked Hothouse, Exploration, Icetill Explorer, Loot, Exuberant Explorer, Mina and Denn, Wildborn, Oracle of Mul Daya, The Gitrog Monster, Wayward Swordtooth
@@ -72,20 +74,24 @@ None.
   - `{"effect":[{"choose":{"as":"back","count":1,"prompt":"Return a land you control to its owner's hand","select":{"controller":"you","type":"land"}}},{"bounce":"$back"}],"kind":"triggered","when":{"event":"enters","object":"self"}}`
 - **{"effect":[{"draw":2}],"kind":"spell"}** in 8 cards: Corrupted Conviction, Demand Answers, Laughing Mad, Quick Study, Thoughtcast, Thrill of Possibility, Tormenting Voice, Village Rites
   - `{"effect":[{"draw":2}],"kind":"spell"}`
+- **{"effects":[{"costReduction":{"amount":1,"select":{"type":["instant","sorcery"]}** in 8 cards: Archmage of Runes, Baral, Chief of Compliance, Case of the Ransacked Lab, Goblin Electromancer, Haughty Djinn, Mocking Sprite, Stormcatch Mentor, Thunderclap Drake
+  - `{"effects":[{"costReduction":{"amount":1,"select":{"type":["instant","sorcery"]}}}],"kind":"static"}`
+- **{"effects":[{"ruleEffect":{"cantBeBlocked":"self"}}],"kind":"static"}** in 8 cards: Invisible Stalker, Mist-Cloaked Herald, Secret Tunnel, Shoreline Looter, Silent Hallcreeper, Slither Blade, The Mindskinner, Triton Shorestalker
+  - `{"effects":[{"ruleEffect":{"cantBeBlocked":"self"}}],"kind":"static"}`
 - **{"if":{"compare":[{"count":{"controller":"you","supertype":"basic","type":"land"** in 8 cards: Canopy Vista, Cinder Glade, Eclipsed Steppe, Prairie Stream, Scorched Geyser, Smoldering Marsh, Sodden Verdure, Sunken Hollow
   - `{"if":{"compare":[{"count":{"controller":"you","supertype":"basic","type":"land"}},"<",2]},"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":{"enterTapped":true}}`
 - **{"if":{"compare":[{"count":{"kind":"player","player":"opponent"}},"<",2]},"kind"** in 8 cards: Luxury Suite, Morphic Pool, Rejuvenating Springs, Sea of Clouds, Spectator Seating, Training Center, Undergrowth Stadium, Vault of Champions
   - `{"if":{"compare":[{"count":{"kind":"player","player":"opponent"}},"<",2]},"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":{"enterTapped":true}}`
-- **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 8 cards: Goldvein Hydra, Hangarback Walker, Jacked Rabbit, Primordial Hydra, Steelbane Hydra, Stonecoil Serpent, Voracious Hydra, Walking Ballista
-  - `{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":{"enterWithCounters":{"amount":{"x":true},"kind":"+1/+1"}}}`
 - **{"additional":{"discard":{"select":{"kind":"card"}}},"kind":"cost"}** in 7 cards: Big Score, Laughing Mad, Pirate's Pillage, Seize the Spoils, Thrill of Possibility, Tormenting Voice, Unexpected Windfall
   - `{"additional":{"discard":{"select":{"kind":"card"}}},"kind":"cost"}`
-- **{"effects":[{"ruleEffect":{"cantBeBlocked":"self"}}],"kind":"static"}** in 7 cards: Invisible Stalker, Mist-Cloaked Herald, Secret Tunnel, Silent Hallcreeper, Slither Blade, The Mindskinner, Triton Shorestalker
-  - `{"effects":[{"ruleEffect":{"cantBeBlocked":"self"}}],"kind":"static"}`
 - **{"kind":"replacement","replaces":{"controller":"you","event":"createTokens"},"wi** in 7 cards: Adrix and Nev, Twincasters, Anointed Procession, Doubling Season, Elspeth, Storm Slayer, Exalted Sunborn, Mondrak, Glory Dominus, Parallel Lives
   - `{"kind":"replacement","replaces":{"controller":"you","event":"createTokens"},"with":{"multiplyCount":2}}`
-- **{"effects":[{"costReduction":{"amount":1,"select":{"type":["instant","sorcery"]}** in 6 cards: Archmage of Runes, Baral, Chief of Compliance, Goblin Electromancer, Haughty Djinn, Stormcatch Mentor, Thunderclap Drake
-  - `{"effects":[{"costReduction":{"amount":1,"select":{"type":["instant","sorcery"]}}}],"kind":"static"}`
+- **{"add":{"oneOf":["chosen"]},"cost":"tap","kind":"mana"}** in 6 cards: Coldsteel Heart, Crossroads Village, Heraldic Banner, Temple of the Dragon Queen, Uncharted Haven, Valgavoth's Lair
+  - `{"add":{"oneOf":["chosen"]},"cost":"tap","kind":"mana"}`
+- **{"do":{"setBasePT":[{"count":{"controller":"you","type":"land"}},{"count":{"cont** in 6 cards: Ashaya, Soul of the Wild, Beanstalk Giant // Fertile Footsteps, Cultivator Colossus, Greensleeves, Maro-Sorcerer, Lumra, Bellow of the Woods, Ulvenwald Hydra
+  - `{"do":{"setBasePT":[{"count":{"controller":"you","type":"land"}},{"count":{"controller":"you","type":"land"}}]},"kind":"cda"}`
+- **{"effect":[{"gainLife":1}],"kind":"triggered","when":{"event":"enters","object":** in 6 cards: Daxos, Blessed by the Sun, Dazzling Angel, Elas il-Kor, Sadistic Pilgrim, Hinterland Sanctifier, Prosperous Innkeeper, Virulent Emissary
+  - `{"effect":[{"gainLife":1}],"kind":"triggered","when":{"event":"enters","object":{"controller":"you","other":true,"type":"creature"}}}`
 - **{"effects":[{"permission":{"from":"graveyard","what":"lands"}}],"kind":"static"}** in 6 cards: Ancient Greenwarden, Conduit of Worlds, Crucible of Worlds, Icetill Explorer, Ramunap Excavator, Walk-In Closet // Forgotten Cellar
   - `{"effects":[{"permission":{"from":"graveyard","what":"lands"}}],"kind":"static"}`
 - **{"effects":[{"ruleEffect":{"cantBlock":"self"}}],"kind":"static"}** in 6 cards: Bloodghast, Carrion Feeder, Forsaken Miner, Gravecrawler, Skrelv, Defector Mite, Starscape Cleric
@@ -96,20 +102,16 @@ None.
   - `{"add":"{C}","cost":"{T}","kind":"mana"}`
 - **{"add":{"anyColor":1},"cost":"{1}{T}","kind":"mana"}** in 5 cards: Abstergo Entertainment, Hidden Grotto, Prismatic Lens, Rumble Arena, Talon Gates of Madara
   - `{"add":{"anyColor":1},"cost":"{1}{T}","kind":"mana"}`
-- **{"add":{"oneOf":["chosen"]},"cost":"tap","kind":"mana"}** in 5 cards: Coldsteel Heart, Crossroads Village, Heraldic Banner, Temple of the Dragon Queen, Valgavoth's Lair
-  - `{"add":{"oneOf":["chosen"]},"cost":"tap","kind":"mana"}`
 - **{"alternative":"{0}","if":{"exists":{"commander":true,"controller":"you","zone":** in 5 cards: Deadly Rollick, Deflecting Swat, Fierce Guardianship, Flawless Maneuver, Obscuring Haze
   - `{"alternative":"{0}","if":{"exists":{"commander":true,"controller":"you","zone":"battlefield"}},"kind":"cost","name":"free"}`
-- **{"do":{"setBasePT":[{"count":{"controller":"you","type":"land"}},{"count":{"cont** in 5 cards: Ashaya, Soul of the Wild, Beanstalk Giant // Fertile Footsteps, Cultivator Colossus, Greensleeves, Maro-Sorcerer, Lumra, Bellow of the Woods
-  - `{"do":{"setBasePT":[{"count":{"controller":"you","type":"land"}},{"count":{"controller":"you","type":"land"}}]},"kind":"cda"}`
-- **{"effect":[{"gainLife":1}],"kind":"triggered","when":{"event":"enters","object":** in 5 cards: Daxos, Blessed by the Sun, Dazzling Angel, Elas il-Kor, Sadistic Pilgrim, Hinterland Sanctifier, Prosperous Innkeeper
-  - `{"effect":[{"gainLife":1}],"kind":"triggered","when":{"event":"enters","object":{"controller":"you","other":true,"type":"creature"}}}`
 - **{"effect":[{"returnToBattlefield":{"becomes":{"setTypes":["enchantment"]},"objec** in 5 cards: Enduring Courage, Enduring Curiosity, Enduring Innocence, Enduring Tenacity, Enduring Vitality
   - `{"effect":[{"returnToBattlefield":{"becomes":{"setTypes":["enchantment"]},"object":"self","underControlOf":{"ownerOf":"self"}}}],"kind":"triggered","when":{"event":"dies","object":{"self":true,"type":"creature"}}}`
 - **{"add":{"anyColor":1},"cost":["{1}","tap"],"kind":"mana"}** in 4 cards: Conduit Pylons, Crystal Grotto, Planar Nexus, The Mycosynth Gardens
   - `{"add":{"anyColor":1},"cost":["{1}","tap"],"kind":"mana"}`
 - **{"cost":["tap",{"sacrifice":{"object":"self"}}],"effect":[{"search":{"as":"found** in 4 cards: Escape Tunnel, Evolving Wilds, Terramorphic Expanse, Vibrant Cityscape
   - `{"cost":["tap",{"sacrifice":{"object":"self"}}],"effect":[{"search":{"as":"found","select":{"supertype":"basic","type":"land"}}},{"move":{"objects":"$found","tapped":true,"to":"battlefield"}},{"shuffle":"you"}],"kind":"activated"}`
+- **{"effect":[{"addCounters":{"amount":1,"kind":"+1/+1","on":"self"}}],"kind":"trig** in 4 cards: Aerith Gainsborough, Ajani's Pridemate, Elenda's Hierophant, Voice of the Blessed
+  - `{"effect":[{"addCounters":{"amount":1,"kind":"+1/+1","on":"self"}}],"kind":"triggered","when":{"change":"gain","event":"lifeChange","player":"you"}}`
 - **{"effect":[{"becomeMonarch":{"player":"you"}}],"kind":"triggered","when":{"event** in 4 cards: Court of Ambition, Court of Cunning, Court of Grace, Regal Behemoth
   - `{"effect":[{"becomeMonarch":{"player":"you"}}],"kind":"triggered","when":{"event":"enters","object":"self"}}`
 - **{"effect":[{"continuous":{"affects":"self","do":{"modifyPT":[1,1]},"duration":"e** in 4 cards: Harmonic Prodigy, Kitsa, Otterball Elite, Monastery Mentor, Stormcatch Mentor
@@ -134,6 +136,8 @@ None.
   - `{"if":{"not":{"exists":{"controller":"you","supertype":"basic","type":"land"}}},"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":{"enterTapped":true}}`
 - **{"if":{"not":{"exists":{"controller":"you","supertype":"legendary","type":"creat** in 4 cards: Barad-dûr, Minas Tirith, Mines of Moria, Rivendell
   - `{"if":{"not":{"exists":{"controller":"you","supertype":"legendary","type":"creature"}}},"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":{"enterTapped":true}}`
+- **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 4 cards: Coldsteel Heart, Crossroads Village, Uncharted Haven, Valgavoth's Lair
+  - `{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":[{"enterTapped":true},{"choose":{"as":"c","color":true}}]}`
 - **{"add":"{B}","cost":"{T}","kind":"mana"}** in 3 cards: Spymaster's Vault, Susur Secundi, Void Altar, The Soul Stone
   - `{"add":"{B}","cost":"{T}","kind":"mana"}`
 - **{"add":{"amount":{"count":{"controller":"you","type":"creature"}},"oneOf":["G"]}** in 3 cards: Circle of Dreams Druid, Gaea's Cradle, Growing Rites of Itlimoc // Itlimoc, Cradle of the Sun
@@ -146,8 +150,6 @@ None.
   - `{"add":{"anyColor":3},"cost":"tap","kind":"mana"}`
 - **{"add":{"commanderColors":true},"cost":"tap","kind":"mana"}** in 3 cards: Arcane Signet, Command Tower, Commander's Sphere
   - `{"add":{"commanderColors":true},"cost":"tap","kind":"mana"}`
-- **{"effect":[{"addCounters":{"amount":1,"kind":"+1/+1","on":"self"}}],"kind":"trig** in 3 cards: Aerith Gainsborough, Ajani's Pridemate, Elenda's Hierophant
-  - `{"effect":[{"addCounters":{"amount":1,"kind":"+1/+1","on":"self"}}],"kind":"triggered","when":{"change":"gain","event":"lifeChange","player":"you"}}`
 - **{"effect":[{"addMana":{"mana":{"produced":true}}}],"kind":"triggered","when":{"e** in 3 cards: Mirari's Wake, Vorinclex, Voice of Hunger, Zendikar Resurgent
   - `{"effect":[{"addMana":{"mana":{"produced":true}}}],"kind":"triggered","when":{"event":"tapForMana","object":{"controller":"you","type":"land"}}}`
 - **{"effect":[{"choose":{"as":"l","count":1,"prompt":"Return a land you control to ** in 3 cards: Boros Garrison, Rakdos Carnarium, Selesnya Sanctuary
@@ -180,6 +182,8 @@ None.
   - `{"effect":[{"returnToBattlefield":{"object":{"follow":"$o","to":"graveyard"},"tapped":true,"transformed":true,"underControlOf":{"ownerOf":"$o"}}}],"kind":"triggered","when":{"as":{"object":"o"},"event":"dies","object":"self"}}`
 - **{"effect":[{"sacrifice":{"select":{"linked":"animated","zone":"battlefield"}}}],** in 3 cards: Animate Dead, Dance of the Dead, Necromancy
   - `{"effect":[{"sacrifice":{"select":{"linked":"animated","zone":"battlefield"}}}],"kind":"triggered","when":{"event":"zoneChange","from":"battlefield","object":"self"}}`
+- **{"effect":[{"unless":{"pay":"{1}","player":{"controllerOf":"$t"},"then":[{"count** in 3 cards: Daze, Jwari Disruption // Jwari Ruins, Mana Tithe
+  - `{"effect":[{"unless":{"pay":"{1}","player":{"controllerOf":"$t"},"then":[{"counter":"$t"}]}}],"kind":"spell","targets":[{"select":{"kind":"spell"}}]}`
 - **{"effects":[{"continuous":{"affects":"self","do":{"addSubtypes":{"chosenType":tr** in 3 cards: Adaptive Automaton, Metallic Mimic, Roaming Throne
   - `{"effects":[{"continuous":{"affects":"self","do":{"addSubtypes":{"chosenType":true}},"layer":"4"}}],"kind":"static"}`
 - **{"effects":[{"continuous":{"affects":{"attachedTo":"self"},"do":{"gainAbility":[** in 3 cards: Fireshrieker, Genji Glove, Lizard Blades
@@ -208,8 +212,6 @@ None.
   - `{"kind":"replacement","replaces":{"change":"gain","event":"lifeChange","player":"you"},"with":{"multiplyCount":2}}`
 - **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 3 cards: Adaptive Automaton, Icon of Ancestry, Metallic Mimic
   - `{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":[{"choose":{"as":"type","creatureType":true}}]}`
-- **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 3 cards: Coldsteel Heart, Crossroads Village, Valgavoth's Lair
-  - `{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":[{"enterTapped":true},{"choose":{"as":"c","color":true}}]}`
 - **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 3 cards: Llanowar Reborn, Mossborn Hydra, Scholar of New Horizons
   - `{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":{"enterWithCounters":{"amount":1,"kind":"+1/+1"}}}`
 - **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 3 cards: Genesis Hydra, Hydroid Krasis, Mikaeus, the Lunarch
