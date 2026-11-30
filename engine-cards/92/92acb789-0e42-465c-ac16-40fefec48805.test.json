@@ -1,0 +1,220 @@
+{
+  "card": "92acb789-0e42-465c-ac16-40fefec48805",
+  "name": "Llanowar Reborn",
+  "tests": [
+    {
+      "name": "Llanowar Reborn enters tapped with a +1/+1 counter (graft 1)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Llanowar Reborn"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Llanowar Reborn"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Llanowar Reborn"
+        },
+        {
+          "counters": "Llanowar Reborn",
+          "kind": "+1/+1",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Llanowar Reborn entered tapped, next turn taps for {G}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Llanowar Reborn"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Llanowar Reborn"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Llanowar Reborn"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Llanowar Reborn graft: a creature enters, move the counter onto it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              {
+                "card": "Llanowar Reborn",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Llanowar Reborn",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Llanowar Reborn graft: declining keeps the counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              {
+                "card": "Llanowar Reborn",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "counters": "Llanowar Reborn",
+          "kind": "+1/+1",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Llanowar Reborn graft: with no counter on it, nothing triggers (702.58a)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Llanowar Reborn",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

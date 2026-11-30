@@ -1,0 +1,374 @@
+{
+  "card": "295fe873-ecb5-4d5e-a73c-3af6c478afc5",
+  "name": "Perch Protection",
+  "tests": [
+    {
+      "name": "Perch Protection without the gift: four 2/2 blue flying Birds, the card is exiled, no extra turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Perch Protection"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Perch Protection"
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo",
+              "purpose": "gift"
+            }
+          ]
+        },
+        {
+          "yes": false
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Bird"
+              ],
+              "count": 10
+            },
+            {
+              "chars": "Bird",
+              "power": 2,
+              "toughness": 2,
+              "colors": [
+                "U"
+              ],
+              "types": [
+                "Creature"
+              ],
+              "subtypes": [
+                "Bird"
+              ]
+            },
+            {
+              "keywords": "Bird",
+              "has": [
+                "flying"
+              ]
+            },
+            {
+              "phasedOut": "Plains",
+              "is": false
+            },
+            {
+              "zone": "exile",
+              "has": [
+                "Perch Protection"
+              ]
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "lacks": [
+                "Perch Protection"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 1,
+                "number": 2
+              }
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "turn": {
+            "seat": 0,
+            "number": 3
+          }
+        }
+      ]
+    },
+    {
+      "name": "Perch Protection with the gift: seat 1 takes an extra turn, all of seat 0's permanents (Birds too) phase out and phase back in on seat 0's next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Perch Protection"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Perch Protection"
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "phasedOut": "Grizzly Bears"
+            },
+            {
+              "phasedOut": "Bird"
+            },
+            {
+              "phasedOut": "Plains"
+            },
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "count": 0
+            },
+            {
+              "zone": "exile",
+              "has": [
+                "Perch Protection"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 1,
+                "number": 2
+              }
+            },
+            {
+              "phasedOut": "Grizzly Bears"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "turn": {
+            "seat": 0,
+            "number": 4
+          }
+        },
+        {
+          "phasedOut": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Bird"
+          ],
+          "count": 11
+        }
+      ]
+    },
+    {
+      "name": "Perch Protection with the gift: until seat 0's next turn seat 0 has protection from everything (Lightning Bolt can't target seat 0)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Perch Protection"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Perch Protection"
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Lightning Bolt",
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "player:1"
+          ],
+          "notChoices": [
+            "player:0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Perch Protection with the gift: seat 0's life total can't change (Gray Merchant's drain takes nothing)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Perch Protection"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "hand": [
+              "Gray Merchant of Asphodel"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Perch Protection"
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Gray Merchant of Asphodel",
+          "seat": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Gray Merchant of Asphodel"
+          ]
+        }
+      ]
+    }
+  ]
+}

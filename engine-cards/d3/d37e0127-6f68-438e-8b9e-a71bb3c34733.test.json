@@ -1,0 +1,220 @@
+{
+  "card": "d37e0127-6f68-438e-8b9e-a71bb3c34733",
+  "name": "Forsaken Miner",
+  "tests": [
+    {
+      "name": "Forsaken Miner: you commit a crime, pay {B}, it returns from your graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Forsaken Miner"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forsaken Miner"
+          ]
+        },
+        {
+          "tapped": "Swamp"
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Forsaken Miner: declining to pay leaves it in the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Forsaken Miner"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forsaken Miner",
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "life": 37,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Forsaken Miner: targeting your own creature isn't a crime",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Swamp",
+              "Grizzly Bears"
+            ],
+            "graveyard": [
+              "Forsaken Miner"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forsaken Miner",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Forsaken Miner can't block",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forsaken Miner",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Forsaken Miner"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

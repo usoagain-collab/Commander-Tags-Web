@@ -1,0 +1,167 @@
+{
+  "card": "947a2665-2f4d-4193-8768-118f85334549",
+  "name": "Abundant Growth",
+  "tests": [
+    {
+      "name": "Abundant Growth on Island: draw a card; the Island taps for one mana of any color (red)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Abundant Growth"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Abundant Growth"
+        },
+        {
+          "targets": [
+            "Island"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "mana": "Island",
+          "ability": 1,
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Abundant Growth",
+          "to": "Island"
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "pool": {
+            "R": 1,
+            "U": 0
+          }
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Abundant Growth: enchant land only (any player's land, not a creature); on the opponent's Mountain you still draw",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Abundant Growth"
+            ],
+            "battlefield": [
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Mountain",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Abundant Growth"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Mountain",
+                "Forest"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Mountain@1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Abundant Growth",
+          "to": "Mountain"
+        },
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "handSize": 0,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Abundant Growth on Forest: its granted ability (ability 1, after the Forest's own {G}) adds black",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Forest",
+              {
+                "card": "Abundant Growth",
+                "attachedTo": "Forest"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Forest",
+          "ability": 1,
+          "color": "B"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1,
+            "G": 0
+          }
+        }
+      ]
+    }
+  ]
+}

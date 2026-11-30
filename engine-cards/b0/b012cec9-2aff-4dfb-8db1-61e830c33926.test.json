@@ -1,0 +1,257 @@
+{
+  "card": "b012cec9-2aff-4dfb-8db1-61e830c33926",
+  "name": "Two-Handed Axe // Sweeping Cleave",
+  "tests": [
+    {
+      "name": "Two-Handed Axe: equipped Hill Giant attacks -> its power doubles to 6",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hill Giant",
+              {
+                "card": "Two-Handed Axe // Sweeping Cleave",
+                "attachedTo": "Hill Giant"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Hill Giant",
+              "power": 6,
+              "toughness": 3
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sweeping Cleave (the Adventure) gives your Grizzly Bears double strike; the card waits in exile",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Two-Handed Axe // Sweeping Cleave"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Two-Handed Axe",
+          "face": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ]
+            },
+            {
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "double strike"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Two-Handed Axe"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Two-Handed Axe cast from exile after its Adventure",
+      "setup": {
+        "seats": [
+          {
+            "exile": [
+              {
+                "card": "Two-Handed Axe // Sweeping Cleave",
+                "onAdventure": true
+              }
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Two-Handed Axe",
+          "face": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Two-Handed Axe"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Two-Handed Axe: equip {1}{R} with one Mountain is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Two-Handed Axe // Sweeping Cleave",
+              "Grizzly Bears",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Two-Handed Axe",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Two-Handed Axe",
+          "to": null
+        }
+      ]
+    },
+    {
+      "name": "Two-Handed Axe: equip {1}{R} attaches it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Two-Handed Axe // Sweeping Cleave",
+              "Grizzly Bears",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Two-Handed Axe",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Two-Handed Axe",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2
+        }
+      ]
+    }
+  ]
+}

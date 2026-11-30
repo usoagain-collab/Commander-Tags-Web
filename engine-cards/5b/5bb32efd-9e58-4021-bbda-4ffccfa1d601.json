@@ -1,0 +1,81 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "5bb32efd-9e58-4021-bbda-4ffccfa1d601",
+  "name": "Druid of Purification",
+  "oracleHash": "b0142a8509b92036",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": "self"
+          },
+          "effect": [
+            {
+              "choose": {
+                "select": {
+                  "type": [
+                    "artifact",
+                    "enchantment"
+                  ],
+                  "zone": "battlefield",
+                  "not": {
+                    "controller": "you"
+                  }
+                },
+                "min": 0,
+                "max": 1,
+                "player": "you",
+                "prompt": "You may choose an artifact or enchantment Druid of Purification's controller doesn't control",
+                "as": "mine"
+              }
+            },
+            {
+              "forEach": {
+                "player": "opponents",
+                "as": "p",
+                "collect": {
+                  "c": "theirs"
+                },
+                "do": [
+                  {
+                    "choose": {
+                      "select": {
+                        "type": [
+                          "artifact",
+                          "enchantment"
+                        ],
+                        "zone": "battlefield",
+                        "not": {
+                          "controller": "you"
+                        }
+                      },
+                      "min": 0,
+                      "max": 1,
+                      "player": "$p",
+                      "prompt": "You may choose an artifact or enchantment Druid of Purification's controller doesn't control",
+                      "as": "c"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "destroy": {
+                "objects": {
+                  "union": [
+                    "$mine",
+                    "$theirs"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": "Players choose starting with this ability's controller, then the others in turn order."
+}

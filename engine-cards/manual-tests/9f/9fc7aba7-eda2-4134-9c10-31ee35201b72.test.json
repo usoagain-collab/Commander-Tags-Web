@@ -1,0 +1,215 @@
+{
+  "card": "9fc7aba7-eda2-4134-9c10-31ee35201b72",
+  "name": "Ichormoon Gauntlet",
+  "tests": [
+    {
+      "name": "Ichormoon Gauntlet: Chandra gains two loyalty abilities; [0]: proliferate adds to Chandra and Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ichormoon Gauntlet",
+              "Chandra, Torch of Defiance",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "activations": "Chandra, Torch of Defiance",
+              "is": 6
+            }
+          ]
+        },
+        {
+          "activate": "Chandra, Torch of Defiance",
+          "ability": 4
+        },
+        {
+          "check": [
+            {
+              "counters": "Chandra, Torch of Defiance",
+              "kind": "loyalty",
+              "is": 4
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Chandra, Torch of Defiance",
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Chandra, Torch of Defiance",
+          "kind": "loyalty",
+          "is": 5
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Ichormoon Gauntlet: Chandra's [-12] takes an extra turn after this one",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ichormoon Gauntlet",
+              {
+                "card": "Chandra, Torch of Defiance",
+                "counters": {
+                  "loyalty": 12
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Chandra, Torch of Defiance",
+          "ability": 5
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "turn": {
+            "seat": 0,
+            "number": 2
+          }
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Chandra, Torch of Defiance"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ichormoon Gauntlet: casting a noncreature spell (Quick Thought) puts another +1/+1 counter on target Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Ichormoon Gauntlet",
+              "Island",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "Ichormoon Gauntlet: a creature spell (Grizzly Bears) doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Ichormoon Gauntlet",
+              "Forest",
+              "Forest",
+              {
+                "card": "Hill Giant",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 1
+        }
+      ]
+    }
+  ]
+}

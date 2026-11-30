@@ -1,0 +1,102 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "ebb24fc7-dc71-4712-8c2a-b5920f78e55d",
+  "name": "Outpost Siege",
+  "oracleHash": "ab27b5cd42e80686",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "replacement",
+          "self": true,
+          "replaces": {
+            "event": "enters",
+            "object": "self"
+          },
+          "with": [
+            {
+              "choose": {
+                "option": [
+                  "Khans",
+                  "Dragons"
+                ],
+                "prompt": "Choose Khans or Dragons",
+                "as": "mode"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "upkeep",
+            "turnOf": "you"
+          },
+          "if": {
+            "chosenOption": "Khans"
+          },
+          "effect": [
+            {
+              "exile": {
+                "objects": {
+                  "topOf": {
+                    "library": "you",
+                    "count": 1
+                  }
+                },
+                "as": "ex"
+              }
+            },
+            {
+              "grantPermission": {
+                "objects": "$ex"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "zoneChange",
+            "from": "battlefield",
+            "object": {
+              "type": "creature",
+              "controller": "you"
+            }
+          },
+          "if": {
+            "chosenOption": "Dragons"
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "anyOf": [
+                  {
+                    "type": [
+                      "creature",
+                      "planeswalker",
+                      "battle"
+                    ]
+                  },
+                  {
+                    "kind": "player"
+                  }
+                ]
+              }
+            }
+          ],
+          "effect": [
+            {
+              "dealDamage": {
+                "amount": 1,
+                "to": "$t"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

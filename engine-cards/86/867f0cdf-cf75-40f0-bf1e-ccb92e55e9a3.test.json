@@ -1,0 +1,186 @@
+{
+  "card": "867f0cdf-cf75-40f0-bf1e-ccb92e55e9a3",
+  "name": "Sol Talisman",
+  "tests": [
+    {
+      "name": "Sol Talisman: {T}: add {C}{C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sol Talisman"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Sol Talisman",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sol Talisman has no mana cost: it can't be cast from the hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sol Talisman"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Sol Talisman"
+          },
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Sol Talisman: suspend 3 for {1} exiles it with three time counters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sol Talisman"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "special": "suspend",
+          "card": "Sol Talisman"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Sol Talisman"
+          ]
+        },
+        {
+          "counters": "Sol Talisman",
+          "kind": "time",
+          "is": 3
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Sol Talisman: suspend needs {1} paid",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sol Talisman"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "special": "suspend",
+            "card": "Sol Talisman"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Sol Talisman"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sol Talisman with its last time counter: cast free in your upkeep, onto the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "exile": [
+              {
+                "card": "Sol Talisman",
+                "counters": {
+                  "time": 1
+                }
+              }
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseObjects"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "upkeep"
+              }
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Sol Talisman"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Sol Talisman"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

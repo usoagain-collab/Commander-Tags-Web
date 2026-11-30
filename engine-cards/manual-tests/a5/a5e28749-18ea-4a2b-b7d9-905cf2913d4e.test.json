@@ -1,0 +1,331 @@
+{
+  "card": "a5e28749-18ea-4a2b-b7d9-905cf2913d4e",
+  "name": "Inscription of Abundance",
+  "tests": [
+    {
+      "name": "Inscription of Abundance unkicked, first mode: two +1/+1 counters on Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Inscription of Abundance"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Inscription of Abundance"
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo",
+              "purpose": "kicker"
+            }
+          ]
+        },
+        {
+          "yes": false
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "Inscription of Abundance second mode: target player gains life equal to the greatest power among creatures they control (Hill Giant 3)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Inscription of Abundance"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Inscription of Abundance"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "yes": false
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            43,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Inscription of Abundance third mode: your Hill Giant fights seat 1's Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Inscription of Abundance"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Inscription of Abundance"
+        },
+        {
+          "modes": [
+            2
+          ]
+        },
+        {
+          "yes": false
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Inscription of Abundance unkicked: two modes are refused",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Inscription of Abundance"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Inscription of Abundance"
+        },
+        {
+          "refused": {
+            "modes": [
+              0,
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Inscription of Abundance kicked, all three modes in order: Hill Giant gets two counters (5/5), you gain 5, then it fights and kills Grizzly Bears",
+      "pending": "modes are asked before kicker (601.2b order in the engine), so the mode count can't yet depend on the kicker; enable once it can",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Inscription of Abundance"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Inscription of Abundance"
+        },
+        {
+          "modes": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "yes": true
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "life": [
+            45,
+            40
+          ]
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Forest"
+        }
+      ]
+    }
+  ]
+}

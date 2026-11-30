@@ -1,0 +1,225 @@
+{
+  "card": "dd2f698c-b3b4-4dc8-9950-9be03ca7dc9e",
+  "name": "Tinder Wall",
+  "tests": [
+    {
+      "name": "Tinder Wall: sacrifice it to add {R}{R}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tinder Wall"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Tinder Wall",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 2
+          }
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Tinder Wall"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tinder Wall has defender and can't attack",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tinder Wall",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Tinder Wall",
+              "has": [
+                "defender"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {
+              "Tinder Wall": "player:1"
+            }
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Tinder Wall",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Tinder Wall blocks Grizzly Bears, then {R}, sacrifice: 2 damage to the blocked Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tinder Wall",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Tinder Wall",
+              "Grizzly Bears@1"
+            ]
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "activate": "Tinder Wall",
+          "ability": 0,
+          "seat": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears@1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Tinder Wall"
+          ]
+        },
+        {
+          "tapped": "Mountain"
+        }
+      ]
+    },
+    {
+      "name": "Tinder Wall: the damage ability with nothing blocked (main phase) can't target the opponent's Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tinder Wall",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tinder Wall",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Tinder Wall"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

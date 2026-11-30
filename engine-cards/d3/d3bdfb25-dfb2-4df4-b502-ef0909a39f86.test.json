@@ -1,0 +1,237 @@
+{
+  "card": "d3bdfb25-dfb2-4df4-b502-ef0909a39f86",
+  "name": "Cid, Freeflier Pilot",
+  "tests": [
+    {
+      "name": "Cid: Smuggler's Copter (Vehicle, {2}) costs {1}: one Plains pays",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Smuggler's Copter"
+            ],
+            "battlefield": [
+              "Cid, Freeflier Pilot",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Smuggler's Copter"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Smuggler's Copter"
+          ]
+        },
+        {
+          "tapped": "Plains"
+        }
+      ]
+    },
+    {
+      "name": "Cid: Basilisk Collar (Equipment, {1}) costs nothing; Trinket (plain artifact, {1}) isn't cheaper and can't be cast",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Basilisk Collar",
+              "Trinket"
+            ],
+            "battlefield": [
+              "Cid, Freeflier Pilot"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Basilisk Collar"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Basilisk Collar"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Trinket"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cid has flying during your turn only",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cid, Freeflier Pilot"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Cid, Freeflier Pilot",
+              "has": [
+                "flying"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Cid, Freeflier Pilot",
+          "lacks": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cid {2},{T}: returns Basilisk Collar from your graveyard to hand (Trinket and Grizzly Bears can't be targeted)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cid, Freeflier Pilot",
+              "Plains",
+              "Plains"
+            ],
+            "graveyard": [
+              "Basilisk Collar",
+              "Smuggler's Copter",
+              "Trinket",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Cid, Freeflier Pilot",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Basilisk Collar",
+                "Smuggler's Copter"
+              ],
+              "notChoices": [
+                "Trinket",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Basilisk Collar"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Basilisk Collar"
+          ]
+        },
+        {
+          "tapped": "Cid, Freeflier Pilot"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Cid: the {T} ability of a tapped Cid is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Cid, Freeflier Pilot",
+                "tapped": true
+              },
+              "Plains",
+              "Plains"
+            ],
+            "graveyard": [
+              "Basilisk Collar"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Cid, Freeflier Pilot",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Basilisk Collar"
+          ]
+        }
+      ]
+    }
+  ]
+}

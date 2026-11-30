@@ -1,0 +1,197 @@
+{
+  "card": "183954d2-7b40-4c7e-adfa-d80191ab5ad6",
+  "name": "God-Pharaoh's Statue",
+  "tests": [
+    {
+      "name": "God-Pharaoh's Statue: seat 1's Grizzly Bears costs {2} more; three Forests aren't enough",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "God-Pharaoh's Statue"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "God-Pharaoh's Statue: seat 1 pays four Forests for Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "God-Pharaoh's Statue"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Forest@1"
+        }
+      ]
+    },
+    {
+      "name": "God-Pharaoh's Statue doesn't tax its controller's spells",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "God-Pharaoh's Statue",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "God-Pharaoh's Statue: at your end step each opponent loses 1 life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "God-Pharaoh's Statue"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "God-Pharaoh's Statue: no life loss at an opponent's end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "God-Pharaoh's Statue"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

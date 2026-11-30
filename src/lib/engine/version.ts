@@ -27,4 +27,5 @@
 // 0.30.0: splice, proliferate as a replaceable event, removing counters from among permanents as a cost, where the mana spent on a spell came from, descended, discarding any number, Auras that enchant a player and attach legality, soulbond, bestow, Auras on cards in a graveyard, "as though it had flash" with a cleanup sacrifice, and Gold tokens.
 // 0.31.0: controlling another player (during their next turn, with an extra turn after, and while they search their library, with the cards they find exiled for the controller to play), secret simultaneous numbers, Rooms (doors locked and unlocked, unlocking as a special action, "when you unlock this door") and preparation cards (a prepared permanent's prepare spell copy in exile, cast by its controller).
 // 0.32.0: battles and Sieges (defense counters, a protector chosen as it enters, attacking and blocking, damage removing defense counters, the battle state-based actions, and the Siege's exile-then-cast-transformed trigger), casting a card transformed, a search of the library and/or graveyard, and assigning combat damage as though not blocked.
-export const ENGINE_VERSION = "0.32.0";
+// 0.32.1: 704.5p, a permanent that isn't an Aura, Equipment or Fortification becomes unattached.
+export const ENGINE_VERSION = "0.32.1";

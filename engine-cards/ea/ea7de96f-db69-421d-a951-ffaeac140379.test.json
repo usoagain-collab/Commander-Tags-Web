@@ -1,0 +1,141 @@
+{
+  "card": "ea7de96f-db69-421d-a951-ffaeac140379",
+  "name": "Bruenor Battlehammer",
+  "tests": [
+    {
+      "name": "Bruenor Battlehammer: a creature you control gets +2/+0 for each Equipment attached",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bruenor Battlehammer",
+              "Grizzly Bears",
+              "Hill Giant",
+              {
+                "card": "Darksteel Plate",
+                "attachedTo": "Grizzly Bears"
+              },
+              {
+                "card": "Skullclamp",
+                "attachedTo": "Hill Giant"
+              },
+              {
+                "card": "Basilisk Collar",
+                "attachedTo": "Hill Giant"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 2
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 8,
+          "toughness": 2
+        },
+        {
+          "chars": "Bruenor Battlehammer",
+          "power": 5,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Bruenor Battlehammer doesn't pump an opponent's equipped creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bruenor Battlehammer"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              {
+                "card": "Darksteel Plate",
+                "attachedTo": "Hill Giant"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Bruenor Battlehammer: the first equip this turn costs {0}, the second doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bruenor Battlehammer",
+              "Grizzly Bears",
+              "Darksteel Plate"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Darksteel Plate",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "attached": "Darksteel Plate",
+              "to": "Grizzly Bears"
+            },
+            {
+              "chars": "Grizzly Bears",
+              "power": 4
+            }
+          ]
+        },
+        {
+          "activate": "Darksteel Plate",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Bruenor Battlehammer"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Darksteel Plate",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Bruenor Battlehammer",
+          "power": 5
+        }
+      ]
+    }
+  ]
+}
