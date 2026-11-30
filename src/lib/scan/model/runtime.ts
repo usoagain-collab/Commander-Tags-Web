@@ -4,19 +4,23 @@
 // - The models run with onnxruntime-web, loaded from the jsDelivr CDN on first use (like Tesseract), on WebGPU when the
 //   phone has it, else on WebAssembly (one thread: the site isn't cross-origin isolated, which would break Scryfall
 //   pictures). Phone tests (Nov 27, 2026): fp16 on WebGPU 110-189 ms a run, on WebAssembly 209-332 ms.
-// - Files come from the public Supabase Storage bucket "scanner" (uploaded by scripts/upload-scanner.mjs) and are kept
-//   in the browser's Cache Storage, so they download once per version (about 70 MB).
+// - Files come from Cloudflare R2 (scripts/upload-scanner-r2.mjs), or the Supabase bucket "scanner" as a fallback, and
+//   are kept in the browser's Cache Storage, so they download once per version (about 50 MB since v0.1.1).
 
 import { homography, warp, type Pt } from "@/lib/scan/image";
 import { readCatalog, type Catalog } from "./catalog";
 import { cropBox, quadWidth } from "./decide";
 
-export const SCANNER_VERSION = "v0.1";
+export const SCANNER_VERSION = "v0.1.1";
 const ORT_VERSION = "1.23.2";
 const ORT_BASE = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ORT_VERSION}/dist/`;
 const CACHE = "deck-genome-scanner";
 
+// Files live on Cloudflare R2 (free egress) when NEXT_PUBLIC_SCANNER_BASE_URL is set (the bucket's public address),
+// else in the public Supabase Storage bucket "scanner" (counts toward Supabase's 5 GB a month egress).
 export function scannerBase(): string {
+  const r2 = process.env.NEXT_PUBLIC_SCANNER_BASE_URL?.replace(/\/+$/, "");
+  if (r2) return `${r2}/${SCANNER_VERSION}/`;
   return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/scanner/${SCANNER_VERSION}/`;
 }
 
