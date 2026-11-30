@@ -74,7 +74,8 @@ export const BLOCKS: BlockDef[] = [
     "701.23",
     "now",
     // 701.23: the player whose library (`player`) searches it, unless `searcher` says who else does
-    { player: f("player"), searcher: f("player"), zone: f("zone"), select: f("selector", true), min: f("number"), max: f("number"), count: f("count"), reveal: f("bool"), ...AS },
+    // engine 0.25.0: group: what the found cards must have together ("that share a land type", "with different names")
+    { player: f("player"), searcher: f("player"), zone: f("zone"), select: f("selector", true), min: f("number"), max: f("number"), count: f("count"), reveal: f("bool"), group: f("any"), ...AS },
   ),
   block("shuffle", "cards", "701.24", "now", { player: f("player") }, { shorthand: "player" }),
   block("scry", "cards", "701.22", "now", { amount: f("number", true), player: f("player") }, { shorthand: "amount" }),
@@ -86,10 +87,13 @@ export const BLOCKS: BlockDef[] = [
   block("connive", "cards", "701.50", "now", { object: f("objects", true), amount: f("number") }, { shorthand: "object", core: false }),
   // engine 0.23.0, 701.54a: "the Ring tempts you": choose your Ring-bearer, and the Ring emblem gains its next ability
   block("ringTempts", "game", "701.54", "now", { player: f("player") }, { core: false }),
+  block("becomeMonarch", "game", "726.3", "now", { player: f("player") }, { core: false }),
   // engine 0.23.0, 701.40a: "manifest the top card of your library": face down as a 2/2 creature
   block("manifest", "moving", "701.40", "now", { player: f("player"), amount: f("number"), ...AS }, { core: false }),
   // engine 0.20.0, 701.47a: "amass Orcs N"
   block("amass", "making", "701.47", "now", { subtype: f("string", true), amount: f("number", true), ...AS }, { core: false }),
+  // engine 0.25.0: "[it] explores" (Map tokens)
+  block("explore", "cards", "701.44", "now", { ...OBJ }, { shorthand: "object", oneOf: ["object", "objects"], core: false }),
   block("revealUntil", "cards", "701.20", "now", { select: f("selector", true), count: f("number"), player: f("player"), exile: f("bool"), as: f("bind"), rest: f("bind") }),
   block("putOnBottom", "cards", "401.4", "now", { ...OBJ, random: f("bool") }, { shorthand: "objects", oneOf: ["object", "objects"] }),
 
@@ -164,11 +168,13 @@ export const BLOCKS: BlockDef[] = [
   // ---- game
   block("winGame", "game", "104.2a", "now", { player: f("player") }, { shorthand: "player" }),
   block("loseGame", "game", "104.3", "now", { player: f("player") }, { shorthand: "player" }),
-  block("extraTurn", "game", "500.7", "now", { player: f("player") }, { shorthand: "player" }),
+  block("extraTurn", "game", "500.7", "now", { player: f("player"), ...AS }, { shorthand: "player" }),
   block("skipStep", "game", "614.10", "now", { step: f("string", true), player: f("player") }),
   // 500.8, 505.1a: "after this phase, there is an additional combat phase [followed by an additional main phase]"
   // 706 (engine 0.14.0): "roll a d20"; the result is bound as `as`
   block("rollDie", "game", "706.1, 706.2", "now", { sides: f("number"), player: f("player"), ...AS }, { shorthand: "sides", core: false }),
+  // engine 0.25.0: "choose 1, 2, or 3 at random" (a random number, not a die roll: 706 die-roll triggers don't see it)
+  block("randomNumber", "game", "608.2d", "now", { from: f("number", true), to: f("number", true), ...AS }, { core: false }),
   block("additionalCombat", "game", "500.8, 505.1a", "now", { main: f("bool") }, { core: false }),
 
   // ---- choices
@@ -189,6 +195,8 @@ export const BLOCKS: BlockDef[] = [
       max: f("number"),
       count: f("count"),
       ordered: f("bool"),
+      // engine 0.25.0: what the chosen objects must have together ("with total mana value 4 or less")
+      group: f("any"),
       opponent: f("bool"),
       // engine 0.24.0: "choose a player with the most life or tied for most life": one living player fitting this selector
       playerWith: f("selector"),
@@ -261,6 +269,8 @@ export const BLOCKS: BlockDef[] = [
     free: f("bool"),
     optional: f("bool"),
     gainsHaste: f("bool"),
+    // engine 0.25.0: cast for a keyword's alternative cost ("miracle")
+    via: f("string", false, ["miracle"]),
     lands: f("bool"), // engine 0.23.0 (305.2a): "play" rather than "cast": a land among them is played
     count: f("any"),
     player: f("player"),
@@ -428,6 +438,8 @@ export const KEYWORDS: Record<string, KeywordDef> = {
   }),
   // engine 0.15.0: "escaped" is the cast word { castWith: "escape" } (702.138c: "escapes with", "unless it escaped")
   escape: kw("702.138", "now", "cast it from your graveyard for its escape cost (702.138a)", { cost: f("cost", true) }),
+  // engine 0.25.0: on a split card's half (709.3)
+  aftermath: kw("702.127", "now", "this half is cast only from a graveyard (for its own cost), then exiled when it leaves the stack (702.127a)"),
   flashback: kw("702.34", "now", "cast from your graveyard for its flashback cost, then exile it", { cost: f("cost", true) }),
   cycling: kw("702.29", "now", "pay and discard it from hand: draw a card, or search (typecycling)", { cost: f("cost", true), search: f("selector") }),
   kicker: kw("702.33", "now", "optional additional cost the effect can check", { cost: f("cost", true) }),
@@ -443,6 +455,11 @@ export const KEYWORDS: Record<string, KeywordDef> = {
   warp: kw("702.185", "now", "cast it from your hand for its warp cost; then it is exiled at the next end step, and its owner may cast it from exile after this turn (702.185a)", { cost: f("cost", true) }),
   cascade: kw("702.85", "now", "a cast trigger"),
   // engine 0.16.0: offspring (an optional additional cost, like kicker, and an enters trigger), gift
+  // engine 0.25.0: { castWith: "bargained" } reads it (702.166b)
+  bargain: kw("702.166", "now", "as an additional cost you may sacrifice an artifact, enchantment, or token (702.166a)"),
+  // engine 0.25.0
+  impending: kw("702.176", "now", "alternative cost; cast that way it enters with `amount` time counters, isn't a creature while it has one, and loses one at the beginning of your end step (702.176a)", { amount: f("number", true), cost: f("cost", true) }),
+  miracle: kw("702.94", "now", "when it's the first card you draw in a turn, you may cast it for its miracle cost (702.94a)", { cost: f("cost", true) }),
   offspring: kw("702.175", "now", "optional additional cost; when it enters, if that cost was paid, create a 1/1 token copy of it (702.175a)", { cost: f("cost", true) }),
   gift: kw("702.174", "now", "as an additional cost you may choose an opponent; they get the gift before the spell's other effects (or when the permanent enters), 702.174a-j", {
     gift: f("string", true, ["card", "tappedFish", "food", "treasure", "extraTurn", "octopus"]),

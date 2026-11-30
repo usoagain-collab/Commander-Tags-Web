@@ -1,0 +1,100 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "b304ac72-7f40-40de-b8d6-6392909b6029",
+  "name": "Guide of Souls",
+  "oracleHash": "25daad4a752743f9",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": {
+              "type": "creature",
+              "controller": "you",
+              "other": true
+            }
+          },
+          "effect": [
+            {
+              "gainLife": 1
+            },
+            {
+              "addCounters": {
+                "on": {
+                  "select": {
+                    "kind": "player",
+                    "player": "you"
+                  }
+                },
+                "kind": "energy",
+                "amount": 1
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "playerAttacks",
+            "player": "you"
+          },
+          "effect": [
+            {
+              "unless": {
+                "player": "you",
+                "pay": {
+                  "energy": 3
+                },
+                "then": [],
+                "as": "paid"
+              }
+            },
+            {
+              "reflexive": {
+                "if": "$paid",
+                "targets": [
+                  {
+                    "id": "t",
+                    "select": {
+                      "type": "creature",
+                      "attacking": true
+                    }
+                  }
+                ],
+                "effect": [
+                  {
+                    "addCounters": {
+                      "on": "$t",
+                      "kind": "+1/+1",
+                      "amount": 2
+                    }
+                  },
+                  {
+                    "addCounters": {
+                      "on": "$t",
+                      "kind": "flying",
+                      "amount": 1
+                    }
+                  },
+                  {
+                    "continuous": {
+                      "layer": "4",
+                      "affects": "$t",
+                      "do": {
+                        "addSubtypes": [
+                          "Angel"
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

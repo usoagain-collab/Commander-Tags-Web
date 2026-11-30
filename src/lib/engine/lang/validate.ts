@@ -68,6 +68,8 @@ const EVENTS = [
   "becomesBlocked", // 509.3c (engine 0.24.0): "whenever [it] becomes blocked" (object, player: its controller, defender)
   "countersSpell", // 701.6a (engine 0.24.0): "whenever a spell or ability [you] control counters a spell" (player, object)
   "unblocked", // 509.3g (engine 0.24.0): "whenever [a creature] attacks and isn't blocked" (object, player, defender)
+  "commitsCrime", // 700.13 (engine 0.25.0): "whenever [a player] commits a crime" (player)
+  "becomesMonarch", // 726 (engine 0.25.0): "whenever [a player] becomes the monarch" (player)
 ];
 
 /** engine 0.16.0: a token filter { type, subtype, name }, each a word or a list of words. */
@@ -340,9 +342,10 @@ class Checker {
   private modes(path: string, v: Json, scope: Scope, triggered = false) {
     if (!isObj(v)) return this.err(path, "modes is { count, options: [ { effect } ... ] }");
     // engine 0.18.0: repeat (700.2d, "you may choose the same mode more than once"); pawprints (700.2i, spells only)
-    const allowed = triggered ? ["count", "options", "notThisTurn", "repeat"] : ["count", "options", "repeat", "pawprints"];
+    const allowed = triggered ? ["count", "options", "notThisTurn", "notChosen", "repeat"] : ["count", "options", "repeat", "pawprints"];
     for (const k of Object.keys(v)) if (!allowed.includes(k)) this.err(`${path}.${k}`, `unknown field "${k}" in modes (allowed: ${allowed.join(", ")})`);
     if (v.notThisTurn !== undefined && v.notThisTurn !== true) this.err(`${path}.notThisTurn`, 'notThisTurn is true ("choose one that hasn\'t been chosen this turn")');
+    if (v.notChosen !== undefined && v.notChosen !== true) this.err(`${path}.notChosen`, 'notChosen is true ("choose one that hasn\'t been chosen", for as long as the source is the same object)');
     if (v.repeat !== undefined && v.repeat !== true) this.err(`${path}.repeat`, 'repeat is true ("you may choose the same mode more than once")');
     if (v.pawprints !== undefined && (typeof v.pawprints !== "number" || v.pawprints < 1)) this.err(`${path}.pawprints`, "pawprints is the {P} limit, a whole number");
     if (v.count === undefined && v.pawprints === undefined) this.err(path, 'modes needs "count" (how many to choose)');
@@ -368,7 +371,7 @@ class Checker {
       const p = `${path}[${i}]`;
       if (!isObj(t)) return this.err(p, "a target is { id, select, count? }");
       for (const k of Object.keys(t))
-        if (!["id", "select", "count", "divide", "prompt", "differentFrom", "share"].includes(k)) this.err(`${p}.${k}`, `unknown field "${k}" in a target (allowed: id, select, count, divide, prompt, differentFrom, share)`);
+        if (!["id", "select", "count", "divide", "prompt", "differentFrom", "share", "group"].includes(k)) this.err(`${p}.${k}`, `unknown field "${k}" in a target (allowed: id, select, count, divide, prompt, differentFrom, share, group)`);
       if (typeof t.id !== "string" || !NAME.test(t.id)) this.err(`${p}.id`, "a target needs an id (it is bound as $id)");
       if (t.select === undefined) this.err(p, 'a target needs "select"');
       else this.selector(`${p}.select`, t.select, scope);
@@ -377,6 +380,7 @@ class Checker {
       if (t.differentFrom !== undefined) this.objects(`${p}.differentFrom`, t.differentFrom, scope);
       // engine 0.17.0: "target creatures that share a creature type"
       if (t.share !== undefined && t.share !== "creatureType") this.err(`${p}.share`, 'share is "creatureType" (the chosen targets all have one creature type)');
+      if (t.group !== undefined) this.groupRule(`${p}.group`, t.group, scope); // engine 0.25.0
       if (typeof t.id === "string") scope.add(t.id);
     });
   }
@@ -409,6 +413,12 @@ class Checker {
     if (v.cantCast !== undefined) {
       if (!isObj(v.cantCast) || !["you", "opponents", "each"].includes(v.cantCast.players as string) || v.cantCast.select === undefined) this.err(`${path}.cantCast`, 'cantCast is { players: "you" | "opponents" | "each", select }');
       else this.selector(`${path}.cantCast.select`, v.cantCast.select, scope);
+    }
+    // 702.138a (engine 0.25.0): grantEscape { select?, exile: N }: cards in your graveyard that match have escape for their mana cost plus exiling N other cards
+    if (v.grantEscape !== undefined) {
+      const g = v.grantEscape;
+      if (!isObj(g) || !Number.isInteger(g.exile) || Object.keys(g).some((k) => !["select", "exile"].includes(k))) this.err(`${path}.grantEscape`, "grantEscape is { select?, exile: N }");
+      else if (g.select !== undefined) this.selector(`${path}.grantEscape.select`, g.select, scope);
     }
     if (v.sorceryTimingOnly !== undefined && !["you", "opponents", "each"].includes(v.sorceryTimingOnly as string)) this.err(`${path}.sorceryTimingOnly`, 'sorceryTimingOnly is "you", "opponents" or "each"');
     if (v.additionalLandsFor !== undefined && (v.additionalLands === undefined || !["you", "opponents", "each"].includes(v.additionalLandsFor as string))) this.err(`${path}.additionalLandsFor`, 'additionalLandsFor ("you", "opponents" or "each") goes with additionalLands');
@@ -594,6 +604,11 @@ class Checker {
       if (v.event !== "createTokens" || !tokenFilterOk(t))
         this.err(`${path}.token`, 'token: { type, subtype, name } (each a word or a list) goes on a createTokens pattern');
     }
+    // 500.7 (engine 0.25.0): "at the beginning of that turn's end step": extraTurn names the turn an extraTurn's `as` bound
+    if (v.extraTurn !== undefined) {
+      if (v.event !== "beginStep") this.err(`${path}.extraTurn`, "extraTurn goes on a beginStep pattern");
+      else this.number(`${path}.extraTurn`, v.extraTurn, scope);
+    }
     // 603.2c (engine 0.17.0): a count-grouped damage trigger once per player dealt damage
     if (v.perPlayer !== undefined && ((v.event !== "damage" && v.event !== "unblocked") || v.perPlayer !== true || !isObj(v.as) || !("count" in v.as))) this.err(`${path}.perPlayer`, "perPlayer: true goes on a damage pattern whose as: binds count (\"one or more ... deal combat damage to a player\", once per player)");
     // engine 0.24.0: a zoneChange pattern's from may be a list of zones; owner is whose card moved
@@ -743,6 +758,7 @@ class Checker {
     }
     if (def.oneOf && !def.oneOf.some((k) => k in (args as JsonObject))) this.err(p, `${name} needs one of: ${def.oneOf.join(", ")}`);
     if (def.name === "continuous") this.continuous(p, args, scope);
+    if ((def.name === "search" || def.name === "choose") && args.group !== undefined) this.groupRule(`${p}.group`, args.group, scope);
     if (def.name === "ruleEffect") this.ruleEffect(p, args, scope);
     if (def.name === "copy" && args.except !== undefined) this.copyExcept(`${p}.except`, args.except, scope);
     // engine 0.19.0 (122.5): a number of counters, "any" (any number of each kind) or "all"
@@ -910,6 +926,7 @@ class Checker {
         return;
       case "turnsTaken": // engine 0.17.0: turns that player has begun this game, this one included
       case "librarySize":
+      case "graveyardSize": // engine 0.25.0
       case "handSize":
       case "life":
       case "commanderColors": // 903.4: how many colors are in the player's commanders' color identity
@@ -986,7 +1003,7 @@ class Checker {
       if (!this.ref(path, v, scope)) this.err(path, `"${v}" is not a condition`);
       return;
     }
-    if (!isObj(v) || Object.keys(v).length !== 1) return this.err(path, "a condition has one operation (compare, exists, doneThisTurn, zoneOf, castWith, castFrom, chosenOption, isTurnOf, combatPhaseOf, samePlayer, attacked, cityBlessing, firstCombatPhase, controlSinceUpkeep, and, or, not, anyPlayer, eachPlayer)");
+    if (!isObj(v) || Object.keys(v).length !== 1) return this.err(path, "a condition has one operation (compare, exists, doneThisTurn, zoneOf, castWith, castFrom, chosenOption, isTurnOf, combatPhaseOf, samePlayer, attacked, cityBlessing, monarch, firstCombatPhase, controlSinceUpkeep, and, or, not, anyPlayer, eachPlayer)");
     const [k] = Object.keys(v);
     const arg = v[k];
     switch (k) {
@@ -1029,6 +1046,7 @@ class Checker {
         if (!Array.isArray(arg) || arg.length !== 2) return this.err(`${path}.samePlayer`, "samePlayer is [player, player]");
         return arg.forEach((x, i) => this.player(`${path}.samePlayer[${i}]`, x, scope));
       case "cityBlessing": // 702.131: "if you have the city's blessing"
+      case "monarch": // 726.1 (engine 0.25.0): "if you're the monarch"
       case "attacked": // 508.1: "if you attacked this turn" (raid)
         return this.player(`${path}.attacked`, arg, scope);
       case "controlSinceUpkeep": // 702.30a (engine 0.21.0): echo's "came under your control since your last upkeep"
@@ -1056,6 +1074,19 @@ class Checker {
       }
       default:
         this.err(path, `"${k}" isn't a condition (compare, exists, zoneOf, castWith, castFrom, chosenOption, isTurnOf, combatPhaseOf, firstCombatPhase, and, or, not, anyPlayer, eachPlayer)`);
+    }
+  }
+
+  /** engine 0.25.0: a rule the chosen objects meet together: share (a land / creature / card type), distinct (mana value / name), totalManaValue (at most). */
+  private groupRule(path: string, v: Json, scope: Scope) {
+    if (!isObj(v) || !Object.keys(v).length) return this.err(path, "group is { share?, distinct?, totalManaValue? }");
+    for (const [k, x] of Object.entries(v)) {
+      if (k === "share") {
+        if (!["landType", "creatureType", "cardType"].includes(x as string)) this.err(`${path}.share`, 'share is "landType", "creatureType" or "cardType"');
+      } else if (k === "distinct") {
+        if (!["manaValue", "name"].includes(x as string)) this.err(`${path}.distinct`, 'distinct is "manaValue" or "name"');
+      } else if (k === "totalManaValue") this.number(`${path}.totalManaValue`, x, scope);
+      else this.err(`${path}.${k}`, `unknown field "${k}" (allowed: share, distinct, totalManaValue)`);
     }
   }
 
@@ -1100,9 +1131,9 @@ class Checker {
           } else if (isObj(x)) {
             for (const [op, n] of Object.entries(x)) {
               if (!["<", "<=", ">", ">=", "==", "!="].includes(op)) this.err(`${p}.${op}`, `"${op}" is not a comparison`);
-              this.number(`${p}.${op}`, n, scope);
+              this.number(`${p}.${op}`, n, new Set([...scope, "it"])); // engine 0.25.0: $it is the object looked at
             }
-          } else this.number(p, x, scope);
+          } else this.number(p, x, new Set([...scope, "it"]));
           break;
         case "tapped":
         case "other":
@@ -1234,7 +1265,7 @@ class Checker {
       if (!MANA_STRING.test(v)) this.err(path, `"${v}" isn't a cost (a mana cost like "{2}{U}", or tap)`);
       return;
     }
-    if (!isObj(v) || Object.keys(v).length !== 1) return this.err(path, "a cost part is a mana string, tap, or one of { payLife }, { sacrifice }, { discard }, { removeCounters }, { exile }, { tapCreatures }, { tapUntapped }, { untapTapped }, { returnToHand }, { mill }, { putCounters }, { exert }");
+    if (!isObj(v) || Object.keys(v).length !== 1) return this.err(path, "a cost part is a mana string, tap, or one of { payLife }, { sacrifice }, { discard }, { removeCounters }, { exile }, { tapCreatures }, { tapUntapped }, { untapTapped }, { returnToHand }, { mill }, { putCounters }, { exert }, { energy }");
     const [k] = Object.keys(v);
     const arg = v[k];
     switch (k) {
@@ -1284,6 +1315,10 @@ class Checker {
         this.selector(`${path}.untapTapped.select`, arg.select, scope);
         if (arg.count !== undefined && !(Number.isInteger(arg.count) && (arg.count as number) > 0)) this.err(`${path}.untapTapped.count`, "count is a whole number, 1 or more");
         return;
+      case "energy":
+        // 107.14 (engine 0.25.0): "{E}" costs: pay N energy
+        if (!(Number.isInteger(arg) && (arg as number) > 0)) this.err(`${path}.energy`, "energy is a whole number, 1 or more ({E}{E} = { energy: 2 })");
+        return;
       case "exert":
         // 701.43a (engine 0.23.0): "Exert this permanent" as a cost (always the source)
         if (arg !== true) this.err(`${path}.exert`, "exert is { exert: true }");
@@ -1292,7 +1327,7 @@ class Checker {
         if (!isObj(arg) || arg.power === undefined) return this.err(`${path}.tapCreatures`, "tapCreatures is { power } (crew)");
         return this.number(`${path}.tapCreatures.power`, arg.power, scope);
       default:
-        this.err(path, `"${k}" isn't a cost part (payLife, sacrifice, discard, exile, removeCounters, tapCreatures, tapUntapped, untapTapped, returnToHand, mill, putCounters, exert)`);
+        this.err(path, `"${k}" isn't a cost part (payLife, sacrifice, discard, exile, removeCounters, tapCreatures, tapUntapped, untapTapped, returnToHand, mill, putCounters, exert, energy)`);
     }
   }
 

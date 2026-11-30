@@ -141,7 +141,7 @@ export function hasLayerAbilities(def: CardDef): boolean {
   const hit = defHasLayerAbilities.get(def);
   if (hit !== undefined) return hit;
   const yes = (def.script?.faces ?? []).some((f) =>
-    f.abilities.some((a) => a.kind === "cda" || (a.kind === "keyword" && (a.keyword === "changeling" || a.keyword === "reconfigure")) || (a.kind === "static" && Array.isArray(a.effects) && (a.effects as JsonObject[]).some((e) => !!e && typeof e === "object" && "continuous" in e))),
+    f.abilities.some((a) => a.kind === "cda" || (a.kind === "keyword" && (a.keyword === "changeling" || a.keyword === "reconfigure" || a.keyword === "impending")) || (a.kind === "static" && Array.isArray(a.effects) && (a.effects as JsonObject[]).some((e) => !!e && typeof e === "object" && "continuous" in e))),
   );
   defHasLayerAbilities.set(def, yes);
   return yes;
@@ -234,6 +234,7 @@ type Part = {
 
 type Plan = { exists: boolean; ids: ObjectId[]; args: Json };
 
+const IMPENDING: Json = { exists: { is: "self", with: { counter: "time" } } };
 const RECONFIGURED: Json = { exists: { is: { attachedTo: "self" }, type: "creature" } };
 
 /** Every effect part that could apply, as of the table so far: static abilities and CDAs, then resolved effects. */
@@ -258,6 +259,9 @@ function gather(s: GameState, table: Table, domain: ObjectId[]): Part[] {
       } else if (a.kind === "keyword" && a.keyword === "reconfigure" && staticsWork) {
         // 702.151b (engine 0.18.0): attached to a creature, an Equipment with reconfigure stops being a creature
         out.push({ effectKey: `s${id}|${inst.key}`, order: order++, layer: "4", op: "removeTypes", arg: ["creature"], affects: "self", ctx, timestamp: o.timestamp, cda: false, source: id, abilityKey: inst.key, cond: RECONFIGURED, name: c.name });
+      } else if (a.kind === "keyword" && a.keyword === "impending" && staticsWork && o.castInfo?.via === "impending") {
+        // 702.176a (engine 0.25.0): "As long as this permanent's impending cost was paid and it has a time counter on it, it's not a creature"
+        out.push({ effectKey: `s${id}|${inst.key}`, order: order++, layer: "4", op: "removeTypes", arg: ["creature"], affects: "self", ctx, timestamp: o.timestamp, cda: false, source: id, abilityKey: inst.key, cond: IMPENDING, name: c.name });
       } else if (a.kind === "static" && (yard ? a.zone === "graveyard" : staticsWork && a.zone !== "graveyard") && Array.isArray(a.effects)) {
         (a.effects as JsonObject[]).forEach((e) => {
           if (!e || typeof e !== "object" || !("continuous" in e)) return;

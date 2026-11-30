@@ -39,8 +39,25 @@ export const CLUE: TokenScript = {
 export const FISH: TokenScript = { id: "Fish", name: "Fish", types: ["creature"], subtypes: ["Fish"], colors: ["blue"], pt: [1, 1] };
 export const OCTOPUS: TokenScript = { id: "Octopus", name: "Octopus", types: ["creature"], subtypes: ["Octopus"], colors: ["blue"], pt: [8, 8] };
 
-// engine 0.16.0: Food, Clue, Fish and Octopus are built in too (gift, Academy Manufactor, Peregrin Took)
-export const BUILT_IN_TOKENS: Record<string, TokenScript> = { Treasure: TREASURE, Food: FOOD, Clue: CLUE, Fish: FISH, Octopus: OCTOPUS };
+/** 111.10s (engine 0.25.0): a Map is a colorless Map artifact with "{1}, {T}, Sacrifice this token: Target creature you control explores. Activate only as a sorcery." */
+export const MAP: TokenScript = {
+  id: "Map",
+  name: "Map",
+  types: ["artifact"],
+  subtypes: ["Map"],
+  abilities: [
+    {
+      kind: "activated",
+      cost: ["{1}", "tap", { sacrifice: { object: "self" } }],
+      timing: "sorcery",
+      targets: [{ id: "t", select: { type: "creature", controller: "you" } }],
+      effect: [{ explore: "$t" }],
+    },
+  ],
+};
+
+// engine 0.16.0: Food, Clue, Fish and Octopus are built in too (gift, Academy Manufactor, Peregrin Took); engine 0.25.0: Map
+export const BUILT_IN_TOKENS: Record<string, TokenScript> = { Treasure: TREASURE, Food: FOOD, Clue: CLUE, Fish: FISH, Octopus: OCTOPUS, Map: MAP };
 
 export function tokenDef(t: TokenScript): CardDef {
   const types = t.types.map(cap);

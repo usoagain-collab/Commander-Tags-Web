@@ -53,7 +53,9 @@ export type CostPart =
   | { mill: Json }
   | { putCounters: JsonObject }
   // engine 0.23.0, 701.43a: "Exert this permanent" ({ exert: true }); always payable (701.43b)
-  | { exert: true };
+  | { exert: true }
+  // engine 0.25.0, 107.14: "{E}{E}{E}" ({ energy: 3 }): remove that many energy counters from yourself
+  | { energy: number };
 
 /** A cost as written in a script, as a list of parts. "{1}{T}" is { mana: "{1}" } and { tap }. */
 export function costParts(cost: Json | undefined): CostPart[] {
@@ -470,6 +472,28 @@ function toTrigger(a: Ability, def: CardDef, face: number, index: number): Trigg
     case "evoke":
       // 702.74a: "When this permanent enters, if its evoke cost was paid, its controller sacrifices it."
       return { ...base, when: { event: "enters", object: "self" }, if: { castWith: "evoke" }, effect: [{ sacrifice: "self" }], zone: "battlefield", from: "evoke" };
+    case "impending":
+      // 702.176a (engine 0.25.0): "At the beginning of your end step, if this permanent's impending cost was paid and it
+      // has a time counter on it, remove a time counter from it." (Its "not a creature" static is in layers.ts.)
+      return {
+        ...base,
+        when: { event: "beginStep", step: "end", player: "you" },
+        if: { and: [{ castWith: "impending" }, { exists: { is: "self", with: { counter: "time" } } }] },
+        effect: [{ removeCounters: { on: "self", kind: "time", amount: 1 } }],
+        zone: "battlefield",
+        from: "impending",
+      };
+    case "miracle":
+      // 702.94a (engine 0.25.0): "You may reveal this card from your hand as you draw it if it's the first card you've
+      // drawn this turn. When you reveal this card this way, you may cast it by paying [cost] rather than its mana cost."
+      // The reveal and the cast are one yes here: the trigger is asked about as it resolves (702.94b).
+      return {
+        ...base,
+        when: { event: "draw", player: "you", object: "self", nth: 1 },
+        effect: [{ may: { prompt: `Cast ${def.faces[face]?.name ?? "it"} for its miracle cost?`, do: [{ castSpell: { objects: "self", via: "miracle", optional: false } }] } }],
+        zone: "hand",
+        from: "miracle",
+      };
     case "exert":
       // 701.43d (engine 0.23.0): "When you do, ...": triggers when it's exerted as it attacks (combat.ts)
       return { ...base, when: { event: "exerted", object: "self" }, effect: (a.effect as Step[]) ?? [], ...(a.targets !== undefined ? { targets: a.targets } : {}), zone: "battlefield", from: "exert" };

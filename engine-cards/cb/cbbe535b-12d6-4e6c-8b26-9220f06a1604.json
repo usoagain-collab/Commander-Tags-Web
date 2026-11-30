@@ -1,0 +1,87 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "cbbe535b-12d6-4e6c-8b26-9220f06a1604",
+  "name": "Beseech the Mirror",
+  "oracleHash": "d346abfbf2be2267",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "bargain"
+        },
+        {
+          "kind": "spell",
+          "effect": [
+            {
+              "search": {
+                "player": "you",
+                "select": {
+                  "kind": "card"
+                },
+                "max": 1,
+                "as": "found"
+              }
+            },
+            {
+              "let": {
+                "mv": {
+                  "manaValue": "$found"
+                }
+              }
+            },
+            {
+              "move": {
+                "objects": "$found",
+                "to": "exile",
+                "faceDown": true,
+                "as": "ex"
+              }
+            },
+            {
+              "shuffle": "you"
+            },
+            {
+              "if": {
+                "and": [
+                  {
+                    "castWith": "bargained"
+                  },
+                  {
+                    "compare": [
+                      "$mv",
+                      "<=",
+                      4
+                    ]
+                  }
+                ]
+              },
+              "then": [
+                {
+                  "may": {
+                    "prompt": "Cast the exiled card without paying its mana cost?",
+                    "do": [
+                      {
+                        "castSpell": {
+                          "objects": "$ex",
+                          "free": true,
+                          "optional": false
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "move": {
+                "objects": "$ex",
+                "to": "hand"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

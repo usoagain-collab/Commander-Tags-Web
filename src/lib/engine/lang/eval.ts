@@ -8,6 +8,7 @@ import { isCreatureType } from "../layers";
 import { manaAbilitiesOf } from "./abilities";
 import { pmapGet, pmapValues } from "../pmap";
 import { living, maybeObj } from "../state";
+import { monarchOf } from "../monarch";
 import { attackedThisTurn, attackersThisTurn, timesAttacked } from "../turn-memory";
 import type { CardDef, Characteristics, ChosenValues, Color, GameState, ManaType, ObjectId, Seat } from "../types";
 import type { Json, Ref, Val } from "./script-types";
@@ -156,6 +157,9 @@ function relation(s: GameState, ctx: EvalCtx, seat: Seat, rel: string): boolean 
   }
 }
 
+/** engine 0.25.0: a selector's number comparisons can name the object being looked at as `$it` (Drown in the Loch). */
+const itCtx = (ctx: EvalCtx, ref: Ref): EvalCtx => ({ ...ctx, vars: { ...ctx.vars, it: [ref] } });
+
 function compareNum(s: GameState, ctx: EvalCtx, value: number | null, spec: any): boolean {
   if (value === null) return false;
   // engine 0.15.0: { even: true } / { odd: true } ("even mana values", 0 is even)
@@ -237,13 +241,13 @@ export function matches(s: GameState, ctx: EvalCtx, ref: Ref, sel: any): boolean
         if (!lower(v).includes(c.name.toLowerCase())) return false;
         break;
       case "manaValue":
-        if (!compareNum(s, ctx, c.manaValue, v)) return false;
+        if (!compareNum(s, itCtx(ctx, ref), c.manaValue, v)) return false;
         break;
       case "power":
-        if (!compareNum(s, ctx, c.power, v)) return false;
+        if (!compareNum(s, itCtx(ctx, ref), c.power, v)) return false;
         break;
       case "toughness":
-        if (!compareNum(s, ctx, c.toughness, v)) return false;
+        if (!compareNum(s, itCtx(ctx, ref), c.toughness, v)) return false;
         break;
       case "targetCount":
         // 115.9a: "a spell with a single target": how many times a target was chosen for it (a spell or ability on the stack)
@@ -451,13 +455,13 @@ function matchesLki(s: GameState, ctx: EvalCtx, id: ObjectId, sel: any): boolean
         if (!lower(v).includes(c.name.toLowerCase())) return false;
         break;
       case "manaValue":
-        if (!compareNum(s, ctx, c.manaValue, v)) return false;
+        if (!compareNum(s, itCtx(ctx, { o: id }), c.manaValue, v)) return false;
         break;
       case "power":
-        if (!compareNum(s, ctx, c.power, v)) return false;
+        if (!compareNum(s, itCtx(ctx, { o: id }), c.power, v)) return false;
         break;
       case "toughness":
-        if (!compareNum(s, ctx, c.toughness, v)) return false;
+        if (!compareNum(s, itCtx(ctx, { o: id }), c.toughness, v)) return false;
         break;
       case "is":
         if (!objIds(refsOf(s, ctx, v as Json)).includes(id)) return false;
@@ -861,6 +865,11 @@ export function numberOf(s: GameState, ctx: EvalCtx, expr: Json | undefined): nu
       const seat = seatOf(s, ctx, arg);
       return seat === null ? 0 : s.zones.library[seat]?.length ?? 0;
     }
+    case "graveyardSize": {
+      // engine 0.25.0: "the number of cards in [a player's] graveyard"
+      const seat = seatOf(s, ctx, arg);
+      return seat === null ? 0 : s.zones.graveyard[seat]?.length ?? 0;
+    }
     case "handSize": {
       const seat = seatOf(s, ctx, arg);
       return seat === null ? 0 : s.zones.hand[seat]?.length ?? 0;
@@ -1026,6 +1035,11 @@ export function test(s: GameState, ctx: EvalCtx, cond: Json | undefined): boolea
       const [a, b] = arg as Json[];
       const x = seatOf(s, ctx, a);
       return x !== null && x === seatOf(s, ctx, b);
+    }
+    case "monarch": {
+      // 726.1 (engine 0.25.0): "if you're the monarch"
+      const seat = seatOf(s, ctx, arg);
+      return seat !== null && monarchOf(s) === seat;
     }
     case "cityBlessing": {
       // 702.131: "as long as you have the city's blessing"

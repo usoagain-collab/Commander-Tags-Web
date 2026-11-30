@@ -176,6 +176,25 @@ export function grantedFlashback(s: GameState, id: ObjectId): boolean {
 }
 
 /**
+ * 702.138a (engine 0.25.0): does a static rule give this graveyard card escape (Underworld Breach: "Each nonland card in
+ * your graveyard has escape. The escape cost is equal to the card's mana cost plus exile three other cards from your
+ * graveyard")? Returns how many other cards the cost exiles, or null.
+ */
+export function grantedEscape(s: GameState, id: ObjectId, onStack = false): number | null {
+  for (const r of rulesInForce(s)) {
+    const g = r.rule.grantEscape as { select?: unknown; exile?: number } | undefined;
+    if (!g) continue;
+    const ctx: EvalCtx = { controller: r.controller, self: r.source, vars: {}, x: 0, castWith: [] };
+    // as the spell is cast it is already on the stack (601.2a): then only what it is counts, not where
+    // on the stack it is a spell, not a card in a zone (108.1), so a `kind: "card"` in the selector is left out there
+    const sel = { ...((g.select ?? {}) as Record<string, unknown>) };
+    if (onStack && sel.kind === "card") delete sel.kind;
+    if (matches(s, ctx, { o: id }, { zone: onStack ? "stack" : "graveyard", owner: "you", ...sel })) return g.exile ?? 0;
+  }
+  return null;
+}
+
+/**
  * 609.4b (engine 0.18.0): may `seat` spend mana as though it were mana of any color on this spell or ability?
  * A static rule `spendAnyColor: { players?, spells?, abilities? }` (Chromatic Orrery: {} = everything its
  * controller pays; Mycosynth Lattice: players "each"; a selector names the spells, or the abilities' sources). The cast's own flag covers a

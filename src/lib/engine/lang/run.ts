@@ -7,10 +7,11 @@
 import { phaseOut } from "../phasing";
 import { castableFaces, playableLandFaces } from "../cards";
 import { bearerCandidates, ringTempts } from "../ring";
+import { becomeMonarch, energyOf, payEnergy } from "../monarch";
 import { chars, controllerOf, hasKeyword, playerAbilities, rulesInForce } from "../chars";
 import { addEffect, continuousFrom, freezeExcept, type NewEffect } from "../effects";
 import { creatureTypeNamed } from "../creature-types";
-import { copiableValues } from "../layers";
+import { copiableValues, isCreatureType } from "../layers";
 import { pmapGet, pmapSet } from "../pmap";
 import { planAutoPay, parseCost, payFromPool, addToPool, bundleOf, COLORS, type PayStep } from "../mana";
 import { eliminate } from "../players";
@@ -44,7 +45,7 @@ export function setManaSourceProvider(f: typeof manaSourcesFor) {
  * Casting a card in the middle of a resolution (608.2g; cascade, "you may cast that card"); set by the engine.
  * `free`: without paying its mana cost (118.9). `checkpoint`: the state a cancelled cast goes back to.
  */
-let castFree: (s: GameState, ev: GameEvent[], seat: Seat, id: ObjectId, opts?: { free?: boolean; checkpoint?: GameState; gainsHaste?: boolean }) => GameState = (s) => s;
+let castFree: (s: GameState, ev: GameEvent[], seat: Seat, id: ObjectId, opts?: { free?: boolean; checkpoint?: GameState; gainsHaste?: boolean; via?: string }) => GameState = (s) => s;
 export function setCastProvider(f: typeof castFree) {
   castFree = f;
 }
@@ -187,6 +188,8 @@ export function leaveStack(s: GameState, ev: GameEvent[], id: ObjectId, to: "gra
   const o = obj(s, id);
   if (o.ability || o.isCopy) return ceaseToExist(s, ev, id); // 707.10a: a copy of a spell off the stack ceases to exist
   if (o.castInfo?.via === "flashback") return moveObject(s, ev, id, "exile")[0];
+  // 702.127a (engine 0.25.0): an aftermath half cast from a graveyard is exiled whenever it would leave the stack
+  if (o.castInfo?.fromZone === "graveyard" && o.def.script?.faces[o.castInfo.face]?.abilities.some((a) => a.kind === "keyword" && (a as { keyword?: string }).keyword === "aftermath")) return moveObject(s, ev, id, "exile")[0];
   return moveObject(s, ev, id, to)[0];
 }
 
@@ -497,12 +500,55 @@ function arrange(s0: GameState, ev: GameEvent[], seat: Seat, amount: number, ans
   return { s };
 }
 
+// ---------------------------------------------------------------- group rules (engine 0.25.0)
+
+const typesFor = (s: GameState, id: ObjectId, share: string): string[] => {
+  const c = chars(s, id);
+  if (share === "cardType") return c.types;
+  // 205.3i: a land's subtypes are land types
+  if (share === "landType") return c.types.some((t) => t.toLowerCase() === "land") ? c.subtypes : [];
+  return c.subtypes.filter((t) => isCreatureType(t));
+};
+
+/**
+ * engine 0.25.0: what chosen objects must have together. share: they have one land / creature / card type in common
+ * (Myriad Landscape, 205.3); distinct: no two have the same mana value or name (Agadeem's Awakening); totalManaValue:
+ * their mana values add up to no more than this (Lively Dirge). A refusal is a string.
+ */
+export function groupRefusal(s: GameState, ctx: EvalCtx, ids: ObjectId[], group: any): string | null {
+  if (!group || ids.length === 0) return null;
+  if (group.share && ids.length > 1) {
+    const sets = ids.map((id) => typesFor(s, id, group.share));
+    if (!sets[0].some((t) => sets.every((x) => x.includes(t)))) return `those don't share a ${group.share === "landType" ? "land type" : group.share === "cardType" ? "card type" : "creature type"}`;
+  }
+  if (group.distinct) {
+    const keys = ids.map((id) => (group.distinct === "name" ? chars(s, id).name : String(chars(s, id).manaValue)));
+    if (new Set(keys).size !== keys.length) return group.distinct === "name" ? "each must have a different name" : "each must have a different mana value";
+  }
+  if (group.totalManaValue !== undefined) {
+    const total = ids.reduce((n, id) => n + chars(s, id).manaValue, 0);
+    const most = numberOf(s, ctx, group.totalManaValue);
+    if (total > most) return `their total mana value is ${total}, more than ${most}`;
+  }
+  return null;
+}
+
+/** A default pick that keeps to the group rule: greedily adds candidates that keep it. */
+export function groupDefault(s: GameState, ctx: EvalCtx, candidates: ObjectId[], n: number, group: any): ObjectId[] {
+  if (!group) return candidates.slice(0, n);
+  const out: ObjectId[] = [];
+  for (const id of candidates) if (out.length < n && !groupRefusal(s, ctx, [...out, id], group)) out.push(id);
+  return out;
+}
+
 export function payCostNow(s0: GameState, ev: GameEvent[], seat: Seat, cost: Json): GameState | null {
   let s = s0;
   const parts = costParts(cost);
   const mana = manaPart(parts);
   const life = parts.reduce((n, p) => n + ("payLife" in p ? Number(p.payLife) : 0), 0);
   if (life > 0 && s.seats[seat].life < life) return null;
+  const energy = parts.reduce((n, p) => n + ("energy" in p ? p.energy : 0), 0);
+  if (energy > energyOf(s, seat)) return null; // 107.14 (engine 0.25.0)
   if (mana) {
     const parsed = parseCost(mana);
     const plan = planAutoPay(s.seats[seat].pool, parsed, manaSourcesFor(s, seat, false));
@@ -516,6 +562,7 @@ export function payCostNow(s0: GameState, ev: GameEvent[], seat: Seat, cost: Jso
     s = setSeat(s, seat, { life: s.seats[seat].life - life });
     ev.push({ type: "lifeLoss", seat, amount: life });
   }
+  if (energy > 0) s = payEnergy(s, ev, seat, energy);
   return s;
 }
 
@@ -655,6 +702,7 @@ function canPay(s: GameState, seat: Seat, cost: Json): boolean {
   const parts = costParts(cost);
   const life = parts.reduce((n, p) => n + ("payLife" in p ? Number(p.payLife) : 0), 0);
   if (life > s.seats[seat].life) return false;
+  if (parts.reduce((n, p) => n + ("energy" in p ? p.energy : 0), 0) > energyOf(s, seat)) return false; // 107.14
   const mana = manaPart(parts);
   return !mana || !!planAutoPay(s.seats[seat].pool, parseCost(mana), manaSourcesFor(s, seat, false));
 }
@@ -770,13 +818,15 @@ const HANDLERS: Record<string, Handler> = {
       return {
         s,
         ask: {
-          decision: decision({ seat: who, kind: "chooseObjects", purpose: "search", prompt: `Search for up to ${max}`, candidates, min, max: Math.min(max, candidates.length), default: { objects: candidates.slice(0, Math.min(max, candidates.length)) }, hiddenFromOthers: true }),
+          decision: decision({ seat: who, kind: "chooseObjects", purpose: "search", prompt: `Search for up to ${max}`, candidates, min, max: Math.min(max, candidates.length), default: { objects: groupDefault(s, ctx, candidates, Math.min(max, candidates.length), a.group) }, hiddenFromOthers: true }),
           data: idsData(candidates),
         },
       };
     }
     const picked = pickObjects(answer, dataIds(data), min, max);
-    return typeof picked === "string" ? picked : finish(picked);
+    if (typeof picked === "string") return picked;
+    const bad = groupRefusal(s, ctx, picked, a.group);
+    return bad ?? finish(picked);
   },
 
   shuffle(s, ev, ctx, a) {
@@ -1235,7 +1285,11 @@ const HANDLERS: Record<string, Handler> = {
     const seat = seatOf(s, ctx, a.player);
     if (seat === null) return { s };
     ev.push({ type: "extraTurn", seat });
-    return { s: { ...s, gameMemory: { ...s.gameMemory, extraTurns: [seat, ...s.gameMemory.extraTurns] } } };
+    // engine 0.25.0: `as` binds a number naming that turn, for "at the beginning of that turn's end step" (Final Fortune)
+    const tag = s.nextTimestamp;
+    const tags = [a.as ? tag : null, ...(s.gameMemory.extraTurnTags ?? s.gameMemory.extraTurns.map(() => null))];
+    const memory = { ...s.gameMemory, extraTurns: [seat, ...s.gameMemory.extraTurns], extraTurnTags: tags };
+    return { s: { ...s, nextTimestamp: s.nextTimestamp + 1, gameMemory: memory }, bind: bindAs(a, tag) };
   },
 
   // ---- choices
@@ -1360,7 +1414,7 @@ const HANDLERS: Record<string, Handler> = {
     const { min, max } = chooseCount(s, ctx, a, candidates.length);
     if (!answer) {
       if (max === 0) return { s, bind: { [a.as]: [] } };
-      if (min === candidates.length && max === candidates.length && !a.ordered) return { s, bind: { [a.as]: asRefs(candidates) } };
+      if (min === candidates.length && max === candidates.length && !a.ordered && !groupRefusal(s, ctx, candidates, a.group)) return { s, bind: { [a.as]: asRefs(candidates) } };
       return {
         s,
         ask: {
@@ -1370,7 +1424,8 @@ const HANDLERS: Record<string, Handler> = {
       };
     }
     const picked = pickObjects(answer, dataIds(data), min, max);
-    return typeof picked === "string" ? picked : { s, bind: { [a.as]: asRefs(picked) } };
+    if (typeof picked === "string") return picked;
+    return groupRefusal(s, ctx, picked, a.group) ?? { s, bind: { [a.as]: asRefs(picked) } };
   },
 
   splitPiles(s, ev, ctx, a, answer, data) {
@@ -1603,6 +1658,12 @@ HANDLERS.ringTempts = (s, ev, ctx, a, answer, data) => {
   return typeof picked === "string" ? picked : { s: ringTempts(s, ev, seat, picked[0]) };
 };
 
+// 726.3 (engine 0.25.0): a player becomes the monarch; the current monarch stops being it (monarch.ts).
+HANDLERS.becomeMonarch = (s, ev, ctx, a) => {
+  const seat = seatOf(s, ctx, a.player) ?? ctx.controller;
+  return { s: becomeMonarch(s, ev, seat) };
+};
+
 HANDLERS.discover = (s0, ev, ctx, a) => {
   let s = s0;
   const seat = seatOf(s, ctx, a.player) ?? ctx.controller;
@@ -1713,7 +1774,7 @@ HANDLERS.castSpell = (s, ev, ctx, a, answer, data) => {
     if (!asKey || !s2.resolving) return { s: s2 };
     return { s: { ...s2, resolving: { ...s2.resolving, vars: { ...s2.resolving.vars, [asKey]: true } } } };
   }
-  const after = castFree(before, ev, seat, id, { free: !!a.free, checkpoint: before, ...(a.gainsHaste ? { gainsHaste: true } : {}) });
+  const after = castFree(before, ev, seat, id, { free: !!a.free, checkpoint: before, ...(a.gainsHaste ? { gainsHaste: true } : {}), ...(typeof a.via === "string" ? { via: a.via } : {}) });
   if (!asKey || !after.resolving) return { s: after };
   return { s: { ...after, resolving: { ...after.resolving, vars: { ...after.resolving.vars, [asKey]: true } } } };
 };
@@ -2214,6 +2275,45 @@ HANDLERS.rollDie = (s, ev, ctx, a) => {
   const [i, rng] = nextInt(s.rng, sides);
   ev.push({ type: "dieRolled", seat, sides, result: i + 1 });
   return { s: { ...s, rng }, bind: bindAs(a, i + 1) };
+};
+
+// 701.44a (engine 0.25.0): "[a permanent] explores": its controller reveals the top card of their library. A land card
+// goes to their hand; otherwise a +1/+1 counter goes on the permanent and they may put the card into their graveyard.
+// 701.44c: a permanent that left the battlefield explores by its last known information (no counter can go on it).
+HANDLERS.explore = (s, ev, ctx, a) => {
+  const ids = objIds(refsOf(s, ctx, a.object ?? a.objects));
+  const push: Step[] = [];
+  const bind: Record<string, Val> = {};
+  for (const id of ids) {
+    const live = maybeObj(s, id);
+    const seat = live && live.zone === "battlefield" ? chars(s, id).controller : (pmapGet(s.lastKnown, id)?.controller ?? live?.controller ?? null);
+    if (seat === null) continue;
+    const card = "__explored" + id;
+    const who = "__explorer" + id;
+    const me = "__exploring" + id;
+    bind[who] = [{ p: seat }];
+    bind[me] = [{ o: id }];
+    push.push(
+      { reveal: { top: 1, player: "$" + who, as: card } } as unknown as Step,
+      {
+        if: { exists: { is: "$" + card, type: "land" } },
+        then: [{ move: { objects: "$" + card, to: "hand" } }],
+        else: [
+          { addCounters: { on: "$" + me, kind: "+1/+1", amount: 1 } },
+          { may: { player: "$" + who, prompt: "Put the revealed card into your graveyard? (explore)", do: [{ move: { objects: "$" + card, to: "graveyard" } }] } },
+        ],
+      } as unknown as Step,
+    );
+  }
+  return { s, push, bind };
+};
+
+// engine 0.25.0: "choose 1, 2, or 3 at random" (Tibalt's Trickery): a number from `from` to `to`, from the game's seeded generator
+HANDLERS.randomNumber = (s, ev, ctx, a) => {
+  const lo = numberOf(s, ctx, a.from);
+  const hi = Math.max(lo, numberOf(s, ctx, a.to));
+  const [i, rng] = nextInt(s.rng, hi - lo + 1);
+  return { s: { ...s, rng }, bind: bindAs(a, lo + i) };
 };
 
 HANDLERS.ruleEffect = (s, ev, ctx, a) => {

@@ -250,6 +250,19 @@ export const RULES = {
   gainActivatedAbilities: "613.1f",
   exert: "701.43",
   ringTempts: "701.54",
+  // engine 0.25.0
+  monarch: "726.1",
+  monarchTriggers: "726.2",
+  oneMonarch: "726.3",
+  monarchLeaves: "726.4",
+  energy: "107.14",
+  crime: "700.13",
+  explore: "701.44",
+  bargain: "702.166",
+  aftermath: "702.127",
+  miracle: "702.94",
+  impending: "702.176",
+  mapToken: "111.10s",
 } as const;
 
 export type RuleKey = keyof typeof RULES;

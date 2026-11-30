@@ -90,6 +90,8 @@ export type CastInfo = {
   gainsHaste?: boolean;
   /** 702.175a (engine 0.16.0): its offspring cost was paid. */
   offspring?: boolean;
+  /** 702.166b (engine 0.25.0): it was bargained. */
+  bargained?: boolean;
   /** 702.174a (engine 0.16.0): the opponent chosen for its gift (the gift was promised, 702.174k). */
   gift?: Seat;
   /** 601.2b, 601.2f (engine 0.16.0): which of a cost ability's `choice` costs was chosen ("discard a card or pay 3 life"). */
@@ -322,6 +324,8 @@ export type TurnState = {
   resume?: Step;
   /** 505.1, 506.1: how many combat phases have begun this turn (for "the first combat phase of the turn"). */
   combats?: number;
+  /** 500.7 (engine 0.25.0): this is an extra turn made by an effect that bound it as this number ("that turn's end step"). */
+  extraTag?: number;
 };
 
 /** The combat phase in progress (506-511). Ids are battlefield objects; one that leaves is out of combat (506.4). */
@@ -423,8 +427,12 @@ export type GameMemory = {
   turnsTaken: Record<Seat, number>;
   /** Extra turns to take, next first (500.7: the most recently created is taken first). */
   extraTurns: Seat[];
+  /** engine 0.25.0: the tag of each waiting extra turn, in the same order as extraTurns (null: untagged). */
+  extraTurnTags?: (number | null)[];
   /** While extra turns run: whose regular turn came before them, so play resumes after that seat. */
   resumeAfter?: Seat;
+  /** 700.2 (engine 0.25.0): "choose one that hasn't been chosen": modes each object's ability has chosen (source:face:index). */
+  modesChosen?: Record<string, number[]>;
 };
 
 export type TableRules = {
@@ -586,6 +594,7 @@ export type CastInProgress = {
   kicked?: boolean;
   kicks?: number; // 702.33c (engine 0.18.0): multikicker
   offspring?: boolean; // 702.175a (engine 0.16.0)
+  bargained?: boolean; // 702.166b (engine 0.25.0)
   gift?: Seat | null; // 702.174a (engine 0.16.0): null = asked and not promised
   gainsHaste?: boolean; // 702.62a (engine 0.18.0): cast by suspend; the creature it becomes has haste
   anyColor?: boolean; // 609.4b (engine 0.18.0): cast by a permission that lets mana be spent as any color
@@ -798,7 +807,7 @@ export type Decision = {
   default?: Choice;
   hiddenFromOthers: boolean;
   /** chooseObjects / arrange / yesNo: what the choice is for. */
-  purpose?: "openingHand" | "discard" | "sacrifice" | "search" | "choose" | "scry" | "surveil" | "kicker" | "multikicker" | "offspring" | "gift" | "may" | "crew" | "cost" | "unless" | "cast" | "option";
+  purpose?: "openingHand" | "discard" | "sacrifice" | "search" | "choose" | "scry" | "surveil" | "kicker" | "multikicker" | "offspring" | "bargain" | "gift" | "may" | "crew" | "cost" | "unless" | "cast" | "option";
   candidates?: ObjectId[];
   /** chooseTargets: every legal target (objects and players). */
   refs?: Ref[];
@@ -871,6 +880,10 @@ export type GameEvent =
   | { type: "exerted"; seat: Seat; object: ObjectId }
   /** 701.54a (engine 0.23.0): the Ring tempted a player; `bearer` is the creature they chose (null: they control none). */
   | { type: "ringTempts"; seat: Seat; bearer: ObjectId | null }
+  /** 700.13 (engine 0.25.0): a player committed a crime by casting, activating or putting `object` on the stack. */
+  | { type: "crime"; seat: Seat; object: ObjectId }
+  /** 726.3 (engine 0.25.0): a player became the monarch. */
+  | { type: "becameMonarch"; seat: Seat }
   /** 508.3d (engine 0.18.0): a player attacked: once with defender null for the whole declaration, then once per player attacked directly. */
   | { type: "attacksDeclared"; seat: Seat; defender: Seat | null; objects: ObjectId[] }
   | { type: "block"; object: ObjectId; attacker: ObjectId }

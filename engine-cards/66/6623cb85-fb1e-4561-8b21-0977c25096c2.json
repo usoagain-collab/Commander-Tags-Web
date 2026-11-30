@@ -1,0 +1,95 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "6623cb85-fb1e-4561-8b21-0977c25096c2",
+  "name": "Tibalt's Trickery",
+  "oracleHash": "e1138c1c2b7095eb",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "spell",
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "kind": "spell"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "counter": "$t"
+            },
+            {
+              "randomNumber": {
+                "from": 1,
+                "to": 3,
+                "as": "n"
+              }
+            },
+            {
+              "mill": {
+                "amount": "$n",
+                "player": {
+                  "controllerOf": "$t"
+                }
+              }
+            },
+            {
+              "revealUntil": {
+                "select": {
+                  "kind": "card",
+                  "not": {
+                    "anyOf": [
+                      {
+                        "type": "land"
+                      },
+                      {
+                        "sameName": "$t"
+                      }
+                    ]
+                  }
+                },
+                "player": {
+                  "controllerOf": "$t"
+                },
+                "exile": true,
+                "as": "hit",
+                "rest": "others"
+              }
+            },
+            {
+              "may": {
+                "player": {
+                  "controllerOf": "$t"
+                },
+                "prompt": "Cast that card without paying its mana cost?",
+                "do": [
+                  {
+                    "castSpell": {
+                      "objects": "$hit",
+                      "free": true,
+                      "optional": false,
+                      "player": {
+                        "controllerOf": "$t"
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "putOnBottom": {
+                "objects": [
+                  "$others",
+                  "$hit"
+                ],
+                "random": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
