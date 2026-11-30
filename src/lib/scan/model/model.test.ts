@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pool, printingAt, printingImage, printingsOfArt, readCatalog, similarities, topArtworks } from "./catalog";
+import { artSeriesRows, pool, printingAt, printingImage, printingsOfArt, readCatalog, similarities, topArtworks } from "./catalog";
 import { cropBox, DECIDE, judge, quadWidth, type Look } from "./decide";
 import { modelResultsText, readModelResults, summarizeModel, type ModelResult } from "./results";
 import { detail, pickPrinting, printingCandidates, PH, PW, toGray, type Gray } from "./printing";
@@ -179,5 +179,12 @@ describe("printing step", () => {
   });
   it("turns RGBA into gray", () => {
     expect(Array.from(toGray(Uint8Array.from([255, 255, 255, 255, 0, 0, 0, 255]), 2, 1).px).map((v) => +v.toFixed(3))).toEqual([1, 0]);
+  });
+});
+
+describe("artSeriesRows", () => {
+  it("skips Art Series printings of sets in the catalog, keeps real sets that start with a", () => {
+    const prints = ["mh2|52|en", "amh2|52|en", "afr|1|en", "akh|3|en", "awoe|28|en", "a25|1|en"];
+    expect([...artSeriesRows(prints)]).toEqual([0, 1, 0, 0, 0, 0]);
   });
 });
