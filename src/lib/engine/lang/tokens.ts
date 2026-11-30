@@ -56,8 +56,17 @@ export const MAP: TokenScript = {
   ],
 };
 
+/** 111.10c (engine 0.30.0): a Gold is a colorless Gold artifact with "Sacrifice this token: Add one mana of any color." */
+export const GOLD: TokenScript = {
+  id: "Gold",
+  name: "Gold",
+  types: ["artifact"],
+  subtypes: ["Gold"],
+  abilities: [{ kind: "mana", cost: [{ sacrifice: { object: "self" } }], add: { anyColor: 1 } }],
+};
+
 // engine 0.16.0: Food, Clue, Fish and Octopus are built in too (gift, Academy Manufactor, Peregrin Took); engine 0.25.0: Map
-export const BUILT_IN_TOKENS: Record<string, TokenScript> = { Treasure: TREASURE, Food: FOOD, Clue: CLUE, Fish: FISH, Octopus: OCTOPUS, Map: MAP };
+export const BUILT_IN_TOKENS: Record<string, TokenScript> = { Treasure: TREASURE, Food: FOOD, Clue: CLUE, Fish: FISH, Octopus: OCTOPUS, Map: MAP, Gold: GOLD };
 
 export function tokenDef(t: TokenScript): CardDef {
   const types = t.types.map(cap);

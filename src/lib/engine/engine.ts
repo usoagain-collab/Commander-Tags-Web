@@ -19,7 +19,7 @@ import { sagaChapters, sagasToSacrifice } from "./saga";
 import { chars, hasKeyword, rulesInForce } from "./chars";
 import { cantLose, landsPerTurn, maxHandSize, noMaxHandSize, restricted, untapsForOthers } from "./restrictions";
 import { dropDeadEffects, endStepEffects, endTurnEffects, nextTurnEffects, spendRuleEffect, untapStepEffects } from "./effects";
-import { needsLayers as needsLayersCheck } from "./layers";
+import { isBestowed, needsLayers as needsLayersCheck } from "./layers";
 import { answerAssignment, answerAttackers, answerBlockers, beginCombatDamage, beginDeclareAttackers, beginDeclareBlockers, resumeCombat, secondDamageStep } from "./combat";
 import { answerSbaChoice, companionRefusal, SBA_CHOICES, sbaChoice, takeCompanion } from "./commander";
 import { answerMulligan, resumeMulligans } from "./mulligan";
@@ -51,7 +51,7 @@ import {
   targetSpecsFor,
 } from "./play";
 import { answerResolution, leaveStack, newResolution, runResolution, setCastProvider, setManaSourceProvider, setTargetProvider } from "./lang/run";
-import { numberOf, test } from "./lang/eval";
+import { matches, numberOf, test } from "./lang/eval";
 import { faceKeyword } from "./lang/abilities";
 import { flushTriggers, stateTriggers } from "./triggers";
 import { answerOrder, placeNextTrigger } from "./trigger-stack";
@@ -63,9 +63,9 @@ import { faceUpActions, faceUpRefusal, foretellActions, foretellCard, foretellRe
 import { applyManual, beginManualResolve, manualRefusal, resolvesByHand } from "./manual";
 import { noteKnowledge } from "./views";
 import { BadAnswer, destroyObject, drawCard, putCounters, sacrificeObject, dryRun, endTurnShields, moveObject, NeedChoice, nextTurnShields, withAnswers } from "./replace";
-import { ceaseToExist, emptyPools, living, maybeObj, nextDecisionId, nextLiving, obj, setObj, setSeat, setTapped } from "./state";
-import type { Json } from "./lang/script-types";
-import type { Action, Choice, Decision, GameEvent, GameObject, GameState, MoveOptions, ObjectId, Seat, Step, StepResult } from "./types";
+import { ceaseToExist, emptyPools, living, maybeObj, nextDecisionId, nextLiving, obj, pairedOf, setObj, setSeat, setTapped } from "./state";
+import type { Json, JsonObject } from "./lang/script-types";
+import type { Action, Characteristics, Choice, Decision, GameEvent, GameObject, GameState, MoveOptions, ObjectId, Seat, Step, StepResult } from "./types";
 
 export { manaSources } from "./play";
 
@@ -811,13 +811,18 @@ function playLand(s1: GameState, ev: GameEvent[], seat: Seat, id: ObjectId, face
 
 // ---------------------------------------------------------------- resolving (608)
 
-function resolveTop(s0: GameState, ev: GameEvent[]): GameState {
-  const top = s0.zones.stack[s0.zones.stack.length - 1];
-  const o = obj(s0, top);
+function resolveTop(s00: GameState, ev: GameEvent[]): GameState {
+  const top = s00.zones.stack[s00.zones.stack.length - 1];
+  let s0 = s00;
+  let o = obj(s0, top);
   ev.push({ type: "resolve", object: top });
   // 608.2b: a spell or ability whose every target is now illegal doesn't resolve.
   const { vars, had, anyLegal } = recheckTargets(s0, o);
-  if (had && !anyLegal) {
+  // 702.103e (engine 0.30.0): a bestowed Aura spell whose target is illegal stops being bestowed and resolves as a creature spell
+  if (had && !anyLegal && isBestowed(o) && o.castInfo) {
+    o = { ...o, castInfo: { ...o.castInfo, bestowFailed: true }, targets: {} };
+    s0 = setObj(s0, o);
+  } else if (had && !anyLegal) {
     ev.push({ type: "fizzle", object: top });
     return leaveStack(s0, ev, top, "graveyard");
   }
@@ -834,7 +839,7 @@ function resolveTop(s0: GameState, ev: GameEvent[]): GameState {
   const permanent = !o.ability && isPermanentFace(printedFace(o));
   // PR 5: a manual card (no script) with rules text, or an ability put on the stack by hand, resolves by hand.
   if (!permanent && resolvesByHand(o)) return beginManualResolve(s0, ev, top);
-  const plan = planFor(s0, o, { seat: o.controller, face, via: info?.via, modes: modesOf(o), kicked: info?.kicked, x: xOf(o), targets: o.targets ?? {} });
+  const plan = planFor(s0, o, { seat: o.controller, face, via: info?.bestowFailed ? undefined : info?.via, modes: modesOf(o), kicked: info?.kicked, x: xOf(o), targets: o.targets ?? {} });
   if (permanent) {
     // 608.3: a permanent spell enters the battlefield under its controller's control, as the face cast.
     // 702.62a (engine 0.18.0): a creature spell cast by suspend gains haste (kept while it stays on the battlefield)
@@ -854,18 +859,22 @@ function resolveTop(s0: GameState, ev: GameEvent[]): GameState {
     let s = moved[0];
     const id = moved[1];
     // 303.4f: an Aura spell enters attached to the object it targeted.
-    if (printedFace(o).subtypes.includes("Aura")) {
+    if (printedFace(o).subtypes.includes("Aura") || isBestowed(o)) {
       const target = (vars.enchant ?? Object.values(vars)[0] ?? [])[0];
       if (target && "o" in target && maybeObj(s, target.o)) {
         s = setObj(s, { ...obj(s, id), attachedTo: target.o });
         ev.push({ type: "attached", object: id, to: target.o });
-      }
+      } else if (target && "p" in target && !s.seats[target.p]?.lost) s = setObj(s, { ...obj(s, id), attachedPlayer: target.p }); // 303.4f (engine 0.30.0): enchant player
+
     }
     // 702.185a: "If this spell's warp cost was paid, exile the permanent this spell becomes at the beginning of the
     // next end step. Its owner may cast this card after the current turn has ended for as long as it remains exiled."
     if (info?.via === "warp") s = warpDelayed(s, ev, o, id);
     // 702.109a: "return the permanent this spell becomes to its owner's hand at the beginning of the next end step";
     // 702.152a: "sacrifice the permanent this spell becomes at the beginning of the next end step"
+    // engine 0.30.0 (Necromancy): cast as though it had flash at a time a sorcery couldn't have been: sacrificed at the
+    // beginning of the next cleanup step (514.3a: that trigger gives players priority in the cleanup step)
+    if (info && !info.sorceryTime && !o.isCopy && faceKeyword(o, face, "flash")?.cleanupSacrifice) s = endStepDelayed(s, ev, o, id, [{ sacrifice: "$__alt" }], "cleanup");
     if (info?.via === "dash" || info?.via === "blitz") s = endStepDelayed(s, ev, o, id, info.via === "dash" ? [{ bounce: "$__alt" }] : [{ sacrifice: "$__alt" }]);
     // PR 5: a manual permanent with rules text: its controller does what it says as it enters (counters it
     // enters with, its power and toughness, "when this enters") before state-based actions look at it.
@@ -900,9 +909,9 @@ function resolveTop(s0: GameState, ev: GameEvent[]): GameState {
 const BLITZ_DRAW: Json = { kind: "triggered", when: { event: "dies", object: "self" }, effect: [{ draw: 1 }] };
 
 /** 702.109a, 702.152a: a delayed trigger at the beginning of the next end step that acts on the permanent (if it's still that object). */
-function endStepDelayed(s: GameState, ev: GameEvent[], spell: GameObject, id: ObjectId, effect: Json[]): GameState {
+function endStepDelayed(s: GameState, ev: GameEvent[], spell: GameObject, id: ObjectId, effect: Json[], step = "end"): GameState {
   ev.push({ type: "delayedCreated", seat: spell.controller, source: id });
-  const d = { id: s.nextTimestamp, controller: spell.controller, source: id, sourceCard: spell.cardId, def: spell.def, when: { event: "beginStep", step: "end" }, effect, vars: { __alt: [{ o: id }] }, moved: {} };
+  const d = { id: s.nextTimestamp, controller: spell.controller, source: id, sourceCard: spell.cardId, def: spell.def, when: { event: "beginStep", step }, effect, vars: { __alt: [{ o: id }] }, moved: {} };
   return { ...s, nextTimestamp: s.nextTimestamp + 1, delayedTriggers: [...s.delayedTriggers, d as never] };
 }
 
@@ -917,11 +926,53 @@ function warpDelayed(s: GameState, ev: GameEvent[], spell: GameObject, id: Objec
 
 // ---------------------------------------------------------------- state-based actions (704)
 
+/**
+ * engine 0.30.0: things that stop being true without a state-based action. 702.95e: a soulbond pair ends once either creature leaves the battlefield, stops being a creature
+ * or comes under another player's control. Not a state-based action; it just stops being true, so it is no event.
+ */
+/** 303.4, 704.5m (engine 0.30.0): an Aura whose enchant ability names a zone off the battlefield, legally on a card there. */
+function enchantsOutside(s: GameState, id: ObjectId, c: Characteristics, host: GameObject): boolean {
+  return c.keywords.some((k) => {
+    if (k.keyword !== "enchant") return false;
+    const sel = (k as { select?: Json }).select;
+    if (!sel || typeof sel !== "object" || Array.isArray(sel) || (sel as JsonObject).zone !== host.zone) return false;
+    return matches(s, { controller: c.controller, self: id, vars: {}, x: 0, castWith: [] }, { o: host.id }, sel);
+  });
+}
+
+function rulesCleanup(s0: GameState): GameState {
+  let s = s0;
+  for (const id of s0.zones.battlefield) {
+    const o = obj(s, id);
+    // 702.103f (engine 0.30.0): a bestowed Aura whose creature left (or stopped being a creature, or it can't enchant
+    // it) becomes unattached, stops being bestowed and is a creature again, instead of going to the graveyard
+    if (o.attachedTo !== null && typeof o.attachedTo === "number" && o.def.script?.faces[o.status.upFace ?? 0]?.abilities.some((a) => a.kind === "keyword" && a.keyword === "bestow")) {
+      const host = maybeObj(s, o.attachedTo);
+      if (!host || host.zone !== "battlefield" || !chars(s, host.id).types.includes("Creature")) s = { ...setObj(s, { ...o, attachedTo: null, timestamp: s.nextTimestamp }), nextTimestamp: s.nextTimestamp + 1 };
+    }
+    if (o.pairedWith === undefined) continue;
+    const mate = pairedOf(s, id);
+    const c = chars(s, id);
+    if (mate !== null && c.types.includes("Creature") && chars(s, mate).types.includes("Creature") && chars(s, mate).controller === c.controller) continue;
+    const { pairedWith: _was, ...rest } = obj(s, id);
+    void _was;
+    s = setObj(s, rest);
+    const m = mate !== null ? obj(s, mate) : undefined;
+    if (m?.pairedWith === id) {
+      const { pairedWith: _w2, ...r2 } = m;
+      void _w2;
+      s = setObj(s, r2);
+    }
+  }
+  return s;
+}
+
 export function stateBasedActions(s0: GameState, ev: GameEvent[]): GameState {
   let s = startEngines(ascend(s0, ev), ev);
   for (let guard = 0; guard < 1000; guard++) {
     // Events of the last pass trigger before the next (each pass's events are simultaneous, 704.3).
     if (guard > 0) s = flushTriggers(s, ev);
+    s = rulesCleanup(s);
     const losers: [Seat, string][] = [];
     for (const seat of living(s)) {
       const p = s.seats[seat];
@@ -960,7 +1011,9 @@ export function stateBasedActions(s0: GameState, ev: GameEvent[]): GameState {
         else if (o.deathtouchHit && o.damage > 0 && !indestructible) destroyed.push(id); // 704.5h
       } else if (c.types.includes("Planeswalker") && (o.counters.loyalty ?? 0) <= 0) dying.push(id); // 704.5i
       const host = typeof o.attachedTo === "number" ? maybeObj(s, o.attachedTo) : undefined;
-      if (c.subtypes.includes("Aura") && (!host || host.zone !== "battlefield")) dying.push(id); // 704.5m
+      // 704.5m; engine 0.30.0: an Aura attached to a player stays while that player is in the game
+      // engine 0.30.0 (303.4, 704.5m): "enchant creature card in a graveyard" (Animate Dead) is legal on a card there
+      if (c.subtypes.includes("Aura") && (o.attachedPlayer !== undefined ? !!s.seats[o.attachedPlayer]?.lost : !host || (host.zone !== "battlefield" && !enchantsOutside(s, id, c, host)))) dying.push(id);
       if (c.subtypes.includes("Equipment") && o.attachedTo !== null && (!host || host.zone !== "battlefield" || !chars(s, host.id).types.includes("Creature"))) unattach.push(id); // 704.5n
       if ((o.counters["+1/+1"] ?? 0) > 0 && (o.counters["-1/-1"] ?? 0) > 0) annihilate.push(id); // 704.5q
     }

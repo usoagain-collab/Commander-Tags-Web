@@ -11,8 +11,10 @@
 import { matches, type EvalCtx } from "./lang/eval";
 import type { JsonObject } from "./lang/script-types";
 import { addToPool } from "./mana";
+import { pmapGet } from "./pmap";
 import { maybeObj, setSeat } from "./state";
-import type { GameState, ManaPool, ManaType, ObjectId, RestrictedMana, Seat } from "./types";
+import { chars } from "./chars";
+import type { GameState, ManaOrigin, ManaPool, ManaType, ObjectId, RestrictedMana, Seat } from "./types";
 
 /**
  * The restriction as the mana is made, with "the chosen creature type" and "the chosen color" written in
@@ -85,6 +87,37 @@ export function spendFor(s: GameState, seat: Seat, id: ObjectId, spent: Partial<
     if (pool[k] < 0) throw new Error("spendFor: more mana spent than there was");
   }
   return { s: setSeat(s, seat, { pool, ...(p.restrictedMana ? { restrictedMana: restricted } : {}) }), uncounterable, riders };
+}
+
+/** engine 0.30.0: notes where mana a mana ability just added to the pool came from (its source and that source's subtypes). */
+export function noteOrigins(s: GameState, seat: Seat, source: ObjectId, bundle: ManaType[]): GameState {
+  if (!bundle.length) return s;
+  // a source sacrificed to make the mana (Treasure) is read by its last known characteristics (608.2h)
+  const subtypes = maybeObj(s, source) ? chars(s, source).subtypes : pmapGet(s.lki, source)?.subtypes ?? [];
+  return setSeat(s, seat, { manaOrigins: [...(s.seats[seat].manaOrigins ?? []), ...bundle.map((mana) => ({ mana, source, subtypes }))] });
+}
+
+/**
+ * engine 0.30.0: drops noted origins the pool no longer holds (mana spent or lost), oldest first, and returns them.
+ * Spending for a spell uses this right after paying, so what it drops is the mana spent on that spell (the player
+ * spends the mana made first; mana from other sources than mana abilities isn't noted).
+ */
+export function trimOrigins(s: GameState, seat: Seat): [GameState, ManaOrigin[]] {
+  const list = s.seats[seat].manaOrigins;
+  if (!list?.length) return [s, []];
+  const pool = s.seats[seat].pool;
+  const room: Record<string, number> = { ...pool };
+  const keep: typeof list = [];
+  const dropped: ManaOrigin[] = [];
+  for (let i = list.length - 1; i >= 0; i--) {
+    const e = list[i];
+    if ((room[e.mana] ?? 0) > 0) {
+      room[e.mana]--;
+      keep.unshift(e);
+    } else dropped.unshift({ source: e.source, subtypes: e.subtypes });
+  }
+  if (!dropped.length) return [s, []];
+  return [setSeat(s, seat, { manaOrigins: keep }), dropped];
 }
 
 /** Adds restricted mana a source just made (106.6). */

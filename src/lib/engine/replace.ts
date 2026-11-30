@@ -154,6 +154,8 @@ function affected(s: GameState, p: ProposedEvent): Seat {
     case "tokens":
     case "copySpell":
       return p.controller;
+    case "proliferate":
+      return p.seat;
     case "damage":
       return "p" in p.to ? p.to.p : maybeObj(s, p.to.o) ? holder(p.to.o) : p.source;
     case "counters":
@@ -270,6 +272,11 @@ function matchEvent(s: GameState, ctx: EvalCtx, w: Record<string, any>, p: Propo
       if (p.kind !== "copySpell" || p.count <= 0 || !playerIs(ctx, p.controller, w.controller)) return null;
       if (w.object !== undefined && !objectIs(s, ctx, p.object, w.object)) return null;
       return { object: [{ o: p.object }], player: [{ p: p.controller }], amount: p.count };
+    }
+    case "proliferate": {
+      // engine 0.30.0 (701.34, 614.1a): "If you would proliferate, proliferate twice instead" (Tekuthal)
+      if (p.kind !== "proliferate" || p.count <= 0 || !playerIs(ctx, p.seat, w.player)) return null;
+      return { player: [{ p: p.seat }], amount: p.count };
     }
     case "createTokens": {
       if (p.kind !== "tokens" || !playerIs(ctx, p.controller, w.controller)) return null;

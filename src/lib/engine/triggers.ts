@@ -435,7 +435,8 @@ function matchEvent(now: GameState, sx: GameState, ctx: EvalCtx, when: JsonObjec
       // player]" (defender: once for each player attacked directly by one or more creatures)
       if (e.type !== "attacksDeclared" || (w.defender === undefined) !== (e.defender === null)) return null;
       if (!playerIs(ctx, e.seat, w.player)) return null;
-      if (e.defender !== null && !playerIs(ctx, e.defender, w.defender)) return null;
+      // engine 0.30.0 (303.4): defender "enchanted": the player this Aura is attached to ("whenever enchanted player is attacked")
+      if (e.defender !== null && (w.defender === "enchanted" ? (maybeObj(now, ctx.self) ?? maybeObj(sx, ctx.self))?.attachedPlayer !== e.defender : !playerIs(ctx, e.defender, w.defender))) return null;
       return seen({ player: [{ p: e.seat }], ...(e.defender !== null ? { defender: [{ p: e.defender }] } : {}), object: e.objects.map((o) => ({ o })) }, `pa${e.seat}:${e.defender ?? "all"}`);
     }
     case "commitsCrime": {

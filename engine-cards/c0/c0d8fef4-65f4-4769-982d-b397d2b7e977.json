@@ -1,0 +1,113 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "c0d8fef4-65f4-4769-982d-b397d2b7e977",
+  "name": "Animate Dead",
+  "oracleHash": "7829eaf903dad1dd",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "enchant",
+          "select": {
+            "kind": "card",
+            "type": "creature",
+            "zone": "graveyard"
+          }
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": "self"
+          },
+          "if": {
+            "exists": {
+              "is": "self",
+              "zone": "battlefield"
+            }
+          },
+          "effect": [
+            {
+              "returnToBattlefield": {
+                "objects": {
+                  "attachedTo": "self"
+                },
+                "underControlOf": "you",
+                "as": "r"
+              }
+            },
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": "self",
+                "do": {
+                  "removeAbility": [
+                    "enchant"
+                  ],
+                  "gainAbility": [
+                    {
+                      "keyword": "enchant",
+                      "select": {
+                        "is": "$r"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "attach": {
+                "object": "self",
+                "to": "$r"
+              }
+            },
+            {
+              "link": {
+                "name": "animated",
+                "objects": "$r"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "zoneChange",
+            "from": "battlefield",
+            "object": "self"
+          },
+          "effect": [
+            {
+              "sacrifice": {
+                "select": {
+                  "linked": "animated",
+                  "zone": "battlefield"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "static",
+          "effects": [
+            {
+              "continuous": {
+                "layer": "7c",
+                "affects": {
+                  "attachedTo": "self"
+                },
+                "do": {
+                  "modifyPT": [
+                    -1,
+                    0
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

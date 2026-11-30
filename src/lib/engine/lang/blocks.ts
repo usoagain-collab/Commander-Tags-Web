@@ -64,7 +64,7 @@ function block(
 export const BLOCKS: BlockDef[] = [
   // ---- cards
   block("draw", "cards", "121.1", "now", { amount: f("number", true), player: f("player"), ...AS }, { shorthand: "amount" }),
-  block("discard", "cards", "701.9", "now", { amount: f("number"), all: f("bool"), player: f("player"), random: f("bool"), ...OBJ, ...AS }, { shorthand: "amount" }),
+  block("discard", "cards", "701.9", "now", { amount: f("number"), all: f("bool"), upTo: f("bool"), player: f("player"), random: f("bool"), ...OBJ, ...AS }, { shorthand: "amount" }),
   block("mill", "cards", "701.17", "now", { amount: f("number", true), player: f("player"), ...AS }, { shorthand: "amount" }),
   block("reveal", "cards", "701.20", "now", { ...OBJ, player: f("player"), zone: f("zone"), top: f("number"), ...AS }, { oneOf: ["object", "objects", "top"] }),
   block("look", "cards", "701.20", "now", { ...OBJ, player: f("player"), zone: f("zone"), top: f("number"), ...AS }, { oneOf: ["object", "objects", "top"] }),
@@ -451,6 +451,10 @@ export const KEYWORDS: Record<string, KeywordDef> = {
   exalted: kw("702.83", "now", "a trigger: whenever a creature you control attacks alone, it gets +1/+1 until end of turn (702.83a)"),
   undying: kw("702.93", "now", "a dies trigger: if it had no +1/+1 counters, return it with a +1/+1 counter (702.93a)"),
   persist: kw("702.79", "now", "a dies trigger: if it had no -1/-1 counters, return it with a -1/-1 counter (702.79a)"),
+  // engine 0.30.0: "Splice onto Arcane {1}{R}": revealed from the hand as an Arcane spell is cast, its text added to that spell (702.47)
+  bestow: kw("702.103", "now", "alternative cost (cast with via \"bestow\"): the spell is an Aura with enchant creature, not a creature, and so is the permanent while attached; unattached it is a creature again (702.103a-f)", { cost: f("cost", true) }),
+  soulbond: kw("702.95", "now", "two enters triggers: as this or another creature you control enters while both are unpaired, you may pair them; selectors `paired` and `pairedWith` read the pair (702.95a)", {}),
+  splice: kw("702.47", "now", "as you cast a spell with the `onto` subtype, you may reveal this card from your hand and pay its splice cost; that spell gains this card's rules text (702.47a)", { onto: f("string", true), cost: f("cost", true) }),
   // engine 0.26.0
   // engine 0.29.0: both halves of a split card cast together from your hand, for both costs (702.102)
   fuse: kw("702.102", "now", "you may cast both halves of this split card from your hand (702.102a)", {}),
@@ -462,7 +466,10 @@ export const KEYWORDS: Record<string, KeywordDef> = {
   compleated: kw("702.150", "now", "a planeswalker whose caster paid life for Phyrexian symbols enters with two fewer loyalty counters for each (702.150a)"),
   indestructible: kw("702.12", "now", "destroy and lethal damage don't put it in the graveyard"),
   // engine 0.27.0 (601.3b, 601.3d): ifTargets: "as though it had flash if it targets a commander" (Timely Ward)
-  flash: kw("702.8", "now", "cast any time you could cast an instant (with `ifTargets`: only when its targets match)", { ifTargets: f("selector") }),
+  // engine 0.30.0: asThough: "You may cast this spell as though it had flash" (it doesn't have flash); cleanupSacrifice:
+  // "If you cast it any time a sorcery couldn't have been cast, the controller of the permanent it becomes sacrifices it
+  // at the beginning of the next cleanup step" (Necromancy)
+  flash: kw("702.8", "now", "cast any time you could cast an instant (with `ifTargets`: only when its targets match; `asThough`: the card only may be cast that way, it doesn't have flash)", { ifTargets: f("selector"), asThough: f("bool"), cleanupSacrifice: f("bool") }),
   "split second": kw("702.61", "now", "while it is on the stack, players can't cast other spells or activate abilities that aren't mana abilities (702.61a)"),
   defender: kw("702.3", "now", "can't attack (702.3b)"),
   ward: kw("702.21", "now", "a triggered counter-unless-pay", { cost: f("cost", true) }),
