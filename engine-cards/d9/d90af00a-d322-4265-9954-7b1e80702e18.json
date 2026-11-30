@@ -1,0 +1,113 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "d90af00a-d322-4265-9954-7b1e80702e18",
+  "name": "Skyclave Apparition",
+  "oracleHash": "546b302c5676c6aa",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": "self"
+          },
+          "targets": [
+            {
+              "id": "t",
+              "count": {
+                "min": 0,
+                "max": 1
+              },
+              "select": {
+                "kind": "permanent",
+                "not": {
+                  "type": "land"
+                },
+                "allOf": [
+                  {
+                    "kind": "nontoken"
+                  }
+                ],
+                "controller": "opponent",
+                "manaValue": {
+                  "<=": 4
+                }
+              }
+            }
+          ],
+          "effect": [
+            {
+              "exile": {
+                "object": "$t",
+                "as": "ex"
+              }
+            },
+            {
+              "link": {
+                "name": "sky",
+                "objects": "$ex"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "zoneChange",
+            "from": "battlefield",
+            "object": "self"
+          },
+          "if": {
+            "exists": {
+              "linked": "sky",
+              "zone": "exile"
+            }
+          },
+          "effect": [
+            {
+              "forEach": {
+                "over": {
+                  "select": {
+                    "linked": "sky",
+                    "zone": "exile"
+                  }
+                },
+                "as": "c",
+                "do": [
+                  {
+                    "createToken": {
+                      "controller": {
+                        "ownerOf": "$c"
+                      },
+                      "token": {
+                        "name": "Illusion",
+                        "types": [
+                          "creature"
+                        ],
+                        "subtypes": [
+                          "Illusion"
+                        ],
+                        "colors": [
+                          "blue"
+                        ],
+                        "pt": [
+                          {
+                            "manaValue": "$c"
+                          },
+                          {
+                            "manaValue": "$c"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

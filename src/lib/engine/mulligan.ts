@@ -10,6 +10,8 @@ import { RULES } from "./rules-refs";
 import { shuffled } from "./rng";
 import { nextDecisionId } from "./state";
 import { drawCard, moveObject } from "./replace";
+import { faceKeyword } from "./lang/abilities";
+import { pmapGet } from "./pmap";
 import type { Choice, Decision, GameEvent, GameState, MulliganState, Seat } from "./types";
 
 type Then = (s: GameState) => GameState;
@@ -89,6 +91,26 @@ function next(s0: GameState, ev: GameEvent[], then: Then): GameState {
       continue;
     }
     // 103.5: nobody took a mulligan this round; every hand is an opening hand.
+    // 103.6, 103.6a: then the starting player, and each other player in turn order, may put cards that say so onto the battlefield.
+    const opening = (m.openingHand ?? inTurnOrder(s)).filter(live);
+    if (opening.length) {
+      const seat = opening[0];
+      const cards = s.zones.hand[seat].filter((id) => !!faceKeyword(pmapGet(s.objects, id)!, 0, "beginOnBattlefield"));
+      s = { ...s, mulligan: { ...m, openingHand: opening.slice(1) } };
+      if (!cards.length) continue;
+      return ask(s, {
+        seat,
+        kind: "chooseObjects",
+        purpose: "openingHand",
+        prompt: "Begin the game with any of these cards on the battlefield? (103.6a)",
+        options: [],
+        candidates: cards,
+        min: 0,
+        max: cards.length,
+        default: { objects: [] },
+        hiddenFromOthers: true,
+      });
+    }
     return then({ ...s, mulligan: null });
   }
   throw new Error(`mulligans didn't finish (${RULES.loopGuard})`);
@@ -137,6 +159,14 @@ export function answerMulligan(s0: GameState, ev: GameEvent[], d: Decision, choi
     if (!picked.every((id) => s.zones.hand[d.seat].includes(id))) return "you can only put cards from your hand on the bottom";
     for (const id of picked) [s] = moveObject(s, ev, id, "library", { bottom: true });
     s = { ...s, mulligan: { ...m, toBottom: m.toBottom.filter((p) => p !== d.seat) } };
+    return next(s, ev, then);
+  }
+  if (d.kind === "chooseObjects" && d.purpose === "openingHand") {
+    if (!("objects" in choice)) return "choose the cards to begin the game with on the battlefield";
+    const picked = choice.objects;
+    if (new Set(picked).size !== picked.length) return "a card was chosen twice";
+    if (!picked.every((id) => (d.candidates ?? []).includes(id) && s.zones.hand[d.seat].includes(id))) return "only cards from your opening hand that allow it (103.6a)";
+    for (const id of picked) [s] = moveObject(s, ev, id, "battlefield");
     return next(s, ev, then);
   }
   return "not a mulligan question";

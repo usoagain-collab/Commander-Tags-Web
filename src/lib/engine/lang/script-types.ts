@@ -39,7 +39,8 @@ export type TokenScript = {
   subtypes?: string[];
   supertypes?: string[];
   colors?: string[];
-  pt?: [number, number];
+  /** Numbers, or (engine 0.14.0) number expressions worked out as the token is created (X/X tokens). */
+  pt?: [number, number] | [Json, Json];
   abilities?: Ability[];
 };
 

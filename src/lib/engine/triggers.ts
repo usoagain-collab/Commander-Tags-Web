@@ -17,6 +17,7 @@ import { matches, test, type EvalCtx } from "./lang/eval";
 import type { Json, JsonObject, Ref, Val } from "./lang/script-types";
 import { pmapGet, pmapSet } from "./pmap";
 import { maybeObj } from "./state";
+import { noteTurnEvents } from "./turn-memory";
 import type { DelayedTrigger, GameEvent, GameObject, GameState, ObjectId, PendingTrigger, Seat } from "./types";
 
 /** Events already matched against triggers. Each event object is read once, wherever it was pushed. */
@@ -49,6 +50,8 @@ const WATCHED = new Set<GameEvent["type"]>([
   "targeted",
   "searched",
   "sacrificed",
+  "cycled",
+  "tap",
 ]);
 
 /** 603.10a: events that took something off the battlefield, whose triggers look back in time. */
@@ -61,14 +64,16 @@ type Seen = { bind: Record<string, Val>; moved: Record<number, number>; key: str
  * Reads the events not read yet and notes every triggered ability they trigger (603.2), in the order
  * they triggered. Returns the same state when nothing triggered.
  */
-export function flushTriggers(s0: GameState, ev: GameEvent[]): GameState {
+export function flushTriggers(sIn: GameState, ev: GameEvent[]): GameState {
   const fresh: GameEvent[] = [];
   for (const e of ev) {
     if (scanned.has(e)) continue;
     scanned.add(e);
     if (WATCHED.has(e.type)) fresh.push(e);
   }
-  if (fresh.length === 0 || s0.over) return s0;
+  if (fresh.length === 0 || sIn.over) return sIn;
+  // Engine 0.14.0: what happened this turn (life gained, attackers, deaths ...), before triggers read it.
+  const s0 = noteTurnEvents(sIn, fresh);
 
   // 603.10a: the permanents that left in these events, put back as they were, for looking back in time.
   const left = fresh.filter((e): e is Extract<GameEvent, { type: "zoneChange" }> => e.type === "zoneChange" && e.from === "battlefield").map((e) => e.oldId);
@@ -298,6 +303,12 @@ function matchEvent(now: GameState, sx: GameState, ctx: EvalCtx, when: JsonObjec
       if (!objectIs(now, ctx, e.object, w.object)) return null;
       return seen({ spell: [{ o: e.object }], object: [{ o: e.object }], player: [{ p: e.seat }] }, `c${e.object}`);
     }
+    case "cycled": {
+      // 702.29c: "when you cycle this card": discarded to pay a cycling cost; it triggers from the zone the card went to
+      if (e.type !== "cycled" || !playerIs(ctx, e.seat, w.player)) return null;
+      if (!objectIs(now, ctx, e.object, w.object)) return null;
+      return seen({ player: [{ p: e.seat }], object: [{ o: e.object }], x: e.x }, `y${e.object}`); // x: the X paid for the cycling cost
+    }
     case "draw":
     case "discard": {
       if (e.type !== w.event) return null;
@@ -378,6 +389,12 @@ function matchEvent(now: GameState, sx: GameState, ctx: EvalCtx, when: JsonObjec
       if (e.type !== "searched") return null;
       if (!playerIs(ctx, e.seat, w.player)) return null;
       return seen({ player: [{ p: e.seat }] }, `se${e.seat}:${e.library}`);
+    }
+    case "becomesTapped": {
+      // 701.26a (engine 0.14.0): a permanent becomes tapped for any reason (a cost, mana, an effect, attacking)
+      if (e.type !== "tap" || !maybeObj(now, e.object)) return null;
+      if (!objectIs(now, ctx, e.object, w.object)) return null;
+      return seen({ object: [{ o: e.object }], player: [{ p: chars(now, e.object).controller }] }, `t${e.object}`);
     }
     default:
       // tapForMana triggers (605.1b) are mana abilities: tapForManaTriggers runs them as the mana is added.

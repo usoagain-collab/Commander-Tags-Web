@@ -8,7 +8,7 @@
 // over (give the active player priority). Nothing here mutates; every function returns a new state.
 
 import { chars, hasKeyword } from "./chars";
-import { apnap } from "./lang/eval";
+import { apnap, selectAll } from "./lang/eval";
 import { dealDamage, protectedFrom } from "./lang/run";
 import { attackRequirements, attackTax, blockAllowed, restricted } from "./restrictions";
 import { phyrexianCount, withPhyrexianLife } from "./mana";
@@ -172,6 +172,13 @@ export function canBlock(s: GameState, blocker: ObjectId, attacker: ObjectId): b
   const has = (k: string) => b.keywords.some((x) => x.keyword === k);
   if (a.keywords.some((x) => x.keyword === "flying") && !has("flying") && !has("reach")) return false;
   if (protectedFrom(a.keywords, b.colors)) return false;
+  // 702.14c: landwalk: unblockable while the defending player (the blocker's controller) controls a land of that kind
+  for (const k of a.keywords) {
+    if (k.keyword !== "landwalk") continue;
+    const ctx = { controller: b.controller, self: attacker, vars: {}, x: 0, castWith: [] };
+    const sel = { ...((k as { of?: object }).of ?? {}), type: "land", controller: "you" };
+    if (selectAll(s, ctx, sel).length) return false;
+  }
   // 509.1b: "can't block", "can't be blocked" and "can't block creatures you control" from rule effects
   return blockAllowed(s, blocker, attacker);
 }

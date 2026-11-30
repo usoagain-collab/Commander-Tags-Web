@@ -141,6 +141,8 @@ export const BLOCKS: BlockDef[] = [
   block("extraTurn", "game", "500.7", "now", { player: f("player") }, { shorthand: "player" }),
   block("skipStep", "game", "614.10", "now", { step: f("string", true), player: f("player") }),
   // 500.8, 505.1a: "after this phase, there is an additional combat phase [followed by an additional main phase]"
+  // 706 (engine 0.14.0): "roll a d20"; the result is bound as `as`
+  block("rollDie", "game", "706.1, 706.2", "now", { sides: f("number"), player: f("player"), ...AS }, { shorthand: "sides", core: false }),
   block("additionalCombat", "game", "500.8, 505.1a", "now", { main: f("bool") }, { core: false }),
 
   // ---- choices
@@ -320,6 +322,12 @@ export const KEYWORDS: Record<string, KeywordDef> = {
   menace: kw("702.111", "now", "can't be blocked except by two or more creatures (702.111b)"),
   hexproof: kw("702.11", "now", "opponents' spells and abilities can't target it"),
   shroud: kw("702.18", "now", "no spell or ability can target it (702.18a)"),
+  // engine 0.14.0: "if this card is in your opening hand, you may begin the game with it on the battlefield" (leylines)
+  beginOnBattlefield: kw("103.6a", "now", "once mulligans are done, its owner may put it from their opening hand onto the battlefield"),
+  // engine 0.14.0: ascend on a permanent; the condition { cityBlessing: "you" } reads the designation
+  ascend: kw("702.131", "now", "while you control this and ten or more permanents, you get the city's blessing for the rest of the game (702.131b)"),
+  // engine 0.14.0: "islandwalk" is { keyword: "landwalk", of: { subtype: "Island" } }, "nonbasic landwalk" of: { not: { supertype: "basic" } }
+  landwalk: kw("702.14", "now", "can't be blocked as long as the defending player controls a land matching `of` (702.14c)", { of: f("selector", true) }),
   indestructible: kw("702.12", "now", "destroy and lethal damage don't put it in the graveyard"),
   flash: kw("702.8", "now", "cast any time you could cast an instant"),
   "split second": kw("702.61", "now", "while it is on the stack, players can't cast other spells or activate abilities that aren't mana abilities (702.61a)"),

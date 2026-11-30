@@ -231,6 +231,8 @@ export type PlayerState = {
   commanderAlways: boolean;
   /** 106.6: mana with a spending restriction ("Spend this mana only to cast creature spells"), one entry per mana. Empties with the pool (106.4). */
   restrictedMana?: RestrictedMana[];
+  /** 702.131: the city's blessing (ascend), kept for the rest of the game (engine 0.14.0). */
+  cityBlessing?: boolean;
 };
 
 /**
@@ -304,6 +306,8 @@ export type MulliganState = {
   going: Seat[];
   /** Seats that took a mulligan and still have to put cards on the bottom, in turn order. */
   toBottom: Seat[];
+  /** 103.6: once every hand is kept, the seats still to take opening-hand actions, in turn order (set when mulligans end). */
+  openingHand?: Seat[];
   /** 103.5c: the first mulligan is free (multiplayer and Brawl). */
   freeFirst: boolean;
 };
@@ -322,6 +326,20 @@ export type TurnMemory = {
   loyaltyUsed: ObjectId[];
   /** "Activate only once each turn" uses, as "objectId:ability". */
   activated: string[];
+  /** Engine 0.14.0 (turn-memory.ts): what happened this turn, noted as triggers read the events. */
+  /** 508.1: the creatures each player declared as attackers this turn ("if you attacked this turn", raid). */
+  attackers?: Record<Seat, ObjectId[]>;
+  /** 119.3: life each player gained and lost this turn. */
+  lifeGained?: Record<Seat, number>;
+  lifeLost?: Record<Seat, number>;
+  /** 120.3: damage dealt to each player this turn. */
+  damageTaken?: Record<Seat, number>;
+  /** 700.4: creatures that died this turn, with who controlled and owned them as they died. */
+  died?: { controller: Seat; owner: Seat; token: boolean }[];
+  /** 111.1: tokens each player created this turn (the token's controller as it entered). */
+  tokensCreated?: Record<Seat, number>;
+  /** Permanents that entered the battlefield this turn (they keep their id while they stay). */
+  entered?: ObjectId[];
 };
 
 export type GameMemory = {
@@ -689,7 +707,7 @@ export type Decision = {
   default?: Choice;
   hiddenFromOthers: boolean;
   /** chooseObjects / arrange / yesNo: what the choice is for. */
-  purpose?: "discard" | "sacrifice" | "search" | "choose" | "scry" | "surveil" | "kicker" | "may" | "crew" | "cost" | "unless" | "cast";
+  purpose?: "openingHand" | "discard" | "sacrifice" | "search" | "choose" | "scry" | "surveil" | "kicker" | "may" | "crew" | "cost" | "unless" | "cast";
   candidates?: ObjectId[];
   /** chooseTargets: every legal target (objects and players). */
   refs?: Ref[];
@@ -768,6 +786,9 @@ export type GameEvent =
   | { type: "phasedIn"; objects: ObjectId[] } // 702.26c
   | { type: "levelUp"; object: ObjectId; level: number } // 717.2a
   | { type: "extraTurn"; seat: Seat }
+  | { type: "cityBlessing"; seat: Seat } // 702.131b
+  | { type: "cycled"; seat: Seat; object: ObjectId; x: number } // 702.29c: the card as it is after being discarded to a cycling cost
+  | { type: "dieRolled"; seat: Seat; sides: number; result: number } // 706.2
   | { type: "phaseAdded"; after: Step; steps: Step[] } // 500.8
   | { type: "ceased"; object: ObjectId } // a token off the battlefield (704.5d) or an ability leaving the stack
   | { type: "trigger"; object: ObjectId; source: ObjectId; seat: Seat } // a triggered ability put on the stack (603.3)

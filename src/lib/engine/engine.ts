@@ -16,7 +16,7 @@
 import { phaseInFor } from "./phasing";
 import { sagaChapters, sagasToSacrifice } from "./saga";
 import { chars, hasKeyword, rulesInForce } from "./chars";
-import { landsPerTurn, noMaxHandSize, restricted } from "./restrictions";
+import { landsPerTurn, noMaxHandSize, restricted, untapsForOthers } from "./restrictions";
 import { dropDeadEffects, endTurnEffects, nextTurnEffects, spendRuleEffect } from "./effects";
 import { needsLayers as needsLayersCheck } from "./layers";
 import { answerAssignment, answerAttackers, answerBlockers, beginCombatDamage, beginDeclareAttackers, beginDeclareBlockers, resumeCombat, secondDamageStep } from "./combat";
@@ -59,7 +59,7 @@ import { noteUse, permissionFor, permittedCandidates } from "./permissions";
 import { applyManual, beginManualResolve, manualRefusal, resolvesByHand } from "./manual";
 import { noteKnowledge } from "./views";
 import { BadAnswer, destroyObject, drawCard, putCounters, sacrificeObject, dryRun, endTurnShields, moveObject, NeedChoice, nextTurnShields, withAnswers } from "./replace";
-import { ceaseToExist, emptyPools, living, maybeObj, nextDecisionId, nextLiving, obj, setObj, setTapped } from "./state";
+import { ceaseToExist, emptyPools, living, maybeObj, nextDecisionId, nextLiving, obj, setObj, setSeat, setTapped } from "./state";
 import type { Action, Choice, Decision, GameEvent, GameObject, GameState, ObjectId, Seat, Step, StepResult } from "./types";
 
 export { manaSources } from "./play";
@@ -228,7 +228,7 @@ export const firstTurn = (ev: GameEvent[]) => (s: GameState) => {
 
 /** Answers to mulligans, combat declarations and state-based action choices. Null: not one of those. */
 function answerTurnAction(s: GameState, ev: GameEvent[], d: Decision, choice: Choice): GameState | string | null {
-  if (s.mulligan && (d.kind === "mulligan" || d.kind === "bottomCards")) return answerMulligan(s, ev, d, choice, firstTurn(ev));
+  if (s.mulligan && (d.kind === "mulligan" || d.kind === "bottomCards" || d.purpose === "openingHand")) return answerMulligan(s, ev, d, choice, firstTurn(ev));
   if (d.kind === "declareAttackers") return answerAttackers(s, ev, d, choice, priorityToActive(ev));
   if (d.kind === "declareBlockers") return answerBlockers(s, ev, d, choice, priorityToActive(ev));
   if (d.kind === "assignCombatDamage") return answerAssignment(s, ev, d, choice, priorityToActive(ev));
@@ -507,6 +507,9 @@ function beginStep(s0: GameState, ev: GameEvent[]): GameState {
         if (o.summoningSick) s = setObj(s, { ...o, summoningSick: false });
         if (!stay.has(id)) s = setTapped(s, ev, id, false);
       }
+      // 502.3 (engine 0.14.0): "untap all permanents you control during each other player's untap step" (Seedborn
+      // Muse): a rule effect `untapDuringOthers: <objects>` of a player whose untap step this isn't.
+      for (const id of untapsForOthers(s, activeSeat)) if (obj(s, id).status.tapped && !stay.has(id)) s = setTapped(s, ev, id, false);
       return advanceStep(s, ev);
     }
     case "draw":
@@ -527,6 +530,23 @@ function beginStep(s0: GameState, ev: GameEvent[]): GameState {
     default:
       return givePriority(s, ev, activeSeat);
   }
+}
+
+/**
+ * 702.131b-c (engine 0.14.0): ascend on a permanent: a player who controls it and ten or more permanents gets the
+ * city's blessing for the rest of the game (checked here, each time state-based actions are, 704.3; 702.131c it's
+ * not a state-based action, but it is checked as often).
+ */
+function ascend(s0: GameState, ev: GameEvent[]): GameState {
+  let s = s0;
+  for (const seat of living(s)) {
+    if (s.seats[seat].cityBlessing) continue;
+    const mine = s.zones.battlefield.filter((id) => chars(s, id).controller === seat && !obj(s, id).status.phasedOut);
+    if (mine.length < 10 || !mine.some((id) => hasKeyword(s, id, "ascend"))) continue;
+    s = setSeat(s, seat, { cityBlessing: true });
+    ev.push({ type: "cityBlessing", seat });
+  }
+  return s;
 }
 
 /** 103.8a: in a two-player game the first player skips their first draw step; 103.8c: no one does in multiplayer. */
@@ -779,7 +799,7 @@ function warpDelayed(s: GameState, ev: GameEvent[], spell: GameObject, id: Objec
 // ---------------------------------------------------------------- state-based actions (704)
 
 export function stateBasedActions(s0: GameState, ev: GameEvent[]): GameState {
-  let s = s0;
+  let s = ascend(s0, ev);
   for (let guard = 0; guard < 1000; guard++) {
     // Events of the last pass trigger before the next (each pass's events are simultaneous, 704.3).
     if (guard > 0) s = flushTriggers(s, ev);

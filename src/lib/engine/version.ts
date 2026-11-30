@@ -8,4 +8,5 @@
 // 0.11.0: sacrificed event, restricted and uncounterable mana, X in activated costs and loyalty -X, copies with exceptions, mana spent and converge, conditions over players, draws and casts this turn, attack requirements and goad, tap-untapped and exile-from-hand costs, tokens entering attacking and myriad.
 // 0.12.0: phasing, Saga chapters and lore counters, Class levels, station, spree mode costs, improvise, what a cost tapped or sacrificed ($paidSacrificed), discard of named or matching cards, total mana value, return transformed.
 // 0.13.0: look at the top card any time, attack taxes (Phyrexian too, planeswalkers), can't-activate rules and split second, modes on activated abilities, evoke, warp, X and castWith in enters triggers, can't be countered by rule, card types among cards, cast-or-copy triggers, return as an enchantment.
-export const ENGINE_VERSION = "0.13.0";
+// 0.14.0: turn memory (life gained and lost, damage taken, creatures died, tokens created, attackers and what entered this turn), untap in other players' untap steps, landwalk, rolling a die, X/X tokens, ascend and the city's blessing, greatest mana value, "when you cycle" triggers, beginning the game on the battlefield, becomes-tapped triggers.
+export const ENGINE_VERSION = "0.14.0";

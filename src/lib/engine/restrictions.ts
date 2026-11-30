@@ -13,6 +13,7 @@
 //   goaded: <objects>                     701.15b: these attack each combat if able, and attack a player other than
 //                                         the rule's controller (the goading player) if able
 //   cantActivate: <objects>               602.5: activated abilities of these objects (mana abilities too) can't be activated
+//   untapDuringOthers: <objects>         502.3: these untap during each other player's untap step too (Seedborn Muse)
 //   noMaxHandSize: <players>              402.2, 514.1: these players don't discard in cleanup
 //   attackTax: { cost?, amount?, planeswalkers? }  508.1d, 508.1g: creatures can't attack the rule's controller
 //                                         (and with `planeswalkers`, planeswalkers they control) unless their
@@ -158,4 +159,15 @@ export function splitSecondOnStack(s: GameState): boolean {
     const o = pmapGet(s.objects, id);
     return !!o && !o.ability && chars(s, id).keywords.some((k) => k.keyword === "split second");
   });
+}
+
+/** 502.3: the permanents that untap in this (another player's) untap step by "untap ... during each other player's untap step". */
+export function untapsForOthers(s: GameState, activeSeat: Seat): ObjectId[] {
+  if (!anyRule(s, "untapDuringOthers")) return [];
+  const out = new Set<ObjectId>();
+  for (const r of rulesInForce(s)) {
+    if (r.rule.untapDuringOthers === undefined || r.controller === activeSeat) continue;
+    for (const id of ruleObjects(s, r, r.rule.untapDuringOthers)) if (s.zones.battlefield.includes(id)) out.add(id);
+  }
+  return [...out];
 }

@@ -13,7 +13,7 @@ import { copiableValues } from "../layers";
 import { pmapGet, pmapSet } from "../pmap";
 import { planAutoPay, parseCost, payFromPool, addToPool, bundleOf, COLORS, type PayStep } from "../mana";
 import { eliminate } from "../players";
-import { nextFloat, shuffled } from "../rng";
+import { nextFloat, nextInt, shuffled } from "../rng";
 import { ceaseToExist, freshStatus, maybeObj, nextDecisionId, obj, setObj, setSeat, setTapped } from "../state";
 import { addRestricted } from "../spend";
 import { addShield, createTokens, destroyObject, drawCard, sacrificeObject, gainLife, moveObject, putCounters, replaceEvent } from "../replace";
@@ -439,7 +439,8 @@ function canPay(s: GameState, seat: Seat, cost: Json): boolean {
 function tokenScript(s: GameState, ctx: EvalCtx, token: any): TokenScript | null {
   if (typeof token === "string") {
     if (BUILT_IN_TOKENS[token]) return BUILT_IN_TOKENS[token];
-    const src = charsOf(s, ctx.self) && maybeObj(s, ctx.self);
+    // a source that left the battlefield (sacrificed as a cost) still names its own tokens (113.7a, last known information)
+    const src = (charsOf(s, ctx.self) && maybeObj(s, ctx.self)) || pmapGet(s.lastKnown, ctx.self);
     const scriptTokens = (src ? src.def.script?.tokens : undefined) ?? (ctx as any).r?.tokens;
     return (scriptTokens ?? []).find((t: TokenScript) => t.id === token) ?? null;
   }
@@ -693,8 +694,10 @@ const HANDLERS: Record<string, Handler> = {
 
   // ---- making
   createToken(s0, ev, ctx, a) {
-    const t = tokenScript(s0, ctx, a.token);
-    if (!t) return { s: s0 };
+    const t0 = tokenScript(s0, ctx, a.token);
+    if (!t0) return { s: s0 };
+    // engine 0.14.0: an X/X token's power and toughness are worked out now (111.4: they're set as it's created)
+    const t = t0.pt && t0.pt.some((n) => typeof n !== "number") ? { ...t0, pt: t0.pt.map((n) => numberOf(s0, ctx, n as Json)) as [number, number] } : t0;
     const seat = seatOf(s0, ctx, a.controller) ?? ctx.controller;
     const n = a.count === undefined ? 1 : numberOf(s0, ctx, a.count);
     const [s1, out] = createTokens(s0, ev, seat, tokenDef(t), n, !!a.tapped);
@@ -1557,6 +1560,15 @@ HANDLERS.goad = (s, ev, ctx, a) => {
   const ids = onField(s, objectsArg(s, ctx, a));
   if (!ids.length) return { s };
   return { s: addEffect(s, ev, ruleEffectFrom(s, ctx, { goaded: { ids } }, "untilYourNextTurn")) };
+};
+
+// 706.1-706.2 (engine 0.14.0): "roll a d20": a random whole number from 1 to the die's sides, bound as `as`
+HANDLERS.rollDie = (s, ev, ctx, a) => {
+  const seat = seatOf(s, ctx, a.player) ?? ctx.controller;
+  const sides = Math.max(1, numberOf(s, ctx, a.sides ?? 20));
+  const [i, rng] = nextInt(s.rng, sides);
+  ev.push({ type: "dieRolled", seat, sides, result: i + 1 });
+  return { s: { ...s, rng }, bind: bindAs(a, i + 1) };
 };
 
 HANDLERS.ruleEffect = (s, ev, ctx, a) => {

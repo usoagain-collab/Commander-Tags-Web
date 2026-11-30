@@ -1,0 +1,62 @@
+// What happened this turn (engine 0.14.0): life gained and lost, damage dealt to players, who attacked with
+// what, creatures that died, tokens created and permanents that entered. Noted from the events as
+// `flushTriggers` reads them (each event once), so a condition or number read after an event sees it.
+// `startTurn` resets `turnMemory`, so all of it lasts until the turn ends.
+
+import { pmapGet } from "./pmap";
+import { maybeObj } from "./state";
+import type { GameEvent, GameState, ObjectId, Seat, TurnMemory } from "./types";
+
+const add = (r: Record<Seat, number> | undefined, seat: Seat, n: number): Record<Seat, number> => ({ ...r, [seat]: (r?.[seat] ?? 0) + n });
+
+/** Notes these (fresh) events in the turn's memory. The same state when none of them is remembered. */
+export function noteTurnEvents(s: GameState, fresh: GameEvent[]): GameState {
+  let m: TurnMemory = s.turnMemory;
+  for (const e of fresh) {
+    switch (e.type) {
+      case "lifeGain":
+        if (e.amount > 0) m = { ...m, lifeGained: add(m.lifeGained, e.seat, e.amount) };
+        break;
+      case "lifeLoss":
+        if (e.amount > 0) m = { ...m, lifeLost: add(m.lifeLost, e.seat, e.amount) };
+        break;
+      case "damage":
+        if ("p" in e.to && e.amount > 0) m = { ...m, damageTaken: add(m.damageTaken, e.to.p, e.amount) };
+        break;
+      case "attack": {
+        // 508.1: declared as an attacker; its controller attacked this turn
+        const o = maybeObj(s, e.object);
+        const seat = o ? o.controller : s.turn.activeSeat;
+        const list = m.attackers?.[seat] ?? [];
+        if (!list.includes(e.object)) m = { ...m, attackers: { ...m.attackers, [seat]: [...list, e.object] } };
+        break;
+      }
+      case "zoneChange": {
+        if (e.to === "battlefield") m = { ...m, entered: [...(m.entered ?? []), e.newId] };
+        // 700.4: "dies" = put into a graveyard from the battlefield
+        if (e.from === "battlefield" && e.to === "graveyard") {
+          const c = pmapGet(s.lki, e.oldId);
+          const was = pmapGet(s.lastKnown, e.oldId);
+          if (c?.types.includes("Creature")) m = { ...m, died: [...(m.died ?? []), { controller: c.controller, owner: e.owner, token: !!was?.isToken }] };
+        }
+        break;
+      }
+      case "tokenCreated": {
+        const o = maybeObj(s, e.object);
+        if (o) m = { ...m, tokensCreated: add(m.tokensCreated, o.controller, 1), entered: [...(m.entered ?? []), e.object] };
+        break;
+      }
+    }
+  }
+  return m === s.turnMemory ? s : { ...s, turnMemory: m };
+}
+
+/** 508.1: the creatures this player declared as attackers this turn. */
+export function attackersThisTurn(s: GameState, seat: Seat): ObjectId[] {
+  return s.turnMemory.attackers?.[seat] ?? [];
+}
+
+/** Did this creature attack this turn (it is still the same object)? */
+export function attackedThisTurn(s: GameState, id: ObjectId): boolean {
+  return Object.values(s.turnMemory.attackers ?? {}).some((l) => l.includes(id));
+}

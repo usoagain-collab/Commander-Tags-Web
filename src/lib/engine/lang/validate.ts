@@ -25,7 +25,7 @@ const NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 // 107.4f: Phyrexian {W/P} and hybrid Phyrexian {W/U/P} are mana symbols too
 const MANA_STRING = /^(\{([WUBRGCSX]|\d+|[WUBRG]\/[WUBRGP]|[WUBRG]\/[WUBRG]\/P|T|Q)\})+$/;
 /** Rule-change fields that name objects (restrictions.ts). */
-const RULE_OBJECT_KEYS = ["cantAttack", "cantBlock", "cantAttackOrBlock", "cantBeBlocked", "doesntUntap", "blocking", "mustAttack", "goaded", "cantActivate"];
+const RULE_OBJECT_KEYS = ["cantAttack", "cantBlock", "cantAttackOrBlock", "cantBeBlocked", "doesntUntap", "blocking", "mustAttack", "goaded", "cantActivate", "untapDuringOthers"];
 const COLORS_WORDS = ["white", "blue", "black", "red", "green", "W", "U", "B", "R", "G", "colorless", "multicolored", "monocolored"];
 const KIND_WORDS = ["permanent", "card", "spell", "ability", "token", "player", "nontoken"];
 const PLAYER_REL = ["you", "opponent", "notYou", "any"];
@@ -54,6 +54,8 @@ const EVENTS = [
   "sacrificed",
   "chapter",
   "levelUp",
+  "cycled", // 702.29c (engine 0.14.0): "when you cycle this card"
+  "becomesTapped", // 701.26a (engine 0.14.0): "whenever [a permanent] becomes tapped", for any reason
 ];
 
 export function validateScript(input: unknown, printed?: PrintedFacts): ValidateResult {
@@ -121,7 +123,7 @@ class Checker {
       case "cost":
         return this.cost(path, v, scope);
       case "token":
-        return this.token(path, v);
+        return this.token(path, v, scope);
       case "bool":
         if (typeof v !== "boolean") this.err(path, "should be true or false");
         return;
@@ -172,12 +174,14 @@ class Checker {
     });
   }
 
-  private tokenBody(p: string, t: JsonObject) {
+  private tokenBody(p: string, t: JsonObject, scope: Scope = new Set()) {
     const allowed = ["id", "name", "types", "subtypes", "supertypes", "colors", "pt", "abilities"];
     for (const k of Object.keys(t)) if (!allowed.includes(k)) this.err(`${p}.${k}`, `unknown field "${k}" in a token (allowed: ${allowed.join(", ")})`);
     if (typeof t.name !== "string") this.err(`${p}.name`, "a token needs a name");
     if (!Array.isArray(t.types) || t.types.length === 0) this.err(`${p}.types`, "a token needs its card types, e.g. [creature]");
-    if ("pt" in t && !(Array.isArray(t.pt) && t.pt.length === 2 && t.pt.every((n) => typeof n === "number"))) this.err(`${p}.pt`, "should be [power, toughness]");
+    // engine 0.14.0: an X/X token: either number may be an expression, worked out as the token is created
+    if ("pt" in t && !(Array.isArray(t.pt) && t.pt.length === 2)) this.err(`${p}.pt`, "should be [power, toughness]");
+    else if (Array.isArray(t.pt)) t.pt.forEach((n, j) => this.number(`${p}.pt[${j}]`, n, scope));
     if ("abilities" in t) {
       if (!Array.isArray(t.abilities)) this.err(`${p}.abilities`, "should be a list");
       else t.abilities.forEach((a, j) => this.ability(`${p}.abilities[${j}]`, isObj(a) && !("kind" in a) && "keyword" in a ? { kind: "keyword", ...a } : a));
@@ -693,8 +697,28 @@ class Checker {
       }
       case "stormCount":
         return;
+      // engine 0.14.0, this turn (turn-memory.ts): 119.3 life gained / lost, 120.3 damage dealt to the player,
+      // 111.1 tokens created, 508.1 creatures attacked with
+      case "lifeGained":
+      case "lifeLost":
+      case "damageTaken":
+      case "tokensCreated":
+      case "attackersThisTurn":
+        return this.player(`${path}.${k}`, arg, scope);
+      case "creaturesDied":
+        // 700.4: true (anyone's), a player (ones they controlled), or { controller?, tokens? }
+        if (arg === true) return;
+        if (isObj(arg)) {
+          for (const x of Object.keys(arg)) if (x !== "controller" && x !== "tokens") this.err(`${path}.creaturesDied.${x}`, `unknown field "${x}" (allowed: controller, tokens)`);
+          if (arg.controller !== undefined && arg.controller !== true) this.player(`${path}.creaturesDied.controller`, arg.controller, scope);
+          if (arg.tokens !== undefined && typeof arg.tokens !== "boolean") this.err(`${path}.creaturesDied.tokens`, "tokens is true or false");
+          return;
+        }
+        return this.player(`${path}.creaturesDied`, arg, scope);
+      case "greatestManaValue": // 202.3
+        return this.selectorOrObjects(`${path}.${k}`, arg, scope);
       default:
-        this.err(path, `"${k}" isn't a number operation (count, devotion, x, power, toughness, manaValue, add, times, minus, min, max, halfUp, halfDown, manaSpent, cardTypes, librarySize, handSize, life, counters, spellsCast, cardsDrawn, castThisTurn, stormCount, commanderColors)`);
+        this.err(path, `"${k}" isn't a number operation (lifeGained, lifeLost, damageTaken, tokensCreated, attackersThisTurn, creaturesDied, greatestManaValue, count, devotion, x, power, toughness, manaValue, add, times, minus, min, max, halfUp, halfDown, manaSpent, cardTypes, librarySize, handSize, life, counters, spellsCast, cardsDrawn, castThisTurn, stormCount, commanderColors)`);
     }
   }
 
@@ -712,7 +736,7 @@ class Checker {
       if (!this.ref(path, v, scope)) this.err(path, `"${v}" is not a condition`);
       return;
     }
-    if (!isObj(v) || Object.keys(v).length !== 1) return this.err(path, "a condition has one operation (compare, exists, zoneOf, castWith, isTurnOf, samePlayer, firstCombatPhase, and, or, not, anyPlayer, eachPlayer)");
+    if (!isObj(v) || Object.keys(v).length !== 1) return this.err(path, "a condition has one operation (compare, exists, zoneOf, castWith, isTurnOf, samePlayer, attacked, cityBlessing, firstCombatPhase, and, or, not, anyPlayer, eachPlayer)");
     const [k] = Object.keys(v);
     const arg = v[k];
     switch (k) {
@@ -739,6 +763,9 @@ class Checker {
       case "samePlayer":
         if (!Array.isArray(arg) || arg.length !== 2) return this.err(`${path}.samePlayer`, "samePlayer is [player, player]");
         return arg.forEach((x, i) => this.player(`${path}.samePlayer[${i}]`, x, scope));
+      case "cityBlessing": // 702.131: "if you have the city's blessing"
+      case "attacked": // 508.1: "if you attacked this turn" (raid)
+        return this.player(`${path}.attacked`, arg, scope);
       case "firstCombatPhase": // 505.1, 506.1: "if it's the first combat phase of the turn"
         if (typeof arg !== "boolean") this.err(`${path}.firstCombatPhase`, "firstCombatPhase is true or false");
         return;
@@ -807,6 +834,8 @@ class Checker {
         case "self":
         case "chosenType": // 607.2d: has the creature type chosen for this ability's source
         case "chosenColor": // 607.2d: is the color chosen for this ability's source
+        case "attackedThisTurn": // 508.1: was declared as an attacker this turn
+        case "enteredThisTurn": // entered the battlefield this turn
         case "commander": // 903.3: is a commander
         case "blocking": // 509.1g: is blocking
         case "blocked": // 509.1h: is attacking and became blocked
@@ -838,7 +867,7 @@ class Checker {
         default:
           this.err(
             p,
-            `unknown selector field "${k}" (type, subtype, supertype, color, controller, owner, player, zone, kind, name, manaValue, power, toughness, tapped, other, self, chosenType, chosenColor, commander, attacking, blocking, blocked, unblocked, targetCount, not, anyOf, allOf, with, attachedTo, is)`,
+            `unknown selector field "${k}" (type, subtype, supertype, color, controller, owner, player, zone, kind, name, manaValue, power, toughness, tapped, other, self, chosenType, chosenColor, attackedThisTurn, enteredThisTurn, commander, attacking, blocking, blocked, unblocked, targetCount, not, anyOf, allOf, with, attachedTo, is)`,
           );
       }
     }
@@ -915,12 +944,12 @@ class Checker {
     }
   }
 
-  private token(path: string, v: Json) {
+  private token(path: string, v: Json, scope: Scope = new Set()) {
     if (typeof v === "string") {
       if (v !== "Treasure" && !this.tokenIds.has(v)) this.err(path, `"${v}" isn't a built-in token (Treasure) or a token id in this script's tokens`);
       return;
     }
-    if (isObj(v)) return this.tokenBody(path, v);
+    if (isObj(v)) return this.tokenBody(path, v, scope);
     this.err(path, 'token is "Treasure", a token id, or a token definition');
   }
 }
