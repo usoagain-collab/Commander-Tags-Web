@@ -92,6 +92,19 @@ export const RULES = {
   evoke: "702.74a",
   warp: "702.185a",
   copyIsNotCast: "707.10",
+  // engine 0.14.0
+  openingHandActions: "103.6a",
+  tokenDefinedValues: "111.3",
+  lifeGainedThisTurn: "119.3",
+  damageTakenThisTurn: "120.3",
+  untapDuringOthers: "502.3",
+  attackedThisTurn: "508.1",
+  dies: "700.4",
+  dieRoll: "706.2",
+  becomesTapped: "701.26a",
+  landwalk: "702.14c",
+  whenYouCycle: "702.29c",
+  ascend: "702.131b",
 } as const;
 
 export type RuleKey = keyof typeof RULES;

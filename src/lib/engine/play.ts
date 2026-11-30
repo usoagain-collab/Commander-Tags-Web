@@ -1040,6 +1040,8 @@ function payNonMana(s0: GameState, ev: GameEvent[], c: CastInProgress): GameStat
           let nid: ObjectId;
           [s, nid] = k === "sacrifice" ? sacrificeObject(s, ev, id) : moveObject(s, ev, id, k === "exile" ? "exile" : "graveyard");
           if (k === "discard") ev.push({ type: "discard", seat: c.seat, object: nid });
+          // 702.29c: discarding the card itself to pay a cycling cost is cycling it
+          if (k === "discard" && id === self && o.ability && stackActivatable(o)?.from === "cycling") ev.push({ type: "cycled", seat: c.seat, object: nid, x: c.x ?? 0 });
         }
       }
     }

@@ -7,6 +7,7 @@ import { chars } from "../chars";
 import { isCreatureType } from "../layers";
 import { pmapGet, pmapValues } from "../pmap";
 import { living, maybeObj } from "../state";
+import { attackedThisTurn, attackersThisTurn } from "../turn-memory";
 import type { CardDef, Characteristics, ChosenValues, Color, GameState, ManaType, ObjectId, Seat } from "../types";
 import type { Json, Ref, Val } from "./script-types";
 
@@ -258,6 +259,14 @@ export function matches(s: GameState, ctx: EvalCtx, ref: Ref, sel: any): boolean
       case "unblocked":
         // 509.1h: an attacking creature no creature blocked, once blockers have been declared
         if (!(s.combat?.attackers.some((x) => x.id === ref.o) && (s.combat.toBlock !== null && !s.combat.blocked.includes(ref.o)) === v)) return false;
+        break;
+      case "attackedThisTurn":
+        // 508.1: a creature declared as an attacker this turn (it is still the same object)
+        if (attackedThisTurn(s, ref.o) !== v) return false;
+        break;
+      case "enteredThisTurn":
+        // a permanent that entered the battlefield this turn
+        if ((o.zone === "battlefield" && !!s.turnMemory.entered?.includes(ref.o)) !== v) return false;
         break;
       case "chosenColor": {
         // 607.2d: "of the chosen color": the color chosen for this ability's source
@@ -623,6 +632,30 @@ export function numberOf(s: GameState, ctx: EvalCtx, expr: Json | undefined): nu
       if (Array.isArray(arg.colors)) list = list.filter((c) => (arg.colors as string[]).some((x) => (c.colors as string[]).includes(x)));
       return arg.sum === "manaValue" ? list.reduce((n, c) => n + c.manaValue, 0) : list.length;
     }
+    case "lifeGained":
+    case "lifeLost":
+    case "damageTaken":
+    case "tokensCreated": {
+      // 119.3, 120.3, 111.1: this turn, for one player (turn-memory.ts)
+      const seat = seatOf(s, ctx, arg);
+      return seat === null ? 0 : s.turnMemory[key as "lifeGained"]?.[seat] ?? 0;
+    }
+    case "attackersThisTurn": {
+      // 508.1: creatures this player attacked with this turn ("if you attacked with three or more creatures this turn")
+      const seat = seatOf(s, ctx, arg);
+      return seat === null ? 0 : attackersThisTurn(s, seat).length;
+    }
+    case "creaturesDied": {
+      // 700.4: creatures that died this turn (true: anyone's; a player: ones that player controlled; tokens: false leaves tokens out)
+      const spec = arg && typeof arg === "object" && !Array.isArray(arg) ? arg : { controller: arg };
+      const seat = spec.controller === true || spec.controller === undefined ? null : seatOf(s, ctx, spec.controller);
+      return (s.turnMemory.died ?? []).filter((d) => (seat === null || d.controller === seat) && (spec.tokens !== false || !d.token)).length;
+    }
+    case "greatestManaValue": {
+      // 202.3: the greatest mana value among those objects (0 with none)
+      const mvs = objIds(objectsOf(s, ctx, arg)).map((id) => charsOf(s, id)?.manaValue ?? 0);
+      return mvs.length ? Math.max(...mvs) : 0;
+    }
     case "stormCount": // 702.40a: spells cast before this one this turn, by anyone
       return Math.max(0, Object.values(s.turnMemory.spellsCast).reduce((a, b) => a + b, 0) - 1);
   }
@@ -683,6 +716,16 @@ export function test(s: GameState, ctx: EvalCtx, cond: Json | undefined): boolea
       const [a, b] = arg as Json[];
       const x = seatOf(s, ctx, a);
       return x !== null && x === seatOf(s, ctx, b);
+    }
+    case "cityBlessing": {
+      // 702.131: "as long as you have the city's blessing"
+      const seat = seatOf(s, ctx, arg);
+      return seat !== null && !!s.seats[seat].cityBlessing;
+    }
+    case "attacked": {
+      // 508.1: "if you attacked this turn" (raid): that player declared one or more attackers this turn
+      const seat = seatOf(s, ctx, arg);
+      return seat !== null && attackersThisTurn(s, seat).length > 0;
     }
     case "firstCombatPhase":
       // 505.1, 506.1: counted as each combat phase begins

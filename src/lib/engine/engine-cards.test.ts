@@ -169,7 +169,7 @@ describe("the cards cover the language", () => {
     expect(CORE_BLOCKS.filter((b) => !used.has(b))).toEqual([]);
   });
   it(`uses all ${KEYWORD_NAMES.length} keywords`, () => {
-    expect(KEYWORD_NAMES.length).toBe(38); // the 30 of v1 plus shroud (0.8.0), myriad (0.11.0), classLevel, station and improvise (0.12.0), split second, evoke and warp (0.13.0)
+    expect(KEYWORD_NAMES.length).toBe(41); // the 30 of v1 plus shroud (0.8.0), myriad (0.11.0), classLevel, station and improvise (0.12.0), split second, evoke and warp (0.13.0), ascend, landwalk and beginOnBattlefield (0.14.0)
     expect(KEYWORD_NAMES.filter((k) => !kws.has(k))).toEqual([]);
   });
   it("uses only blocks the language has", () => {

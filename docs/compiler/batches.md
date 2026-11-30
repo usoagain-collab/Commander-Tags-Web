@@ -25,6 +25,7 @@ David's subscription. No Anthropic API use (David, Nov 29, 2026). Card rows come
 | Engine 0.11.0 | earlier manual | +83 | -83 | 1414 of 2000 (70.7%) |
 | Engine 0.12.0 (PR 211) | earlier manual | +36 | -36 | 1450 of 2000 (72.5%) |
 | Engine 0.13.0 (PR 214) | earlier manual | +48 | -48 | 1498 of 2000 (74.9%) |
+| Engine 0.14.0 (PR TBD) | earlier manual | +46 | -46 | 1544 of 2000 (77.2%) |
 
 ## Engine fixes found by the batches
 
@@ -68,6 +69,7 @@ David's subscription. No Anthropic API use (David, Nov 29, 2026). Card rows come
 - B5 (fixed in 0.13.0): player hexproof, shroud and protection now stop targets (Shalai, Crystal Barricade). Still: protection doesn't prevent damage to a player (702.16e), and there is no "hexproof from <color>" (Veil of Summer).
 - B5: `"defending"` passes the schema as a player but resolves to no one; use the attack target instead (Kozilek).
 
+- 0.14.0: the city's blessing (ascend) is given by the state checks, so it can wait for the next check; turn memory (life, damage, deaths, tokens, attackers, entered) is fed from the trigger flush, so a manual change made with "Don't apply card effects" isn't noted; a script-level token can't use `$` variables in `pt`; B4's token id from a source that left now works when it left the battlefield (Idol of Oblivion) but still not from the hand (Sokenzan). Still open from 0.13.0 and 0.12.0: the attack-tax question, hexproof from a color, protection preventing damage to players (702.16e), "whenever you attack a player" once per player, a cost asking for more than one object choice (Jarad), improvise with artifacts that have mana abilities, "bottom in any order". Top missing now: repeat, spend mana as though any color, choice of additional costs, face-down cards, gift, discover, reveal until.
 - 0.13.0: attack taxes (Ghostly Prison, Norn's Annex) are paid automatically on declaration, with no question; a token entering "tapped and attacking" with no named player attacks what its source attacks, else the first opponent, with no choice (508.4, Anim Pakal); "whenever you attack a player" once per player attacked can't be written (Horizon Explorer).
 - 0.12.0 (still open): a cost asks for only one object choice, so two different sacrifice costs ("Sacrifice a Swamp and a Forest", Jarad) can't be written; improvise can't tap an artifact that has a mana ability (it taps for mana instead).
 
