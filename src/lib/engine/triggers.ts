@@ -13,7 +13,7 @@
 
 import { chars, rulesInForce } from "./chars";
 import { objectTriggers, triggeredAbilitiesOf, type TriggerDef } from "./lang/abilities";
-import { matches, test, type EvalCtx } from "./lang/eval";
+import { matches, seatOf, test, type EvalCtx } from "./lang/eval";
 import type { Json, JsonObject, Ref, Val } from "./lang/script-types";
 import { pmapGet, pmapSet } from "./pmap";
 import { maybeObj } from "./state";
@@ -52,6 +52,7 @@ const WATCHED = new Set<GameEvent["type"]>([
   "sacrificed",
   "cycled",
   "tap",
+  "untap", // engine 0.15.0: becomesUntapped
 ]);
 
 /** 603.10a: events that took something off the battlefield, whose triggers look back in time. */
@@ -110,20 +111,27 @@ export function flushTriggers(sIn: GameState, ev: GameEvent[]): GameState {
     }
   }
   // Delayed triggered abilities (603.7): each triggers once, the first time its event happens (603.7c).
-  let delayed = s0.delayedTriggers;
+  // Engine 0.15.0: one made with `thisTurn` ("whenever a creature dies this turn") triggers each time until the
+  // turn ends, and is then gone.
+  let delayed = s0.delayedTriggers.filter((d) => d.thisTurn === undefined || d.thisTurn === s0.turn.number);
   for (const d of s0.delayedTriggers) {
+    if (d.thisTurn !== undefined && d.thisTurn !== s0.turn.number) continue;
     const ctx: EvalCtx = { controller: d.controller, self: d.source, vars: d.vars, x: 0, castWith: [], moved: d.moved };
     const hits: Seen[] = [];
     for (const e of fresh) {
       const seen = matchEvent(s0, leavesField(e) ? look : s0, ctx, d.when, e);
       if (seen) hits.push(seen);
     }
-    const [hit] = group(d.when, hits);
-    if (!hit) continue;
+    const all = group(d.when, hits);
+    if (!all.length) continue;
+    if (d.thisTurn !== undefined) {
+      for (const hit of all) found.push(fromDelayed(s0, d, hit));
+      continue;
+    }
     delayed = delayed.filter((x) => x.id !== d.id);
-    found.push(fromDelayed(s0, d, hit));
+    found.push(fromDelayed(s0, d, all[0]));
   }
-  if (found.length === 0 && delayed === s0.delayedTriggers) return s0;
+  if (found.length === 0 && delayed.length === s0.delayedTriggers.length) return s0;
   let next = s0.nextTimestamp;
   const added: PendingTrigger[] = found.map((p) => ({ ...p, id: next++ }));
   const turnMemory = once.length ? { ...s0.turnMemory, activated: [...s0.turnMemory.activated, ...once] } : s0.turnMemory;
@@ -243,6 +251,8 @@ function objectIs(s: GameState, ctx: EvalCtx, id: ObjectId, spec: Json | undefin
 
 function refIs(s: GameState, ctx: EvalCtx, r: Ref, spec: Json | undefined): boolean {
   if (spec === undefined) return true;
+  // engine 0.15.0: a player variable ("deals combat damage to that player": Great Train Heist's chosen opponent)
+  if ("p" in r && typeof spec === "string" && spec.startsWith("$")) return seatOf(s, ctx, spec) === r.p;
   if ("p" in r) return isRel(spec) ? playerIs(ctx, r.p, spec) : typeof spec === "object" && spec !== null && matches(s, ctx, r, spec);
   return objectIs(s, ctx, r.o, spec);
 }
@@ -330,6 +340,8 @@ function matchEvent(now: GameState, sx: GameState, ctx: EvalCtx, when: JsonObjec
       if (!ok) return null;
       const id = (e as { object: ObjectId }).object;
       if (!objectIs(now, ctx, id, w.object)) return null;
+      // 506.5 (engine 0.15.0): "attacks alone": it is the only creature declared as an attacker this combat
+      if (w.alone === true && (e.type !== "attack" || (now.combat?.attackers.length ?? 0) !== 1)) return null;
       const bind: Record<string, Val> = { object: [{ o: id }] };
       if (e.type === "attack") bind.target = [e.target];
       if (e.type === "block") bind.attacker = [{ o: e.attacker }];
@@ -390,11 +402,13 @@ function matchEvent(now: GameState, sx: GameState, ctx: EvalCtx, when: JsonObjec
       if (!playerIs(ctx, e.seat, w.player)) return null;
       return seen({ player: [{ p: e.seat }] }, `se${e.seat}:${e.library}`);
     }
-    case "becomesTapped": {
-      // 701.26a (engine 0.14.0): a permanent becomes tapped for any reason (a cost, mana, an effect, attacking)
-      if (e.type !== "tap" || !maybeObj(now, e.object)) return null;
+    case "becomesTapped":
+    case "becomesUntapped": {
+      // 701.26a (engine 0.14.0): a permanent becomes tapped for any reason (a cost, mana, an effect, attacking);
+      // engine 0.15.0: or untapped (the untap step, an effect, a cost)
+      if (e.type !== (w.event === "becomesTapped" ? "tap" : "untap") || !maybeObj(now, e.object)) return null;
       if (!objectIs(now, ctx, e.object, w.object)) return null;
-      return seen({ object: [{ o: e.object }], player: [{ p: chars(now, e.object).controller }] }, `t${e.object}`);
+      return seen({ object: [{ o: e.object }], player: [{ p: chars(now, e.object).controller }] }, `${e.type === "tap" ? "t" : "u"}${e.object}`);
     }
     default:
       // tapForMana triggers (605.1b) are mana abilities: tapForManaTriggers runs them as the mana is added.

@@ -15,6 +15,8 @@
 //   cantActivate: <objects>               602.5: activated abilities of these objects (mana abilities too) can't be activated
 //   untapDuringOthers: <objects>         502.3: these untap during each other player's untap step too (Seedborn Muse)
 //   noMaxHandSize: <players>              402.2, 514.1: these players don't discard in cleanup
+//   cantLose / cantWin: <players>         104.3, 104.2 (engine 0.15.0): these players can't lose / win the game
+//   maxHandSize: { players, set?, add? }  402.2 (engine 0.15.0): their maximum hand size is `set`, then `add` more
 //   attackTax: { cost?, amount?, planeswalkers? }  508.1d, 508.1g: creatures can't attack the rule's controller
 //                                         (and with `planeswalkers`, planeswalkers they control) unless their
 //                                         controller pays `cost` (a mana string) or `amount` generic mana for each
@@ -100,13 +102,35 @@ export function noMaxHandSize(s: GameState, seat: Seat): boolean {
   return rulesInForce(s).some((r) => r.rule.noMaxHandSize !== undefined && ruleCovers(r.rule.noMaxHandSize, r.controller, seat));
 }
 
+/** 104.3, 104.2 (engine 0.15.0): "You can't lose the game" / "Your opponents can't win the game" (Platinum Angel). */
+export function cantLose(s: GameState, seat: Seat): boolean {
+  return rulesInForce(s).some((r) => r.rule.cantLose !== undefined && ruleCovers(r.rule.cantLose, r.controller, seat));
+}
+export function cantWin(s: GameState, seat: Seat): boolean {
+  return rulesInForce(s).some((r) => r.rule.cantWin !== undefined && ruleCovers(r.rule.cantWin, r.controller, seat));
+}
+
+/**
+ * 402.2 (engine 0.15.0): a player's maximum hand size, after rule effects `maxHandSize: { players, set?, add? }`
+ * ("Your maximum hand size is twenty", "Each opponent's maximum hand size is reduced by seven"). Effects that
+ * set it apply first, then the ones that raise or lower it; it is never below 0.
+ */
+export function maxHandSize(s: GameState, seat: Seat): number {
+  let n = s.seats[seat].maxHandSize;
+  const rules = rulesInForce(s).filter((r) => isObj(r.rule.maxHandSize) && ruleCovers((r.rule.maxHandSize as JsonObject).players, r.controller, seat));
+  for (const r of rules) if (typeof (r.rule.maxHandSize as JsonObject).set === "number") n = (r.rule.maxHandSize as JsonObject).set as number;
+  for (const r of rules) if (typeof (r.rule.maxHandSize as JsonObject).add === "number") n += (r.rule.maxHandSize as JsonObject).add as number;
+  return Math.max(0, n);
+}
+
 /**
  * 305.2: one land a turn, plus each "you may play an additional land on each of your turns" (305.2a, a static
  * ruleEffect `additionalLands: N` for its controller, or the same rule for this turn from a resolved spell).
  */
 export function landsPerTurn(s: GameState, seat: Seat): number {
   let n = 1;
-  for (const r of rulesInForce(s)) if (typeof r.rule.additionalLands === "number" && r.controller === seat) n += r.rule.additionalLands;
+  // engine 0.15.0: `additionalLandsFor: "each"` / "opponents" (Rites of Flourishing: "Each player may play an additional land")
+  for (const r of rulesInForce(s)) if (typeof r.rule.additionalLands === "number" && ruleCovers(r.rule.additionalLandsFor ?? "you", r.controller, seat)) n += r.rule.additionalLands;
   return n;
 }
 

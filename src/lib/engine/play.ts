@@ -240,6 +240,7 @@ export function castActions(s: GameState, seat: Seat): Action[] {
   for (const id of s.zones.graveyard[seat] ?? []) {
     const o = obj(s, id);
     for (const face of castableFaces(o.def)) if (faceKeyword(o, face, "flashback")) tryCast(id, face, "flashback");
+    for (const face of castableFaces(o.def)) if (faceKeyword(o, face, "escape")) tryCast(id, face, "escape");
   }
   for (const id of s.zones.exile) {
     const o = obj(s, id);
@@ -273,9 +274,10 @@ export function castRefusal(s: GameState, seat: Seat, id: ObjectId, face?: numbe
   // 702.61a: no other spell while a spell with split second is on the stack
   if (splitSecondOnStack(s)) return "a spell with split second is on the stack (702.61a)";
   // Where it can be cast from (601.3).
-  if (via === "flashback") {
-    if (o.zone !== "graveyard" || o.owner !== seat) return "flashback casts a card from your graveyard";
-    if (!faceKeyword(o, fi, "flashback")) return "that card has no flashback";
+  if (via === "flashback" || via === "escape") {
+    // 702.34a flashback, 702.138a escape (engine 0.15.0): cast from your graveyard for that cost
+    if (o.zone !== "graveyard" || o.owner !== seat) return `${via} casts a card from your graveyard`;
+    if (!faceKeyword(o, fi, via)) return `that card has no ${via}`;
   } else if (via === "free" && !namedAlt) {
     // 118.9: "without paying its mana cost", allowed by a permission for this card where it is (Omniscience)
     if (!permissionFor(s, seat, id, "spell", true)) return "nothing lets you cast that without paying its mana cost";
@@ -294,7 +296,7 @@ export function castRefusal(s: GameState, seat: Seat, id: ObjectId, face?: numbe
   // 702.74a evoke, 702.185a warp (from your hand only): alternative costs from a keyword
   if ((via === "evoke" || via === "warp") && !faceKeyword(o, fi, via)) return `that card has no ${via}`;
   if (via === "warp" && o.zone !== "hand") return "warp casts a card from your hand (702.185a)";
-  if (via && via !== "flashback" && via !== "overload" && via !== "evoke" && via !== "warp" && !(via === "free" && !namedAlt)) {
+  if (via && via !== "flashback" && via !== "escape" && via !== "overload" && via !== "evoke" && via !== "warp" && !(via === "free" && !namedAlt)) {
     const alt = costAbilities(o, fi).find((c) => c.name === via && c.alternative !== undefined);
     if (!alt) return `that card has no alternative cost "${via}"`;
     if (alt.if !== undefined && !test(s, { controller: seat, self: id, vars: {}, x: 0, castWith: [via] }, alt.if as Json)) return `you can't use "${via}" now`;
@@ -307,6 +309,18 @@ export function castRefusal(s: GameState, seat: Seat, id: ObjectId, face?: numbe
   const instant = f.types.includes("Instant") || !!faceKeyword(o, fi, "flash") || hasFlashPermission(s, seat, id);
   // 307.1, 702.8a: sorcery timing unless it's an instant or has flash.
   if (!instant && !sorceryTime(s, seat)) return "that can only be cast in your main phase with an empty stack";
+  // engine 0.15.0, 101.2: "Each opponent can cast spells only any time they could cast a sorcery" (Teferi, Time Raveler)
+  if (instant && !sorceryTime(s, seat) && rulesInForce(s).some((r) => r.rule.sorceryTimingOnly !== undefined && ruleCovers(r.rule.sorceryTimingOnly, r.controller, seat)))
+    return "you can cast spells only any time you could cast a sorcery now";
+  // engine 0.15.0: "Your opponents can't cast spells with even mana values" (Void Winnower): cantCast { players, select }
+  for (const r of rulesInForce(s)) {
+    const cc = r.rule.cantCast as { players?: unknown; select?: Json } | undefined;
+    if (!cc || !ruleCovers(cc.players, r.controller, seat)) continue;
+    if (matches(s, { controller: r.controller, self: r.source, vars: {}, x: 0, castWith: [] }, { o: id }, cc.select)) return "a rule says you can't cast that spell";
+  }
+  // 205.4d, 101.2 (engine 0.15.0): a legendary sorcery needs a legendary creature or planeswalker you control
+  if (f.types.includes("Sorcery") && (f.supertypes ?? []).includes("Legendary") && !s.zones.battlefield.some((b) => { const c = chars(s, b); return c.controller === seat && c.supertypes.includes("Legendary") && (c.types.includes("Creature") || c.types.includes("Planeswalker")); }))
+    return "you may cast a legendary sorcery only if you control a legendary creature or planeswalker (205.4d)";
   return null;
 }
 
@@ -367,7 +381,7 @@ const crewCandidates = (s: GameState, seat: Seat, self: ObjectId) =>
 export function beginCast(s1: GameState, ev: GameEvent[], seat: Seat, id: ObjectId, face: number, via?: string, preset: Partial<CastInProgress> = {}): GameState {
   const o = obj(s1, id);
   // A cast by a permission uses it up for the turn ("once each turn"; rolled back with the cast).
-  const byPermission = via === "free" ? o.zone !== "stack" : o.zone !== "hand" && !(o.zone === "exile" && o.onAdventure) && !(o.zone === "command" && o.isCommander) && via !== "flashback";
+  const byPermission = via === "free" ? o.zone !== "stack" : o.zone !== "hand" && !(o.zone === "exile" && o.onAdventure) && !(o.zone === "command" && o.isCommander) && via !== "flashback" && via !== "escape";
   const perm = byPermission ? permissionFor(s1, seat, id, "spell", via === "free") : null;
   const s0 = noteUse(s1, perm);
   // 601.2a: the card moves to the stack. Its upFace says which face is being cast (712.8f).
@@ -446,6 +460,8 @@ export const selfOf = (o: GameObject): ObjectId => o.ability?.source ?? o.id;
 export function triggerSourceCast(s: GameState, o: GameObject): GameObject["castInfo"] {
   if (!o.ability?.trigger) return undefined;
   const src = maybeObj(s, o.ability.source) ?? pmapGet(s.lastKnown, o.ability.source);
+  // engine 0.15.0: a "when you cast this spell" trigger keeps the spell's X and cast choices (Hydroid Krasis), even once it is countered
+  if (o.ability.trigger.sourceCast) return o.ability.trigger.sourceCast;
   return src && !src.ability && src.zone === "battlefield" ? src.castInfo : undefined;
 }
 
@@ -541,6 +557,19 @@ function collectTargets(s: GameState, ctx: EvalCtx, steps: Step[], out: any[]) {
   }
 }
 
+/**
+ * 702.11b: hexproof, or "hexproof from [quality]" (702.11d; engine 0.15.0: `from` is a list of colors, as in
+ * protection), against a source of these colors.
+ */
+function hexproofAgainst(keywords: { keyword: string; [k: string]: unknown }[], colors: string[]): boolean {
+  return keywords.some((k) => {
+    if (k.keyword !== "hexproof") return false;
+    if (!Array.isArray(k.from)) return true;
+    const from = k.from.map((c) => ({ white: "W", blue: "U", black: "B", red: "R", green: "G" })[c as string] ?? c);
+    return colors.some((c) => from.includes(c)) || (from.includes("multicolored") && colors.length > 1);
+  });
+}
+
 /** 115, 702.11b, 702.16b: can this be chosen as a target of the spell or ability? */
 export function legalTarget(s: GameState, ctx: EvalCtx, stackObj: ObjectId, spec: { select: any; differentFrom?: Json }, ref: Ref): boolean {
   if (!matches(s, ctx, ref, spec.select)) return false;
@@ -549,19 +578,19 @@ export function legalTarget(s: GameState, ctx: EvalCtx, stackObj: ObjectId, spec
     const c = chars(s, ref.o);
     // 113.6: a permanent card's hexproof and protection work only on the battlefield
     const onField = maybeObj(s, ref.o)?.zone === "battlefield";
-    if (onField && c.keywords.some((k) => k.keyword === "hexproof") && c.controller !== ctx.controller) return false;
+    const src = charsOf(s, ctx.self);
+    if (onField && hexproofAgainst(c.keywords, src?.colors ?? []) && c.controller !== ctx.controller) return false;
     // 702.18a: shroud: it can't be the target of spells or abilities, its controller's included
     if (onField && c.keywords.some((k) => k.keyword === "shroud")) return false;
-    const src = charsOf(s, ctx.self);
-    if (onField && src && protectedFrom(c.keywords, src.colors)) return false;
+    if (onField && src && protectedFrom(c.keywords, src.colors, { s, id: ctx.self, holder: c.controller })) return false;
   } else if ("p" in ref) {
     // 702.11d, 702.18a, 702.16b: a player's own hexproof, shroud and protection ("You have hexproof", 613.10)
     const k = playerAbilities(s, ref.p);
     if (k.length) {
-      if (k.some((x) => x.keyword === "hexproof") && ref.p !== ctx.controller) return false;
+      if (hexproofAgainst(k as unknown as { keyword: string }[], charsOf(s, ctx.self)?.colors ?? []) && ref.p !== ctx.controller) return false;
       if (k.some((x) => x.keyword === "shroud")) return false;
       const src = charsOf(s, ctx.self);
-      if (src && protectedFrom(k as unknown as { keyword: string }[], src.colors)) return false;
+      if (src && protectedFrom(k as unknown as { keyword: string }[], src.colors, { s, id: ctx.self, holder: ref.p })) return false;
     }
   }
   if (spec.differentFrom !== undefined) {
@@ -651,7 +680,7 @@ function costPartsOf(s: GameState, c: CastInProgress, o: GameObject): CostPart[]
   }
   const f = c.face;
   let base: CostPart[];
-  if (c.via === "flashback") base = costParts(faceKeyword(o, f, "flashback")?.cost as Json);
+  if (c.via === "flashback" || c.via === "escape") base = costParts(faceKeyword(o, f, c.via)?.cost as Json);
   else if (c.via === "overload" || c.via === "evoke" || c.via === "warp") base = costParts(faceKeyword(o, f, c.via)?.cost as Json);
   else if (c.via) base = costParts(costAbilities(o, f).find((a) => a.name === c.via)?.alternative as Json);
   else base = costParts(o.def.faces[f].manaCost ?? "");
@@ -683,10 +712,75 @@ function manaCostOf(s: GameState, c: CastInProgress, o: GameObject, parts: CostP
       cost = addGeneric(cost, -n);
     }
   }
-  // 601.2f: cost reductions take only generic mana off (they never go below {0}).
+  // 601.2f: cost increases first (engine 0.15.0: "spells your opponents cast cost {1} more", Defense Grid), then
+  // reductions, which take only generic mana off (they never go below {0}).
+  const more = costIncrease(s, c, o);
+  if (more > 0) cost = addGeneric(cost, more);
   const less = costReduction(s, c, o);
   if (less > 0) cost = addGeneric(cost, -less);
+  // 601.2f (engine 0.15.0): "this effect can't reduce the mana in that cost to less than one mana" (Training Grounds)
+  const floored = abilityReduction(s, c, o, cost);
+  if (floored > 0) cost = addGeneric(cost, -floored);
   return cost;
+}
+
+/** The static effects of permanents on the battlefield, with their source and controller. */
+function staticCostEffects(s: GameState, key: string): { src: ObjectId; controller: Seat; r: Record<string, any>; ctx: EvalCtx }[] {
+  const out: { src: ObjectId; controller: Seat; r: Record<string, any>; ctx: EvalCtx }[] = [];
+  for (const src of s.zones.battlefield) {
+    const sc = chars(s, src);
+    for (const inst of sc.abilities) {
+      if (inst.ability.kind !== "static" || !Array.isArray(inst.ability.effects)) continue;
+      for (const e of inst.ability.effects as Record<string, any>[]) {
+        const r = e?.[key];
+        if (!r) continue;
+        const ctx: EvalCtx = { controller: sc.controller, self: src, vars: {}, x: 0, castWith: [] };
+        if (inst.ability.if !== undefined && !test(s, ctx, inst.ability.if)) continue; // 611.3a
+        out.push({ src, controller: sc.controller, r, ctx });
+      }
+    }
+  }
+  return out;
+}
+
+/** Does a static cost effect's `player` ("you", the default, "opponents" or "each") cover this caster? */
+const coversCaster = (who: string | undefined, caster: Seat, controller: Seat) => (who ?? "you") === "each" || ((who ?? "you") === "you" ? caster === controller : caster !== controller);
+
+/**
+ * 601.2f (engine 0.15.0): "[Spells] cost {N} more to cast": static `costIncrease: { select?, amount, player?,
+ * notOnCastersTurn? }` (Grand Arbiter Augustin IV, Thalia; Defense Grid: "except during its controller's turn").
+ */
+function costIncrease(s: GameState, c: CastInProgress, o: GameObject): number {
+  if (o.ability) return 0;
+  let n = 0;
+  for (const { controller, r, ctx } of staticCostEffects(s, "costIncrease")) {
+    if (!coversCaster(r.player, c.seat, controller)) continue;
+    if (r.notOnCastersTurn && s.turn.activeSeat === c.seat) continue;
+    if (r.select !== undefined && !matches(s, ctx, { o: o.id }, r.select)) continue;
+    n += Math.max(0, numberOf(s, ctx, r.amount));
+  }
+  return n;
+}
+
+/**
+ * 602.2b, 601.2f (engine 0.15.0): "Activated abilities of [creatures] you control cost {N} less to activate. This
+ * effect can't reduce the mana in that cost to less than one mana": static `costReduction: { abilities: <selector
+ * for the source>, amount, minOne? }`. Mana abilities aren't activated this way, so they aren't reduced here.
+ */
+function abilityReduction(s: GameState, c: CastInProgress, o: GameObject, cost: string): number {
+  if (!o.ability) return 0;
+  const source = (o.ability as { source: ObjectId }).source;
+  let n = 0;
+  let floor = false;
+  for (const { controller, r, ctx } of staticCostEffects(s, "costReduction")) {
+    if (r.abilities === undefined || !coversCaster(r.player, c.seat, controller)) continue;
+    if (!maybeObj(s, source) || !matches(s, ctx, { o: source }, r.abilities)) continue;
+    n += Math.max(0, numberOf(s, ctx, r.amount));
+    if (r.minOne) floor = true;
+  }
+  const p = parseCost(cost);
+  const total = p.generic + p.hybrid.length + Object.values(p.symbols).reduce((a, b) => a + b, 0);
+  return Math.min(n, p.generic, floor ? Math.max(0, total - 1) : p.generic);
 }
 
 /** How much generic mana comes off this spell or ability: its own "costs {N} less" and statics on the battlefield. */
@@ -709,7 +803,7 @@ function costReduction(s: GameState, c: CastInProgress, o: GameObject): number {
       if (inst.ability.kind !== "static" || !Array.isArray(inst.ability.effects)) continue;
       for (const e of inst.ability.effects as Record<string, any>[]) {
         const r = e?.costReduction;
-        if (!r) continue;
+        if (!r || r.abilities !== undefined) continue; // reductions for activated abilities: abilityReduction
         const who = r.player ?? "you";
         if (who === "you" && c.seat !== sc.controller) continue;
         if (who === "opponents" && c.seat === sc.controller) continue;

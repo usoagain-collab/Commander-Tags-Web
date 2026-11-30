@@ -1,0 +1,306 @@
+{
+  "card": "97836c48-8777-4b4e-98fb-e99204f38bdd",
+  "name": "Ulamog, the Defiler",
+  "tests": [
+    {
+      "name": "Ulamog, the Defiler: casting it exiles the top 3 of the opponent's 5 cards; Ulamog enters with 4 counters (Hill Giant's mana value)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ulamog, the Defiler"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "library": [
+              "Hill Giant",
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ulamog, the Defiler"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Hill Giant",
+                "Grizzly Bears",
+                "Island"
+              ],
+              "count": 3
+            },
+            {
+              "librarySize": 2,
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Ulamog, the Defiler",
+          "kind": "+1/+1",
+          "is": 4
+        },
+        {
+          "chars": "Ulamog, the Defiler",
+          "power": 11,
+          "toughness": 11
+        },
+        {
+          "top": [
+            "Island",
+            "Big Colossus"
+          ],
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Ulamog, the Defiler: counts cards already in exile (Big Colossus, mana value 7) when the opponent's library is empty",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ulamog, the Defiler"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "library": [],
+            "exile": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ulamog, the Defiler"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Ulamog, the Defiler",
+          "kind": "+1/+1",
+          "is": 7
+        },
+        {
+          "chars": "Ulamog, the Defiler",
+          "power": 14,
+          "toughness": 14
+        }
+      ]
+    },
+    {
+      "name": "Ulamog, the Defiler with two counters has annihilator 2: the opponent sacrifices Forest and Savannah Lions",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Ulamog, the Defiler",
+                "counters": {
+                  "+1/+1": 2
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Forest",
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Ulamog, the Defiler": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest",
+            "Savannah Lions"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Forest",
+            "Savannah Lions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ulamog, the Defiler ward: the opponent's Lightning Bolt is countered when they don't sacrifice two permanents",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ulamog, the Defiler"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Ulamog, the Defiler"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Forest",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "damage": "Ulamog, the Defiler",
+          "is": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

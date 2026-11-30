@@ -13,6 +13,7 @@ import { copiableValues } from "../layers";
 import { pmapGet, pmapSet } from "../pmap";
 import { planAutoPay, parseCost, payFromPool, addToPool, bundleOf, COLORS, type PayStep } from "../mana";
 import { eliminate } from "../players";
+import { cantLose, cantWin } from "../restrictions";
 import { nextFloat, nextInt, shuffled } from "../rng";
 import { ceaseToExist, freshStatus, maybeObj, nextDecisionId, obj, setObj, setSeat, setTapped } from "../state";
 import { addRestricted } from "../spend";
@@ -258,7 +259,7 @@ export function dealDamage(s0: GameState, ev: GameEvent[], source: ObjectId, to:
     const o = maybeObj(s, to.o);
     if (!o || o.zone !== "battlefield") return [s, 0];
     const c = chars(s, to.o);
-    if (src && protectedFrom(c.keywords, src.colors)) return [s, 0]; // 702.16e: damage is prevented
+    if (src && protectedFrom(c.keywords, src.colors, { s, id: source, holder: c.controller })) return [s, 0]; // 702.16e: damage is prevented
   } else if (s.seats[to.p]?.lost) return [s, 0];
   // 614, 615: replacement and prevention effects (doubling, "prevent the next 3", Fog) see the damage first.
   const [s1, p] = replaceEvent(s, ev, { kind: "damage", source, to, amount, combat: !!opts.combat });
@@ -277,7 +278,10 @@ function dealDamageNow(s0: GameState, ev: GameEvent[], source: ObjectId, to: Ref
     const c = chars(s, to.o);
     if (c.types.includes("Creature")) {
       const deathtouch = !!src?.keywords.some((k) => k.keyword === "deathtouch");
-      s = setObj(s, { ...o, damage: o.damage + amount, deathtouchHit: o.deathtouchHit || deathtouch });
+      // 702.90b, 702.80a: damage from a source with infect or wither is dealt to a creature as -1/-1 counters
+      const asCounters = !!src?.keywords.some((k) => k.keyword === "infect" || k.keyword === "wither");
+      s = setObj(s, { ...o, damage: o.damage + (asCounters ? 0 : amount), deathtouchHit: o.deathtouchHit || deathtouch });
+      if (asCounters) s = putCounters(s, ev, to, "-1/-1", amount);
     }
     if (c.types.includes("Planeswalker")) {
       const now = obj(s, to.o);
@@ -285,8 +289,15 @@ function dealDamageNow(s0: GameState, ev: GameEvent[], source: ObjectId, to: Ref
     }
   } else {
     if (s.seats[to.p]?.lost) return [s, 0];
-    s = setSeat(s, to.p, { life: s.seats[to.p].life - amount });
-    ev.push({ type: "lifeLoss", seat: to.p, amount });
+    // 702.90b: damage from a source with infect is dealt to a player as poison counters, not life loss
+    if (src?.keywords.some((k) => k.keyword === "infect")) s = putCounters(s, ev, to, "poison", amount);
+    else {
+      s = setSeat(s, to.p, { life: s.seats[to.p].life - amount });
+      ev.push({ type: "lifeLoss", seat: to.p, amount });
+    }
+    // 702.164c: a player dealt combat damage by a creature with toxic N also gets N poison counters (toxic adds up)
+    const toxic = opts.combat ? (src?.keywords ?? []).reduce((n, k) => n + (k.keyword === "toxic" ? Number((k as { amount?: number }).amount ?? 0) : 0), 0) : 0;
+    if (toxic > 0) s = putCounters(s, ev, to, "poison", toxic);
     // 903.10a, 704.6c: combat damage a commander deals to a player is counted, per commander card.
     const from = maybeObj(s, source);
     if (opts.combat && from?.isCommander) {
@@ -301,11 +312,22 @@ function dealDamageNow(s0: GameState, ev: GameEvent[], source: ObjectId, to: Ref
   return [s, amount];
 }
 
-function protectedFrom(keywords: { keyword: string; [k: string]: unknown }[], colors: string[]): boolean {
+/**
+ * 702.16a: does one of these protection keywords cover the source? `from` is "everything", a list of colors
+ * (with "colorless" and "multicolored", engine 0.15.0), or a selector the source object must match (engine
+ * 0.15.0: "protection from creatures", "from Humans"); `source` lets a selector be checked.
+ */
+function protectedFrom(keywords: { keyword: string; [k: string]: unknown }[], colors: string[], source?: { s: GameState; id: ObjectId; holder?: Seat }): boolean {
   return keywords.some((k) => {
     if (k.keyword !== "protection") return false;
     if (k.from === "everything") return true;
+    if (k.from && typeof k.from === "object" && !Array.isArray(k.from)) {
+      if (!source || !maybeObj(source.s, source.id)) return false;
+      return matches(source.s, { controller: source.holder ?? 0, self: source.id, vars: {}, x: 0, castWith: [] }, { o: source.id }, k.from);
+    }
     const from = (Array.isArray(k.from) ? k.from : []).map((c) => ({ white: "W", blue: "U", black: "B", red: "R", green: "G" })[c as string] ?? c);
+    if ((from.includes("colorless") || from.includes("C")) && colors.length === 0) return true;
+    if (from.includes("multicolored") && colors.length > 1) return true;
     return colors.some((c) => from.includes(c));
   });
 }
@@ -687,7 +709,8 @@ const HANDLERS: Record<string, Handler> = {
         continue;
       }
       ev.push({ type: "countered", object: id });
-      s = leaveStack(s, ev, id, "graveyard"); // 701.6a
+      // 701.6a; engine 0.15.0: "if that spell is countered this way, exile it instead" (`to: "exile"`, Force of Negation)
+      s = leaveStack(s, ev, id, a.to === "exile" || a.to === "hand" || a.to === "library" ? a.to : "graveyard");
     }
     return { s };
   },
@@ -876,15 +899,16 @@ const HANDLERS: Record<string, Handler> = {
   winGame(s0, ev, ctx, a) {
     let s = s0;
     const winner = seatOf(s, ctx, a.player);
-    if (winner === null || s.seats[winner].lost) return { s };
-    // 104.2a, 104.3h: in multiplayer, "you win the game" makes every opponent lose.
-    for (const seat of apnap(s)) if (seat !== winner && !s.over) s = eliminate(s, ev, seat, `${charsOf(s, ctx.self)?.name ?? "an effect"} won the game for seat ${winner}`);
+    if (winner === null || s.seats[winner].lost || cantWin(s, winner)) return { s };
+    // 104.2a, 104.3h: in multiplayer, "you win the game" makes every opponent lose (engine 0.15.0: except those
+    // who can't lose the game).
+    for (const seat of apnap(s)) if (seat !== winner && !s.over && !cantLose(s, seat)) s = eliminate(s, ev, seat, `${charsOf(s, ctx.self)?.name ?? "an effect"} won the game for seat ${winner}`);
     return { s };
   },
 
   loseGame(s, ev, ctx, a) {
     const seat = seatOf(s, ctx, a.player);
-    if (seat === null || s.seats[seat].lost) return { s };
+    if (seat === null || s.seats[seat].lost || cantLose(s, seat)) return { s };
     return { s: eliminate(s, ev, seat, `${charsOf(s, ctx.self)?.name ?? "an effect"} (104.3e)`) };
   },
 
@@ -989,9 +1013,11 @@ const HANDLERS: Record<string, Handler> = {
     if (a.color) {
       // "choose a color other than green" (Thriving lands): `except` leaves colors out
       const except = a.except === undefined ? [] : Array.isArray(a.except) ? a.except : [a.except];
-      const allowed = COLORS.filter((c) => !except.includes(c));
-      if (!answer) return { s, ask: { decision: decision({ seat, kind: "chooseColor", prompt: "Choose a color", default: { color: allowed[0] } }), data: null } };
+      // engine 0.15.0: orColorless: "colorless or the color of your choice" (Giver of Runes) also takes "C"
+      const allowed: string[] = [...COLORS.filter((c) => !except.includes(c)), ...(a.orColorless ? ["C"] : [])];
+      if (!answer) return { s, ask: { decision: decision({ seat, kind: "chooseColor", prompt: a.orColorless ? "Choose colorless or a color" : "Choose a color", default: { color: allowed[0] as ManaType } }), data: null } };
       if (!("color" in answer) || !allowed.includes(answer.color as never)) return `choose a color: ${allowed.join(", ")}`;
+      if (answer.color === "C") return { s, bind: { [a.as]: "C" } };
       // 607.2d: the source remembers it for "the chosen color" (as it enters, the choice rides on the move, 614.12)
       return { ...rememberChoice(s, ctx, { color: answer.color as ChosenValues["color"] }), bind: { [a.as]: answer.color } };
     }
@@ -1091,6 +1117,7 @@ HANDLERS.delayed = (s, ev, ctx, a) => {
     effect: a.effect,
     vars: { ...ctx.r.vars },
     moved: { ...ctx.r.moved },
+    ...(a.thisTurn === true ? { thisTurn: s.turn.number } : {}),
   };
   ev.push({ type: "delayedCreated", seat: ctx.controller, source: ctx.self });
   return { s: { ...s, nextTimestamp: s.nextTimestamp + 1, delayedTriggers: [...s.delayedTriggers, d] } };
@@ -1128,6 +1155,68 @@ HANDLERS.__cascade = (s0, ev, ctx) => {
   push.push({ putOnBottom: { objects: "$__cascaded", random: true } });
   return { s, push, bind: { __cascaded: asRefs(exiled) } };
 };
+// 701.57a (engine 0.15.0): "Discover N": exile cards from the top of your library until you exile a nonland card
+// with mana value N or less. You may cast it without paying its mana cost (if the spell's mana value is N or
+// less); if you don't, put it into your hand. Put the other exiled cards on the bottom in a random order.
+// `as` binds the discovered card (nothing when none was found).
+HANDLERS.discover = (s0, ev, ctx, a) => {
+  let s = s0;
+  const seat = seatOf(s, ctx, a.player) ?? ctx.controller;
+  const n = numberOf(s, ctx, a.amount);
+  const exiled: ObjectId[] = [];
+  let hit: ObjectId | null = null;
+  while (s.zones.library[seat].length) {
+    const top = s.zones.library[seat][s.zones.library[seat].length - 1];
+    let nid: ObjectId;
+    [s, nid] = moveObject(s, ev, top, "exile");
+    const c = chars(s, nid);
+    if (!c.types.includes("Land") && c.manaValue <= n) {
+      hit = nid;
+      break;
+    }
+    exiled.push(nid);
+  }
+  const push: Step[] = [];
+  if (hit !== null) {
+    push.push({ may: { prompt: `Discover ${n}: cast ${chars(s, hit).name} without paying its mana cost? (otherwise it goes to your hand)`, do: [{ __castFree: { object: hit } }] } });
+    push.push({ __discoverHand: { object: hit } });
+  }
+  push.push({ putOnBottom: { objects: "$__discovered", random: true } });
+  return { s, push, bind: { __discovered: asRefs(exiled), ...(typeof a.as === "string" ? { [a.as]: hit !== null ? asRefs([hit]) : [] } : {}) } };
+};
+// 701.57a: the discovered card goes to its owner's hand if it wasn't cast (still in exile).
+HANDLERS.__discoverHand = (s, ev, ctx, a) => {
+  const id = a.object as ObjectId;
+  if (maybeObj(s, id)?.zone !== "exile") return { s };
+  const [s1] = moveObject(s, ev, id, "hand");
+  return { s: s1 };
+};
+BLOCK_BY_NAME.__discoverHand = { name: "__discoverHand", group: "structure", rule: "701.57a", runs: "now", core: false, fields: {} };
+
+// 701.20 (engine 0.15.0): "reveal cards from the top of [a] library until [you reveal `count` cards matching
+// select]". The cards stay on top of the library, revealed (with `exile`, each is exiled as it is revealed); `as`
+// binds the matching cards, `rest` the others, for the steps that say where they go.
+HANDLERS.revealUntil = (s0, ev, ctx, a) => {
+  let s = s0;
+  const seat = seatOf(s, ctx, a.player) ?? ctx.controller;
+  const want = a.count === undefined ? 1 : numberOf(s, ctx, a.count);
+  const found: ObjectId[] = [];
+  const rest: ObjectId[] = [];
+  const lib = [...s.zones.library[seat]].reverse(); // top first
+  for (const id0 of lib) {
+    if (found.length >= want) break;
+    let id = id0;
+    if (a.exile) [s, id] = moveObject(s, ev, id0, "exile");
+    if (matches(s, ctx, { o: id }, a.select)) found.push(id);
+    else rest.push(id);
+  }
+  if (found.length + rest.length) ev.push({ type: "reveal", seat, objects: [...rest, ...found] });
+  const bind: Record<string, Val> = {};
+  if (typeof a.as === "string") bind[a.as] = asRefs(found);
+  if (typeof a.rest === "string") bind[a.rest] = asRefs(rest);
+  return { s, bind };
+};
+
 // 608.2g, 601.2: "you may cast [a spell] from among them [without paying its mana cost]" while resolving.
 // One card at a time: the player picks one (or none), casts it, and the step comes back for the next.
 // `as` binds whether a card was cast; a cast that is cancelled or can't be paid leaves it false.
@@ -1268,7 +1357,11 @@ HANDLERS.prevent = (s, ev, ctx, a) =>
 
 // 614.1a: "put it into [zone] instead" (Rest in Peace: exile instead of the graveyard).
 HANDLERS.moveTo = (s, ev, ctx, a) =>
-  editEvent(s, ctx, (e) => (e.kind === "move" && !e.created ? { event: { ...e, to: a.to, opts: { ...e.opts, bottom: a.position === "bottom" } } } : null));
+  editEvent(s, ctx, (e) =>
+    e.kind === "move" && !e.created
+      ? { event: { ...e, to: a.to, opts: { ...e.opts, bottom: a.position === "bottom" }, ...(typeof a.counter === "string" ? { counters: { ...e.counters, [a.counter]: (e.counters[a.counter] ?? 0) + 1 } } : {}) } }
+      : null,
+  );
 
 // 614.1a, 616.2: the event doesn't happen; these steps happen instead (they are events of their own).
 HANDLERS.instead = (s, ev, ctx, a) => editEvent(s, ctx, () => ({ event: null, push: (a.do as Step[]) ?? [] }));

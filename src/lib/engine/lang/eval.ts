@@ -82,6 +82,15 @@ export function hasCreatureType(c: Characteristics, type: string): boolean {
 }
 
 /** Characteristics now, or the last known ones if the object left its zone (608.2h, 113.7a). */
+/** Do these two share a creature type? An object with every creature type (205.3m) shares with any that has one. */
+export function sharesCreatureType(a: Characteristics, b: Characteristics): boolean {
+  const ta = a.subtypes.filter((t) => isCreatureType(t));
+  const tb = b.subtypes.filter((t) => isCreatureType(t));
+  if (a.allCreatureTypes) return !!b.allCreatureTypes || tb.length > 0;
+  if (b.allCreatureTypes) return ta.length > 0;
+  return ta.some((t) => tb.includes(t));
+}
+
 export function charsOf(s: GameState, id: ObjectId): Characteristics | null {
   if (maybeObj(s, id)) return chars(s, id);
   return pmapGet(s.lki, id) ?? null;
@@ -108,6 +117,8 @@ function relation(s: GameState, ctx: EvalCtx, seat: Seat, rel: string): boolean 
 
 function compareNum(s: GameState, ctx: EvalCtx, value: number | null, spec: any): boolean {
   if (value === null) return false;
+  // engine 0.15.0: { even: true } / { odd: true } ("even mana values", 0 is even)
+  if (typeof spec === "object" && spec !== null && !Array.isArray(spec) && ("even" in spec || "odd" in spec)) return (value % 2 === 0) === (spec.even === true || spec.odd === false);
   if (typeof spec === "object" && spec !== null && !Array.isArray(spec) && Object.keys(spec).some((k) => /[<>=!]/.test(k))) {
     return Object.entries(spec).every(([op, n]) => cmp(value, op, numberOf(s, ctx, n as Json)));
   }
@@ -268,6 +279,18 @@ export function matches(s: GameState, ctx: EvalCtx, ref: Ref, sel: any): boolean
         // a permanent that entered the battlefield this turn
         if ((o.zone === "battlefield" && !!s.turnMemory.entered?.includes(ref.o)) !== v) return false;
         break;
+      case "sameName": {
+        // engine 0.15.0: has the same name as one of those objects (another one: never itself; 201.2)
+        const names = objIds(refsOf(s, ctx, v as Json)).filter((x) => x !== ref.o).map((x) => charsOf(s, x)?.name);
+        if (!names.includes(c.name)) return false;
+        break;
+      }
+      case "sharesCreatureType": {
+        // engine 0.15.0: shares at least one creature type with one of those objects (changeling counts as all)
+        const others = objIds(refsOf(s, ctx, v as Json)).filter((x) => x !== ref.o);
+        if (!others.some((x) => { const oc = charsOf(s, x); return !!oc && sharesCreatureType(c, oc); })) return false;
+        break;
+      }
       case "chosenColor": {
         // 607.2d: "of the chosen color": the color chosen for this ability's source
         const col = chosenOf(s, ctx.self)?.color;
@@ -553,6 +576,11 @@ export function numberOf(s: GameState, ctx: EvalCtx, expr: Json | undefined): nu
       for (const id of objIds(objectsOf(s, ctx, arg))) for (const t of charsOf(s, id)?.types ?? []) if (CARD_TYPES.includes(t)) seen.add(t);
       return seen.size;
     }
+    case "greatestToughness": {
+      // engine 0.15.0: like greatestPower, for toughness (Last March of the Ents)
+      const ts = objIds(objectsOf(s, ctx, arg)).map((id) => charsOf(s, id)?.toughness ?? 0);
+      return ts.length ? Math.max(...ts) : 0;
+    }
     case "greatestPower": {
       // 0 with no creatures; otherwise the real greatest, which can be negative (Overwhelming Stampede's +X/+X)
       const powers = objIds(objectsOf(s, ctx, arg)).map((id) => charsOf(s, id)?.power ?? 0);
@@ -604,7 +632,11 @@ export function numberOf(s: GameState, ctx: EvalCtx, expr: Json | undefined): nu
     }
     case "counters":
       // 608.2h: an object that left the battlefield is read as it last existed there (its counters then)
-      return objIds(refsOf(s, ctx, arg.on)).reduce((n, id) => n + ((maybeObj(s, id) ?? pmapGet(s.lastKnown, id))?.counters[arg.kind] ?? 0), 0);
+      // engine 0.15.0: kind "any" counts every counter of every kind (122.1, "for each counter on it")
+      return objIds(refsOf(s, ctx, arg.on)).reduce((n, id) => {
+        const c = (maybeObj(s, id) ?? pmapGet(s.lastKnown, id))?.counters ?? {};
+        return n + (arg.kind === "any" ? Object.values(c).reduce((a: number, b) => a + Math.max(0, b ?? 0), 0) : c[arg.kind] ?? 0);
+      }, 0);
     case "spellsCast": {
       const seat = seatOf(s, ctx, arg);
       return seat === null ? 0 : s.turnMemory.spellsCast[seat] ?? 0;
@@ -622,7 +654,8 @@ export function numberOf(s: GameState, ctx: EvalCtx, expr: Json | undefined): nu
         const at = list.findIndex((c) => ids.includes(c.object));
         list = at < 0 ? list : list.slice(0, at);
       }
-      if (arg.by !== undefined && arg.by !== "anyone") {
+      if (arg.by === "opponents") list = list.filter((c) => c.seat !== ctx.controller); // engine 0.15.0: "an opponent has cast"
+      else if (arg.by !== undefined && arg.by !== "anyone") {
         const seat = seatOf(s, ctx, arg.by);
         list = list.filter((c) => c.seat === seat);
       } else if (arg.by === undefined) list = list.filter((c) => c.seat === ctx.controller);
@@ -711,6 +744,9 @@ export function test(s: GameState, ctx: EvalCtx, cond: Json | undefined): boolea
       return ctx.castWith.includes(arg);
     case "isTurnOf":
       return seatOf(s, ctx, arg) === s.turn.activeSeat;
+    case "combatPhaseOf":
+      // engine 0.15.0, 506.1: "if it's your combat phase": that player's turn, in one of the combat steps
+      return seatOf(s, ctx, arg) === s.turn.activeSeat && ["beginCombat", "declareAttackers", "declareBlockers", "combatDamage", "endCombat"].includes(s.turn.step);
     case "samePlayer": {
       // "an opponent other than defending player": two player references name the same player
       const [a, b] = arg as Json[];

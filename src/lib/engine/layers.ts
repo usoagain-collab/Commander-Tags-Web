@@ -140,15 +140,29 @@ export function hasLayerAbilities(def: CardDef): boolean {
   const hit = defHasLayerAbilities.get(def);
   if (hit !== undefined) return hit;
   const yes = (def.script?.faces ?? []).some((f) =>
-    f.abilities.some((a) => a.kind === "cda" || (a.kind === "static" && Array.isArray(a.effects) && (a.effects as JsonObject[]).some((e) => !!e && typeof e === "object" && "continuous" in e))),
+    f.abilities.some((a) => a.kind === "cda" || (a.kind === "keyword" && a.keyword === "changeling") || (a.kind === "static" && Array.isArray(a.effects) && (a.effects as JsonObject[]).some((e) => !!e && typeof e === "object" && "continuous" in e))),
   );
   defHasLayerAbilities.set(def, yes);
   return yes;
 }
 
-/** The objects the layer system works on: everything on the battlefield and stack, and the command zone (emblems). */
+/** engine 0.15.0: does the card have a static ability that works from its owner's graveyard (Anger, Wonder)? */
+const defGraveyardStatic = new WeakMap<CardDef, boolean>();
+export function hasGraveyardStatic(def: CardDef): boolean {
+  const hit = defGraveyardStatic.get(def);
+  if (hit !== undefined) return hit;
+  const yes = (def.script?.faces ?? []).some((f) => f.abilities.some((a) => a.kind === "static" && a.zone === "graveyard"));
+  defGraveyardStatic.set(def, yes);
+  return yes;
+}
+
+/**
+ * The objects the layer system works on: everything on the battlefield and stack, and the command zone
+ * (emblems); engine 0.15.0: also graveyard cards with a static ability that works there (113.6b).
+ */
 export function domainOf(s: GameState): ObjectId[] {
-  return [...s.zones.battlefield, ...s.zones.stack, ...s.zones.command];
+  const yards = s.seatOrder.flatMap((seat) => (s.zones.graveyard[seat] ?? []).filter((id) => { const o = pmapGet(s.objects, id); return !!o && hasGraveyardStatic(o.def); }));
+  return [...s.zones.battlefield, ...s.zones.stack, ...s.zones.command, ...yards];
 }
 
 export function needsLayers(s: GameState): boolean {
@@ -229,14 +243,16 @@ function gather(s: GameState, table: Table, domain: ObjectId[]): Part[] {
     if (!o || !c || o.ability) continue;
     // Static abilities work on the battlefield (611.3b); an emblem's in the command zone (114.4). CDAs work everywhere (604.3).
     const staticsWork = (o.zone === "battlefield" && !o.status.phasedOut) || (o.zone === "command" && o.def.layout === "emblem");
+    const yard = o.zone === "graveyard"; // 113.6b: only abilities that say they work there
     const ctx: EvalCtx = { controller: o.zone === "battlefield" || o.zone === "stack" ? c.controller : o.owner, self: id, vars: {}, x: 0, castWith: [] };
     for (const inst of c.abilities) {
       const a = inst.ability;
-      if (a.kind === "cda") {
-        for (const p of partsOf({ do: a.do } as JsonObject, true)) {
+      if (a.kind === "cda" || (a.kind === "keyword" && a.keyword === "changeling")) {
+        // 702.73a: changeling is a characteristic-defining ability, "this object is every creature type"
+        for (const p of partsOf({ do: a.kind === "cda" ? a.do : { allCreatureTypes: true } } as JsonObject, true)) {
           out.push({ effectKey: `a${id}|${inst.key}`, order: order++, ...p, affects: "self", ctx, timestamp: -1, cda: true, source: id, abilityKey: inst.key, name: c.name });
         }
-      } else if (a.kind === "static" && staticsWork && Array.isArray(a.effects)) {
+      } else if (a.kind === "static" && (yard ? a.zone === "graveyard" : staticsWork && a.zone !== "graveyard") && Array.isArray(a.effects)) {
         (a.effects as JsonObject[]).forEach((e) => {
           if (!e || typeof e !== "object" || !("continuous" in e)) return;
           const cont = e.continuous as JsonObject;
@@ -532,7 +548,7 @@ export function derive(s: GameState, domain: ObjectId[], onlyCda?: ObjectId, thr
     const o = pmapGet(s.objects, id);
     return o ? printedChars(o) : undefined;
   };
-  const sources = new Set(domain.filter((id) => pmapGet(s.objects, id)?.zone === "battlefield" || pmapGet(s.objects, id)?.zone === "command"));
+  const sources = new Set(domain.filter((id) => ["battlefield", "command", "graveyard"].includes(pmapGet(s.objects, id)?.zone ?? "")));
   const started: Started = new Map();
 
   for (const layer of LAYERS) {

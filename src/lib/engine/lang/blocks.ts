@@ -80,6 +80,9 @@ export const BLOCKS: BlockDef[] = [
   block("scry", "cards", "701.22", "now", { amount: f("number", true), player: f("player") }, { shorthand: "amount" }),
   block("surveil", "cards", "701.25", "now", { amount: f("number", true), player: f("player") }, { shorthand: "amount" }),
   block("putOnTop", "cards", "401.4", "now", { ...OBJ }, { shorthand: "objects", oneOf: ["object", "objects"] }),
+  // engine 0.15.0
+  block("discover", "cards", "701.57", "now", { amount: f("number", true), player: f("player"), ...AS }, { shorthand: "amount" }),
+  block("revealUntil", "cards", "701.20", "now", { select: f("selector", true), count: f("number"), player: f("player"), exile: f("bool"), as: f("bind"), rest: f("bind") }),
   block("putOnBottom", "cards", "401.4", "now", { ...OBJ, random: f("bool") }, { shorthand: "objects", oneOf: ["object", "objects"] }),
 
   // ---- moving
@@ -99,7 +102,8 @@ export const BLOCKS: BlockDef[] = [
   // transformed: 712.11a "return it to the battlefield transformed" (its back face up)
   // becomes: 614.1c, 611.2e a layer 4-7 change it enters with and keeps ("It's an enchantment. (It's not a creature.)")
   block("returnToBattlefield", "moving", "400.7, 614.1c", "now", { ...OBJ, tapped: f("bool"), underControlOf: f("player"), transformed: f("bool"), becomes: f("any"), ...AS }, { shorthand: "object", oneOf: ["object", "objects"] }),
-  block("counter", "moving", "701.6", "now", { ...OBJ }, { shorthand: "object", oneOf: ["object", "objects"] }),
+  // engine 0.15.0: `to`: where a spell countered this way goes instead of its owner's graveyard (exile, hand, library)
+  block("counter", "moving", "701.6", "now", { ...OBJ, to: f("zone") }, { shorthand: "object", oneOf: ["object", "objects"] }),
 
   // ---- making
   // attacking: 508.4, "tapped and attacking" (true = what this attacks; or a player or an attacker to follow)
@@ -165,6 +169,8 @@ export const BLOCKS: BlockDef[] = [
       // 607.2d: "choose a color"; the source remembers it as "the chosen color". except: colors it can't be.
       color: f("bool"),
       except: f("any"),
+      // engine 0.15.0: with color, "colorless or the color of your choice": the answer may be "C"
+      orColorless: f("bool"),
       // 205.3m, 607.2d: "choose a creature type"; binds the type, and the source remembers it as "the chosen type"
       creatureType: f("bool"),
       player: f("player"),
@@ -227,9 +233,11 @@ export const BLOCKS: BlockDef[] = [
   block("multiplyCount", "replace", "614.1a", "now", { by: f("number", true) }, { shorthand: "by" }),
   block("addCount", "replace", "614.1a", "now", { amount: f("number", true) }, { shorthand: "amount" }),
   block("prevent", "replace", "615", "now", { amount: f("any") }, { shorthand: "amount" }),
-  block("moveTo", "replace", "614.1a", "now", { to: f("zone", true), position: f("string", false, ["top", "bottom"]) }, { shorthand: "to" }),
+  // engine 0.15.0: `counter` puts a counter of that kind on the card in its new zone ("exile it with a void counter on it", 122.1)
+  block("moveTo", "replace", "614.1a", "now", { to: f("zone", true), position: f("string", false, ["top", "bottom"]), counter: f("string") }, { shorthand: "to" }),
   block("instead", "replace", "614.1a, 616.2", "now", { do: f("steps", true) }, { shorthand: "do" }),
-  block("delayed", "delayed", "603.7", "now", { when: f("any", true), effect: f("steps", true) }, { core: false }),
+  // engine 0.15.0: thisTurn: "whenever [event] this turn": it triggers each time until the turn ends (603.7c)
+  block("delayed", "delayed", "603.7", "now", { when: f("any", true), effect: f("steps", true), thisTurn: f("bool") }, { core: false }),
   // 603.12: "When you do, ...": `if` is the "if you do" condition, checked now
   block("reflexive", "delayed", "603.12", "now", { if: f("condition"), targets: f("any"), effect: f("steps", true) }, { core: false }),
   block("link", "delayed", "607", "now", { name: f("string", true), objects: f("objects", true) }, { core: false }),
@@ -320,7 +328,8 @@ export const KEYWORDS: Record<string, KeywordDef> = {
   haste: kw("702.10", "now", "can attack and use {T} abilities the turn it arrives"),
   reach: kw("702.17", "now", "can block creatures with flying (702.17b)"),
   menace: kw("702.111", "now", "can't be blocked except by two or more creatures (702.111b)"),
-  hexproof: kw("702.11", "now", "opponents' spells and abilities can't target it"),
+  // engine 0.15.0: "hexproof from blue" is { keyword: "hexproof", from: ["blue"] } (702.11e)
+  hexproof: kw("702.11", "now", "opponents' spells and abilities can't target it (with `from`: only those of these colors)", { from: f("any") }),
   shroud: kw("702.18", "now", "no spell or ability can target it (702.18a)"),
   // engine 0.14.0: "if this card is in your opening hand, you may begin the game with it on the battlefield" (leylines)
   beginOnBattlefield: kw("103.6a", "now", "once mulligans are done, its owner may put it from their opening hand onto the battlefield"),
@@ -328,6 +337,19 @@ export const KEYWORDS: Record<string, KeywordDef> = {
   ascend: kw("702.131", "now", "while you control this and ten or more permanents, you get the city's blessing for the rest of the game (702.131b)"),
   // engine 0.14.0: "islandwalk" is { keyword: "landwalk", of: { subtype: "Island" } }, "nonbasic landwalk" of: { not: { supertype: "basic" } }
   landwalk: kw("702.14", "now", "can't be blocked as long as the defending player controls a land matching `of` (702.14c)", { of: f("selector", true) }),
+  // engine 0.15.0
+  changeling: kw("702.73", "now", "a characteristic-defining ability: this object is every creature type, in every zone (702.73a)"),
+  fear: kw("702.36", "now", "can't be blocked except by artifact creatures and/or black creatures (702.36b)"),
+  intimidate: kw("702.13", "now", "can't be blocked except by artifact creatures and/or creatures that share a color with it (702.13b)"),
+  shadow: kw("702.28", "now", "can be blocked only by creatures with shadow, and can block only creatures with shadow (702.28b)"),
+  skulk: kw("702.118", "now", "can't be blocked by creatures with greater power (702.118b)"),
+  infect: kw("702.90", "now", "deals damage to players as poison counters and to creatures as -1/-1 counters (702.90b)"),
+  wither: kw("702.80", "now", "deals damage to creatures as -1/-1 counters (702.80a)"),
+  toxic: kw("702.164", "now", "players dealt combat damage by this creature also get N poison counters (702.164c)", { amount: f("number", true) }),
+  annihilator: kw("702.86", "now", "an attack trigger: the defending player sacrifices N permanents (702.86a)", { amount: f("number", true) }),
+  exalted: kw("702.83", "now", "a trigger: whenever a creature you control attacks alone, it gets +1/+1 until end of turn (702.83a)"),
+  undying: kw("702.93", "now", "a dies trigger: if it had no +1/+1 counters, return it with a +1/+1 counter (702.93a)"),
+  persist: kw("702.79", "now", "a dies trigger: if it had no -1/-1 counters, return it with a -1/-1 counter (702.79a)"),
   indestructible: kw("702.12", "now", "destroy and lethal damage don't put it in the graveyard"),
   flash: kw("702.8", "now", "cast any time you could cast an instant"),
   "split second": kw("702.61", "now", "while it is on the stack, players can't cast other spells or activate abilities that aren't mana abilities (702.61a)"),
@@ -336,6 +358,8 @@ export const KEYWORDS: Record<string, KeywordDef> = {
   protection: kw("702.16", "now", "can't be targeted by, and damage is prevented from, what it has protection from and blocking (702.16f); enchanting and attaching: PR 4c", {
     from: f("any", true),
   }),
+  // engine 0.15.0: "escaped" is the cast word { castWith: "escape" } (702.138c: "escapes with", "unless it escaped")
+  escape: kw("702.138", "now", "cast it from your graveyard for its escape cost (702.138a)", { cost: f("cost", true) }),
   flashback: kw("702.34", "now", "cast from your graveyard for its flashback cost, then exile it", { cost: f("cost", true) }),
   cycling: kw("702.29", "now", "pay and discard it from hand: draw a card, or search (typecycling)", { cost: f("cost", true), search: f("selector") }),
   kicker: kw("702.33", "now", "optional additional cost the effect can check", { cost: f("cost", true) }),

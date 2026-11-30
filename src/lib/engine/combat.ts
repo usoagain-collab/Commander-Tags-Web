@@ -171,7 +171,16 @@ export function canBlock(s: GameState, blocker: ObjectId, attacker: ObjectId): b
   const b = chars(s, blocker);
   const has = (k: string) => b.keywords.some((x) => x.keyword === k);
   if (a.keywords.some((x) => x.keyword === "flying") && !has("flying") && !has("reach")) return false;
-  if (protectedFrom(a.keywords, b.colors)) return false;
+  if (protectedFrom(a.keywords, b.colors, { s, id: blocker, holder: a.controller })) return false;
+  // engine 0.15.0: evasion keywords. 702.36b fear: only artifact and/or black creatures block it; 702.13b
+  // intimidate: only artifact creatures and creatures that share a color with it; 702.28b, 702.28c shadow: only
+  // creatures with shadow block it, and a creature with shadow blocks only creatures with shadow; 702.118b
+  // skulk: no creature with greater power blocks it.
+  const aHas = (k: string) => a.keywords.some((x) => x.keyword === k);
+  if (aHas("fear") && !b.types.includes("Artifact") && !b.colors.includes("B")) return false;
+  if (aHas("intimidate") && !b.types.includes("Artifact") && !b.colors.some((col) => a.colors.includes(col))) return false;
+  if (aHas("shadow") !== has("shadow")) return false;
+  if (aHas("skulk") && (b.power ?? 0) > (a.power ?? 0)) return false;
   // 702.14c: landwalk: unblockable while the defending player (the blocker's controller) controls a land of that kind
   for (const k of a.keywords) {
     if (k.keyword !== "landwalk") continue;

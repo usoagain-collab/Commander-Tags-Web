@@ -527,7 +527,11 @@ export function moveObject(s0: GameState, ev: GameEvent[], id: ObjectId, to: Zon
   const placed = placeObject(s, ev, id, p.to, entering ? { ...p.opts, noLoyalty: true } : p.opts);
   const nid = placed[1];
   let s1 = placed[0];
-  if (!entering) return [s1, nid];
+  // engine 0.15.0: a card put into another zone "with a counter on it" (moveTo's counter: Dauthi Voidwalker's void counters)
+  if (!entering) {
+    for (const [kind, n] of Object.entries(p.counters)) if (n > 0 && maybeObj(s1, nid)) s1 = putCounters(s1, ev, { o: nid }, kind, n);
+    return [s1, nid];
+  }
   // 614.1c: effects it enters with ("as a copy of"), fixed to the new object.
   for (const e of p.opts.effects ?? []) s1 = addEffect(s1, ev, { ...e, objects: [nid] });
   return [enterWithCounters(s1, ev, nid, p.counters), nid];
@@ -595,7 +599,9 @@ export function gainLife(s0: GameState, ev: GameEvent[], seat: Seat, amount: num
 /** 122.1: puts counters on a permanent or a player (after replacement effects, 614.16). */
 export function putCounters(s0: GameState, ev: GameEvent[], on: Ref, kind: string, amount: number): GameState {
   if (amount <= 0) return s0;
-  if ("o" in on && maybeObj(s0, on.o)?.zone !== "battlefield") return s0;
+  // engine 0.15.0: a card in exile can have counters too (122.1; void counters, suspend's time counters)
+  const counterZone = (z: string | undefined) => z === "battlefield" || z === "exile";
+  if ("o" in on && !counterZone(maybeObj(s0, on.o)?.zone)) return s0;
   const [s, p] = replaceEvent(s0, ev, { kind: "counters", on, counter: kind, amount });
   if (!p || p.kind !== "counters" || p.amount <= 0) return s;
   const n = p.amount;
@@ -605,7 +611,7 @@ export function putCounters(s0: GameState, ev: GameEvent[], on: Ref, kind: strin
     return s1;
   }
   const o = maybeObj(s, on.o);
-  if (!o || o.zone !== "battlefield") return s;
+  if (!o || !counterZone(o.zone)) return s;
   ev.push({ type: "counters", object: o.id, kind, amount: n, total: (o.counters[kind] ?? 0) + n });
   return setObj(s, { ...o, counters: { ...o.counters, [kind]: (o.counters[kind] ?? 0) + n } });
 }
