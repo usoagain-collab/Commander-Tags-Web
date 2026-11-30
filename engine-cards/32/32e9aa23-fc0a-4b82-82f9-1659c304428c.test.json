@@ -1,0 +1,153 @@
+{
+  "card": "32e9aa23-fc0a-4b82-82f9-1659c304428c",
+  "name": "Careful Study",
+  "tests": [
+    {
+      "name": "Careful Study draws two Plains, then discards Grizzly Bears and one Plains",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Careful Study",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Island"
+            ],
+            "library": [
+              "Plains",
+              "Plains",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Careful Study"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears",
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Plains",
+            "Careful Study"
+          ],
+          "count": 3
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Careful Study with an empty hand: both drawn cards are discarded",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Careful Study"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Careful Study"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Careful Study",
+            "Island"
+          ],
+          "count": 3
+        },
+        {
+          "librarySize": 8
+        }
+      ]
+    },
+    {
+      "name": "Careful Study is a sorcery: refused while Quick Thought is on the stack",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Careful Study",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "refused": {
+            "cast": "Careful Study"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Careful Study"
+          ]
+        }
+      ]
+    }
+  ]
+}

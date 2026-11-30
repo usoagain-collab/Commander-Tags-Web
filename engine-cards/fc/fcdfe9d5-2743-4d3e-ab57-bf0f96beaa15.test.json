@@ -1,0 +1,394 @@
+{
+  "card": "fcdfe9d5-2743-4d3e-ab57-bf0f96beaa15",
+  "name": "Aclazotz, Deepest Betrayal // Temple of the Dead",
+  "tests": [
+    {
+      "name": "Aclazotz attacks: the opponent discards Grizzly Bears; flying and lifelink, 4 damage gains 4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Aclazotz, Deepest Betrayal"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Aclazotz, Deepest Betrayal": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 1,
+              "has": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            44,
+            36
+          ]
+        },
+        {
+          "handSize": 0,
+          "seat": 0
+        },
+        {
+          "noEvent": "tokenCreated"
+        },
+        {
+          "keywords": "Aclazotz, Deepest Betrayal",
+          "has": [
+            "flying",
+            "lifelink"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Aclazotz attacks and the opponent has no card to discard: you draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Aclazotz, Deepest Betrayal"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Aclazotz, Deepest Betrayal": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "librarySize": 9,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Aclazotz: the opponent discards a land card (Forest), so you create a 1/1 black Bat with flying",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Aclazotz, Deepest Betrayal"
+            ]
+          },
+          {
+            "hand": [
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Aclazotz, Deepest Betrayal": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        },
+        {
+          "handSize": 0,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Aclazotz dies (Wrath of God): it returns tapped and transformed as Temple of the Dead, a land",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Wrath of God"
+            ],
+            "battlefield": [
+              "Aclazotz, Deepest Betrayal",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Wrath of God"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Temple of the Dead"
+          ]
+        },
+        {
+          "face": "Aclazotz, Deepest Betrayal",
+          "is": 1
+        },
+        {
+          "tapped": "Aclazotz, Deepest Betrayal"
+        },
+        {
+          "chars": "Aclazotz, Deepest Betrayal",
+          "types": [
+            "Land"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Wrath of God"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Temple of the Dead taps for {B}; {2}{B}, {T} transforms it back into Aclazotz (both hands are empty)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Aclazotz, Deepest Betrayal",
+                "face": 1
+              },
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Temple of the Dead",
+              "types": [
+                "Land"
+              ]
+            }
+          ]
+        },
+        {
+          "activate": "Temple of the Dead",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "face": "Aclazotz, Deepest Betrayal",
+          "is": 0
+        },
+        {
+          "chars": "Aclazotz, Deepest Betrayal",
+          "power": 4,
+          "toughness": 4,
+          "types": [
+            "Creature"
+          ]
+        },
+        {
+          "tapped": "Swamp"
+        }
+      ]
+    },
+    {
+      "name": "Temple of the Dead: {T}: add {B}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Aclazotz, Deepest Betrayal",
+                "face": 1
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Temple of the Dead"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1
+          }
+        },
+        {
+          "tapped": "Temple of the Dead"
+        }
+      ]
+    },
+    {
+      "name": "Temple of the Dead: can't transform while every player has two or more cards in hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Island",
+              "Island"
+            ],
+            "battlefield": [
+              {
+                "card": "Aclazotz, Deepest Betrayal",
+                "face": 1
+              },
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "hand": [
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Temple of the Dead",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "face": "Aclazotz, Deepest Betrayal",
+          "is": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

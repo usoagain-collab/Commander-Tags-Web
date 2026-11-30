@@ -1,0 +1,205 @@
+{
+  "card": "3a59c882-8bb8-49ba-862f-125020dd5bec",
+  "name": "Empty the Warrens",
+  "tests": [
+    {
+      "name": "Empty the Warrens as the first spell: two 1/1 red Goblins, no copies",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Empty the Warrens"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Empty the Warrens"
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Goblin"
+          ],
+          "count": 6
+        },
+        {
+          "chars": "Goblin",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "R"
+          ]
+        },
+        {
+          "noEvent": "copied"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Empty the Warrens"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Empty the Warrens after Quick Thought: storm copies it once, four Goblins",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought",
+              "Empty the Warrens"
+            ],
+            "battlefield": [
+              "Island",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Empty the Warrens"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            },
+            {
+              "event": "copied",
+              "times": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Goblin"
+          ],
+          "count": 9
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Empty the Warrens storm counts the opponent's spells too: after seat 1's Quick Thought and your own, six Goblins",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought",
+              "Empty the Warrens"
+            ],
+            "battlefield": [
+              "Island",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Quick Thought",
+          "seat": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Empty the Warrens"
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Goblin"
+          ],
+          "count": 11
+        },
+        {
+          "event": "copied",
+          "times": 2
+        }
+      ]
+    }
+  ]
+}

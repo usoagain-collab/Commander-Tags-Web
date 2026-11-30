@@ -1,0 +1,167 @@
+{
+  "card": "44036bb5-f300-40bd-9180-6b246315d886",
+  "name": "Haughty Djinn",
+  "tests": [
+    {
+      "name": "Haughty Djinn's power counts instant and sorcery cards in your graveyard only (3: Lightning Bolt, Quick Thought, Slow Thought; not Grizzly Bears or the opponent's Lightning Bolt); flying, toughness 4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Haughty Djinn"
+            ],
+            "graveyard": [
+              "Lightning Bolt",
+              "Quick Thought",
+              "Slow Thought",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "graveyard": [
+              "Lightning Bolt"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Haughty Djinn",
+          "power": 3,
+          "toughness": 4
+        },
+        {
+          "keywords": "Haughty Djinn",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Haughty Djinn with an empty graveyard is 0/4 and survives",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Haughty Djinn"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Haughty Djinn",
+          "power": 0,
+          "toughness": 4
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Haughty Djinn"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Haughty Djinn: Slow Thought ({1}{B}) costs {B}, cast with one Swamp; then the Djinn's power is 1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Slow Thought"
+            ],
+            "battlefield": [
+              "Haughty Djinn",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Slow Thought"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Slow Thought"
+          ]
+        },
+        {
+          "tapped": "Swamp"
+        },
+        {
+          "chars": "Haughty Djinn",
+          "power": 1
+        }
+      ]
+    },
+    {
+      "name": "Haughty Djinn doesn't reduce creature spells (Grizzly Bears with one Forest is rolled back) or colored mana (Quick Thought {U} with no lands is rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Haughty Djinn",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "event": "castRolledBack",
+              "times": 1
+            },
+            {
+              "zone": "hand",
+              "seat": 0,
+              "has": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Quick Thought"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack",
+          "times": 2
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Quick Thought"
+          ]
+        }
+      ]
+    }
+  ]
+}

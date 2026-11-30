@@ -1,0 +1,181 @@
+{
+  "card": "52232aad-e4ca-4551-8c8d-c69a3b6b49c7",
+  "name": "The Immortal Sun",
+  "tests": [
+    {
+      "name": "The Immortal Sun: your creatures get +1/+1 (Grizzly Bears 3/3), the opponent's don't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Immortal Sun",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Grizzly Bears@0",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "chars": "Grizzly Bears@1",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "The Immortal Sun: your spells cost {1} less (Hill Giant with three Mountains), but not the opponent's",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "The Immortal Sun",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Hill Giant"
+              ]
+            },
+            {
+              "chars": "Hill Giant@0",
+              "power": 4,
+              "toughness": 4
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Hill Giant"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Immortal Sun: you draw an additional card in your draw step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Immortal Sun"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        },
+        {
+          "librarySize": 8
+        },
+        {
+          "handSize": 0,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "The Immortal Sun: planeswalker loyalty abilities can't be activated (Garruk, Primal Hunter)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Immortal Sun",
+              {
+                "card": "Garruk, Primal Hunter",
+                "counters": {
+                  "loyalty": 3
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Garruk, Primal Hunter",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Garruk, Primal Hunter",
+          "kind": "loyalty",
+          "is": 3
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,278 @@
+{
+  "card": "1eae48aa-f01d-4398-a68e-3b5af0542ab1",
+  "name": "Ultimate Magic: Holy",
+  "tests": [
+    {
+      "name": "Ultimate Magic: Holy from hand: your Grizzly Bears and Plains gain indestructible, Bears survives Lightning Bolt; the opponent's Hill Giant doesn't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ultimate Magic: Holy",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ultimate Magic: Holy"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "indestructible"
+              ]
+            },
+            {
+              "keywords": "Plains",
+              "has": [
+                "indestructible"
+              ]
+            },
+            {
+              "keywords": "Hill Giant",
+              "lacks": [
+                "indestructible"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "damage": "Grizzly Bears",
+          "is": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Ultimate Magic: Holy",
+            "Lightning Bolt"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Ultimate Magic: Holy cast from hand doesn't prevent damage to you: Lightning Bolt at yourself deals 3",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ultimate Magic: Holy",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ultimate Magic: Holy"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            37,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ultimate Magic: Holy foretold for {2}, cast from exile next turn for {2}{W}: damage to you is prevented this turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ultimate Magic: Holy",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "special": "foretell",
+          "card": "Ultimate Magic: Holy"
+        },
+        {
+          "check": [
+            {
+              "faceDown": "Ultimate Magic: Holy",
+              "is": true
+            },
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Ultimate Magic: Holy"
+              },
+              "is": false
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Ultimate Magic: Holy",
+          "via": "foretell"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "indestructible"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Ultimate Magic: Holy",
+            "Lightning Bolt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ultimate Magic: Holy can't be foretold during the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ultimate Magic: Holy"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "special": "foretell",
+            "card": "Ultimate Magic: Holy"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Ultimate Magic: Holy"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

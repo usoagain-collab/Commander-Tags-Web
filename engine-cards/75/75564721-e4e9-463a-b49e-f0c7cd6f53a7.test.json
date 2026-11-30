@@ -1,0 +1,198 @@
+{
+  "card": "75564721-e4e9-463a-b49e-f0c7cd6f53a7",
+  "name": "Cranial Plating",
+  "tests": [
+    {
+      "name": "Cranial Plating: equipped Grizzly Bears gets +1/+0 for each artifact you control (the Plating and Trinket: 4/2); the opponent's Trinket doesn't count",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Cranial Plating",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Trinket"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Cranial Plating: {B}{B} moves it at instant speed on the opponent's turn to your Hill Giant (4/3 with only the Plating)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Cranial Plating",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Hill Giant",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Goblin Raider"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "activate": "Cranial Plating",
+          "ability": 0,
+          "seat": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Goblin Raider"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Cranial Plating",
+          "to": "Hill Giant"
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 4,
+          "toughness": 3
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Cranial Plating: equip {1} (second ability) attaches it to Grizzly Bears in your main phase",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cranial Plating",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Cranial Plating",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Cranial Plating",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 2
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Cranial Plating: equip {1} is sorcery speed (refused on the opponent's turn); {B}{B} with no black mana is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cranial Plating",
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "Cranial Plating",
+            "ability": 1,
+            "seat": 0
+          }
+        },
+        {
+          "activate": "Cranial Plating",
+          "ability": 0,
+          "seat": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Cranial Plating",
+          "to": null
+        }
+      ]
+    }
+  ]
+}

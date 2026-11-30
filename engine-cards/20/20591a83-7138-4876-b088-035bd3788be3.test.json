@@ -1,0 +1,275 @@
+{
+  "card": "20591a83-7138-4876-b088-035bd3788be3",
+  "name": "Tamiyo's Journal",
+  "tests": [
+    {
+      "name": "Tamiyo's Journal: at the beginning of your upkeep, investigate (a Clue artifact token)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tamiyo's Journal"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Clue"
+          ],
+          "count": 2
+        },
+        {
+          "chars": "Clue",
+          "types": [
+            "Artifact"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tamiyo's Journal: {T}, sacrifice three Clues: search for Hill Giant and put it into your hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tamiyo's Journal"
+            ],
+            "library": [
+              "Island",
+              "Island",
+              "Hill Giant",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "count": 4
+            }
+          ]
+        },
+        {
+          "activate": "Tamiyo's Journal",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Clue",
+            "Clue",
+            "Clue"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "lacks": [
+                "Clue"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 3
+        },
+        {
+          "tapped": "Tamiyo's Journal"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Tamiyo's Journal: with only two Clues the search ability can't be paid (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tamiyo's Journal"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Tamiyo's Journal",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3
+        },
+        {
+          "tapped": "Tamiyo's Journal",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Tamiyo's Journal: a tapped Journal's search ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Tamiyo's Journal",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Tamiyo's Journal",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

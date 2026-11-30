@@ -1,0 +1,295 @@
+{
+  "card": "ec6ccd8f-cc75-4a50-8639-f4ec31a280aa",
+  "name": "Priest of Fell Rites",
+  "tests": [
+    {
+      "name": "Priest of Fell Rites: {T}, pay 3 life, sacrifice it: Hill Giant returns from your graveyard; the opponent's Grizzly Bears isn't offered",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Priest of Fell Rites"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Priest of Fell Rites",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "life": [
+                37,
+                40
+              ]
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Priest of Fell Rites"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "life": [
+            37,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Priest of Fell Rites: a summoning-sick Priest can't use its {T} ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Priest of Fell Rites",
+                "sick": true
+              }
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Priest of Fell Rites",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Priest of Fell Rites's return ability only as a sorcery: refused with a spell on the stack",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Priest of Fell Rites",
+              "Island"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "refused": {
+            "activate": "Priest of Fell Rites",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Priest of Fell Rites"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Priest of Fell Rites unearth {3}{W}{B}: back from the graveyard with haste, exiled at the next end step",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Priest of Fell Rites"
+            ],
+            "battlefield": [
+              "Plains",
+              "Swamp",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Priest of Fell Rites",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Priest of Fell Rites"
+              ]
+            },
+            {
+              "keywords": "Priest of Fell Rites",
+              "has": [
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Priest of Fell Rites"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Priest of Fell Rites"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Priest of Fell Rites's unearth can't be paid with four lands: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Priest of Fell Rites"
+            ],
+            "battlefield": [
+              "Plains",
+              "Swamp",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Priest of Fell Rites",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Priest of Fell Rites"
+          ]
+        }
+      ]
+    }
+  ]
+}

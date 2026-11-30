@@ -1,0 +1,68 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "aa41e0e6-d04e-48d6-8450-02b972dd0bb1",
+  "name": "Mnemonic Betrayal",
+  "oracleHash": "d58efe3de34b0588",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "spell",
+          "effect": [
+            {
+              "exile": {
+                "select": {
+                  "zone": "graveyard",
+                  "owner": "opponent"
+                },
+                "as": "ex"
+              }
+            },
+            {
+              "grantPermission": {
+                "objects": "$ex",
+                "what": "spells",
+                "anyType": true,
+                "duration": "endOfTurn"
+              }
+            },
+            {
+              "delayed": {
+                "when": {
+                  "event": "beginStep",
+                  "step": "end"
+                },
+                "effect": [
+                  {
+                    "if": {
+                      "exists": {
+                        "is": "$ex",
+                        "zone": "exile"
+                      }
+                    },
+                    "then": [
+                      {
+                        "move": {
+                          "objects": {
+                            "select": {
+                              "is": "$ex",
+                              "zone": "exile"
+                            }
+                          },
+                          "to": "graveyard"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "exile": "self"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

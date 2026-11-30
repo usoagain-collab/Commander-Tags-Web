@@ -1,0 +1,171 @@
+{
+  "card": "f249db15-09fa-4a1c-9461-9ae803c219b6",
+  "name": "Somberwald Sage",
+  "tests": [
+    {
+      "name": "Somberwald Sage taps for three mana of one chosen color (green)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Somberwald Sage"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Somberwald Sage",
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 3,
+            "R": 0
+          }
+        },
+        {
+          "tapped": "Somberwald Sage"
+        }
+      ]
+    },
+    {
+      "name": "Somberwald Sage's mana casts a creature spell: three G plus four Islands pay for Big Colossus",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Big Colossus"
+            ],
+            "battlefield": [
+              "Somberwald Sage",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Somberwald Sage",
+          "color": "G"
+        },
+        {
+          "cast": "Big Colossus"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Big Colossus"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Somberwald Sage's mana can't cast a noncreature spell: Lightning Bolt with only its red mana is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Somberwald Sage"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Somberwald Sage",
+          "color": "R"
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Somberwald Sage: tapped, its {T} mana ability is refused; summoning sick, too",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Somberwald Sage",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Somberwald Sage",
+                "sick": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Somberwald Sage",
+            "color": "G"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "mana": "Somberwald Sage",
+            "color": "G",
+            "seat": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "noEvent": "manaAdded"
+        }
+      ]
+    }
+  ]
+}

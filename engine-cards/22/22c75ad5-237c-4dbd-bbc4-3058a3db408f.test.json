@@ -1,0 +1,196 @@
+{
+  "card": "22c75ad5-237c-4dbd-bbc4-3058a3db408f",
+  "name": "Beanstalk Giant // Fertile Footsteps",
+  "tests": [
+    {
+      "name": "Beanstalk Giant is X/X for the lands you control (3), not the opponent's",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Beanstalk Giant // Fertile Footsteps",
+              "Forest",
+              "Forest",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Beanstalk Giant",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Fertile Footsteps puts a basic land onto the battlefield untapped; Beanstalk Giant waits in exile",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Beanstalk Giant // Fertile Footsteps"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Plains",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Beanstalk Giant",
+          "face": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Plains",
+                "Island"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ],
+          "count": 4
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Beanstalk Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Beanstalk Giant cast later from exile after its adventure: a 7/7 with seven lands",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "exile": [
+              {
+                "card": "Beanstalk Giant // Fertile Footsteps",
+                "onAdventure": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Beanstalk Giant",
+          "face": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Beanstalk Giant"
+          ]
+        },
+        {
+          "chars": "Beanstalk Giant",
+          "power": 7,
+          "toughness": 7
+        }
+      ]
+    },
+    {
+      "name": "Fertile Footsteps needs {2}{G}: two Forests roll it back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Beanstalk Giant // Fertile Footsteps"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Beanstalk Giant",
+          "face": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Beanstalk Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

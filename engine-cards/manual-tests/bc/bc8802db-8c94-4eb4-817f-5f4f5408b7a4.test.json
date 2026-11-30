@@ -1,0 +1,197 @@
+{
+  "card": "bc8802db-8c94-4eb4-817f-5f4f5408b7a4",
+  "name": "Karn, Legacy Reforged",
+  "tests": [
+    {
+      "name": "Karn, Legacy Reforged alone is 5/5 (its own mana value)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Karn, Legacy Reforged"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Karn, Legacy Reforged",
+          "power": 5,
+          "toughness": 5
+        }
+      ]
+    },
+    {
+      "name": "Karn, Legacy Reforged with Big Colossus (mana value 7) and Ornithopter (0) is 7/7",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Karn, Legacy Reforged",
+              "Big Colossus",
+              "Ornithopter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Karn, Legacy Reforged",
+          "power": 7,
+          "toughness": 7
+        }
+      ]
+    },
+    {
+      "name": "Karn, Legacy Reforged's upkeep trigger adds {C} per artifact (Karn, Trinket); the mana lasts into the main phase and casts Ruby Golem",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Karn, Legacy Reforged",
+              "Trinket",
+              "Island"
+            ],
+            "hand": [
+              "Ruby Golem"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "C": 2
+              }
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "C": 2
+              }
+            }
+          ]
+        },
+        {
+          "cast": "Ruby Golem"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "pool": {
+            "C": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Karn, Legacy Reforged's upkeep mana can't pay for Grizzly Bears (a nonartifact spell): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Karn, Legacy Reforged",
+              "Trinket",
+              "Forest"
+            ],
+            "hand": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "pool": {
+            "C": 2
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,172 @@
+{
+  "card": "cb7baa46-7963-4d45-9a6e-e3c34db3c0e6",
+  "name": "Life's Legacy",
+  "tests": [
+    {
+      "name": "Life's Legacy: sacrifice Hill Giant as you cast it, draw 3",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Life's Legacy"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Life's Legacy"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Hill Giant",
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 3
+        },
+        {
+          "librarySize": 7
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Life's Legacy"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Life's Legacy uses last known power: Grizzly Bears with two +1/+1 counters draws 4",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Life's Legacy"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 2
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Life's Legacy"
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 4
+        },
+        {
+          "librarySize": 6
+        }
+      ]
+    },
+    {
+      "name": "Life's Legacy with no creature to sacrifice: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Life's Legacy"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Trinket"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Life's Legacy"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Life's Legacy"
+          ]
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

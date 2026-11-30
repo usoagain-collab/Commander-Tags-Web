@@ -1,0 +1,226 @@
+{
+  "card": "e3eb6f90-ccfc-41e7-bff6-0b378226bc7e",
+  "name": "Abundant Countryside",
+  "tests": [
+    {
+      "name": "Abundant Countryside taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Abundant Countryside"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Abundant Countryside",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1,
+            "G": 0
+          }
+        },
+        {
+          "tapped": "Abundant Countryside"
+        }
+      ]
+    },
+    {
+      "name": "Abundant Countryside's any-color mana (green) pays for Grizzly Bears, a creature spell",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Abundant Countryside",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Abundant Countryside",
+          "ability": 1,
+          "color": "G"
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "pool": {
+            "G": 0
+          }
+        },
+        {
+          "tapped": "Forest"
+        }
+      ]
+    },
+    {
+      "name": "Abundant Countryside's any-color mana can't pay for Quick Thought (an instant): the cast rolls back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Abundant Countryside"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Abundant Countryside",
+          "ability": 1,
+          "color": "U"
+        },
+        {
+          "cast": "Quick Thought"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Abundant Countryside {6},{T}: a 1/1 colorless Shapeshifter token with changeling",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Abundant Countryside",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Abundant Countryside",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "tapped": "Abundant Countryside"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Shapeshifter"
+          ],
+          "count": 8
+        },
+        {
+          "chars": "Shapeshifter",
+          "power": 1,
+          "toughness": 1,
+          "colors": [],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Shapeshifter",
+            "Goblin"
+          ]
+        },
+        {
+          "keywords": "Shapeshifter",
+          "has": [
+            "changeling"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Abundant Countryside's token ability can't be paid with five Islands: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Abundant Countryside",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Abundant Countryside",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Abundant Countryside",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 6
+        }
+      ]
+    }
+  ]
+}

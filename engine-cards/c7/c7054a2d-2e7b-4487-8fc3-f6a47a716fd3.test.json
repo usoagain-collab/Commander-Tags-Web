@@ -1,0 +1,224 @@
+{
+  "card": "c7054a2d-2e7b-4487-8fc3-f6a47a716fd3",
+  "name": "Indulgent Aristocrat",
+  "tests": [
+    {
+      "name": "Indulgent Aristocrat: {2}, sacrifice Grizzly Bears: +1/+1 counter on each Vampire you control (itself and Bloodghast), not the opponent's Bloodghast",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Indulgent Aristocrat",
+              "Bloodghast",
+              "Grizzly Bears",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Bloodghast"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Indulgent Aristocrat",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Bloodghast",
+                "Indulgent Aristocrat"
+              ],
+              "notChoices": [
+                "Swamp"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "counters": "Indulgent Aristocrat",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Indulgent Aristocrat",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "counters": "Bloodghast@0",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Bloodghast@1",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "tapped": "Swamp"
+        }
+      ]
+    },
+    {
+      "name": "Indulgent Aristocrat can sacrifice itself: the other Vampire (Bloodghast) still gets a counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Indulgent Aristocrat",
+              "Bloodghast",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Indulgent Aristocrat",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Indulgent Aristocrat"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Indulgent Aristocrat"
+          ]
+        },
+        {
+          "counters": "Bloodghast",
+          "kind": "+1/+1",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Indulgent Aristocrat: with only one Swamp the {2} can't be paid, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Indulgent Aristocrat",
+              "Grizzly Bears",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Indulgent Aristocrat",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Indulgent Aristocrat"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Indulgent Aristocrat has lifelink: attacking for 1 gains 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Indulgent Aristocrat"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Indulgent Aristocrat": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            41,
+            39
+          ]
+        },
+        {
+          "keywords": "Indulgent Aristocrat",
+          "has": [
+            "lifelink"
+          ]
+        }
+      ]
+    }
+  ]
+}
