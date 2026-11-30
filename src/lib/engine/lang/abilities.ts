@@ -35,7 +35,9 @@ export type CostPart =
   | { discard: JsonObject }
   | { exile: JsonObject }
   | { removeCounters: JsonObject }
-  | { tapCreatures: JsonObject };
+  | { tapCreatures: JsonObject }
+  // 602.2, 701.26a: "Tap an untapped creature you control": { select, count? }, any of them, summoning sick or not
+  | { tapUntapped: JsonObject };
 
 /** A cost as written in a script, as a list of parts. "{1}{T}" is { mana: "{1}" } and { tap }. */
 export function costParts(cost: Json | undefined): CostPart[] {
@@ -74,6 +76,8 @@ export type ManaAbility = {
   effect?: Step[];
   /** 602.5b: "Activate only if ..." (Tainted Field, Mox Opal's metalcraft). */
   if?: Json;
+  /** 106.6: "Spend this mana only to ...": what its mana can pay for ({ spells?, abilities?, uncounterable? }). */
+  spend?: JsonObject;
 };
 
 /** Mana abilities from an object's abilities after layers (`chars(s, id).abilities`) and its land types (305.6). */
@@ -88,6 +92,7 @@ export function manaAbilitiesOf(abilities: AbilityInstance[], subtypes: string[]
       fromScript: true,
       ...(Array.isArray(a.ability.effect) && a.ability.effect.length ? { effect: a.ability.effect as Step[] } : {}),
       ...(a.ability.if !== undefined ? { if: a.ability.if } : {}),
+      ...(a.ability.spend !== undefined ? { spend: a.ability.spend as JsonObject } : {}),
     });
   }
   return out;
@@ -142,6 +147,8 @@ export type Activatable = {
   zone: "battlefield" | "hand" | "graveyard";
   parts: CostPart[];
   loyalty?: number;
+  /** 606.4, 107.3: a "−X" loyalty cost: X is chosen as it is activated and that many loyalty counters are removed. */
+  loyaltyX?: boolean;
   targets?: Json;
   effect: Step[];
   sorcery: boolean;
@@ -185,7 +192,7 @@ function toActivatable(a: Ability, def: CardDef, face: number, index: number): A
     };
   } else if (a.kind === "loyalty") {
     // 606.3: sorcery timing, once per turn per planeswalker; the loyalty cost is part of the cost.
-    return { ...base, kind: "loyalty", zone: "battlefield", parts: [], loyalty: a.loyalty as number, targets: a.targets, effect: (a.effect as Step[]) ?? [], sorcery: true, oncePerTurn: false, from: "loyalty" };
+    return { ...base, kind: "loyalty", zone: "battlefield", parts: [], ...(a.loyalty === "-X" ? { loyalty: 0, loyaltyX: true } : { loyalty: a.loyalty as number }), targets: a.targets, effect: (a.effect as Step[]) ?? [], sorcery: true, oncePerTurn: false, from: "loyalty" };
   } else if (a.kind === "keyword") {
     const k = a.keyword;
     if (k === "cycling") {
@@ -342,6 +349,40 @@ function toTrigger(a: Ability, def: CardDef, face: number, index: number): Trigg
       // if the resulting spell's mana value is less than this spell's. Then put all cards exiled this way that
       // weren't cast on the bottom of your library in a random order."
       return { ...base, when: { event: "cast", object: "self" }, effect: [{ __cascade: {} }], zone: "stack", from: "cascade" };
+    case "myriad":
+      // 702.116a: "Whenever this creature attacks, for each opponent other than defending player, you may create
+      // a token that's a copy of this creature that's tapped and attacking that player or a planeswalker they
+      // control. Exile the tokens at end of combat."
+      return {
+        ...base,
+        when: { event: "attacks", object: "self" },
+        effect: [
+          {
+            forEach: {
+              player: "opponents",
+              as: "myriadP",
+              do: [
+                {
+                  if: { not: { samePlayer: ["$myriadP", "defending"] } },
+                  then: [
+                    {
+                      may: {
+                        prompt: "Myriad: create a token copy attacking that player?",
+                        do: [
+                          { copy: { object: "self", tapped: true, attacking: "$myriadP", as: "myriadTok" } },
+                          { delayed: { when: { event: "beginStep", step: "endCombat" }, effect: [{ exile: "$myriadTok" }] } },
+                        ],
+                      },
+                    },
+                  ],
+                },
+              ],
+            },
+          },
+        ],
+        zone: "battlefield",
+        from: "myriad",
+      };
     case "storm":
       // 702.40a: "When you cast this spell, copy it for each other spell that was cast before it this turn."
       // Copying a spell (707.10) arrives with PR 4c; until then the copies are a notYet event.

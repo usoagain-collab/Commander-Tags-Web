@@ -22,6 +22,7 @@ David's subscription. No Anthropic API use (David, Nov 29, 2026). Card rows come
 | B10 | 1626-1750 | 60 | 65 | 1189 of 1750 (67.9%) |
 | B11 | 1751-1875 | 69 | 53 | 1261 of 1875 (67.3%; three ranks had no printed card) |
 | B12 | 1876-2000 | 70 | 54 | 1331 of 2000 (66.6%; one rank had no printed card) |
+| Engine 0.11.0 | earlier manual | +83 | -83 | 1414 of 2000 (70.7%) |
 
 ## Engine fixes found by the batches
 
@@ -44,12 +45,11 @@ David's subscription. No Anthropic API use (David, Nov 29, 2026). Card rows come
 ## Known gaps to fix in a block PR
 
 - B9: a target `count` written as an object expression (`{x: true}`) is read as min/max and comes out "0 to 1"; write `{min: X, max: X}` (`planFor` in play.ts; Heliod's Intervention).
-- B9: `copy` of a source that left the battlefield makes nothing; it should use last known values (Bloodforged Battle-Axe).
 - B9: `additionalLands` covers only its controller (Rites of Flourishing); `protectedFrom` can't say multicolored (Stonecoil Serpent); only poison counters exist on players (Meren).
 - B9: `compiler check --batch` reports only "needs 2 or more tests" for a script that has no tests yet, hiding schema errors.
-- B10: X in an activated ability cost is never asked; "one or more creatures deal combat damage" is not grouped per player (Professional Face-Breaker is wrong in multiplayer); trigger once per counter put (Fathom Mage); rule effects that cover objects arriving later (Orim's Chant, Gingerbrute); class levels, station, token copy with changes, mana spending restrictions, cards drawn this turn.
-- B11: a "-X" loyalty cost passes the schema but play.ts adds the string and never asks X (Tezzeret the Seeker); modes sharing one target id ask only one target (Casualties of War, use distinct ids).
-- B11: no "if you cast it" condition (Zacama is written as a nontoken moving from the stack to the battlefield); cost increases can't be written (reductions clamp at 0); tokens that enter attacking, myriad, toxic, explore, discover, warp, impending, encore.
+- B10: "one or more creatures deal combat damage" is not grouped per player (Professional Face-Breaker is wrong in multiplayer); trigger once per counter put (Fathom Mage); rule effects that cover objects arriving later (Orim's Chant, Gingerbrute); class levels, station.
+- B11: modes sharing one target id ask only one target (Casualties of War, use distinct ids).
+- B11: no "if you cast it" condition (Zacama is written as a nontoken moving from the stack to the battlefield); cost increases can't be written (reductions clamp at 0); toxic, explore, discover, warp, impending, encore.
 - B12: cards put on the bottom "in any order" go in engine order with no question (Teferi's Puzzle Box, like Thassa's Oracle); a damage source that left reads its owner as controller (Phyrexian Obliterator edge case); no choose-a-basic-land-type question.
 - B12: an effect discard ignores its card-type filter (Thirst for Knowledge); a spell that moves itself to the library stops resolving, so a later shuffle never runs (Black Sun's Zenith); no per-player count of exiled objects by last controller (Winds of Abandon).
 

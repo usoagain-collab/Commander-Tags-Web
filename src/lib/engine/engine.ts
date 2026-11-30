@@ -42,6 +42,7 @@ import {
   stackActivatable,
   stackTrigger,
   modesOf,
+  xOf,
   planFor,
   targetSpecsFor,
 } from "./play";
@@ -717,7 +718,7 @@ function resolveTop(s0: GameState, ev: GameEvent[]): GameState {
   const permanent = !o.ability && isPermanentFace(printedFace(o));
   // PR 5: a manual card (no script) with rules text, or an ability put on the stack by hand, resolves by hand.
   if (!permanent && resolvesByHand(o)) return beginManualResolve(s0, ev, top);
-  const plan = planFor(s0, o, { seat: o.controller, face, via: info?.via, modes: modesOf(o), kicked: info?.kicked, x: info?.x, targets: o.targets ?? {} });
+  const plan = planFor(s0, o, { seat: o.controller, face, via: info?.via, modes: modesOf(o), kicked: info?.kicked, x: xOf(o), targets: o.targets ?? {} });
   if (permanent) {
     // 608.3: a permanent spell enters the battlefield under its controller's control, as the face cast.
     const moved = moveObject(s0, ev, top, "battlefield", { controller: o.controller, upFace: o.status.upFace });
@@ -744,7 +745,7 @@ function resolveTop(s0: GameState, ev: GameEvent[]): GameState {
     controller: o.controller,
     self: selfOf(o),
     castWith: castWords(info),
-    x: info?.x ?? 0,
+    x: xOf(o) ?? 0,
     divide: o.divide ?? {},
     effect: effect as typeof plan.effect,
     vars: { ...(tv?.vars ?? {}), ...vars },

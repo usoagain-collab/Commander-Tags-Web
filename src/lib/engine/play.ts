@@ -18,8 +18,9 @@ import { charsOf, manaReader, matches, numberOf, refKey, selectAll, test, valRef
 import { protectedFrom, tapPlan } from "./lang/run";
 import type { Json, Step } from "./lang/script-types";
 import { freshStatus, maybeObj, nextDecisionId, obj, setObj, setSeat, setTapped } from "./state";
-import { moveObject } from "./replace";
-import type { Action, CastInProgress, Choice, Decision, GameEvent, GameObject, GameState, ManaType, ObjectId, Ref, Seat } from "./types";
+import { moveObject, sacrificeObject } from "./replace";
+import { freezeSpend, mayPayFor, poolFor, spendFor } from "./spend";
+import type { Action, CastInProgress, Choice, Decision, GameEvent, GameObject, GameState, ManaPool, ManaType, ObjectId, Ref, Seat } from "./types";
 
 const isMain = (s: GameState) => s.turn.step === "main1" || s.turn.step === "main2";
 const sorceryTime = (s: GameState, seat: Seat) => s.turn.activeSeat === seat && isMain(s) && s.zones.stack.length === 0;
@@ -46,7 +47,7 @@ const conditionHolds = (s: GameState, seat: Seat, id: ObjectId, cond: Json | und
  * What auto-pay may tap for the seat: untapped permanents with mana abilities whose only cost is {T}
  * (it never sacrifices a Treasure on its own). With `convoke`, untapped creatures can be tapped too.
  */
-export function manaSources(s: GameState, seat: Seat, convoke = false, except: ObjectId[] = []): ManaSource[] {
+export function manaSources(s: GameState, seat: Seat, convoke = false, except: ObjectId[] = [], forObject?: ObjectId): ManaSource[] {
   const out: ManaSource[] = [];
   for (const id of s.zones.battlefield) {
     const o = obj(s, id);
@@ -56,6 +57,8 @@ export function manaSources(s: GameState, seat: Seat, convoke = false, except: O
     const options = canTapForCost(s, id)
       ? manaAbilitiesOf(c.abilities, c.subtypes, manaReader(s, id))
           .filter((m) => autoPayable(m.parts) && lifeIn(m.parts) <= s.seats[seat].life && conditionHolds(s, seat, id, m.if))
+          // 106.6: restricted mana only for what it may pay for
+          .filter((m) => !m.spend || (forObject !== undefined && mayPayFor(s, { source: id, controller: seat, spend: freezeSpend(s, id, m.spend) }, forObject)))
           .flatMap((m) => {
             const cost = manaPart(m.parts);
             return m.options.filter((bundle) => bundle.length > 0).map((bundle) => ({ ability: m.index, bundle, ...(cost ? { cost } : {}), ...(m.effect || lifeIn(m.parts) ? { effect: true } : {}) }));
@@ -115,6 +118,15 @@ function sacrificeCandidates(s: GameState, seat: Seat, self: ObjectId, spec: any
   return s.zones.battlefield.filter((id) => controllerOf(s, id) === seat && (spec.select === undefined || matches(s, ctx, { o: id }, spec.select)));
 }
 
+/** 701.26a: what a mana ability's "Tap an untapped creature you control" can tap (Springleaf Drum). */
+function manaTapCandidates(s: GameState, seat: Seat, self: ObjectId, parts: CostPart[]): ObjectId[] {
+  const p = parts.find((q) => "tapUntapped" in q) as { tapUntapped: any } | undefined;
+  if (!p) return [];
+  const ctx: EvalCtx = { controller: seat, self, vars: {}, x: 0, castWith: [] };
+  const tapsSelf = parts.some((q) => "tap" in q);
+  return untappedFor(s, seat, ctx, p.tapUntapped.select).filter((id) => !tapsSelf || id !== self);
+}
+
 function manaLifeCost(s: GameState, seat: Seat, self: ObjectId, p: CostPart): number {
   if (!("payLife" in p)) return 0;
   return typeof p.payLife === "number" ? p.payLife : Math.max(0, numberOf(s, { controller: seat, self, vars: {}, x: 0, castWith: [] }, p.payLife as Json));
@@ -153,21 +165,31 @@ export function activateManaAbility(
     bundle = pick;
   }
   // 605.3a, 601.2h: "Sacrifice a creature" in a mana ability's cost: the player picks what to sacrifice.
-  const sacParts = m.parts.filter((p) => "sacrifice" in p && (p.sacrifice as any).object !== "self");
+  // 701.26a: "Tap an untapped creature you control" is chosen the same way (the answer's objects are tapped).
+  const sacParts = m.parts.filter((p) => ("sacrifice" in p && (p.sacrifice as any).object !== "self") || "tapUntapped" in p);
+  const tapping = sacParts.length > 0 && "tapUntapped" in sacParts[0];
   let sacrificed: ObjectId[] = [];
+  let tapped: ObjectId[] = [];
   if (sacParts.length) {
-    const spec = (sacParts[0] as any).sacrifice;
+    const spec = tapping ? (sacParts[0] as any).tapUntapped : (sacParts[0] as any).sacrifice;
     const n = typeof spec.count === "number" ? spec.count : 1;
-    const candidates = sacrificeCandidates(s0, seat, id, spec);
+    const candidates = tapping ? manaTapCandidates(s0, seat, id, m.parts) : sacrificeCandidates(s0, seat, id, spec);
+    if (tapping && candidates.length < n) {
+      // 601.2h, 734: the activation began and its cost can't be paid, so it is undone (nothing was tapped)
+      ev.push({ type: "castRolledBack", seat, reason: `nothing untapped to tap for it (${n} needed)` });
+      return s0;
+    }
     if (!more.sacrifice) {
       const [s1, did] = nextDecisionId(s0);
-      const decision: Decision = { id: did, seat, kind: "chooseObjects", purpose: "sacrifice", prompt: `Choose ${n} to sacrifice`, options: [], candidates, min: n, max: n, default: { objects: candidates.slice(0, n) }, hiddenFromOthers: false };
+      const decision: Decision = { id: did, seat, kind: "chooseObjects", purpose: tapping ? "cost" : "sacrifice", prompt: tapping ? `Choose ${n} untapped to tap` : `Choose ${n} to sacrifice`, options: [], candidates, min: n, max: n, default: { objects: candidates.slice(0, n) }, hiddenFromOthers: false };
       return { ...s1, pendingDecision: decision, manaPaying: { seat, object: id, ability, ...(color ? { color } : {}), mana: bundle, resume: s0.pendingDecision } };
     }
-    if (more.sacrifice.length !== n || new Set(more.sacrifice).size !== n || !more.sacrifice.every((x) => candidates.includes(x))) return `choose ${n} to sacrifice`;
-    sacrificed = more.sacrifice;
+    if (more.sacrifice.length !== n || new Set(more.sacrifice).size !== n || !more.sacrifice.every((x) => candidates.includes(x))) return tapping ? `choose ${n} untapped to tap` : `choose ${n} to sacrifice`;
+    if (tapping) tapped = more.sacrifice;
+    else sacrificed = more.sacrifice;
   }
   let s = s0;
+  for (const x of tapped) s = setTapped(s, ev, x, true);
   for (const p of m.parts) {
     if ("tap" in p) s = setTapped(s, ev, id, true);
     if ("untap" in p) s = setTapped(s, ev, id, false);
@@ -185,9 +207,9 @@ export function activateManaAbility(
   }
   s = tapPlan(s, ev, seat, [{ object: id, ability, bundle, ...(paid ? { paid } : {}) }]); // adds the mana and runs the rest
   // 605.3a: the permanents its cost sacrifices (after its mana is added, so one that sacrifices itself still adds it)
-  for (const x of sacrificed) if (maybeObj(s, x)) [s] = moveObject(s, ev, x, "graveyard");
+  for (const x of sacrificed) if (maybeObj(s, x)) [s] = sacrificeObject(s, ev, x);
   // tapPlan taps too, which is harmless when {T} was already paid; a sacrifice-only ability untaps nothing
-  if (m.parts.some((p) => "sacrifice" in p && (p.sacrifice as any).object === "self")) [s] = moveObject(s, ev, id, "graveyard");
+  if (m.parts.some((p) => "sacrifice" in p && (p.sacrifice as any).object === "self")) [s] = sacrificeObject(s, ev, id);
   return s;
 }
 
@@ -320,6 +342,10 @@ export function activateRefusal(s: GameState, seat: Seat, id: ObjectId, ability:
   return null;
 }
 
+/** 701.26a: the untapped permanents this player controls that fit a "tap an untapped ..." cost. */
+const untappedFor = (s: GameState, seat: Seat, ctx: EvalCtx, select: Json) =>
+  s.zones.battlefield.filter((id) => chars(s, id).controller === seat && !obj(s, id).status.tapped && matches(s, ctx, { o: id }, select));
+
 const crewCandidates = (s: GameState, seat: Seat, self: ObjectId) =>
   s.zones.battlefield.filter((id) => id !== self && chars(s, id).controller === seat && !obj(s, id).status.tapped && chars(s, id).types.includes("Creature"));
 
@@ -393,6 +419,8 @@ export function stackTrigger(o: GameObject): TriggerDef | null {
 }
 
 /** The modes chosen for a spell (601.2b) or a triggered ability (603.3c). */
+/** 107.3: the X a spell was cast with or an ability was activated with. */
+export const xOf = (o: GameObject): number | undefined => (o.ability ? o.ability.x : o.castInfo?.x);
 export const modesOf = (o: GameObject): number[] | undefined => o.ability?.trigger?.modes ?? o.castInfo?.modes;
 
 /** What "self" means for a stack object: the spell itself, or the ability's source (602.2a, 113.7a). */
@@ -437,6 +465,8 @@ export function planFor(s: GameState, o: GameObject, c: { seat: Seat; face: numb
     const a = stackActivatable(o);
     effect = a?.effect ?? [];
     topTargets = a?.targets;
+    // 107.3, 601.2b: X in an activated ability's cost ({X}{R}{G}, "Sacrifice X Treasures", "−X") is announced as it is activated
+    hasX = !!a && (a.loyaltyX === true || parseCost(manaPart(a.parts)).x > 0 || a.parts.some((p) => Object.values(p).some((v) => !!v && typeof v === "object" && (v as any).count?.x === true)));
   } else {
     const sp = spellAbility(o, c.face);
     kicker = faceKeyword(o, c.face, "kicker")?.cost as Json | undefined;
@@ -530,7 +560,7 @@ export function nextCastStep(s: GameState, ev: GameEvent[]): GameState {
     return ask(s, { kind: "chooseModes", prompt: `Choose ${min === max ? min : `${min} to ${max}`} for ${name}`, min, max, default: { modes: Array.from({ length: min }, (_, i) => i) } });
   }
   if (plan.kicker !== undefined && c.kicked === undefined) return ask(s, { kind: "yesNo", purpose: "kicker", prompt: `Kick ${name}?`, default: { yes: false } });
-  if (plan.hasX && c.x === undefined) return ask(s, { kind: "chooseX", prompt: `Choose X for ${name}`, min: 0, max: 99, default: { number: 0 } });
+  if (plan.hasX && c.x === undefined) return ask(s, { kind: "chooseX", prompt: `Choose X for ${name}`, min: 0, max: xLimit(s, o), default: { number: 0 } });
   const ctx = castCtx(s, c);
   for (const spec of plan.specs) {
     if (!(spec.id in c.targets)) {
@@ -563,6 +593,13 @@ export function nextCastStep(s: GameState, ev: GameEvent[]): GameState {
   const ready: GameState = { ...s, casting: { ...s.casting!, cost, ready: true } };
   if (isFreeCost(parseCost(cost))) return completeCast(ready, ev, []);
   return askPayment(ready);
+}
+
+/** 107.3: the most X can be: a "−X" loyalty ability removes at most the loyalty it has (606.6); otherwise 99. */
+function xLimit(s: GameState, o: GameObject): number {
+  const a = o.ability ? stackActivatable(o) : null;
+  if (a?.loyaltyX) return Math.max(0, obj(s, selfOf(o)).counters.loyalty ?? 0);
+  return 99;
 }
 
 /** Every cost part, before X and reductions (601.2f). */
@@ -651,14 +688,24 @@ function costChoice(s: GameState, c: CastInProgress, parts: CostPart[]): Paramet
       const candidates = crewCandidates(s, c.seat, self);
       return { kind: "chooseObjects", purpose: "crew", prompt: `Tap creatures with total power ${need} or more`, candidates, min: 1, max: candidates.length, power: need, default: { objects: candidates } };
     }
+    if ("tapUntapped" in p) {
+      const spec = p.tapUntapped as any;
+      const tapsSelf = parts.some((q) => "tap" in q);
+      const candidates = untappedFor(s, c.seat, castCtx(s, c), spec.select).filter((id) => !tapsSelf || id !== self);
+      const n = typeof spec.count === "number" ? spec.count : 1;
+      return { kind: "chooseObjects", purpose: "cost", prompt: `Choose ${n} untapped to tap`, candidates, min: n, max: n, default: { objects: candidates.slice(0, n) } };
+    }
     for (const k of ["sacrifice", "discard", "exile"] as const) {
       if (!(k in p)) continue;
       const spec = (p as any)[k];
       if (spec.object === "self" || spec.select === undefined) continue;
       const ctx = castCtx(s, c);
-      const pool = k === "discard" ? s.zones.hand[c.seat] : k === "exile" ? [...s.zones.graveyard[c.seat], ...s.zones.battlefield] : s.zones.battlefield;
+      // 118.3: "exile a card from your hand" (Force of Will) picks from the hand when the selector says so
+      const pool = k === "discard" ? s.zones.hand[c.seat] : k === "exile" ? (spec.select?.zone === "hand" ? s.zones.hand[c.seat] : [...s.zones.graveyard[c.seat], ...s.zones.battlefield]) : s.zones.battlefield;
       const candidates = pool.filter((id) => (k !== "sacrifice" || controllerOf(s, id) === c.seat) && matches(s, ctx, { o: id }, spec.select));
-      const n = typeof spec.count === "number" ? spec.count : 1;
+      // 107.3: "Sacrifice X Treasures", "Discard X cards": X was announced before (601.2b)
+      const n = typeof spec.count === "number" ? spec.count : spec.count?.x === true ? c.x ?? 0 : 1;
+      if (n === 0) continue;
       return { kind: "chooseObjects", purpose: "cost", prompt: `Choose ${n} to ${k}`, candidates, min: n, max: n, default: { objects: candidates.slice(0, n) } };
     }
   }
@@ -676,6 +723,14 @@ function lifeOf(s: GameState, c: CastInProgress, p: CostPart): number {
 function nonManaRefusal(s: GameState, c: CastInProgress, parts: CostPart[]): string | null {
   const life = parts.reduce((n, p) => n + lifeOf(s, c, p), 0);
   if (life > s.seats[c.seat].life) return `you can't pay ${life} life`;
+  for (const p of parts) {
+    if (!("tapUntapped" in p)) continue;
+    // 601.2h: Sephara's "tap four untapped creatures you control with flying"
+    const spec = p.tapUntapped as any;
+    const self = selfOf(obj(s, c.object));
+    const n = typeof spec.count === "number" ? spec.count : 1;
+    if (untappedFor(s, c.seat, castCtx(s, c), spec.select).filter((id) => !parts.some((q) => "tap" in q) || id !== self).length < n) return `you need ${n} untapped to tap`;
+  }
   return null;
 }
 
@@ -707,7 +762,7 @@ export function answerCast(s0: GameState, ev: GameEvent[], choice: Choice): Game
       if (!("yes" in choice)) return "answer yes or no";
       return go({ kicked: choice.yes });
     case "chooseX":
-      if (!("number" in choice) || !Number.isInteger(choice.number) || choice.number < 0 || choice.number > 99) return "choose a whole number from 0 to 99";
+      if (!("number" in choice) || !Number.isInteger(choice.number) || choice.number < 0 || choice.number > (d.max ?? 99)) return `choose a whole number from 0 to ${d.max ?? 99}`;
       return go({ x: choice.number });
     case "chooseTargets": {
       if (!("targets" in choice)) return "choose targets";
@@ -752,7 +807,7 @@ export function answerCast(s0: GameState, ev: GameEvent[], choice: Choice): Game
 
 export function askPayment(s0: GameState): GameState {
   const c = s0.casting!;
-  const pool = s0.seats[c.seat].pool;
+  const pool = poolFor(s0, c.seat, c.object);
   const sources = paySources(s0, c);
   const options: Action[] = [];
   const [, nextId] = nextDecisionId(s0);
@@ -776,7 +831,7 @@ function reservedForCost(s: GameState, c: CastInProgress): ObjectId[] {
 function paySources(s: GameState, c: CastInProgress): ManaSource[] {
   const o = obj(s, c.object);
   const convoke = !o.ability && hasKeyword(s, o.id, "convoke");
-  return manaSources(s, c.seat, convoke, reservedForCost(s, c));
+  return manaSources(s, c.seat, convoke, reservedForCost(s, c), c.object);
 }
 
 export function rollback(s: GameState, ev: GameEvent[], reason: string): GameState {
@@ -809,7 +864,7 @@ function phyrexianWays(s: GameState, c: CastInProgress): number[] {
 function payOrRollback(s0: GameState, ev: GameEvent[], choice: Choice): GameState | string {
   const c0 = s0.casting!;
   if (!("pay" in choice) || choice.pay === "decline") return rollback(s0, ev, "no payment given");
-  const pool = s0.seats[c0.seat].pool;
+  const pool = poolFor(s0, c0.seat, c0.object);
   const n = phyrexianCount(c0.cost);
   if (choice.life !== undefined && (!Number.isInteger(choice.life) || choice.life < 0 || choice.life > n)) return `life: how many of the ${n} Phyrexian symbols to pay with 2 life each (0 to ${n})`;
   const ways = choice.life !== undefined ? phyrexianWays(s0, c0).filter((k) => k === choice.life) : phyrexianWays(s0, c0);
@@ -840,14 +895,14 @@ export function completeCast(s0: GameState, ev: GameEvent[], plan: ReturnType<ty
       s = setSeat(s, c.seat, { pool: { ...s.seats[c.seat].pool, [step.bundle[0]]: s.seats[c.seat].pool[step.bundle[0]] + 1 } });
     } else s = tapPlan(s, ev, c.seat, [step]);
   }
-  const before = s.seats[c.seat].pool;
+  const before = poolFor(s, c.seat, c.object);
   const after = payFromPool(before, parseCost(c.cost));
   if (!after) throw new Error("payment plan didn't cover the cost");
-  if (poolTotal(before) !== poolTotal(after)) {
-    const spent = Object.fromEntries(Object.entries(before).map(([k, v]) => [k, v - after[k as keyof typeof after]]).filter(([, v]) => v));
-    ev.push({ type: "manaSpent", seat: c.seat, mana: spent });
-  }
-  s = setSeat(s, c.seat, { pool: after });
+  const spent: Partial<ManaPool> = Object.fromEntries(Object.entries(before).map(([k, v]) => [k, v - after[k as keyof typeof after]]).filter(([, v]) => v));
+  if (poolTotal(before) !== poolTotal(after)) ev.push({ type: "manaSpent", seat: c.seat, mana: spent });
+  // 106.6: restricted mana that may pay for it goes first; the rest comes out of the pool
+  const paid = spendFor(s, c.seat, c.object, spent);
+  s = paid.s;
   if (c.phyrexianLife) {
     // 107.4f: 2 life for each Phyrexian symbol paid that way
     s = setSeat(s, c.seat, { life: s.seats[c.seat].life - c.phyrexianLife });
@@ -863,8 +918,14 @@ export function completeCast(s0: GameState, ev: GameEvent[], plan: ReturnType<ty
     ev.push({ type: "trigger", object: o.id, source: o.ability!.source, seat: c.seat });
     return { ...setObj(s, o), casting: null, pendingDecision: null };
   }
-  if (!o.ability) o = { ...o, castInfo: { ...o.castInfo!, ...(c.modes ? { modes: c.modes } : {}), ...(c.kicked ? { kicked: true } : {}), ...(c.x !== undefined ? { x: c.x } : {}) } };
+  // 601.2h: what was spent stays with the spell (adamant, "if {R} was spent to cast it"); 106.6: Cavern of Souls
+  const spentInfo = { ...(Object.keys(spent).length ? { spent } : {}), ...(paid.uncounterable ? { uncounterable: true } : {}) };
+  if (!o.ability) o = { ...o, castInfo: { ...o.castInfo!, ...(c.modes ? { modes: c.modes } : {}), ...(c.kicked ? { kicked: true } : {}), ...(c.x !== undefined ? { x: c.x } : {}), ...spentInfo } };
   s = { ...setObj(s, o), casting: null, pendingDecision: null };
+  if (o.ability && c.x !== undefined) {
+    o = { ...o, ability: { ...o.ability, x: c.x } };
+    s = setObj(s, o);
+  }
   if (o.ability) {
     const a = stackActivatable(o)!;
     const tm = s.turnMemory;
@@ -878,13 +939,16 @@ export function completeCast(s0: GameState, ev: GameEvent[], plan: ReturnType<ty
     };
     ev.push({ type: "activate", seat: c.seat, object: o.id, source: o.ability.source });
   } else {
-    const spellsCast = { ...s.turnMemory.spellsCast, [c.seat]: (s.turnMemory.spellsCast[c.seat] ?? 0) + 1 };
-    s = { ...s, turnMemory: { ...s.turnMemory, spellsCast } };
+    const nth = (s.turnMemory.spellsCast[c.seat] ?? 0) + 1;
+    const spellsCast = { ...s.turnMemory.spellsCast, [c.seat]: nth };
+    const ch = chars(s, o.id);
+    const cast = { seat: c.seat, object: o.id, types: ch.types, colors: ch.colors, manaValue: ch.manaValue };
+    s = { ...s, turnMemory: { ...s.turnMemory, spellsCast, casts: [...(s.turnMemory.casts ?? []), cast] } };
     if (o.castInfo?.fromZone === "command") {
       const gm = s.gameMemory;
       s = { ...s, gameMemory: { ...gm, commanderCasts: { ...gm.commanderCasts, [o.cardId]: commanderTax(s, o.cardId) + 1 } } };
     }
-    ev.push({ type: "cast", seat: c.seat, object: o.id, face: o.castInfo?.face ?? 0 });
+    ev.push({ type: "cast", seat: c.seat, object: o.id, face: o.castInfo?.face ?? 0, nth });
   }
   return s;
 }
@@ -902,7 +966,7 @@ function payNonMana(s0: GameState, ev: GameEvent[], c: CastInProgress): GameStat
       const n = lifeOf(s, c, p);
       s = setSeat(s, c.seat, { life: s.seats[c.seat].life - n });
       ev.push({ type: "lifeLoss", seat: c.seat, amount: n });
-    } else if ("tapCreatures" in p) {
+    } else if ("tapCreatures" in p || "tapUntapped" in p) {
       for (const id of chosen) s = setTapped(s, ev, id, true);
       chosen = [];
     } else if ("removeCounters" in p) {
@@ -922,7 +986,7 @@ function payNonMana(s0: GameState, ev: GameEvent[], c: CastInProgress): GameStat
         for (const id of ids) {
           if (!maybeObj(s, id)) continue;
           let nid: ObjectId;
-          [s, nid] = moveObject(s, ev, id, k === "exile" ? "exile" : "graveyard");
+          [s, nid] = k === "sacrifice" ? sacrificeObject(s, ev, id) : moveObject(s, ev, id, k === "exile" ? "exile" : "graveyard");
           if (k === "discard") ev.push({ type: "discard", seat: c.seat, object: nid });
         }
       }
@@ -930,10 +994,11 @@ function payNonMana(s0: GameState, ev: GameEvent[], c: CastInProgress): GameStat
   }
   // 606.4: a loyalty ability's cost adds or removes loyalty counters.
   const a = o.ability ? stackActivatable(o) : null;
-  if (a?.kind === "loyalty" && a.loyalty) {
+  const change = a?.kind === "loyalty" ? (a.loyaltyX ? -(c.x ?? 0) : a.loyalty ?? 0) : 0;
+  if (change) {
     const pw = obj(s, self);
-    s = setObj(s, { ...pw, counters: { ...pw.counters, loyalty: (pw.counters.loyalty ?? 0) + a.loyalty } });
-    ev.push({ type: "counters", object: self, kind: "loyalty", amount: a.loyalty });
+    s = setObj(s, { ...pw, counters: { ...pw.counters, loyalty: (pw.counters.loyalty ?? 0) + change } });
+    ev.push({ type: "counters", object: self, kind: "loyalty", amount: change });
   }
   return s;
 }
@@ -946,16 +1011,16 @@ export function targetSpecsFor(s: GameState, id: ObjectId): { id: string; min: n
   const o = obj(s, id);
   const chosen = o.targets ?? {};
   const info = o.castInfo;
-  const plan = planFor(s, o, { seat: o.controller, face: o.ability ? o.ability.face : info?.face ?? 0, via: info?.via, modes: modesOf(o), kicked: info?.kicked, x: info?.x, targets: chosen });
-  const ctx: EvalCtx = { controller: o.controller, self: selfOf(o), vars: { ...chosen }, x: info?.x ?? 0, castWith: castWords(info) };
+  const plan = planFor(s, o, { seat: o.controller, face: o.ability ? o.ability.face : info?.face ?? 0, via: info?.via, modes: modesOf(o), kicked: info?.kicked, x: xOf(o), targets: chosen });
+  const ctx: EvalCtx = { controller: o.controller, self: selfOf(o), vars: { ...chosen }, x: xOf(o) ?? 0, castWith: castWords(info) };
   return plan.specs.map((spec) => ({ id: spec.id, min: spec.min, max: spec.max, legal: legalTargets(s, ctx, o.id, spec) }));
 }
 
 export function recheckTargets(s: GameState, o: GameObject): { vars: Record<string, Ref[]>; had: boolean; anyLegal: boolean } {
   const chosen = o.targets ?? {};
   const info = o.castInfo;
-  const plan = planFor(s, o, { seat: o.controller, face: o.ability ? o.ability.face : info?.face ?? 0, via: info?.via, modes: modesOf(o), kicked: info?.kicked, x: info?.x, targets: chosen });
-  const ctx: EvalCtx = { controller: o.controller, self: selfOf(o), vars: { ...chosen }, x: info?.x ?? 0, castWith: castWords(info) };
+  const plan = planFor(s, o, { seat: o.controller, face: o.ability ? o.ability.face : info?.face ?? 0, via: info?.via, modes: modesOf(o), kicked: info?.kicked, x: xOf(o), targets: chosen });
+  const ctx: EvalCtx = { controller: o.controller, self: selfOf(o), vars: { ...chosen }, x: xOf(o) ?? 0, castWith: castWords(info) };
   const vars: Record<string, Ref[]> = {};
   let had = false;
   let anyLegal = false;

@@ -163,6 +163,7 @@ export function view(s: GameState, viewer: Viewer): SeatView {
         life: p.life,
         poison: p.poison,
         pool: { ...p.pool },
+        ...(p.restrictedMana?.length ? { restrictedMana: p.restrictedMana.map((r) => ({ mana: r.mana, source: r.source })) } : {}),
         lost: p.lost,
         lossReason: p.lossReason,
         handCount: s.zones.hand[seat].length,

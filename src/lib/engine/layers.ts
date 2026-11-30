@@ -301,7 +301,7 @@ function evalArgs(s: GameState, table: Table, part: Part): Json {
       return typeof arg === "number" ? arg : seatOf(s, ctx, arg === true ? "you" : arg);
     case "copyOf": {
       if (isSnapshot(arg)) return arg; // fixed as the effect began (707.2, a resolved copy effect)
-      const id = objIds(refsOf(s, ctx, arg))[0];
+      const id = objIds(refsOf(s, ctx, copyTarget(arg)))[0];
       if (id === undefined) return null;
       const c = table.get(id) ?? charsOf(s, id);
       // The fingerprint is how dependency sees "what it does" change (another copy effect on the original first).
@@ -347,7 +347,7 @@ function applyOp(s: GameState, table: Table, part: Part, args: Json, c: Characte
     case "copyOf": {
       const src = isSnapshot(arg) ? (arg.copy as unknown as Characteristics) : Array.isArray(arg) ? table.get(arg[0] as number) ?? charsOf(s, arg[0] as number) : undefined;
       if (!src) return c;
-      return {
+      const copied: Characteristics = {
         ...c,
         name: src.name,
         manaCost: src.manaCost,
@@ -363,6 +363,8 @@ function applyOp(s: GameState, table: Table, part: Part, args: Json, c: Characte
         ...{ abilities: src.abilities.filter((a) => a.printed).map((a) => ({ ...a, key: `c${a.key}` })) },
         keywords: keywordsIn(src.abilities.filter((a) => a.printed)),
       };
+      // 707.9b: "except ..." changes are part of the copiable values (a copy of this copy keeps them)
+      return isSnapshot(arg) && arg.except ? copyExcept(copied, arg.except as JsonObject, part.name) : copied;
     }
     // ---- layer 2
     case "setController":
@@ -468,6 +470,33 @@ const byTime = (a: Part, b: Part) => a.timestamp - b.timestamp || a.order - b.or
 
 /** Can this part's existence, objects or arguments change during a layer? (A fixed, literal one can't depend on anything.) */
 const dynamic = (p: Part) => p.abilityKey !== undefined || !p.fixed || (p.op === "copyOf" && !isSnapshot(p.arg)) || (p.op !== "copyOf" && JSON.stringify(p.arg ?? null).includes("{"));
+
+/** A copy effect's original: `$orig`, or `{ of: $orig, except }` (707.9). */
+export const copyTarget = (arg: Json): Json => (arg && typeof arg === "object" && !Array.isArray(arg) && "of" in arg ? (arg.of as Json) : arg);
+
+/**
+ * 707.9a-b: a copy effect "except ...": the changes become part of what is copied. `except` holds `name`,
+ * `legendary` (true adds the supertype, false removes it), `addTypes`, `addSubtypes`, `creatureTypes`
+ * (replaces the creature types), `colors`, `power`, `toughness` (numbers, fixed as the effect began) and
+ * `abilities` (added as if printed, 707.9b, so they are copied too).
+ */
+function copyExcept(c: Characteristics, x: JsonObject, name: string): Characteristics {
+  let out: Characteristics = { ...c };
+  if (typeof x.name === "string") out.name = x.name;
+  if (x.legendary === false) out.supertypes = out.supertypes.filter((t) => t !== "Legendary");
+  if (x.legendary === true && !out.supertypes.includes("Legendary")) out.supertypes = [...out.supertypes, "Legendary"];
+  if (Array.isArray(x.addTypes)) out.types = [...new Set([...out.types, ...capAll(x.addTypes)])];
+  if (Array.isArray(x.creatureTypes)) out = { ...out, subtypes: [...out.subtypes.filter((t) => !isCreatureType(t)), ...capAll(x.creatureTypes)], allCreatureTypes: false };
+  if (Array.isArray(x.addSubtypes)) out.subtypes = [...new Set([...out.subtypes, ...capAll(x.addSubtypes)])];
+  if (Array.isArray(x.colors)) out.colors = x.colors as Characteristics["colors"];
+  if (typeof x.power === "number") out.power = x.power;
+  if (typeof x.toughness === "number") out.toughness = x.toughness;
+  if (x.abilities !== undefined) {
+    const add = abilityList(x.abilities).map((ability, j): AbilityInstance => ({ ability, def: grantDef(ability, name), face: 0, index: 0, key: `x${j}`, printed: true }));
+    out = withAbilities(out, [...out.abilities, ...add.filter((a) => !out.abilities.some((b) => b.key === a.key))]);
+  }
+  return out;
+}
 
 const isSnapshot = (arg: Json): arg is JsonObject => !!arg && typeof arg === "object" && !Array.isArray(arg) && "copy" in arg;
 

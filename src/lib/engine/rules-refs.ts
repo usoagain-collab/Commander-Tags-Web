@@ -36,6 +36,7 @@ export const RULES = {
   manaEmpties: "500.4",
   untapStep: "502",
   declareAttackers: "508.1",
+  attackRequirement: "508.1d",
   noAttackersSkip: "508.8",
   declareBlockers: "509.1",
   assignDamage: "510.1",

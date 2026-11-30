@@ -84,6 +84,10 @@ export type CastInfo = {
   kicked?: boolean;
   x?: number;
   modes?: number[];
+  /** 601.2h: the mana spent to cast it, by type (adamant, "if {R} was spent", converge). */
+  spent?: Partial<ManaPool>;
+  /** Mana with "that spell can't be countered" was spent on it (106.6). */
+  uncounterable?: boolean;
 };
 
 /** An activated or loyalty ability on the stack (602.2a). It isn't a card; it ceases to exist when it leaves. */
@@ -96,6 +100,8 @@ export type StackAbility = {
   trigger?: StackTrigger;
   /** An ability of a manual card, put on the stack by hand (PR 5): its controller resolves it with the manual tools. */
   manual?: string;
+  /** 107.3, 601.2b: the value chosen for X as it was activated (X in its mana cost, "Sacrifice X ...", "−X"). */
+  x?: number;
 };
 
 /** What a triggered ability on the stack carries from the moment it triggered (603.2, 603.3). */
@@ -213,7 +219,16 @@ export type PlayerState = {
   maxHandSize: number;
   /** "Always send my commander to the command zone": 903.9a and 903.9b stop asking this player (default off). */
   commanderAlways: boolean;
+  /** 106.6: mana with a spending restriction ("Spend this mana only to cast creature spells"), one entry per mana. Empties with the pool (106.4). */
+  restrictedMana?: RestrictedMana[];
 };
+
+/**
+ * 106.6: one mana that can be spent only as its source said. `spend` is frozen as the mana is made
+ * ("the chosen type" is written in): `spells` and `abilities` select what it can pay for (a spell, or an
+ * activated ability's source); `uncounterable`: a spell it was spent on can't be countered (Cavern of Souls).
+ */
+export type RestrictedMana = { mana: ManaType; source: ObjectId; controller: Seat; spend: { spells?: JsonObject; abilities?: JsonObject; uncounterable?: boolean } };
 
 export type Step =
   | "untap"
@@ -283,9 +298,16 @@ export type MulliganState = {
   freeFirst: boolean;
 };
 
+/** A spell cast this turn: who cast it, its stack object, and its types, colors and mana value on the stack. */
+export type CastRecord = { seat: Seat; object: ObjectId; types: string[]; colors: Color[]; manaValue: number };
+
 export type TurnMemory = {
   landsPlayed: Record<Seat, number>;
   spellsCast: Record<Seat, number>;
+  /** 121.2: cards each player has drawn this turn ("whenever you draw your second card each turn"). */
+  cardsDrawn?: Record<Seat, number>;
+  /** Every spell cast this turn, in order, with what it was as it became cast (Thousand-Year Storm, Veil of Summer). */
+  casts?: CastRecord[];
   /** Planeswalkers that used a loyalty ability this turn (606.3). */
   loyaltyUsed: ObjectId[];
   /** "Activate only once each turn" uses, as "objectId:ability". */
@@ -687,14 +709,15 @@ export type GameEvent =
   | { type: "turnBegin"; turn: number; seat: Seat }
   | { type: "stepBegin"; step: Step }
   | { type: "zoneChange"; card: CardInstanceId; oldId: ObjectId; newId: ObjectId; from: ZoneName; to: ZoneName; owner: Seat }
-  | { type: "draw"; seat: Seat; card: CardInstanceId; object: ObjectId }
+  | { type: "draw"; seat: Seat; card: CardInstanceId; object: ObjectId; nth?: number }
+  | { type: "sacrificed"; seat: Seat; oldId: ObjectId; newId: ObjectId } // 701.21a, after its zoneChange
   | { type: "tap"; object: ObjectId }
   | { type: "untap"; object: ObjectId }
   | { type: "manaAdded"; seat: Seat; mana: ManaType; amount: number }
   | { type: "manaSpent"; seat: Seat; mana: Partial<ManaPool> }
   | { type: "manaEmptied"; seat: Seat }
   | { type: "landPlayed"; seat: Seat; object: ObjectId }
-  | { type: "cast"; seat: Seat; object: ObjectId; face: number }
+  | { type: "cast"; seat: Seat; object: ObjectId; face: number; nth?: number }
   | { type: "castRolledBack"; seat: Seat; reason: string }
   | { type: "resolve"; object: ObjectId }
   | { type: "priority"; seat: Seat }

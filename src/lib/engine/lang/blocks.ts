@@ -100,9 +100,11 @@ export const BLOCKS: BlockDef[] = [
   block("counter", "moving", "701.6", "now", { ...OBJ }, { shorthand: "object", oneOf: ["object", "objects"] }),
 
   // ---- making
-  block("createToken", "making", "111.2, 701.7", "now", { token: f("token", true), count: f("number"), controller: f("player"), tapped: f("bool"), ...AS }, { shorthand: "token" }),
+  // attacking: 508.4, "tapped and attacking" (true = what this attacks; or a player or an attacker to follow)
+  block("createToken", "making", "111.2, 701.7", "now", { token: f("token", true), count: f("number"), controller: f("player"), tapped: f("bool"), attacking: f("any"), ...AS }, { shorthand: "token" }),
   // controller: who controls the copy (707.10: "that player may copy this spell", Chain of Vapor); default you
-  block("copy", "making", "707", "now", { ...OBJ, count: f("number"), controller: f("player"), ...AS }),
+  // except: 707.9 ("except it's legendary / a 4/4 black Zombie / it has haste"); tapped: the token copies enter tapped
+  block("copy", "making", "707", "now", { ...OBJ, count: f("number"), controller: f("player"), except: f("any"), tapped: f("bool"), attacking: f("any"), ...AS }),
   block("createEmblem", "making", "114", "now", { abilities: f("any", true) }),
   // 115.7, 707.10c: new targets for a copy, or "change the target of target spell or ability"
   block("chooseNewTargets", "making", "115.7, 707.10c", "now", { object: f("objects", true), change: f("bool"), to: f("objects"), single: f("bool"), player: f("player"), prompt: f("string") }, { shorthand: "object", core: false }),
@@ -120,6 +122,8 @@ export const BLOCKS: BlockDef[] = [
   // ---- state
   block("fight", "state", "701.14", "now", { object: f("objects", true), with: f("objects", true) }),
   block("tap", "state", "701.26", "now", { ...OBJ }, { shorthand: "object", oneOf: ["object", "objects", "select"] }),
+  // 701.15a: "goad target creature": until your next turn it attacks each combat if able, and not you if able
+  block("goad", "state", "701.15", "now", { ...OBJ }, { shorthand: "object", oneOf: ["object", "objects", "select"] }),
   block("untap", "state", "701.26", "now", { ...OBJ }, { shorthand: "object", oneOf: ["object", "objects", "select"] }),
   block("attach", "state", "701.3", "now", { object: f("objects", true), to: f("objects", true) }),
   block("transform", "state", "701.28", "now", { ...OBJ }, { shorthand: "object", oneOf: ["object", "objects"] }),
@@ -260,7 +264,8 @@ export const ABILITY_KINDS: Record<string, AbilityKindDef> = {
     },
   },
   // 605.1a: a mana ability may do more than add mana (effect, run as it resolves); 602.5b: "Activate only if" (if).
-  mana: { rule: "605", runs: "now", fields: { cost: f("cost", true), add: f("mana", true), effect: f("steps"), if: f("condition") } },
+  // 106.6: "Spend this mana only to cast creature spells [or activate abilities of creatures]" (spend).
+  mana: { rule: "605", runs: "now", fields: { cost: f("cost", true), add: f("mana", true), effect: f("steps"), if: f("condition"), spend: f("any") } },
   loyalty: { rule: "606", runs: "now", fields: { loyalty: f("number", true), effect: f("steps", true), ...TARGETS } },
   triggered: {
     rule: "603",
@@ -326,6 +331,7 @@ export const KEYWORDS: Record<string, KeywordDef> = {
   enchant: kw("702.5", "now", "an Aura spell targets what it can enchant; it falls off otherwise (704.5m)", { select: f("selector", true) }),
   landfall: kw("207.2c", "now", "ability word: a trigger when a land enters under your control", { effect: f("steps", true), targets: f("any") }),
   affinity: kw("702.41", "now", "costs {1} less for each matching permanent you control", { for: f("selector") }),
+  myriad: kw("702.116", "now", "an attack trigger: a tapped and attacking token copy for each other opponent, exiled at end of combat"),
   storm: kw("702.40", "now", "a cast trigger that copies the spell (the trigger runs now; copying a spell is PR 4c)"),
   crew: kw("702.122", "now", "tap creatures with total power N (the cost runs now; becoming a creature is a layer 4 effect, PR 4c)", {
     amount: f("number", true),

@@ -6,15 +6,16 @@
 
 import { castableFaces } from "../cards";
 import { chars, controllerOf, hasKeyword } from "../chars";
-import { addEffect, continuousFrom, type NewEffect } from "../effects";
+import { addEffect, continuousFrom, freezeExcept, type NewEffect } from "../effects";
 import { creatureTypeNamed } from "../creature-types";
 import { copiableValues } from "../layers";
-import { pmapSet } from "../pmap";
+import { pmapGet, pmapSet } from "../pmap";
 import { planAutoPay, parseCost, payFromPool, addToPool, bundleOf, COLORS, type PayStep } from "../mana";
 import { eliminate } from "../players";
 import { nextFloat, shuffled } from "../rng";
 import { ceaseToExist, freshStatus, maybeObj, nextDecisionId, obj, setObj, setSeat, setTapped } from "../state";
-import { addShield, createTokens, destroyObject, drawCard, gainLife, moveObject, putCounters, replaceEvent } from "../replace";
+import { addRestricted } from "../spend";
+import { addShield, createTokens, destroyObject, drawCard, sacrificeObject, gainLife, moveObject, putCounters, replaceEvent } from "../replace";
 import { flushTriggers, tapForManaTriggers } from "../triggers";
 import type { CardDef, ChosenValues, Choice, Decision, DelayedTrigger, GameEvent, GameObject, GameState, ManaType, ObjectId, PendingTrigger, ProposedEvent, ReplacementInstance, Resolution, Seat, Step as TurnStep, Task } from "../types";
 import { BLOCK_BY_NAME } from "./blocks";
@@ -192,6 +193,19 @@ function moveAll(s0: GameState, ev: GameEvent[], ids: ObjectId[], to: Parameters
   return [s, out];
 }
 
+/** 701.21a: sacrifices permanents (each one's controller sacrifices it), with a `sacrificed` event each. */
+function sacrificeAll(s0: GameState, ev: GameEvent[], ids: ObjectId[]): [GameState, ObjectId[]] {
+  let s = s0;
+  const out: ObjectId[] = [];
+  for (const id of ids) {
+    if (maybeObj(s, id)?.zone !== "battlefield") continue;
+    let nid: ObjectId;
+    [s, nid] = sacrificeObject(s, ev, id);
+    out.push(nid);
+  }
+  return [s, out];
+}
+
 /** Puts cards on top of their owners' libraries so that list[0] ends up on top. */
 function putOnTop(s0: GameState, ev: GameEvent[], ids: ObjectId[]): GameState {
   let s = s0;
@@ -364,7 +378,8 @@ export function tapPlan(s0: GameState, ev: GameEvent[], seat: Seat, plan: PaySte
       s = setSeat(s, seat, { life: s.seats[seat].life - n });
       ev.push({ type: "lifeLoss", seat, amount: n });
     }
-    s = setSeat(s, seat, { pool: addToPool(s.seats[seat].pool, step.bundle) });
+    // 106.6: mana with a spending restriction goes to its own list
+    s = m?.spend ? addRestricted(s, seat, step.object, m.spend, step.bundle) : setSeat(s, seat, { pool: addToPool(s.seats[seat].pool, step.bundle) });
     for (const mt of new Set(step.bundle)) ev.push({ type: "manaAdded", seat, mana: mt, amount: step.bundle.filter((x) => x === mt).length });
     // 605.1a: the rest of the ability (a pain land's 1 damage to you) happens as it resolves, right away
     if (m?.effect) s = runNow(s, ev, seat, step.object, m.effect);
@@ -594,7 +609,7 @@ const HANDLERS: Record<string, Handler> = {
 
   sacrifice(s, ev, ctx, a, answer, data) {
     const finish = (ids: ObjectId[]): Out => {
-      const [s1, moved] = moveAll(s, ev, ids, "graveyard");
+      const [s1, moved] = sacrificeAll(s, ev, ids);
       return { s: s1, bind: bindAs(a, asRefs(moved)) };
     };
     if (a.select === undefined) {
@@ -660,7 +675,7 @@ const HANDLERS: Record<string, Handler> = {
     for (const id of liveIds(s, objectsArg(s, ctx, a))) {
       const o = obj(s, id);
       if (o.zone !== "stack") continue;
-      if (cantBeCountered(chars(s, id).abilities)) {
+      if (cantBeCountered(chars(s, id).abilities) || o.castInfo?.uncounterable) {
         ev.push({ type: "cantBeCountered", object: id });
         continue;
       }
@@ -676,7 +691,8 @@ const HANDLERS: Record<string, Handler> = {
     if (!t) return { s: s0 };
     const seat = seatOf(s0, ctx, a.controller) ?? ctx.controller;
     const n = a.count === undefined ? 1 : numberOf(s0, ctx, a.count);
-    const [s, out] = createTokens(s0, ev, seat, tokenDef(t), n, !!a.tapped);
+    const [s1, out] = createTokens(s0, ev, seat, tokenDef(t), n, !!a.tapped);
+    const s = a.attacking === undefined ? s1 : enterAttacking(s1, ctx, out, a.attacking);
     return { s, bind: bindAs(a, asRefs(out)) };
   },
 
@@ -1352,7 +1368,20 @@ HANDLERS.copy = (s0, ev, ctx, a) => {
   const n = a.count === undefined ? 1 : numberOf(s, ctx, a.count);
   const controller = seatOf(s, ctx, a.controller) ?? ctx.controller;
   const out: ObjectId[] = [];
-  for (const id of liveIds(s, objectsArg(s, ctx, a))) {
+  // 707.9: "except ..." (fixed as the copy is made); 608.2h, 707.2: a permanent that already left is copied as it last existed
+  const except = a.except === undefined ? undefined : freezeExcept(s, ctx, a.except as JsonObject);
+  for (const id of objIds(objectsArg(s, ctx, a))) {
+    if (!maybeObj(s, id)) {
+      const was = pmapGet(s.lastKnown, id);
+      if (!was) continue;
+      const values = copiableValues({ ...s, objects: pmapSet(s.objects, id, was), zones: { ...s.zones, battlefield: [...s.zones.battlefield, id] } }, id);
+      if (!values) continue;
+      let made: ObjectId[];
+      [s, made] = createTokens(s, ev, controller, was.def, n, !!a.tapped, [{ ...continuousFrom(s, ctx, { duration: null }, effectName(s, ctx)), parts: [{ layer: "1", op: "copyOf", arg: except ? { ...values, except } : values }] }]);
+      if (a.attacking !== undefined) s = enterAttacking(s, ctx, made, a.attacking);
+      out.push(...made);
+      continue;
+    }
     const o = obj(s, id);
     for (let i = 0; i < n; i++) {
       if (o.zone === "stack") {
@@ -1363,11 +1392,13 @@ HANDLERS.copy = (s0, ev, ctx, a) => {
         s = { ...s, nextObjectId: nid + 1, nextCardId: s.nextCardId + 1, nextTimestamp: s.nextTimestamp + 1, objects: pmapSet(s.objects, nid, copy), zones: { ...s.zones, stack: [...s.zones.stack, nid] } };
         ev.push({ type: "copied", original: id, object: nid, controller });
         out.push(nid);
-      } else if (o.zone === "battlefield") {
+      } else {
+        // 707.2: a token copy of a permanent, or of a card in a graveyard or exile ("a copy of target creature card")
         const values = copiableValues(s, id);
         if (!values) continue;
         let made: ObjectId[];
-        [s, made] = createTokens(s, ev, controller, o.def, 1, false, [{ ...continuousFrom(s, ctx, { duration: null }, effectName(s, ctx)), parts: [{ layer: "1", op: "copyOf", arg: values }] }]);
+        [s, made] = createTokens(s, ev, controller, o.def, 1, !!a.tapped, [{ ...continuousFrom(s, ctx, { duration: null }, effectName(s, ctx)), parts: [{ layer: "1", op: "copyOf", arg: except ? { ...values, except } : values }] }]);
+        if (a.attacking !== undefined) s = enterAttacking(s, ctx, made, a.attacking);
         out.push(...made);
       }
     }
@@ -1447,9 +1478,42 @@ function ruleEffectFrom(s: GameState, ctx: EvalCtx & { r: Resolution }, rule: Js
   return { ...continuousFrom(s, ctx, { duration: duration ?? null }, effectName(s, ctx)), parts: [{ layer: "rule", op: "rule", arg: rule }], ...(uses ? { uses } : {}) };
 }
 
+/**
+ * 506.3d, 508.4: creatures put onto the battlefield attacking. They never "attacked" (no attack triggers, no
+ * requirements), and only during combat. `attacking: true` attacks what this source attacks, or else the first
+ * opponent; a player reference attacks that player; an attacker reference attacks what that creature attacks.
+ */
+export function enterAttacking(s: GameState, ctx: EvalCtx, ids: ObjectId[], spec: Json): GameState {
+  if (!s.combat || !ids.length) return s;
+  const attackerTarget = (id: ObjectId) => s.combat!.attackers.find((x) => x.id === id)?.target;
+  let target: Ref | undefined;
+  if (spec === true) target = attackerTarget(ctx.self);
+  else {
+    const r = refsOf(s, ctx, spec)[0];
+    if (r) target = "p" in r ? { p: r.p } : attackerTarget(r.o);
+  }
+  const controller = maybeObj(s, ids[0]) ? controllerOf(s, ids[0]) : ctx.controller;
+  if (!target) {
+    const opp = apnap(s).find((p) => p !== controller && !s.seats[p].lost);
+    if (opp === undefined) return s;
+    target = { p: opp };
+  }
+  // 508.4: it can't attack its own controller (a player reference to yourself does nothing)
+  if ("p" in target && target.p === controller) return s;
+  const fresh = ids.filter((id) => maybeObj(s, id)?.zone === "battlefield").map((id) => ({ id, target: target! }));
+  return { ...s, combat: { ...s.combat, attackers: [...s.combat.attackers, ...fresh] } };
+}
+
 // Restrictions from a resolving spell or ability affect the objects found as it resolves (611.2c): "target
 // creature can't be blocked this turn" stays with that creature, and ends if it changes zones (400.7).
-const FROZEN_RULE_KEYS = ["cantAttack", "cantBlock", "cantAttackOrBlock", "cantBeBlocked", "doesntUntap", "blocking"];
+const FROZEN_RULE_KEYS = ["cantAttack", "cantBlock", "cantAttackOrBlock", "cantBeBlocked", "doesntUntap", "blocking"]; // mustAttack and goaded stay live: Kardur also covers creatures that enter later
+
+// 701.15a: goaded until the goading player's next turn; 701.15c: goading it again changes nothing
+HANDLERS.goad = (s, ev, ctx, a) => {
+  const ids = onField(s, objectsArg(s, ctx, a));
+  if (!ids.length) return { s };
+  return { s: addEffect(s, ev, ruleEffectFrom(s, ctx, { goaded: { ids } }, "untilYourNextTurn")) };
+};
 
 HANDLERS.ruleEffect = (s, ev, ctx, a) => {
   const { duration, ...rule0 } = a;
@@ -1524,7 +1588,7 @@ function sacrificeEach(s: GameState, ev: GameEvent[], ctx: EvalCtx & { r: Resolu
       },
     };
   }
-  const [s1, moved] = moveAll(s, ev, picked, "graveyard");
+  const [s1, moved] = sacrificeAll(s, ev, picked);
   return { s: s1, bind: { ...bindAs(a, asRefs(moved)), ...(typeof a.none === "string" ? { [a.none]: none.map((p) => ({ p })) } : {}) } };
 }
 

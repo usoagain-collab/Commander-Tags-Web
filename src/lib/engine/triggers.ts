@@ -46,7 +46,11 @@ const WATCHED = new Set<GameEvent["type"]>([
   "counters",
   "targeted",
   "searched",
+  "sacrificed",
 ]);
+
+/** 603.10a: events that took something off the battlefield, whose triggers look back in time. */
+const leavesField = (e: GameEvent): boolean => (e.type === "zoneChange" && e.from === "battlefield") || e.type === "sacrificed";
 
 /** What one event showed a trigger: the values its `as:` can bind, and objects that moved (old id -> new id). */
 type Seen = { bind: Record<string, Val>; moved: Record<number, number>; key: string; ev?: GameEvent };
@@ -80,7 +84,7 @@ export function flushTriggers(s0: GameState, ev: GameEvent[]): GameState {
       for (const e of fresh) {
         // A look-back state only for events that took something off the battlefield (603.10a); otherwise
         // the ability must exist after the event (603.6a, 603.10).
-        const leaving = e.type === "zoneChange" && e.from === "battlefield";
+        const leaving = leavesField(e);
         if (!leaving && holder.past) continue;
         const sx = leaving ? look : s0;
         const ctx = ctxFor(sx, holder.o);
@@ -104,7 +108,7 @@ export function flushTriggers(s0: GameState, ev: GameEvent[]): GameState {
     const ctx: EvalCtx = { controller: d.controller, self: d.source, vars: d.vars, x: 0, castWith: [], moved: d.moved };
     const hits: Seen[] = [];
     for (const e of fresh) {
-      const seen = matchEvent(s0, e.type === "zoneChange" && e.from === "battlefield" ? look : s0, ctx, d.when, e);
+      const seen = matchEvent(s0, leavesField(e) ? look : s0, ctx, d.when, e);
       if (seen) hits.push(seen);
     }
     const [hit] = group(d.when, hits);
@@ -141,8 +145,7 @@ function additionalTimes(now: GameState, look: GameState, holder: Holder, hit: S
     if (spec.when !== undefined) {
       const e = hit.ev;
       if (!e) continue;
-      const leaving = e.type === "zoneChange" && e.from === "battlefield";
-      if (!matchEvent(now, leaving ? look : now, ctx, spec.when as JsonObject, e)) continue;
+      if (!matchEvent(now, leavesField(e) ? look : now, ctx, spec.when as JsonObject, e)) continue;
     }
     n++;
   }
@@ -270,9 +273,17 @@ function matchEvent(now: GameState, sx: GameState, ctx: EvalCtx, when: JsonObjec
       if (!objectIs(sx, ctx, e.oldId, w.object)) return null;
       return seen({ object: [{ o: e.oldId }], player: [{ p: was.controller }] }, `d${e.oldId}`, { [e.oldId]: e.newId });
     }
+    case "sacrificed": {
+      // 701.21a: "whenever you sacrifice a Treasure": the object as it last was on the battlefield.
+      if (e.type !== "sacrificed") return null;
+      if (!playerIs(ctx, e.seat, w.player)) return null;
+      if (!maybeObj(sx, e.oldId) || !objectIs(sx, ctx, e.oldId, w.object)) return null;
+      return seen({ object: [{ o: e.oldId }], player: [{ p: e.seat }] }, `sac${e.oldId}`, { [e.oldId]: e.newId });
+    }
     case "cast": {
       if (e.type !== "cast") return null;
       if (!playerIs(ctx, e.seat, w.by)) return null;
+      if (w.nth !== undefined && e.nth !== w.nth) return null; // "casts their second spell each turn"
       if (!objectIs(now, ctx, e.object, w.object)) return null;
       return seen({ spell: [{ o: e.object }], object: [{ o: e.object }], player: [{ p: e.seat }] }, `c${e.object}`);
     }
@@ -281,6 +292,7 @@ function matchEvent(now: GameState, sx: GameState, ctx: EvalCtx, when: JsonObjec
       if (e.type !== w.event) return null;
       const ev = e as Extract<GameEvent, { type: "draw" | "discard" }>;
       if (!playerIs(ctx, ev.seat, w.player)) return null;
+      if (w.nth !== undefined && (ev.type !== "draw" || ev.nth !== w.nth)) return null; // 121.2: "draws their second card each turn"
       return seen({ player: [{ p: ev.seat }], object: [{ o: ev.object }] }, `${e.type}${ev.object}`);
     }
     case "beginStep": {

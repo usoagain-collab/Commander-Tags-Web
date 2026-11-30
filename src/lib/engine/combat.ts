@@ -10,7 +10,7 @@
 import { chars, hasKeyword } from "./chars";
 import { apnap } from "./lang/eval";
 import { dealDamage, protectedFrom } from "./lang/run";
-import { blockAllowed, restricted } from "./restrictions";
+import { attackRequirements, blockAllowed, restricted } from "./restrictions";
 import { RULES } from "./rules-refs";
 import { maybeObj, nextDecisionId, obj, setTapped } from "./state";
 import type { Choice, Combat, Decision, GameEvent, GameState, ObjectId, Ref, Seat } from "./types";
@@ -63,12 +63,20 @@ export function attackTargets(s: GameState): Ref[] {
   return out;
 }
 
+/** The seat an attack target belongs to: the player, or the planeswalker's controller. */
+function defenderSeat(s: GameState, r: Ref): Seat {
+  return "p" in r ? r.p : chars(s, r.o).controller;
+}
+
 /** The declare attackers step begins: ask the active player, or move on when nothing can attack. */
 export function beginDeclareAttackers(s0: GameState, ev: GameEvent[], then: Then): GameState {
   const s = { ...s0, combat: emptyCombat() };
   const candidates = attackCandidates(s);
   const refs = attackTargets(s);
   if (candidates.length === 0 || refs.length === 0) return then(s);
+  // 508.1d: the default answer obeys every requirement (each creature that must attack, at a target it may pick)
+  const must = attackRequirements(s, candidates);
+  const attacks = [...must].map(([attacker, avoid]) => ({ attacker, target: refs.find((r) => !avoid.includes(defenderSeat(s, r))) ?? refs[0] }));
   return ask(s, {
     seat: s.turn.activeSeat,
     kind: "declareAttackers",
@@ -76,7 +84,7 @@ export function beginDeclareAttackers(s0: GameState, ev: GameEvent[], then: Then
     options: [],
     candidates,
     refs,
-    default: { attacks: [] },
+    default: { attacks },
     hiddenFromOthers: false,
   });
 }
@@ -91,6 +99,15 @@ export function answerAttackers(s0: GameState, ev: GameEvent[], d: Decision, cho
   for (const a of attacks) {
     if (!legal.has(a.attacker)) return `that creature can't attack (it must be an untapped creature you control that has been there since the turn began, or has haste, and doesn't have defender: ${RULES.declareAttackers})`;
     if (!a.target || !targets.has(refKey(a.target))) return "a creature can attack only an opponent or a planeswalker an opponent controls";
+  }
+  // 508.1d: obey as many requirements as possible. Nothing here costs mana to attack, so every one can be obeyed.
+  const refs = attackTargets(s0);
+  for (const [id, avoid] of attackRequirements(s0, [...legal])) {
+    const a = attacks.find((x) => x.attacker === id);
+    const name = chars(s0, id).name;
+    if (!a) return `${name} attacks each combat if able (${RULES.attackRequirement})`;
+    // 701.15b: a goaded creature attacks a player other than the goading player if able
+    if (avoid.includes(defenderSeat(s0, a.target)) && refs.some((r) => !avoid.includes(defenderSeat(s0, r)))) return `${name} is goaded: it attacks a player other than the one who goaded it, if able (701.15b)`;
   }
   let s: GameState = { ...s0, pendingDecision: null };
   for (const a of attacks) {

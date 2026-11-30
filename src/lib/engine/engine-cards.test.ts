@@ -128,7 +128,7 @@ function usage(script: CardScript): { blocks: Set<string>; keywords: Set<string>
         if (p === "untap" || p.includes("{Q}")) blocks.add("untap");
       } else if (p && typeof p === "object") {
         const [k] = Object.keys(p);
-        blocks.add(k === "life" ? "payLife" : k === "tapCreatures" ? "tap" : k);
+        blocks.add(k === "life" ? "payLife" : k === "tapCreatures" || k === "tapUntapped" ? "tap" : k);
       }
     }
   };
@@ -169,7 +169,7 @@ describe("the cards cover the language", () => {
     expect(CORE_BLOCKS.filter((b) => !used.has(b))).toEqual([]);
   });
   it(`uses all ${KEYWORD_NAMES.length} keywords`, () => {
-    expect(KEYWORD_NAMES.length).toBe(31); // the 30 of v1 plus shroud (0.8.0)
+    expect(KEYWORD_NAMES.length).toBe(32); // the 30 of v1 plus shroud (0.8.0) and myriad (0.11.0)
     expect(KEYWORD_NAMES.filter((k) => !kws.has(k))).toEqual([]);
   });
   it("uses only blocks the language has", () => {
