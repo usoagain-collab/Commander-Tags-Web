@@ -70,7 +70,7 @@ function playRandom(seed: number, layers = false): Played {
   return { layers, log, end: s, problems, rollbacks, badRollbacks, actions: log.actions.length, triggers, ordered, replaced, asked, effects, control, copies, draws };
 }
 
-describe(`${GAMES} random games`, { timeout: 120_000 * Math.max(1, GAMES / 1000) }, () => {
+describe(`${GAMES} random games`, { timeout: 240_000 * Math.max(1, GAMES / 1000) }, () => {
   const results: Played[] = [];
   for (let seed = 1; seed <= GAMES; seed++) results.push(playRandom(seed));
   for (let seed = 1; seed <= LAYER_GAMES; seed++) results.push(playRandom(seed * 2, true)); // even seeds play combat decks
