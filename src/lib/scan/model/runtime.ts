@@ -160,6 +160,24 @@ async function session(ort: Ort, m: ModelBytes, gpu: boolean): Promise<OrtSessio
   });
 }
 
+const GPU_SETUP_MS = 30_000; // David's desktop (AMD, Chrome): under a second for both
+
+function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const t = setTimeout(() => reject(new Error("timed out")), ms);
+    p.then(
+      (v) => {
+        clearTimeout(t);
+        resolve(v);
+      },
+      (e) => {
+        clearTimeout(t);
+        reject(e);
+      },
+    );
+  });
+}
+
 export async function loadScanner(progress: Progress): Promise<Scanner> {
   const base = scannerBase();
   const res = await fetch(`${base}manifest.json`, { cache: "no-store" });
@@ -183,8 +201,9 @@ export async function loadScanner(progress: Progress): Promise<Scanner> {
   let corners: OrtSession;
   try {
     if (!gpu) throw new Error("no WebGPU");
-    rec = await session(ort, recBuf, true);
-    corners = await session(ort, cornerBuf, true);
+    // Some computers' graphics drivers never answer while WebGPU builds the models; don't wait on them forever.
+    rec = await withTimeout(session(ort, recBuf, true), GPU_SETUP_MS);
+    corners = await withTimeout(session(ort, cornerBuf, true), GPU_SETUP_MS);
   } catch {
     gpu = false;
     rec = await session(ort, recBuf, false);

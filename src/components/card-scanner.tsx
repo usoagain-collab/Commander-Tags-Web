@@ -24,7 +24,7 @@ export type ScannedPrinting = { id: string; face: number; oracleId: string; name
 /** What `onAdd` reports: a line for the list (and how to take it back), or why it couldn't be added. */
 export type ScanOutcome = { ok: true; label: string; price?: number | null; undo?: () => Promise<string | null> } | { ok: false; reason: string };
 
-type Phase = "idle" | "loading" | "scanning" | "adding" | "pick";
+type Phase = "idle" | "loading" | "camera" | "scanning" | "adding" | "pick";
 interface Shot {
   fid: number; // names the frame for the printing check
   flat?: Float32Array; // the card flattened for the printing check, made once
@@ -421,12 +421,16 @@ export function CardScanner({
       }
       if (!streamRef.current) {
         if (!navigator.mediaDevices?.getUserMedia) throw new Error("This browser can't open the camera here.");
+        // On a computer the camera question is a small bubble by the address bar (or only an icon, with Chrome's quiet
+        // prompts), and getUserMedia waits until it's answered, so say so instead of looking stuck on loading.
+        setPhase("camera");
         const stream = await navigator.mediaDevices.getUserMedia({ video: CAMERA, audio: false });
         streamRef.current = stream;
         const video = videoRef.current;
         if (video) {
           video.srcObject = stream;
-          await video.play();
+          // never wait forever on play(): the loop reads frames once the video has them
+          await Promise.race([video.play().catch(() => {}), new Promise((r) => setTimeout(r, 3000))]);
         }
         setTorch(false);
       }
@@ -542,6 +546,16 @@ export function CardScanner({
                 {label}: {(done / 2 ** 20).toFixed(1)} of {(total / 2 ** 20).toFixed(1)} MB
               </p>
             ))}
+          </div>
+        )}
+
+        {phase === "camera" && (
+          <div className="mt-4 space-y-2 text-sm" role="status">
+            <p>Waiting for the camera…</p>
+            <p className="opacity-75">
+              If your browser asks, allow the camera for deckgenome.com. On a computer the question sits next to the address bar, sometimes only as a
+              small camera icon there. Click it and choose Allow.
+            </p>
           </div>
         )}
 
