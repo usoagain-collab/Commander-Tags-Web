@@ -59,7 +59,7 @@ import { useTagData, type InitialTags } from "@/lib/tags/use-tag-data";
 import { useArtTree } from "@/lib/tags/use-art-tree";
 import { usePreferredPrintings } from "@/lib/deck/use-preferred-printings";
 import { useChosenArtTags } from "@/lib/tags/use-chosen-art-tags";
-import { printingIdFromImage, type ChosenPrinting } from "@/lib/deck/printing";
+import { printingIdFromImage, printingPrice, type ChosenPrinting } from "@/lib/deck/printing";
 import {
   aKey,
   deckKeyCounts,
@@ -103,6 +103,9 @@ import { GUEST_KEY, guestSnapshot } from "@/lib/deck/guest-deck";
 import { shouldShowTour } from "@/lib/tour/steps";
 import { SharePanel } from "./share-panel";
 import { CobuildPanel } from "./cobuild-panel";
+import { DeckScanPanel } from "./scan-panel";
+import type { ScanOutcome } from "@/components/card-scanner";
+import { finishFor, infoOf } from "@/lib/deck/collection-targets";
 import { useRouter } from "next/navigation";
 import { useCobuild } from "@/lib/deck/use-cobuild";
 import { useCobuildLive } from "@/lib/deck/use-cobuild-live";
@@ -553,7 +556,19 @@ export function DeckEditor({
   const [found, setFound] = useState<{ list: CardSummary[]; index: number; from: FindTab } | null>(null);
   // The Suggested tab stays mounted once shown, so switching tabs doesn't ask the database again.
   const [suggestShown, setSuggestShown] = useState(false);
-  const [panel, setPanel] = useState<"search" | "import" | "export" | "history" | "stats" | "suggest" | "bracket" | "share" | "cutter" | "lands" | "spin" | "compare" | "similar" | "packages" | "games" | "suggestions" | "cobuild" | null>(null);
+  const [panel, setPanel] = useState<"search" | "import" | "export" | "history" | "stats" | "suggest" | "bracket" | "share" | "cutter" | "lands" | "spin" | "compare" | "similar" | "packages" | "games" | "suggestions" | "cobuild" | "scan" | null>(null);
+  // Scan cards into this deck (Nov 30, 2026). `?scan=1` opens it (the Collection page's "New deck" sends `?scan=collection`).
+  const [scanFromCollection, setScanFromCollection] = useState(false);
+  useEffect(() => {
+    if (readOnly) return;
+    const url = new URL(window.location.href);
+    const scan = url.searchParams.get("scan");
+    if (!scan) return;
+    setScanFromCollection(scan === "collection");
+    setPanel("scan");
+    url.searchParams.delete("scan");
+    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+  }, [readOnly]);
   const [compareWith, setCompareWith] = useState<{ id: string; name: string } | null>(null);
   useEffect(() => {
     // Closing the drawer starts it fresh next time.
@@ -1533,6 +1548,39 @@ export function DeckEditor({
       say(to ? `Put ${line.card.name} in ${name}. Ctrl+Z undoes it.` : `${line.card.name} is back to automatic.`);
   };
 
+  // The scanner adds one card at a time from async code, so it reads the latest deck and `run` through refs.
+  const entriesRef = useRef(entries);
+  entriesRef.current = entries;
+  const runRef = useRef(run);
+  runRef.current = run;
+  const addScanned = (card: CardSummary, board: Board, printing: ChosenPrinting | undefined): ScanOutcome => {
+    const now = entriesRef.current;
+    const plan = planAdd(now, card, board);
+    if (!plan.ok) return { ok: false, reason: plan.reason };
+    const pinned =
+      printing && !now[entryKey(board, card.oracle_id)] ? { ...plan, change: { ...plan.change, printings: [{ oracle_id: card.oracle_id, board, from: null, to: printing }] } } : plan;
+    if (!runRef.current(pinned, card)) return { ok: false, reason: `Couldn't add ${card.name}.` };
+    flash(card.oracle_id);
+    const where = printing ? ` (${printing.set.toUpperCase()} ${printing.number}${printing.foil ? ", foil" : ""})` : "";
+    return {
+      ok: true,
+      label: `${card.name}${where} to the ${BOARD_LABELS[board].toLowerCase()}`,
+      price: (printing ? printingPrice(printing) : null) ?? card.price_usd,
+      undo: async () => {
+        const cur = entriesRef.current[entryKey(board, card.oracle_id)] ?? 0;
+        if (!cur) return null;
+        return runRef.current(planSetQuantity(entriesRef.current, card, board, cur - 1), card) ? null : `Couldn't take ${card.name} back out.`;
+      },
+    };
+  };
+  const scanToCollection = async (card: CardSummary, printing: ChosenPrinting | undefined) => {
+    const target = printing
+      ? { oracle_id: card.oracle_id, printing_id: printing.id, finish: finishFor(printing, printing.foil), printing_info: infoOf(printing), location_id: null }
+      : { oracle_id: card.oracle_id, printing_id: null, finish: "nonfoil" as const, printing_info: null, location_id: null };
+    const failed = await collection.add(target, 1);
+    return failed ? { error: failed } : { undo: () => collection.add(target, -1) };
+  };
+
   /** Adds a card found outside the deck list (search results, drag from Scryfall) and confirms it. */
   const addWithNotice = (card: CardSummary, board: Board, printing?: ChosenPrinting) => {
     const plan = planAdd(entries, card, board);
@@ -1706,6 +1754,11 @@ export function DeckEditor({
                 ⌕ Search
               </HeaderButton>
             )}
+            {!readOnly && (
+              <HeaderButton active={panel === "scan"} title="Add cards by holding them up to your camera" onClick={() => setPanel(panel === "scan" ? null : "scan")}>
+                📷 Scan
+              </HeaderButton>
+            )}
             {guest ? (
               <Link href="/login?next=/try/save&mode=signup" className="btn btn-gold" title="Make a free account and keep this deck">
                 Sign in to save
@@ -1737,6 +1790,7 @@ export function DeckEditor({
                 {
                   title: "Build",
                   items: [
+                    ...(readOnly ? [] : [{ key: "scan", label: "Scan cards with the camera", active: panel === "scan", onPick: () => setPanel("scan") }]),
                     ...(readOnly ? [] : [{ key: "import", label: "Import a list", active: panel === "import", onPick: () => setPanel("import") }]),
                     ...(readOnly ? [] : [{ key: "lands", label: "Auto build land base", active: panel === "lands", onPick: () => setPanel("lands") }]),
                     ...(ownerOnly ? [] : [{ key: "cutter", label: "Smart Cutter", active: panel === "cutter", onPick: () => setPanel("cutter") }]),
@@ -1885,6 +1939,16 @@ export function DeckEditor({
           onClose={() => setPanel(null)}
           onLeft={() => window.location.assign("/decks")}
           onChanged={() => void cobuildInfo.reload()}
+        />
+      )}
+      {panel === "scan" && !readOnly && (
+        <DeckScanPanel
+          deckName={deck.name}
+          canAddCommander={commanders.length === 0}
+          alsoCollection={scanFromCollection}
+          onAdd={addScanned}
+          onAddToCollection={userId && !guest ? scanToCollection : undefined}
+          onClose={() => setPanel(null)}
         />
       )}
       {panel === "lands" && !readOnly && (
