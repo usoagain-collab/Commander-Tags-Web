@@ -3,7 +3,7 @@
 
 import { face } from "../cards";
 import type { CardDef, Color } from "../types";
-import { LANGUAGE_VERSION, type CardScript, type TokenScript } from "./script-types";
+import { LANGUAGE_VERSION, type CardScript, type Json, type JsonObject, type TokenScript } from "./script-types";
 
 const COLOR: Record<string, Color> = { white: "W", blue: "U", black: "B", red: "R", green: "G", W: "W", U: "U", B: "B", R: "R", G: "G" };
 const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
@@ -17,7 +17,30 @@ export const TREASURE: TokenScript = {
   abilities: [{ kind: "mana", cost: ["tap", { sacrifice: { object: "self" } }], add: { anyColor: 1 } }],
 };
 
-export const BUILT_IN_TOKENS: Record<string, TokenScript> = { Treasure: TREASURE };
+/** 111.10b: a Food is a colorless Food artifact with "{2}, {T}, Sacrifice this token: You gain 3 life." */
+export const FOOD: TokenScript = {
+  id: "Food",
+  name: "Food",
+  types: ["artifact"],
+  subtypes: ["Food"],
+  abilities: [{ kind: "activated", cost: ["{2}", "tap", { sacrifice: { object: "self" } }], effect: [{ gainLife: 3 }] }],
+};
+
+/** 111.10f: a Clue is a colorless Clue artifact with "{2}, Sacrifice this token: Draw a card." */
+export const CLUE: TokenScript = {
+  id: "Clue",
+  name: "Clue",
+  types: ["artifact"],
+  subtypes: ["Clue"],
+  abilities: [{ kind: "activated", cost: ["{2}", { sacrifice: { object: "self" } }], effect: [{ draw: 1 }] }],
+};
+
+/** 702.174f: "a tapped 1/1 blue Fish creature token"; 702.174i: "an 8/8 blue Octopus creature token". */
+export const FISH: TokenScript = { id: "Fish", name: "Fish", types: ["creature"], subtypes: ["Fish"], colors: ["blue"], pt: [1, 1] };
+export const OCTOPUS: TokenScript = { id: "Octopus", name: "Octopus", types: ["creature"], subtypes: ["Octopus"], colors: ["blue"], pt: [8, 8] };
+
+// engine 0.16.0: Food, Clue, Fish and Octopus are built in too (gift, Academy Manufactor, Peregrin Took)
+export const BUILT_IN_TOKENS: Record<string, TokenScript> = { Treasure: TREASURE, Food: FOOD, Clue: CLUE, Fish: FISH, Octopus: OCTOPUS };
 
 export function tokenDef(t: TokenScript): CardDef {
   const types = t.types.map(cap);
@@ -43,3 +66,13 @@ export function tokenDef(t: TokenScript): CardDef {
     script,
   };
 }
+
+/** engine 0.16.0: whether a token fits a pattern's `token: { type, subtype, name }` (each a word or a list of them). */
+export function tokenFits(def: CardDef, f: Json | undefined): boolean {
+  if (f === undefined || f === null || typeof f !== "object" || Array.isArray(f)) return true;
+  const line = def.faces[0].typeLine.toLowerCase().split(/[\s—-]+/);
+  const any = (v: Json | undefined, test: (w: string) => boolean) => v === undefined || (Array.isArray(v) ? v : [v]).some((w) => test(String(w).toLowerCase()));
+  const w = f as JsonObject;
+  return any(w.type, (t) => line.includes(t)) && any(w.subtype, (t) => line.includes(t)) && any(w.name, (n) => def.faces[0].name.toLowerCase() === n);
+}
+

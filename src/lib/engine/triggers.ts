@@ -14,9 +14,10 @@
 import { chars, rulesInForce } from "./chars";
 import { objectTriggers, triggeredAbilitiesOf, type TriggerDef } from "./lang/abilities";
 import { matches, seatOf, test, type EvalCtx } from "./lang/eval";
+import { tokenFits } from "./lang/tokens";
 import type { Json, JsonObject, Ref, Val } from "./lang/script-types";
 import { pmapGet, pmapSet } from "./pmap";
-import { maybeObj } from "./state";
+import { castWords, maybeObj } from "./state";
 import { noteTurnEvents } from "./turn-memory";
 import type { DelayedTrigger, GameEvent, GameObject, GameState, ObjectId, PendingTrigger, Seat } from "./types";
 
@@ -222,7 +223,7 @@ function ctxFor(s: GameState, o: GameObject): EvalCtx {
   const controller = o.zone === "battlefield" || o.zone === "stack" ? chars(s, o.id).controller : o.owner;
   // 107.3m, 702.74a: a permanent's triggers see how it was cast (its X, an evoke or kicker cost paid)
   const info = o.zone === "battlefield" && !o.ability ? o.castInfo : undefined;
-  const castWith = [...(info?.via ? [info.via] : []), ...(info?.kicked ? ["kicker", "kicked"] : [])]; // play.ts castWords
+  const castWith = castWords(info);
   return { controller, self: o.id, vars: {}, x: info?.x ?? 0, castWith };
 }
 
@@ -325,10 +326,13 @@ function matchEvent(now: GameState, sx: GameState, ctx: EvalCtx, when: JsonObjec
       const ev = e as Extract<GameEvent, { type: "draw" | "discard" }>;
       if (!playerIs(ctx, ev.seat, w.player)) return null;
       if (w.nth !== undefined && (ev.type !== "draw" || ev.nth !== w.nth)) return null; // 121.2: "draws their second card each turn"
+      // engine 0.16.0: "discards a permanent card": the discarded card as it is in the graveyard
+      if (w.object !== undefined && !objectIs(now, ctx, ev.object, w.object)) return null;
       return seen({ player: [{ p: ev.seat }], object: [{ o: ev.object }] }, `${e.type}${ev.object}`);
     }
     case "beginStep": {
-      if (e.type !== "stepBegin" || e.step !== w.step) return null;
+      // engine 0.16.0: step may be a list ("at the beginning of each of your main phases": ["main1", "main2"])
+      if (e.type !== "stepBegin" || (Array.isArray(w.step) ? !w.step.includes(e.step) : e.step !== w.step)) return null;
       const active = now.turn.activeSeat;
       if (!playerIs(ctx, active, w.player ?? w.turnOf)) return null;
       return seen({ player: [{ p: active }] }, `s${now.turn.number}${e.step}`);
@@ -388,6 +392,7 @@ function matchEvent(now: GameState, sx: GameState, ctx: EvalCtx, when: JsonObjec
     case "createTokens": {
       if (e.type !== "tokenCreated" || !maybeObj(now, e.object)) return null;
       if (!playerIs(ctx, chars(now, e.object).controller, w.controller)) return null;
+      if (w.token !== undefined && !tokenFits(maybeObj(now, e.object)!.def, w.token)) return null; // engine 0.16.0
       return seen({ object: [{ o: e.object }] }, `t${e.object}`);
     }
     case "becomesTarget": {

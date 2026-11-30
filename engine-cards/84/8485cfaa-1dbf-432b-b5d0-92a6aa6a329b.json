@@ -1,0 +1,145 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "8485cfaa-1dbf-432b-b5d0-92a6aa6a329b",
+  "name": "Tergrid, God of Fright // Tergrid's Lantern",
+  "oracleHash": "c57946391b3d0be9",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "menace"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "sacrificed",
+            "player": "opponent",
+            "object": {
+              "kind": "nontoken"
+            },
+            "as": {
+              "object": "o"
+            }
+          },
+          "effect": [
+            {
+              "may": {
+                "prompt": "Put that card onto the battlefield under your control?",
+                "do": [
+                  {
+                    "returnToBattlefield": {
+                      "object": {
+                        "follow": "$o",
+                        "to": "graveyard"
+                      },
+                      "underControlOf": "you"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "discard",
+            "player": "opponent",
+            "object": {
+              "type": [
+                "artifact",
+                "creature",
+                "enchantment",
+                "land",
+                "planeswalker",
+                "battle"
+              ]
+            },
+            "as": {
+              "object": "o"
+            }
+          },
+          "effect": [
+            {
+              "may": {
+                "prompt": "Put that card onto the battlefield under your control?",
+                "do": [
+                  {
+                    "returnToBattlefield": {
+                      "object": "$o",
+                      "underControlOf": "you"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "abilities": [
+        {
+          "kind": "activated",
+          "cost": [
+            "tap"
+          ],
+          "targets": [
+            {
+              "id": "p",
+              "select": {
+                "kind": "player"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "unless": {
+                "player": "$p",
+                "payOptions": [
+                  {
+                    "sacrifice": {
+                      "select": {
+                        "kind": "permanent",
+                        "not": {
+                          "type": "land"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "discard": {
+                      "select": {
+                        "kind": "card"
+                      }
+                    }
+                  }
+                ],
+                "then": [
+                  {
+                    "loseLife": {
+                      "amount": 3,
+                      "player": "$p"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "activated",
+          "cost": [
+            "{3}{B}"
+          ],
+          "effect": [
+            {
+              "untap": "self"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

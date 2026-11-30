@@ -131,6 +131,18 @@ export const RULES = {
   escape: "702.138a",
   toxic: "702.164c",
   graveyardStatic: "113.6b",
+  // engine 0.16.0
+  repeat: "608.2c",
+  costChoice: "601.2b",
+  unlessChoice: "118.12",
+  tokenReplacement: "614.1a",
+  manaOfLandsCouldMake: "106.7",
+  modesNotThisTurn: "700.2",
+  onceEachTurn: "603.3c",
+  delve: "702.66a",
+  gift: "702.174a",
+  offspring: "702.175a",
+  tiered: "702.183a",
 } as const;
 
 export type RuleKey = keyof typeof RULES;

@@ -1,0 +1,91 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "8d57dadb-c689-4691-b331-aba15daf46ff",
+  "name": "Delina, Wild Mage",
+  "oracleHash": "baee0a5e03f9d973",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "attacks",
+            "object": "self"
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "creature",
+                "controller": "you"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "repeat": {
+                "do": [
+                  {
+                    "let": {
+                      "again": 0
+                    }
+                  },
+                  {
+                    "rollDie": {
+                      "sides": 20,
+                      "as": "r"
+                    }
+                  },
+                  {
+                    "copy": {
+                      "object": "$t",
+                      "tapped": true,
+                      "attacking": true,
+                      "except": {
+                        "legendary": false,
+                        "abilities": [
+                          {
+                            "kind": "triggered",
+                            "when": {
+                              "event": "beginStep",
+                              "step": "endCombat"
+                            },
+                            "effect": [
+                              {
+                                "exile": "self"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "compare": [
+                        "$r",
+                        ">=",
+                        15
+                      ]
+                    },
+                    "then": [
+                      {
+                        "may": {
+                          "prompt": "Roll again?",
+                          "do": [],
+                          "as": "again"
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "while": "$again"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": "The d20 table: either result makes one token; 15-20 also lets you roll again (repeat while the may was taken)."
+}

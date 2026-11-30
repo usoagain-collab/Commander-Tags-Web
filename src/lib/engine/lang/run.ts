@@ -21,11 +21,11 @@ import { addShield, createTokens, destroyObject, drawCard, sacrificeObject, gain
 import { flushTriggers, tapForManaTriggers } from "../triggers";
 import type { CardDef, ChosenValues, Choice, Decision, DelayedTrigger, GameEvent, GameObject, GameState, ManaType, ObjectId, PendingTrigger, ProposedEvent, ReplacementInstance, Resolution, Seat, Step as TurnStep, Task } from "../types";
 import { BLOCK_BY_NAME } from "./blocks";
-import { cantBeCountered, costParts, manaAbilitiesOf, manaPart } from "./abilities";
+import { cantBeCountered, costParts, giftSteps, landTypes, manaAbilitiesOf, manaPart } from "./abilities";
 import { apnap, charsOf, manaReader, isObjRef, matches, numberOf, objIds, refKey, refsOf, seatOf, seatsOf, selectAll, test, topOfLibrary, valRefs, type EvalCtx } from "./eval";
 import type { Json, JsonObject, Ref, Step, Val } from "./script-types";
 import { LANGUAGE_VERSION } from "./script-types";
-import { BUILT_IN_TOKENS, tokenDef } from "./tokens";
+import { BUILT_IN_TOKENS, tokenDef, tokenFits } from "./tokens";
 import type { TokenScript } from "./script-types";
 
 type A = Record<string, any>;
@@ -450,6 +450,51 @@ export function runNow(s0: GameState, ev: GameEvent[], controller: Seat, self: O
   return { ...s, resolving: outer };
 }
 
+/** 118.12: can this player pay the cost of an "unless" now? Object parts (sacrifice, discard) need enough to choose from. */
+function unlessCheck(s0: GameState, ctx: EvalCtx, seat: Seat, pay: Json): { able: boolean; objectsOk: boolean; parts: ReturnType<typeof costParts> } {
+  const parts = costParts(pay);
+  const objectParts = parts.filter((p) => "sacrifice" in p || "discard" in p) as ({ sacrifice: JsonObject } | { discard: JsonObject })[];
+  const objectsOk = objectParts.every((p) => {
+    const spec = "sacrifice" in p ? p.sacrifice : p.discard;
+    const pool = "sacrifice" in p ? s0.zones.battlefield.filter((id) => chars(s0, id).controller === seat) : s0.zones.hand[seat];
+    const n = typeof spec.count === "number" ? spec.count : 1;
+    return pool.filter((id) => matches(s0, { ...ctx, controller: seat }, { o: id }, spec.select ?? {})).length >= n;
+  });
+  return { able: canPay(s0, seat, pay) && objectsOk, objectsOk, parts };
+}
+
+// 118.12: "unless [a player] sacrifices a land" (The Gitrog Monster): object parts of the cost are
+// paid as that player's own choice, after the mana and life parts.
+function payUnless(s0: GameState, ev: GameEvent[], ctx: EvalCtx, a: A, seat: Seat, pay: Json): Out | string {
+  const { objectsOk, parts } = unlessCheck(s0, ctx, seat, pay);
+  if (!objectsOk) return "can't pay that";
+  const objectParts = parts.filter((p) => "sacrifice" in p || "discard" in p) as ({ sacrifice: JsonObject } | { discard: JsonObject })[];
+  const paid = payCostNow(s0, ev, seat, pay);
+  if (!paid) return "can't pay that";
+  if (!objectParts.length) return { s: paid, bind: bindAs(a, true) };
+  const payer = "__unlessPayer";
+  const steps = objectParts.map((p) =>
+    "sacrifice" in p
+      ? { sacrifice: { player: `$${payer}`, select: p.sacrifice.select ?? {}, ...(p.sacrifice.count !== undefined ? { count: p.sacrifice.count } : {}) } }
+      : { discard: { player: `$${payer}`, select: p.discard.select ?? { kind: "card" }, ...(p.discard.count !== undefined ? { count: p.discard.count } : {}) } },
+  );
+  return { s: paid, push: steps as unknown as Step[], bind: { ...bindAs(a, true), [payer]: [{ p: seat }] } };
+}
+
+/** engine 0.16.0: the key that "do this only once each turn" is kept under: the resolving ability's source. */
+function onceKey(s: GameState): string | null {
+  const r = s.resolving;
+  const o = r ? maybeObj(s, r.object) : undefined;
+  return r ? `once:${o?.ability ? o.ability.source : r.self}` : null;
+}
+
+/** engine 0.16.0: `counters: { "+1/+1": 1, flying: 1 }`, each amount a number expression (614.1c, 122.6). */
+function countersArg(s: GameState, ctx: EvalCtx, v: Json): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const [kind, n] of Object.entries((v ?? {}) as JsonObject)) out[kind] = Math.max(0, numberOf(s, ctx, n as Json));
+  return out;
+}
+
 function canPay(s: GameState, seat: Seat, cost: Json): boolean {
   const parts = costParts(cost);
   const life = parts.reduce((n, p) => n + ("payLife" in p ? Number(p.payLife) : 0), 0);
@@ -609,7 +654,7 @@ const HANDLERS: Record<string, Handler> = {
   move(s0, ev, ctx, a) {
     const controller = a.underControlOf !== undefined ? seatOf(s0, ctx, a.underControlOf) ?? ctx.controller : undefined;
     const ids = liveIds(s0, objectsArg(s0, ctx, a));
-    const [s, moved] = moveAll(s0, ev, ids, a.to, { tapped: !!a.tapped, faceDown: !!a.faceDown, bottom: a.position === "bottom", ...(controller !== undefined ? { controller } : {}) });
+    const [s, moved] = moveAll(s0, ev, ids, a.to, { tapped: !!a.tapped, faceDown: !!a.faceDown, bottom: a.position === "bottom", ...(controller !== undefined ? { controller } : {}), ...(a.counters ? { counters: countersArg(s0, ctx, a.counters) } : {}) });
     return { s, bind: bindAs(a, asRefs(moved)) };
   },
 
@@ -695,7 +740,7 @@ const HANDLERS: Record<string, Handler> = {
     const ids = liveIds(s0, objectsArg(s0, ctx, a)).filter((id) => obj(s0, id).zone !== "battlefield" && obj(s0, id).zone !== "stack");
     // 614.1c, 611.2e: "It's an enchantment. (It's not a creature.)" (the Enduring cycle) applies as it enters
     const becomes = a.becomes !== undefined ? (({ objects: _o, ...rest }) => (void _o, rest))(continuousFrom(s0, ctx, { do: a.becomes, affects: [], duration: null }, effectName(s0, ctx))) : null;
-    const [s, moved] = moveAll(s0, ev, ids, "battlefield", { tapped: !!a.tapped, ...(controller !== undefined ? { controller } : {}), ...(a.transformed ? { upFace: 1 } : {}), ...(becomes ? { effects: [becomes] } : {}) });
+    const [s, moved] = moveAll(s0, ev, ids, "battlefield", { tapped: !!a.tapped, ...(controller !== undefined ? { controller } : {}), ...(a.transformed ? { upFace: 1 } : {}), ...(becomes ? { effects: [becomes] } : {}), ...(a.counters ? { counters: countersArg(s0, ctx, a.counters) } : {}) });
     return { s, bind: bindAs(a, asRefs(moved)) };
   },
 
@@ -813,7 +858,11 @@ const HANDLERS: Record<string, Handler> = {
           ? COLORS
           : a.mana.commanderColors
             ? read.commanderColors() // 903.4
-            : [...new Set((a.mana.oneOf as string[]).flatMap((c) => (c === "chosen" ? (read.chosenColor ? [read.chosenColor] : []) : [c as ManaType])))];
+            : a.mana.landsCouldMake !== undefined
+              ? landTypes(a.mana, read) // 106.7 (engine 0.16.0)
+              : a.mana.colorsAmong !== undefined
+                ? read.colorsAmong(a.mana.colorsAmong) // engine 0.16.0
+                : [...new Set((a.mana.oneOf as string[]).flatMap((c) => (c === "chosen" ? (read.chosenColor ? [read.chosenColor] : []) : [c as ManaType])))];
       const n = a.mana.anyColor !== undefined ? numberOf(s, ctx, a.mana.anyColor) : a.mana.amount === undefined ? 1 : numberOf(s, ctx, a.mana.amount);
       if (!colors.length) return { s }; // 903.4f: no commander (or no color chosen): no mana
       // a choice with one way to answer is made for you: "add {B} for each ..." asks nothing
@@ -933,6 +982,9 @@ const HANDLERS: Record<string, Handler> = {
   // ---- choices
   may(s, ev, ctx, a, answer) {
     const seat = seatOf(s, ctx, a.player) ?? ctx.controller;
+    // engine 0.16.0: "Do this only once each turn": once done, later resolutions this turn skip it (a "no" doesn't count)
+    const once = a.onceEachTurn === true ? onceKey(s) : null;
+    if (once && s.turnMemory.activated.includes(once)) return { s, bind: bindAs(a, false) };
     if (!answer) {
       return {
         s,
@@ -943,24 +995,35 @@ const HANDLERS: Record<string, Handler> = {
       };
     }
     if (!("yes" in answer)) return "answer yes or no";
-    return { s, push: answer.yes ? a.do : [], bind: bindAs(a, answer.yes) };
+    const s1 = once && answer.yes ? { ...s, turnMemory: { ...s.turnMemory, activated: [...s.turnMemory.activated, once] } } : s;
+    return { s: s1, push: answer.yes ? a.do : [], bind: bindAs(a, answer.yes) };
   },
 
-  unless(s0, ev, ctx, a, answer) {
+  unless(s0, ev, ctx, a, answer, data) {
     const seat = seatOf(s0, ctx, a.player);
     if (seat === null) return { s: s0, push: a.then };
-    // 118.12: "unless [a player] sacrifices a land" (The Gitrog Monster): object parts of the cost are
-    // paid as that player's own choice, after the mana and life parts.
-    const parts = costParts(a.pay);
-    const objectParts = parts.filter((p) => "sacrifice" in p || "discard" in p) as ({ sacrifice: JsonObject } | { discard: JsonObject })[];
-    const objectsOk = objectParts.every((p) => {
-      const spec = "sacrifice" in p ? p.sacrifice : p.discard;
-      const pool = "sacrifice" in p ? s0.zones.battlefield.filter((id) => chars(s0, id).controller === seat) : s0.zones.hand[seat];
-      const n = typeof spec.count === "number" ? spec.count : 1;
-      return pool.filter((id) => matches(s0, { ...ctx, controller: seat }, { o: id }, spec.select ?? {})).length >= n;
-    });
+    // engine 0.16.0: "unless that player sacrifices a nonland permanent or discards a card": they choose one of the
+    // costs they can pay (118.3), or none
+    if (Array.isArray(a.payOptions)) {
+      const options = a.payOptions as Json[];
+      if (!answer) {
+        const able = options.map((c, i) => (unlessCheck(s0, ctx, seat, c).able ? i : -1)).filter((i) => i >= 0);
+        if (!able.length) return { s: s0, push: a.then, bind: bindAs(a, false) };
+        return {
+          s: s0,
+          ask: {
+            decision: decision({ seat, kind: "chooseModes", purpose: "unless", prompt: `Choose a cost to pay (${able.map((i) => i + 1).join(", ")}), or none`, min: 0, max: 1, default: { modes: [] } }),
+            data: able.join(","),
+          },
+        };
+      }
+      if (!("modes" in answer) || answer.modes.length > 1) return "choose one cost to pay, or none";
+      if (!answer.modes.length) return { s: s0, push: a.then, bind: bindAs(a, false) };
+      if (!String(data ?? "").split(",").map(Number).includes(answer.modes[0])) return "that cost can't be paid";
+      return payUnless(s0, ev, ctx, a, seat, options[answer.modes[0]]);
+    }
+    const { able, parts } = unlessCheck(s0, ctx, seat, a.pay);
     if (!answer) {
-      const able = canPay(s0, seat, a.pay) && objectsOk;
       // 118.3: a cost with no mana in it (sacrifice a land) that can't be paid leaves nothing to ask;
       // a mana cost is still asked, since mana abilities can be activated while paying (605.3a).
       if (!able && !parts.some((p) => "mana" in p)) return { s: s0, push: a.then, bind: bindAs(a, false) };
@@ -974,17 +1037,7 @@ const HANDLERS: Record<string, Handler> = {
     }
     if (!("pay" in answer) || (answer.pay !== "auto" && answer.pay !== "decline")) return "pay (auto) or decline";
     if (answer.pay === "decline") return { s: s0, push: a.then, bind: bindAs(a, false) };
-    if (!objectsOk) return "can't pay that";
-    const paid = payCostNow(s0, ev, seat, a.pay);
-    if (!paid) return "can't pay that";
-    if (!objectParts.length) return { s: paid, bind: bindAs(a, true) };
-    const payer = "__unlessPayer";
-    const steps = objectParts.map((p) =>
-      "sacrifice" in p
-        ? { sacrifice: { player: `$${payer}`, select: p.sacrifice.select ?? {}, ...(p.sacrifice.count !== undefined ? { count: p.sacrifice.count } : {}) } }
-        : { discard: { player: `$${payer}`, select: p.discard.select ?? { kind: "card" }, ...(p.discard.count !== undefined ? { count: p.discard.count } : {}) } },
-    );
-    return { s: paid, push: steps as unknown as Json[], bind: { ...bindAs(a, true), [payer]: [{ p: seat }] } };
+    return payUnless(s0, ev, ctx, a, seat, a.pay);
   },
 
   choose(s, ev, ctx, a, answer, data) {
@@ -1076,6 +1129,28 @@ const HANDLERS: Record<string, Handler> = {
     return { s, push };
   },
 };
+
+// 608.2c (engine 0.16.0): "repeat this process". `do` runs, then `__repeatNext` decides whether it runs again:
+// `times` in all, or while `while` holds / until `until` holds (checked after each pass). A pass limit keeps a
+// "repeat any number of times" from running forever (104.4b would make it a draw; here it simply stops).
+HANDLERS.repeat = (s, ev, ctx, a) => {
+  const times = a.times === undefined ? null : numberOf(s, ctx, a.times);
+  if (times !== null && times <= 0) return { s };
+  const bind: Record<string, Val> = {};
+  for (const into of Object.values((a.collect ?? {}) as Record<string, string>)) bind[into] = [];
+  return { s, bind, push: [...(a.do as Step[]), { __repeatNext: { ...a, left: times === null ? REPEAT_LIMIT - 1 : times - 1, counted: times !== null } } as unknown as Step] };
+};
+const REPEAT_LIMIT = 500;
+HANDLERS.__repeatNext = (s, ev, ctx, a) => {
+  const bind: Record<string, Val> = {};
+  for (const [from, into] of Object.entries((a.collect ?? {}) as Record<string, string>)) bind[into] = [...valRefs(ctx.vars[into]), ...valRefs(ctx.vars[from])];
+  const c2 = { ...ctx, vars: { ...ctx.vars, ...bind } };
+  if (a.left <= 0) return { s, bind };
+  if (a.while !== undefined && !test(s, c2, a.while as Json)) return { s, bind };
+  if (a.until !== undefined && test(s, c2, a.until as Json)) return { s, bind };
+  return { s, bind, push: [...(a.do as Step[]), { __repeatNext: { ...a, left: a.left - 1 } } as unknown as Step] };
+};
+BLOCK_BY_NAME.__repeatNext = { name: "__repeatNext", group: "structure", rule: "608.2c", runs: "now", core: false, fields: {} };
 
 // forEach binds its variable with an internal step; it never appears in scripts (the schema refuses it).
 HANDLERS.__bind = (s, ev, ctx, a) => ({ s, bind: a as Record<string, Val> });
@@ -1265,6 +1340,15 @@ HANDLERS.grantPermission = (s, ev, ctx, a) => {
   return { s: addEffect(s, ev, ruleEffectFrom(s, ctx, { permission }, a.duration ?? "endOfTurn")) };
 };
 
+// 702.174a-b (engine 0.16.0): the gift. The chosen opponent is in the spell's (or the permanent's) cast choices.
+HANDLERS.__gift = (s, ev, ctx, a) => {
+  const src = maybeObj(s, ctx.self) ?? pmapGet(s.lastKnown, ctx.self);
+  const seat = src?.castInfo?.gift;
+  if (seat === undefined || s.seats[seat]?.lost) return { s };
+  return { s, push: giftSteps(a.gift as string), bind: { __gift: [{ p: seat }] } };
+};
+BLOCK_BY_NAME.__gift = { name: "__gift", group: "structure", rule: "702.174", runs: "now", core: false, fields: {} };
+
 HANDLERS.__castFree = (s, ev, ctx, a) => {
   const id = a.object as ObjectId;
   if (maybeObj(s, id)?.zone !== "exile") return { s };
@@ -1330,7 +1414,7 @@ HANDLERS.enterWithCounters = (s, ev, ctx, a) =>
 
 /** The number an event is about: tokens to create, counters to put, damage, life. */
 function scaled(e: ProposedEvent, f: (n: number) => number): ProposedEvent | null {
-  if (e.kind === "tokens") return { ...e, count: f(e.count) };
+  if (e.kind === "tokens") return { ...e, count: f(e.count), ...(e.extra ? { extra: e.extra.map((g) => ({ ...g, count: f(g.count) })) } : {}) };
   if (e.kind === "counters" || e.kind === "damage" || e.kind === "gainLife") return { ...e, amount: f(e.amount) };
   return null;
 }
@@ -1340,6 +1424,34 @@ HANDLERS.multiplyCount = (s, ev, ctx, a) => editEvent(s, ctx, (e) => ({ event: s
 
 // 614.1a: "that many plus one ... instead" (Hardened Scales).
 HANDLERS.addCount = (s, ev, ctx, a) => editEvent(s, ctx, (e) => ({ event: scaled(e, (n) => Math.max(0, n + numberOf(s, ctx, a.amount))) ?? e }));
+
+// 614.1a (engine 0.16.0): "that many 4/4 Angel tokens are created instead" (Divine Visitation): the tokens that fit
+// `only` (all of them without it) become the given token, in the same numbers.
+HANDLERS.swapToken = (s, ev, ctx, a) =>
+  editEvent(s, ctx, (e) => {
+    if (e.kind !== "tokens") return null;
+    const t = tokenScript(s, ctx, a.token);
+    if (!t) return null;
+    const def = tokenDef(t);
+    return {
+      event: {
+        ...e,
+        ...(tokenFits(e.def, a.only) ? { def, name: def.faces[0].name } : {}),
+        ...(e.extra ? { extra: e.extra.map((g) => (tokenFits(g.def, a.only) ? { ...g, def } : g)) } : {}),
+      },
+    };
+  });
+
+// 614.1a (engine 0.16.0): "instead create those tokens plus [count] [token]" (Xorn, Chatterfang, Peregrin Took).
+// `count` defaults to 1; the pattern's `as: { amount }` binds how many tokens fit it ("that many").
+HANDLERS.addTokens = (s, ev, ctx, a) =>
+  editEvent(s, ctx, (e) => {
+    if (e.kind !== "tokens") return null;
+    const t = tokenScript(s, ctx, a.token);
+    const n = a.count === undefined ? 1 : Math.max(0, numberOf(s, ctx, a.count));
+    if (!t || !n) return null;
+    return { event: { ...e, extra: [...(e.extra ?? []), { def: tokenDef(t), count: n }] } };
+  });
 
 // 615: prevent some or all of the damage. A shield from a resolving spell prevents at most what it has left
 // (615.7). The amount prevented is bound as `prevented` for an effect that follows (615.5).

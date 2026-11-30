@@ -82,6 +82,12 @@ export type CastInfo = {
   /** How it was cast: "flashback", "overload", or a cost ability's name (an alternative cost, 118.9). */
   via?: string;
   kicked?: boolean;
+  /** 702.175a (engine 0.16.0): its offspring cost was paid. */
+  offspring?: boolean;
+  /** 702.174a (engine 0.16.0): the opponent chosen for its gift (the gift was promised, 702.174k). */
+  gift?: Seat;
+  /** 601.2b, 601.2f (engine 0.16.0): which of a cost ability's `choice` costs was chosen ("discard a card or pay 3 life"). */
+  costChoice?: number;
   x?: number;
   modes?: number[];
   /** 601.2h: the mana spent to cast it, by type (adamant, "if {R} was spent", converge). */
@@ -328,6 +334,8 @@ export type TurnMemory = {
   loyaltyUsed: ObjectId[];
   /** "Activate only once each turn" uses, as "objectId:ability". */
   activated: string[];
+  /** engine 0.16.0 (700.2): modes chosen this turn by abilities that can't repeat one, as "source:face:index". */
+  modesChosen?: Record<string, number[]>;
   /** Engine 0.14.0 (turn-memory.ts): what happened this turn, noted as triggers read the events. */
   /** 508.1: the creatures each player declared as attackers this turn ("if you attacked this turn", raid). */
   attackers?: Record<Seat, ObjectId[]>;
@@ -426,6 +434,8 @@ export type ReplacementInstance = {
 /** Options for moving an object to another zone. */
 export type MoveOptions = {
   controller?: Seat;
+  /** 614.1c, 122.6 (engine 0.16.0): counters it enters with ("return it to the battlefield with a +1/+1 counter on it"). */
+  counters?: Record<string, number>;
   bottom?: boolean; // library bottom instead of top
   upFace?: number;
   castInfo?: GameObject["castInfo"];
@@ -453,7 +463,9 @@ export type ProposedEvent =
   | { kind: "damage"; source: ObjectId; to: Ref; amount: number; combat: boolean }
   | { kind: "gainLife"; seat: Seat; amount: number }
   | { kind: "counters"; on: Ref; counter: string; amount: number }
-  | { kind: "tokens"; controller: Seat; count: number; tapped: boolean; name: string };
+  // engine 0.16.0: `def` is the token being made; `extra` holds other tokens a replacement adds to the same event
+  // ("those tokens plus that many 1/1 Squirrels", 614.1a), each group with its own count
+  | { kind: "tokens"; controller: Seat; count: number; tapped: boolean; name: string; def: CardDef; extra?: { def: CardDef; count: number }[] };
 
 /**
  * A replacement effect's question in the middle of an action (616.1: which effect applies first; "you may").
@@ -506,6 +518,9 @@ export type CastInProgress = {
   via?: string;
   modes?: number[];
   kicked?: boolean;
+  offspring?: boolean; // 702.175a (engine 0.16.0)
+  gift?: Seat | null; // 702.174a (engine 0.16.0): null = asked and not promised
+  costChoice?: number; // 601.2b (engine 0.16.0): the chosen one of a cost ability's `choice` costs
   x?: number;
   targets: Record<string, Ref[]>;
   divide: Record<string, number[]>;
@@ -711,7 +726,7 @@ export type Decision = {
   default?: Choice;
   hiddenFromOthers: boolean;
   /** chooseObjects / arrange / yesNo: what the choice is for. */
-  purpose?: "openingHand" | "discard" | "sacrifice" | "search" | "choose" | "scry" | "surveil" | "kicker" | "may" | "crew" | "cost" | "unless" | "cast";
+  purpose?: "openingHand" | "discard" | "sacrifice" | "search" | "choose" | "scry" | "surveil" | "kicker" | "offspring" | "gift" | "may" | "crew" | "cost" | "unless" | "cast" | "option";
   candidates?: ObjectId[];
   /** chooseTargets: every legal target (objects and players). */
   refs?: Ref[];
