@@ -11,6 +11,7 @@ import { castableFaces, FACE_DOWN } from "./cards";
 import { exertObject } from "./exert";
 import { energyOf, payEnergy } from "./monarch";
 import { castableForetold } from "./face-down";
+import { tapForManaTriggers } from "./triggers";
 import { chars, controllerOf, hasKeyword, playerAbilities, rulesInForce } from "./chars";
 import { activationForbidden, cantBeSacrificed, lifeLocked, ruleCovers, splitSecondOnStack } from "./restrictions";
 import { findPermission, grantedEscape, grantedFlashback, hasRetrace, hasFlashPermission, noteUse, permissionFor, permittedCandidates, spendsAnyColor } from "./permissions";
@@ -222,7 +223,7 @@ export function activateManaAbility(
   id: ObjectId,
   ability: number,
   color?: ManaType,
-  more: { mana?: ManaType[]; sacrifice?: ObjectId[] } = {},
+  more: { mana?: ManaType[]; sacrifice?: ObjectId[]; triggerColor?: ManaType } = {},
 ): GameState | string {
   const o = maybeObj(s0, id);
   if (!o || (o.zone !== "battlefield" && o.zone !== "hand")) return "that isn't on the battlefield";
@@ -279,6 +280,14 @@ export function activateManaAbility(
     if (tapping) tapped = more.sacrifice;
     else sacrificed = more.sacrifice;
   }
+  // 605.4a (engine 0.28.0): a triggered mana ability this sets off that adds "one mana of any color" (Fertile
+  // Ground) resolves right after it, and its controller (the one tapping) picks the color first. Auto-pay doesn't ask.
+  if (more.triggerColor === undefined && m.parts.some((p) => "tap" in p) && o.zone === "battlefield" && tapForManaTriggers(s0, id, bundle).some((t) => t.controller === seat && JSON.stringify(t.effect).includes('"anyColor"'))) {
+    const [s1, did] = nextDecisionId(s0);
+    const decision: Decision = { id: did, seat, kind: "chooseColor", prompt: "Choose a color for the additional mana", options: [], default: { color: "W" }, hiddenFromOthers: false };
+    return { ...s1, pendingDecision: decision, manaPaying: { seat, object: id, ability, ...(color ? { color } : {}), mana: bundle, resume: s0.pendingDecision, ...(more.sacrifice ? { sacrifice: more.sacrifice } : {}), triggerColor: true } };
+  }
+  if (more.triggerColor !== undefined && !["W", "U", "B", "R", "G"].includes(more.triggerColor)) return "choose one of W, U, B, R, G";
   let s = s0;
   for (const x of tapped) s = setTapped(s, ev, x, true);
   for (const p of m.parts) {
@@ -312,7 +321,7 @@ export function activateManaAbility(
     paid = { ...pool };
     for (const k of Object.keys(pool) as ManaType[]) paid[k] = pool[k] - left[k];
   }
-  s = tapPlan(s, ev, seat, [{ object: id, ability, bundle, ...(paid ? { paid } : {}) }]); // adds the mana and runs the rest
+  s = tapPlan(s, ev, seat, [{ object: id, ability, bundle, ...(paid ? { paid } : {}) }], more.triggerColor); // adds the mana and runs the rest
   // 605.3a: the permanents its cost sacrifices (after its mana is added, so one that sacrifices itself still adds it)
   for (const x of sacrificed) if (maybeObj(s, x)) [s] = sacrificeObject(s, ev, x);
   // tapPlan taps too, which is harmless when {T} was already paid; a sacrifice-only ability untaps nothing
@@ -522,6 +531,21 @@ export function activateActions(s: GameState, seat: Seat): Action[] {
   return out;
 }
 
+/** engine 0.28.0 (602.5d): "During your turn, you may activate equip abilities any time you could cast an instant" (Forge Anew). */
+function equipAnyTime(s: GameState, seat: Seat): boolean {
+  return s.turn.activeSeat === seat && rulesInForce(s).some((r) => r.rule.equipInstant === true && r.controller === seat);
+}
+
+/**
+ * engine 0.28.0 (118.9): "You may pay {0} rather than pay the equip cost of the first equip ability you activate during
+ * each of your turns" (Forge Anew): the mana part of that equip cost is {0}. Every equip activation is noted (`equip:<seat>`).
+ */
+function freeEquip(s: GameState, c: CastInProgress, o: GameObject): boolean {
+  if (!o.ability || stackActivatable(o)?.from !== "equip" || s.turn.activeSeat !== c.seat) return false;
+  if (s.turnMemory.activated.includes(`equip:${c.seat}`)) return false;
+  return rulesInForce(s).some((r) => r.rule.freeFirstEquip === true && r.controller === c.seat);
+}
+
 export function activateRefusal(s: GameState, seat: Seat, id: ObjectId, ability: number): string | null {
   const o = maybeObj(s, id);
   if (!o) return "no such object";
@@ -531,7 +555,7 @@ export function activateRefusal(s: GameState, seat: Seat, id: ObjectId, ability:
   if (controllerOf(s, id) !== seat) return "you don't control that";
   const forbidden = activationForbidden(s, id, false);
   if (forbidden) return forbidden;
-  if (a.sorcery && !sorceryTime(s, seat)) return "that can only be activated in your main phase with an empty stack";
+  if (a.sorcery && !sorceryTime(s, seat) && !(a.from === "equip" && equipAnyTime(s, seat))) return "that can only be activated in your main phase with an empty stack";
   if (a.kind === "loyalty") {
     if (s.turnMemory.loyaltyUsed.includes(id)) return "this planeswalker already used a loyalty ability this turn (606.3)";
     if ((a.loyalty ?? 0) < 0 && (o.counters.loyalty ?? 0) < -(a.loyalty ?? 0)) return "not enough loyalty";
@@ -1069,6 +1093,7 @@ function costPartsOf(s: GameState, c: CastInProgress, o: GameObject): CostPart[]
 }
 
 function manaCostOf(s: GameState, c: CastInProgress, o: GameObject, parts: CostPart[]): string {
+  if (freeEquip(s, c, o)) return "{0}";
   let cost = manaPart(parts);
   if (parseCost(cost).x) cost = costWithX(cost, c.x ?? 0);
   if (!o.ability && o.castInfo?.fromZone === "command") {
@@ -1089,9 +1114,39 @@ function manaCostOf(s: GameState, c: CastInProgress, o: GameObject, parts: CostP
   if (more > 0) cost = addGeneric(cost, more);
   const less = costReduction(s, c, o);
   if (less > 0) cost = addGeneric(cost, -less);
+  // engine 0.28.0 (601.2f): reductions of colored mana only ("cost {W}{U}{B}{R}{G} less", Morophon)
+  if (!o.ability) cost = coloredReduction(s, c, o, cost);
   // 601.2f (engine 0.15.0): "this effect can't reduce the mana in that cost to less than one mana" (Training Grounds)
   const floored = abilityReduction(s, c, o, cost);
   if (floored > 0) cost = addGeneric(cost, -floored);
+  return lifeForMana(s, c.seat, spendOnly(s, o, cost));
+}
+
+/**
+ * 106.6 (engine 0.28.0): "Spend only mana of the chosen color to activate this ability" (Throne of Eldraine): each
+ * generic mana must be paid with that color, so {3} is paid as {G}{G}{G}. (A source with no chosen color is left as it is.)
+ */
+function spendOnly(s: GameState, o: GameObject, cost: string): string {
+  const only = o.ability ? stackActivatable(o)?.spendOnly : undefined;
+  if (!only) return cost;
+  const col = only === "chosen" ? maybeObj(s, o.ability!.source)?.chosen?.color : only;
+  const p = parseCost(cost);
+  if (!p.generic || !col) return cost;
+  return addGeneric(cost, -p.generic) + `{${col}}`.repeat(p.generic);
+}
+
+/**
+ * engine 0.28.0 (K'rrik, 118.9 with 107.4f): "for each {B} in a cost, you may pay 2 life rather than pay that mana":
+ * a rule `lifeForMana: "B"` makes each plain {B} in its controller's costs payable like a Phyrexian {B/P}. Hybrid
+ * symbols aren't {B} and stay as they are.
+ */
+function lifeForMana(s: GameState, seat: Seat, cost0: string): string {
+  if (!cost0.includes("{")) return cost0;
+  let cost = cost0;
+  for (const r of rulesInForce(s)) {
+    const col = r.rule.lifeForMana;
+    if (typeof col === "string" && r.controller === seat) cost = cost.split(`{${col}}`).join(`{${col}/P}`);
+  }
   return cost;
 }
 
@@ -1179,7 +1234,7 @@ function costReduction(s: GameState, c: CastInProgress, o: GameObject): number {
       if (inst.ability.kind !== "static" || !Array.isArray(inst.ability.effects)) continue;
       for (const e of inst.ability.effects as Record<string, any>[]) {
         const r = e?.costReduction;
-        if (!r || r.abilities !== undefined) continue; // reductions for activated abilities: abilityReduction
+        if (!r || r.abilities !== undefined || r.colored !== undefined) continue; // reductions for activated abilities: abilityReduction; colored: coloredReduction
         const who = r.player ?? "you";
         if (who === "you" && c.seat !== sc.controller) continue;
         if (who === "opponents" && c.seat === sc.controller) continue;
@@ -1191,6 +1246,28 @@ function costReduction(s: GameState, c: CastInProgress, o: GameObject): number {
     }
   }
   return n;
+}
+
+/**
+ * 601.2f (engine 0.28.0): static `costReduction: { select, colored: "{W}{U}{B}{R}{G}" }`: each colored symbol of the
+ * reduction takes off one symbol of that color from the cost (a plain one first, else a hybrid or Phyrexian symbol
+ * that is partly that color); generic mana is never reduced, and a color the cost doesn't have does nothing.
+ */
+function coloredReduction(s: GameState, c: CastInProgress, o: GameObject, cost: string): string {
+  let out = cost;
+  for (const { controller, r, ctx } of staticCostEffects(s, "costReduction")) {
+    if (typeof r.colored !== "string" || !coversCaster(r.player, c.seat, controller)) continue;
+    if (r.select !== undefined && !matches(s, ctx, { o: o.id }, r.select)) continue;
+    for (const [, color] of (r.colored as string).matchAll(/\{([WUBRG])\}/g)) {
+      const syms: string[] = [...(out.match(/\{[^}]+\}/g) ?? [])];
+      let i = syms.indexOf(`{${color}}`);
+      if (i < 0) i = syms.findIndex((x) => x.includes("/") && x.slice(1, -1).split("/").includes(color));
+      if (i < 0) continue;
+      syms.splice(i, 1);
+      out = syms.join("") || "{0}";
+    }
+  }
+  return out;
 }
 
 /** A cost part whose objects are chosen as the cost is paid (601.2h): each one gets its own entry in `costPicks`. */
@@ -1554,7 +1631,7 @@ export function completeCast(s0: GameState, ev: GameEvent[], plan: ReturnType<ty
       turnMemory: {
         ...tm,
         loyaltyUsed: a.kind === "loyalty" ? [...tm.loyaltyUsed, o.ability.source] : tm.loyaltyUsed,
-        activated: a.oncePerTurn || a.boast ? [...tm.activated, `${o.ability.sourceCard}:${a.face}:${a.index}`] : tm.activated,
+        activated: [...tm.activated, ...(a.oncePerTurn || a.boast ? [`${o.ability.sourceCard}:${a.face}:${a.index}`] : []), ...(a.from === "equip" && s.turn.activeSeat === c.seat ? [`equip:${c.seat}`] : [])],
       },
     };
     ev.push({ type: "activate", seat: c.seat, object: o.id, source: o.ability.source });

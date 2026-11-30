@@ -263,8 +263,13 @@ export function untapsForOthers(s: GameState, activeSeat: Seat): ObjectId[] {
 export function attackCountRefusal(s: GameState, attacks: { attacker: ObjectId; target: Ref }[]): string {
   if (!anyRule(s, "maxAttackers")) return "";
   for (const r of rulesInForce(s)) {
-    const m = r.rule.maxAttackers as { count?: number; you?: boolean } | undefined;
+    const m = r.rule.maxAttackers as { count?: number; you?: boolean; self?: boolean } | undefined;
     if (!m) continue;
+    // engine 0.28.0 (508.1c): `self: true`: "No more than one creature can attack [this planeswalker] each combat" (The Eternal Wanderer)
+    if (m.self) {
+      if (attacks.filter((a) => "o" in a.target && a.target.o === r.source).length > (m.count ?? 0)) return `no more than ${m.count} creature${m.count === 1 ? "" : "s"} can attack that permanent each combat (508.1c)`;
+      continue;
+    }
     const n = m.you ? attacks.filter((a) => "p" in a.target && a.target.p === r.controller).length : attacks.length;
     if (n > (m.count ?? 0)) return m.you ? `no more than ${m.count} creature${m.count === 1 ? "" : "s"} can attack that player each combat (508.1c)` : `no more than ${m.count} creature${m.count === 1 ? "" : "s"} can attack each combat (508.1c)`;
   }
@@ -277,8 +282,8 @@ export function attackLimits(s: GameState): { total: number; perPlayer: Map<Seat
   const perPlayer = new Map<Seat, number>();
   if (!anyRule(s, "maxAttackers")) return { total, perPlayer };
   for (const r of rulesInForce(s)) {
-    const m = r.rule.maxAttackers as { count?: number; you?: boolean } | undefined;
-    if (!m) continue;
+    const m = r.rule.maxAttackers as { count?: number; you?: boolean; self?: boolean } | undefined;
+    if (!m || m.self) continue;
     if (m.you) perPlayer.set(r.controller, Math.min(perPlayer.get(r.controller) ?? Infinity, m.count ?? 0));
     else total = Math.min(total, m.count ?? 0);
   }

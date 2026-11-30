@@ -194,6 +194,10 @@ export type GameObject = {
   foretoldTurn?: number;
   /** 717.2b: a Class's level (a designation, not a counter, not copiable). Missing means level 1 (717.2d). */
   classLevel?: number;
+  /** 701.64b (engine 0.28.0): harnessed, a designation kept until it leaves the battlefield (not copiable). */
+  harnessed?: boolean;
+  /** 720.3b (engine 0.28.0): a solved Case, a designation kept until it leaves the battlefield (not copiable). */
+  solved?: boolean;
 };
 
 /** Values chosen for an object ("As this enters, choose a creature type"), kept until it changes zones (400.7). */
@@ -276,6 +280,8 @@ export type PlayerState = {
   lastingMana?: { mana: ManaType; amount: number; until: "turn" | "combat" }[];
   /** 702.131: the city's blessing (ascend), kept for the rest of the game (engine 0.14.0). */
   cityBlessing?: boolean;
+  /** 702.179b (engine 0.28.0): a player's speed, 1 to 4; missing means the player has no speed (0 for effects, 702.179f). */
+  speed?: number;
 };
 
 /**
@@ -364,6 +370,8 @@ export type MulliganState = {
   toBottom: Seat[];
   /** 103.6: once every hand is kept, the seats still to take opening-hand actions, in turn order (set when mulligans end). */
   openingHand?: Seat[];
+  /** 103.6a (engine 0.28.0): players who began the game with a card that says "if you do, exile a card from your hand" (Gemstone Caverns), one entry per card. */
+  openingExile?: Seat[];
   /** 103.5c: the first mulligan is free (multiplayer and Brawl). */
   freeFirst: boolean;
 };
@@ -689,7 +697,7 @@ export type GameState = {
   /** A replacement effect is asking something mid-action; answering replays the action (see ReplacementChoice). */
   replacementChoice?: ReplacementChoice | null;
   /** 605.3a: a mana ability waiting for the permanents its cost sacrifices; `resume` is the question it interrupted. */
-  manaPaying?: { seat: Seat; object: ObjectId; ability: number; color?: ManaType; mana?: ManaType[]; resume: Decision | null } | null;
+  manaPaying?: { seat: Seat; object: ObjectId; ability: number; color?: ManaType; mana?: ManaType[]; resume: Decision | null; sacrifice?: ObjectId[]; triggerColor?: true } | null;
   combat: Combat | null;
   mulligan: MulliganState | null;
   loopGuard: { seen: string[] };
@@ -825,7 +833,7 @@ export type Decision = {
   default?: Choice;
   hiddenFromOthers: boolean;
   /** chooseObjects / arrange / yesNo: what the choice is for. */
-  purpose?: "openingHand" | "discard" | "sacrifice" | "search" | "choose" | "scry" | "surveil" | "kicker" | "multikicker" | "offspring" | "bargain" | "gift" | "may" | "crew" | "cost" | "unless" | "cast" | "option";
+  purpose?: "openingHand" | "openingHandExile" | "discard" | "sacrifice" | "search" | "choose" | "scry" | "surveil" | "kicker" | "multikicker" | "offspring" | "bargain" | "gift" | "may" | "crew" | "cost" | "unless" | "cast" | "option";
   candidates?: ObjectId[];
   /** chooseTargets: every legal target (objects and players). */
   refs?: Ref[];
@@ -921,6 +929,9 @@ export type GameEvent =
   | { type: "phasedOut"; objects: ObjectId[] } // 702.26b (directly and indirectly)
   | { type: "phasedIn"; objects: ObjectId[] } // 702.26c
   | { type: "levelUp"; object: ObjectId; level: number } // 717.2a
+  | { type: "harnessed"; object: ObjectId } // 701.64a (engine 0.28.0)
+  | { type: "solved"; object: ObjectId } // 720.3a (engine 0.28.0)
+  | { type: "speed"; seat: Seat; speed: number } // 702.179 (engine 0.28.0): a player's speed became this
   | { type: "extraTurn"; seat: Seat }
   | { type: "cityBlessing"; seat: Seat } // 702.131b
   | { type: "cycled"; seat: Seat; object: ObjectId; x: number } // 702.29c: the card as it is after being discarded to a cycling cost

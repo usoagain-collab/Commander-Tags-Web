@@ -365,6 +365,17 @@ function grantsReplacementKeyword(def: CardDef): boolean {
   return v;
 }
 
+/** engine 0.28.0: a script that gives permanents a replacement ability (Caduceus: "Prevent all damage that would be dealt to this creature"). */
+const grantsAbility = new WeakMap<CardDef, boolean>();
+function grantsReplacementAbility(def: CardDef): boolean {
+  let v = grantsAbility.get(def);
+  if (v === undefined) {
+    v = /"gainAbility":[^]*"kind":"replacement"/.test(JSON.stringify(def.script ?? {}));
+    grantsAbility.set(def, v);
+  }
+  return v;
+}
+
 function candidates(s: GameState, p: ProposedEvent): Candidate[] {
   const out: Candidate[] = [];
   const subject = subjectOf(p);
@@ -372,8 +383,11 @@ function candidates(s: GameState, p: ProposedEvent): Candidate[] {
 
   // engine 0.21.0: a keyword granted to the entering object (Rhythm of the Wild's riot) counts as it enters (614.12)
   const granted = entering && s.zones.battlefield.some((id) => grantsReplacementKeyword(obj(s, id).def));
+  // engine 0.28.0 (613.1f): a replacement ability granted by a layer 6 effect works like a printed one
+  let grantedAbility: boolean | undefined;
+  const anyGranted = () => (grantedAbility ??= s.zones.battlefield.some((id) => grantsReplacementAbility(obj(s, id).def)));
   const consider = (o: GameObject, zone: ZoneName, asItEnters: boolean) => {
-    if (!mayReplace(o.def) && !(asItEnters && granted)) return;
+    if (!mayReplace(o.def) && !(asItEnters && granted) && !((asItEnters || zone === "battlefield") && anyGranted())) return;
     // On the battlefield, the abilities it has after layers (Humility can take a replacement away); elsewhere, printed.
     // As it enters (614.12), the abilities it will have there, after other permanents' effects (Blood Moon, Humility).
     const list = asItEnters

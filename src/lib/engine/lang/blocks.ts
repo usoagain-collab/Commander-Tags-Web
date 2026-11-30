@@ -95,7 +95,7 @@ export const BLOCKS: BlockDef[] = [
   // engine 0.25.0: "[it] explores" (Map tokens)
   block("explore", "cards", "701.44", "now", { ...OBJ }, { shorthand: "object", oneOf: ["object", "objects"], core: false }),
   block("revealUntil", "cards", "701.20", "now", { select: f("selector", true), count: f("number"), player: f("player"), exile: f("bool"), as: f("bind"), rest: f("bind") }),
-  block("putOnBottom", "cards", "401.4", "now", { ...OBJ, random: f("bool") }, { shorthand: "objects", oneOf: ["object", "objects"] }),
+  block("putOnBottom", "cards", "401.4", "now", { ...OBJ, random: f("bool"), order: f("bool") }, { shorthand: "objects", oneOf: ["object", "objects"] }),
 
   // ---- moving
   block(
@@ -106,7 +106,8 @@ export const BLOCKS: BlockDef[] = [
     // counters (engine 0.16.0): { kind: amount } it enters the battlefield with (614.1c)
     // attachTo (engine 0.19.0): an Aura or Equipment put onto the battlefield attached to that permanent (303.4i, 301.5e)
     // position (engine 0.26.0): "top", "bottom", or N: Nth from the top (401.7)
-    { ...OBJ, to: f("zone", true), tapped: f("bool"), faceDown: f("bool"), underControlOf: f("player"), position: f("any"), counters: f("any"), attachTo: f("objects"), ...AS },
+    // link (engine 0.28.0): the moved objects are noted on the source under this name in the same step (607.2a)
+    { ...OBJ, to: f("zone", true), tapped: f("bool"), faceDown: f("bool"), underControlOf: f("player"), position: f("any"), counters: f("any"), attachTo: f("objects"), link: f("string"), ...AS },
     { oneOf: ["object", "objects", "select"] },
   ),
   block("destroy", "moving", "701.8, 701.19c", "now", { ...OBJ, noRegenerate: f("bool"), ...AS }, { shorthand: "object", oneOf: ["object", "objects", "select"] }),
@@ -164,6 +165,10 @@ export const BLOCKS: BlockDef[] = [
   // 702.26b: "phases out" (with whatever is attached to it, 702.26g); it phases in on its controller's next untap step
   block("removeFromCombat", "state", "506.4", "now", { ...OBJ }, { shorthand: "object", oneOf: ["object", "objects", "select"], core: false }),
   block("phaseOut", "state", "702.26", "now", { ...OBJ }, { shorthand: "object", oneOf: ["object", "objects", "select"], core: false }),
+  // engine 0.28.0, 701.64a: "harness [this permanent]": it becomes harnessed (a designation, 701.64b)
+  block("harness", "state", "701.64", "now", { ...OBJ }, { shorthand: "object", oneOf: ["object", "objects"], core: false }),
+  // engine 0.28.0, 702.179c: "increase your speed by N" (a player with no speed gets N)
+  block("increaseSpeed", "game", "702.179c", "now", { amount: f("number"), player: f("player") }, { core: false }),
   block("exchangeControl", "state", "701.12", "now", { objects: f("objects", true), ...AS }),
   block("gainControl", "state", "613.1b", "now", { ...OBJ, player: f("player"), duration: f("string") }),
   block("turnFaceUp", "state", "708.8", "later", { ...OBJ }, { shorthand: "object" }),
@@ -348,6 +353,7 @@ export const ABILITY_KINDS: Record<string, AbilityKindDef> = {
       limit: f("string", false, ["oncePerTurn"]),
       if: f("condition"), // 602.5b: "Activate only if ..."
       reduce: f("number"), // 601.2f: costs this much generic mana less
+      spendOnly: f("string", false, ["W", "U", "B", "R", "G", "chosen"]), // 106.6 (engine 0.28.0): "Spend only mana of the chosen color to activate this ability"
       ...TARGETS,
     },
   },
@@ -379,7 +385,9 @@ export const ABILITY_KINDS: Record<string, AbilityKindDef> = {
 /** Fields every ability may have. */
 // level: N (717.2a) the ability exists only while its Class is level N or more; station: N (722.2a) only while
 // the permanent has N or more charge counters.
-export const ABILITY_COMMON: Record<string, Field> = { kind: f("string", true), id: f("string"), zone: f("zone"), notes: f("string"), level: f("number"), station: f("number") };
+// engine 0.28.0: infinity: true (702.186b) only while this permanent is harnessed; solved: true (702.169b-d) only while
+// this Case is solved.
+export const ABILITY_COMMON: Record<string, Field> = { kind: f("string", true), id: f("string"), zone: f("zone"), notes: f("string"), level: f("number"), station: f("number"), infinity: f("bool"), solved: f("bool") };
 
 // ---------------------------------------------------------------- keywords
 
@@ -409,7 +417,8 @@ export const KEYWORDS: Record<string, KeywordDef> = {
   hexproof: kw("702.11", "now", "opponents' spells and abilities can't target it (with `from`: only those of these colors)", { from: f("any") }),
   shroud: kw("702.18", "now", "no spell or ability can target it (702.18a)"),
   // engine 0.14.0: "if this card is in your opening hand, you may begin the game with it on the battlefield" (leylines)
-  beginOnBattlefield: kw("103.6a", "now", "once mulligans are done, its owner may put it from their opening hand onto the battlefield"),
+  // engine 0.28.0: notStarting ("and you're not the starting player"), counters ({ luck: 1 }), exileFromHand ("If you do, exile a card from your hand")
+  beginOnBattlefield: kw("103.6a", "now", "once mulligans are done, its owner may put it from their opening hand onto the battlefield", { notStarting: f("bool"), counters: f("any"), exileFromHand: f("number") }),
   // engine 0.14.0: ascend on a permanent; the condition { cityBlessing: "you" } reads the designation
   ascend: kw("702.131", "now", "while you control this and ten or more permanents, you get the city's blessing for the rest of the game (702.131b)"),
   // engine 0.14.0: "islandwalk" is { keyword: "landwalk", of: { subtype: "Island" } }, "nonbasic landwalk" of: { not: { supertype: "basic" } }
@@ -513,6 +522,9 @@ export const KEYWORDS: Record<string, KeywordDef> = {
   // engine 0.23.0: face-down cards (708)
   morph: kw("702.37", "now", "cast it face down as a 2/2 creature for {3}; turn it face up any time you have priority by paying its morph cost (a special action, 116.2b); `mega: true` for megamorph, which adds a +1/+1 counter as it turns up (702.37a-b)", { cost: f("cost", true), mega: f("bool") }),
   foretell: kw("702.143", "now", "during your turn, pay {2} and exile it from your hand face down (a special action, 116.2h); cast it after this turn for its foretell cost (702.143a)", { cost: f("cost", true) }),
+  // engine 0.28.0
+  startYourEngines: kw("702.179", "now", "its controller gets speed 1 if they have none (704.5aa); speed rises once on each of their turns when an opponent loses life, to 4 at most (702.179d)"),
+  toSolve: kw("720.3a", "now", "a Case: at the beginning of your end step, if `if` holds and it isn't solved, it becomes solved; abilities with solved: true work only then (702.169)", { if: f("condition", true) }),
   companion: kw("702.139", "now", "deck condition and the {3} special action (116.2g); the condition is checked when the deck is built, not by the engine", { condition: f("any", true) }),
 };
 

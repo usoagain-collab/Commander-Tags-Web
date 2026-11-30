@@ -20,10 +20,16 @@ export function printedAbilities(o: GameObject): ScriptAbility[] {
   return faces.flatMap((face) => (script.faces[face]?.abilities ?? []).flatMap((ability, index) => (gateOpen(o, ability) ? [{ ability, face, index }] : [])));
 }
 
-/** 717.2a, 722.2a: whether an ability gated by a class level or a station threshold exists on this object now. */
-export function gateOpen(o: { classLevel?: number; counters: Record<string, number> }, a: Ability): boolean {
+/**
+ * 717.2a, 722.2a: whether an ability gated by a class level or a station threshold exists on this object now.
+ * engine 0.28.0: `infinity` (702.186b: "As long as this permanent is harnessed, it has [ability]") and `solved`
+ * (702.169b-d: a Case's "Solved —" ability works only while it is solved).
+ */
+export function gateOpen(o: { classLevel?: number; counters: Record<string, number>; harnessed?: boolean; solved?: boolean }, a: Ability): boolean {
   if (typeof a.level === "number" && (o.classLevel ?? 1) < a.level) return false;
   if (typeof a.station === "number" && (o.counters.charge ?? 0) < a.station) return false;
+  if (a.infinity === true && !o.harnessed) return false;
+  if (a.solved === true && !o.solved) return false;
   return true;
 }
 
@@ -147,6 +153,9 @@ function manaOptions(add: Json | undefined, read?: ManaReader): ManaType[][] {
   const bundles = (colors: ManaType[], n: number) => (n === 0 && colors.length ? [[]] : [...new Set(colors)].map((c) => Array<ManaType>(n).fill(c)));
   if (typeof add === "string") return [bundleOf(add)];
   if (add && typeof add === "object" && !Array.isArray(add)) {
+    // engine 0.28.0 (605.1a): "Add {C}. If [condition], instead add one mana of any color" (Gemstone Caverns): the
+    // condition is read as the ability resolves; without a reader (nothing to read it against) either may be added
+    if ("if" in add) return read ? manaOptions(read.test(add.if) ? add.then : add.else, read) : [...manaOptions(add.then), ...manaOptions(add.else)];
     if ("anyColor" in add) return bundles(COLORS, amount(add.anyColor));
     if (Array.isArray(add.oneOf)) {
       const colors = (add.oneOf as string[]).flatMap((c) => (c === "chosen" ? (read?.chosenColor ? [read.chosenColor] : []) : [c as ManaType]));
@@ -216,6 +225,8 @@ export type Activatable = {
   if?: Json;
   /** 601.2f: the ability costs this much generic mana less to activate (channel lands). */
   reduce?: Json;
+  /** 106.6 (engine 0.28.0): only mana of this color (a letter, or "chosen": the source's chosen color) pays for it. */
+  spendOnly?: string;
   /** 717.2a: a Class's level bar: activate only while the level is one less than this. */
   levelUp?: number;
   /** engine 0.18.0: the second ability of a keyword that has two (reconfigure's unattach). */
@@ -271,6 +282,7 @@ function toActivatable(a: Ability, def: CardDef, face: number, index: number): A
       from: "activated",
       ...(a.if !== undefined ? { if: a.if } : {}),
       ...(a.reduce !== undefined ? { reduce: a.reduce } : {}),
+      ...(a.spendOnly !== undefined ? { spendOnly: a.spendOnly as string } : {}),
     };
   } else if (a.kind === "loyalty") {
     // 606.3: sorcery timing, once per turn per planeswalker; the loyalty cost is part of the cost.
@@ -525,6 +537,16 @@ function toTrigger(a: Ability, def: CardDef, face: number, index: number): Trigg
         effect: [{ may: { prompt: `Cast ${def.faces[face]?.name ?? "it"} for its miracle cost?`, do: [{ castSpell: { objects: "self", via: "miracle", optional: false } }] } }],
         zone: "hand",
         from: "miracle",
+      };
+    case "toSolve":
+      // 720.3a (engine 0.28.0): "At the beginning of your end step, if [condition] and this Case is not solved, this Case becomes solved."
+      return {
+        ...base,
+        when: { event: "beginStep", step: "end", player: "you" },
+        if: { and: [a.if as Json, { not: { solved: "self" } }] },
+        effect: [{ __solve: {} }],
+        zone: "battlefield",
+        from: "toSolve",
       };
     case "exert":
       // 701.43d (engine 0.23.0): "When you do, ...": triggers when it's exerted as it attacks (combat.ts)

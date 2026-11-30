@@ -8,6 +8,7 @@ import { phaseOut } from "../phasing";
 import { castableFaces, playableLandFaces } from "../cards";
 import { bearerCandidates, ringTempts } from "../ring";
 import { becomeMonarch, energyOf, payEnergy } from "../monarch";
+import { increaseSpeed } from "../speed";
 import { chars, controllerOf, hasKeyword, playerAbilities, rulesInForce } from "../chars";
 import { addEffect, continuousFrom, freezeExcept, type NewEffect } from "../effects";
 import { creatureTypeNamed } from "../creature-types";
@@ -526,8 +527,9 @@ export function groupRefusal(s: GameState, ctx: EvalCtx, ids: ObjectId[], group:
     if (!sets[0].some((t) => sets.every((x) => x.includes(t)))) return `those don't share a ${group.share === "landType" ? "land type" : group.share === "cardType" ? "card type" : "creature type"}`;
   }
   if (group.distinct) {
-    const keys = ids.map((id) => (group.distinct === "name" ? chars(s, id).name : String(chars(s, id).manaValue)));
-    if (new Set(keys).size !== keys.length) return group.distinct === "name" ? "each must have a different name" : "each must have a different mana value";
+    // engine 0.28.0: distinct "controller": "for each opponent, up to one target ... that player controls" (Grasp of Fate)
+    const keys = ids.map((id) => (group.distinct === "name" ? chars(s, id).name : group.distinct === "controller" ? String(chars(s, id).controller) : String(chars(s, id).manaValue)));
+    if (new Set(keys).size !== keys.length) return group.distinct === "name" ? "each must have a different name" : group.distinct === "controller" ? "each must be controlled by a different player" : "each must have a different mana value";
   }
   if (group.totalManaValue !== undefined) {
     const total = ids.reduce((n, id) => n + chars(s, id).manaValue, 0);
@@ -570,7 +572,7 @@ export function payCostNow(s0: GameState, ev: GameEvent[], seat: Seat, cost: Jso
   return s;
 }
 
-export function tapPlan(s0: GameState, ev: GameEvent[], seat: Seat, plan: PayStep[]): GameState {
+export function tapPlan(s0: GameState, ev: GameEvent[], seat: Seat, plan: PayStep[], triggerColor?: ManaType): GameState {
   let s = s0;
   for (let step of plan) {
     const c = maybeObj(s, step.object) ? chars(s, step.object) : null;
@@ -608,7 +610,8 @@ export function tapPlan(s0: GameState, ev: GameEvent[], seat: Seat, plan: PaySte
     if (m?.effect) s = runNow(s, ev, seat, step.object, m.effect);
     // 106.12a: tapping a permanent for mana with a {T} ability; 605.4a: triggered mana abilities resolve at once
     if (m && step.bundle.length > 0 && m.parts.some((p) => "tap" in p)) {
-      for (const tr of tapForManaTriggers(s, step.object, step.bundle)) s = runNow(s, ev, tr.controller, tr.source, tr.effect, tr.vars);
+      // engine 0.28.0: the color picked for "one mana of any color" goes to the tapping player's own triggers
+      for (const tr of tapForManaTriggers(s, step.object, step.bundle)) s = runNow(s, ev, tr.controller, tr.source, tr.effect, tr.vars, tr.controller === seat && triggerColor ? { color: triggerColor } : undefined);
       // engine 0.20.0, 605.1b: a "whenever ... tapped for mana" ability that targets or adds no mana uses the stack
       ev.push({ type: "tappedForMana", seat, object: step.object, mana: step.bundle });
     }
@@ -620,7 +623,7 @@ export function tapPlan(s0: GameState, ev: GameEvent[], seat: Seat, plan: PaySte
  * Runs an ability's steps at once, outside the stack (a mana ability's other effects, 605.3a). A question is
  * answered with its default; nothing waits. The resolution in progress, if any, is put back afterwards.
  */
-export function runNow(s0: GameState, ev: GameEvent[], controller: Seat, self: ObjectId, steps: Step[], vars: Record<string, Val> = {}): GameState {
+export function runNow(s0: GameState, ev: GameEvent[], controller: Seat, self: ObjectId, steps: Step[], vars: Record<string, Val> = {}, colorAnswer?: Choice): GameState {
   const outer = s0.resolving;
   let s: GameState = { ...s0, resolving: { object: self, controller, self, todo: steps.map((step): Task => ({ step })), vars, castWith: [], x: 0, divide: {}, moved: {}, waiting: null } };
   for (let guard = 0; guard < 1000; guard++) {
@@ -637,7 +640,8 @@ export function runNow(s0: GameState, ev: GameEvent[], controller: Seat, self: O
     if (typeof out === "string") throw new Error(`mana ability step refused: ${out}`);
     for (let n = 0; out.ask && n < 100; n++) {
       // a step may ask again after an answer (one color per mana, 106.1b), so keep answering with the default
-      const again: Out | string = execute(out.s, local, task.step, out.ask.decision.default as Choice, out.ask.data);
+      const answer = colorAnswer && out.ask.decision.kind === "chooseColor" ? colorAnswer : (out.ask.decision.default as Choice);
+      const again: Out | string = execute(out.s, local, task.step, answer, out.ask.data);
       if (typeof again === "string") throw new Error(`mana ability step refused its default answer: ${again}`);
       out = again;
     }
@@ -858,9 +862,15 @@ const HANDLERS: Record<string, Handler> = {
     return { s: putOnTop(s, ev, liveIds(s, objectsArg(s, ctx, a))) };
   },
 
-  putOnBottom(s0, ev, ctx, a) {
+  putOnBottom(s0, ev, ctx, a, asked) {
     let ids = liveIds(s0, objectsArg(s0, ctx, a));
     let s = s0;
+    // 401.4 (engine 0.28.0): "on the bottom of your library in any order": the owner lists them, first one on top
+    if (a.order && ids.length > 1) {
+      if (!asked) return { s, ask: { decision: decision({ seat: obj(s0, ids[0]).owner, kind: "chooseObjects", purpose: "choose", prompt: "Order the cards going to the bottom (first listed is on top)", candidates: ids, min: ids.length, max: ids.length, default: { objects: ids }, hiddenFromOthers: false }), data: null } };
+      if (!("objects" in asked) || asked.objects.length !== ids.length || new Set(asked.objects).size !== ids.length || !asked.objects.every((x) => ids.includes(x))) return "list every card going to the bottom once";
+      ids = asked.objects;
+    }
     if (a.random) {
       let rng;
       [ids, rng] = shuffled(ids, s.rng);
@@ -876,7 +886,11 @@ const HANDLERS: Record<string, Handler> = {
     const host = a.attachTo !== undefined && a.to === "battlefield" ? onField(s0, refsOf(s0, ctx, a.attachTo))[0] ?? null : undefined;
     const ids = host === undefined ? ids0 : ids0.filter((id) => auraMayEnter(s0, ctx, id, host, controller ?? obj(s0, id).owner));
     const [s1, moved] = moveAll(s0, ev, ids, a.to, { tapped: !!a.tapped, faceDown: !!a.faceDown, bottom: a.position === "bottom", ...(typeof a.position === "number" ? { fromTop: a.position } : {}), ...(controller !== undefined ? { controller } : {}), ...(a.counters ? { counters: countersArg(s0, ctx, a.counters) } : {}) });
-    const s = host === undefined || host === null ? s1 : attachOnEntry(s1, ev, moved, host);
+    let s = host === undefined || host === null ? s1 : attachOnEntry(s1, ev, moved, host);
+    // 607.2a (engine 0.28.0): `link` notes the moved objects on the source in the same step, before abilities that
+    // trigger on the move are checked ("if it wasn't put onto the battlefield with this ability", Kodama of the East Tree)
+    const src = typeof a.link === "string" ? maybeObj(s, ctx.self) : undefined;
+    if (src) s = setObj(s, { ...src, linked: { ...(src.linked ?? {}), [a.link]: [...(src.linked?.[a.link] ?? []), ...moved] } });
     return { s, bind: bindAs(a, asRefs(moved)) };
   },
 
@@ -1885,6 +1899,32 @@ HANDLERS.__setLevel = (s, ev, ctx, a) => {
   ev.push({ type: "levelUp", object: o.id, level });
   return { s: setObj(s, { ...o, classLevel: level }) };
 };
+// 701.64a (engine 0.28.0): "Harness [this permanent]": if it isn't harnessed, it becomes harnessed (only permanents can).
+HANDLERS.harness = (s0, ev, ctx, a) => {
+  let s = s0;
+  for (const id of onField(s, objectsArg(s, ctx, a))) {
+    const o = obj(s, id);
+    if (o.harnessed) continue;
+    ev.push({ type: "harnessed", object: id });
+    s = setObj(s, { ...o, harnessed: true });
+  }
+  return { s };
+};
+// 720.3a (engine 0.28.0): a Case's to-solve trigger resolving: it becomes solved (only while on the battlefield).
+HANDLERS.__solve = (s, ev, ctx) => {
+  const o = maybeObj(s, ctx.self);
+  if (!o || o.zone !== "battlefield" || o.solved) return { s };
+  ev.push({ type: "solved", object: o.id });
+  return { s: setObj(s, { ...o, solved: true }) };
+};
+BLOCK_BY_NAME.__solve = { name: "__solve", group: "structure", rule: "720.3a", runs: "now", core: false, fields: {} };
+// 702.179c-d (engine 0.28.0): "increase your speed by N" (the inherent speed trigger uses it with 1)
+HANDLERS.increaseSpeed = (s, ev, ctx, a) => {
+  const seat = seatOf(s, ctx, a.player) ?? ctx.controller;
+  return { s: increaseSpeed(s, ev, seat, a.amount === undefined ? 1 : numberOf(s, ctx, a.amount)) };
+};
+HANDLERS.__speedUp = (s, ev, ctx) => ({ s: increaseSpeed(s, ev, ctx.controller, 1) });
+BLOCK_BY_NAME.__speedUp = { name: "__speedUp", group: "structure", rule: "702.179d", runs: "now", core: false, fields: {} };
 BLOCK_BY_NAME.__setLevel = { name: "__setLevel", group: "structure", rule: "717.2a", runs: "now", core: false, fields: {} };
 for (const name of ["__cascade", "__castFree"]) BLOCK_BY_NAME[name] = { name, group: "structure", rule: "702.85a", runs: "now", core: false, fields: {} };
 

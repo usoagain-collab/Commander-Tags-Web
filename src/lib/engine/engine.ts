@@ -13,6 +13,7 @@
 // (trigger-stack.ts, 603.3), with state-based actions checked again after (117.5). Cleanup gives priority
 // when something triggers during it (514.3a).
 
+import { startEngines } from "./speed";
 import { phaseInFor } from "./phasing";
 import { sagaChapters, sagasToSacrifice } from "./saga";
 import { chars, hasKeyword, rulesInForce } from "./chars";
@@ -177,9 +178,13 @@ function stepNow(state: GameState, seat: Seat, action: Action): StepResult {
     if (action.kind !== "answer" || action.decision !== d.id) return refuse("choose what to sacrifice first (or cancel)");
     const back = { ...state, pendingDecision: mp.resume, manaPaying: null };
     if ("cancel" in action.choice) return { state: back, events: [], decision: back.pendingDecision };
-    if (!("objects" in action.choice)) return refuse("choose what to sacrifice");
-    const r = activateManaAbility(back, ev, seat, mp.object, mp.ability, mp.color, { mana: mp.mana, sacrifice: action.choice.objects });
+    // engine 0.28.0 (605.4a): the color for a triggered mana ability it set off ("adds an additional one mana of any color")
+    if (mp.triggerColor && !("color" in action.choice)) return refuse("choose a color");
+    if (!mp.triggerColor && !("objects" in action.choice)) return refuse("choose what to sacrifice");
+    const more = mp.triggerColor && "color" in action.choice ? { mana: mp.mana, sacrifice: mp.sacrifice, triggerColor: action.choice.color } : { mana: mp.mana, sacrifice: "objects" in action.choice ? action.choice.objects : undefined };
+    const r = activateManaAbility(back, ev, seat, mp.object, mp.ability, mp.color, more);
     if (typeof r === "string") return refuse(r);
+    if (r.manaPaying) return done(r);
     if (mp.resume?.kind === "payCost") return done(askPayment({ ...r, pendingDecision: null }));
     if (!mp.resume || mp.resume.kind === "priority") return done(givePriority(r, ev, seat));
     return done(r);
@@ -232,7 +237,7 @@ export const firstTurn = (ev: GameEvent[]) => (s: GameState) => {
 
 /** Answers to mulligans, combat declarations and state-based action choices. Null: not one of those. */
 function answerTurnAction(s: GameState, ev: GameEvent[], d: Decision, choice: Choice): GameState | string | null {
-  if (s.mulligan && (d.kind === "mulligan" || d.kind === "bottomCards" || d.purpose === "openingHand")) return answerMulligan(s, ev, d, choice, firstTurn(ev));
+  if (s.mulligan && (d.kind === "mulligan" || d.kind === "bottomCards" || d.purpose === "openingHand" || d.purpose === "openingHandExile")) return answerMulligan(s, ev, d, choice, firstTurn(ev));
   if (d.kind === "declareAttackers") return answerAttackers(s, ev, d, choice, priorityToActive(ev));
   if (d.kind === "declareBlockers") return answerBlockers(s, ev, d, choice, priorityToActive(ev));
   if (d.kind === "assignCombatDamage") return answerAssignment(s, ev, d, choice, priorityToActive(ev));
@@ -912,7 +917,7 @@ function warpDelayed(s: GameState, ev: GameEvent[], spell: GameObject, id: Objec
 // ---------------------------------------------------------------- state-based actions (704)
 
 export function stateBasedActions(s0: GameState, ev: GameEvent[]): GameState {
-  let s = ascend(s0, ev);
+  let s = startEngines(ascend(s0, ev), ev);
   for (let guard = 0; guard < 1000; guard++) {
     // Events of the last pass trigger before the next (each pass's events are simultaneous, 704.3).
     if (guard > 0) s = flushTriggers(s, ev);
