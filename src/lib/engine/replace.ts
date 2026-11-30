@@ -149,6 +149,7 @@ function affected(s: GameState, p: ProposedEvent): Seat {
     case "draw":
     case "gainLife":
     case "loseLife":
+    case "mill":
       return p.seat;
     case "tokens":
       return p.controller;
@@ -257,6 +258,11 @@ function matchEvent(s: GameState, ctx: EvalCtx, w: Record<string, any>, p: Propo
       // engine 0.26.0: by: who puts the counters ("if an opponent would put one or more counters", Vorinclex)
       if (w.by !== undefined && !playerIs(ctx, p.by, w.by)) return null;
       return { object: [p.on], amount: p.amount, player: [{ p: p.by }] };
+    }
+    case "mill": {
+      // engine 0.27.0 (701.17a): "If an opponent would mill one or more cards" (The Water Crystal)
+      if (p.kind !== "mill" || p.amount <= 0 || !playerIs(ctx, p.seat, w.player)) return null;
+      return { player: [{ p: p.seat }], amount: p.amount };
     }
     case "createTokens": {
       if (p.kind !== "tokens" || !playerIs(ctx, p.controller, w.controller)) return null;
@@ -723,6 +729,14 @@ export function lifeLossAfterReplacement(s0: GameState, ev: GameEvent[], seat: S
   if (amount <= 0) return [s0, 0];
   const [s, p] = replaceEvent(s0, ev, { kind: "loseLife", seat, amount });
   if (!p || p.kind !== "loseLife") return [s, 0];
+  return [s, Math.max(0, p.amount)];
+}
+
+/** 701.17a, 614.1a (engine 0.27.0): how many cards a player mills after replacement effects. */
+export function millAfterReplacement(s0: GameState, ev: GameEvent[], seat: Seat, amount: number): [GameState, number] {
+  if (amount <= 0) return [s0, 0];
+  const [s, p] = replaceEvent(s0, ev, { kind: "mill", seat, amount });
+  if (!p || p.kind !== "mill") return [s, 0];
   return [s, Math.max(0, p.amount)];
 }
 

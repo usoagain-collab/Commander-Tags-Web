@@ -19,7 +19,7 @@ import { cantBeSacrificed, cantLose, cantWin, landsPerTurn, lifeFloor, lifeLocke
 import { nextFloat, nextInt, shuffled } from "../rng";
 import { ceaseToExist, freshStatus, maybeObj, nextDecisionId, obj, setObj, setSeat, setTapped } from "../state";
 import { addRestricted } from "../spend";
-import { addShield, createTokens, destroyObject, drawCard, sacrificeObject, gainLife, lifeLossAfterReplacement, moveObject, putCounters, replaceEvent } from "../replace";
+import { addShield, createTokens, destroyObject, drawCard, sacrificeObject, gainLife, lifeLossAfterReplacement, millAfterReplacement, moveObject, putCounters, replaceEvent } from "../replace";
 import { flushTriggers, tapForManaTriggers } from "../triggers";
 import type { CardDef, ChosenValues, Choice, Decision, DelayedTrigger, GameEvent, GameObject, GameState, ManaType, NextSpell, ObjectId, PendingTrigger, ProposedEvent, ReplacementInstance, Resolution, Seat, Step as TurnStep, Task } from "../types";
 import { BLOCK_BY_NAME } from "./blocks";
@@ -134,7 +134,11 @@ export function execute(s: GameState, ev: GameEvent[], step: Step, answer: Choic
   if (def?.shorthand && (args === null || typeof args !== "object" || Array.isArray(args))) args = { [def.shorthand]: args };
   if (name === "let") {
     const bind: Record<string, Val> = {};
-    for (const [k, e] of Object.entries(args)) bind[k] = numberOf(s, { ...ctx, vars: { ...ctx.vars, ...bind } }, e as Json);
+    for (const [k, e] of Object.entries(args)) {
+      const c2 = { ...ctx, vars: { ...ctx.vars, ...bind } };
+      // engine 0.27.0: { test: <condition> } binds true or false
+      bind[k] = e && typeof e === "object" && !Array.isArray(e) && "test" in e ? test(s, c2, (e as JsonObject).test as Json) : numberOf(s, c2, e as Json);
+    }
     return { s, bind };
   }
   if (name === "targets") return { s }; // chosen while casting (601.2c)
@@ -781,7 +785,9 @@ const HANDLERS: Record<string, Handler> = {
   mill(s0, ev, ctx, a) {
     const seat = seatOf(s0, ctx, a.player);
     if (seat === null) return { s: s0 };
-    const [s, moved] = moveAll(s0, ev, topOfLibrary(s0, seat, numberOf(s0, ctx, a.amount)), "graveyard");
+    // engine 0.27.0 (701.17a, 614.1a): milling is an event replacement effects can change
+    const [s1, n] = millAfterReplacement(s0, ev, seat, numberOf(s0, ctx, a.amount));
+    const [s, moved] = moveAll(s1, ev, topOfLibrary(s1, seat, n), "graveyard");
     return { s, bind: bindAs(a, asRefs(moved)) };
   },
 
@@ -803,7 +809,10 @@ const HANDLERS: Record<string, Handler> = {
     // and decides; `searcher` names someone else ("search target opponent's library").
     const who = a.searcher !== undefined ? seatOf(s, ctx, a.searcher) ?? ctx.controller : lib;
     const zone = a.zone ?? "library";
-    const pool = (zone === "library" ? s.zones.library[lib] : zone === "graveyard" ? s.zones.graveyard[lib] : s.zones.hand[lib]) ?? [];
+    // engine 0.27.0 (614.1a, 701.23): "If an opponent would search a library, that player searches the top four cards
+    // of that library instead" (Aven Mindcensor): the searcher sees only the top N; the rest of the search is the same
+    const top = zone === "library" ? searchTopLimit(s, who) : Infinity;
+    const pool = (zone === "library" ? (top < Infinity ? topOfLibrary(s, lib, top) : s.zones.library[lib]) : zone === "graveyard" ? s.zones.graveyard[lib] : s.zones.hand[lib]) ?? [];
     const candidates = pool.filter((id) => matches(s, ctx, { o: id }, a.select));
     const max = a.count !== undefined && typeof a.count === "number" ? a.count : a.max !== undefined ? numberOf(s, ctx, a.max) : 1;
     // 701.23b: a search for cards with a stated quality may find fewer, even none.
@@ -1050,6 +1059,16 @@ const HANDLERS: Record<string, Handler> = {
 
   addCounters(s0, ev, ctx, a) {
     let s = s0;
+    // engine 0.27.0 (601.2d, 122.1): "distribute N counters among one or two targets": the amounts chosen while
+    // casting or activating, matched to each target still legal
+    if (a.divided) {
+      const divided = dividedAmounts(ctx, a.on);
+      for (const r of refsOf(s, ctx, a.on)) {
+        const k = divided.get(refKey(r)) ?? 0;
+        if (k > 0) s = putCounters(s, ev, r, a.kind, k, ctx.controller);
+      }
+      return { s };
+    }
     const n = a.amount === undefined ? 1 : numberOf(s, ctx, a.amount);
     if (n <= 0) return { s };
     for (const r of refsOf(s, ctx, a.on)) s = putCounters(s, ev, r, a.kind, n, ctx.controller);
@@ -1190,6 +1209,18 @@ const HANDLERS: Record<string, Handler> = {
 
   // ---- state
   fight(s0, ev, ctx, a) {
+    // engine 0.27.0 (701.14a, 608.2c): pairs: "each of those tokens fights a different one of those creatures":
+    // the two lists are matched one to one, in order, and each pair fights
+    if (a.pairs) {
+      let s = s0;
+      const xs = refsOf(s, ctx, a.object);
+      const ys = refsOf(s, ctx, a.with);
+      for (let i = 0; i < Math.min(xs.length, ys.length); i++) {
+        const out = HANDLERS.fight(s, ev, ctx, { object: [xs[i]], with: [ys[i]] }, undefined, null);
+        if (typeof out !== "string") s = out.s;
+      }
+      return { s };
+    }
     let s = s0;
     const x = one(refsOf(s, ctx, a.object));
     const y = one(refsOf(s, ctx, a.with));
@@ -1509,7 +1540,9 @@ HANDLERS.__forEachCollect = (s, ev, ctx, a) => {
   const bind: Record<string, Val> = {};
   for (const [from, into] of Object.entries(a.collect as Record<string, string>)) {
     const v = ctx.vars[from];
-    bind[into] = [...valRefs(ctx.vars[into]), ...(v === true ? [a.item as Ref] : valRefs(v))];
+    // engine 0.27.0: a chosen word (a creature type) is gathered as a word ("each player chooses a creature type")
+    const prev = (Array.isArray(ctx.vars[into]) ? ctx.vars[into] : []) as unknown[];
+    bind[into] = (typeof v === "string" ? [...prev, v] : [...valRefs(ctx.vars[into]), ...(v === true ? [a.item as Ref] : valRefs(v))]) as unknown as Val;
   }
   return { s, bind };
 };
@@ -1893,7 +1926,7 @@ HANDLERS.enterWithCounters = (s, ev, ctx, a) =>
 /** The number an event is about: tokens to create, counters to put, damage, life. */
 function scaled(e: ProposedEvent, f: (n: number) => number): ProposedEvent | null {
   if (e.kind === "tokens") return { ...e, count: f(e.count), ...(e.extra ? { extra: e.extra.map((g) => ({ ...g, count: f(g.count) })) } : {}) };
-  if (e.kind === "counters" || e.kind === "damage" || e.kind === "gainLife" || e.kind === "loseLife") return { ...e, amount: f(e.amount) };
+  if (e.kind === "counters" || e.kind === "damage" || e.kind === "gainLife" || e.kind === "loseLife" || e.kind === "mill") return { ...e, amount: f(e.amount) };
   return null;
 }
 
@@ -2026,6 +2059,18 @@ HANDLERS.addReplacement = (s, ev, ctx, a) => {
     }),
   };
 };
+
+/** engine 0.27.0: the fewest top cards a `searchTop` rule lets this player search (Infinity when none applies). */
+function searchTopLimit(s: GameState, seat: Seat): number {
+  let n = Infinity;
+  for (const r of rulesInForce(s)) {
+    const m = r.rule.searchTop as { players?: string; count?: number } | undefined;
+    if (m && ruleCoversSeat(m.players ?? "opponents", r.controller, seat)) n = Math.min(n, m.count ?? 0);
+  }
+  return n;
+}
+
+const ruleCoversSeat = (who: string, controller: Seat, seat: Seat) => who === "each" || (who === "you" ? seat === controller : seat !== controller);
 
 function dividedAmounts(ctx: EvalCtx & { r: Resolution }, to: Json): Map<string, number> {
   const out = new Map<string, number>();

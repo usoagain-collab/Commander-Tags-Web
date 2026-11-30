@@ -26,12 +26,12 @@ const NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 // 107.4f: Phyrexian {W/P} and hybrid Phyrexian {W/U/P} are mana symbols too
 const MANA_STRING = /^(\{([WUBRGCSX]|\d+|[WUBRG]\/[WUBRGP]|[WUBRG]\/[WUBRG]\/P|T|Q)\})+$/;
 /** Rule-change fields that name objects (restrictions.ts). */
-const RULE_OBJECT_KEYS = ["cantBeSacrificed", "cantAttack", "cantBlock", "cantAttackOrBlock", "cantBeBlocked", "doesntUntap", "blocking", "mustAttack", "goaded", "cantActivate", "untapDuringOthers"];
+const RULE_OBJECT_KEYS = ["cantBeSacrificed", "cantAttack", "cantBlock", "cantAttackOrBlock", "cantBeBlocked", "doesntUntap", "blocking", "mustAttack", "goaded", "cantActivate", "untapDuringOthers", "blockAdditional", "cantBeAttacked"];
 const COLORS_WORDS = ["white", "blue", "black", "red", "green", "W", "U", "B", "R", "G", "colorless", "multicolored", "monocolored"];
 const KIND_WORDS = ["permanent", "card", "spell", "ability", "token", "player", "nontoken"];
 const PLAYER_REL = ["you", "opponent", "notYou", "any"];
 /** Bound in every spell, activated and loyalty ability: the objects its costs used (118.3). */
-export const PAID_VARS = ["paidTapped", "paidSacrificed", "paidDiscarded", "paidExiled"];
+export const PAID_VARS = ["paidTapped", "paidSacrificed", "paidDiscarded", "paidExiled", "paidConvoked"];
 
 const EVENTS = [
   "zoneChange",
@@ -47,6 +47,7 @@ const EVENTS = [
   "createTokens",
   "putCounters",
   "lifeChange",
+  "mill", // engine 0.27.0 (701.17a): replacement effects only ("if an opponent would mill one or more cards")
   "damage",
   "tapForMana",
   "searched",
@@ -226,6 +227,7 @@ class Checker {
     for (const k of Object.keys(a)) if (!(k in allowed)) this.err(`${path}.${k}`, `unknown field "${k}" in a ${kind} ability (allowed: ${Object.keys(allowed).join(", ")})`);
     for (const [k, spec] of Object.entries(allowed)) if (spec.required && !(k in a)) this.err(path, `a ${kind} ability needs "${k}"`);
     if (kind === "triggered" && a.when !== undefined) this.eventPattern(`${path}.when`, a.when, scope);
+    if (kind === "triggered" && isObj(a.when) && a.when.event === "mill") this.err(`${path}.when.event`, '"mill" is a replacement event only (no trigger watches it yet)');
     if (kind === "replacement" && a.replaces !== undefined) this.eventPattern(`${path}.replaces`, a.replaces, scope);
     if (a.targets !== undefined) this.targets(`${path}.targets`, a.targets, scope);
     if (a.cost !== undefined) this.cost(`${path}.cost`, a.cost, scope);
@@ -326,10 +328,11 @@ class Checker {
       const from = a.from;
       const ok =
         from === "everything" ||
+        from === "outsideCommanderColors" || // engine 0.27.0 (903.4): "each color that's not in your commander's color identity"
         (Array.isArray(from) && from.every((c) => typeof c === "string" && COLORS_WORDS.includes(c))) ||
         (typeof from === "string" && /^\$[A-Za-z]\w*$/.test(from)) || // a chosen color, fixed as the effect begins (611.2c)
         isObj(from);
-      if (!ok) this.err(`${path}.from`, 'protection "from" is a list of colors, "everything", a chosen color ("$color"), or a selector');
+      if (!ok) this.err(`${path}.from`, 'protection "from" is a list of colors, "everything", a chosen color ("$color"), "outsideCommanderColors", or a selector');
       if (isObj(from)) this.selector(`${path}.from`, from, scope);
     }
     if (name === "companion" && a.condition !== undefined) this.deckCondition(`${path}.condition`, a.condition, scope);
@@ -445,6 +448,9 @@ class Checker {
     // engine 0.18.0: count limits on attackers and blockers (508.1c, 509.1b); mana kept as steps end (106.4)
     if (v.maxAttackers !== undefined && (!isObj(v.maxAttackers) || !Number.isInteger(v.maxAttackers.count) || Object.keys(v.maxAttackers).some((k) => !["count", "you"].includes(k)) || (v.maxAttackers.you !== undefined && v.maxAttackers.you !== true)))
       this.err(`${path}.maxAttackers`, "maxAttackers is { count: N, you?: true } (with you: only creatures attacking the rule's controller count)");
+    // 614.1a (engine 0.27.0): searchTop { players?, count }: those players search only the top N cards of a library
+    if (v.searchTop !== undefined && (!isObj(v.searchTop) || !Number.isInteger(v.searchTop.count) || (v.searchTop.players !== undefined && !["you", "opponents", "each"].includes(v.searchTop.players as string)) || Object.keys(v.searchTop).some((k) => !["players", "count"].includes(k))))
+      this.err(`${path}.searchTop`, 'searchTop is { players?: "you" | "opponents" | "each" (default opponents), count: N }');
     if (v.maxBlockers !== undefined && (!isObj(v.maxBlockers) || !Number.isInteger(v.maxBlockers.count) || Object.keys(v.maxBlockers).length !== 1)) this.err(`${path}.maxBlockers`, "maxBlockers is { count: N }");
     if (v.keepMana !== undefined && (!isObj(v.keepMana) || (v.keepMana.players !== undefined && !["you", "opponents", "each"].includes(v.keepMana.players as string)) || (v.keepMana.mana !== undefined && (!Array.isArray(v.keepMana.mana) || v.keepMana.mana.some((m) => !["W", "U", "B", "R", "G", "C"].includes(m as string))))))
       this.err(`${path}.keepMana`, 'keepMana is { players?: "you" | "opponents" | "each", mana?: ["R", ...] } (no mana list: every type)');
@@ -524,13 +530,18 @@ class Checker {
    */
   private costReduction(path: string, v: Json, scope: Scope, key = "costReduction") {
     if (!isObj(v)) return this.err(path, "should be { select, amount }");
-    const allowed = key === "costIncrease" ? ["select", "amount", "player", "notOnCastersTurn"] : ["select", "amount", "player", "abilities", "minOne"];
+    const allowed = key === "costIncrease" ? ["select", "amount", "player", "notOnCastersTurn", "targets", "life"] : ["select", "amount", "player", "abilities", "minOne"];
     for (const k of Object.keys(v)) if (!allowed.includes(k)) this.err(`${path}.${k}`, `unknown field "${k}" in ${key} (allowed: ${allowed.join(", ")})`);
     if (v.select !== undefined) this.selector(`${path}.select`, v.select, scope);
     if (v.abilities !== undefined) this.selector(`${path}.abilities`, v.abilities, scope);
     if (v.abilities !== undefined && v.select !== undefined) this.err(path, "select (spells) and abilities (activated abilities' sources) don't go together");
-    if (v.amount === undefined) this.err(path, `${key} needs "amount"`);
-    else this.number(`${path}.amount`, v.amount, scope);
+    // engine 0.27.0 (601.2f, 118.9): costIncrease { life, targets?, player? }: "Spells your opponents cast that target this
+    // creature cost an additional 3 life to cast" (Terror of the Peaks); targets: a selector one of its targets matches
+    if (v.targets !== undefined) this.selector(`${path}.targets`, v.targets, scope);
+    if (v.life !== undefined) this.number(`${path}.life`, v.life, scope);
+    if (v.life !== undefined && v.amount !== undefined) this.err(path, "costIncrease takes amount (mana) or life, not both");
+    else if (v.amount === undefined && v.life === undefined) this.err(path, `${key} needs "amount"`);
+    else if (v.amount !== undefined) this.number(`${path}.amount`, v.amount, scope);
     if (v.player !== undefined && !["you", "opponents", "each"].includes(v.player as string)) this.err(`${path}.player`, 'player is "you" (the default), "opponents" or "each"');
     for (const b of ["minOne", "notOnCastersTurn"]) if (v[b] !== undefined && v[b] !== true) this.err(`${path}.${b}`, `${b} is true`);
   }
@@ -574,7 +585,7 @@ class Checker {
       else if (k === "power" || k === "toughness") this.number(`${path}.${k}`, x, scope);
       else if (k === "abilities") {
         if (!Array.isArray(x)) this.err(`${path}.abilities`, "abilities is a list of abilities");
-        else x.forEach((a, i) => (isObj(a) && !("kind" in a) ? this.ability(`${path}.abilities[${i}]`, { kind: "keyword", ...a }) : this.ability(`${path}.abilities[${i}]`, a)));
+        else x.forEach((a, i) => (a === "thisAbility" ? undefined : isObj(a) && !("kind" in a) ? this.ability(`${path}.abilities[${i}]`, { kind: "keyword", ...a }) : this.ability(`${path}.abilities[${i}]`, a)));
       }
     }
   }
@@ -708,7 +719,9 @@ class Checker {
       if (!isObj(args) || Object.keys(args).length === 0) return this.err(p, "let is { name: <number expression> }");
       for (const [k, e] of Object.entries(args)) {
         if (!NAME.test(k)) this.err(`${p}.${k}`, "should be a variable name");
-        this.number(`${p}.${k}`, e, scope);
+        // engine 0.27.0: { test: <condition> } binds true or false (for forEach collect: "each player who chose fame")
+        if (isObj(e) && "test" in e && Object.keys(e).length === 1) this.condition(`${p}.${k}.test`, e.test, scope);
+        else this.number(`${p}.${k}`, e, scope);
         scope.add(k);
       }
       return;
@@ -781,7 +794,8 @@ class Checker {
       const collect = isObj(args.collect) ? args.collect : null;
       if (!collect) this.err(`${p}.collect`, 'collect is { "<variable bound in do>": "<new variable>" }');
       for (const [from, into] of Object.entries(collect ?? {})) {
-        if (!inner.has(from)) this.err(`${p}.collect.${from}`, `$${from} isn't bound in do`);
+        // engine 0.27.0: bound anywhere in do, also inside an if (a pass that doesn't bind it gathers nothing)
+        if (!inner.has(from) && !JSON.stringify(args.do).includes(`"as":"${from}"`)) this.err(`${p}.collect.${from}`, `$${from} isn't bound in do`);
         if (typeof into !== "string" || !NAME.test(into)) this.err(`${p}.collect`, "collect names a new variable (without the $)");
         else scope.add(into);
       }
@@ -912,6 +926,12 @@ class Checker {
       case "cardTypes": // 205.2a: card types among those objects (delirium)
       case "colorsAmong": // engine 0.16.0: colors among those objects
         return this.selectorOrObjects(`${path}.${k}`, arg, scope);
+      case "paidCount": {
+        // engine 0.27.0 (118.3): how many objects a spell's costs used, read from outside it ("copy this spell for each
+        // creature sacrificed this way"): { of: <spell>, kind: "paidSacrificed" | ... }
+        if (!isObj(arg) || !PAID_VARS.includes(arg.kind as string) || arg.of === undefined || Object.keys(arg).length !== 2) return this.err(`${path}.paidCount`, `paidCount is { of: <spell>, kind: ${PAID_VARS.join(" | ")} }`);
+        return this.objects(`${path}.paidCount.of`, arg.of, scope);
+      }
       case "commanderCasts": // 903.8 (engine 0.22.0): times that commander was cast from the command zone this game
         return this.objects(`${path}.${k}`, arg, scope);
       case "power":
@@ -1063,6 +1083,9 @@ class Checker {
       case "castWith":
         if (typeof arg !== "string") this.err(`${path}.castWith`, "castWith names a cast choice (overload, kicker, flashback, or a cost ability's name)");
         return;
+      case "equals": // engine 0.27.0: a word a choose bound is this word ({ equals: ["$c", "fame"] })
+        if (!Array.isArray(arg) || arg.length !== 2 || !arg.every((x) => typeof x === "string") || !(arg[0] as string).startsWith("$") || !this.ref(`${path}.equals`, arg[0] as string, scope)) this.err(`${path}.equals`, 'equals is ["$word", "word"]');
+        return;
       case "chosenOption": // engine 0.17.0, 607.2d: the source chose this word with choose { option }
         if (typeof arg !== "string") this.err(`${path}.chosenOption`, "chosenOption names one of the words of a choose { option }");
         return;
@@ -1150,6 +1173,11 @@ class Checker {
           break;
         case "player":
           if (typeof x !== "string" || !(["any", "you", "opponent", "each"].includes(x) || this.ref(p, x, scope))) this.err(p, "player is any, you, opponent, or a $player");
+          break;
+        case "castFrom":
+        case "firstCastFrom": // engine 0.27.0: and the first one its controller cast from there this turn
+          // engine 0.27.0 (601.2a): a spell cast from that zone ("spells you cast from exile have convoke")
+          this.value(p, x, { kind: "zone" }, scope);
           break;
         case "zone":
           // engine 0.22.0: "anywhere" ("your commander", wherever it is)
@@ -1334,7 +1362,8 @@ class Checker {
         for (const x of Object.keys(arg)) if (!["object", "select", "count"].includes(x)) this.err(`${path}.${k}.${x}`, `unknown field "${x}" (allowed: object, select, count)`);
         if (arg.object !== undefined) this.objects(`${path}.${k}.object`, arg.object, scope);
         if (arg.select !== undefined) this.selector(`${path}.${k}.select`, arg.select, scope);
-        if (arg.count !== undefined) this.number(`${path}.${k}.count`, arg.count, scope);
+        // engine 0.27.0: count "any": "you may sacrifice one or more creatures" (Plumb the Forbidden), chosen as it is paid
+        if (arg.count !== undefined && !(arg.count === "any" && k === "sacrifice")) this.number(`${path}.${k}.count`, arg.count, scope);
         if (arg.object === undefined && arg.select === undefined) this.err(`${path}.${k}`, `${k} needs object or select`);
         return;
       case "removeCounters":

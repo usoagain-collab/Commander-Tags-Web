@@ -281,6 +281,22 @@ export const RULES = {
   chooseCardName: "201.3",
   nthFromTop: "401.7",
   costChoicesInOrder: "601.2h",
+  // engine 0.27.0
+  convokedCreatures: "702.51a",
+  millReplacement: "701.17a",
+  dividedCounters: "601.2d",
+  protectionOutsideIdentity: "903.4",
+  blockAdditional: "509.1a",
+  blockerDividesDamage: "510.1d",
+  searchTop: "701.23",
+  flashIfTargets: "601.3b",
+  sacrificeAnyNumber: "118.3",
+  lifeAddedToCost: "601.2f",
+  castFromZone: "601.2a",
+  cantBeAttacked: "508.1b",
+  exceptThisAbility: "707.9b",
+  fightPairs: "701.14",
+  chosenWord: "607.2d",
 } as const;
 
 export type RuleKey = keyof typeof RULES;

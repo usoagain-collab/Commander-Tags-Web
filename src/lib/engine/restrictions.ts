@@ -75,6 +75,9 @@ export function restricted(s: GameState, key: RestrictionKey, id: ObjectId): boo
  * Alexios; "can't attack a player it has already attacked this turn", Port Razer). Returns a refusal, or null.
  */
 export function attackTargetForbidden(s: GameState, attacker: ObjectId, target: Ref): string | null {
+  // 508.1b (engine 0.27.0): "[this permanent] can't be attacked" (The Aetherspark while attached to a creature)
+  if (!("p" in target) && anyRule(s, "cantBeAttacked") && rulesInForce(s).some((r) => r.rule.cantBeAttacked !== undefined && ruleObjects(s, r, r.rule.cantBeAttacked).includes(target.o)))
+    return "that permanent can't be attacked (508.1b)";
   if (!anyRule(s, "defender")) return null;
   const seat = "p" in target ? target.p : controllerOf(s, target.o);
   for (const r of rulesInForce(s)) {
@@ -280,6 +283,17 @@ export function attackLimits(s: GameState): { total: number; perPlayer: Map<Seat
     else total = Math.min(total, m.count ?? 0);
   }
   return { total, perPlayer };
+}
+
+/**
+ * 509.1a (engine 0.27.0): how many attackers this creature may block: one, plus one for each `blockAdditional`
+ * rule covering it ("each creature you control can block an additional creature each combat", Brave the Sands).
+ */
+export function blocksAllowed(s: GameState, id: ObjectId): number {
+  if (!anyRule(s, "blockAdditional")) return 1;
+  let n = 1;
+  for (const r of rulesInForce(s)) if (r.rule.blockAdditional !== undefined && ruleObjects(s, r, r.rule.blockAdditional).includes(id)) n++;
+  return n;
 }
 
 /** 509.1b (engine 0.18.0): how many more creatures can block this combat, given those already blocking. */

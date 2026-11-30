@@ -140,7 +140,7 @@ function manaCostRefusal(s: GameState, id: ObjectId, parts: CostPart[], cond?: J
     }
     if ("sacrifice" in p && (p.sacrifice as any).object !== "self") {
       const spec = p.sacrifice as any;
-      if (sacrificeCandidates(s, seat, id, spec).length < (typeof spec.count === "number" ? spec.count : 1)) return "nothing to sacrifice for it";
+      if (sacrificeCandidates(s, seat, id, spec).length < (typeof spec.count === "number" ? spec.count : spec.count === "any" ? 0 : 1)) return "nothing to sacrifice for it";
     }
     // 701.17b (engine 0.19.0): a mill cost needs that many cards in the library
     if ("mill" in p && (s.zones.library[seat]?.length ?? 0) < millCount(s, seat, id, p)) return "not enough cards in your library to mill";
@@ -477,9 +477,13 @@ export function castRefusal(s: GameState, seat: Seat, id: ObjectId, face?: numbe
   const cost = parseCost(f.manaCost);
   if (cost.unsupported.length) return `not yet: costs with ${cost.unsupported.join(" ")}`;
   // 702.8a, 601.3e: "as though it had flash" (Vedalken Orrery, Borne Upon a Wind)
-  const instant = f.types.includes("Instant") || (via !== "morph" && !!faceKeyword(o, fi, "flash")) || hasFlashPermission(s, seat, id);
+  const flashKw = via !== "morph" ? faceKeyword(o, fi, "flash") : undefined;
+  const flashIf = flashKw?.ifTargets as Json | undefined;
+  const instant = f.types.includes("Instant") || (!!flashKw && flashIf === undefined) || hasFlashPermission(s, seat, id);
   // 307.1, 702.8a: sorcery timing unless it's an instant or has flash.
-  if (!instant && !sorceryTime(s, seat)) return "that can only be cast in your main phase with an empty stack";
+  // 601.3b, 601.3d (engine 0.27.0): "as though it had flash if it targets a commander": it may begin at instant
+  // timing, and then only targets that make the condition true are offered
+  if (!instant && !sorceryTime(s, seat) && flashIf === undefined) return "that can only be cast in your main phase with an empty stack";
   // engine 0.15.0, 101.2: "Each opponent can cast spells only any time they could cast a sorcery" (Teferi, Time Raveler)
   if (instant && !sorceryTime(s, seat) && rulesInForce(s).some((r) => r.rule.sorceryTimingOnly !== undefined && ruleCovers(r.rule.sorceryTimingOnly, r.controller, seat)))
     return "you can cast spells only any time you could cast a sorcery now";
@@ -591,7 +595,11 @@ export function beginCast(s1: GameState, ev: GameEvent[], seat: Seat, id: Object
     upFace: o.def.layout === "modal_dfc" ? face : 0,
     castInfo: { face, fromZone: o.zone, turn: s0.turn.number, ...(via ? { via } : {}), ...(s0.turn.activeSeat === seat && (s0.turn.step === "main1" || s0.turn.step === "main2") ? { mainPhase: true } : {}) },
   });
-  const casting: CastInProgress = { kind: "spell", object: spell, seat, cost: "", checkpoint: s1, face, targets: {}, divide: {}, ...(via ? { via } : {}), ...(found?.p.anyColor ? { anyColor: true } : {}), ...(found?.p.anyType ? { anyType: true } : {}), ...pre };
+  // 601.3b (engine 0.27.0): begun at instant timing only through "as though it had flash if it targets ...": the
+  // targets offered are the ones that make that true
+  const fk = via !== "morph" ? faceKeyword(o, face, "flash") : undefined;
+  const flashIf = fk?.ifTargets !== undefined && !chars(s0, id).types.includes("Instant") && !sorceryTime(s0, seat) && !hasFlashPermission(s0, seat, id) ? (fk.ifTargets as Json) : undefined;
+  const casting: CastInProgress = { kind: "spell", object: spell, seat, cost: "", checkpoint: s1, face, targets: {}, divide: {}, ...(flashIf !== undefined ? { flashIf } : {}), ...(via ? { via } : {}), ...(found?.p.anyColor ? { anyColor: true } : {}), ...(found?.p.anyType ? { anyType: true } : {}), ...pre };
   return nextCastStep({ ...s, casting }, ev);
 }
 
@@ -923,7 +931,9 @@ export function nextCastStep(s: GameState, ev: GameEvent[]): GameState {
   const ctx = castCtx(s, c);
   for (const spec of plan.specs) {
     if (!(spec.id in c.targets)) {
-      const refs0 = legalTargets(s, ctx, c.object, spec);
+      const refs1 = legalTargets(s, ctx, c.object, spec);
+      // 601.3b (engine 0.27.0): cast as though it had flash only if it targets a commander (Timely Ward)
+      const refs0 = c.flashIf !== undefined ? refs1.filter((r) => matches(s, ctx, r, c.flashIf)) : refs1;
       // engine 0.17.0: "target creatures that share a creature type": only ones that can be in such a group
       const refs = spec.share === "creatureType" ? sharedTypeRefs(s, refs0, Math.max(spec.min, 2)) : refs0;
       // 601.2c: a spell needs legal targets; with too few, the cast can't be made. 603.3d: a triggered
@@ -982,7 +992,7 @@ function costOptionPayable(s: GameState, c: CastInProgress, cost: Json, i: numbe
     }
     if ("sacrifice" in p && (p.sacrifice as any)?.object !== "self") {
       const spec = p.sacrifice as any;
-      const n = typeof spec?.count === "number" ? spec.count : 1;
+      const n = typeof spec?.count === "number" ? spec.count : spec?.count === "any" ? 0 : 1;
       if (s.zones.battlefield.filter((id) => chars(s, id).controller === c.seat && !cantBeSacrificed(s, id) && (!spec?.select || matches(s, ctx, { o: id }, spec.select))).length < n) return false;
     }
   }
@@ -1041,6 +1051,14 @@ function costPartsOf(s: GameState, c: CastInProgress, o: GameObject): CostPart[]
   // 702.120a (engine 0.21.0): escalate: the cost once more for each mode chosen beyond the first
   const esc = faceKeyword(o, f, "escalate");
   if (esc) for (let i = 1; i < (c.modes ?? []).length; i++) extra.push(...costParts(esc.cost as Json));
+  // 601.2f, 118.9 (engine 0.27.0): "cost an additional 3 life to cast" (Terror of the Peaks), once the targets are known
+  if (Object.values(c.targets ?? {}).some((refs) => refs.length)) {
+    for (const { controller, r, ctx } of staticCostEffects(s, "costIncrease")) {
+      if (r.life === undefined || !coversCaster(r.player, c.seat, controller) || !targetsFit(s, c, ctx, r.targets)) continue;
+      if (r.select !== undefined && !matches(s, ctx, { o: o.id }, r.select)) continue;
+      extra.push({ payLife: Math.max(0, numberOf(s, ctx, r.life)) });
+    }
+  }
   // 207.2c, 601.2f (engine 0.21.0): strive: "costs [cost] more to cast for each target beyond the first"
   const strive = faceKeyword(o, f, "strive");
   if (strive) {
@@ -1097,6 +1115,10 @@ function staticCostEffects(s: GameState, key: string): { src: ObjectId; controll
 }
 
 /** Does a static cost effect's `player` ("you", the default, "opponents" or "each") cover this caster? */
+/** engine 0.27.0: a costIncrease with `targets` applies only when one of the spell's chosen targets matches it. */
+const targetsFit = (s: GameState, c: CastInProgress, ctx: EvalCtx, sel: Json | undefined) =>
+  sel === undefined || Object.values(c.targets ?? {}).some((refs) => refs.some((r) => ("o" in r ? !!maybeObj(s, r.o) : true) && matches(s, ctx, r, sel)));
+
 const coversCaster = (who: string | undefined, caster: Seat, controller: Seat) => (who ?? "you") === "each" || ((who ?? "you") === "you" ? caster === controller : caster !== controller);
 
 /**
@@ -1109,6 +1131,7 @@ function costIncrease(s: GameState, c: CastInProgress, o: GameObject): number {
   for (const { controller, r, ctx } of staticCostEffects(s, "costIncrease")) {
     if (!coversCaster(r.player, c.seat, controller)) continue;
     if (r.notOnCastersTurn && s.turn.activeSeat === c.seat) continue;
+    if (r.life !== undefined || !targetsFit(s, c, ctx, r.targets)) continue; // life: an extra cost part (costPartsOf)
     if (r.select !== undefined && !matches(s, ctx, { o: o.id }, r.select)) continue;
     n += Math.max(0, numberOf(s, ctx, r.amount));
   }
@@ -1211,9 +1234,11 @@ function costChoice(s: GameState, c: CastInProgress, parts: CostPart[], skip = 0
       const pool = k === "discard" ? s.zones.hand[c.seat] : k === "exile" ? (spec.select?.zone === "hand" ? s.zones.hand[c.seat] : [...s.zones.graveyard[c.seat], ...s.zones.battlefield]) : s.zones.battlefield;
       const candidates = pool.filter((id) => ((k !== "sacrifice" && k !== "returnToHand") || controllerOf(s, id) === c.seat) && (k !== "sacrifice" || !cantBeSacrificed(s, id)) && matches(s, ctx, { o: id }, spec.select));
       // 107.3: "Sacrifice X Treasures", "Discard X cards": X was announced before (601.2b)
+      const free = candidates.filter((id) => !taken.includes(id));
+      // engine 0.27.0: "you may sacrifice one or more creatures": any number of them, none included
+      if (spec.count === "any") return free.length ? { kind: "chooseObjects", purpose: "cost", prompt: `Choose any number to ${k}`, candidates: free, min: 0, max: free.length, default: { objects: [] } } : "none";
       const n = typeof spec.count === "number" ? spec.count : spec.count?.x === true ? c.x ?? 0 : 1;
       if (n === 0) return "none";
-      const free = candidates.filter((id) => !taken.includes(id));
       return { kind: "chooseObjects", purpose: "cost", prompt: `Choose ${n} to ${k === "returnToHand" ? "return to hand" : k}`, candidates: free, min: n, max: n, default: { objects: free.slice(0, n) } };
     }
   }
@@ -1459,12 +1484,17 @@ function payOrRollback(s0: GameState, ev: GameEvent[], choice: Choice): GameStat
 export function completeCast(s0: GameState, ev: GameEvent[], plan: ReturnType<typeof planAutoPay> & object): GameState {
   const c = s0.casting!;
   let s = s0;
+  const convoked: Ref[] = [];
   // Mana: convoke creatures tap and pay (702.51a); other sources tap for mana.
   for (const step of plan) {
     if (step.convoke) {
       // 702.66a (engine 0.16.0): a delve card is exiled from the graveyard; a convoke creature is tapped
       if (obj(s, step.object).zone === "graveyard") [s] = moveObject(s, ev, step.object, "exile");
-      else s = setTapped(s, ev, step.object, true);
+      else {
+        s = setTapped(s, ev, step.object, true);
+        // engine 0.27.0 (702.51a, 118.3): the creatures tapped to convoke it ("each creature that convoked it")
+        if (!convoked.some((r) => "o" in r && r.o === step.object)) convoked.push({ o: step.object });
+      }
       s = setSeat(s, c.seat, { pool: { ...s.seats[c.seat].pool, [step.bundle[0]]: s.seats[c.seat].pool[step.bundle[0]] + 1 } });
     } else s = tapPlan(s, ev, c.seat, [step]);
   }
@@ -1482,6 +1512,7 @@ export function completeCast(s0: GameState, ev: GameEvent[], plan: ReturnType<ty
     ev.push({ type: "lifeLoss", seat: c.seat, amount: c.phyrexianLife });
   }
   s = payNonMana(s, ev, c);
+  if (convoked.length) s = setObj(s, { ...obj(s, c.object), paid: { ...(obj(s, c.object).paid ?? {}), paidConvoked: convoked } });
   let o = obj(s, c.object);
   o = { ...o, targets: c.targets, divide: c.divide };
   // 702.21a (ward) and other "becomes the target" triggers watch for this.
@@ -1531,7 +1562,7 @@ export function completeCast(s0: GameState, ev: GameEvent[], plan: ReturnType<ty
     const nth = (s.turnMemory.spellsCast[c.seat] ?? 0) + 1;
     const spellsCast = { ...s.turnMemory.spellsCast, [c.seat]: nth };
     const ch = chars(s, o.id);
-    const cast = { seat: c.seat, object: o.id, types: ch.types, colors: ch.colors, manaValue: ch.manaValue };
+    const cast = { seat: c.seat, object: o.id, types: ch.types, colors: ch.colors, manaValue: ch.manaValue, ...(o.castInfo?.fromZone ? { from: o.castInfo.fromZone } : {}) };
     s = { ...s, turnMemory: { ...s.turnMemory, spellsCast, casts: [...(s.turnMemory.casts ?? []), cast] } };
     // engine 0.26.0: names cast this game ("you've cast another spell named Approach of the Second Sun this game")
     const names = s.gameMemory.castNames ?? {};

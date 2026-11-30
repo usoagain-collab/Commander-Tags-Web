@@ -1,0 +1,70 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "58aec411-167d-4709-8560-793eaaed62c5",
+  "name": "Gifts Ungiven",
+  "oracleHash": "982749a903dc9884",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "spell",
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "kind": "player",
+                "player": "opponent"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "search": {
+                "player": "you",
+                "select": {
+                  "kind": "card"
+                },
+                "min": 0,
+                "max": 4,
+                "reveal": true,
+                "group": {
+                  "distinct": "name"
+                },
+                "as": "found"
+              }
+            },
+            {
+              "choose": {
+                "from": "$found",
+                "count": 2,
+                "player": "$t",
+                "prompt": "Choose two of those cards to go to the graveyard",
+                "as": "chosen"
+              }
+            },
+            {
+              "move": {
+                "objects": "$chosen",
+                "to": "graveyard"
+              }
+            },
+            {
+              "move": {
+                "objects": {
+                  "minus": [
+                    "$found",
+                    "$chosen"
+                  ]
+                },
+                "to": "hand"
+              }
+            },
+            {
+              "shuffle": "you"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

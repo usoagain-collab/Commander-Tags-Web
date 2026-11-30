@@ -11,7 +11,7 @@ import { living, maybeObj } from "../state";
 import { monarchOf } from "../monarch";
 import { attackedThisTurn, attackersThisTurn, timesAttacked } from "../turn-memory";
 import type { CardDef, Characteristics, ChosenValues, Color, GameState, ManaType, ObjectId, Seat } from "../types";
-import type { Json, Ref, Val } from "./script-types";
+import type { Json, JsonObject, Ref, Val } from "./script-types";
 
 export type EvalCtx = {
   controller: Seat;
@@ -206,7 +206,8 @@ export function matches(s: GameState, ctx: EvalCtx, ref: Ref, sel: any): boolean
         break;
       case "subtype":
         // 205.3m: "every creature type" (changeling, Omo's everything counter) counts as each one.
-        if (!lower(v).some((t) => c.subtypes.some((x) => x.toLowerCase() === t) || (!!c.allCreatureTypes && isCreatureType(t.charAt(0).toUpperCase() + t.slice(1))))) return false;
+        // engine 0.27.0: a $variable holding chosen types ("a type chosen this way", Patriarch's Bidding)
+        if (!lower(typeof v === "string" && v.startsWith("$") ? ctx.vars[v.slice(1)] : v).some((t) => c.subtypes.some((x) => x.toLowerCase() === t) || (!!c.allCreatureTypes && isCreatureType(t.charAt(0).toUpperCase() + t.slice(1))))) return false;
         break;
       case "supertype":
         if (!lower(v).some((t) => c.supertypes.some((x) => x.toLowerCase() === t))) return false;
@@ -300,6 +301,20 @@ export function matches(s: GameState, ctx: EvalCtx, ref: Ref, sel: any): boolean
         // 903.3: one of the cards designated as a commander (it stays one in every zone)
         if (!!o.isCommander !== v) return false;
         break;
+      case "castFrom":
+        // engine 0.27.0 (601.2a): a spell on the stack that was cast from that zone (a copy was never cast, 707.10)
+        if (o.zone !== "stack" || o.ability || o.castInfo?.fromZone === undefined || !zoneIn(o.castInfo.fromZone, v)) return false;
+        break;
+      case "firstCastFrom": {
+        // engine 0.27.0: "the first spell you cast from exile each turn": cast from that zone, and its controller cast
+        // no other spell from there earlier this turn (records after its own don't count)
+        if (o.zone !== "stack" || o.ability || o.castInfo?.fromZone === undefined || !zoneIn(o.castInfo.fromZone, v)) return false;
+        const casts = s.turnMemory.casts ?? [];
+        const at = casts.findIndex((r) => r.object === o.id);
+        const seat = o.controller;
+        if ((at < 0 ? casts : casts.slice(0, at)).some((r) => r.seat === seat && r.from !== undefined && zoneIn(r.from, v))) return false;
+        break;
+      }
       case "attacking": {
         // 506.4, 508.1k: an attacking creature, or (with a player relation) one attacking that player or their planeswalker
         const a = s.combat?.attackers.find((x) => x.id === ref.o);
@@ -477,6 +492,10 @@ function matchesLki(s: GameState, ctx: EvalCtx, id: ObjectId, sel: any): boolean
         break;
       case "is":
         if (!objIds(refsOf(s, ctx, v as Json)).includes(id)) return false;
+        break;
+      case "controller":
+        // engine 0.27.0 (608.2h): who controlled it as it last existed ("for each creature exiled this way, its controller")
+        if (!relation(s, ctx, c.controller, v as string)) return false;
         break;
       case "not":
         if (matchesLki(s, ctx, id, { ...(v as object), lki: true })) return false;
@@ -786,6 +805,13 @@ export function numberOf(s: GameState, ctx: EvalCtx, expr: Json | undefined): nu
       return firstChars()?.toughness ?? 0;
     case "manaValue":
       return firstChars()?.manaValue ?? 0;
+    case "paidCount": {
+      // engine 0.27.0 (118.3): how many objects that spell's costs sacrificed (discarded, ...) as it was cast
+      const a = arg as JsonObject;
+      const id = objIds(objectsOf(s, ctx, a.of as Json))[0];
+      const o = id === undefined ? undefined : maybeObj(s, id);
+      return o?.paid?.[a.kind as string]?.length ?? 0;
+    }
     case "totalPower":
       // "the total power of creatures you control" (Ghalta): negative power counts as 0 here, as a sum of costs
       return objIds(objectsOf(s, ctx, arg)).reduce((n, id) => n + Math.max(0, charsOf(s, id)?.power ?? 0), 0);
@@ -1030,6 +1056,11 @@ export function test(s: GameState, ctx: EvalCtx, cond: Json | undefined): boolea
     }
     case "castWith":
       return ctx.castWith.includes(arg);
+    case "equals": {
+      // engine 0.27.0: a chosen word bound by a choose step is this word ("each player who chose fame")
+      const [v, w] = arg as [string, string];
+      return ctx.vars[v.slice(1)] === w;
+    }
     case "chosenOption":
       // engine 0.17.0, 607.2d: the source's chosen option is this word (Sieges: "Khans" / "Dragons")
       return chosenOf(s, ctx.self)?.option === arg;
