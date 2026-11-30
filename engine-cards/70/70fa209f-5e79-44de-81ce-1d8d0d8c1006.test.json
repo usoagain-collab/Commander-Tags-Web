@@ -1,0 +1,162 @@
+{
+  "card": "70fa209f-5e79-44de-81ce-1d8d0d8c1006",
+  "name": "Cemetery Reaper",
+  "tests": [
+    {
+      "name": "Cemetery Reaper gives your other Zombies +1/+1, not itself or the opponent's",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cemetery Reaper",
+              "Zombie Thrall",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Zombie Thrall"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Zombie Thrall@0",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "chars": "Cemetery Reaper",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "chars": "Zombie Thrall@1",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2
+        }
+      ]
+    },
+    {
+      "name": "Cemetery Reaper: {2}{B}, {T}: exile Grizzly Bears from the opponent's graveyard and create a 2/2 Zombie (3/3 with the Reaper)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cemetery Reaper",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears",
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Cemetery Reaper",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Trinket"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Zombie"
+          ]
+        },
+        {
+          "chars": "Zombie",
+          "power": 3,
+          "toughness": 3,
+          "colors": [
+            "B"
+          ]
+        },
+        {
+          "tapped": "Cemetery Reaper"
+        }
+      ]
+    },
+    {
+      "name": "Cemetery Reaper: no creature card in any graveyard, the ability rolls back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cemetery Reaper",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Trinket"
+            ]
+          },
+          {
+            "graveyard": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Cemetery Reaper",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Cemetery Reaper",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        }
+      ]
+    }
+  ]
+}

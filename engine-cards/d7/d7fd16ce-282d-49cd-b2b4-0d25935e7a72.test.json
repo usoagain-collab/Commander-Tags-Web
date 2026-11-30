@@ -1,0 +1,209 @@
+{
+  "card": "d7fd16ce-282d-49cd-b2b4-0d25935e7a72",
+  "name": "Mycoloth",
+  "tests": [
+    {
+      "name": "Mycoloth devours Grizzly Bears and Savannah Lions: four +1/+1 counters, an 8/8",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mycoloth"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mycoloth"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Mycoloth",
+          "kind": "+1/+1",
+          "is": 4
+        },
+        {
+          "chars": "Mycoloth",
+          "power": 8,
+          "toughness": 8
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mycoloth devours nothing: a 4/4 with no counters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mycoloth"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mycoloth"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": []
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Mycoloth",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "chars": "Mycoloth",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mycoloth with two +1/+1 counters: your upkeep makes two 1/1 green Saprolings",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Mycoloth",
+                "counters": {
+                  "+1/+1": 2
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Saproling"
+          ],
+          "count": 3
+        },
+        {
+          "chars": "Saproling",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "G"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Saproling"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mycoloth doesn't make Saprolings at the opponent's upkeep",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Mycoloth",
+                "counters": {
+                  "+1/+1": 2
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

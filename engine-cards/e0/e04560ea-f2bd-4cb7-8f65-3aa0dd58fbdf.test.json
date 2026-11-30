@@ -1,0 +1,220 @@
+{
+  "card": "e04560ea-f2bd-4cb7-8f65-3aa0dd58fbdf",
+  "name": "Likeness Looter",
+  "tests": [
+    {
+      "name": "Likeness Looter: {T}: draw Grizzly Bears, then discard Island",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Island"
+            ],
+            "battlefield": [
+              "Likeness Looter"
+            ],
+            "library": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Likeness Looter",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Island"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Island"
+          ]
+        },
+        {
+          "tapped": "Likeness Looter"
+        }
+      ]
+    },
+    {
+      "name": "Likeness Looter: the {T} ability of a tapped Looter is refused",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Island"
+            ],
+            "battlefield": [
+              {
+                "card": "Likeness Looter",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Likeness Looter",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Likeness Looter: X=4 becomes a copy of Hill Giant from your graveyard, keeping flying and the copy ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Likeness Looter",
+              "Island",
+              "Island",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Likeness Looter",
+          "ability": 1
+        },
+        {
+          "x": 4
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Likeness Looter",
+          "name": "Hill Giant",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "keywords": "Likeness Looter",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "activations": "Likeness Looter",
+          "is": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Likeness Looter: with X=2 only a mana value 2 card (Grizzly Bears, not Hill Giant) can be targeted",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Likeness Looter",
+              "Island",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "graveyard": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Likeness Looter",
+          "ability": 1
+        },
+        {
+          "x": 2
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Savannah Lions"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Likeness Looter",
+          "power": 2,
+          "toughness": 2,
+          "name": "Grizzly Bears"
+        },
+        {
+          "keywords": "Likeness Looter",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    }
+  ]
+}

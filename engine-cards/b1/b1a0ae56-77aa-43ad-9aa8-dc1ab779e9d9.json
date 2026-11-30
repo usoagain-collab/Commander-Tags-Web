@@ -1,0 +1,97 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "b1a0ae56-77aa-43ad-9aa8-dc1ab779e9d9",
+  "name": "Silverback Elder",
+  "oracleHash": "b7f2a524bc496346",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "cast",
+            "by": "you",
+            "object": {
+              "type": "creature"
+            }
+          },
+          "modes": {
+            "count": 1,
+            "options": [
+              {
+                "text": "Destroy target artifact or enchantment.",
+                "targets": [
+                  {
+                    "id": "t",
+                    "select": {
+                      "type": [
+                        "artifact",
+                        "enchantment"
+                      ]
+                    }
+                  }
+                ],
+                "effect": [
+                  {
+                    "destroy": "$t"
+                  }
+                ]
+              },
+              {
+                "text": "Look at the top five cards of your library. You may put a land card from among them onto the battlefield tapped. Put the rest on the bottom of your library in a random order.",
+                "effect": [
+                  {
+                    "look": {
+                      "top": 5,
+                      "as": "seen"
+                    }
+                  },
+                  {
+                    "choose": {
+                      "from": "$seen",
+                      "select": {
+                        "type": "land"
+                      },
+                      "count": {
+                        "min": 0,
+                        "max": 1
+                      },
+                      "prompt": "You may put a land card from among them onto the battlefield tapped",
+                      "as": "land"
+                    }
+                  },
+                  {
+                    "move": {
+                      "objects": "$land",
+                      "to": "battlefield",
+                      "tapped": true
+                    }
+                  },
+                  {
+                    "putOnBottom": {
+                      "objects": {
+                        "minus": [
+                          "$seen",
+                          "$land"
+                        ]
+                      },
+                      "random": true
+                    }
+                  }
+                ]
+              },
+              {
+                "text": "You gain 4 life.",
+                "effect": [
+                  {
+                    "gainLife": 4
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,221 @@
+{
+  "card": "bd513d9d-5aa2-4860-bd86-8b5d9430f133",
+  "name": "Jidoor, Aristocratic Capital // Overture",
+  "tests": [
+    {
+      "name": "Jidoor (the land face) enters tapped and is a Town",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Jidoor, Aristocratic Capital // Overture"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Jidoor, Aristocratic Capital",
+          "face": 0
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Jidoor, Aristocratic Capital"
+        },
+        {
+          "chars": "Jidoor, Aristocratic Capital",
+          "name": "Jidoor, Aristocratic Capital",
+          "types": [
+            "Land"
+          ],
+          "subtypes": [
+            "Town"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Jidoor entered tapped; on the next turn it taps for {U}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Jidoor, Aristocratic Capital // Overture"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Jidoor, Aristocratic Capital",
+          "face": 0
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Jidoor, Aristocratic Capital",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1,
+            "C": 0
+          }
+        },
+        {
+          "tapped": "Jidoor, Aristocratic Capital"
+        }
+      ]
+    },
+    {
+      "name": "Overture: target opponent mills half their library rounded down (11 -> mills 5); Jidoor waits in exile and can be played as a land",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Jidoor, Aristocratic Capital // Overture"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "library": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Jidoor, Aristocratic Capital",
+          "face": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "player:1"
+              ],
+              "notChoices": [
+                "player:0"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 6,
+          "seat": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 5
+        },
+        {
+          "librarySize": 10,
+          "seat": 0
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Jidoor, Aristocratic Capital"
+          ]
+        },
+        {
+          "legal": {
+            "kind": "playLand",
+            "card": "Jidoor, Aristocratic Capital"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Overture needs {4}{U}{U}: with five Islands the cast is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Jidoor, Aristocratic Capital // Overture"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Jidoor, Aristocratic Capital",
+          "face": 1
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Jidoor, Aristocratic Capital"
+          ]
+        },
+        {
+          "librarySize": 10,
+          "seat": 1
+        }
+      ]
+    }
+  ]
+}

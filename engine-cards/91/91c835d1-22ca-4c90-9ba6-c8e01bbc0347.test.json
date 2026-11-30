@@ -1,0 +1,267 @@
+{
+  "card": "91c835d1-22ca-4c90-9ba6-c8e01bbc0347",
+  "name": "Generous Plunderer",
+  "tests": [
+    {
+      "name": "Generous Plunderer: at your upkeep you create a Treasure; then target opponent creates a tapped Treasure",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Generous Plunderer"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Treasure"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Treasure@1"
+        },
+        {
+          "tapped": "Treasure@0",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Generous Plunderer: declining makes no Treasure for anyone",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Generous Plunderer"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Treasure"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Generous Plunderer attacks: deals damage equal to the artifacts the defending player controls (2), plus 2 combat",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Generous Plunderer",
+              "Trinket"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Sol Ring",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Generous Plunderer": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                38
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "keywords": "Generous Plunderer",
+          "has": [
+            "menace"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Generous Plunderer attacks a player with no artifacts: 0 from the trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Generous Plunderer"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Generous Plunderer": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    }
+  ]
+}

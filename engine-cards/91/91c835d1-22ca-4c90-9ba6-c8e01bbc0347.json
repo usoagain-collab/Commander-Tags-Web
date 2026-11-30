@@ -1,0 +1,93 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "91c835d1-22ca-4c90-9ba6-c8e01bbc0347",
+  "name": "Generous Plunderer",
+  "oracleHash": "653bec8951622a84",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "menace"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "upkeep",
+            "turnOf": "you"
+          },
+          "effect": [
+            {
+              "may": {
+                "prompt": "Create a Treasure token?",
+                "do": [
+                  {
+                    "createToken": {
+                      "token": "Treasure"
+                    }
+                  }
+                ],
+                "as": "done"
+              }
+            },
+            {
+              "reflexive": {
+                "if": "$done",
+                "targets": [
+                  {
+                    "id": "t",
+                    "select": {
+                      "kind": "player",
+                      "player": "opponent"
+                    }
+                  }
+                ],
+                "effect": [
+                  {
+                    "createToken": {
+                      "token": "Treasure",
+                      "controller": "$t",
+                      "tapped": true
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "attacks",
+            "object": "self",
+            "as": {
+              "target": "d"
+            }
+          },
+          "effect": [
+            {
+              "forEach": {
+                "player": "$d",
+                "as": "dp",
+                "do": [
+                  {
+                    "dealDamage": {
+                      "amount": {
+                        "count": {
+                          "type": "artifact",
+                          "controller": "$dp"
+                        }
+                      },
+                      "to": "$dp"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

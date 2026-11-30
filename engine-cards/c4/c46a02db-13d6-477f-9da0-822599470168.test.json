@@ -1,0 +1,220 @@
+{
+  "card": "c46a02db-13d6-477f-9da0-822599470168",
+  "name": "Dazzling Theater // Prop Room",
+  "tests": [
+    {
+      "name": "Dazzling Theater unlocked: Hill Giant is cast with convoke (Mountain plus three tapped creatures)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dazzling Theater // Prop Room",
+              "Hill Giant",
+              "Mountain"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Elvish Scout"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Dazzling Theater"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "play": "Mountain"
+        },
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Dazzling Theater"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "tapped": "Savannah Lions"
+        },
+        {
+          "tapped": "Elvish Scout"
+        },
+        {
+          "tapped": "Mountain"
+        }
+      ]
+    },
+    {
+      "name": "Dazzling Theater gives convoke only to creature spells: Slow Thought can't be paid with creatures",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dazzling Theater // Prop Room",
+              "Slow Thought",
+              "Swamp"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Dazzling Theater"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "play": "Swamp"
+        },
+        {
+          "cast": "Slow Thought"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Slow Thought"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Prop Room unlocked: your tapped Grizzly Bears untaps during the opponent's untap step (your Plains don't)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dazzling Theater // Prop Room"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Prop Room"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Only Dazzling Theater unlocked: Prop Room's untap doesn't apply, Grizzly Bears stays tapped on the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dazzling Theater // Prop Room"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Dazzling Theater"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears"
+        }
+      ]
+    }
+  ]
+}

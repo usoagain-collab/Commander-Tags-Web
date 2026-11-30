@@ -1,0 +1,101 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "473da1b6-232b-4428-a66d-30262246b47a",
+  "name": "Emeria Shepherd",
+  "oracleHash": "26829664009898af",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "flying"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": {
+              "type": "land",
+              "controller": "you"
+            },
+            "as": {
+              "object": "land"
+            }
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "zone": "graveyard",
+                "owner": "you",
+                "kind": "card",
+                "type": [
+                  "artifact",
+                  "creature",
+                  "enchantment",
+                  "planeswalker",
+                  "battle"
+                ],
+                "not": {
+                  "type": "land"
+                }
+              }
+            }
+          ],
+          "effect": [
+            {
+              "may": {
+                "prompt": "Return target card from your graveyard to your hand?",
+                "do": [
+                  {
+                    "if": {
+                      "exists": {
+                        "is": "$land",
+                        "subtype": "Plains",
+                        "lki": true
+                      }
+                    },
+                    "then": [
+                      {
+                        "may": {
+                          "prompt": "That land is a Plains: return the card to the battlefield instead?",
+                          "do": [
+                            {
+                              "returnToBattlefield": "$t"
+                            }
+                          ],
+                          "as": "bf"
+                        }
+                      },
+                      {
+                        "if": {
+                          "not": "$bf"
+                        },
+                        "then": [
+                          {
+                            "move": {
+                              "objects": "$t",
+                              "to": "hand"
+                            }
+                          }
+                        ]
+                      }
+                    ],
+                    "else": [
+                      {
+                        "move": {
+                          "objects": "$t",
+                          "to": "hand"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

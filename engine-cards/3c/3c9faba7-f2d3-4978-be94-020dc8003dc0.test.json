@@ -1,0 +1,206 @@
+{
+  "card": "3c9faba7-f2d3-4978-be94-020dc8003dc0",
+  "name": "Intuition",
+  "tests": [
+    {
+      "name": "Intuition: you find Grizzly Bears, Hill Giant and Forest; the opponent picks Forest for your hand, the rest go to your graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Intuition"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Intuition"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears",
+            "Hill Giant",
+            "Forest"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 1
+            },
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Hill Giant",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant",
+            "Intuition"
+          ],
+          "count": 3
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Intuition with only two cards in the library: both found, the opponent picks Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Intuition"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Intuition"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "librarySize": 0
+        }
+      ]
+    },
+    {
+      "name": "Intuition targets an opponent, not yourself",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Intuition"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Intuition"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "player:1"
+              ],
+              "notChoices": [
+                "player:0"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": []
+    }
+  ]
+}

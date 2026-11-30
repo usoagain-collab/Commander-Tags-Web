@@ -1,0 +1,190 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "f8966fd5-2926-4ba0-b7d6-cfea40cd4e05",
+  "name": "Earthbender Ascension",
+  "oracleHash": "9457a2bed073f8e6",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": "self"
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "land",
+                "controller": "you"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "continuous": {
+                "affects": "$t",
+                "do": {
+                  "addTypes": [
+                    "creature"
+                  ],
+                  "setBasePT": [
+                    0,
+                    0
+                  ],
+                  "gainAbility": [
+                    {
+                      "keyword": "haste"
+                    }
+                  ]
+                },
+                "duration": "forever"
+              }
+            },
+            {
+              "addCounters": {
+                "kind": "+1/+1",
+                "amount": 2,
+                "on": "$t"
+              }
+            },
+            {
+              "delayed": {
+                "when": {
+                  "event": "zoneChange",
+                  "from": "battlefield",
+                  "to": "graveyard",
+                  "object": {
+                    "is": "$t"
+                  }
+                },
+                "effect": [
+                  {
+                    "returnToBattlefield": {
+                      "object": {
+                        "follow": "$t",
+                        "to": "graveyard"
+                      },
+                      "tapped": true
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "delayed": {
+                "when": {
+                  "event": "zoneChange",
+                  "from": "battlefield",
+                  "to": "exile",
+                  "object": {
+                    "is": "$t"
+                  }
+                },
+                "effect": [
+                  {
+                    "returnToBattlefield": {
+                      "object": {
+                        "follow": "$t",
+                        "to": "exile"
+                      },
+                      "tapped": true
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "search": {
+                "select": {
+                  "type": "land",
+                  "supertype": "basic"
+                },
+                "max": 1,
+                "as": "found"
+              }
+            },
+            {
+              "move": {
+                "objects": "$found",
+                "to": "battlefield",
+                "tapped": true
+              }
+            },
+            {
+              "shuffle": "you"
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": {
+              "type": "land",
+              "controller": "you"
+            }
+          },
+          "effect": [
+            {
+              "addCounters": {
+                "kind": "quest",
+                "amount": 1,
+                "on": "self"
+              }
+            },
+            {
+              "reflexive": {
+                "if": {
+                  "compare": [
+                    {
+                      "counters": {
+                        "on": "self",
+                        "kind": "quest"
+                      }
+                    },
+                    ">=",
+                    4
+                  ]
+                },
+                "targets": [
+                  {
+                    "id": "c",
+                    "select": {
+                      "type": "creature",
+                      "controller": "you"
+                    }
+                  }
+                ],
+                "effect": [
+                  {
+                    "addCounters": {
+                      "kind": "+1/+1",
+                      "amount": 1,
+                      "on": "$c"
+                    }
+                  },
+                  {
+                    "continuous": {
+                      "affects": "$c",
+                      "do": {
+                        "gainAbility": [
+                          {
+                            "keyword": "trample"
+                          }
+                        ]
+                      },
+                      "duration": "endOfTurn"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": "Earthbend 2 is written out from its reminder text (as in Ba Sing Se): the target land becomes a 0/0 creature with haste that's still a land, gets two +1/+1 counters, and returns tapped when it dies or is exiled."
+}

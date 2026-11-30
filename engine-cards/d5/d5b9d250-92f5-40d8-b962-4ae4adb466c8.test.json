@@ -1,0 +1,176 @@
+{
+  "card": "d5b9d250-92f5-40d8-b962-4ae4adb466c8",
+  "name": "Flicker of Fate",
+  "tests": [
+    {
+      "name": "Flicker of Fate: your tapped Grizzly Bears with a +1/+1 counter returns untapped with no counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Flicker of Fate"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true,
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Flicker of Fate"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Flicker of Fate: the opponent's Hill Giant returns under its owner's control",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Flicker of Fate"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Flicker of Fate"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "controller": 1
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Flicker of Fate targets a creature or enchantment (Charm Bauble), not an artifact or land",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Flicker of Fate"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Charm Bauble",
+              "Trinket",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Flicker of Fate"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Charm Bauble",
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Trinket",
+                "Plains"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

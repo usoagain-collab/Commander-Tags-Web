@@ -1,0 +1,260 @@
+{
+  "card": "63a19c7c-49d7-4b75-aac8-d0ff36c45fb8",
+  "name": "Sowing Mycospawn",
+  "tests": [
+    {
+      "name": "Sowing Mycospawn unkicked: the cast trigger puts a land card (Plains) from the library onto the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sowing Mycospawn"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Plains",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sowing Mycospawn"
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo",
+              "purpose": "kicker"
+            }
+          ]
+        },
+        {
+          "yes": false
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Plains",
+                "Island"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Sowing Mycospawn",
+            "Plains"
+          ]
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Island"
+          ]
+        },
+        {
+          "event": "shuffle"
+        },
+        {
+          "chars": "Sowing Mycospawn",
+          "colors": []
+        }
+      ]
+    },
+    {
+      "name": "Sowing Mycospawn kicked with {1}{C} (Sol Ring): also exiles target land (the opponent's Island)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sowing Mycospawn"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Sol Ring"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sowing Mycospawn"
+        },
+        {
+          "yes": true
+        },
+        {
+          "default": true
+        },
+        {
+          "targets": [
+            "Island@1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 3
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Island"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Sowing Mycospawn",
+            "Plains"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Sowing Mycospawn: the kicker needs {C}; six Forests can't pay it (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sowing Mycospawn"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sowing Mycospawn"
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Sowing Mycospawn"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Island"
+          ]
+        }
+      ]
+    }
+  ]
+}

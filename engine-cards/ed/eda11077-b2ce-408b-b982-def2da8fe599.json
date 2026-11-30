@@ -1,0 +1,157 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "eda11077-b2ce-408b-b982-def2da8fe599",
+  "name": "Ojer Kaslem, Deepest Growth // Temple of Cultivation",
+  "oracleHash": "a06581aaf00c0616",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "trample"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "damage",
+            "combat": true,
+            "source": "self",
+            "to": {
+              "kind": "player"
+            },
+            "as": {
+              "amount": "n"
+            }
+          },
+          "effect": [
+            {
+              "reveal": {
+                "top": "$n",
+                "as": "seen"
+              }
+            },
+            {
+              "choose": {
+                "from": "$seen",
+                "select": {
+                  "type": "creature"
+                },
+                "count": {
+                  "min": 0,
+                  "max": 1
+                },
+                "prompt": "Put a creature card onto the battlefield?",
+                "as": "c"
+              }
+            },
+            {
+              "choose": {
+                "from": {
+                  "minus": [
+                    "$seen",
+                    "$c"
+                  ]
+                },
+                "select": {
+                  "type": "land"
+                },
+                "count": {
+                  "min": 0,
+                  "max": 1
+                },
+                "prompt": "Put a land card onto the battlefield?",
+                "as": "l"
+              }
+            },
+            {
+              "move": {
+                "objects": {
+                  "union": [
+                    "$c",
+                    "$l"
+                  ]
+                },
+                "to": "battlefield"
+              }
+            },
+            {
+              "putOnBottom": {
+                "objects": {
+                  "minus": [
+                    "$seen",
+                    {
+                      "union": [
+                        "$c",
+                        "$l"
+                      ]
+                    }
+                  ]
+                },
+                "random": true
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "dies",
+            "object": "self",
+            "as": {
+              "object": "o"
+            }
+          },
+          "effect": [
+            {
+              "returnToBattlefield": {
+                "object": {
+                  "follow": "$o",
+                  "to": "graveyard"
+                },
+                "tapped": true,
+                "transformed": true,
+                "underControlOf": {
+                  "ownerOf": "$o"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "abilities": [
+        {
+          "kind": "mana",
+          "cost": "tap",
+          "add": "{G}"
+        },
+        {
+          "kind": "activated",
+          "cost": [
+            "{2}{G}",
+            "tap"
+          ],
+          "timing": "sorcery",
+          "if": {
+            "compare": [
+              {
+                "count": {
+                  "kind": "permanent",
+                  "controller": "you"
+                }
+              },
+              ">=",
+              10
+            ]
+          },
+          "effect": [
+            {
+              "transform": "self"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

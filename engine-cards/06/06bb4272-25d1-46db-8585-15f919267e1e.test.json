@@ -1,0 +1,211 @@
+{
+  "card": "06bb4272-25d1-46db-8585-15f919267e1e",
+  "name": "One with the Multiverse",
+  "tests": [
+    {
+      "name": "One with the Multiverse: play a Forest from the top of your library",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "One with the Multiverse"
+            ],
+            "library": [
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "top": [
+            "Island"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "One with the Multiverse: Hill Giant cast from the top for free; a second free spell the same turn isn't offered",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "One with the Multiverse"
+            ],
+            "library": [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Hill Giant",
+                "via": "free"
+              }
+            }
+          ]
+        },
+        {
+          "cast": "Hill Giant",
+          "via": "free"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Grizzly Bears",
+                "via": "free"
+              },
+              "is": false
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "top": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "One with the Multiverse: Big Colossus cast free from hand, then Grizzly Bears cast from the top paying {1}{G}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Big Colossus"
+            ],
+            "battlefield": [
+              "One with the Multiverse",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Big Colossus",
+          "via": "free"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Forest",
+              "is": false
+            }
+          ]
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Big Colossus",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Forest"
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "One with the Multiverse: no free cast during the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "One with the Multiverse",
+              "Island"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "check": [
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Quick Thought",
+                "via": "free"
+              },
+              "is": false
+            },
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Quick Thought"
+              }
+            }
+          ]
+        }
+      ],
+      "expect": []
+    }
+  ]
+}

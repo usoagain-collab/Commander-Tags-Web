@@ -1,0 +1,194 @@
+{
+  "card": "ffc95093-24a2-4616-a44a-24788e8df9c8",
+  "name": "Trinket Mage",
+  "tests": [
+    {
+      "name": "Trinket Mage enters: search for an artifact card with mana value 1 or less (Sol Ring, Trinket or Ornithopter; not Big Colossus)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket Mage"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Sol Ring",
+              "Big Colossus",
+              "Trinket",
+              "Ornithopter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trinket Mage"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "search"
+            },
+            {
+              "choices": [
+                "Sol Ring",
+                "Trinket",
+                "Ornithopter"
+              ],
+              "notChoices": [
+                "Big Colossus",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Sol Ring"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Sol Ring"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 4
+        },
+        {
+          "event": "reveal"
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Trinket Mage: no artifact with mana value 1 or less, the search finds nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket Mage"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Big Colossus",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trinket Mage"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Trinket Mage: declining the search leaves the library unshuffled",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket Mage"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Trinket",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trinket Mage"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "noEvent": "shuffle"
+        },
+        {
+          "top": [
+            "Grizzly Bears",
+            "Trinket",
+            "Island"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,281 @@
+{
+  "card": "32af5f7b-a970-484a-9aff-226749551d32",
+  "name": "Thousand Moons Smithy // Barracks of the Thousand",
+  "tests": [
+    {
+      "name": "Thousand Moons Smithy enters: a white Gnome Soldier artifact creature token, 4/4 with Smithy, Trinket, Grizzly Bears and itself",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Thousand Moons Smithy"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Trinket",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Thousand Moons Smithy"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Gnome Soldier",
+          "power": 4,
+          "toughness": 4,
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "colors": [
+            "W"
+          ]
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "Thousand Moons Smithy: at your next first main phase tap five artifacts/creatures and it transforms into Barracks of the Thousand, which taps for {W}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Thousand Moons Smithy"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Trinket",
+              "Trinket",
+              "Trinket",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Thousand Moons Smithy"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "choose": [
+            "Trinket",
+            "Trinket",
+            "Trinket",
+            "Trinket",
+            "Gnome Soldier"
+          ]
+        },
+        {
+          "check": [
+            {
+              "face": "Thousand Moons Smithy",
+              "is": 1
+            },
+            {
+              "chars": "Thousand Moons Smithy",
+              "name": "Barracks of the Thousand",
+              "types": [
+                "Artifact",
+                "Land"
+              ],
+              "notTypes": [
+                "Creature"
+              ]
+            },
+            {
+              "tapped": "Trinket"
+            },
+            {
+              "tapped": "Gnome Soldier"
+            }
+          ]
+        },
+        {
+          "mana": "Thousand Moons Smithy"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "W": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Barracks of the Thousand: Grizzly Bears cast with its {W} creates a Gnome Soldier, 3/3 with Barracks, Bears and itself",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              {
+                "card": "Thousand Moons Smithy",
+                "face": 1
+              },
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Thousand Moons Smithy"
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Gnome Soldier",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Gnome Soldier"
+          ]
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "Barracks of the Thousand: Grizzly Bears cast with two Forests' mana makes no token",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              {
+                "card": "Thousand Moons Smithy",
+                "face": 1
+              },
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Forest"
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "noEvent": "tokenCreated"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,347 @@
+{
+  "card": "0efb0d7e-dea0-4817-a243-15066e9ef333",
+  "name": "Grist, the Hunger Tide",
+  "tests": [
+    {
+      "name": "Grist +1: a 1/1 black and green Insect token, mill an Island (not an Insect), loyalty 4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grist, the Hunger Tide"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Grist, the Hunger Tide",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grist, the Hunger Tide",
+          "kind": "loyalty",
+          "is": 4
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Insect"
+          ],
+          "count": 2
+        },
+        {
+          "chars": "Insect",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "B",
+            "G"
+          ],
+          "subtypes": [
+            "Insect"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Island"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 9
+        }
+      ]
+    },
+    {
+      "name": "Grist +1 mills a second Grist (an Insect card off the battlefield): a loyalty counter and the process repeats, two Insects, loyalty 5",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grist, the Hunger Tide"
+            ],
+            "library": [
+              "Grist, the Hunger Tide",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Grist, the Hunger Tide",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grist, the Hunger Tide",
+          "kind": "loyalty",
+          "is": 5
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grist, the Hunger Tide",
+            "Island"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 4
+        },
+        {
+          "chars": "Grist, the Hunger Tide@0",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Grist −2: sacrifice Grizzly Bears, and the reflexive trigger destroys seat 1's Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grist, the Hunger Tide",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Grist, the Hunger Tide",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "counters": "Grist, the Hunger Tide",
+          "kind": "loyalty",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Grist −2: declining to sacrifice destroys nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grist, the Hunger Tide",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Grist, the Hunger Tide",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Grist, the Hunger Tide",
+          "kind": "loyalty",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Grist −5 from 6 loyalty: each opponent loses 2 (Grizzly Bears and Hill Giant are creature cards; Island and Quick Thought aren't)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Grist, the Hunger Tide",
+                "counters": {
+                  "loyalty": 6
+                }
+              }
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Island",
+              "Quick Thought"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Grist, the Hunger Tide",
+          "ability": 2
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38,
+            38
+          ]
+        },
+        {
+          "counters": "Grist, the Hunger Tide",
+          "kind": "loyalty",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Grist −5 from exactly 5 loyalty: Grist goes to the graveyard first and counts itself as a creature card (3)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Grist, the Hunger Tide",
+                "counters": {
+                  "loyalty": 5
+                }
+              }
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Grist, the Hunger Tide",
+          "ability": 2
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Grist, the Hunger Tide"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "chars": "Grist, the Hunger Tide",
+          "types": [
+            "Creature",
+            "Planeswalker"
+          ],
+          "subtypes": [
+            "Insect"
+          ]
+        }
+      ]
+    }
+  ]
+}

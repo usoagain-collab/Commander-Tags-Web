@@ -1,0 +1,79 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "822ef47e-3f1b-40a6-8c5c-fea3d7deba5b",
+  "name": "Single Combat",
+  "oracleHash": "a791061f6135f58f",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "spell",
+          "effect": [
+            {
+              "forEach": {
+                "player": "each",
+                "as": "p",
+                "collect": {
+                  "k": "kept"
+                },
+                "do": [
+                  {
+                    "choose": {
+                      "select": {
+                        "type": [
+                          "creature",
+                          "planeswalker"
+                        ],
+                        "controller": "$p"
+                      },
+                      "count": 1,
+                      "player": "$p",
+                      "prompt": "Choose a creature or planeswalker to keep",
+                      "as": "k"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "sacrifice": {
+                "players": "each",
+                "select": {
+                  "type": [
+                    "creature",
+                    "planeswalker"
+                  ],
+                  "not": {
+                    "is": "$kept"
+                  }
+                },
+                "count": {
+                  "count": {
+                    "type": [
+                      "creature",
+                      "planeswalker"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "ruleEffect": {
+                "cantCast": {
+                  "players": "each",
+                  "select": {
+                    "type": [
+                      "creature",
+                      "planeswalker"
+                    ]
+                  }
+                },
+                "duration": "untilEndOfYourNextTurn"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

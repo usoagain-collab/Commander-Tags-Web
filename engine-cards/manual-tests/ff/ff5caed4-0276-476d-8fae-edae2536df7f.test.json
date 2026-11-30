@@ -1,0 +1,290 @@
+{
+  "card": "ff5caed4-0276-476d-8fae-edae2536df7f",
+  "name": "Archangel of Tithes",
+  "tests": [
+    {
+      "name": "Archangel of Tithes untapped: Grizzly Bears attacking you costs {1}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Archangel of Tithes"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "check": [
+            {
+              "tapped": "Forest@1"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            38,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Archangel of Tithes untapped: with no mana, Grizzly Bears can't attack you",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Archangel of Tithes"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {
+              "Grizzly Bears": "player:0"
+            }
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Archangel of Tithes tapped: attacking you is free",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Archangel of Tithes",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            38,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Archangel of Tithes attacking: Tall Spider can't block without paying {1}; with a Forest it blocks and the Forest pays",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Archangel of Tithes"
+            ]
+          },
+          {
+            "battlefield": [
+              "Tall Spider",
+              {
+                "card": "Forest",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Archangel of Tithes": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Tall Spider",
+                "Archangel of Tithes"
+              ]
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Archangel of Tithes attacking: Tall Spider blocks by paying {1} from a Forest",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Archangel of Tithes"
+            ]
+          },
+          {
+            "battlefield": [
+              "Tall Spider",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Archangel of Tithes": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Tall Spider",
+              "Archangel of Tithes"
+            ]
+          ]
+        },
+        {
+          "check": [
+            {
+              "tapped": "Forest@1"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Tall Spider"
+          ]
+        },
+        {
+          "damage": "Archangel of Tithes",
+          "is": 1
+        }
+      ]
+    }
+  ]
+}

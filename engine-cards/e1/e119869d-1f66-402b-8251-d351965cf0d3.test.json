@@ -1,0 +1,144 @@
+{
+  "card": "e119869d-1f66-402b-8251-d351965cf0d3",
+  "name": "Paradise Druid",
+  "tests": [
+    {
+      "name": "Paradise Druid taps for one mana of any color",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Paradise Druid"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Paradise Druid",
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "tapped": "Paradise Druid"
+        }
+      ]
+    },
+    {
+      "name": "Paradise Druid untapped has hexproof: the opponent's Lightning Bolt can't target it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Paradise Druid",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt",
+          "seat": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Paradise Druid"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Paradise Druid",
+          "has": [
+            "hexproof"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Paradise Druid tapped loses hexproof: the opponent's Lightning Bolt kills it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Paradise Druid",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Paradise Druid",
+              "lacks": [
+                "hexproof"
+              ]
+            }
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Paradise Druid"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Paradise Druid"
+          ]
+        }
+      ]
+    }
+  ]
+}

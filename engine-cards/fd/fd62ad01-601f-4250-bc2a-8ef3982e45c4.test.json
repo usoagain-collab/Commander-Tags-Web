@@ -1,0 +1,211 @@
+{
+  "card": "fd62ad01-601f-4250-bc2a-8ef3982e45c4",
+  "name": "Diregraf Colossus",
+  "tests": [
+    {
+      "name": "Diregraf Colossus enters with a +1/+1 counter per Zombie card in your graveyard (2), not the opponent's",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Diregraf Colossus"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Zombie Thrall",
+              "Zombie Thrall",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "graveyard": [
+              "Zombie Thrall"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Diregraf Colossus"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Diregraf Colossus",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Diregraf Colossus",
+          "power": 4,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "Diregraf Colossus with no Zombie cards in your graveyard is a 2/2 with no counters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Diregraf Colossus"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Diregraf Colossus"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Diregraf Colossus",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "chars": "Diregraf Colossus",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Diregraf Colossus: casting a Zombie spell (Zombie Thrall) creates a tapped 2/2 black Zombie token",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Zombie Thrall"
+            ],
+            "battlefield": [
+              "Diregraf Colossus",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Zombie Thrall"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "stack",
+              "has": [
+                "Zombie Thrall"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Zombie",
+            "Zombie Thrall"
+          ]
+        },
+        {
+          "tapped": "Zombie"
+        },
+        {
+          "chars": "Zombie",
+          "power": 2,
+          "toughness": 2,
+          "colors": [
+            "B"
+          ],
+          "subtypes": [
+            "Zombie"
+          ]
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "Diregraf Colossus: a non-Zombie spell (Grizzly Bears) makes no token",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Diregraf Colossus",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "noEvent": "tokenCreated"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        }
+      ]
+    }
+  ]
+}
