@@ -239,7 +239,11 @@ export function ModelScanner() {
       }
       let res;
       try {
+        const t0 = performance.now();
         res = await scanner.frame(video, vw, vh);
+        // give the page a turn between frames (see card-scanner.tsx)
+        const took = performance.now() - t0;
+        await new Promise((r) => setTimeout(r, scanner.backend === "wasm" ? Math.min(1500, Math.max(60, took)) : 0));
       } catch (e) {
         setError(`The model failed on a frame: ${e instanceof Error ? e.message : String(e)}`);
         runningRef.current = false;
