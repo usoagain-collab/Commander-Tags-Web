@@ -86,6 +86,8 @@ export type CastInfo = {
   kicked?: boolean;
   /** 107.4f (engine 0.26.0): how many of its Phyrexian symbols were paid with life (compleated, 702.150a). */
   phyrexianPaid?: number;
+  /** engine 0.29.0 (614.1a): cast by a permission saying "if a spell cast this way would be put into a graveyard, exile it instead". */
+  exileAfter?: boolean;
   /** 702.33c (engine 0.18.0): multikicker: the number of times it was kicked. */
   kicks?: number;
   /** 702.62a (engine 0.18.0): cast as the last time counter came off (suspend): the permanent gains haste. */
@@ -176,6 +178,8 @@ export type GameObject = {
   paid?: Record<string, Ref[]>;
   /** A card exiled by its own Adventure (715.4): its owner may cast the creature half from exile. */
   onAdventure?: boolean;
+  /** 702.170a (engine 0.29.0): a plotted card in exile (its owner may cast it free as a sorcery on a later turn). */
+  plotted?: boolean;
   /** Linked abilities (607): objects one ability of this object noted for another, by link name. */
   linked?: Record<string, ObjectId[]>;
   /**
@@ -405,6 +409,8 @@ export type TurnMemory = {
   lifeLost?: Record<Seat, number>;
   /** 120.3: damage dealt to each player this turn. */
   damageTaken?: Record<Seat, number>;
+  /** 120.1 (engine 0.29.0): damage dealt this turn by its source's controller, colors and kind, as dealt (Temple of Power). */
+  damageDealt?: { controller: Seat; colors: string[]; combat: boolean; amount: number }[];
   /** 700.4: creatures that died this turn, with who controlled and owned them as they died. */
   died?: { controller: Seat; owner: Seat; token: boolean }[];
   /** 111.1: tokens each player created this turn (the token's controller as it entered). */
@@ -557,6 +563,8 @@ export type ProposedEvent =
   | { kind: "counters"; on: Ref; counter: string; amount: number; by: Seat } // by: who puts them (engine 0.26.0)
   // engine 0.16.0: `def` is the token being made; `extra` holds other tokens a replacement adds to the same event
   // ("those tokens plus that many 1/1 Squirrels", 614.1a), each group with its own count
+  // engine 0.29.0 (707.10, 614.1a): a player copying a spell `count` times ("copy it that many times plus an additional time")
+  | { kind: "copySpell"; controller: Seat; object: ObjectId; count: number }
   | { kind: "tokens"; controller: Seat; count: number; tapped: boolean; name: string; def: CardDef; extra?: { def: CardDef; count: number }[] };
 
 /**
@@ -621,6 +629,12 @@ export type CastInProgress = {
   anyColor?: boolean; // 609.4b (engine 0.18.0): cast by a permission that lets mana be spent as any color
   anyType?: boolean; // 609.4b (engine 0.26.0): cast by a permission that lets mana of any type be spent
   costChoice?: number; // 601.2b (engine 0.16.0): the chosen one of a cost ability's `choice` costs
+  /** 118.8 (engine 0.29.0): an additional cost the permission used for this cast adds (Exploration Broodship). */
+  permissionCost?: Json;
+  /** 118.9 (engine 0.29.0): the alternative cost a permission named (airbend's {2}), paid instead of the mana cost. */
+  altCost?: string;
+  /** 601.2b (engine 0.29.0): answers to optional additional costs other permanents offer (Defiler of Vigor), in order. */
+  optionalCosts?: boolean[];
   x?: number;
   targets: Record<string, Ref[]>;
   divide: Record<string, number[]>;
@@ -681,6 +695,8 @@ export type GameState = {
   lki: PMap<Characteristics>; // last known characteristics of objects that left the battlefield or stack
   /** 603.10a: permanents as they last existed on the battlefield, for abilities that look back in time. Kept for the turn. */
   lastKnown: PMap<GameObject>;
+  /** engine 0.29.0 (608.2h, 707.10): spells as they last existed on the stack, for "copy that spell" after it left. Kept for the turn. */
+  lastKnownSpells?: PMap<GameObject>;
   effects: ContinuousEffect[];
   replacements: ReplacementInstance[];
   delayedTriggers: DelayedTrigger[];
@@ -833,7 +849,7 @@ export type Decision = {
   default?: Choice;
   hiddenFromOthers: boolean;
   /** chooseObjects / arrange / yesNo: what the choice is for. */
-  purpose?: "openingHand" | "openingHandExile" | "discard" | "sacrifice" | "search" | "choose" | "scry" | "surveil" | "kicker" | "multikicker" | "offspring" | "bargain" | "gift" | "may" | "crew" | "cost" | "unless" | "cast" | "option";
+  purpose?: "openingHand" | "openingHandExile" | "discard" | "sacrifice" | "search" | "choose" | "scry" | "surveil" | "kicker" | "multikicker" | "offspring" | "bargain" | "optionalCost" | "gift" | "may" | "crew" | "cost" | "unless" | "cast" | "option";
   candidates?: ObjectId[];
   /** chooseTargets: every legal target (objects and players). */
   refs?: Ref[];
@@ -942,6 +958,7 @@ export type GameEvent =
   | { type: "triggerRemoved"; source: ObjectId; reason: string } // 603.3c-d, 603.4: removed without resolving
   | { type: "targeted"; object: ObjectId; target: ObjectId; seat: Seat } // a spell or ability chose a target (for ward, 702.21a)
   | { type: "delayedCreated"; seat: Seat; source: ObjectId } // 603.7
+  | { type: "plotted"; seat: Seat; object: ObjectId } // 702.170 (engine 0.29.0)
   | { type: "preferenceSet"; seat: Seat; commanderAlways: boolean }
   | { type: "replaced"; event: ProposedEvent["kind"]; by: string; source: ObjectId | null } // 614: a replacement effect applied
   | { type: "prevented"; source: ObjectId; to: Ref; amount: number } // 615: damage prevented (615.13 triggers)

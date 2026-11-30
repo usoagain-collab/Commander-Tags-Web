@@ -18,7 +18,7 @@ import { planAutoPay, parseCost, payFromPool, addToPool, bundleOf, COLORS, type 
 import { eliminate } from "../players";
 import { cantBeSacrificed, cantLose, cantWin, landsPerTurn, lifeFloor, lifeLocked, manaMultiplier } from "../restrictions";
 import { nextFloat, nextInt, shuffled } from "../rng";
-import { ceaseToExist, freshStatus, maybeObj, nextDecisionId, obj, setObj, setSeat, setTapped } from "../state";
+import { ceaseToExist, freshStatus, makeCardCopy, maybeObj, nextDecisionId, obj, setObj, setSeat, setTapped } from "../state";
 import { addRestricted } from "../spend";
 import { addShield, createTokens, destroyObject, drawCard, sacrificeObject, gainLife, lifeLossAfterReplacement, millAfterReplacement, moveObject, putCounters, replaceEvent } from "../replace";
 import { flushTriggers, tapForManaTriggers } from "../triggers";
@@ -192,7 +192,10 @@ function rebound(s0: GameState, ev: GameEvent[], o: GameObject): GameState {
 export function leaveStack(s: GameState, ev: GameEvent[], id: ObjectId, to: "graveyard" | "hand" | "exile" | "library", where: { bottom?: boolean; fromTop?: number } = {}): GameState {
   const o = obj(s, id);
   if (o.ability || o.isCopy) return ceaseToExist(s, ev, id); // 707.10a: a copy of a spell off the stack ceases to exist
-  if (o.castInfo?.via === "flashback") return moveObject(s, ev, id, "exile")[0];
+  // 702.180c (engine 0.29.0): so does harmonize
+  if (o.castInfo?.via === "flashback" || o.castInfo?.via === "harmonize") return moveObject(s, ev, id, "exile")[0];
+  // engine 0.29.0 (614.1a): "If a spell cast this way would be put into a graveyard, exile it instead" (The Great Work)
+  if (o.castInfo?.exileAfter && to === "graveyard") return moveObject(s, ev, id, "exile")[0];
   // 702.127a (engine 0.25.0): an aftermath half cast from a graveyard is exiled whenever it would leave the stack
   if (o.castInfo?.fromZone === "graveyard" && o.def.script?.faces[o.castInfo.face]?.abilities.some((a) => a.kind === "keyword" && (a as { keyword?: string }).keyword === "aftermath")) return moveObject(s, ev, id, "exile")[0];
   return moveObject(s, ev, id, to, to === "library" ? where : {})[0];
@@ -1013,8 +1016,13 @@ const HANDLERS: Record<string, Handler> = {
     const t = t0.pt && t0.pt.some((n) => typeof n !== "number") ? { ...t0, pt: t0.pt.map((n) => numberOf(s0, ctx, n as Json)) as [number, number] } : t0;
     const seat = seatOf(s0, ctx, a.controller) ?? ctx.controller;
     const n = a.count === undefined ? 1 : numberOf(s0, ctx, a.count);
+    // 303.7 (engine 0.29.0): "create a Role token attached to it": an Aura token is created attached to that
+    // permanent; with nothing on the battlefield to attach it to, it isn't created
+    const host = a.attachTo !== undefined ? onField(s0, objectsArg(s0, ctx, { objects: a.attachTo }))[0] : undefined;
+    if (a.attachTo !== undefined && host === undefined) return { s: s0, bind: bindAs(a, []) };
     const [s1, out] = createTokens(s0, ev, seat, tokenDef(t), n, !!a.tapped);
-    const s = a.attacking === undefined ? s1 : enterAttacking(s1, ctx, out, a.attacking);
+    let s = a.attacking === undefined ? s1 : enterAttacking(s1, ctx, out, a.attacking);
+    if (host !== undefined) for (const id of out) if (maybeObj(s, id)) s = setObj(s, { ...obj(s, id), attachedTo: host });
     return { s, bind: bindAs(a, asRefs(out)) };
   },
 
@@ -1293,6 +1301,12 @@ const HANDLERS: Record<string, Handler> = {
       if (o.def.layout !== "transform") continue; // 701.28c: only a transforming double-faced permanent transforms
       const upFace = o.status.upFace === 0 ? 1 : 0;
       s = { ...setObj(s, { ...o, status: { ...o.status, upFace, transformed: upFace === 1 }, timestamp: s.nextTimestamp }), nextTimestamp: s.nextTimestamp + 1 };
+      // 614.1c (engine 0.29.0): "As this creature transforms into [its other face], ...": the face it becomes says
+      // what happens with the transformation itself (Sephiroth's emblem), for the permanent's controller
+      for (const r of o.def.script?.faces[upFace]?.abilities ?? []) {
+        const w = r.replaces as JsonObject | undefined;
+        if (r.kind === "replacement" && w?.event === "transforms") s = runNow(s, ev, controllerOf(s, id), id, (Array.isArray(r.with) ? r.with : [r.with]) as Step[]);
+      }
       ev.push({ type: "transformed", object: id, face: upFace });
     }
     return { s };
@@ -1828,7 +1842,11 @@ HANDLERS.castSpell = (s, ev, ctx, a, answer, data) => {
     if (!asKey || !s2.resolving) return { s: s2 };
     return { s: { ...s2, resolving: { ...s2.resolving, vars: { ...s2.resolving.vars, [asKey]: true } } } };
   }
-  const after = castFree(before, ev, seat, id, { free: !!a.free, checkpoint: before, ...(a.gainsHaste ? { gainsHaste: true } : {}), ...(typeof a.via === "string" ? { via: a.via } : {}) });
+  // 707.12 (engine 0.29.0): `copy`: a copy of the card is made where it is and cast; the card itself stays put
+  let castId = id;
+  let from = before;
+  if (a.copy) [from, castId] = makeCardCopy(before, id, seat);
+  const after = castFree(from, ev, seat, castId, { free: !!a.free, checkpoint: before, ...(a.gainsHaste ? { gainsHaste: true } : {}), ...(typeof a.via === "string" ? { via: a.via } : {}) });
   if (!asKey || !after.resolving) return { s: after };
   return { s: { ...after, resolving: { ...after.resolving, vars: { ...after.resolving.vars, [asKey]: true } } } };
 };
@@ -1879,6 +1897,58 @@ HANDLERS.__castFree = (s, ev, ctx, a) => {
   if (maybeObj(s, id)?.zone !== "exile") return { s };
   return { s: castFree(s, ev, ctx.controller, id, { free: true }) };
 };
+// 702.170 (engine 0.29.0): "exile target spell. It becomes plotted": the card goes to exile, plotted, and its owner
+// may cast it without paying its mana cost on a later turn, only as a sorcery (702.170d). A copy of a spell can't
+// be exiled (it ceases to exist, 707.10a). `as` binds the plotted cards.
+HANDLERS.plot = (s0, ev, ctx, a) => {
+  let s = s0;
+  const plotted: ObjectId[] = [];
+  for (const id of liveIds(s0, refsOf(s0, ctx, a.objects))) {
+    const o = obj(s, id);
+    if (o.zone === "battlefield") continue;
+    if (o.ability || o.isCopy) {
+      s = ceaseToExist(s, ev, id);
+      continue;
+    }
+    let nid: ObjectId;
+    [s, nid] = moveObject(s, ev, id, "exile");
+    if (maybeObj(s, nid)?.zone === "exile") plotted.push(nid);
+  }
+  for (const id of plotted) {
+    const o = obj(s, id);
+    s = setObj(s, { ...o, plotted: true });
+    ev.push({ type: "plotted", seat: o.owner, object: id });
+    const permission: JsonObject = { objects: [id], what: "spells", player: o.owner, free: true, afterTurn: s.turn.number, asSorcery: true };
+    s = addEffect(s, ev, ruleEffectFrom(s, ctx, { permission }, "forever"));
+  }
+  return { s, bind: bindAs(a, asRefs(plotted)) };
+};
+
+// engine 0.29.0 (701.65a): "airbend": exile the permanent or spell; while it stays exiled, its owner may cast it
+// for {2} rather than its mana cost (a permission with that alternative cost, for that card only). A copy or a token
+// ceases to exist instead of staying exiled (704.5d-e), so it can't be cast.
+HANDLERS.airbend = (s0, ev, ctx, a) => {
+  let s = s0;
+  const bent: ObjectId[] = [];
+  for (const id of liveIds(s0, refsOf(s0, ctx, a.objects))) {
+    const o = obj(s, id);
+    if (o.zone !== "battlefield" && o.zone !== "stack") continue;
+    if (o.zone === "stack" && (o.ability || o.isCopy)) {
+      s = ceaseToExist(s, ev, id);
+      continue;
+    }
+    let nid: ObjectId;
+    [s, nid] = moveObject(s, ev, id, "exile");
+    const now = maybeObj(s, nid);
+    if (now?.zone === "exile" && !now.isToken) bent.push(nid);
+  }
+  for (const id of bent) {
+    const permission: JsonObject = { objects: [id], what: "spells", player: obj(s, id).owner, altCost: "{2}" };
+    s = addEffect(s, ev, ruleEffectFrom(s, ctx, { permission }, "forever"));
+  }
+  return { s, bind: bindAs(a, asRefs(bent)) };
+};
+
 // 702.185a: a warped permanent is exiled; its owner may cast it from exile once the turn it was cast in is over.
 HANDLERS.__warpExile = (s0, ev, ctx, a) => {
   const ids = onField(s0, objectsArg(s0, ctx, a));
@@ -1965,6 +2035,7 @@ HANDLERS.enterWithCounters = (s, ev, ctx, a) =>
 
 /** The number an event is about: tokens to create, counters to put, damage, life. */
 function scaled(e: ProposedEvent, f: (n: number) => number): ProposedEvent | null {
+  if (e.kind === "copySpell") return { ...e, count: f(e.count) };
   if (e.kind === "tokens") return { ...e, count: f(e.count), ...(e.extra ? { extra: e.extra.map((g) => ({ ...g, count: f(g.count) })) } : {}) };
   if (e.kind === "counters" || e.kind === "damage" || e.kind === "gainLife" || e.kind === "loseLife" || e.kind === "mill") return { ...e, amount: f(e.amount) };
   return null;
@@ -2154,8 +2225,18 @@ const controlOf = (s: GameState, ctx: EvalCtx & { r: Resolution }, ids: ObjectId
 HANDLERS.gainControl = (s0, ev, ctx, a) => {
   const seat = a.player === undefined ? ctx.controller : seatOf(s0, ctx, a.player);
   if (seat === null || s0.seats[seat]?.lost) return { s: s0 };
-  const ids = onField(s0, a.select ? selectAll(s0, ctx, a.select) : objectsArg(s0, ctx, a));
-  return ids.length ? { s: addEffect(s0, ev, controlOf(s0, ctx, ids, seat, a.duration)) } : { s: s0 };
+  const refs = a.select ? selectAll(s0, ctx, a.select) : objectsArg(s0, ctx, a);
+  // engine 0.29.0 (110.2, 608.3a): "gain control of target spell" (Commandeer): the spell's controller changes for as
+  // long as it is on the stack, so a permanent spell enters under its new controller's control
+  let s = s0;
+  for (const id of liveIds(s0, refs)) {
+    const o = obj(s, id);
+    if (o.zone !== "stack" || o.ability || o.controller === seat) continue;
+    s = setObj(s, { ...o, controller: seat });
+    ev.push({ type: "controlChanged", object: id, from: o.controller, to: seat });
+  }
+  const ids = onField(s, refs);
+  return ids.length ? { s: addEffect(s, ev, controlOf(s, ctx, ids, seat, a.duration)) } : { s };
 };
 
 // 701.12a: two permanents' controllers swap. If it can't be done fully (one is gone, or one player controls
@@ -2180,11 +2261,13 @@ HANDLERS.copy = (s0, ev, ctx, a) => {
   const n = a.count === undefined ? 1 : numberOf(s, ctx, a.count);
   const controller = seatOf(s, ctx, a.controller) ?? ctx.controller;
   const out: ObjectId[] = [];
+  const extra: ObjectId[] = [];
   // 707.9: "except ..." (fixed as the copy is made); 608.2h, 707.2: a permanent that already left is copied as it last existed
   const except = a.except === undefined ? undefined : freezeExcept(s, ctx, a.except as JsonObject);
   for (const id of objIds(objectsArg(s, ctx, a))) {
-    if (!maybeObj(s, id)) {
-      const was = pmapGet(s.lastKnown, id);
+    const gone = maybeObj(s, id) ? undefined : pmapGet(s.lastKnown, id) ?? (s.lastKnownSpells ? pmapGet(s.lastKnownSpells, id) : undefined);
+    if (!maybeObj(s, id) && gone?.zone !== "stack") {
+      const was = gone;
       if (!was) continue;
       const values = copiableValues({ ...s, objects: pmapSet(s.objects, id, was), zones: { ...s.zones, battlefield: [...s.zones.battlefield, id] } }, id);
       if (!values) continue;
@@ -2194,8 +2277,19 @@ HANDLERS.copy = (s0, ev, ctx, a) => {
       out.push(...made);
       continue;
     }
-    const o = obj(s, id);
-    for (let i = 0; i < n; i++) {
+    // engine 0.29.0 (608.2h, 707.10): a spell that has already left the stack is copied as it last existed there
+    // (Jin-Gitaxias's trigger after the spell resolved); the copy goes on the stack all the same
+    const o = gone ?? obj(s, id);
+    // engine 0.29.0 (614.1a, 707.10c): "if you would copy a spell, copy it twice instead" (Twinning Staff); the
+    // extra copies get their own "you may choose new targets"
+    let times = n;
+    if (o.zone === "stack" && !o.ability) {
+      let p: ProposedEvent | null;
+      [s, p] = replaceEvent(s, ev, { kind: "copySpell", controller, object: id, count: n });
+      times = p && p.kind === "copySpell" ? Math.max(0, p.count) : 0;
+    }
+    const before = out.length;
+    for (let i = 0; i < times; i++) {
       if (o.zone === "stack") {
         const nid = s.nextObjectId;
         const { isCommander: _cmd, ...rest } = o;
@@ -2214,8 +2308,12 @@ HANDLERS.copy = (s0, ev, ctx, a) => {
         out.push(...made);
       }
     }
+    if (times > n) extra.push(...out.slice(before + n));
   }
-  return { s, bind: bindAs(a, asRefs(out)) };
+  if (!extra.length) return { s, bind: bindAs(a, asRefs(out)) };
+  // the effect's own "the copy" names only the copies it asked for; the replacement's extras are asked about apart
+  const own = out.filter((x) => !extra.includes(x));
+  return { s, bind: { ...bindAs(a, asRefs(own)), __extraCopies: asRefs(extra) }, push: [{ chooseNewTargets: { object: "$__extraCopies" } } as unknown as Step] };
 };
 
 // 115.7, 707.10c: "you may choose new targets for the copy" / "change the target of target spell or ability"
@@ -2224,48 +2322,55 @@ HANDLERS.copy = (s0, ev, ctx, a) => {
 // another legal one exists (115.7a). `to`: that object becomes the target if it is legal (115.7c), no question.
 // `single`: only a spell or ability with a single target (Untimely Malfunction).
 HANDLERS.chooseNewTargets = (s, ev, ctx, a, answer, data) => {
-  const id = liveIds(s, refsOf(s, ctx, a.object)).find((x) => obj(s, x).zone === "stack");
-  if (id === undefined) return { s };
-  const o = obj(s, id);
-  const current = o.targets ?? {};
-  const total = Object.values(current).reduce((n, r) => n + r.length, 0);
-  if (total === 0 || (a.single && total !== 1)) return { s };
-  const specs = targetSpecs(s, id).filter((sp) => (current[sp.id] ?? []).length > 0);
+  // engine 0.29.0: every spell or ability in the list gets its own choice, one after another (two copies made at
+  // once by Twinning Staff); `data` is [which object, which target spec]
+  const ids = liveIds(s, refsOf(s, ctx, a.object)).filter((x) => obj(s, x).zone === "stack");
+  if (!ids.length) return { s };
   const seat = seatOf(s, ctx, a.player) ?? ctx.controller;
-  const set = (s1: GameState, key: string, refs: Ref[]): GameState => {
-    const now = obj(s1, id);
-    for (const r of refs) if ("o" in r && !(current[key] ?? []).some((c) => refKey(c) === refKey(r))) ev.push({ type: "targeted", object: id, target: r.o, seat: now.controller });
-    return setObj(s1, { ...now, targets: { ...(now.targets ?? {}), [key]: refs } });
-  };
-  if (a.to !== undefined) {
-    // 115.7c: the new target must be legal, or nothing changes
-    const to = refsOf(s, ctx, a.to)[0];
-    const sp = specs[0];
-    if (!to || !sp || !sp.legal.some((r) => refKey(r) === refKey(to))) return { s };
-    return { s: set(s, sp.id, [to]) };
-  }
-  const i = answer ? (data as unknown as number) : 0;
+  const at = answer ? ((data as unknown as number[]) ?? [0, 0]) : [0, -1];
   let s1 = s;
-  if (answer) {
-    const sp = specs[i];
-    if (!("targets" in answer)) return "choose the targets";
-    const n = (current[sp.id] ?? []).length;
-    const picked = answer.targets;
-    const keys = picked.map(refKey);
-    if (picked.length !== n || new Set(keys).size !== n) return `choose ${n} target${n === 1 ? "" : "s"} (the number of targets can't change, 115.7)`;
-    const allowed = new Set([...sp.legal, ...(current[sp.id] ?? [])].map(refKey));
-    if (!keys.every((k) => allowed.has(k))) return "that isn't a legal target";
-    s1 = set(s, sp.id, picked);
-  }
-  for (let j = answer ? i + 1 : 0; j < specs.length; j++) {
-    const sp = specs[j];
-    const now = current[sp.id] ?? [];
-    const others = sp.legal.filter((r) => !now.some((c) => refKey(c) === refKey(r)));
-    const refs = a.change ? others : [...now, ...others];
-    if (a.change && !others.length) continue; // 115.7a: nothing else is legal, so the target stays
-    const def: Ref[] = a.change ? others.slice(0, now.length) : now;
-    if (def.length < now.length) continue;
-    return { s: s1, ask: { decision: decision({ seat, kind: "chooseTargets", prompt: a.prompt ?? `Choose new targets for ${chars(s, id).name}`, refs, min: now.length, max: now.length, default: { targets: def } }), data: j as unknown as Val } };
+  for (let k = at[0]; k < ids.length; k++) {
+    const id = ids[k];
+    const o = obj(s1, id);
+    const current = o.targets ?? {};
+    const total = Object.values(current).reduce((n, r) => n + r.length, 0);
+    if (total === 0 || (a.single && total !== 1)) continue;
+    const specs = targetSpecs(s1, id).filter((sp) => (current[sp.id] ?? []).length > 0);
+    const set = (s2: GameState, key: string, refs: Ref[]): GameState => {
+      const now = obj(s2, id);
+      for (const r of refs) if ("o" in r && !(current[key] ?? []).some((c) => refKey(c) === refKey(r))) ev.push({ type: "targeted", object: id, target: r.o, seat: now.controller });
+      return setObj(s2, { ...now, targets: { ...(now.targets ?? {}), [key]: refs } });
+    };
+    if (a.to !== undefined) {
+      // 115.7c: the new target must be legal, or nothing changes
+      const to = refsOf(s1, ctx, a.to)[0];
+      const sp = specs[0];
+      if (to && sp && sp.legal.some((r) => refKey(r) === refKey(to))) s1 = set(s1, sp.id, [to]);
+      continue;
+    }
+    let from = 0;
+    if (answer && k === at[0]) {
+      const sp = specs[at[1]];
+      if (!("targets" in answer)) return "choose the targets";
+      const n = (current[sp.id] ?? []).length;
+      const picked = answer.targets;
+      const keys = picked.map(refKey);
+      if (picked.length !== n || new Set(keys).size !== n) return `choose ${n} target${n === 1 ? "" : "s"} (the number of targets can't change, 115.7)`;
+      const allowed = new Set([...sp.legal, ...(current[sp.id] ?? [])].map(refKey));
+      if (!keys.every((x) => allowed.has(x))) return "that isn't a legal target";
+      s1 = set(s1, sp.id, picked);
+      from = at[1] + 1;
+    }
+    for (let j = from; j < specs.length; j++) {
+      const sp = specs[j];
+      const now = current[sp.id] ?? [];
+      const others = sp.legal.filter((r) => !now.some((c) => refKey(c) === refKey(r)));
+      const refs = a.change ? others : [...now, ...others];
+      if (a.change && !others.length) continue; // 115.7a: nothing else is legal, so the target stays
+      const def: Ref[] = a.change ? others.slice(0, now.length) : now;
+      if (def.length < now.length) continue;
+      return { s: s1, ask: { decision: decision({ seat, kind: "chooseTargets", prompt: a.prompt ?? `Choose new targets for ${chars(s1, id).name}`, refs, min: now.length, max: now.length, default: { targets: def } }), data: [k, j] as unknown as Val } };
+    }
   }
   return { s: s1 };
 };

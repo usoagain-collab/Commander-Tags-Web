@@ -3,7 +3,7 @@
 
 import { chars, rulesInForce } from "./chars";
 import { emptyPool } from "./mana";
-import { pmapDelete, pmapGet, pmapSet } from "./pmap";
+import { pmapDelete, pmapEmpty, pmapGet, pmapSet } from "./pmap";
 import type { GameEvent, GameObject, GameState, ManaType, MoveOptions, ObjectId, PlayerState, Seat, ZoneName } from "./types";
 
 export type { MoveOptions } from "./types";
@@ -65,6 +65,19 @@ function withZoneList(s: GameState, zone: ZoneName, seat: Seat, list: ObjectId[]
   }
 }
 
+/**
+ * 707.12 (engine 0.29.0): "cast a copy of [a card]": the copy is made in the zone the card is in, owned and
+ * controlled by the player who will cast it (108.3), and cast at once. A copy left anywhere but the stack or the
+ * battlefield ceases to exist (704.5e).
+ */
+export function makeCardCopy(s: GameState, id: ObjectId, seat: Seat): [GameState, ObjectId] {
+  const o = obj(s, id);
+  const nid = s.nextObjectId;
+  const copy: GameObject = { id: nid, cardId: s.nextCardId, def: o.def, owner: seat, controller: seat, zone: o.zone, status: freshStatus(0), counters: {}, damage: 0, deathtouchHit: false, summoningSick: false, attachedTo: null, timestamp: s.nextTimestamp, isCopy: true };
+  const s1: GameState = { ...s, nextObjectId: nid + 1, nextCardId: s.nextCardId + 1, nextTimestamp: s.nextTimestamp + 1, objects: pmapSet(s.objects, nid, copy) };
+  return [withZoneList(s1, o.zone, seat, [...zoneList(s1, o.zone, seat), nid]), nid];
+}
+
 /** Which seat's copy of a zone an object lives in (owner's library, hand, graveyard; 400.3). */
 function zoneSeat(o: GameObject): Seat {
   return o.owner;
@@ -108,6 +121,8 @@ export function placeObject(s0: GameState, ev: GameEvent[], id: ObjectId, to: Zo
   s = { ...s, lki: pmapSet(s.lki, id, chars(s, id)) };
   // 603.10a: a permanent as it last existed on the battlefield, for abilities that look back in time.
   if (o.zone === "battlefield") s = { ...s, lastKnown: pmapSet(s.lastKnown, id, o) };
+  // engine 0.29.0: a spell as it last existed on the stack (608.2h), for copying it once it has left
+  else if (o.zone === "stack" && !o.ability) s = { ...s, lastKnownSpells: pmapSet(s.lastKnownSpells ?? pmapEmpty(), id, o) };
   const fromSeat = zoneSeat(o);
   s = withZoneList(s, o.zone, fromSeat, zoneList(s, o.zone, fromSeat).filter((x) => x !== id));
   if (o.status.phasedOut) s = { ...s, zones: { ...s.zones, phased: (s.zones.phased ?? []).filter((x) => x !== id) } };
@@ -134,6 +149,8 @@ export function placeObject(s0: GameState, ev: GameEvent[], id: ObjectId, to: Zo
     ...(o.isCommander ? { isCommander: true } : {}),
     // 707.10f, 608.3f: a copy of a permanent spell becomes a token as it resolves.
     ...(o.isToken || (o.isCopy && to === "battlefield") ? { isToken: true } : {}),
+    // 707.12 (engine 0.29.0): a copy of a card that is cast stays a copy on the stack (so it ceases to exist after)
+    ...(o.isCopy && to === "stack" ? { isCopy: true } : {}),
     ...(opts.onAdventure ? { onAdventure: true } : {}),
     ...(opts.chosen && to === "battlefield" ? { chosen: opts.chosen } : {}),
     ...(opts.keep ?? {}),

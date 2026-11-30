@@ -21,8 +21,11 @@ export function noteTurnEvents(s: GameState, fresh: GameEvent[]): GameState {
       case "lifeLoss":
         if (e.amount > 0) m = { ...m, lifeLost: add(m.lifeLost, e.seat, e.amount) };
         break;
-      case "damage":
+      case "damage": {
         if ("p" in e.to && e.amount > 0) m = { ...m, damageTaken: add(m.damageTaken, e.to.p, e.amount) };
+        // engine 0.29.0 (120.1): who dealt it, with what colors (the source as it is, or as it last existed)
+        const c = e.amount > 0 ? (maybeObj(s, e.source) ? chars(s, e.source) : pmapGet(s.lki, e.source)) : undefined;
+        if (c) m = { ...m, damageDealt: [...(m.damageDealt ?? []), { controller: c.controller, colors: [...c.colors], combat: !!e.combat, amount: e.amount }] };
         // engine 0.24.0 (510.2): the players a creature dealt combat damage to this turn
         if ("p" in e.to && e.amount > 0 && e.combat) {
           const to = e.to.p;
@@ -30,6 +33,7 @@ export function noteTurnEvents(s: GameState, fresh: GameEvent[]): GameState {
           if (!list.includes(to)) m = { ...m, combatDamaged: { ...m.combatDamaged, [e.source]: [...list, to] } };
         }
         break;
+      }
       case "attack": {
         // 508.1: declared as an attacker; its controller attacked this turn
         const o = maybeObj(s, e.object);

@@ -111,7 +111,8 @@ export function printedFaceIndex(obj: GameObject): number | "all" {
     case "adventure":
       return zone === "stack" && obj.castInfo?.face === 1 ? 1 : 0;
     case "split":
-      return zone === "stack" && obj.castInfo ? obj.castInfo.face : "all";
+      // 702.102c (engine 0.29.0): a fused split spell has both halves' text
+      return zone === "stack" && obj.castInfo && obj.castInfo.via !== "fuse" ? obj.castInfo.face : "all";
     default:
       return 0;
   }
@@ -135,7 +136,7 @@ export function printedFace(obj: GameObject): FaceDef {
     case "adventure":
       return zone === "stack" && obj.castInfo?.face === 1 ? def.faces[1] : def.faces[0];
     case "split":
-      if (zone === "stack" && obj.castInfo) return def.faces[obj.castInfo.face];
+      if (zone === "stack" && obj.castInfo && obj.castInfo.via !== "fuse") return def.faces[obj.castInfo.face];
       return combinedSplit(def.faces);
     default:
       return def.faces[0];

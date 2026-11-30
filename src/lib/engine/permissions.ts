@@ -37,6 +37,19 @@ export type Permission = {
    * mana cost" (Bolas's Citadel, Valgavoth): a spell cast by this permission must use that alternative cost (via "payLife").
    */
   payLife?: boolean;
+  /**
+   * 118.9 (engine 0.29.0): "its owner may cast it for {2} rather than its mana cost" (airbend, 701.65a): a cast by this
+   * permission pays this cost instead of the mana cost.
+   */
+  altCost?: string;
+  /** engine 0.29.0 (601.3): cards in any player's graveyard or exile, not only the permitted player's own ("from any graveyard"). */
+  anyOwner?: boolean;
+  /** engine 0.29.0 (614.1a): "If a spell cast this way would be put into a graveyard, exile it instead." */
+  exileAfter?: boolean;
+  /** 118.8 (engine 0.29.0): an additional cost a spell cast by this permission must pay ("by sacrificing a land"). */
+  additional?: unknown;
+  /** 702.170d (engine 0.29.0): a plotted card is cast only as a sorcery. */
+  asSorcery?: boolean;
   /** engine 0.22.0: the permission works only for the objects the source's linked ability noted under this name (607.2a). */
   linked?: string;
 };
@@ -119,7 +132,7 @@ export function findPermission(s: GameState, seat: Seat, id: ObjectId, kind: "sp
       const src = maybeObj(s, f.source);
       if (!src?.linked?.[p.linked]?.includes(id)) continue;
     } else {
-      if (!zonesOf(p).includes(o.zone) || o.owner !== seat) continue;
+      if (!zonesOf(p).includes(o.zone) || (o.owner !== seat && !(p.anyOwner && (o.zone === "graveyard" || o.zone === "exile")))) continue;
     }
     if (o.zone === "library" && topOfLibrary(s, o.owner, 1)[0] !== id) continue; // 401.2: only the top card is seen
     if (!["hand", "graveyard", "exile", "library", "command"].includes(o.zone)) continue;
@@ -255,8 +268,8 @@ export function permittedCandidates(s: GameState, seat: Seat): ObjectId[] {
     if (f.p.objects) for (const id of f.p.objects) if (maybeObj(s, id)) out.add(id);
     if (f.p.linked !== undefined) for (const id of maybeObj(s, f.source)?.linked?.[f.p.linked] ?? []) if (maybeObj(s, id)) out.add(id);
     for (const z of zonesOf(f.p)) {
-      if (z === "graveyard") for (const id of s.zones.graveyard[seat] ?? []) out.add(id);
-      if (z === "exile") for (const id of s.zones.exile) if (obj(s, id).owner === seat) out.add(id);
+      if (z === "graveyard") for (const p of f.p.anyOwner ? s.seatOrder : [seat]) for (const id of s.zones.graveyard[p] ?? []) out.add(id);
+      if (z === "exile") for (const id of s.zones.exile) if (f.p.anyOwner || obj(s, id).owner === seat) out.add(id);
       if (z === "library") for (const id of topOfLibrary(s, seat, 1)) out.add(id);
       if (z === "hand") for (const id of s.zones.hand[seat] ?? []) out.add(id);
     }

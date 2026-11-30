@@ -322,6 +322,27 @@ export const RULES = {
   equipInstant: "602.5d",
   freeFirstEquip: "118.9",
   openingHandExile: "103.6a",
+  // engine 0.29.0
+  harmonize: "702.180a",
+  fuse: "702.102a",
+  fusedSpell: "702.102c",
+  harmonizeTap: "702.180b",
+  harmonizeExile: "702.180c",
+  pickedReduction: "601.2f",
+  copySpellReplacement: "707.10c",
+  castCopyOfCard: "707.12",
+  copyOfCardCeases: "704.5e",
+  spellControlChange: "110.2",
+  plot: "702.170a",
+  airbend: "701.65a",
+  roleSba: "704.5s",
+  asTransforms: "614.1c",
+  optionalCost: "601.2b",
+  permissionAdditional: "118.8",
+  permissionAltCost: "118.9",
+  damageDealt: "120.1",
+  attachedToken: "303.7",
+  anyGraveyard: "601.3",
 } as const;
 
 export type RuleKey = keyof typeof RULES;

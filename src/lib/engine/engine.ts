@@ -524,6 +524,7 @@ export function startTurn(s1: GameState, ev: GameEvent[], seat: Seat, extraTag?:
     lki: pmapEmpty(), // LKI is kept for the turn only (PR 1)
     loopGuard: { seen: [] },
     lastKnown: pmapEmpty(),
+    lastKnownSpells: undefined,
     gameMemory: {
       ...s0.gameMemory,
       turnsTaken: { ...s0.gameMemory.turnsTaken, [seat]: (s0.gameMemory.turnsTaken[seat] ?? 0) + 1 },
@@ -938,11 +939,20 @@ export function stateBasedActions(s0: GameState, ev: GameEvent[]): GameState {
     const annihilate: ObjectId[] = [];
     // 704.5d: a token that has left the battlefield ceases to exist.
     const gone: ObjectId[] = [];
-    for (const zone of ["graveyard", "hand", "library"] as const) for (const seat of s.seatOrder) for (const id of s.zones[zone][seat] ?? []) if (obj(s, id).isToken) gone.push(id);
-    for (const id of [...s.zones.exile, ...s.zones.command]) if (obj(s, id).isToken) gone.push(id);
+    // 704.5e (engine 0.29.0): so does a copy of a card outside the stack and the battlefield (a copy not cast, 707.12)
+    for (const zone of ["graveyard", "hand", "library"] as const) for (const seat of s.seatOrder) for (const id of s.zones[zone][seat] ?? []) if (obj(s, id).isToken || obj(s, id).isCopy) gone.push(id);
+    for (const id of [...s.zones.exile, ...s.zones.command]) if (obj(s, id).isToken || obj(s, id).isCopy) gone.push(id);
+    // 704.5s (engine 0.29.0): of the Role tokens one player controls on one permanent, only the newest stays
+    const newestRole = new Map<string, GameObject>();
     for (const id of s.zones.battlefield) {
       const c = chars(s, id);
       const o = obj(s, id);
+      if (c.subtypes.includes("Role") && typeof o.attachedTo === "number") {
+        const key = `${o.attachedTo}:${c.controller}`;
+        const was = newestRole.get(key);
+        if (was) dying.push(was.timestamp < o.timestamp ? was.id : id);
+        if (!was || was.timestamp < o.timestamp) newestRole.set(key, o);
+      }
       const indestructible = hasKeyword(s, id, "indestructible");
       if (c.types.includes("Creature") && c.toughness !== null) {
         if (c.toughness <= 0) dying.push(id); // 704.5f
