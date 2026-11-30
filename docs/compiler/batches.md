@@ -34,7 +34,7 @@ David's subscription. No Anthropic API use (David, Nov 29, 2026). Card rows come
 | Engine 0.20.0 (PR 226) | earlier manual | +32 | -32 | 1805 of 2000 (90.3%) |
 | Engine 0.21.0 (PR 228) | earlier manual | +22 | -22 | 1827 of 2000 (91.4%) |
 | Engine 0.22.0 (PR 230) | earlier manual | +20 | -20 | 1847 of 2000 (92.4%) |
-| Engine 0.23.0 (PR TBD) | earlier manual | +12 | -12 | 1859 of 2000 (93.0%) |
+| Engine 0.23.0 (PR 231) | earlier manual | +12 | -12 | 1859 of 2000 (93.0%) |
 
 ## Engine fixes found by the batches
 
