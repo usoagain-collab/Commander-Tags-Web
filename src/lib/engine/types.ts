@@ -102,6 +102,8 @@ export type StackAbility = {
   manual?: string;
   /** 107.3, 601.2b: the value chosen for X as it was activated (X in its mana cost, "Sacrifice X ...", "−X"). */
   x?: number;
+  /** 700.2, 602.2b: the modes chosen for a modal activated ability (Koma). */
+  modes?: number[];
 };
 
 /** What a triggered ability on the stack carries from the moment it triggered (603.2, 603.3). */

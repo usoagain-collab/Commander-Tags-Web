@@ -12,16 +12,21 @@
 //   mustAttack: <objects>                 508.1d: these creatures attack each combat if able
 //   goaded: <objects>                     701.15b: these attack each combat if able, and attack a player other than
 //                                         the rule's controller (the goading player) if able
+//   cantActivate: <objects>               602.5: activated abilities of these objects (mana abilities too) can't be activated
 //   noMaxHandSize: <players>              402.2, 514.1: these players don't discard in cleanup
+//   attackTax: { cost?, amount?, planeswalkers? }  508.1d, 508.1g: creatures can't attack the rule's controller
+//                                         (and with `planeswalkers`, planeswalkers they control) unless their
+//                                         controller pays `cost` (a mana string) or `amount` generic mana for each
 //
 // <objects> is any object reference ("self", { attachedTo: "self" }, { select }); a resolved effect stores
 // `{ ids: [...] }` instead. <players> is "you", "opponents", "each" or a seat number.
 
-import { rulesInForce } from "./chars";
-import { objIds, refsOf, type EvalCtx } from "./lang/eval";
+import { chars, controllerOf, rulesInForce } from "./chars";
+import { pmapGet } from "./pmap";
+import { numberOf, objIds, refsOf, type EvalCtx } from "./lang/eval";
 import type { Json, JsonObject } from "./lang/script-types";
 import type { RuleChange } from "./layers";
-import type { GameState, ObjectId, Seat } from "./types";
+import type { GameState, ObjectId, Ref, Seat } from "./types";
 
 export const RESTRICTION_KEYS = ["cantAttack", "cantBlock", "cantAttackOrBlock", "cantBeBlocked", "doesntUntap"] as const;
 export type RestrictionKey = (typeof RESTRICTION_KEYS)[number];
@@ -102,4 +107,55 @@ export function landsPerTurn(s: GameState, seat: Seat): number {
   let n = 1;
   for (const r of rulesInForce(s)) if (typeof r.rule.additionalLands === "number" && r.controller === seat) n += r.rule.additionalLands;
   return n;
+}
+
+/**
+ * 508.1d, 508.1g: the total cost to attack with this declaration ("Creatures can't attack you unless their
+ * controller pays {2} for each creature they control that's attacking you", Ghostly Prison, Norn's Annex,
+ * Sphere of Safety). One cost per attacking creature for each rule that covers its target, as one mana string.
+ */
+export function attackTax(s: GameState, attacks: { attacker: ObjectId; target: Ref }[]): string {
+  if (!attacks.length || !anyRule(s, "attackTax")) return "";
+  let cost = "";
+  let generic = 0;
+  for (const r of rulesInForce(s)) {
+    const t = r.rule.attackTax;
+    if (!isObj(t)) continue;
+    for (const a of attacks) {
+      if (!taxCovers(s, r.controller, t, a.target)) continue;
+      if (typeof t.cost === "string") cost += t.cost;
+      if (t.amount !== undefined) generic += Math.max(0, numberOf(s, ctxOf(r), t.amount));
+    }
+  }
+  const m = cost.match(/\{\d+\}/g) ?? [];
+  generic += m.reduce((n, x) => n + Number(x.slice(1, -1)), 0);
+  const rest = cost.replace(/\{\d+\}/g, "");
+  return (generic > 0 ? `{${generic}}` : "") + rest;
+}
+
+/** Is this attack target the rule's controller (or, with `planeswalkers`, a planeswalker they control)? */
+function taxCovers(s: GameState, controller: Seat, t: JsonObject, target: Ref): boolean {
+  if ("p" in target) return target.p === controller;
+  if (!t.planeswalkers) return false;
+  return controllerOf(s, target.o) === controller;
+}
+
+/**
+ * 602.5, 702.61a: may this object's activated ability be activated now, as far as rule effects go? Not while a
+ * rule says its abilities can't be activated (Drana and Linvala, Grand Abolisher, Koma), and, for an ability that
+ * isn't a mana ability, not while a spell with split second is on the stack (702.61b: mana abilities still can).
+ */
+export function activationForbidden(s: GameState, id: ObjectId, manaAbility: boolean): string | null {
+  if (!manaAbility && splitSecondOnStack(s)) return "a spell with split second is on the stack (702.61a)";
+  if (!anyRule(s, "cantActivate")) return null;
+  for (const r of rulesInForce(s)) if (r.rule.cantActivate !== undefined && ruleObjects(s, r, r.rule.cantActivate).includes(id)) return "its activated abilities can't be activated (602.5)";
+  return null;
+}
+
+/** 702.61a: is a spell with split second on the stack? (Players can't cast other spells then.) */
+export function splitSecondOnStack(s: GameState): boolean {
+  return s.zones.stack.some((id) => {
+    const o = pmapGet(s.objects, id);
+    return !!o && !o.ability && chars(s, id).keywords.some((k) => k.keyword === "split second");
+  });
 }

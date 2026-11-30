@@ -158,6 +158,8 @@ export type Activatable = {
   loyaltyX?: boolean;
   targets?: Json;
   effect: Step[];
+  /** 700.2: "Choose one —" on an activated ability (Koma); chosen as it is activated (602.2b, 601.2b). */
+  modes?: Json;
   sorcery: boolean;
   oncePerTurn: boolean;
   from: string; // "activated", "loyalty", or the keyword that made it
@@ -193,6 +195,7 @@ function toActivatable(a: Ability, def: CardDef, face: number, index: number): A
       parts: costParts(a.cost),
       targets: a.targets,
       effect: (a.effect as Step[]) ?? [],
+      ...(a.modes !== undefined ? { modes: a.modes } : {}),
       sorcery: a.timing === "sorcery",
       oncePerTurn: a.limit === "oncePerTurn",
       from: "activated",
@@ -357,6 +360,9 @@ function toTrigger(a: Ability, def: CardDef, face: number, index: number): Trigg
   }
   if (a.kind !== "keyword") return null;
   switch (a.keyword) {
+    case "evoke":
+      // 702.74a: "When this permanent enters, if its evoke cost was paid, its controller sacrifices it."
+      return { ...base, when: { event: "enters", object: "self" }, if: { castWith: "evoke" }, effect: [{ sacrifice: "self" }], zone: "battlefield", from: "evoke" };
     case "landfall":
       // 207.2c ability word: "Whenever a land you control enters, ..."
       return { ...base, when: { event: "enters", object: { type: "land", controller: "you" } }, effect: (a.effect as Step[]) ?? [], ...(a.targets !== undefined ? { targets: a.targets } : {}), zone: "battlefield", from: "landfall" };

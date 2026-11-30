@@ -10,7 +10,9 @@
 import { chars, hasKeyword } from "./chars";
 import { apnap } from "./lang/eval";
 import { dealDamage, protectedFrom } from "./lang/run";
-import { attackRequirements, blockAllowed, restricted } from "./restrictions";
+import { attackRequirements, attackTax, blockAllowed, restricted } from "./restrictions";
+import { phyrexianCount, withPhyrexianLife } from "./mana";
+import { payCostNow } from "./lang/run";
 import { RULES } from "./rules-refs";
 import { maybeObj, nextDecisionId, obj, setTapped } from "./state";
 import type { Choice, Combat, Decision, GameEvent, GameState, ObjectId, Ref, Seat } from "./types";
@@ -76,7 +78,11 @@ export function beginDeclareAttackers(s0: GameState, ev: GameEvent[], then: Then
   if (candidates.length === 0 || refs.length === 0) return then(s);
   // 508.1d: the default answer obeys every requirement (each creature that must attack, at a target it may pick)
   const must = attackRequirements(s, candidates);
-  const attacks = [...must].map(([attacker, avoid]) => ({ attacker, target: refs.find((r) => !avoid.includes(defenderSeat(s, r))) ?? refs[0] }));
+  // 508.1d: a requirement never makes a player pay an attack cost, so the default leaves out taxed attacks
+  const free = (attacker: ObjectId) => refs.filter((r) => !attackTax(s, [{ attacker, target: r }]));
+  const attacks = [...must]
+    .map(([attacker, avoid]) => ({ attacker, target: free(attacker).find((r) => !avoid.includes(defenderSeat(s, r))) ?? free(attacker)[0] }))
+    .filter((a) => a.target !== undefined);
   return ask(s, {
     seat: s.turn.activeSeat,
     kind: "declareAttackers",
@@ -100,16 +106,29 @@ export function answerAttackers(s0: GameState, ev: GameEvent[], d: Decision, cho
     if (!legal.has(a.attacker)) return `that creature can't attack (it must be an untapped creature you control that has been there since the turn began, or has haste, and doesn't have defender: ${RULES.declareAttackers})`;
     if (!a.target || !targets.has(refKey(a.target))) return "a creature can attack only an opponent or a planeswalker an opponent controls";
   }
-  // 508.1d: obey as many requirements as possible. Nothing here costs mana to attack, so every one can be obeyed.
+  // 508.1d: obey as many requirements as possible. An attack that costs something (508.1g) never has to be
+  // made, so a target that would cost mana counts as one the creature can't attack.
   const refs = attackTargets(s0);
+  const untaxed = (id: ObjectId) => refs.filter((r) => !attackTax(s0, [{ attacker: id, target: r }]));
   for (const [id, avoid] of attackRequirements(s0, [...legal])) {
     const a = attacks.find((x) => x.attacker === id);
     const name = chars(s0, id).name;
-    if (!a) return `${name} attacks each combat if able (${RULES.attackRequirement})`;
+    if (!a) {
+      if (!untaxed(id).length) continue;
+      return `${name} attacks each combat if able (${RULES.attackRequirement})`;
+    }
     // 701.15b: a goaded creature attacks a player other than the goading player if able
-    if (avoid.includes(defenderSeat(s0, a.target)) && refs.some((r) => !avoid.includes(defenderSeat(s0, r)))) return `${name} is goaded: it attacks a player other than the one who goaded it, if able (701.15b)`;
+    if (avoid.includes(defenderSeat(s0, a.target)) && untaxed(id).some((r) => !avoid.includes(defenderSeat(s0, r)))) return `${name} is goaded: it attacks a player other than the one who goaded it, if able (701.15b)`;
   }
   let s: GameState = { ...s0, pendingDecision: null };
+  // 508.1g-i: the total attack cost is locked in, then paid (mana from the pool first, then auto-pay; each
+  // Phyrexian symbol with mana if possible, else 2 life). A declaration whose cost can't be paid is illegal (508.1i, 734).
+  const tax = attackTax(s0, attacks);
+  if (tax) {
+    const paid = payAttackTax(s, ev, s0.turn.activeSeat, tax);
+    if (!paid) return `attacking that way costs ${tax}, and you can't pay it (508.1g)`;
+    s = paid;
+  }
   for (const a of attacks) {
     // 508.1f, 702.20b: attacking taps the creature unless it has vigilance.
     if (!hasKeyword(s, a.attacker, "vigilance")) s = setTapped(s, ev, a.attacker, true);
@@ -119,6 +138,22 @@ export function answerAttackers(s0: GameState, ev: GameEvent[], d: Decision, cho
   s = { ...s, turn: { ...s.turn, attackersDeclared: attacks.length > 0 } };
   void d;
   return then(s);
+}
+
+/** 508.1h-i: pays an attack cost, with as few Phyrexian symbols paid in life as possible (107.4f). */
+function payAttackTax(s: GameState, ev: GameEvent[], seat: Seat, cost: string): GameState | null {
+  const n = phyrexianCount(cost);
+  for (let k = 0; k <= n; k++) {
+    if (2 * k > s.seats[seat].life) break;
+    const local: GameEvent[] = [];
+    const mana = withPhyrexianLife(cost, k);
+    const paid = payCostNow(s, local, seat, k ? [...(mana ? [mana] : []), { payLife: 2 * k }] : mana);
+    if (paid) {
+      ev.push(...local);
+      return paid;
+    }
+  }
+  return null;
 }
 
 // ---------------------------------------------------------------- declaring blockers (509.1, 802.4)

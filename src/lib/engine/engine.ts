@@ -44,6 +44,7 @@ import {
   stackActivatable,
   stackTrigger,
   modesOf,
+  triggerSourceCast,
   xOf,
   planFor,
   targetSpecsFor,
@@ -59,7 +60,7 @@ import { applyManual, beginManualResolve, manualRefusal, resolvesByHand } from "
 import { noteKnowledge } from "./views";
 import { BadAnswer, destroyObject, drawCard, putCounters, sacrificeObject, dryRun, endTurnShields, moveObject, NeedChoice, nextTurnShields, withAnswers } from "./replace";
 import { ceaseToExist, emptyPools, living, maybeObj, nextDecisionId, nextLiving, obj, setObj, setTapped } from "./state";
-import type { Action, Choice, Decision, GameEvent, GameState, ObjectId, Seat, Step, StepResult } from "./types";
+import type { Action, Choice, Decision, GameEvent, GameObject, GameState, ObjectId, Seat, Step, StepResult } from "./types";
 
 export { manaSources } from "./play";
 
@@ -719,7 +720,8 @@ function resolveTop(s0: GameState, ev: GameEvent[]): GameState {
   const trig = stackTrigger(o);
   const tv = o.ability?.trigger;
   // 603.4: an intervening "if" is checked again on resolution; if it's false now, the ability does nothing.
-  if (trig?.if !== undefined && tv && !test(s0, { controller: o.controller, self: selfOf(o), vars: { ...tv.vars, ...vars }, x: 0, castWith: [], moved: tv.moved }, trig.if as never)) {
+  const srcInfo = triggerSourceCast(s0, o); // 107.3m, 702.74a: how the trigger's source was cast
+  if (trig?.if !== undefined && tv && !test(s0, { controller: o.controller, self: selfOf(o), vars: { ...tv.vars, ...vars }, x: srcInfo?.x ?? 0, castWith: castWords(srcInfo), moved: tv.moved }, trig.if as never)) {
     ev.push({ type: "triggerRemoved", source: selfOf(o), reason: "its condition is no longer true (603.4)" });
     return leaveStack(s0, ev, top, "graveyard");
   }
@@ -740,6 +742,9 @@ function resolveTop(s0: GameState, ev: GameEvent[]): GameState {
         ev.push({ type: "attached", object: id, to: target.o });
       }
     }
+    // 702.185a: "If this spell's warp cost was paid, exile the permanent this spell becomes at the beginning of the
+    // next end step. Its owner may cast this card after the current turn has ended for as long as it remains exiled."
+    if (info?.via === "warp") s = warpDelayed(s, ev, o, id);
     // PR 5: a manual permanent with rules text: its controller does what it says as it enters (counters it
     // enters with, its power and toughness, "when this enters") before state-based actions look at it.
     if (resolvesByHand(o)) return beginManualResolve(s, ev, id);
@@ -752,14 +757,23 @@ function resolveTop(s0: GameState, ev: GameEvent[]): GameState {
     object: top,
     controller: o.controller,
     self: selfOf(o),
-    castWith: castWords(info),
-    x: xOf(o) ?? 0,
+    castWith: castWords(info ?? srcInfo),
+    x: xOf(o) ?? srcInfo?.x ?? 0,
     divide: o.divide ?? {},
     effect: effect as typeof plan.effect,
     vars: { ...(o.paid ?? {}), ...(tv?.vars ?? {}), ...vars },
     chosen: o.targets ?? {},
   });
   return runResolution({ ...s0, resolving: tv ? { ...resolution, moved: { ...tv.moved } } : resolution }, ev);
+}
+
+/** 702.185a: the delayed trigger a warped permanent gets (it isn't a triggered ability of the card itself). */
+function warpDelayed(s: GameState, ev: GameEvent[], spell: GameObject, id: ObjectId): GameState {
+  const when = { event: "beginStep", step: "end" };
+  const effect = [{ __warpExile: { object: "$warped", afterTurn: s.turn.number } }];
+  ev.push({ type: "delayedCreated", seat: spell.controller, source: id });
+  const d = { id: s.nextTimestamp, controller: spell.controller, source: id, sourceCard: spell.cardId, def: spell.def, when, effect, vars: { warped: [{ o: id }] }, moved: {} };
+  return { ...s, nextTimestamp: s.nextTimestamp + 1, delayedTriggers: [...s.delayedTriggers, d] };
 }
 
 // ---------------------------------------------------------------- state-based actions (704)

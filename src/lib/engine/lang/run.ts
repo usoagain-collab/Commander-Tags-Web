@@ -6,7 +6,7 @@
 
 import { phaseOut } from "../phasing";
 import { castableFaces } from "../cards";
-import { chars, controllerOf, hasKeyword } from "../chars";
+import { chars, controllerOf, hasKeyword, rulesInForce } from "../chars";
 import { addEffect, continuousFrom, freezeExcept, type NewEffect } from "../effects";
 import { creatureTypeNamed } from "../creature-types";
 import { copiableValues } from "../layers";
@@ -337,7 +337,7 @@ function arrange(s0: GameState, ev: GameEvent[], seat: Seat, amount: number, ans
   return { s };
 }
 
-function payCostNow(s0: GameState, ev: GameEvent[], seat: Seat, cost: Json): GameState | null {
+export function payCostNow(s0: GameState, ev: GameEvent[], seat: Seat, cost: Json): GameState | null {
   let s = s0;
   const parts = costParts(cost);
   const mana = manaPart(parts);
@@ -670,7 +670,9 @@ const HANDLERS: Record<string, Handler> = {
   returnToBattlefield(s0, ev, ctx, a) {
     const controller = a.underControlOf !== undefined ? seatOf(s0, ctx, a.underControlOf) ?? undefined : undefined;
     const ids = liveIds(s0, objectsArg(s0, ctx, a)).filter((id) => obj(s0, id).zone !== "battlefield" && obj(s0, id).zone !== "stack");
-    const [s, moved] = moveAll(s0, ev, ids, "battlefield", { tapped: !!a.tapped, ...(controller !== undefined ? { controller } : {}), ...(a.transformed ? { upFace: 1 } : {}) });
+    // 614.1c, 611.2e: "It's an enchantment. (It's not a creature.)" (the Enduring cycle) applies as it enters
+    const becomes = a.becomes !== undefined ? (({ objects: _o, ...rest }) => (void _o, rest))(continuousFrom(s0, ctx, { do: a.becomes, affects: [], duration: null }, effectName(s0, ctx))) : null;
+    const [s, moved] = moveAll(s0, ev, ids, "battlefield", { tapped: !!a.tapped, ...(controller !== undefined ? { controller } : {}), ...(a.transformed ? { upFace: 1 } : {}), ...(becomes ? { effects: [becomes] } : {}) });
     return { s, bind: bindAs(a, asRefs(moved)) };
   },
 
@@ -679,7 +681,7 @@ const HANDLERS: Record<string, Handler> = {
     for (const id of liveIds(s, objectsArg(s, ctx, a))) {
       const o = obj(s, id);
       if (o.zone !== "stack") continue;
-      if (cantBeCountered(chars(s, id).abilities) || o.castInfo?.uncounterable) {
+      if (cantBeCountered(chars(s, id).abilities) || o.castInfo?.uncounterable || uncounterableByRule(s, id)) {
         ev.push({ type: "cantBeCountered", object: id });
         continue;
       }
@@ -1176,6 +1178,18 @@ HANDLERS.__castFree = (s, ev, ctx, a) => {
   if (maybeObj(s, id)?.zone !== "exile") return { s };
   return { s: castFree(s, ev, ctx.controller, id, { free: true }) };
 };
+// 702.185a: a warped permanent is exiled; its owner may cast it from exile once the turn it was cast in is over.
+HANDLERS.__warpExile = (s0, ev, ctx, a) => {
+  const ids = onField(s0, objectsArg(s0, ctx, a));
+  if (!ids.length) return { s: s0 };
+  const owner = obj(s0, ids[0]).owner;
+  const [s, moved] = moveAll(s0, ev, ids, "exile");
+  const exiled = moved.filter((id) => maybeObj(s, id)?.zone === "exile");
+  if (!exiled.length) return { s };
+  const permission: JsonObject = { objects: exiled, what: "spells", player: owner, afterTurn: a.afterTurn as number };
+  return { s: addEffect(s, ev, ruleEffectFrom(s, ctx, { permission }, "forever")) };
+};
+BLOCK_BY_NAME.__warpExile = { name: "__warpExile", group: "structure", rule: "702.185a", runs: "now", core: false, fields: {} };
 // 717.2a-b: a level bar resolving: the Class's level becomes N (a designation, not a counter).
 HANDLERS.__setLevel = (s, ev, ctx, a) => {
   const o = maybeObj(s, ctx.self);
@@ -1521,9 +1535,22 @@ export function enterAttacking(s: GameState, ctx: EvalCtx, ids: ObjectId[], spec
   return { ...s, combat: { ...s.combat, attackers: [...s.combat.attackers, ...fresh] } };
 }
 
+/**
+ * 101.2: "Green spells you control can't be countered" (Allosaurus Shepherd), "Spells you control can't be
+ * countered this turn" (Veil of Summer): a rule change `cantBeCountered: <selector>` covers the spells it matches,
+ * read from its controller's point of view (a spell's own "can't be countered" is `cantBeCountered: true`).
+ */
+function uncounterableByRule(s: GameState, id: ObjectId): boolean {
+  return rulesInForce(s).some((r) => {
+    const sel = r.rule.cantBeCountered;
+    if (!sel || typeof sel !== "object" || Array.isArray(sel)) return false;
+    return matches(s, { controller: r.controller, self: r.source, vars: r.effect?.vars ?? {}, x: 0, castWith: [] }, { o: id }, sel);
+  });
+}
+
 // Restrictions from a resolving spell or ability affect the objects found as it resolves (611.2c): "target
 // creature can't be blocked this turn" stays with that creature, and ends if it changes zones (400.7).
-const FROZEN_RULE_KEYS = ["cantAttack", "cantBlock", "cantAttackOrBlock", "cantBeBlocked", "doesntUntap", "blocking"]; // mustAttack and goaded stay live: Kardur also covers creatures that enter later
+const FROZEN_RULE_KEYS = ["cantAttack", "cantBlock", "cantAttackOrBlock", "cantBeBlocked", "doesntUntap", "blocking", "cantActivate"]; // mustAttack and goaded stay live: Kardur also covers creatures that enter later
 
 // 701.15a: goaded until the goading player's next turn; 701.15c: goading it again changes nothing
 HANDLERS.goad = (s, ev, ctx, a) => {
