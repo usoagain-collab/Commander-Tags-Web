@@ -21,6 +21,7 @@ import { printingCandidates } from "@/lib/scan/model/printing";
 import { feedPrintingFrame, flattenGray, runPrintingStep, warmPrinting } from "@/lib/scan/model/printing-browser";
 import { searchCards } from "@/lib/scan/pipeline";
 import { findTorchCamera, hasTorch, setTorch as setTorchOn } from "@/lib/scan/torch";
+import { gpuTipFor, isDesktop } from "@/lib/scan/gpu-tip";
 
 /** The printing the scanner settled on (or the one the person tapped). */
 export type ScannedPrinting = { id: string; face: number; oracleId: string; name: string; set: string; number: string };
@@ -610,6 +611,7 @@ export function CardScanner({
             )}
           </div>
         )}
+        {camera && scannerRef.current?.backend === "wasm" && <GpuTip />}
         {lightNote && torch !== null && <p className="mt-1 text-sm opacity-80">{lightNote}</p>}
         {note && <p className="mt-2 text-sm text-amber-300">{note}</p>}
         {error && <p className="mt-2 text-sm text-red-400">{error}</p>}
@@ -688,6 +690,48 @@ export function CardScanner({
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+const GPU_TIP_KEY = "scanner:gpuTipHidden";
+
+/** On a computer running without the graphics card: how to turn the browser's graphics acceleration on. Hidden for good by ✕. */
+function GpuTip() {
+  const [tip, setTip] = useState<ReturnType<typeof gpuTipFor> | null>(null);
+  useEffect(() => {
+    let hidden = false;
+    try {
+      hidden = localStorage.getItem(GPU_TIP_KEY) === "1";
+    } catch {
+      // per-device convenience only
+    }
+    if (!hidden && isDesktop(window)) setTip(gpuTipFor(navigator.userAgent));
+  }, []);
+  if (!tip) return null;
+  const hide = () => {
+    setTip(null);
+    try {
+      localStorage.setItem(GPU_TIP_KEY, "1");
+    } catch {
+      // per-device convenience only
+    }
+  };
+  return (
+    <div className="mt-2 flex items-start gap-2 rounded-lg border border-amber-300/40 p-2 text-sm">
+      <details className="mr-auto">
+        <summary className="cursor-pointer">
+          <span className="text-amber-300">Tip:</span> scanning can be much faster. Turn on graphics acceleration in {tip.browser} ›
+        </summary>
+        <ol className="mt-2 list-decimal space-y-1 pl-5 opacity-90">
+          {tip.steps.map((s) => (
+            <li key={s}>{s}</li>
+          ))}
+        </ol>
+      </details>
+      <button type="button" className="btn min-h-9 px-3" aria-label="Hide this tip" onClick={hide}>
+        ✕
+      </button>
     </div>
   );
 }
