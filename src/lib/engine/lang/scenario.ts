@@ -20,7 +20,9 @@ export type CardTests = { card: string; tests: Scenario[] };
 export type Scenario = { name: string; pending?: string; setup: Setup; do?: Move[]; expect?: Check[] };
 // chosenType / chosenColor: a permanent already on the battlefield with "the chosen creature type" or color set (607.2d); commander: a commander (903.3)
 // token: a token already on the battlefield (111.1; "Treasure" alone is a card with the Treasure's text, so it doesn't cease to exist)
-type Entry = string | { card: string; token?: boolean; tapped?: boolean; sick?: boolean; counters?: Record<string, number>; face?: number; attachedTo?: string; onAdventure?: boolean; chosenType?: string; chosenColor?: Color; commander?: boolean };
+// engine 0.32.0: a battle on the battlefield starts with its printed defense in defense counters (310.4b) unless
+// `counters` says otherwise, protected by `protector` (default: the next opponent for a Siege, 310.12a)
+type Entry = string | { card: string; token?: boolean; tapped?: boolean; sick?: boolean; counters?: Record<string, number>; face?: number; attachedTo?: string; onAdventure?: boolean; chosenType?: string; chosenColor?: Color; commander?: boolean; protector?: Seat };
 type SeatSetup = { hand?: Entry[]; battlefield?: Entry[]; command?: Entry[]; graveyard?: Entry[]; exile?: Entry[]; library?: Entry[]; life?: number };
 type Setup = { seats: SeatSetup[]; active?: Seat; seed?: number };
 type Move = Record<string, any>;
@@ -107,11 +109,16 @@ function build(pool: CardPool, setup: Setup): GameState {
       [s, id] = moveObject(s, ev, ids[i], saga ? "exile" : x.z, { controller: seat, tapped: !!opts.tapped, upFace: opts.face ?? 0, onAdventure: !!opts.onAdventure });
       if (saga) return void sagas.push({ seat, id, e: x.e });
       const o = pmapGet(s.objects, id)!;
+      const f = o.def.faces[opts.face ?? 0];
+      const battle = x.z === "battlefield" && f.types.includes("Battle");
+      const defense: Record<string, number> = battle && f.defense !== null ? { defense: parseInt(f.defense, 10) } : {};
+      const protector = battle ? opts.protector ?? (f.subtypes.includes("Siege") ? (seat + 1) % seats.length : seat) : undefined;
       s = setObj(s, {
         ...o,
+        ...(protector !== undefined ? { protector } : {}),
         summoningSick: !!opts.sick && x.z === "battlefield",
         ...(opts.token && x.z === "battlefield" ? { isToken: true } : {}),
-        counters: { ...o.counters, ...(opts.counters ?? {}) },
+        counters: { ...o.counters, ...defense, ...(opts.counters ?? {}) },
         ...(opts.face ? { status: { ...o.status, transformed: o.def.layout === "transform" } } : {}),
         ...(opts.chosenType || opts.chosenColor ? { chosen: { ...(opts.chosenType ? { creatureType: opts.chosenType } : {}), ...(opts.chosenColor ? { color: opts.chosenColor } : {}) } } : {}),
         // 903.3: a card designated as its owner's commander (a seat's `command` list, or { commander: true } anywhere)

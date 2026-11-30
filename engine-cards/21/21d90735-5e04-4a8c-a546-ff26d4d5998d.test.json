@@ -1,0 +1,477 @@
+{
+  "card": "21d90735-5e04-4a8c-a546-ff26d4d5998d",
+  "name": "Invasion of Ikoria // Zilortha, Apex of Ikoria",
+  "tests": [
+    {
+      "name": "Invasion of Ikoria X=2: search the library for a non-Human creature with MV 2 or less (Grizzly Bears; not Hill Giant or Human Squire)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Invasion of Ikoria"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Human Squire",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Invasion of Ikoria"
+        },
+        {
+          "x": 2
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Invasion of Ikoria"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Human Squire"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Invasion of Ikoria"
+          ]
+        },
+        {
+          "counters": "Invasion of Ikoria",
+          "kind": "defense",
+          "is": 6
+        },
+        {
+          "librarySize": 3
+        }
+      ]
+    },
+    {
+      "name": "Invasion of Ikoria X=4 takes Hill Giant from the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Invasion of Ikoria"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Invasion of Ikoria"
+        },
+        {
+          "x": 4
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Invasion of Ikoria X=0 finds only Ornithopter (MV 0), not Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Invasion of Ikoria"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Ornithopter",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Invasion of Ikoria"
+        },
+        {
+          "x": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Ornithopter"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Ornithopter"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "zone": "library",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Attacking its own Siege: 3 combat damage removes the last 3 defense counters; it is exiled and cast transformed for free (Zilortha, a legendary 8/8 with reach)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Invasion of Ikoria",
+                "counters": {
+                  "defense": 3
+                }
+              },
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "Invasion of Ikoria"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "check": [
+            {
+              "counters": "Invasion of Ikoria",
+              "kind": "defense",
+              "is": 0
+            },
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Invasion of Ikoria"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Invasion of Ikoria"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Invasion of Ikoria"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Zilortha, Apex of Ikoria",
+            "Hill Giant"
+          ]
+        },
+        {
+          "face": "Zilortha, Apex of Ikoria",
+          "is": 1
+        },
+        {
+          "chars": "Zilortha, Apex of Ikoria",
+          "power": 8,
+          "toughness": 8,
+          "types": [
+            "Creature"
+          ]
+        },
+        {
+          "keywords": "Zilortha, Apex of Ikoria",
+          "has": [
+            "reach"
+          ]
+        },
+        {
+          "zone": "exile",
+          "lacks": [
+            "Invasion of Ikoria"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Zilortha: a blocked non-Human creature may assign all its combat damage to the player as though it weren't blocked",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Invasion of Ikoria",
+                "face": 1
+              },
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "decision": "assignCombatDamage"
+          }
+        },
+        {
+          "assign": [
+            0,
+            3
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": 37,
+          "seat": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Zilortha: a Human attacker gets no such choice; blocked, its damage goes to the blocker",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Invasion of Ikoria",
+                "face": 1
+              },
+              "Human Squire"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Human Squire": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Grizzly Bears",
+              "Human Squire"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": 40,
+          "seat": 1
+        }
+      ]
+    }
+  ]
+}

@@ -60,6 +60,9 @@ export function ruleCovers(who: unknown, controller: Seat, seat: Seat): boolean 
   return who === "each" || who === "any" || who === true;
 }
 
+/** engine 0.32.0: is this permanent a battle (an attack target that isn't a player's own or their planeswalker)? */
+const isBattle = (s: GameState, id: ObjectId) => !!maybeObj(s, id) && chars(s, id).types.includes("Battle");
+
 const anyRule = (s: GameState, key: string) => rulesInForce(s).some((r) => r.rule[key] !== undefined);
 
 /** Is this object under a restriction (cantAttack also counts cantAttackOrBlock; cantBlock without `blocking` only). */
@@ -83,6 +86,7 @@ export function attackTargetForbidden(s: GameState, attacker: ObjectId, target: 
   for (const r of rulesInForce(s)) {
     if (r.rule.cantAttack === undefined || r.rule.defender === undefined) continue;
     if (!("p" in target) && r.rule.planeswalkers !== true && r.rule.defender !== "attackedThisTurn") continue;
+    if (!("p" in target) && isBattle(s, target.o)) continue; // engine 0.32.0: a battle isn't "you or a planeswalker you control"
     if (!ruleObjects(s, r, r.rule.cantAttack).includes(attacker)) continue;
     const who = r.rule.defender;
     if (who === "you" && seat === r.controller) return "it can't attack that player (508.1c)";
@@ -220,7 +224,7 @@ export function attackTax(s: GameState, attacks: { attacker: ObjectId; target: R
 /** Is this attack target the rule's controller (or, with `planeswalkers`, a planeswalker they control)? */
 function taxCovers(s: GameState, controller: Seat, t: JsonObject, target: Ref): boolean {
   if ("p" in target) return target.p === controller;
-  if (!t.planeswalkers) return false;
+  if (!t.planeswalkers || isBattle(s, target.o)) return false; // engine 0.32.0: "you or planeswalkers you control" isn't a battle
   return controllerOf(s, target.o) === controller;
 }
 
@@ -299,6 +303,15 @@ export function blocksAllowed(s: GameState, id: ObjectId): number {
   let n = 1;
   for (const r of rulesInForce(s)) if (r.rule.blockAdditional !== undefined && ruleObjects(s, r, r.rule.blockAdditional).includes(id)) n++;
   return n;
+}
+
+/**
+ * engine 0.32.0: rule `assignAsUnblocked: <objects>` ("For each non-Human creature you control, you may have that
+ * creature assign its combat damage as though it weren't blocked", Zilortha). Read as combat damage is assigned (510.1).
+ */
+export function assignsAsUnblocked(s: GameState, id: ObjectId): boolean {
+  if (!anyRule(s, "assignAsUnblocked")) return false;
+  return rulesInForce(s).some((r) => r.rule.assignAsUnblocked !== undefined && ruleObjects(s, r, r.rule.assignAsUnblocked).includes(id));
 }
 
 /** 509.1b (engine 0.18.0): how many more creatures can block this combat, given those already blocking. */

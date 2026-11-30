@@ -354,7 +354,8 @@ export function matches(s: GameState, ctx: EvalCtx, ref: Ref, sel: any): boolean
           if (!!a !== v) return false;
         } else {
           if (!a) return false;
-          const target = "p" in a.target ? a.target.p : maybeObj(s, a.target.o) ? chars(s, a.target.o).controller : -1;
+          // engine 0.32.0 (310.9d): a creature attacking a battle attacks its protector
+          const target = "p" in a.target ? a.target.p : maybeObj(s, a.target.o) ? battleProtector(s, a.target.o) ?? chars(s, a.target.o).controller : -1;
           if (!relation(s, ctx, target, v as string)) return false;
         }
         break;
@@ -734,14 +735,21 @@ export function topOfLibrary(s: GameState, seat: Seat, n: number): ObjectId[] {
 
 // ---------------------------------------------------------------- players
 
+/** 310.9 (engine 0.32.0): a battle's protector, or undefined for anything else. */
+function battleProtector(s: GameState, id: ObjectId): Seat | undefined {
+  const o = maybeObj(s, id);
+  return o && o.zone === "battlefield" && o.protector !== undefined && chars(s, id).types.includes("Battle") ? o.protector : undefined;
+}
+
 export function seatOf(s: GameState, ctx: EvalCtx, expr: Json | undefined): Seat | null {
   if (expr === undefined || expr === "you") return ctx.controller;
   if (expr === "active") return s.turn.activeSeat;
   if (expr === "defending") {
     // 506.2: the player this object attacks, or the controller of the planeswalker it attacks
+    // engine 0.32.0 (310.9d, 508.5): or the protector of the battle it attacks
     const t = s.combat?.attackers.find((a) => a.id === ctx.self)?.target;
     if (!t) return null;
-    return "p" in t ? t.p : charsOf(s, t.o)?.controller ?? null;
+    return "p" in t ? t.p : battleProtector(s, t.o) ?? charsOf(s, t.o)?.controller ?? null;
   }
   if (typeof expr === "string" && expr.startsWith("$")) {
     const refs = valRefs(ctx.vars[expr.slice(1)]);

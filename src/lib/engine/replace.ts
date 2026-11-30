@@ -29,6 +29,7 @@ import { execute } from "./lang/run";
 import type { Ability, Json, JsonObject, Step } from "./lang/script-types";
 import { castWords, createObject, freshStatus, maybeObj, obj, placeObject, setObj, setSeat } from "./state";
 import { sagaChapters } from "./saga";
+import { printedFace } from "./cards";
 import { cantBeSacrificed, lifeLocked, ruleCovers } from "./restrictions";
 import type {
   CardDef,
@@ -54,6 +55,14 @@ import type {
 /** Thrown when a replacement effect needs an answer the tape doesn't have yet. `step` catches it and asks. */
 export class NeedChoice {
   constructor(readonly decision: Omit<Decision, "id">) {}
+}
+
+/**
+ * engine 0.32.0: a question asked in the middle of an action that isn't a replacement effect (a battle's protector
+ * chosen as it enters, 310.9a; or by a state-based action, 704.5x-y). Same tape: the default outside `step`.
+ */
+export function askOnTape(d: Omit<Decision, "id">, check: (c: Choice) => string | null): Choice {
+  return takeAnswer(d, check);
 }
 
 /** Thrown when the newest answer on the tape isn't a legal answer. `step` refuses the action. */
@@ -670,6 +679,8 @@ export function moveObject(s0: GameState, ev: GameEvent[], id: ObjectId, to: Zon
   }
   // 614.1c: effects it enters with ("as a copy of"), fixed to the new object.
   for (const e of p.opts.effects ?? []) s1 = addEffect(s1, ev, { ...e, objects: [nid] });
+  // 310.9a, 310.12a (engine 0.32.0): as a battle enters, its controller chooses its protector
+  if (maybeObj(s1, nid) && chars(s1, nid).types.includes("Battle")) s1 = chooseProtector(s1, ev, nid);
   return [enterWithCounters(s1, ev, nid, p.counters), nid];
 }
 
@@ -682,10 +693,51 @@ function enterWithCounters(s0: GameState, ev: GameEvent[], id: ObjectId, counter
   // 702.150a (engine 0.26.0): compleated: two fewer loyalty counters for each Phyrexian symbol its caster paid with life
   const paidLife = obj(s, id).castInfo?.phyrexianPaid ?? 0;
   if (paidLife && (all.loyalty ?? 0) > 0 && c.keywords.some((k) => k.keyword === "compleated")) all.loyalty = Math.max(0, all.loyalty - 2 * paidLife);
+  // 310.4b (engine 0.32.0): a battle enters with defense counters equal to its printed defense (a replacement effect, 614.1c)
+  if (c.types.includes("Battle")) {
+    const d = printedFace(obj(s, id)).defense;
+    const n = d === null ? 0 : parseInt(d, 10);
+    if (Number.isFinite(n) && n > 0) all.defense = (all.defense ?? 0) + n;
+  }
   // 715.3a (714.3a): as a Saga with chapter abilities enters, its controller puts a lore counter on it.
   if (sagaChapters(s, id).length) all.lore = (all.lore ?? 0) + 1;
   for (const [kind, n] of Object.entries(all)) s = putCounters(s, ev, { o: id }, kind, n);
   return s;
+}
+
+/**
+ * 310.9a, 310.12a (engine 0.32.0): the players who may protect this battle: for a Siege, its controller's opponents
+ * still in the game; for a battle with no battle type, only its controller.
+ */
+export function protectorChoices(s: GameState, id: ObjectId): Seat[] {
+  const c = chars(s, id);
+  if (c.subtypes.includes("Siege")) return s.seatOrder.filter((p) => p !== c.controller && !s.seats[p].lost);
+  return s.seats[c.controller].lost ? [] : [c.controller];
+}
+
+/**
+ * Its controller chooses a protector among the players allowed (asked only when there is more than one). With none,
+ * it has no protector, and the state-based action 704.5x puts it into its owner's graveyard.
+ */
+export function chooseProtector(s: GameState, ev: GameEvent[], id: ObjectId): GameState {
+  const choices = protectorChoices(s, id);
+  const o = obj(s, id);
+  const controller = chars(s, id).controller;
+  let p: Seat | undefined = choices[0];
+  if (choices.length > 1) {
+    const answer = takeAnswer(
+      { seat: controller, kind: "chooseOpponent", purpose: "protector", prompt: `Choose the player who protects ${chars(s, id).name} (310.9a)`, options: [], source: id, refs: choices.map((x) => ({ p: x })), default: { player: choices[0] }, hiddenFromOthers: false },
+      (ch) => ("player" in ch && choices.includes(ch.player) ? null : `choose one of players ${choices.join(", ")} to protect it (310.12a: an opponent for a Siege)`),
+    ) as { player: Seat };
+    p = answer.player;
+  }
+  if (p === undefined) {
+    const { protector: _gone, ...rest } = o;
+    void _gone;
+    return setObj(s, rest);
+  }
+  ev.push({ type: "protector", object: id, seat: p });
+  return setObj(s, { ...o, protector: p });
 }
 
 /** 701.8: destroys a permanent (after replacement effects such as regeneration, 614.8). Returns its new id, or null. */

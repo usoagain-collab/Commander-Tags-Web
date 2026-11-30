@@ -44,6 +44,8 @@ export type ObjectView = {
   attachedTo: ObjectId | Seat | null;
   /** engine 0.30.0: the player an enchant-player Aura is attached to. */
   attachedPlayer?: Seat;
+  /** 310.9 (engine 0.32.0): a battle's protector (its defense is its defense counters, 310.4c). */
+  protector?: Seat;
   summoningSick: boolean;
   token?: true;
   /** 702.26: phased out (treated as though it does not exist until it phases in). */
@@ -124,6 +126,7 @@ function objectView(s: GameState, o: GameObject, viewer: Viewer, also?: Seat[]):
     damage: o.damage,
     attachedTo: o.attachedTo,
     ...(o.attachedPlayer !== undefined ? { attachedPlayer: o.attachedPlayer } : {}),
+    ...(o.protector !== undefined && o.zone === "battlefield" ? { protector: o.protector } : {}),
     summoningSick: o.summoningSick,
     ...(o.isToken ? { token: true as const } : {}),
     ...(o.status.phasedOut ? { phasedOut: true as const } : {}),

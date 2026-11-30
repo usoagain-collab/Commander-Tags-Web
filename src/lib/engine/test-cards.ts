@@ -60,6 +60,14 @@ export const ROOM = card(
   face({ name: "Back Door", typeLine: "Enchantment — Room", manaCost: "{2}{B}" }),
 );
 
+/** engine 0.32.0: a Siege (310.12) with no script: its defense counters, protector and defeat trigger come from the rules. */
+export const SIEGE = card(
+  "test-siege",
+  "transform",
+  face({ name: "Test Siege", typeLine: "Battle — Siege", manaCost: "{1}{G}", defense: "3" }),
+  face({ name: "Test Victor", typeLine: "Creature — Giant", power: "3", toughness: "3", colors: ["G"] }),
+);
+
 /** n copies of each card, in order. */
 export function deckOf(...entries: [CardDef, number][]): CardDef[] {
   return entries.flatMap(([c, n]) => Array<CardDef>(n).fill(c));
@@ -70,7 +78,7 @@ export function mixedDeck(size: number): CardDef[] {
   const pool: CardDef[] = [
     PLAINS, ISLAND, SWAMP, MOUNTAIN, FOREST, TUNDRA, FOREST, ISLAND, PLAINS, MOUNTAIN,
     BEARS, SAVANNAH_LIONS, HILL_GIANT, ORNITHOPTER, WALL_OF_NOTHING, COLOSSUS, WASTES_GOLEM,
-    QUICK_SPELL, SLOW_SPELL, X_SPELL, PLANESWALKER, MDFC, TRANSFORMER, ADVENTURER, SPLIT, ROOM,
+    QUICK_SPELL, SLOW_SPELL, X_SPELL, PLANESWALKER, MDFC, TRANSFORMER, ADVENTURER, SPLIT, ROOM, SIEGE,
   ];
   return Array.from({ length: size }, (_, i) => pool[i % pool.length]);
 }

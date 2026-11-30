@@ -383,6 +383,25 @@ export const RULES = {
   prepareCopy: "723.3c",
   prepareCardFaces: "723.4",
   unprepareOnCast: "601.2i",
+  // engine 0.32.0
+  battleDefense: "310.4b",
+  battleDamage: "310.6",
+  battleProtector: "310.9a",
+  battleNotAttackedByProtector: "310.9b",
+  battleBlockedByProtector: "310.9c",
+  battleDefendingPlayer: "310.9d",
+  siegeProtector: "310.12a",
+  siegeTrigger: "310.12b",
+  damageToBattle: "120.3h",
+  attackBattle: "506.2",
+  battleAttackers: "508.1a",
+  siegeDefeated: "704.5v",
+  battleDefeated: "704.5w",
+  battleNoProtector: "704.5x",
+  battleBadProtector: "704.5y",
+  castTransformed: "712.8a",
+  assignAsUnblocked: "510.1c",
+  searchLibraryGraveyard: "701.23",
 } as const;
 
 export type RuleKey = keyof typeof RULES;
