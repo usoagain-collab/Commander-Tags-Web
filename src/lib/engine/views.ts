@@ -42,6 +42,8 @@ export type ObjectView = {
   attachedTo: ObjectId | Seat | null;
   summoningSick: boolean;
   token?: true;
+  /** 702.26: phased out (treated as though it does not exist until it phases in). */
+  phasedOut?: true;
   commander?: true;
   /** An ability on the stack: the object it came from, and the words of a manual one. */
   abilityOf?: ObjectId;
@@ -117,6 +119,7 @@ function objectView(s: GameState, o: GameObject, viewer: Viewer): ObjectView {
     attachedTo: o.attachedTo,
     summoningSick: o.summoningSick,
     ...(o.isToken ? { token: true as const } : {}),
+    ...(o.status.phasedOut ? { phasedOut: true as const } : {}),
   };
   if (o.status.faceDown && !canSee(o, viewer)) return { ...base, upFace: 0, name: null };
   const c = chars(s, o.id);
@@ -174,7 +177,8 @@ export function view(s: GameState, viewer: Viewer): SeatView {
         commanderDamage: Object.entries(p.commanderDamage).map(([card, total]) => ({ commander: named(card).name, owner: named(card).owner, total })),
       };
     }),
-    battlefield: s.zones.battlefield.map(ov),
+    // 702.26: phased-out permanents are public; they show with `phasedOut` (the table can draw them faded)
+    battlefield: [...s.zones.battlefield, ...(s.zones.phased ?? [])].map(ov),
     stack: s.zones.stack.map(ov),
     exile: s.zones.exile.map(ov),
     command: s.zones.command.map(ov),

@@ -4,6 +4,7 @@
 // data, so a paused resolution survives JSON, replays and rewinds like the rest of the state.
 /* eslint-disable @typescript-eslint/no-explicit-any -- scripts are checked by validate.ts before they get here */
 
+import { phaseOut } from "../phasing";
 import { castableFaces } from "../cards";
 import { chars, controllerOf, hasKeyword } from "../chars";
 import { addEffect, continuousFrom, freezeExcept, type NewEffect } from "../effects";
@@ -168,7 +169,8 @@ const objectsArg = (s: GameState, ctx: EvalCtx, a: A): Ref[] => {
   if (a.select !== undefined) return selectAll(s, ctx, a.select);
   return refsOf(s, ctx, a.objects ?? a.object);
 };
-const liveIds = (s: GameState, refs: Ref[]) => objIds(refs).filter((id) => maybeObj(s, id));
+// 702.26b: phased-out permanents can't be affected
+const liveIds = (s: GameState, refs: Ref[]) => objIds(refs).filter((id) => { const o = maybeObj(s, id); return !!o && !o.status.phasedOut; });
 const onField = (s: GameState, refs: Ref[]) => liveIds(s, refs).filter((id) => obj(s, id).zone === "battlefield");
 const asRefs = (ids: ObjectId[]): Ref[] => ids.map((o) => ({ o }));
 const bindAs = (a: A, v: Val): Record<string, Val> | undefined => (typeof a.as === "string" ? { [a.as]: v } : undefined);
@@ -460,7 +462,8 @@ const HANDLERS: Record<string, Handler> = {
   discard(s, ev, ctx, a, answer, data) {
     const seat = seatOf(s, ctx, a.player);
     if (seat === null) return { s };
-    const hand = s.zones.hand[seat];
+    // 701.9a: "discard an artifact card" (select) picks only among matching cards; "discard them" (objects) names the cards
+    const hand = a.select !== undefined ? s.zones.hand[seat].filter((id) => matches(s, ctx, { o: id }, a.select as Json)) : s.zones.hand[seat];
     const n = a.all ? hand.length : Math.min(numberOf(s, ctx, a.amount ?? 1), hand.length);
     const finish = (ids: ObjectId[], from: GameState = s): Out => {
       let s1 = from;
@@ -473,6 +476,7 @@ const HANDLERS: Record<string, Handler> = {
       }
       return { s: s1, bind: bindAs(a, asRefs(out)) };
     };
+    if (a.object !== undefined || a.objects !== undefined) return finish(liveIds(s, objectsArg(s, ctx, a)).filter((id) => s.zones.hand[seat].includes(id)));
     if (n >= hand.length || n === 0) return finish(n === 0 ? [] : hand.slice());
     if (a.random) {
       let rng = s.rng;
@@ -666,7 +670,7 @@ const HANDLERS: Record<string, Handler> = {
   returnToBattlefield(s0, ev, ctx, a) {
     const controller = a.underControlOf !== undefined ? seatOf(s0, ctx, a.underControlOf) ?? undefined : undefined;
     const ids = liveIds(s0, objectsArg(s0, ctx, a)).filter((id) => obj(s0, id).zone !== "battlefield" && obj(s0, id).zone !== "stack");
-    const [s, moved] = moveAll(s0, ev, ids, "battlefield", { tapped: !!a.tapped, ...(controller !== undefined ? { controller } : {}) });
+    const [s, moved] = moveAll(s0, ev, ids, "battlefield", { tapped: !!a.tapped, ...(controller !== undefined ? { controller } : {}), ...(a.transformed ? { upFace: 1 } : {}) });
     return { s, bind: bindAs(a, asRefs(moved)) };
   },
 
@@ -828,6 +832,10 @@ const HANDLERS: Record<string, Handler> = {
     let s = s0;
     for (const id of onField(s, objectsArg(s, ctx, a))) s = setTapped(s, ev, id, true);
     return { s };
+  },
+
+  phaseOut(s, ev, ctx, a) {
+    return { s: phaseOut(s, ev, onField(s, objectsArg(s, ctx, a))) };
   },
 
   untap(s0, ev, ctx, a) {
@@ -1168,6 +1176,15 @@ HANDLERS.__castFree = (s, ev, ctx, a) => {
   if (maybeObj(s, id)?.zone !== "exile") return { s };
   return { s: castFree(s, ev, ctx.controller, id, { free: true }) };
 };
+// 717.2a-b: a level bar resolving: the Class's level becomes N (a designation, not a counter).
+HANDLERS.__setLevel = (s, ev, ctx, a) => {
+  const o = maybeObj(s, ctx.self);
+  if (!o || o.zone !== "battlefield") return { s };
+  const level = a.level as number;
+  ev.push({ type: "levelUp", object: o.id, level });
+  return { s: setObj(s, { ...o, classLevel: level }) };
+};
+BLOCK_BY_NAME.__setLevel = { name: "__setLevel", group: "structure", rule: "717.2a", runs: "now", core: false, fields: {} };
 for (const name of ["__cascade", "__castFree"]) BLOCK_BY_NAME[name] = { name, group: "structure", rule: "702.85a", runs: "now", core: false, fields: {} };
 
 // ---------------------------------------------------------------- replacement effects (614, 615)

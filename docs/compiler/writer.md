@@ -104,21 +104,26 @@ Printed facts (cost, types, P/T, colors) are NOT part of a script; the engine re
   - "Attacks each combat if able" is a static `ruleEffect: { mustAttack: "self" }` (or with `duration`). "Goad target creature" is `goad: "$t"`; "enchanted creature is goaded" is a static `ruleEffect: { goaded: { attachedTo: "self" } }`.
   - "Tap an untapped creature you control" is the cost part `{ tapUntapped: { select: { type: "creature" }, count? } }`; "exile a blue card from your hand" is `{ exile: { select: { zone: "hand", owner: "you", kind: "card", color: "blue", other: true } } }`. Tests answer with `{ choose: [...] }`; too few rolls back (`castRolledBack`), it isn't refused.
   - "Create two tokens that are tapped and attacking" is `createToken: { token, count: 2, tapped: true, attacking: true }`; `attacking: "$p"` attacks that player. `myriad` is a keyword.
+  - "Target creature phases out" is `{ phaseOut: "$t" }` (also `select`); auras and equipment on it go with it, and it comes back in its controller's untap step.
+  - A Saga's chapters are triggered abilities `when: { event: "chapter", chapter: N }` (`chapter: [1, 2]` for "I, II —"). Lore counters, the precombat main phase counter and the sacrifice after the last chapter are automatic. Tests that set a Saga up with `counters: { lore: N }` start with exactly N, and the first new counter comes at that player's next precombat main phase (pass to the other seat's main1, then back).
+  - A Class: `{ keyword: "classLevel", to: 2, cost: "{2}{G}" }` is "{2}{G}: Level 2"; put `level: 2` on each ability the level adds. "When this Class becomes level 2" is `when: { event: "levelUp", level: 2 }` (also with `level: 2`). Level bars are activated abilities in order (bar 2 is `ability: 0`, bar 3 `ability: 1`).
+  - Station: `{ keyword: "station" }`; put `station: 12` on each "12+ |" ability (keywords too). "It's an artifact creature at 8+" is `{ kind: "static", station: 8, effects: [{ continuous: { affects: "self", do: { addTypes: ["artifact", "creature"] } } }] }`.
+  - Spree: `modes: { count: { min: 1, max: N }, options: [{ cost: "{2}", effect }, ...] }`; each chosen mode adds its `cost`.
+  - Improvise: `{ keyword: "improvise" }`.
+  - "The sacrificed creature's power": costs bind what they used as `$paidSacrificed`, `$paidTapped`, `$paidDiscarded`, `$paidExiled` in spells, activated and loyalty abilities (read as it last was): `{ power: "$paidSacrificed" }`.
+  - `discard: { objects: "$d" }` discards those cards; `discard: { select, amount }` chooses only among matching cards. `returnToBattlefield: { object, transformed: true }`. Number `totalManaValue: <selector>`. Selector `with: { counter: "any" }` ("with counters on it").
 ## Naming missing blocks
 
 `missing` entries start with `needs: ` and name the smallest language feature that would unlock the card, so the
 tally groups well. Reuse these names when they fit; make a new one only when none does:
 
 - `needs: mana an opponent's lands could make`
-- `needs: phase out`
 - `needs: face-down cards` (morph, manifest, foretell)
 - `needs: repeat`
 - `needs: vote`
 - `needs: chosen card name`
 - `needs: damage redirection`
 - `needs: player keywords` (hexproof for players, etc.)
-- `needs: saga chapters`
-- `needs: class levels`
 - `needs: activated ability restriction` (can't be activated, split second)
 - `needs: whenever you attack trigger`
 - `needs: mana that changes what it is spent on` (Opal Palace, Path of Ancestry)

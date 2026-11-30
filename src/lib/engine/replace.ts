@@ -27,6 +27,7 @@ import { matches, test, type EvalCtx } from "./lang/eval";
 import { execute } from "./lang/run";
 import type { Json, JsonObject, Step } from "./lang/script-types";
 import { createObject, freshStatus, maybeObj, obj, placeObject, setObj, setSeat } from "./state";
+import { sagaChapters } from "./saga";
 import type {
   CardDef,
   Choice,
@@ -182,7 +183,12 @@ function refIs(s: GameState, ctx: EvalCtx, r: Ref, spec: Json | undefined): bool
     if (!Array.isArray(v)) return false;
     return "p" in r ? (v as Ref[]).some((x) => "p" in x && x.p === r.p) : objectIs(s, ctx, r.o, spec);
   }
-  if ("p" in r) return isRel(spec) ? playerIs(ctx, r.p, spec) : typeof spec === "object" && spec !== null && !Array.isArray(spec) && "player" in spec ? playerIs(ctx, r.p, spec.player) : false;
+  if ("p" in r) {
+    if (isRel(spec)) return playerIs(ctx, r.p, spec);
+    if (typeof spec !== "object" || spec === null || Array.isArray(spec)) return false;
+    // { player: "opponent" } alone, or a full selector ("an opponent or a permanent an opponent controls")
+    return Object.keys(spec).length === 1 && "player" in spec ? playerIs(ctx, r.p, spec.player) : matches(s, ctx, r, spec);
+  }
   if (isRel(spec)) return false;
   return objectIs(s, ctx, r.o, spec);
 }
@@ -227,7 +233,7 @@ function matchEvent(s: GameState, ctx: EvalCtx, w: Record<string, any>, p: Propo
     }
     case "damage": {
       if (p.kind !== "damage") return null;
-      if (w.combat !== undefined && p.combat !== w.combat) return null;
+      if (w.combat !== undefined && !!p.combat !== w.combat) return null;
       if (w.source !== undefined && !objectIs(s, ctx, p.source, w.source)) return null;
       if (w.to !== undefined && !refIs(s, ctx, p.to, w.to)) return null;
       return { source: [{ o: p.source }], target: [p.to], amount: p.amount };
@@ -533,6 +539,8 @@ function enterWithCounters(s0: GameState, ev: GameEvent[], id: ObjectId, counter
   const all = { ...counters };
   const c = chars(s, id);
   if (c.types.includes("Planeswalker") && c.loyalty !== null) all.loyalty = (all.loyalty ?? 0) + c.loyalty;
+  // 715.3a (714.3a): as a Saga with chapter abilities enters, its controller puts a lore counter on it.
+  if (sagaChapters(s, id).length) all.lore = (all.lore ?? 0) + 1;
   for (const [kind, n] of Object.entries(all)) s = putCounters(s, ev, { o: id }, kind, n);
   return s;
 }
@@ -598,7 +606,7 @@ export function putCounters(s0: GameState, ev: GameEvent[], on: Ref, kind: strin
   }
   const o = maybeObj(s, on.o);
   if (!o || o.zone !== "battlefield") return s;
-  ev.push({ type: "counters", object: o.id, kind, amount: n });
+  ev.push({ type: "counters", object: o.id, kind, amount: n, total: (o.counters[kind] ?? 0) + n });
   return setObj(s, { ...o, counters: { ...o.counters, [kind]: (o.counters[kind] ?? 0) + n } });
 }
 

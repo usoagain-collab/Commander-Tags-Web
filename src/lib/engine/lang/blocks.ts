@@ -96,7 +96,8 @@ export const BLOCKS: BlockDef[] = [
   // players: "each player sacrifices ..." (each chooses in APNAP order, then all at once); none: binds who had nothing
   block("sacrifice", "moving", "701.21", "now", { ...OBJ, count: f("count"), player: f("player"), players: f("players"), none: f("bind"), ...AS }, { shorthand: "object", oneOf: ["object", "objects", "select"] }),
   block("bounce", "moving", "400.7", "now", { ...OBJ }, { shorthand: "object", oneOf: ["object", "objects", "select"] }),
-  block("returnToBattlefield", "moving", "400.7", "now", { ...OBJ, tapped: f("bool"), underControlOf: f("player"), ...AS }, { shorthand: "object", oneOf: ["object", "objects"] }),
+  // transformed: 712.11a "return it to the battlefield transformed" (its back face up)
+  block("returnToBattlefield", "moving", "400.7", "now", { ...OBJ, tapped: f("bool"), underControlOf: f("player"), transformed: f("bool"), ...AS }, { shorthand: "object", oneOf: ["object", "objects"] }),
   block("counter", "moving", "701.6", "now", { ...OBJ }, { shorthand: "object", oneOf: ["object", "objects"] }),
 
   // ---- making
@@ -127,7 +128,8 @@ export const BLOCKS: BlockDef[] = [
   block("untap", "state", "701.26", "now", { ...OBJ }, { shorthand: "object", oneOf: ["object", "objects", "select"] }),
   block("attach", "state", "701.3", "now", { object: f("objects", true), to: f("objects", true) }),
   block("transform", "state", "701.28", "now", { ...OBJ }, { shorthand: "object", oneOf: ["object", "objects"] }),
-  block("phaseOut", "state", "702.26", "later", { ...OBJ }, { shorthand: "object" }),
+  // 702.26b: "phases out" (with whatever is attached to it, 702.26g); it phases in on its controller's next untap step
+  block("phaseOut", "state", "702.26", "now", { ...OBJ }, { shorthand: "object", oneOf: ["object", "objects", "select"], core: false }),
   block("exchangeControl", "state", "701.12", "now", { objects: f("objects", true), ...AS }),
   block("gainControl", "state", "613.1b", "now", { ...OBJ, player: f("player"), duration: f("string") }),
   block("turnFaceUp", "state", "708.8", "later", { ...OBJ }, { shorthand: "object" }),
@@ -286,7 +288,9 @@ export const ABILITY_KINDS: Record<string, AbilityKindDef> = {
 };
 
 /** Fields every ability may have. */
-export const ABILITY_COMMON: Record<string, Field> = { kind: f("string", true), id: f("string"), zone: f("zone"), notes: f("string") };
+// level: N (717.2a) the ability exists only while its Class is level N or more; station: N (722.2a) only while
+// the permanent has N or more charge counters.
+export const ABILITY_COMMON: Record<string, Field> = { kind: f("string", true), id: f("string"), zone: f("zone"), notes: f("string"), level: f("number"), station: f("number") };
 
 // ---------------------------------------------------------------- keywords
 
@@ -325,6 +329,7 @@ export const KEYWORDS: Record<string, KeywordDef> = {
   cycling: kw("702.29", "now", "pay and discard it from hand: draw a card, or search (typecycling)", { cost: f("cost", true), search: f("selector") }),
   kicker: kw("702.33", "now", "optional additional cost the effect can check", { cost: f("cost", true) }),
   convoke: kw("702.51", "now", "creatures you tap help pay"),
+  improvise: kw("702.126", "now", "each artifact you tap while casting it pays for {1} (702.126a)"),
   overload: kw("702.96", "now", "alternative cost that changes target to each", { cost: f("cost", true) }),
   cascade: kw("702.85", "now", "a cast trigger"),
   equip: kw("702.6", "now", "sorcery-speed: attach to a creature you control", { cost: f("cost", true) }),
@@ -340,6 +345,8 @@ export const KEYWORDS: Record<string, KeywordDef> = {
     variant: f("string", false, ["partner", "with", "friendsForever", "chooseBackground", "doctorsCompanion", "background"]),
     with: f("string"),
   }),
+  classLevel: kw("717.2a", "now", "a Class's level bar: \"[cost]: Level N\" ({ to: N, cost }), only at level N-1, only as a sorcery; the level is a designation (717.2b)", { to: f("number", true), cost: f("cost", true) }),
+  station: kw("702.184", "now", "tap another untapped creature you control: put charge counters equal to its power on this, only as a sorcery (702.184a)"),
   companion: kw("702.139", "now", "deck condition and the {3} special action (116.2g); the condition is checked when the deck is built, not by the engine", { condition: f("any", true) }),
 };
 

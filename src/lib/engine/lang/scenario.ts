@@ -92,6 +92,7 @@ function build(pool: CardPool, setup: Setup): GameState {
   }).state;
   const ev: GameEvent[] = [];
   const placed: { seat: Seat; id: ObjectId; e: Entry }[] = [];
+  const sagas: { seat: Seat; id: ObjectId; e: Entry }[] = [];
   plan.forEach((list, seat) => {
     // asListed: the deck's first card is on top, so ids run from the top of the library down
     const ids = s.zones.library[seat].slice().reverse();
@@ -99,7 +100,11 @@ function build(pool: CardPool, setup: Setup): GameState {
       if (x.z === "library") return;
       const opts: Exclude<typeof x.e, string> = typeof x.e === "string" ? { card: x.e } : x.e;
       let id: ObjectId;
-      [s, id] = moveObject(s, ev, ids[i], x.z, { controller: seat, tapped: !!opts.tapped, upFace: opts.face ?? 0, onAdventure: !!opts.onAdventure });
+      // 715.3c: a Saga set up on the battlefield waits in exile until the first main phase has begun, so it
+      // starts with the lore counters the setup gives it (else 1), not one more.
+      const saga = x.z === "battlefield" && /\bSaga\b/.test(pmapGet(s.objects, ids[i])!.def.faces[opts.face ?? 0]?.typeLine ?? "");
+      [s, id] = moveObject(s, ev, ids[i], saga ? "exile" : x.z, { controller: seat, tapped: !!opts.tapped, upFace: opts.face ?? 0, onAdventure: !!opts.onAdventure });
+      if (saga) return void sagas.push({ seat, id, e: x.e });
       const o = pmapGet(s.objects, id)!;
       s = setObj(s, {
         ...o,
@@ -127,6 +132,13 @@ function build(pool: CardPool, setup: Setup): GameState {
     s = step(s, s.pendingDecision!.seat, { kind: "pass" }).state;
   }
   if (s.turn.step !== "main1") throw new Error("couldn't reach the first main phase");
+  for (const g of sagas) {
+    const opts: Exclude<Entry, string> = typeof g.e === "string" ? { card: g.e } : g.e;
+    let id: ObjectId;
+    [s, id] = moveObject(s, ev, g.id, "battlefield", { controller: g.seat, tapped: !!opts.tapped, upFace: opts.face ?? 0 });
+    const o = pmapGet(s.objects, id)!;
+    s = setObj(s, { ...o, summoningSick: !!opts.sick, counters: { ...o.counters, ...(opts.counters ?? {}) } });
+  }
   return s;
 }
 
@@ -348,6 +360,11 @@ function check(s: GameState, events: GameEvent[], checks: Check[], where: string
   const one = (c: Check, name: string): GameObject | null => {
     const [n, at] = name.split("@");
     const all = (["battlefield", "stack", "exile", "hand", "graveyard", "library", "command"] as const).flatMap((z) => objsIn(z, at === undefined ? undefined : Number(at)));
+    // 702.26: phased-out permanents (not in the battlefield list) can still be checked by name
+    for (const id of s.zones.phased ?? []) {
+      const p = pmapGet(s.objects, id)!;
+      if (at === undefined || (p.phasedController ?? p.controller) === Number(at)) all.push(p);
+    }
     const o = all.find((x) => named(x, n));
     if (!o) fail(c, `${name} isn't anywhere`);
     return o ?? null;
@@ -369,6 +386,9 @@ function check(s: GameState, events: GameEvent[], checks: Check[], where: string
     } else if (c.librarySize !== undefined) {
       const n = s.zones.library[c.seat ?? 0].length;
       if (n !== c.librarySize) fail(c, `library has ${n}`);
+    } else if (c.phasedOut !== undefined) {
+      const o = one(c, c.phasedOut);
+      if (o && o.status.phasedOut !== (c.is ?? true)) fail(c, `phased out is ${o.status.phasedOut}`);
     } else if (c.tapped !== undefined) {
       const o = one(c, c.tapped);
       if (o && o.status.tapped !== (c.is ?? true)) fail(c, `tapped is ${o.status.tapped}`);

@@ -89,6 +89,7 @@ export function placeObject(s0: GameState, ev: GameEvent[], id: ObjectId, to: Zo
   if (o.zone === "battlefield") s = { ...s, lastKnown: pmapSet(s.lastKnown, id, o) };
   const fromSeat = zoneSeat(o);
   s = withZoneList(s, o.zone, fromSeat, zoneList(s, o.zone, fromSeat).filter((x) => x !== id));
+  if (o.status.phasedOut) s = { ...s, zones: { ...s.zones, phased: (s.zones.phased ?? []).filter((x) => x !== id) } };
   s = { ...s, objects: pmapDelete(s.objects, id) };
 
   const newId = s.nextObjectId;
@@ -100,7 +101,8 @@ export function placeObject(s0: GameState, ev: GameEvent[], id: ObjectId, to: Zo
     owner: o.owner,
     controller: to === "battlefield" || to === "stack" ? opts.controller ?? o.controller : o.owner,
     zone: to,
-    status: { ...freshStatus(upFace), tapped: to === "battlefield" && !!opts.tapped, faceDown: opts.faceDown ? "other" : null },
+    // 712.11a: put onto the battlefield transformed: back face up
+    status: { ...freshStatus(upFace), tapped: to === "battlefield" && !!opts.tapped, faceDown: opts.faceDown ? "other" : null, transformed: upFace === 1 && o.def.layout === "transform" },
     counters: {},
     damage: 0,
     deathtouchHit: false,
@@ -213,7 +215,8 @@ export function createObject(s0: GameState, ev: GameEvent[], def: GameObject["de
 export function ceaseToExist(s: GameState, ev: GameEvent[], id: ObjectId): GameState {
   const o = obj(s, id);
   const seat = zoneSeat(o);
-  const s1 = withZoneList(s, o.zone, seat, zoneList(s, o.zone, seat).filter((x) => x !== id));
+  let s1 = withZoneList(s, o.zone, seat, zoneList(s, o.zone, seat).filter((x) => x !== id));
+  if (o.status.phasedOut) s1 = { ...s1, zones: { ...s1.zones, phased: (s1.zones.phased ?? []).filter((x) => x !== id) } };
   ev.push({ type: "ceased", object: id });
   return { ...s1, objects: pmapDelete(s1.objects, id) };
 }

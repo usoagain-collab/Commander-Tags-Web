@@ -17,7 +17,14 @@ export function printedAbilities(o: GameObject): ScriptAbility[] {
   if (!script || o.status.faceDown) return [];
   const idx = printedFaceIndex(o);
   const faces = idx === "all" ? script.faces.map((_, i) => i) : [idx];
-  return faces.flatMap((face) => (script.faces[face]?.abilities ?? []).map((ability, index) => ({ ability, face, index })));
+  return faces.flatMap((face) => (script.faces[face]?.abilities ?? []).flatMap((ability, index) => (gateOpen(o, ability) ? [{ ability, face, index }] : [])));
+}
+
+/** 717.2a, 722.2a: whether an ability gated by a class level or a station threshold exists on this object now. */
+export function gateOpen(o: { classLevel?: number; counters: Record<string, number> }, a: Ability): boolean {
+  if (typeof a.level === "number" && (o.classLevel ?? 1) < a.level) return false;
+  if (typeof a.station === "number" && (o.counters.charge ?? 0) < a.station) return false;
+  return true;
 }
 
 export function abilityAt(o: GameObject, face: number, index: number): Ability | undefined {
@@ -158,6 +165,8 @@ export type Activatable = {
   if?: Json;
   /** 601.2f: the ability costs this much generic mana less to activate (channel lands). */
   reduce?: Json;
+  /** 717.2a: a Class's level bar: activate only while the level is one less than this. */
+  levelUp?: number;
 };
 
 /** Activated abilities among an object's abilities after layers (`chars(s, id).abilities`), in order. */
@@ -230,6 +239,24 @@ function toActivatable(a: Ability, def: CardDef, face: number, index: number): A
         sorcery: false,
         oncePerTurn: false,
         from: "crew",
+      };
+    } else if (k === "classLevel") {
+      // 717.2a: "[Cost]: Level N" = "[Cost]: This Class's level becomes N. Activate only if this Class is level
+      // N-1 and only as a sorcery."
+      const level = a.to as number;
+      return { ...base, kind: "activated", zone: "battlefield", parts: costParts(a.cost), effect: [{ __setLevel: { level } }], sorcery: true, oncePerTurn: false, from: "classLevel", levelUp: level };
+    } else if (k === "station") {
+      // 702.184a: "Tap another untapped creature you control: Put a number of charge counters on this permanent
+      // equal to the tapped creature's power. Activate only as a sorcery."
+      return {
+        ...base,
+        kind: "activated",
+        zone: "battlefield",
+        parts: [{ tapUntapped: { select: { type: "creature", other: true } } }],
+        effect: [{ addCounters: { on: "self", kind: "charge", amount: { power: "$paidTapped" } } }],
+        sorcery: true,
+        oncePerTurn: false,
+        from: "station",
       };
     }
   }

@@ -13,6 +13,8 @@
 // (trigger-stack.ts, 603.3), with state-based actions checked again after (117.5). Cleanup gives priority
 // when something triggers during it (514.3a).
 
+import { phaseInFor } from "./phasing";
+import { sagaChapters, sagasToSacrifice } from "./saga";
 import { chars, hasKeyword, rulesInForce } from "./chars";
 import { landsPerTurn, noMaxHandSize, restricted } from "./restrictions";
 import { dropDeadEffects, endTurnEffects, nextTurnEffects, spendRuleEffect } from "./effects";
@@ -55,7 +57,7 @@ import { specialRefusal } from "./special";
 import { noteUse, permissionFor, permittedCandidates } from "./permissions";
 import { applyManual, beginManualResolve, manualRefusal, resolvesByHand } from "./manual";
 import { noteKnowledge } from "./views";
-import { BadAnswer, destroyObject, drawCard, dryRun, endTurnShields, moveObject, NeedChoice, nextTurnShields, withAnswers } from "./replace";
+import { BadAnswer, destroyObject, drawCard, putCounters, sacrificeObject, dryRun, endTurnShields, moveObject, NeedChoice, nextTurnShields, withAnswers } from "./replace";
 import { ceaseToExist, emptyPools, living, maybeObj, nextDecisionId, nextLiving, obj, setObj, setTapped } from "./state";
 import type { Action, Choice, Decision, GameEvent, GameState, ObjectId, Seat, Step, StepResult } from "./types";
 
@@ -492,6 +494,8 @@ function beginStep(s0: GameState, ev: GameEvent[]): GameState {
   switch (current) {
     case "untap": {
       if (gone) return advanceStep(s, ev);
+      // 502.1, 702.26a: first, what phased out under the active player phases in.
+      s = phaseInFor(s, ev, activeSeat);
       // 502.2-502.3: the active player's permanents lose summoning sickness and untap. No priority (502.4).
       // 502.3: effects can keep some from untapping ("doesn't untap during your untap step"); which ones is
       // decided first, then they all untap at once.
@@ -506,6 +510,10 @@ function beginStep(s0: GameState, ev: GameEvent[]): GameState {
     }
     case "draw":
       if (!gone) s = drawCard(s, ev, activeSeat);
+      return givePriority(s, ev, activeSeat);
+    case "main1":
+      // 715.3c: as the precombat main phase begins, the active player puts a lore counter on each Saga they control.
+      if (!gone) for (const id of s.zones.battlefield) if (chars(s, id).controller === activeSeat && sagaChapters(s, id).length) s = putCounters(s, ev, { o: id }, "lore", 1);
       return givePriority(s, ev, activeSeat);
     case "declareAttackers":
       return beginDeclareAttackers(s, ev, priorityToActive(ev));
@@ -748,7 +756,7 @@ function resolveTop(s0: GameState, ev: GameEvent[]): GameState {
     x: xOf(o) ?? 0,
     divide: o.divide ?? {},
     effect: effect as typeof plan.effect,
-    vars: { ...(tv?.vars ?? {}), ...vars },
+    vars: { ...(o.paid ?? {}), ...(tv?.vars ?? {}), ...vars },
     chosen: o.targets ?? {},
   });
   return runResolution({ ...s0, resolving: tv ? { ...resolution, moved: { ...tv.moved } } : resolution }, ev);
@@ -792,7 +800,9 @@ export function stateBasedActions(s0: GameState, ev: GameEvent[]): GameState {
       if (c.subtypes.includes("Equipment") && o.attachedTo !== null && (!host || host.zone !== "battlefield" || !chars(s, host.id).types.includes("Creature"))) unattach.push(id); // 704.5n
       if ((o.counters["+1/+1"] ?? 0) > 0 && (o.counters["-1/-1"] ?? 0) > 0) annihilate.push(id); // 704.5q
     }
-    if (losers.length === 0 && dying.length === 0 && destroyed.length === 0 && gone.length === 0 && unattach.length === 0 && annihilate.length === 0) return s;
+    const sagas = sagasToSacrifice(s); // 715.4
+    if (losers.length === 0 && dying.length === 0 && destroyed.length === 0 && gone.length === 0 && unattach.length === 0 && annihilate.length === 0 && sagas.length === 0) return s;
+    for (const id of sagas) if (maybeObj(s, id)?.zone === "battlefield" && !dying.includes(id)) [s] = sacrificeObject(s, ev, id);
     for (const id of new Set(dying)) if (maybeObj(s, id)?.zone === "battlefield") [s] = moveObject(s, ev, id, "graveyard");
     for (const id of new Set(destroyed)) if (!dying.includes(id) && maybeObj(s, id)?.zone === "battlefield") [s] = destroyObject(s, ev, id);
     for (const id of gone) if (maybeObj(s, id)) s = ceaseToExist(s, ev, id);
