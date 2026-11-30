@@ -53,6 +53,7 @@ for (const part of parts) {
   let pooled = 0;
   const pooledMs: number[] = [];
   const prepMs: number[] = [];
+  const margins: [number, boolean][] = [];
   for (const g of groups.values()) {
     const sum = new Map<string, number>();
     for (const f of g) for (const c of f.candidates) sum.set(c.id, (sum.get(c.id) ?? 0) + c.score);
@@ -69,8 +70,14 @@ for (const part of parts) {
       pooledMs.push(performance.now() - t0);
       prepMs.push(t1 - t0);
       chosen = cands[r.best].id;
+      margins.push([r.margin, chosen === g[0].truth]);
     }
     if (chosen === g[0].truth) pooled++;
+  }
+  // how sure the check was, right vs wrong: for the "not sure" mark
+  for (const cut of [0.01, 0.02, 0.03, 0.05, 0.08, 0.12]) {
+    const below = margins.filter(([m]) => m < cut);
+    console.log(`margin < ${cut}: ${below.length} of ${margins.length} checked scans flagged, wrong caught ${below.filter(([, ok]) => !ok).length} of ${margins.filter(([, ok]) => !ok).length}`);
   }
   const med = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)] ?? 0;
   console.log(`${part}: single frame ${((100 * single) / fs.length).toFixed(1)}% (${fs.length}), per scan ${((100 * pooled) / groups.size).toFixed(1)}% (${groups.size}); ` +
