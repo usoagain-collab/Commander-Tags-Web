@@ -55,9 +55,11 @@ const FOIL_KEY = "scanner:foil";
 
 // One scanner per visit: the models stay loaded between openings (they're also in Cache Storage across visits).
 let shared: Promise<Scanner> | null = null;
-function getScanner(progress: (label: string, done: number, total: number) => void) {
+let sharedStage: (text: string) => void = () => {};
+function getScanner(progress: (label: string, done: number, total: number) => void, stage: (text: string) => void) {
+  sharedStage = stage;
   if (!shared) {
-    shared = loadScanner(progress);
+    shared = loadScanner(progress, (t) => sharedStage(t));
     shared.catch(() => (shared = null));
   }
   return shared;
@@ -88,6 +90,7 @@ export function CardScanner({
 }) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [error, setError] = useState<string | null>(null);
+  const [loadStage, setLoadStage] = useState("");
   const [loading, setLoading] = useState<Record<string, [number, number]>>({});
   const [live, setLive] = useState("");
   const [verdict, setVerdict] = useState<Verdict | null>(null);
@@ -417,7 +420,10 @@ export function CardScanner({
     try {
       if (!scannerRef.current) {
         setPhase("loading");
-        scannerRef.current = await getScanner((label, done, total) => setLoading((l) => ({ ...l, [label]: [done, total] })));
+        scannerRef.current = await getScanner(
+          (label, done, total) => setLoading((l) => ({ ...l, [label]: [done, total] })),
+          setLoadStage,
+        );
       }
       if (!streamRef.current) {
         if (!navigator.mediaDevices?.getUserMedia) throw new Error("This browser can't open the camera here.");
@@ -541,6 +547,7 @@ export function CardScanner({
         {phase === "loading" && (
           <div className="mt-4 space-y-1 text-sm">
             <p>Getting the scanner ready…</p>
+            {loadStage && <p className="opacity-90">{loadStage}</p>}
             {Object.entries(loading).map(([label, [done, total]]) => (
               <p key={label} className="opacity-75">
                 {label}: {(done / 2 ** 20).toFixed(1)} of {(total / 2 ** 20).toFixed(1)} MB
@@ -554,7 +561,7 @@ export function CardScanner({
             <p>Waiting for the camera…</p>
             <p className="opacity-75">
               If your browser asks, allow the camera for deckgenome.com. On a computer the question sits next to the address bar, sometimes only as a
-              small camera icon there. Click it and choose Allow.
+              small camera icon there. Click it and choose Allow. If another app (Zoom, Teams, the Camera app) has the camera open, close it.
             </p>
           </div>
         )}
