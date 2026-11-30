@@ -51,6 +51,7 @@ import {
 } from "./play";
 import { answerResolution, leaveStack, newResolution, runResolution, setCastProvider, setManaSourceProvider, setTargetProvider } from "./lang/run";
 import { test } from "./lang/eval";
+import { faceKeyword } from "./lang/abilities";
 import { flushTriggers } from "./triggers";
 import { answerOrder, placeNextTrigger } from "./trigger-stack";
 import { RULES } from "./rules-refs";
@@ -772,7 +773,10 @@ function resolveTop(s0: GameState, ev: GameEvent[]): GameState {
   }
   if (o.ability && !stackActivatable(o) && !trig) return leaveStack(s0, ev, top, "graveyard");
   // 603.5: an optional triggered ability ("you may") asks as it resolves.
-  const effect = trig?.optional ? [{ may: { prompt: `Use ${chars(s0, top).name}'s ability?`, do: plan.effect } }] : plan.effect;
+  const effect0 = trig?.optional ? [{ may: { prompt: `Use ${chars(s0, top).name}'s ability?`, do: plan.effect } }] : plan.effect;
+  // 702.174j (engine 0.16.0): an instant's or sorcery's gift happens before its other effects
+  const giftKw = !o.ability && info?.gift !== undefined ? faceKeyword(o, face, "gift") : undefined;
+  const effect = giftKw ? [{ __gift: { gift: giftKw.gift as string } }, ...effect0] : effect0;
   const resolution = newResolution({
     object: top,
     controller: o.controller,

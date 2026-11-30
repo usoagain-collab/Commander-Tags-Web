@@ -5,6 +5,7 @@
 
 import { chars } from "../chars";
 import { isCreatureType } from "../layers";
+import { manaAbilitiesOf } from "./abilities";
 import { pmapGet, pmapValues } from "../pmap";
 import { living, maybeObj } from "../state";
 import { attackedThisTurn, attackersThisTurn } from "../turn-memory";
@@ -66,14 +67,37 @@ export function commanderColors(s: GameState, seat: Seat): Color[] {
 }
 
 /** What a mana ability's `add` reads from the game: its amounts, the chosen color, the commander's colors. */
-export type ManaReader = { num: (e: Json) => number; chosenColor?: ManaType; commanderColors: () => ManaType[] };
+export type ManaReader = { num: (e: Json) => number; chosenColor?: ManaType; commanderColors: () => ManaType[]; landsCouldMake: (who: "you" | "opponents") => ManaType[]; colorsAmong: (sel: Json) => ManaType[] };
 
-export function manaReader(s: GameState, id: ObjectId): ManaReader {
+export function manaReader(s: GameState, id: ObjectId, seen: ReadonlySet<ObjectId> = new Set([id])): ManaReader {
   const o = maybeObj(s, id);
   const controller = o ? chars(s, id).controller : 0;
   const ctx: EvalCtx = { controller, self: id, vars: {}, x: 0, castWith: [] };
   const chosen = chosenOf(s, id)?.color;
-  return { num: (e) => numberOf(s, ctx, e), ...(chosen ? { chosenColor: chosen } : {}), commanderColors: () => commanderColors(s, controller) };
+  return {
+    num: (e) => numberOf(s, ctx, e),
+    ...(chosen ? { chosenColor: chosen } : {}),
+    commanderColors: () => commanderColors(s, controller),
+    landsCouldMake: (who) => landsCouldMake(s, controller, who, seen),
+    colorsAmong: (sel) => colorsAmong(s, ctx, sel),
+  };
+}
+
+/**
+ * 106.7 (engine 0.16.0): the types of mana the lands a player (or their opponents) control could produce: what
+ * their mana abilities would add if they resolved now, costs ignored. A land whose ability asks the same question
+ * is read once at most (`seen`), so two Reflecting Pools don't feed each other.
+ */
+export function landsCouldMake(s: GameState, controller: Seat, who: "you" | "opponents", seen: ReadonlySet<ObjectId>): ManaType[] {
+  const found = new Set<ManaType>();
+  for (const id of s.zones.battlefield) {
+    if (seen.has(id)) continue;
+    const c = chars(s, id);
+    if (!c.types.includes("Land")) continue;
+    if (who === "you" ? c.controller !== controller : c.controller === controller || s.seats[c.controller]?.lost) continue;
+    for (const m of manaAbilitiesOf(c.abilities, c.subtypes, manaReader(s, id, new Set([...seen, id])))) for (const b of m.options) for (const t of b) found.add(t);
+  }
+  return (["W", "U", "B", "R", "G", "C"] as ManaType[]).filter((t) => found.has(t));
 }
 
 /** 205.3m: does an object with these characteristics have this creature type (changeling counts as every one)? */
@@ -576,6 +600,9 @@ export function numberOf(s: GameState, ctx: EvalCtx, expr: Json | undefined): nu
       for (const id of objIds(objectsOf(s, ctx, arg))) for (const t of charsOf(s, id)?.types ?? []) if (CARD_TYPES.includes(t)) seen.add(t);
       return seen.size;
     }
+    case "colorsAmong":
+      // engine 0.16.0: "for each color among permanents you control" (105.2, each color counts once)
+      return colorsAmong(s, ctx, arg).length;
     case "greatestToughness": {
       // engine 0.15.0: like greatestPower, for toughness (Last March of the Ents)
       const ts = objIds(objectsOf(s, ctx, arg)).map((id) => charsOf(s, id)?.toughness ?? 0);
@@ -706,6 +733,13 @@ function objectsOf(s: GameState, ctx: EvalCtx, arg: any): Ref[] {
   return selectAll(s, ctx, arg);
 }
 
+/** engine 0.16.0: the colors among those objects (105.2), in WUBRG order; colorless adds none. */
+export function colorsAmong(s: GameState, ctx: EvalCtx, arg: Json): Color[] {
+  const seen = new Set<Color>();
+  for (const id of objIds(objectsOf(s, ctx, arg))) for (const c of charsOf(s, id)?.colors ?? []) seen.add(c);
+  return WUBRG.filter((c) => seen.has(c));
+}
+
 /** 700.5: devotion to a color = mana symbols of that color (hybrid counts) in the costs of permanents you control. */
 export function devotion(s: GameState, seat: Seat, color: string | string[]): number {
   const colors = Array.isArray(color) ? color : [color];
@@ -736,6 +770,9 @@ export function test(s: GameState, ctx: EvalCtx, cond: Json | undefined): boolea
       return cmp(numberOf(s, ctx, arg[0]), arg[1], numberOf(s, ctx, arg[2]));
     case "exists":
       return selectAll(s, ctx, arg).length > 0;
+    case "doneThisTurn":
+      // engine 0.16.0: this source's "do this only once each turn" was done this turn (Carpet of Flowers' "if you haven't")
+      return s.turnMemory.activated.includes(`once:${ctx.self}`) === (arg !== false);
     case "zoneOf": {
       const r = refsOf(s, ctx, arg.object).find(isObjRef);
       return !!r && maybeObj(s, r.o)?.zone === arg.is;

@@ -10,6 +10,7 @@
 
 import { ABILITY_COMMON, ABILITY_KINDS, BLOCK_BY_NAME, KEYWORDS, LAYER_OF_DO, ZONE_NAMES, type Field } from "./blocks";
 import { SUPPORTED_LANGUAGES, type CardScript, type Json, type JsonObject } from "./script-types";
+import { BUILT_IN_TOKENS } from "./tokens";
 
 export type ScriptError = { path: string; message: string };
 export type ValidateResult = { ok: true; script: CardScript; errors: [] } | { ok: false; errors: ScriptError[] };
@@ -58,6 +59,12 @@ const EVENTS = [
   "becomesTapped", // 701.26a (engine 0.14.0): "whenever [a permanent] becomes tapped", for any reason
   "becomesUntapped", // 701.26a (engine 0.15.0): "whenever [a permanent] becomes untapped"
 ];
+
+/** engine 0.16.0: a token filter { type, subtype, name }, each a word or a list of words. */
+function tokenFilterOk(t: Json): boolean {
+  if (!isObj(t) || !Object.keys(t).length) return false;
+  return Object.entries(t).every(([k, x]) => ["type", "subtype", "name"].includes(k) && (typeof x === "string" || (Array.isArray(x) && x.length > 0 && x.every((y) => typeof y === "string"))));
+}
 
 export function validateScript(input: unknown, printed?: PrintedFacts): ValidateResult {
   const v = new Checker();
@@ -224,7 +231,12 @@ class Checker {
     if (kind === "loyalty" && a.loyalty !== undefined && typeof a.loyalty !== "number" && a.loyalty !== "-X")
       this.err(`${path}.loyalty`, 'a loyalty cost is a number (+2 is 2, −1 is -1) or "-X"');
     if (kind === "cost") {
-      if (!("alternative" in a) && !("additional" in a) && !("reduce" in a)) this.err(path, 'a cost ability needs "alternative", "additional" or "reduce"');
+      if (!("alternative" in a) && !("additional" in a) && !("reduce" in a) && !("choice" in a)) this.err(path, 'a cost ability needs "alternative", "additional", "choice" or "reduce"');
+      // 601.2b (engine 0.16.0): "As an additional cost to cast this spell, X or Y": a list of two or more costs
+      if (a.choice !== undefined) {
+        if (!Array.isArray(a.choice) || a.choice.length < 2) this.err(`${path}.choice`, "choice is a list of two or more costs, one of which is paid");
+        else a.choice.forEach((c, i) => this.cost(`${path}.choice[${i}]`, c, scope));
+      }
       if (a.reduce !== undefined) this.number(`${path}.reduce`, a.reduce, scope);
       for (const k of ["alternative", "additional"]) if (a[k] !== undefined) this.cost(`${path}.${k}`, a[k], scope);
       if (a.if !== undefined) this.condition(`${path}.if`, a.if, scope);
@@ -232,6 +244,8 @@ class Checker {
     if (kind === "triggered" && a.limit !== undefined && a.limit !== "oncePerTurn") this.err(`${path}.limit`, 'limit is "oncePerTurn" (603.2h)');
     if (a.if !== undefined && (kind === "triggered" || kind === "activated" || kind === "mana" || kind === "static")) this.condition(`${path}.if`, a.if, scope);
     if (kind === "activated" && a.reduce !== undefined) this.number(`${path}.reduce`, a.reduce, scope);
+    // engine 0.16.0: a triggered ability's modes are checked too; only they may say notThisTurn
+    if (kind === "triggered" && a.modes !== undefined) this.modes(`${path}.modes`, a.modes, scope, true);
     if (kind === "spell" || kind === "activated") {
       if (a.modes !== undefined) this.modes(`${path}.modes`, a.modes, scope);
       else if (a.effect === undefined) this.err(path, `${kind === "spell" ? "a spell" : "an activated"} ability needs "effect" (or "modes")`);
@@ -292,9 +306,11 @@ class Checker {
     this.selector(`${path}.everyCard`, v.everyCard, scope);
   }
 
-  private modes(path: string, v: Json, scope: Scope) {
+  private modes(path: string, v: Json, scope: Scope, triggered = false) {
     if (!isObj(v)) return this.err(path, "modes is { count, options: [ { effect } ... ] }");
-    for (const k of Object.keys(v)) if (!["count", "options"].includes(k)) this.err(`${path}.${k}`, `unknown field "${k}" in modes (allowed: count, options)`);
+    const allowed = triggered ? ["count", "options", "notThisTurn"] : ["count", "options"];
+    for (const k of Object.keys(v)) if (!allowed.includes(k)) this.err(`${path}.${k}`, `unknown field "${k}" in modes (allowed: ${allowed.join(", ")})`);
+    if (v.notThisTurn !== undefined && v.notThisTurn !== true) this.err(`${path}.notThisTurn`, 'notThisTurn is true ("choose one that hasn\'t been chosen this turn")');
     if (v.count === undefined) this.err(path, 'modes needs "count" (how many to choose)');
     else this.count(`${path}.count`, v.count, scope);
     if (!Array.isArray(v.options) || v.options.length < 2) return this.err(`${path}.options`, "a modal spell has two or more options");
@@ -466,6 +482,12 @@ class Checker {
     if (v.nth !== undefined && ((v.event !== "draw" && v.event !== "cast") || typeof v.nth !== "number" || !Number.isInteger(v.nth) || v.nth < 1)) this.err(`${path}.nth`, 'nth is a whole number 1 or more, on a draw or cast pattern ("their second card each turn" = 2)');
     // 702.104a: "whenever you cast or copy ...": orCopy on a cast pattern also matches a spell being copied (707.10)
     if (v.orCopy !== undefined && (v.event !== "cast" || v.orCopy !== true)) this.err(`${path}.orCopy`, "orCopy: true goes on a cast pattern (\"whenever you cast or copy\")");
+    // 614.1a (engine 0.16.0): token: { type, subtype, name } limits a createTokens pattern to those tokens
+    if (v.token !== undefined) {
+      const t = v.token;
+      if (v.event !== "createTokens" || !tokenFilterOk(t))
+        this.err(`${path}.token`, 'token: { type, subtype, name } (each a word or a list) goes on a createTokens pattern');
+    }
     // 506.5 (engine 0.15.0): "attacks alone"
     if (v.alone !== undefined && (v.event !== "attacks" || v.alone !== true)) this.err(`${path}.alone`, "alone: true goes on an attacks pattern (\"attacks alone\")");
     // 715.2: a chapter ability: { event: "chapter", chapter: 2 } or chapter: [1, 2] ("I, II —")
@@ -540,6 +562,30 @@ class Checker {
       if (args.replaces === undefined || args.with === undefined) this.err(p, 'addReplacement needs "replaces" and "with"');
       return;
     }
+    if (name === "repeat" && isObj(args)) {
+      // engine 0.16.0: the conditions are checked after each pass, so they see what `do` bound; collect: { var: into }
+      const inner = new Set(scope);
+      for (const k of Object.keys(args)) if (!(k in def.fields)) this.err(`${p}.${k}`, `unknown field "${k}" in repeat (allowed: ${Object.keys(def.fields).join(", ")})`);
+      if (args.times !== undefined) this.number(`${p}.times`, args.times, scope);
+      const collect = isObj(args.collect) ? args.collect : null;
+      if (args.collect !== undefined && !collect) this.err(`${p}.collect`, 'collect is { "<variable bound in do>": "<new variable>" }');
+      for (const into of Object.values(collect ?? {})) {
+        if (typeof into !== "string" || !NAME.test(into)) this.err(`${p}.collect`, "collect names a new variable (without the $)");
+        else inner.add(into);
+      }
+      if (args.do === undefined) this.err(p, 'repeat needs "do"');
+      else this.steps(`${p}.do`, args.do, inner);
+      for (const from of Object.keys(collect ?? {})) if (!inner.has(from)) this.err(`${p}.collect.${from}`, `$${from} isn't bound in do`);
+      for (const k of ["while", "until"]) if (args[k] !== undefined) this.condition(`${p}.${k}`, args[k], inner);
+      if (args.times === undefined && args.while === undefined && args.until === undefined) this.err(p, 'repeat needs "times", "while" or "until"');
+      for (const into of Object.values(collect ?? {})) if (typeof into === "string") scope.add(into);
+      return;
+    }
+    if (name === "swapToken" && isObj(args) && args.only !== undefined && !tokenFilterOk(args.only)) this.err(`${p}.only`, "only: { type, subtype, name } (each a word or a list)");
+    if (name === "unless" && isObj(args) && args.payOptions !== undefined) {
+      if (!Array.isArray(args.payOptions) || args.payOptions.length < 2) this.err(`${p}.payOptions`, "payOptions is a list of two or more costs");
+      else args.payOptions.forEach((c, i) => this.cost(`${p}.payOptions[${i}]`, c, scope));
+    }
     if (name === "reflexive" && isObj(args)) {
       // 603.12: its targets are its own, chosen as it goes on the stack, and only its effect sees them
       const inner = new Set(scope);
@@ -567,6 +613,10 @@ class Checker {
     if (def.name === "ruleEffect") this.ruleEffect(p, args, scope);
     if (def.name === "copy" && args.except !== undefined) this.copyExcept(`${p}.except`, args.except, scope);
     if (def.name === "returnToBattlefield" && args.becomes !== undefined) this.continuous(`${p}.becomes`, { do: args.becomes }, scope);
+    if ((def.name === "returnToBattlefield" || def.name === "move") && args.counters !== undefined) {
+      if (!isObj(args.counters) || !Object.keys(args.counters).length) this.err(`${p}.counters`, 'counters is { "<kind>": <number> }, like { "+1/+1": 1 }');
+      else for (const [k, n] of Object.entries(args.counters)) this.number(`${p}.counters.${k}`, n, scope);
+    }
     // a may / unless step's own `as` is visible after it
     if ((def.name === "may" || def.name === "unless") && typeof args.as === "string") scope.add(args.as);
   }
@@ -666,6 +716,7 @@ class Checker {
       case "greatestPower":
       case "greatestToughness": // engine 0.15.0
       case "cardTypes": // 205.2a: card types among those objects (delirium)
+      case "colorsAmong": // engine 0.16.0: colors among those objects
         return this.selectorOrObjects(`${path}.${k}`, arg, scope);
       case "power":
       case "toughness":
@@ -764,7 +815,7 @@ class Checker {
       if (!this.ref(path, v, scope)) this.err(path, `"${v}" is not a condition`);
       return;
     }
-    if (!isObj(v) || Object.keys(v).length !== 1) return this.err(path, "a condition has one operation (compare, exists, zoneOf, castWith, isTurnOf, combatPhaseOf, samePlayer, attacked, cityBlessing, firstCombatPhase, and, or, not, anyPlayer, eachPlayer)");
+    if (!isObj(v) || Object.keys(v).length !== 1) return this.err(path, "a condition has one operation (compare, exists, doneThisTurn, zoneOf, castWith, isTurnOf, combatPhaseOf, samePlayer, attacked, cityBlessing, firstCombatPhase, and, or, not, anyPlayer, eachPlayer)");
     const [k] = Object.keys(v);
     const arg = v[k];
     switch (k) {
@@ -778,6 +829,9 @@ class Checker {
       }
       case "exists":
         return this.selector(`${path}.exists`, arg, scope);
+      case "doneThisTurn": // engine 0.16.0: this source's may with onceEachTurn was done this turn
+        if (arg !== true) this.err(`${path}.doneThisTurn`, "doneThisTurn is true (wrap it in not for \"if you haven't\")");
+        return;
       case "zoneOf":
         if (!isObj(arg)) return this.err(`${path}.zoneOf`, "zoneOf is { object, is }");
         this.objects(`${path}.zoneOf.object`, arg.object, scope);
@@ -930,12 +984,28 @@ class Checker {
         if (v.amount !== undefined) this.number(`${path}.amount`, v.amount, scope);
         return;
       }
+      // engine 0.16.0: { colorsAmong: selector, amount? } one of their colors; { eachColorAmong: selector } one of each
+      if ("colorsAmong" in v || "eachColorAmong" in v) {
+        const k = "colorsAmong" in v ? "colorsAmong" : "eachColorAmong";
+        this.selectorOrObjects(`${path}.${k}`, v[k], scope);
+        for (const x of Object.keys(v)) if (x !== k && !(k === "colorsAmong" && x === "amount")) this.err(`${path}.${x}`, `unknown field "${x}"`);
+        if (v.amount !== undefined) this.number(`${path}.amount`, v.amount, scope);
+        return;
+      }
+      // 106.7 (engine 0.16.0): { landsCouldMake: "you" | "opponents", colorsOnly?, amount? }
+      if ("landsCouldMake" in v) {
+        if (v.landsCouldMake !== "you" && v.landsCouldMake !== "opponents") this.err(`${path}.landsCouldMake`, 'landsCouldMake is "you" or "opponents"');
+        if (v.colorsOnly !== undefined && v.colorsOnly !== true) this.err(`${path}.colorsOnly`, "colorsOnly is true (\"any color\", not colorless)");
+        for (const k of Object.keys(v)) if (!["landsCouldMake", "colorsOnly", "amount"].includes(k)) this.err(`${path}.${k}`, `unknown field "${k}" (landsCouldMake takes colorsOnly and amount)`);
+        if (v.amount !== undefined) this.number(`${path}.amount`, v.amount, scope);
+        return;
+      }
       if (v.commanderColors === true && Object.keys(v).every((k) => k === "commanderColors" || k === "amount")) {
         if (v.amount !== undefined) this.number(`${path}.amount`, v.amount, scope);
         return;
       }
     }
-    this.err(path, 'mana is "{G}{G}", { anyColor: 1 }, { oneOf: [...] }, { combination: [...], amount } or { commanderColors: true }');
+    this.err(path, 'mana is "{G}{G}", { anyColor: 1 }, { oneOf: [...] }, { combination: [...], amount }, { commanderColors: true } or { landsCouldMake: "you" }');
   }
 
   private cost(path: string, v: Json, scope: Scope) {
@@ -983,7 +1053,7 @@ class Checker {
 
   private token(path: string, v: Json, scope: Scope = new Set()) {
     if (typeof v === "string") {
-      if (v !== "Treasure" && !this.tokenIds.has(v)) this.err(path, `"${v}" isn't a built-in token (Treasure) or a token id in this script's tokens`);
+      if (!(v in BUILT_IN_TOKENS) && !this.tokenIds.has(v)) this.err(path, `"${v}" isn't a built-in token (${Object.keys(BUILT_IN_TOKENS).join(", ")}) or a token id in this script's tokens`);
       return;
     }
     if (isObj(v)) return this.tokenBody(path, v, scope);

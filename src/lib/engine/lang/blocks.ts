@@ -91,7 +91,8 @@ export const BLOCKS: BlockDef[] = [
     "moving",
     "400.7",
     "now",
-    { ...OBJ, to: f("zone", true), tapped: f("bool"), faceDown: f("bool"), underControlOf: f("player"), position: f("string", false, ["top", "bottom"]), ...AS },
+    // counters (engine 0.16.0): { kind: amount } it enters the battlefield with (614.1c)
+    { ...OBJ, to: f("zone", true), tapped: f("bool"), faceDown: f("bool"), underControlOf: f("player"), position: f("string", false, ["top", "bottom"]), counters: f("any"), ...AS },
     { oneOf: ["object", "objects", "select"] },
   ),
   block("destroy", "moving", "701.8, 701.19c", "now", { ...OBJ, noRegenerate: f("bool"), ...AS }, { shorthand: "object", oneOf: ["object", "objects", "select"] }),
@@ -101,7 +102,8 @@ export const BLOCKS: BlockDef[] = [
   block("bounce", "moving", "400.7", "now", { ...OBJ }, { shorthand: "object", oneOf: ["object", "objects", "select"] }),
   // transformed: 712.11a "return it to the battlefield transformed" (its back face up)
   // becomes: 614.1c, 611.2e a layer 4-7 change it enters with and keeps ("It's an enchantment. (It's not a creature.)")
-  block("returnToBattlefield", "moving", "400.7, 614.1c", "now", { ...OBJ, tapped: f("bool"), underControlOf: f("player"), transformed: f("bool"), becomes: f("any"), ...AS }, { shorthand: "object", oneOf: ["object", "objects"] }),
+  // counters (engine 0.16.0): "with a +1/+1 counter on it": { "+1/+1": 1 } (614.1c, 122.6)
+  block("returnToBattlefield", "moving", "400.7, 614.1c", "now", { ...OBJ, tapped: f("bool"), underControlOf: f("player"), transformed: f("bool"), becomes: f("any"), counters: f("any"), ...AS }, { shorthand: "object", oneOf: ["object", "objects"] }),
   // engine 0.15.0: `to`: where a spell countered this way goes instead of its owner's graveyard (exile, hand, library)
   block("counter", "moving", "701.6", "now", { ...OBJ, to: f("zone") }, { shorthand: "object", oneOf: ["object", "objects"] }),
 
@@ -150,8 +152,10 @@ export const BLOCKS: BlockDef[] = [
   block("additionalCombat", "game", "500.8, 505.1a", "now", { main: f("bool") }, { core: false }),
 
   // ---- choices
-  block("may", "choices", "608.2d", "now", { do: f("steps", true), player: f("player"), prompt: f("string"), ...AS }),
-  block("unless", "choices", "118.12", "now", { player: f("player", true), pay: f("cost", true), then: f("steps", true), ...AS }),
+  // engine 0.16.0: onceEachTurn: "Do this only once each turn" (only a yes uses it up)
+  block("may", "choices", "608.2d", "now", { do: f("steps", true), player: f("player"), prompt: f("string"), onceEachTurn: f("bool"), ...AS }),
+  // engine 0.16.0: payOptions: "unless that player sacrifices a nonland permanent or discards a card" (118.12): they pick one
+  block("unless", "choices", "118.12", "now", { player: f("player", true), pay: f("cost"), payOptions: f("any"), then: f("steps", true), ...AS }, { oneOf: ["pay", "payOptions"] }),
   block(
     "choose",
     "choices",
@@ -186,7 +190,9 @@ export const BLOCKS: BlockDef[] = [
   // ---- control flow (if is written { if, then, else })
   block("if", "flow", "608.2c", "now", { if: f("condition", true), then: f("steps", true), else: f("steps") }),
   block("forEach", "flow", "608.2c", "now", { over: f("objects"), player: f("players"), select: f("selector"), as: f("bind"), do: f("steps", true) }, { oneOf: ["over", "player", "select"] }),
-  block("repeat", "flow", "608.2c", "later", { times: f("number", true), do: f("steps", true) }),
+  // engine 0.16.0: "repeat this process [X times / any number of times / until ...]" (608.2c): `do` runs once, then
+  // again while `while` holds (or until `until` does), or `times` times in all. `collect` gathers a variable each pass.
+  block("repeat", "flow", "608.2c", "now", { times: f("number"), do: f("steps", true), while: f("condition"), until: f("condition"), collect: f("any") }, { core: false }),
 
   // ---- lasting effects (the layer system, replacement effects)
   block("continuous", "lasting", "611, 613", "now", {
@@ -235,6 +241,9 @@ export const BLOCKS: BlockDef[] = [
   block("prevent", "replace", "615", "now", { amount: f("any") }, { shorthand: "amount" }),
   // engine 0.15.0: `counter` puts a counter of that kind on the card in its new zone ("exile it with a void counter on it", 122.1)
   block("moveTo", "replace", "614.1a", "now", { to: f("zone", true), position: f("string", false, ["top", "bottom"]), counter: f("string") }, { shorthand: "to" }),
+  // engine 0.16.0: token events: swap the token for another (Divine Visitation), or add tokens to the event (Xorn, Chatterfang)
+  block("swapToken", "replace", "614.1a", "now", { token: f("token", true), only: f("any") }, { shorthand: "token", core: false }),
+  block("addTokens", "replace", "614.1a", "now", { token: f("token", true), count: f("number") }, { shorthand: "token", core: false }),
   block("instead", "replace", "614.1a, 616.2", "now", { do: f("steps", true) }, { shorthand: "do" }),
   // engine 0.15.0: thisTurn: "whenever [event] this turn": it triggers each time until the turn ends (603.7c)
   block("delayed", "delayed", "603.7", "now", { when: f("any", true), effect: f("steps", true), thisTurn: f("bool") }, { core: false }),
@@ -295,7 +304,8 @@ export const ABILITY_KINDS: Record<string, AbilityKindDef> = {
     rule: "118.9, 601.2f",
     runs: "now",
     // reduce: "This spell costs {N} less to cast" (601.2f), generic mana only; with `if`, only while it holds.
-    fields: { alternative: f("cost"), additional: f("cost"), reduce: f("number"), optional: f("bool"), if: f("condition"), name: f("string") },
+    // choice (engine 0.16.0): "As an additional cost to cast this spell, discard a card or pay 3 life" (601.2b): one is chosen.
+    fields: { alternative: f("cost"), additional: f("cost"), choice: f("any"), reduce: f("number"), optional: f("bool"), if: f("condition"), name: f("string") },
   },
 };
 
@@ -365,10 +375,17 @@ export const KEYWORDS: Record<string, KeywordDef> = {
   kicker: kw("702.33", "now", "optional additional cost the effect can check", { cost: f("cost", true) }),
   convoke: kw("702.51", "now", "creatures you tap help pay"),
   improvise: kw("702.126", "now", "each artifact you tap while casting it pays for {1} (702.126a)"),
+  // engine 0.16.0
+  delve: kw("702.66", "now", "each card you exile from your graveyard while casting it pays for {1} (702.66a)"),
   overload: kw("702.96", "now", "alternative cost that changes target to each", { cost: f("cost", true) }),
   evoke: kw("702.74", "now", "cast it for its evoke cost; when it enters, if that cost was paid, its controller sacrifices it (702.74a)", { cost: f("cost", true) }),
   warp: kw("702.185", "now", "cast it from your hand for its warp cost; then it is exiled at the next end step, and its owner may cast it from exile after this turn (702.185a)", { cost: f("cost", true) }),
   cascade: kw("702.85", "now", "a cast trigger"),
+  // engine 0.16.0: offspring (an optional additional cost, like kicker, and an enters trigger), gift
+  offspring: kw("702.175", "now", "optional additional cost; when it enters, if that cost was paid, create a 1/1 token copy of it (702.175a)", { cost: f("cost", true) }),
+  gift: kw("702.174", "now", "as an additional cost you may choose an opponent; they get the gift before the spell's other effects (or when the permanent enters), 702.174a-j", {
+    gift: f("string", true, ["card", "tappedFish", "food", "treasure", "extraTurn", "octopus"]),
+  }),
   equip: kw("702.6", "now", "sorcery-speed: attach to a creature you control", { cost: f("cost", true) }),
   enchant: kw("702.5", "now", "an Aura spell targets what it can enchant; it falls off otherwise (704.5m)", { select: f("selector", true) }),
   landfall: kw("207.2c", "now", "ability word: a trigger when a land enters under your control", { effect: f("steps", true), targets: f("any") }),

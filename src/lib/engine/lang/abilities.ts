@@ -123,10 +123,22 @@ function manaOptions(add: Json | undefined, read?: ManaReader): ManaType[][] {
       return bundles(colors, amount(add.amount));
     }
     if (add.commanderColors === true) return bundles(read ? read.commanderColors() : [], amount(add.amount));
+    // 106.7 (engine 0.16.0): "one mana of any type (color) that a land you control (an opponent controls) could produce"
+    if (add.landsCouldMake !== undefined) return bundles(landTypes(add, read), amount(add.amount));
+    // engine 0.16.0: "one mana of any color among legendary creatures you control" (Mox Amber)
+    if (add.colorsAmong !== undefined) return bundles(read ? read.colorsAmong(add.colorsAmong) : [], amount(add.amount));
+    // engine 0.16.0: "for each color among permanents you control, add one mana of that color" (Bloom Tender): one bundle
+    if (add.eachColorAmong !== undefined) return [read ? read.colorsAmong(add.eachColorAmong) : []];
     // 106.1b: "in any combination of colors" / "{R}{R}, {R}{G}, or {G}{G}": every mix of the colors, n mana in all
     if (add.combination !== undefined) return combinations(add.combination === "any" ? COLORS : (add.combination as ManaType[]), amount(add.amount));
   }
   return [];
+}
+
+/** engine 0.16.0: the mana a `landsCouldMake` add may be; `colorsOnly` leaves out colorless ("any color"). */
+export function landTypes(add: JsonObject, read?: ManaReader): ManaType[] {
+  const types = read ? read.landsCouldMake(add.landsCouldMake === "opponents" ? "opponents" : "you") : [];
+  return add.colorsOnly === true ? types.filter((t) => t !== "C") : types;
 }
 
 /** Every multiset of n mana from the colors (most of the first color first). Capped, so a huge amount can't explode. */
@@ -360,6 +372,14 @@ function toTrigger(a: Ability, def: CardDef, face: number, index: number): Trigg
   }
   if (a.kind !== "keyword") return null;
   switch (a.keyword) {
+    case "offspring":
+      // 702.175a: "When this permanent enters, if its offspring cost was paid, create a token that's a copy of it, except it's 1/1."
+      return { ...base, when: { event: "enters", object: "self" }, if: { castWith: "offspring" }, effect: [{ copy: { object: "self", except: { power: 1, toughness: 1 } } }], zone: "battlefield", from: "offspring" };
+    case "gift":
+      // 702.174b: on a permanent, "When this permanent enters, if its gift cost was paid, [effect]." (On an instant or
+      // sorcery the gift happens as the spell resolves, before its other effects: engine.ts, 702.174j.)
+      if (!isPermanentDef(def, face)) return null;
+      return { ...base, when: { event: "enters", object: "self" }, if: { castWith: "gift" }, effect: [{ __gift: { gift: a.gift as string } }], zone: "battlefield", from: "gift" };
     case "evoke":
       // 702.74a: "When this permanent enters, if its evoke cost was paid, its controller sacrifices it."
       return { ...base, when: { event: "enters", object: "self" }, if: { castWith: "evoke" }, effect: [{ sacrifice: "self" }], zone: "battlefield", from: "evoke" };
@@ -453,5 +473,35 @@ function toTrigger(a: Ability, def: CardDef, face: number, index: number): Trigg
       return { ...base, when: { event: "cast", object: "self" }, effect: [{ copy: { object: "self", count: { stormCount: true } } }], zone: "stack", from: "storm" };
     default:
       return null;
+  }
+}
+
+/** Is this face a permanent card (not an instant or sorcery)? */
+function isPermanentDef(def: CardDef, face: number): boolean {
+  const tl = def.faces[face]?.typeLine ?? "";
+  return !/\b(Instant|Sorcery)\b/.test(tl);
+}
+
+/**
+ * 702.174d-i (engine 0.16.0): what each gift gives the chosen player ("$__gift"). The engine binds the player
+ * from the spell's or permanent's cast choices (`__gift` in run.ts).
+ */
+export function giftSteps(gift: string): Step[] {
+  const p = "$__gift";
+  switch (gift) {
+    case "card":
+      return [{ draw: { amount: 1, player: p } }];
+    case "tappedFish":
+      return [{ createToken: { token: "Fish", controller: p, tapped: true } }];
+    case "food":
+      return [{ createToken: { token: "Food", controller: p } }];
+    case "treasure":
+      return [{ createToken: { token: "Treasure", controller: p } }];
+    case "octopus":
+      return [{ createToken: { token: "Octopus", controller: p } }];
+    case "extraTurn":
+      return [{ extraTurn: p }];
+    default:
+      return [];
   }
 }

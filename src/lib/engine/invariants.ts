@@ -58,7 +58,7 @@ export function checkInvariants(s: GameState): string[] {
       if (d.kind === "priority" && s.priority.seat !== d.seat) out.push(`priority decision for ${d.seat} but priority is with ${s.priority.seat}`);
       if (d.kind === "payCost" && !s.casting) out.push("payment asked with no spell being cast");
     }
-    const castKinds = ["chooseModes", "yesNo", "chooseX", "chooseTargets", "divide", "chooseObjects", "payCost"];
+    const castKinds = ["chooseModes", "yesNo", "chooseX", "chooseTargets", "divide", "chooseObjects", "payCost", "chooseOpponent"];
     if (s.casting && !castKinds.includes(s.pendingDecision?.kind ?? "")) out.push("a spell is mid-cast but no casting choice is being asked");
     if (s.casting && s.pendingDecision && s.pendingDecision.seat !== s.casting.seat) out.push("a casting choice is asked of someone other than the caster");
     // A spell can be cast in the middle of a resolution (cascade, 702.85a): the resolution waits for it.

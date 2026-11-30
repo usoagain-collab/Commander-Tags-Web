@@ -23,10 +23,11 @@
 import { chars } from "./chars";
 import { addEffect } from "./effects";
 import { printedAbilities } from "./lang/abilities";
+import { tokenFits } from "./lang/tokens";
 import { matches, test, type EvalCtx } from "./lang/eval";
 import { execute } from "./lang/run";
 import type { Json, JsonObject, Step } from "./lang/script-types";
-import { createObject, freshStatus, maybeObj, obj, placeObject, setObj, setSeat } from "./state";
+import { castWords, createObject, freshStatus, maybeObj, obj, placeObject, setObj, setSeat } from "./state";
 import { sagaChapters } from "./saga";
 import type {
   CardDef,
@@ -250,11 +251,19 @@ function matchEvent(s: GameState, ctx: EvalCtx, w: Record<string, any>, p: Propo
     }
     case "createTokens": {
       if (p.kind !== "tokens" || !playerIs(ctx, p.controller, w.controller)) return null;
-      return { player: [{ p: p.controller }], amount: p.count };
+      // engine 0.16.0: token: { type, subtype } limits it to those tokens ("if you would create one or more Treasure tokens")
+      const n = tokenGroups(p).filter((g) => tokenFits(g.def, w.token)).reduce((t, g) => t + g.count, 0);
+      if (!n) return null;
+      return { player: [{ p: p.controller }], amount: n };
     }
     default:
       return null;
   }
+}
+
+/** engine 0.16.0: every group of tokens a token event makes (the token itself, then any a replacement added). */
+export function tokenGroups(p: Extract<ProposedEvent, { kind: "tokens" }>): { def: CardDef; count: number }[] {
+  return [{ def: p.def, count: p.count }, ...(p.extra ?? [])];
 }
 
 /** The values the pattern's `as:` asks for, under the names it gives them. */
@@ -463,7 +472,7 @@ function runWith(s0: GameState, ev: GameEvent[], c: Candidate, p: ProposedEvent)
     self,
     todo: withSteps(c.with).map((step): Task => ({ step })),
     vars: c.vars,
-    castWith: [...(info?.via ? [info.via] : []), ...(info?.kicked ? ["kicker", "kicked"] : [])],
+    castWith: castWords(info),
     x: info?.x ?? 0,
     divide: {},
     moved: { ...c.moved },
@@ -521,7 +530,8 @@ function runWith(s0: GameState, ev: GameEvent[], c: Candidate, p: ProposedEvent)
  */
 export function moveObject(s0: GameState, ev: GameEvent[], id: ObjectId, to: ZoneName, opts: MoveOptions = {}): [GameState, ObjectId] {
   if (to === "stack") return placeObject(s0, ev, id, to, opts);
-  const [s, p] = replaceEvent(s0, ev, { kind: "move", object: id, to, opts, counters: {} });
+  const { counters: withCounters, ...rest } = opts;
+  const [s, p] = replaceEvent(s0, ev, { kind: "move", object: id, to, opts: rest, counters: { ...(withCounters ?? {}) } });
   if (!p || p.kind !== "move" || !maybeObj(s, id)) return [s, id];
   const entering = p.to === "battlefield";
   const placed = placeObject(s, ev, id, p.to, entering ? { ...p.opts, noLoyalty: true } : p.opts);
@@ -619,23 +629,27 @@ export function putCounters(s0: GameState, ev: GameEvent[], on: Ref, kind: strin
 /** 111.2, 701.7: creates tokens (after replacement effects on the creating, 614.16, then on each one entering, 616.1g). */
 export function createTokens(s0: GameState, ev: GameEvent[], seat: Seat, def: CardDef, count: number, tapped: boolean, effects: NonNullable<MoveOptions["effects"]> = []): [GameState, ObjectId[]] {
   if (count <= 0) return [s0, []];
-  const [s1, p] = replaceEvent(s0, ev, { kind: "tokens", controller: seat, count, tapped, name: def.faces[0].name });
+  const [s1, p] = replaceEvent(s0, ev, { kind: "tokens", controller: seat, count, tapped, name: def.faces[0].name, def });
   let s = s1;
   if (!p || p.kind !== "tokens") return [s, []];
   const out: ObjectId[] = [];
-  for (let i = 0; i < p.count; i++) {
-    let id: ObjectId;
-    [s, id] = createObject(s, ev, def, p.controller, { tapped: p.tapped, token: true });
-    for (const e of effects) s = addEffect(s, ev, { ...e, objects: [id] }); // a token that's a copy (707.2) is one from the start
-    let e: ProposedEvent | null;
-    [s, e] = replaceEvent(s, ev, { kind: "move", object: id, to: "battlefield", opts: { tapped: p.tapped }, counters: {}, created: true });
-    if (e?.kind === "move" && maybeObj(s, id)) {
-      const o = obj(s, id);
-      if (!!e.opts.tapped !== o.status.tapped) s = setObj(s, { ...o, status: { ...o.status, tapped: !!e.opts.tapped } });
-      if (e.opts.chosen) s = setObj(s, { ...obj(s, id), chosen: e.opts.chosen });
-      s = enterWithCounters(s, ev, id, e.counters);
+  // engine 0.16.0: a replacement may have swapped the token (Divine Visitation) or added others (Chatterfang)
+  const groups = [{ def: p.def, count: p.count, same: p.def === def }, ...(p.extra ?? []).map((g) => ({ ...g, same: false }))];
+  for (const g of groups) {
+    for (let i = 0; i < g.count; i++) {
+      let id: ObjectId;
+      [s, id] = createObject(s, ev, g.def, p.controller, { tapped: p.tapped, token: true });
+      if (g.same) for (const e of effects) s = addEffect(s, ev, { ...e, objects: [id] }); // a token that's a copy (707.2) is one from the start
+      let e: ProposedEvent | null;
+      [s, e] = replaceEvent(s, ev, { kind: "move", object: id, to: "battlefield", opts: { tapped: p.tapped }, counters: {}, created: true });
+      if (e?.kind === "move" && maybeObj(s, id)) {
+        const o = obj(s, id);
+        if (!!e.opts.tapped !== o.status.tapped) s = setObj(s, { ...o, status: { ...o.status, tapped: !!e.opts.tapped } });
+        if (e.opts.chosen) s = setObj(s, { ...obj(s, id), chosen: e.opts.chosen });
+        s = enterWithCounters(s, ev, id, e.counters);
+      }
+      out.push(id);
     }
-    out.push(id);
   }
   return [s, out];
 }
