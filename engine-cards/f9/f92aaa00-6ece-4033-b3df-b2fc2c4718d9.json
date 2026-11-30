@@ -1,0 +1,90 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "f92aaa00-6ece-4033-b3df-b2fc2c4718d9",
+  "name": "Leyline Tyrant",
+  "oracleHash": "7c4f55d2322bc401",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "flying"
+        },
+        {
+          "kind": "static",
+          "effects": [
+            {
+              "ruleEffect": {
+                "keepMana": {
+                  "players": "you",
+                  "mana": [
+                    "R"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "dies",
+            "object": "self"
+          },
+          "effect": [
+            {
+              "choose": {
+                "number": {
+                  "min": 0,
+                  "max": 99
+                },
+                "prompt": "Choose how much {R} to pay",
+                "as": "x"
+              }
+            },
+            {
+              "unless": {
+                "player": "you",
+                "pay": "{R}",
+                "times": "$x",
+                "then": [],
+                "as": "paid"
+              }
+            },
+            {
+              "reflexive": {
+                "if": "$paid",
+                "targets": [
+                  {
+                    "id": "any",
+                    "select": {
+                      "anyOf": [
+                        {
+                          "type": [
+                            "creature",
+                            "planeswalker"
+                          ]
+                        },
+                        {
+                          "kind": "player"
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "effect": [
+                  {
+                    "dealDamage": {
+                      "amount": "$x",
+                      "to": "$any"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

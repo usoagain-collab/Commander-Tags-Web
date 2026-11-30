@@ -1,0 +1,309 @@
+{
+  "card": "73e7a2ad-d11c-4867-b97d-f971809da778",
+  "name": "Glacial Chasm",
+  "tests": [
+    {
+      "name": "Glacial Chasm entering makes you sacrifice a land: Forest chosen over Glacial Chasm itself",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Glacial Chasm"
+            ],
+            "battlefield": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Glacial Chasm"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            },
+            {
+              "choices": [
+                "Glacial Chasm",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Glacial Chasm"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Glacial Chasm as your only land sacrifices itself when its trigger resolves",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Glacial Chasm"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Glacial Chasm"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Glacial Chasm"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Glacial Chasm: creatures you control (Hill Giant) can't attack, so the first attack question is the opponent's, on their turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Glacial Chasm",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "declareAttackers"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "turn": {
+            "seat": 1
+          }
+        },
+        {
+          "decision": "declareAttackers",
+          "seat": 1
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Glacial Chasm prevents all damage the opponent's attacking Hill Giant would deal to you; the opponent's creatures can still attack",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Glacial Chasm"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "tapped": "Hill Giant"
+        }
+      ]
+    },
+    {
+      "name": "Glacial Chasm cumulative upkeep: with a second age counter, paying 4 life keeps it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Glacial Chasm",
+                "counters": {
+                  "age": 1
+                }
+              }
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "payOrNot"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "upkeep"
+              }
+            },
+            {
+              "counters": "Glacial Chasm",
+              "kind": "age",
+              "is": 2
+            }
+          ]
+        },
+        {
+          "pay": "auto"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Glacial Chasm"
+          ]
+        },
+        {
+          "life": [
+            36,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Glacial Chasm cumulative upkeep not paid: sacrificed, no life paid",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Glacial Chasm"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "payOrNot"
+          }
+        },
+        {
+          "check": [
+            {
+              "counters": "Glacial Chasm",
+              "kind": "age",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Glacial Chasm"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

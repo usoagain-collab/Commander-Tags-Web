@@ -1,0 +1,251 @@
+{
+  "card": "4f65e6a9-0d90-44b9-9b76-00814db2dbd8",
+  "name": "Laughing Mad",
+  "tests": [
+    {
+      "name": "Laughing Mad: discard Forest as the cost, draw two",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Laughing Mad",
+              "Forest",
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Laughing Mad"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            },
+            {
+              "choices": [
+                "Forest",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 3
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Island"
+          ],
+          "lacks": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Laughing Mad"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 8
+        }
+      ]
+    },
+    {
+      "name": "Laughing Mad flashback {3}{R} from the graveyard (discard Forest): draw two, then it is exiled",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "graveyard": [
+              "Laughing Mad"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Laughing Mad",
+          "via": "flashback"
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Laughing Mad"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "lacks": [
+            "Laughing Mad"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 8
+        }
+      ]
+    },
+    {
+      "name": "Laughing Mad with no other card in hand can't pay the discard: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Laughing Mad"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Laughing Mad"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Laughing Mad"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "Laughing Mad flashback with only three Mountains can't be paid: rolled back, Forest stays in hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "graveyard": [
+              "Laughing Mad"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Laughing Mad",
+          "via": "flashback"
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Laughing Mad"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

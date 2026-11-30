@@ -1,0 +1,264 @@
+{
+  "card": "d4eb65d5-99fd-4daf-b7d3-8ebf99ee9c61",
+  "name": "Tranquil Landscape",
+  "tests": [
+    {
+      "name": "Tranquil Landscape taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tranquil Landscape"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Tranquil Landscape",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tranquil Landscape: sacrifice to find a basic Forest, Plains or Island (not Mountain, Swamp, Breeding Pool or Grizzly Bears), tapped, then shuffle",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tranquil Landscape"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Mountain",
+              "Swamp",
+              "Breeding Pool",
+              "Forest",
+              "Plains",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tranquil Landscape",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Tranquil Landscape"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "search"
+            },
+            {
+              "choices": [
+                "Forest",
+                "Plains",
+                "Island"
+              ],
+              "notChoices": [
+                "Mountain",
+                "Swamp",
+                "Breeding Pool",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "librarySize": 6
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Tranquil Landscape: the sacrifice ability of a tapped Tranquil Landscape is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Tranquil Landscape",
+                "tapped": true
+              }
+            ],
+            "library": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Tranquil Landscape",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Tranquil Landscape"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tranquil Landscape: cycling {G}{W}{U} from the hand discards it and draws a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tranquil Landscape"
+            ],
+            "battlefield": [
+              "Forest",
+              "Plains",
+              "Island"
+            ],
+            "library": [
+              "Hill Giant",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tranquil Landscape",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Tranquil Landscape"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "tapped": "Island"
+        },
+        {
+          "tapped": "Forest"
+        }
+      ]
+    },
+    {
+      "name": "Tranquil Landscape: cycling can't be paid without {U} (only Forest and Plains)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tranquil Landscape"
+            ],
+            "battlefield": [
+              "Forest",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tranquil Landscape",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Tranquil Landscape"
+          ]
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    }
+  ]
+}

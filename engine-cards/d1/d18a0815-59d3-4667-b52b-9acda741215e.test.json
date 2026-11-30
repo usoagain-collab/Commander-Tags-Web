@@ -1,0 +1,215 @@
+{
+  "card": "d18a0815-59d3-4667-b52b-9acda741215e",
+  "name": "Arboreal Grazer",
+  "tests": [
+    {
+      "name": "Arboreal Grazer is a 0/3 with reach",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Arboreal Grazer"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Arboreal Grazer",
+          "power": 0,
+          "toughness": 3,
+          "types": [
+            "Creature"
+          ],
+          "colors": [
+            "G"
+          ]
+        },
+        {
+          "keywords": "Arboreal Grazer",
+          "has": [
+            "reach"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Arboreal Grazer entering: put Island (not Hill Giant) from hand onto the battlefield tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Arboreal Grazer",
+              "Island",
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Arboreal Grazer"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Island"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Island"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Island",
+            "Arboreal Grazer"
+          ]
+        },
+        {
+          "tapped": "Island"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Arboreal Grazer: the land may stay in hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Arboreal Grazer",
+              "Island"
+            ],
+            "battlefield": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Arboreal Grazer"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": []
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Island"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Island"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Arboreal Grazer's land doesn't use the land drop: a Plains can still be played after",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Arboreal Grazer",
+              "Island",
+              "Plains"
+            ],
+            "battlefield": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Arboreal Grazer"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Island"
+          ]
+        },
+        {
+          "play": "Plains"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Island",
+            "Plains"
+          ]
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

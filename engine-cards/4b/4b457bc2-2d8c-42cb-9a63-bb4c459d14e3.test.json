@@ -1,0 +1,214 @@
+{
+  "card": "4b457bc2-2d8c-42cb-9a63-bb4c459d14e3",
+  "name": "Atomize",
+  "tests": [
+    {
+      "name": "Atomize destroys the opponent's Hill Giant, then proliferates your Grizzly Bears (1 to 2 counters)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Atomize"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Forest",
+              "Island",
+              "Island",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Atomize"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Atomize"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Atomize: nonland permanents only: Trinket and Charm Bauble are targets, Forest isn't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Atomize"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Charm Bauble",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Atomize"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket",
+                "Charm Bauble"
+              ],
+              "notChoices": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Charm Bauble",
+            "Forest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Atomize: proliferate may skip a permanent: the opponent's Grizzly Bears keeps one counter, your Trinket goes 2 to 3 charge",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Atomize"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Forest",
+              "Island",
+              "Island",
+              {
+                "card": "Trinket",
+                "counters": {
+                  "charge": 2
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Atomize"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Trinket",
+          "kind": "charge",
+          "is": 3
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        }
+      ]
+    }
+  ]
+}

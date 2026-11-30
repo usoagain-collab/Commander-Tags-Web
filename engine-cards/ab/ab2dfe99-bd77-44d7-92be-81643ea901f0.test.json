@@ -1,0 +1,181 @@
+{
+  "card": "ab2dfe99-bd77-44d7-92be-81643ea901f0",
+  "name": "Super State",
+  "tests": [
+    {
+      "name": "Super State on Grizzly Bears: base 9/9 with flying, first strike, trample and haste",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Super State",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 9,
+          "toughness": 9
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "flying",
+            "first strike",
+            "trample",
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Super State: base 9/9 still gets +1/+1 counters on top (Grizzly Bears with one counter is 10/10)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              {
+                "card": "Super State",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 10,
+          "toughness": 10
+        }
+      ]
+    },
+    {
+      "name": "Super State: enchant creature you control: Grizzly Bears is offered, the opponent's Hill Giant isn't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Super State"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Super State"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Super State",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 9,
+          "toughness": 9
+        }
+      ]
+    },
+    {
+      "name": "Super State: Grizzly Bears deals 9 combat damage to seat 1, then 9 to the other opponent (seat 2)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              },
+              {
+                "card": "Super State",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            31,
+            31
+          ]
+        }
+      ]
+    }
+  ]
+}

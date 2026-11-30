@@ -1,0 +1,252 @@
+{
+  "card": "67e6ce99-4883-4713-9822-cb2334765b5b",
+  "name": "Duty Beyond Death",
+  "tests": [
+    {
+      "name": "Duty Beyond Death: sacrifice Savannah Lions as the cost; Grizzly Bears gets indestructible and a +1/+1 counter, seat 1's Hill Giant gets neither",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Duty Beyond Death"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Duty Beyond Death"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Savannah Lions"
+              ],
+              "notChoices": [
+                "Plains",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Savannah Lions"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "indestructible"
+          ]
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "indestructible"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Savannah Lions",
+            "Duty Beyond Death"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Duty Beyond Death: Grizzly Bears survives Murder this turn; indestructible ends at end of turn, the counter stays",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Duty Beyond Death",
+              "Murder"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Duty Beyond Death"
+        },
+        {
+          "choose": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "indestructible"
+          ]
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Murder",
+            "Duty Beyond Death",
+            "Savannah Lions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Duty Beyond Death with no creature to sacrifice: the cast rolls back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Duty Beyond Death"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Trinket"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Duty Beyond Death"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Duty Beyond Death"
+          ]
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,308 @@
+{
+  "card": "c4d2fdf9-637d-4e97-ae33-45f2d27bf8cd",
+  "name": "Airbender Ascension",
+  "tests": [
+    {
+      "name": "Airbender Ascension enters: airbend the opponent's Hill Giant; its owner later casts it from exile for {2}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Airbender Ascension"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Airbender Ascension"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Hill Giant"
+              ]
+            },
+            {
+              "zone": "battlefield",
+              "seat": 1,
+              "lacks": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Hill Giant",
+          "seat": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Island@1"
+        },
+        {
+          "counters": "Airbender Ascension",
+          "kind": "quest",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Airbender Ascension: up to one target, so choosing none is fine",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Airbender Ascension"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Airbender Ascension"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Airbender Ascension"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Airbender Ascension: a quest counter when Grizzly Bears enters under your control",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Airbender Ascension",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Airbender Ascension",
+          "kind": "quest",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Airbender Ascension with four quest counters: at your end step, flicker Grizzly Bears (its +1/+1 counter is gone, and it adds a fifth quest counter)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Airbender Ascension",
+                "counters": {
+                  "quest": 4
+                }
+              },
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "end"
+              }
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "counters": "Airbender Ascension",
+          "kind": "quest",
+          "is": 5
+        }
+      ]
+    },
+    {
+      "name": "Airbender Ascension with three quest counters: no end step trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Airbender Ascension",
+                "counters": {
+                  "quest": 3
+                }
+              },
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Airbender Ascension",
+          "kind": "quest",
+          "is": 3
+        }
+      ]
+    }
+  ]
+}

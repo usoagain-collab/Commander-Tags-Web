@@ -1,0 +1,207 @@
+{
+  "card": "d9f1dc61-831e-4244-a2da-aa9da6fd5b50",
+  "name": "Niv-Mizzet, Visionary",
+  "tests": [
+    {
+      "name": "Niv-Mizzet, Visionary: Stoke the Flames deals 4 to the opponent, you draw 4",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Stoke the Flames"
+            ],
+            "battlefield": [
+              "Niv-Mizzet, Visionary",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Stoke the Flames"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                36
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 4
+        },
+        {
+          "librarySize": 6
+        }
+      ]
+    },
+    {
+      "name": "Niv-Mizzet, Visionary: noncombat damage to a creature (Hill Giant) draws nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Stoke the Flames"
+            ],
+            "battlefield": [
+              "Niv-Mizzet, Visionary",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Stoke the Flames"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Niv-Mizzet, Visionary: combat damage draws nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Niv-Mizzet, Visionary"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Niv-Mizzet, Visionary": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "keywords": "Niv-Mizzet, Visionary",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Niv-Mizzet, Visionary: no maximum hand size, nine cards are kept at cleanup",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "battlefield": [
+              "Niv-Mizzet, Visionary"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 9
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

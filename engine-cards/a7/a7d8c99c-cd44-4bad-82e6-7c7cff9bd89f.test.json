@@ -1,0 +1,227 @@
+{
+  "card": "a7d8c99c-cd44-4bad-82e6-7c7cff9bd89f",
+  "name": "Wrenn's Resolve",
+  "tests": [
+    {
+      "name": "Wrenn's Resolve exiles Ornithopter and Mountain; you play the Mountain and cast the Ornithopter from exile this turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Wrenn's Resolve"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Ornithopter",
+              "Mountain",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Wrenn's Resolve"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Ornithopter",
+                "Mountain"
+              ]
+            },
+            {
+              "librarySize": 1
+            }
+          ]
+        },
+        {
+          "play": "Mountain"
+        },
+        {
+          "cast": "Ornithopter"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ornithopter",
+            "Mountain"
+          ],
+          "count": 4
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Wrenn's Resolve"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wrenn's Resolve: the exiled Ornithopter can still be cast on your next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Wrenn's Resolve"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Ornithopter",
+              "Plains",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Wrenn's Resolve"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Ornithopter"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Plains"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wrenn's Resolve: after your next turn ends, the exiled Ornithopter can't be cast",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Wrenn's Resolve"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Ornithopter",
+              "Plains",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Wrenn's Resolve"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "number": 5
+              }
+            }
+          ]
+        },
+        {
+          "refused": {
+            "cast": "Ornithopter"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Ornithopter",
+            "Plains"
+          ]
+        }
+      ]
+    }
+  ]
+}

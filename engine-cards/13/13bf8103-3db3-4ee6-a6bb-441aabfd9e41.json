@@ -1,0 +1,140 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "13bf8103-3db3-4ee6-a6bb-441aabfd9e41",
+  "name": "Warden of the Grove",
+  "oracleHash": "23d47a2db3f40832",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "end",
+            "turnOf": "you"
+          },
+          "effect": [
+            {
+              "addCounters": {
+                "kind": "+1/+1",
+                "amount": 1,
+                "on": "self"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": {
+              "type": "creature",
+              "controller": "you",
+              "other": true,
+              "kind": "nontoken"
+            },
+            "as": {
+              "object": "e"
+            }
+          },
+          "effect": [
+            {
+              "let": {
+                "n": {
+                  "counters": {
+                    "on": "self",
+                    "kind": "any"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "zoneOf": {
+                  "object": "$e",
+                  "is": "battlefield"
+                }
+              },
+              "then": [
+                {
+                  "choose": {
+                    "option": [
+                      "counters",
+                      "token"
+                    ],
+                    "prompt": "Endure: put the +1/+1 counters on the creature, or create a Spirit token?",
+                    "as": "c"
+                  }
+                },
+                {
+                  "if": {
+                    "equals": [
+                      "$c",
+                      "counters"
+                    ]
+                  },
+                  "then": [
+                    {
+                      "addCounters": {
+                        "kind": "+1/+1",
+                        "amount": "$n",
+                        "on": "$e"
+                      }
+                    }
+                  ],
+                  "else": [
+                    {
+                      "createToken": {
+                        "token": {
+                          "id": "spirit",
+                          "name": "Spirit",
+                          "types": [
+                            "creature"
+                          ],
+                          "subtypes": [
+                            "Spirit"
+                          ],
+                          "colors": [
+                            "white"
+                          ],
+                          "pt": [
+                            "$n",
+                            "$n"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              ],
+              "else": [
+                {
+                  "createToken": {
+                    "token": {
+                      "id": "spirit",
+                      "name": "Spirit",
+                      "types": [
+                        "creature"
+                      ],
+                      "subtypes": [
+                        "Spirit"
+                      ],
+                      "colors": [
+                        "white"
+                      ],
+                      "pt": [
+                        "$n",
+                        "$n"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": "Endure X written out (701.63): counters on the creature, or an X/X white Spirit; a creature no longer on the battlefield can only make the token."
+}

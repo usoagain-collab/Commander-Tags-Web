@@ -1,0 +1,177 @@
+{
+  "card": "0fcd476f-4db8-4293-9388-1678a0043c9e",
+  "name": "Grinding Station",
+  "tests": [
+    {
+      "name": "Grinding Station: {T}, sacrifice Trinket: the opponent mills three",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grinding Station",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Grinding Station",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 7,
+          "seat": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "tapped": "Grinding Station"
+        }
+      ]
+    },
+    {
+      "name": "Grinding Station: a tapped Station can't activate",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Grinding Station",
+                "tapped": true
+              },
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Grinding Station",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Grinding Station: Ornithopter entering lets you untap it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ornithopter"
+            ],
+            "battlefield": [
+              {
+                "card": "Grinding Station",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ornithopter"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grinding Station",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Grinding Station: a non-artifact Grizzly Bears entering doesn't trigger",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              {
+                "card": "Grinding Station",
+                "tapped": true
+              },
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "tapped": "Grinding Station"
+        }
+      ]
+    }
+  ]
+}

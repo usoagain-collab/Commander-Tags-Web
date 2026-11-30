@@ -1,0 +1,242 @@
+{
+  "card": "5effaa94-7f87-4485-8959-473d584c5034",
+  "name": "Grim Backwoods",
+  "tests": [
+    {
+      "name": "Grim Backwoods taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grim Backwoods"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Grim Backwoods",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Grim Backwoods"
+        }
+      ]
+    },
+    {
+      "name": "Grim Backwoods: {2}{B}{G},{T}, sacrifice Grizzly Bears: draw a card (Hill Giant)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grim Backwoods",
+              "Swamp",
+              "Forest",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Hill Giant",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Grim Backwoods",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Grizzly Bears"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "tapped": "Grim Backwoods"
+        },
+        {
+          "tapped": "Swamp"
+        },
+        {
+          "tapped": "Forest"
+        }
+      ]
+    },
+    {
+      "name": "Grim Backwoods: with no creature to sacrifice the draw ability is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grim Backwoods",
+              "Swamp",
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Grim Backwoods",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Grim Backwoods",
+          "is": false
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "Grim Backwoods: the draw ability can't be paid without {G} (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grim Backwoods",
+              "Swamp",
+              "Swamp",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Grim Backwoods",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Grim Backwoods",
+          "is": false
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Grim Backwoods: the draw ability of a tapped Grim Backwoods is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Grim Backwoods",
+                "tapped": true
+              },
+              "Swamp",
+              "Forest",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Grim Backwoods",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

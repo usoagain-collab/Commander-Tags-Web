@@ -1,0 +1,196 @@
+{
+  "card": "5104053a-d394-4b00-82a4-60fd9f051a6e",
+  "name": "Fierce Empath",
+  "tests": [
+    {
+      "name": "Fierce Empath enters: search for a creature card with mana value 6 or greater (Big Colossus or Ancient Dragon)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Fierce Empath"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Big Colossus",
+              "Hill Giant",
+              "Ancient Dragon",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Fierce Empath"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "search"
+            },
+            {
+              "choices": [
+                "Big Colossus",
+                "Ancient Dragon"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Hill Giant",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Big Colossus"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Big Colossus"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 4
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Fierce Empath: declining the search leaves the library as it was",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Fierce Empath"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Big Colossus",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Fierce Empath"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "noEvent": "shuffle"
+        },
+        {
+          "top": [
+            "Grizzly Bears",
+            "Big Colossus",
+            "Island"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fierce Empath: no creature card with mana value 6 or more, nothing found",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Fierce Empath"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Fierce Empath"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "stack": 0
+        },
+        {
+          "chars": "Fierce Empath",
+          "power": 1,
+          "toughness": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,206 @@
+{
+  "card": "15fc4e74-300e-4c2d-8ed7-004553b2f7c2",
+  "name": "Ondu Inversion // Ondu Skyruins",
+  "tests": [
+    {
+      "name": "Ondu Inversion destroys all nonland permanents: Grizzly Bears, Trinket, Hill Giant, Charm Bauble; lands stay",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ondu Inversion // Ondu Skyruins"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears",
+              "Trinket"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Charm Bauble",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ondu Inversion",
+          "face": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ],
+          "count": 8
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Trinket",
+            "Ondu Inversion"
+          ],
+          "count": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant",
+            "Charm Bauble"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Ondu Inversion with seven Plains can't be paid: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ondu Inversion // Ondu Skyruins"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ondu Inversion",
+          "face": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Ondu Inversion"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ondu Skyruins: played as a land it enters tapped, then taps for {W} on your next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ondu Inversion // Ondu Skyruins"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Ondu Inversion",
+          "face": 1
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Ondu Skyruins"
+              ],
+              "count": 1
+            },
+            {
+              "tapped": "Ondu Skyruins"
+            },
+            {
+              "face": "Ondu Skyruins",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "tapped": "Ondu Skyruins",
+              "is": false
+            }
+          ]
+        },
+        {
+          "mana": "Ondu Skyruins",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "W": 1
+          }
+        },
+        {
+          "tapped": "Ondu Skyruins"
+        }
+      ]
+    }
+  ]
+}

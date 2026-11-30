@@ -1,0 +1,126 @@
+{
+  "card": "63fd2a57-7a47-4e07-947c-f4e9da7ee538",
+  "name": "Mind's Eye",
+  "tests": [
+    {
+      "name": "Mind's Eye: the opponent draws in their draw step, you pay {1} and draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mind's Eye",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "draw"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "tapped": "Island"
+        },
+        {
+          "handSize": 1,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Mind's Eye: declining to pay draws nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mind's Eye",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "draw"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0,
+          "seat": 0
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Mind's Eye: your own draws (Night's Whisper) don't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Night's Whisper"
+            ],
+            "battlefield": [
+              "Mind's Eye",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Night's Whisper"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

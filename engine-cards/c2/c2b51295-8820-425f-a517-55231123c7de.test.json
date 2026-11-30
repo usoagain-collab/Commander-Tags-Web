@@ -1,0 +1,191 @@
+{
+  "card": "c2b51295-8820-425f-a517-55231123c7de",
+  "name": "Tribute Mage",
+  "tests": [
+    {
+      "name": "Tribute Mage enters: search for an artifact card with mana value exactly 2 (Mind Stone; not Trinket, Ruby Golem or Grizzly Bears)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tribute Mage"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Trinket",
+              "Mind Stone",
+              "Ruby Golem",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Tribute Mage"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            },
+            {
+              "choices": [
+                "Mind Stone"
+              ],
+              "notChoices": [
+                "Trinket",
+                "Ruby Golem",
+                "Grizzly Bears",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Mind Stone"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Mind Stone"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 4
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Tribute Mage: declining the search leaves hand and library as they were",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tribute Mage"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Mind Stone",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Tribute Mage"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "noEvent": "shuffle"
+        },
+        {
+          "top": [
+            "Grizzly Bears",
+            "Mind Stone",
+            "Island"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tribute Mage: no artifact with mana value 2 in the library, nothing is found",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tribute Mage"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Trinket",
+              "Big Colossus",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Tribute Mage"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}
