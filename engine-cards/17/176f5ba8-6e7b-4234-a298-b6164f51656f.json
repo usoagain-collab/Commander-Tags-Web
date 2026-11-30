@@ -1,0 +1,117 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "176f5ba8-6e7b-4234-a298-b6164f51656f",
+  "name": "Inti, Seneschal of the Sun",
+  "oracleHash": "3632cc93b8910243",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "playerAttacks",
+            "player": "you"
+          },
+          "effect": [
+            {
+              "let": {
+                "d": 0
+              }
+            },
+            {
+              "may": {
+                "prompt": "Discard a card?",
+                "do": [
+                  {
+                    "discard": {
+                      "amount": 1,
+                      "as": "disc"
+                    }
+                  },
+                  {
+                    "let": {
+                      "d": {
+                        "count": "$disc"
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "reflexive": {
+                "if": {
+                  "compare": [
+                    "$d",
+                    ">",
+                    0
+                  ]
+                },
+                "targets": [
+                  {
+                    "id": "t",
+                    "select": {
+                      "type": "creature",
+                      "attacking": true
+                    }
+                  }
+                ],
+                "effect": [
+                  {
+                    "addCounters": {
+                      "on": "$t",
+                      "kind": "+1/+1",
+                      "amount": 1
+                    }
+                  },
+                  {
+                    "continuous": {
+                      "affects": "$t",
+                      "do": {
+                        "gainAbility": [
+                          {
+                            "keyword": "trample"
+                          }
+                        ]
+                      },
+                      "duration": "endOfTurn"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "discard",
+            "player": "you",
+            "as": {
+              "count": "n"
+            }
+          },
+          "effect": [
+            {
+              "exile": {
+                "objects": {
+                  "topOf": {
+                    "library": "you",
+                    "count": 1
+                  }
+                },
+                "as": "ex"
+              }
+            },
+            {
+              "grantPermission": {
+                "objects": "$ex",
+                "duration": "untilYourNextEndStep"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

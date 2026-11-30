@@ -173,7 +173,7 @@ describe("the cards cover the language", () => {
     expect(CORE_BLOCKS.filter((b) => !used.has(b))).toEqual([]);
   });
   it(`uses all ${KEYWORD_NAMES.length} keywords`, () => {
-    expect(KEYWORD_NAMES.length).toBe(65); // the 30 of v1 plus shroud (0.8.0), myriad (0.11.0), classLevel, station and improvise (0.12.0), split second, evoke and warp (0.13.0), ascend, landwalk and beginOnBattlefield (0.14.0), changeling, fear, intimidate, shadow, skulk, infect, wither, toxic, annihilator, exalted, undying, persist and escape (0.15.0), gift, offspring and delve (0.16.0), firebending, dredge, umbraArmor, hideaway, reconfigure, multikicker, rebound and suspend (0.18.0)
+    expect(KEYWORD_NAMES.length).toBe(66); // the 30 of v1 plus shroud (0.8.0), myriad (0.11.0), classLevel, station and improvise (0.12.0), split second, evoke and warp (0.13.0), ascend, landwalk and beginOnBattlefield (0.14.0), changeling, fear, intimidate, shadow, skulk, infect, wither, toxic, annihilator, exalted, undying, persist and escape (0.15.0), gift, offspring and delve (0.16.0), firebending, dredge, umbraArmor, hideaway, reconfigure, multikicker, rebound and suspend (0.18.0), eternalize (0.20.0)
     expect(KEYWORD_NAMES.filter((k) => !kws.has(k))).toEqual([]);
   });
   it("uses only blocks the language has", () => {

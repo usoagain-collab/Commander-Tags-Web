@@ -185,7 +185,7 @@ export type GameObject = {
 };
 
 /** Values chosen for an object ("As this enters, choose a creature type"), kept until it changes zones (400.7). */
-export type ChosenValues = { creatureType?: string; color?: Color; option?: string };
+export type ChosenValues = { creatureType?: string; color?: Color; option?: string; number?: number };
 
 // ---------- derived characteristics ----------
 
@@ -344,6 +344,9 @@ export type TurnMemory = {
   spellsCast: Record<Seat, number>;
   /** 121.2: cards each player has drawn this turn ("whenever you draw your second card each turn"). */
   cardsDrawn?: Record<Seat, number>;
+  /** engine 0.20.0 (504.1): cards the active player has drawn during their draw step this turn ("except the first one
+   * you draw in each of your draw steps"). */
+  drawStepDraws?: number;
   /** Every spell cast this turn, in order, with what it was as it became cast (Thousand-Year Storm, Veil of Summer). */
   casts?: CastRecord[];
   /** Planeswalkers that used a loyalty ability this turn (606.3). */
@@ -419,7 +422,7 @@ export type ContinuousEffect = {
   players?: Seat[];
   vars: Record<string, Val>;
   /** When it ends (514.2 for end of turn; as its controller's next turn begins; at the end of that turn; never). */
-  until: "endOfTurn" | "yourNextTurn" | "endOfYourNextTurn" | "nextUntapStep" | "never";
+  until: "endOfTurn" | "yourNextTurn" | "endOfYourNextTurn" | "nextUntapStep" | "yourNextEndStep" | "never";
   /** For rule effects that are used up ("skip your next draw step"). */
   uses?: number;
   /** 611.2b: "for as long as": the effect ends once this object is gone (left its zone, 400.7). */
@@ -782,11 +785,12 @@ export type GameEvent =
   | { type: "turnBegin"; turn: number; seat: Seat }
   | { type: "stepBegin"; step: Step }
   | { type: "zoneChange"; card: CardInstanceId; oldId: ObjectId; newId: ObjectId; from: ZoneName; to: ZoneName; owner: Seat }
-  | { type: "draw"; seat: Seat; card: CardInstanceId; object: ObjectId; nth?: number }
+  | { type: "draw"; seat: Seat; card: CardInstanceId; object: ObjectId; nth?: number; firstInDrawStep?: true }
   | { type: "sacrificed"; seat: Seat; oldId: ObjectId; newId: ObjectId } // 701.21a, after its zoneChange
   | { type: "tap"; object: ObjectId }
   | { type: "untap"; object: ObjectId }
   | { type: "manaAdded"; seat: Seat; mana: ManaType; amount: number }
+  | { type: "tappedForMana"; seat: Seat; object: ObjectId; mana: ManaType[] } // 106.12a (engine 0.20.0), after its manaAdded
   | { type: "manaSpent"; seat: Seat; mana: Partial<ManaPool> }
   | { type: "manaEmptied"; seat: Seat }
   | { type: "landPlayed"; seat: Seat; object: ObjectId }

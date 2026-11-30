@@ -84,6 +84,8 @@ export const BLOCKS: BlockDef[] = [
   block("discover", "cards", "701.57", "now", { amount: f("number", true), player: f("player"), ...AS }, { shorthand: "amount" }),
   // engine 0.17.0, 701.50: "connives (N)": draw N, discard N, a +1/+1 counter on it for each nonland card discarded
   block("connive", "cards", "701.50", "now", { object: f("objects", true), amount: f("number") }, { shorthand: "object", core: false }),
+  // engine 0.20.0, 701.47a: "amass Orcs N"
+  block("amass", "making", "701.47", "now", { subtype: f("string", true), amount: f("number", true), ...AS }, { core: false }),
   block("revealUntil", "cards", "701.20", "now", { select: f("selector", true), count: f("number"), player: f("player"), exile: f("bool"), as: f("bind"), rest: f("bind") }),
   block("putOnBottom", "cards", "401.4", "now", { ...OBJ, random: f("bool") }, { shorthand: "objects", oneOf: ["object", "objects"] }),
 
@@ -149,6 +151,7 @@ export const BLOCKS: BlockDef[] = [
   block("attach", "state", "701.3", "now", { object: f("objects", true), to: f("objects", true) }),
   block("transform", "state", "701.28", "now", { ...OBJ }, { shorthand: "object", oneOf: ["object", "objects"] }),
   // 702.26b: "phases out" (with whatever is attached to it, 702.26g); it phases in on its controller's next untap step
+  block("removeFromCombat", "state", "506.4", "now", { ...OBJ }, { shorthand: "object", oneOf: ["object", "objects", "select"], core: false }),
   block("phaseOut", "state", "702.26", "now", { ...OBJ }, { shorthand: "object", oneOf: ["object", "objects", "select"], core: false }),
   block("exchangeControl", "state", "701.12", "now", { objects: f("objects", true), ...AS }),
   block("gainControl", "state", "613.1b", "now", { ...OBJ, player: f("player"), duration: f("string") }),
@@ -232,7 +235,7 @@ export const BLOCKS: BlockDef[] = [
     free: f("bool"),
     anyColor: f("bool"), // 609.4b (engine 0.18.0)
     player: f("player"),
-    duration: f("string", false, ["endOfTurn", "untilEndOfYourNextTurn", "untilYourNextTurn", "forever"]),
+    duration: f("string", false, ["endOfTurn", "untilEndOfYourNextTurn", "untilYourNextTurn", "untilYourNextEndStep", "forever"]),
   }, { core: false }),
   // 608.2g: "you may cast [a spell from among them] [without paying its mana cost]", now, while resolving
   block("castSpell", "cards", "608.2g, 118.9", "now", {
@@ -421,7 +424,10 @@ export const KEYWORDS: Record<string, KeywordDef> = {
   gift: kw("702.174", "now", "as an additional cost you may choose an opponent; they get the gift before the spell's other effects (or when the permanent enters), 702.174a-j", {
     gift: f("string", true, ["card", "tappedFish", "food", "treasure", "extraTurn", "octopus"]),
   }),
-  equip: kw("702.6", "now", "sorcery-speed: attach to a creature you control", { cost: f("cost", true) }),
+  // engine 0.20.0: select: "Equip legendary creature {1}" (702.6a: only to a creature matching it)
+  equip: kw("702.6", "now", "sorcery-speed: attach to a creature you control (with `select`: only one matching it)", { cost: f("cost", true), select: f("selector") }),
+  // engine 0.20.0
+  eternalize: kw("702.129", "now", "from your graveyard, pay and exile it: a token copy that's a 4/4 black Zombie with no mana cost, only as a sorcery (702.129a)", { cost: f("cost", true) }),
   enchant: kw("702.5", "now", "an Aura spell targets what it can enchant; it falls off otherwise (704.5m)", { select: f("selector", true) }),
   landfall: kw("207.2c", "now", "ability word: a trigger when a land enters under your control", { effect: f("steps", true), targets: f("any") }),
   affinity: kw("702.41", "now", "costs {1} less for each matching permanent you control", { for: f("selector") }),

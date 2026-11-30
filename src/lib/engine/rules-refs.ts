@@ -188,6 +188,20 @@ export const RULES = {
   countersOfLeaving: "122.8",
   topRevealed: "401.3",
   devotion: "700.5",
+  // engine 0.20.0
+  manaMultiplier: "106.12",
+  eternalize: "702.129a",
+  amass: "701.47a",
+  playerProtectionDamage: "702.16e",
+  firstDrawStepDraw: "504.1",
+  triggeredManaAbilityStack: "605.1b",
+  removeFromCombat: "506.4",
+  hasteForAbilities: "302.6",
+  cantBeBlockedExcept: "509.1b",
+  chosenNumber: "607.2d",
+  liveRestriction: "611.2c",
+  drawAndSpellLimits: "101.2",
+  noEnterTriggers: "603.2",
 } as const;
 
 export type RuleKey = keyof typeof RULES;

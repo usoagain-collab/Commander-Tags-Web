@@ -406,6 +406,30 @@ class Checker {
         this.err(`${path}.spendAnyColor`, 'spendAnyColor is { players?: "you" | "opponents" | "each", spells?, abilities? }: spells and abilities are true or a selector ({} = everything its controller pays for)');
       else for (const k of ["spells", "abilities"]) if (a[k] !== undefined && a[k] !== true) this.selector(`${path}.spendAnyColor.${k}`, a[k], scope);
     }
+    // 106.12 (engine 0.20.0): "if you tap a permanent for mana, it produces twice as much of that mana instead"
+    if (v.manaMultiplier !== undefined && !(Number.isInteger(v.manaMultiplier) && (v.manaMultiplier as number) >= 2)) this.err(`${path}.manaMultiplier`, "manaMultiplier is 2 (twice as much) or 3 (three times as much)");
+    // 509.1b (engine 0.20.0): exceptBy goes with cantBeBlocked: the creatures that can still block it
+    if (v.exceptBy !== undefined) {
+      if (v.cantBeBlocked === undefined) this.err(`${path}.exceptBy`, "exceptBy goes with cantBeBlocked (\"can't be blocked except by ...\")");
+      else this.selector(`${path}.exceptBy`, v.exceptBy, scope);
+    }
+    // engine 0.20.0: "permanents entering don't cause abilities of permanents [these players] control to trigger"
+    if (v.noEnterTriggers !== undefined && !["you", "opponents", "each"].includes(v.noEnterTriggers as string)) this.err(`${path}.noEnterTriggers`, 'noEnterTriggers is "you", "opponents" or "each"');
+    // 302.6 (engine 0.20.0): "activate abilities of [these creatures] as though those creatures had haste"
+    if (v.hasteForAbilities !== undefined) this.selector(`${path}.hasteForAbilities`, v.hasteForAbilities, scope);
+    // engine 0.20.0: live: restrictions that also cover objects arriving later (611.2c); a target player can't cast spells
+    if (v.live !== undefined && v.live !== true) this.err(`${path}.live`, "live is true (the restriction also covers objects that arrive later)");
+    if (v.cantCastSpells !== undefined && !(["you", "opponent", "opponents", "each"].includes(v.cantCastSpells as string) || (typeof v.cantCastSpells === "string" && v.cantCastSpells.startsWith("$"))))
+      this.err(`${path}.cantCastSpells`, 'cantCastSpells is "you", "opponents", "each" or a player reference like "$t"');
+    // engine 0.20.0: "each opponent can't draw more than one card each turn"; "each player can't cast more than one noncreature spell each turn"
+    if (v.maxDraws !== undefined && (!isObj(v.maxDraws) || !Number.isInteger(v.maxDraws.count) || !["you", "opponents", "each"].includes(v.maxDraws.players as string) || Object.keys(v.maxDraws).some((k) => !["players", "count"].includes(k))))
+      this.err(`${path}.maxDraws`, 'maxDraws is { players: "you" | "opponents" | "each", count: N }');
+    if (v.maxSpells !== undefined) {
+      const m = v.maxSpells;
+      const types = (x: unknown) => x === undefined || (Array.isArray(x) && x.every((t) => typeof t === "string"));
+      if (!isObj(m) || !Number.isInteger(m.count) || !["you", "opponents", "each"].includes(m.players as string) || !types(m.types) || !types(m.notTypes) || Object.keys(m).some((k) => !["players", "count", "types", "notTypes"].includes(k)))
+        this.err(`${path}.maxSpells`, 'maxSpells is { players: "you" | "opponents" | "each", count: N, types?: [...], notTypes?: [...] }');
+    }
     // 704.5j (engine 0.17.0): "the legend rule doesn't apply to permanents you control"
     if (v.noLegendRule !== undefined && !["you", "each"].includes(v.noLegendRule as string)) this.err(`${path}.noLegendRule`, 'noLegendRule is "you" (permanents you control) or "each"');
     // 401.5: "you may look at the top card of your library any time"
@@ -472,7 +496,7 @@ class Checker {
     if (v.affects !== undefined && typeof v.affects !== "string") this.selectorOrObjects(`${path}.affects`, v.affects, scope);
     // engine 0.17.0: addSubtypes is a list of words, or { chosenType: true } (the source's chosen creature type)
     const st = v.do.addSubtypes;
-    if (st !== undefined && !(Array.isArray(st) && st.every((x) => typeof x === "string")) && !(isObj(st) && st.chosenType === true && Object.keys(st).length === 1)) this.err(`${path}.do.addSubtypes`, "addSubtypes is a list of words or { chosenType: true }");
+    if (st !== undefined && !(Array.isArray(st) && st.every((x) => typeof x === "string")) && !(isObj(st) && (st.chosenType === true || st.chosenOption === true) && Object.keys(st).length === 1)) this.err(`${path}.do.addSubtypes`, "addSubtypes is a list of words, { chosenType: true } or { chosenOption: true }");
     // 707.9: copyOf: { of: <objects>, except: { ... } }
     const co = v.do.copyOf;
     if (isObj(co)) {
@@ -485,11 +509,12 @@ class Checker {
 
   /** 707.9a-b: the "except ..." of a copy effect. */
   private copyExcept(path: string, v: Json, scope: Scope) {
-    const allowed = ["name", "legendary", "addTypes", "addSubtypes", "creatureTypes", "colors", "power", "toughness", "abilities"];
+    const allowed = ["name", "legendary", "addTypes", "addSubtypes", "creatureTypes", "colors", "power", "toughness", "abilities", "noManaCost"];
     if (!isObj(v)) return this.err(path, `except is an object (${allowed.join(", ")})`);
     for (const [k, x] of Object.entries(v)) {
       if (!allowed.includes(k)) this.err(`${path}.${k}`, `unknown field "${k}" in except (allowed: ${allowed.join(", ")})`);
       else if (k === "name" && typeof x !== "string") this.err(`${path}.name`, "name is text");
+      else if (k === "noManaCost" && x !== true) this.err(`${path}.noManaCost`, "noManaCost is true (707.9: \"with no mana cost\")");
       else if (k === "legendary" && typeof x !== "boolean") this.err(`${path}.legendary`, "legendary is true (it's legendary) or false (it isn't)");
       else if ((k === "addTypes" || k === "addSubtypes" || k === "creatureTypes") && (!Array.isArray(x) || !x.every((t) => typeof t === "string"))) this.err(`${path}.${k}`, `${k} is a list of words`);
       else if (k === "colors" && (!Array.isArray(x) || !x.every((c) => typeof c === "string" && /^[WUBRG]$/.test(c)))) this.err(`${path}.colors`, 'colors is a list of color letters, like ["B"]');
@@ -513,6 +538,8 @@ class Checker {
     // 106.12a: "whenever you tap a permanent for {C}": the mana type it must have made
     if (v.mana !== undefined && (v.event !== "tapForMana" || typeof v.mana !== "string" || !/^[WUBRGC]$/.test(v.mana))) this.err(`${path}.mana`, 'mana is one mana letter, like "C", on a tapForMana pattern');
     if (v.nth !== undefined && ((v.event !== "draw" && v.event !== "cast") || typeof v.nth !== "number" || !Number.isInteger(v.nth) || v.nth < 1)) this.err(`${path}.nth`, 'nth is a whole number 1 or more, on a draw or cast pattern ("their second card each turn" = 2)');
+    // engine 0.20.0 (504.1): "except the first one [you] draw in each of [your] draw steps", on a draw pattern
+    if (v.exceptFirstInDrawStep !== undefined && (v.event !== "draw" || v.exceptFirstInDrawStep !== true)) this.err(`${path}.exceptFirstInDrawStep`, "exceptFirstInDrawStep is true, on a draw pattern");
     // 702.104a: "whenever you cast or copy ...": orCopy on a cast pattern also matches a spell being copied (707.10)
     // engine 0.17.0: targetedBy on a becomesTarget pattern: the spell or ability that targets
     if (v.targetedBy !== undefined) {
@@ -814,6 +841,7 @@ class Checker {
       }
       case "resolvedThisTurn": // engine 0.17.0: times this ability resolved this turn, this time included
       case "startingLife": // engine 0.17.0, 103.4: the game's starting life total
+      case "chosenNumber": // engine 0.20.0, 607.2d: the number its source chose with choose { number }
         if (arg !== true) this.err(`${path}.${k}`, `${k}: true`);
         return;
       case "turnsTaken": // engine 0.17.0: turns that player has begun this game, this one included
@@ -916,6 +944,9 @@ class Checker {
         return;
       case "chosenOption": // engine 0.17.0, 607.2d: the source chose this word with choose { option }
         if (typeof arg !== "string") this.err(`${path}.chosenOption`, "chosenOption names one of the words of a choose { option }");
+        return;
+      case "wasCast": // engine 0.20.0, 601.2: "if you cast it" (true), or "if it wasn't cast" (false)
+        if (typeof arg !== "boolean") this.err(`${path}.wasCast`, "wasCast is true or false");
         return;
       case "castFrom": // engine 0.17.0, 601.2a: this spell (or this permanent's spell) was cast from that zone
         if (!zoneListOk(arg)) this.err(`${path}.castFrom`, 'castFrom is a zone ("graveyard"), a list of zones, or { not: zone }');
@@ -1082,6 +1113,13 @@ class Checker {
         const k = "colorsAmong" in v ? "colorsAmong" : "eachColorAmong";
         this.selectorOrObjects(`${path}.${k}`, v[k], scope);
         for (const x of Object.keys(v)) if (x !== k && !(k === "colorsAmong" && x === "amount")) this.err(`${path}.${x}`, `unknown field "${x}"`);
+        if (v.amount !== undefined) this.number(`${path}.amount`, v.amount, scope);
+        return;
+      }
+      // engine 0.20.0: { produced: true, amount? }: "one mana of any type that land produced", in a tapForMana ability
+      if ("produced" in v) {
+        if (v.produced !== true) this.err(`${path}.produced`, "produced is true (a type of mana the tapped permanent made)");
+        for (const k of Object.keys(v)) if (k !== "produced" && k !== "amount") this.err(`${path}.${k}`, `unknown field "${k}" (produced takes amount)`);
         if (v.amount !== undefined) this.number(`${path}.amount`, v.amount, scope);
         return;
       }
