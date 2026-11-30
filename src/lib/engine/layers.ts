@@ -22,7 +22,7 @@
 import { printedFace } from "./cards";
 import { activatedAbilitiesOf, printedAbilities } from "./lang/abilities";
 import { KEYWORDS, LAYER_OF_DO } from "./lang/blocks";
-import { charsOf, chosenOf, numberOf, objIds, refsOf, seatOf, selectAll, test, type EvalCtx } from "./lang/eval";
+import { charsOf, chosenOf, commanderColors, numberOf, objIds, refsOf, seatOf, selectAll, test, type EvalCtx } from "./lang/eval";
 import type { Ability, Json, JsonObject } from "./lang/script-types";
 import { LANGUAGE_VERSION } from "./lang/script-types";
 import { manaValue } from "./mana";
@@ -362,6 +362,26 @@ const fingerprint = (p: Plan) => (p.exists ? JSON.stringify([p.ids, p.args]) : "
 
 const grantedDefs = new WeakMap<object, CardDef>();
 
+const outsideCache = new Map<string, Ability>();
+
+/**
+ * 903.4, 702.16a (engine 0.27.0): "protection from each color that's not in your commander's color identity"
+ * (Commander's Plate): "your" is the controller of the effect's source; with no commander that is every color (903.4f).
+ * The resolved ability is kept per color set, so the granted ability stays the same object from one derive to the next.
+ */
+function outsideCommander(s: GameState, seat: Seat, a: Ability): Ability {
+  if (a.kind !== "keyword" || a.keyword !== "protection" || a.from !== "outsideCommanderColors") return a;
+  const have = commanderColors(s, seat);
+  const from = (["W", "U", "B", "R", "G"] as Color[]).filter((c) => !have.includes(c));
+  const key = `${JSON.stringify(a)}|${from.join("")}`;
+  let hit = outsideCache.get(key);
+  if (!hit) {
+    hit = { ...a, from } as Ability;
+    outsideCache.set(key, hit);
+  }
+  return hit;
+}
+
 /** A made-up card that holds one granted ability, so the ability can be found on the stack like any other. */
 function grantDef(ability: Ability, name: string): CardDef {
   const hit = grantedDefs.get(ability);
@@ -480,7 +500,7 @@ function applyOp(s: GameState, table: Table, part: Part, args: Json, c: Characte
       return { ...c, colors: [...new Set([...c.colors, ...colorsOf(arg)])] };
     // ---- layer 6
     case "gainAbility": {
-      const add = abilityList(arg).map(
+      const add = abilityList(arg).map((a) => outsideCommander(s, part.ctx.controller, a)).map(
         (ability, j): AbilityInstance => ({ ability, def: grantDef(ability, part.name), face: 0, index: 0, key: `g${part.effectKey}#${part.order}:${j}`, printed: false }),
       );
       const fresh = add.filter((a) => !c.abilities.some((x) => x.key === a.key));

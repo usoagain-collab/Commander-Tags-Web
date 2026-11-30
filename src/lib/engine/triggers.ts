@@ -262,8 +262,9 @@ function holders(look: GameState, now: GameState): Holder[] {
   for (const [zone, ids] of other) {
     for (const id of ids) {
       const o = pmapGet(now.objects, id)!;
-      // Off the battlefield only printed triggers matter here (granted ones work on the battlefield), so skip cards with none.
-      if (o.ability || !triggeredAbilitiesOf(o.def).length) continue;
+      // Off the battlefield only printed triggers matter here (granted ones work on the battlefield), so skip cards with
+      // none; engine 0.27.0: except a spell on the stack, which can be given one ("has cascade", Wild-Magic Sorcerer)
+      if (o.ability || (!triggeredAbilitiesOf(o.def).length && zone !== "stack")) continue;
       // An emblem's abilities work in the command zone (114.4).
       const triggers = objectTriggers(chars(now, id).abilities).filter((t) => t.zone === zone || (zone === "command" && o.def.layout === "emblem"));
       if (triggers.length) out.push({ o, zone, past: false, triggers });

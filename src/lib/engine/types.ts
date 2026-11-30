@@ -369,7 +369,7 @@ export type MulliganState = {
 };
 
 /** A spell cast this turn: who cast it, its stack object, and its types, colors and mana value on the stack. */
-export type CastRecord = { seat: Seat; object: ObjectId; types: string[]; colors: Color[]; manaValue: number };
+export type CastRecord = { seat: Seat; object: ObjectId; types: string[]; colors: Color[]; manaValue: number; from?: ZoneName }; // from: engine 0.27.0
 
 export type TurnMemory = {
   landsPlayed: Record<Seat, number>;
@@ -544,6 +544,8 @@ export type ProposedEvent =
   | { kind: "gainLife"; seat: Seat; amount: number }
   // engine 0.22.0 (119.3, 120.3a): a player losing life from an effect or from damage (paying life is a cost, 119.4, not this)
   | { kind: "loseLife"; seat: Seat; amount: number }
+  // engine 0.27.0 (701.17a, 614.1a): a player milling cards ("they mill that many cards plus four instead")
+  | { kind: "mill"; seat: Seat; amount: number }
   | { kind: "counters"; on: Ref; counter: string; amount: number; by: Seat } // by: who puts them (engine 0.26.0)
   // engine 0.16.0: `def` is the token being made; `extra` holds other tokens a replacement adds to the same event
   // ("those tokens plus that many 1/1 Squirrels", 614.1a), each group with its own count
@@ -594,6 +596,8 @@ export type CastInProgress = {
   /** "trigger": a triggered ability being put on the stack (603.3c-d): modes and targets, no costs, no rollback. */
   kind: "spell" | "ability" | "trigger";
   object: ObjectId; // the spell or ability, already on the stack (601.2a, 602.2a)
+  /** 601.3b (engine 0.27.0): begun at instant timing through "as though it had flash if it targets ...": its targets must match. */
+  flashIf?: Json;
   seat: Seat;
   cost: string; // the total mana cost, worked out once every choice is made (601.2f)
   checkpoint: GameState;

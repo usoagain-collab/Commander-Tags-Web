@@ -62,6 +62,13 @@ export function frozenParts(s: GameState, ctx: EvalCtx, step: JsonObject): Effec
 export function freezeExcept(s: GameState, ctx: EvalCtx, x: JsonObject): JsonObject {
   const out: JsonObject = { ...x };
   for (const k of ["power", "toughness"]) if (x[k] !== undefined) out[k] = numberOf(s, ctx, x[k] as Json);
+  // engine 0.27.0 (707.9b): "except it has this ability" (Thespian's Stage): "thisAbility" in the list is the text of
+  // the resolving ability itself, so a copy of the copy keeps it too
+  if (Array.isArray(x.abilities) && x.abilities.includes("thisAbility")) {
+    const so = s.resolving ? pmapGet(s.objects, s.resolving.object) : undefined;
+    const own = so?.ability ? (so.def.script?.faces[so.ability.face]?.abilities[so.ability.index] as Json | undefined) : undefined;
+    out.abilities = x.abilities.flatMap((a) => (a === "thisAbility" ? (own ? [own] : []) : [a]));
+  }
   return out;
 }
 

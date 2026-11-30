@@ -209,12 +209,18 @@ function answerOf(s: GameState, m: Move): Choice | null {
   }
   if ("block" in m) {
     // { block: [["Blue Drake", "Grizzly Bears@0"]] }: blocker, then the attacker it blocks
+    // engine 0.27.0: the same name twice is the same blocker blocking two attackers (509.1a, Brave the Sands)
     const used = new Set<string>();
+    const named = new Map<string, number>();
     const pool = (d.candidates ?? []).map((o) => ({ o }));
     const attackers = (d.refs ?? []).slice();
+    const blockerOf = (b: string) => {
+      if (!named.has(b)) named.set(b, (ref(s, b, pool, used, d.seat) as { o: number }).o);
+      return named.get(b)!;
+    };
     return {
       blocks: (m.block as [string, string][]).map(([b, a]) => ({
-        blocker: (ref(s, b, pool, used, d.seat) as { o: number }).o,
+        blocker: blockerOf(b),
         attacker: (ref(s, a, attackers, new Set(), d.seat) as { o: number }).o,
       })),
     };

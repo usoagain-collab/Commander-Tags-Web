@@ -136,7 +136,8 @@ export const BLOCKS: BlockDef[] = [
   block("loseLife", "numbers", "119.3", "now", { amount: f("number", true), player: f("player"), players: f("players"), ...AS }, { shorthand: "amount" }),
   // engine 0.19.0: excessTo: "excess damage is dealt to that creature's controller instead" (120.4a)
   block("dealDamage", "numbers", "120", "now", { amount: f("number"), divided: f("bool"), to: f("objects", true), source: f("objects"), excessTo: f("player"), ...AS }),
-  block("addCounters", "numbers", "122.1", "now", { kind: f("string", true), amount: f("number"), on: f("objects", true) }),
+  // engine 0.27.0: divided: the amounts chosen for each target while casting (601.2d, "distribute two +1/+1 counters")
+  block("addCounters", "numbers", "122.1", "now", { kind: f("string", true), amount: f("number"), on: f("objects", true), divided: f("bool") }),
   block("proliferate", "numbers", "701.34", "now", { ...AS }, { core: false }),
   // engine 0.19.0: kind "any" with upTo: "remove up to three counters from target permanent" (its controller picks the kinds)
   block("removeCounters", "numbers", "122.1", "now", { kind: f("string", true), amount: f("number"), on: f("objects", true), upTo: f("bool") }),
@@ -152,7 +153,8 @@ export const BLOCKS: BlockDef[] = [
 
   // ---- state
   // engine 0.19.0: excess binds the excess damage dealt to `with` (120.10: "is dealt excess damage this way")
-  block("fight", "state", "701.14", "now", { object: f("objects", true), with: f("objects", true), excess: f("bind") }),
+  // engine 0.27.0: pairs: the two lists fight one to one ("each of those tokens fights a different one of those creatures")
+  block("fight", "state", "701.14", "now", { object: f("objects", true), with: f("objects", true), excess: f("bind"), pairs: f("bool") }),
   block("tap", "state", "701.26", "now", { ...OBJ }, { shorthand: "object", oneOf: ["object", "objects", "select"] }),
   // 701.15a: "goad target creature": until your next turn it attacks each combat if able, and not you if able
   block("goad", "state", "701.15", "now", { ...OBJ }, { shorthand: "object", oneOf: ["object", "objects", "select"] }),
@@ -440,7 +442,8 @@ export const KEYWORDS: Record<string, KeywordDef> = {
   encore: kw("702.141", "now", "from your graveyard, pay and exile it: for each opponent a hasty token copy that attacks that opponent this turn if able, sacrificed at the next end step; only as a sorcery (702.141a)", { cost: f("cost", true) }),
   compleated: kw("702.150", "now", "a planeswalker whose caster paid life for Phyrexian symbols enters with two fewer loyalty counters for each (702.150a)"),
   indestructible: kw("702.12", "now", "destroy and lethal damage don't put it in the graveyard"),
-  flash: kw("702.8", "now", "cast any time you could cast an instant"),
+  // engine 0.27.0 (601.3b, 601.3d): ifTargets: "as though it had flash if it targets a commander" (Timely Ward)
+  flash: kw("702.8", "now", "cast any time you could cast an instant (with `ifTargets`: only when its targets match)", { ifTargets: f("selector") }),
   "split second": kw("702.61", "now", "while it is on the stack, players can't cast other spells or activate abilities that aren't mana abilities (702.61a)"),
   defender: kw("702.3", "now", "can't attack (702.3b)"),
   ward: kw("702.21", "now", "a triggered counter-unless-pay", { cost: f("cost", true) }),

@@ -1,0 +1,121 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "483c747a-b602-4747-95bc-72c2c17ed509",
+  "name": "The Aetherspark",
+  "oracleHash": "c0d25e7eff729584",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "static",
+          "if": {
+            "exists": {
+              "type": "creature",
+              "is": {
+                "attachedTo": "self"
+              }
+            }
+          },
+          "effects": [
+            {
+              "ruleEffect": {
+                "cantBeAttacked": "self"
+              }
+            },
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": "self",
+                "do": {
+                  "gainAbility": [
+                    {
+                      "kind": "triggered",
+                      "when": {
+                        "event": "damage",
+                        "combat": true,
+                        "source": {
+                          "is": {
+                            "attachedTo": "self"
+                          }
+                        },
+                        "as": {
+                          "amount": "n"
+                        }
+                      },
+                      "if": {
+                        "isTurnOf": "you"
+                      },
+                      "effect": [
+                        {
+                          "addCounters": {
+                            "kind": "loyalty",
+                            "amount": "$n",
+                            "on": "self"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": 1,
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "creature",
+                "controller": "you"
+              },
+              "count": {
+                "min": 0,
+                "max": 1
+              }
+            }
+          ],
+          "effect": [
+            {
+              "attach": {
+                "object": "self",
+                "to": "$t"
+              }
+            },
+            {
+              "addCounters": {
+                "kind": "+1/+1",
+                "amount": 1,
+                "on": "$t"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": -5,
+          "effect": [
+            {
+              "draw": 2
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": -10,
+          "effect": [
+            {
+              "addMana": {
+                "mana": {
+                  "anyColor": 10
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

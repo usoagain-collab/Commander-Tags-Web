@@ -1,0 +1,118 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "3d1b09a3-f151-4218-974b-02bb6159247a",
+  "name": "Seize the Spotlight",
+  "oracleHash": "1380db5f9853da96",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "spell",
+          "effect": [
+            {
+              "forEach": {
+                "player": "opponent",
+                "as": "p",
+                "collect": {
+                  "isFame": "famePlayers",
+                  "isFortune": "fortunePlayers"
+                },
+                "do": [
+                  {
+                    "choose": {
+                      "option": [
+                        "fame",
+                        "fortune"
+                      ],
+                      "player": "$p",
+                      "prompt": "Choose fame or fortune",
+                      "as": "c"
+                    }
+                  },
+                  {
+                    "let": {
+                      "isFame": {
+                        "test": {
+                          "equals": [
+                            "$c",
+                            "fame"
+                          ]
+                        }
+                      },
+                      "isFortune": {
+                        "test": {
+                          "equals": [
+                            "$c",
+                            "fortune"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "forEach": {
+                "player": "$famePlayers",
+                "as": "q",
+                "collect": {
+                  "g": "gained"
+                },
+                "do": [
+                  {
+                    "choose": {
+                      "select": {
+                        "type": "creature",
+                        "controller": "$q"
+                      },
+                      "count": 1,
+                      "prompt": "Choose a creature that player controls",
+                      "as": "g"
+                    }
+                  },
+                  {
+                    "gainControl": {
+                      "objects": "$g",
+                      "duration": "endOfTurn"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "untap": {
+                "objects": "$gained"
+              }
+            },
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": "$gained",
+                "do": {
+                  "gainAbility": {
+                    "keyword": "haste"
+                  }
+                },
+                "duration": "endOfTurn"
+              }
+            },
+            {
+              "forEach": {
+                "player": "$fortunePlayers",
+                "do": [
+                  {
+                    "draw": 1
+                  },
+                  {
+                    "createToken": "Treasure"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

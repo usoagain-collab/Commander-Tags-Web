@@ -12,7 +12,7 @@ import { apnap, selectAll, test } from "./lang/eval";
 import type { Json } from "./lang/script-types";
 import { exertObject } from "./exert";
 import { dealDamage, protectedFrom } from "./lang/run";
-import { attackCountRefusal, attackLimits, attackPlayerRequirements, attackRequirements, attackTargetForbidden, attackTax, blockAllowed, blockersLeft, restricted } from "./restrictions";
+import { attackCountRefusal, attackLimits, attackPlayerRequirements, attackRequirements, attackTargetForbidden, attackTax, blockAllowed, blockersLeft, blocksAllowed, restricted } from "./restrictions";
 import { phyrexianCount, withPhyrexianLife } from "./mana";
 import { payCostNow } from "./lang/run";
 import { RULES } from "./rules-refs";
@@ -292,7 +292,12 @@ export function answerBlockers(s0: GameState, ev: GameEvent[], d: Decision, choi
   if (!("blocks" in choice)) return "declare blockers: send { blocks: [...] } (an empty list blocks with nothing)";
   const blocks = choice.blocks;
   const ids = blocks.map((b) => b.blocker);
-  if (new Set(ids).size !== ids.length) return "a creature can block only one attacker";
+  // 509.1a: each blocker blocks one attacker, unless an effect lets it block more (engine 0.27.0, Brave the Sands)
+  if (new Set(blocks.map((b) => `${b.blocker}:${b.attacker}`)).size !== blocks.length) return "a creature can block each attacker only once";
+  for (const id of new Set(ids)) {
+    const allowed = blocksAllowed(s0, id);
+    if (ids.filter((x) => x === id).length > allowed) return allowed === 1 ? "a creature can block only one attacker" : `that creature can block at most ${allowed} attackers (509.1a)`;
+  }
   const options = d.blockOptions ?? [];
   for (const b of blocks) {
     const row = options.find((o) => o.blocker === b.blocker);
@@ -310,8 +315,9 @@ export function answerBlockers(s0: GameState, ev: GameEvent[], d: Decision, choi
     if (n === 1) return `a creature with menace can't be blocked except by two or more creatures (${RULES.menace})`;
   }
   // engine 0.18.0 (509.1b): "no more than one creature can block each combat" counts blockers already declared
-  const room = blockersLeft(s0, combatOf(s0).blockers.length);
-  if (blocks.length > room) return `no more than ${combatOf(s0).blockers.length + room} creature${combatOf(s0).blockers.length + room === 1 ? "" : "s"} can block each combat (509.1b)`;
+  const already = new Set(combatOf(s0).blockers.map((b) => b.id)).size;
+  const room = blockersLeft(s0, already);
+  if (new Set(ids).size > room) return `no more than ${already + room} creature${already + room === 1 ? "" : "s"} can block each combat (509.1b)`;
   let s: GameState = { ...s0, pendingDecision: null };
   for (const b of blocks) ev.push({ type: "block", object: b.blocker, attacker: b.attacker });
   const c = combatOf(s);
@@ -325,6 +331,13 @@ const strikes = (s: GameState, id: ObjectId) => hasKeyword(s, id, "first strike"
 
 function liveAttackers(s: GameState) {
   return combatOf(s).attackers.filter((a) => inPlayCreature(s, a.id));
+}
+
+/** 510.1d (engine 0.27.0): the attackers a blocker is blocking that are still in combat. */
+function blockedBy(s: GameState, blocker: ObjectId): ObjectId[] {
+  return combatOf(s)
+    .blockers.filter((b) => b.id === blocker && inPlayCreature(s, b.attacker))
+    .map((b) => b.attacker);
 }
 
 function blockersOf(s: GameState, attacker: ObjectId): ObjectId[] {
@@ -379,6 +392,10 @@ export function beginCombatDamage(s0: GameState, ev: GameEvent[], then: Then): G
     s = withCombat(s, first.length ? { firstStrikers: first, damageStep: 1 } : { firstStrikers: null, damageStep: 2 });
   }
   const toAssign = s.seats[s.turn.activeSeat].lost ? [] : liveAttackers(s).filter((a) => dealsNow(s, a.id) && power(s, a.id) > 0 && choiceFor(s, a)).map((a) => a.id);
+  // 510.1d (engine 0.27.0): a creature blocking two or more attackers divides its damage as its controller chooses
+  for (const id of new Set(combatOf(s).blockers.map((b) => b.id))) {
+    if (inPlayCreature(s, id) && dealsNow(s, id) && power(s, id) > 0 && blockedBy(s, id).length > 1 && !s.seats[chars(s, id).controller].lost) toAssign.push(id);
+  }
   return nextAssignment(withCombat(s, { assigned: [], toAssign }), ev, then);
 }
 
@@ -389,7 +406,8 @@ function nextAssignment(s: GameState, ev: GameEvent[], then: Then): GameState {
   const c = combatOf(s);
   const next = (c.toAssign ?? []).find((id) => inPlayCreature(s, id));
   if (next === undefined) return dealCombatDamage(s, ev, then);
-  const attack = c.attackers.find((a) => a.id === next)!;
+  const attack = c.attackers.find((a) => a.id === next);
+  if (!attack) return askBlockerAssignment(s, ev, then, next);
   const choice = choiceFor(s, attack);
   if (!choice) return nextAssignment(withCombat(s, { toAssign: (c.toAssign ?? []).filter((x) => x !== next) }), ev, then);
   const total = power(s, next);
@@ -413,6 +431,37 @@ function nextAssignment(s: GameState, ev: GameEvent[], then: Then): GameState {
     total,
     lethal,
     trample: choice.trample,
+    default: { amounts },
+    hiddenFromOthers: false,
+  });
+}
+
+/** 510.1d (engine 0.27.0): a blocker's controller divides its damage among the attackers it blocks. */
+function askBlockerAssignment(s: GameState, ev: GameEvent[], then: Then, id: ObjectId): GameState {
+  const c = combatOf(s);
+  const attackers = blockedBy(s, id);
+  if (attackers.length < 2 || !inPlayCreature(s, id)) return nextAssignment(withCombat(s, { toAssign: (c.toAssign ?? []).filter((x) => x !== id) }), ev, then);
+  const total = power(s, id);
+  const lethal = attackers.map((a) => lethalFor(s, id, a));
+  // Default: lethal damage to each attacker in order, the rest to the first one.
+  const amounts = lethal.map(() => 0);
+  let left = total;
+  lethal.forEach((n, i) => {
+    const give = Math.min(n, left);
+    amounts[i] += give;
+    left -= give;
+  });
+  if (left > 0) amounts[0] += left;
+  return ask(s, {
+    seat: chars(s, id).controller,
+    kind: "assignCombatDamage",
+    prompt: `Assign ${total} combat damage from ${chars(s, id).name}`,
+    source: id,
+    options: [],
+    refs: attackers.map((o) => ({ o })),
+    total,
+    lethal,
+    trample: false,
     default: { amounts },
     hiddenFromOthers: false,
   });
@@ -458,11 +507,12 @@ function dealCombatDamage(s0: GameState, ev: GameEvent[], then: Then): GameState
       if (t) plan.push({ source: at.id, to: t, amount: n });
     }
   }
-  // 510.1d: each blocker deals its damage to the attacker it blocks (Phase 1 blockers block one attacker).
-  for (const b of c.blockers) {
-    if (!inPlayCreature(s, b.id) || !dealsNow(s, b.id) || !inPlayCreature(s, b.attacker)) continue;
-    const n = power(s, b.id);
-    if (n > 0) plan.push({ source: b.id, to: { o: b.attacker }, amount: n });
+  // 510.1d: each blocker deals its damage to the attacker it blocks; one blocking several divided it above
+  for (const id of new Set(c.blockers.map((b) => b.id))) {
+    if (chose.has(id) || !inPlayCreature(s, id) || !dealsNow(s, id)) continue;
+    const at = blockedBy(s, id);
+    const n = power(s, id);
+    if (n > 0 && at.length) plan.push({ source: id, to: { o: at[0] }, amount: n });
   }
   // 510.2: dealt simultaneously; no state-based actions until all of it is dealt.
   for (const x of plan) [s] = dealDamage(s, ev, x.source, x.to, x.amount, { combat: true });
