@@ -1,0 +1,507 @@
+"use client";
+
+// The card scanner for everyone (Nov 30, 2026): scanner v0.1 (src/lib/scan/model/) in a full-screen camera view.
+// Hold a card up: when the scanner is sure it checks which printing of that art it is, adds it through `onAdd`, beeps,
+// and waits for the next card. When it isn't sure after a few seconds it shows its guesses to tap. Every card added in
+// this visit is listed with Undo. The admin scan lab (src/app/admin/scan-lab/) keeps its own copy of the loop, with
+// scoring and test captures; this one saves nothing but the cards.
+
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { printingAt, printingImage, printingsOfArt, type Catalog, type CatalogPrinting } from "@/lib/scan/model/catalog";
+import { DECIDE, judge, type Look, type Verdict } from "@/lib/scan/model/decide";
+import { loadScanner, scannerBase, type Scanner } from "@/lib/scan/model/runtime";
+import { printingCandidates } from "@/lib/scan/model/printing";
+import { flattenGray, pictureGray, runPrintingStep } from "@/lib/scan/model/printing-browser";
+import { searchCards } from "@/lib/scan/pipeline";
+import { findTorchCamera, hasTorch, setTorch as setTorchOn } from "@/lib/scan/torch";
+
+/** The printing the scanner settled on (or the one the person tapped). */
+export type ScannedPrinting = { id: string; face: number; oracleId: string; name: string; set: string; number: string };
+/** What `onAdd` reports: a line for the list (and how to take it back), or why it couldn't be added. */
+export type ScanOutcome = { ok: true; label: string; undo?: () => Promise<string | null> } | { ok: false; reason: string };
+
+type Phase = "idle" | "loading" | "scanning" | "adding" | "pick";
+interface Shot {
+  bitmap: ImageBitmap;
+  w: number;
+  h: number;
+  corners: [number, number][];
+}
+interface Added {
+  key: number;
+  label: string;
+  image: string;
+  undo?: () => Promise<string | null>;
+  undone?: boolean;
+}
+
+const KEEP_SHOTS = 5;
+const CAMERA: MediaTrackConstraints = { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } };
+const FOIL_KEY = "scanner:foil";
+
+// One scanner per visit: the models stay loaded between openings (they're also in Cache Storage across visits).
+let shared: Promise<Scanner> | null = null;
+function getScanner(progress: (label: string, done: number, total: number) => void) {
+  if (!shared) {
+    shared = loadScanner(progress);
+    shared.catch(() => (shared = null));
+  }
+  return shared;
+}
+
+const toScanned = (p: CatalogPrinting): ScannedPrinting => ({ id: p.id, face: p.face, oracleId: p.oracleId, name: p.name, set: p.set, number: p.number });
+
+/** The printing to add: the picture's best guess, or, when that art has several printings, the one the frames match. */
+async function settlePrinting(cat: Catalog, v: Verdict, shots: Shot[]): Promise<CatalogPrinting> {
+  const best = printingAt(cat, v.hits[0].rows[0]);
+  const cands = printingCandidates(printingsOfArt(cat, v.hits[0].art, v.sims).map((r) => printingAt(cat, r)));
+  if (cands.length < 2 || !shots.length) return best;
+  try {
+    const photos = shots.map((s) => flattenGray(s.bitmap, s.w, s.h, s.corners));
+    const templates = await Promise.all(cands.map((c) => pictureGray(printingImage(c.id, c.face, "normal"))));
+    const answer = await runPrintingStep(photos, templates);
+    return "error" in answer ? best : cands[answer.pick.best];
+  } catch {
+    return best;
+  }
+}
+
+export function CardScanner({
+  title,
+  controls,
+  onAdd,
+  onClose,
+}: {
+  /** Where the cards go, e.g. "Scanning into Trade binder". */
+  title: string;
+  /** Extra choices under the title (the deck's board picker). */
+  controls?: ReactNode;
+  onAdd: (p: ScannedPrinting, foil: boolean) => Promise<ScanOutcome>;
+  onClose: () => void;
+}) {
+  const [phase, setPhase] = useState<Phase>("idle");
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState<Record<string, [number, number]>>({});
+  const [live, setLive] = useState("");
+  const [verdict, setVerdict] = useState<Verdict | null>(null);
+  const [added, setAdded] = useState<Added[]>([]);
+  const [foil, setFoil] = useState(false);
+  const [torch, setTorch] = useState<boolean | null>(null);
+  const [lightNote, setLightNote] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [found, setFound] = useState<ScannedPrinting[] | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+
+  const scannerRef = useRef<Scanner | null>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const overlayRef = useRef<HTMLCanvasElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const runningRef = useRef(false);
+  const looksRef = useRef<Look[]>([]);
+  const shotsRef = useRef<Shot[]>([]);
+  const startRef = useRef(0);
+  const audioRef = useRef<AudioContext | null>(null);
+  const waitClearRef = useRef(false);
+  const keyRef = useRef(0);
+  const onAddRef = useRef(onAdd);
+  onAddRef.current = onAdd;
+  const foilRef = useRef(foil);
+  foilRef.current = foil;
+
+  useEffect(() => {
+    try {
+      setFoil(localStorage.getItem(FOIL_KEY) === "1");
+    } catch {
+      // per-device convenience only
+    }
+  }, []);
+
+  const dropShots = useCallback(() => {
+    for (const s of shotsRef.current) s.bitmap.close();
+    shotsRef.current = [];
+  }, []);
+  const resetCard = useCallback(() => {
+    looksRef.current = [];
+    dropShots();
+    startRef.current = 0;
+  }, [dropShots]);
+  const stopCamera = useCallback(() => {
+    runningRef.current = false;
+    for (const t of streamRef.current?.getTracks() ?? []) t.stop();
+    streamRef.current = null;
+    setTorch(null);
+  }, []);
+
+  useEffect(() => {
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = overflow;
+      stopCamera();
+      dropShots();
+    };
+  }, [stopCamera, dropShots]);
+
+  const beep = (good: boolean) => {
+    navigator.vibrate?.(good ? 60 : [40, 60, 40]);
+    const ac = audioRef.current;
+    if (!ac) return;
+    const osc = ac.createOscillator();
+    const gain = ac.createGain();
+    osc.frequency.value = good ? 1046 : 330;
+    gain.gain.value = 0.15;
+    osc.connect(gain).connect(ac.destination);
+    osc.start();
+    osc.stop(ac.currentTime + 0.12);
+  };
+
+  const draw = (quad: [number, number][] | null, vw: number, vh: number, sure: boolean) => {
+    const c = overlayRef.current;
+    if (!c) return;
+    const r = c.getBoundingClientRect();
+    c.width = Math.round(r.width * devicePixelRatio);
+    c.height = Math.round(r.height * devicePixelRatio);
+    const ctx = c.getContext("2d");
+    if (!ctx) return;
+    ctx.clearRect(0, 0, c.width, c.height);
+    if (!quad) return;
+    const k = Math.min(c.width / vw, c.height / vh);
+    const ox = (c.width - vw * k) / 2;
+    const oy = (c.height - vh * k) / 2;
+    ctx.strokeStyle = sure ? "#4ade80" : "#d4a64a";
+    ctx.lineWidth = 3 * devicePixelRatio;
+    ctx.beginPath();
+    quad.forEach(([x, y], i) => (i ? ctx.lineTo(ox + x * k, oy + y * k) : ctx.moveTo(ox + x * k, oy + y * k)));
+    ctx.closePath();
+    ctx.stroke();
+  };
+
+  /** Adds one printing through the page, and lists it. Returns false when the page refused it. */
+  const addOne = useCallback(async (p: ScannedPrinting) => {
+    const out = await onAddRef.current(p, foilRef.current).catch((e: unknown): ScanOutcome => ({ ok: false, reason: e instanceof Error ? e.message : String(e) }));
+    if (!out.ok) {
+      setNote(out.reason);
+      beep(false);
+      return false;
+    }
+    setNote(null);
+    beep(true);
+    setAdded((list) => [{ key: ++keyRef.current, label: out.label, image: printingImage(p.id, p.face, "small"), undo: out.undo }, ...list]);
+    return true;
+  }, []);
+
+  const loop = useCallback(async () => {
+    const video = videoRef.current;
+    const scanner = scannerRef.current;
+    if (!video || !scanner) return;
+    let misses = 0;
+    let lastCenter: [number, number] | null = null;
+    while (runningRef.current) {
+      const vw = video.videoWidth;
+      const vh = video.videoHeight;
+      if (!vw || !vh || video.readyState < 2) {
+        await new Promise((r) => setTimeout(r, 100));
+        continue;
+      }
+      let res;
+      try {
+        res = await scanner.frame(video, vw, vh);
+      } catch (e) {
+        setError(`The scanner stopped: ${e instanceof Error ? e.message : String(e)}`);
+        runningRef.current = false;
+        setPhase("idle");
+        break;
+      }
+      if (!runningRef.current) break;
+      draw(res.quad, vw, vh, false);
+      if (!res.fp || !res.quad) {
+        misses++;
+        if (misses >= 3) {
+          waitClearRef.current = false;
+          if (looksRef.current.length) resetCard();
+        }
+        setLive(waitClearRef.current ? "Next card" : res.quad ? "Hold the card a little closer" : "Hold a card in view");
+        continue;
+      }
+      if (waitClearRef.current) {
+        misses = 0;
+        setLive("Next card");
+        continue;
+      }
+      misses = 0;
+      const cx = res.quad.reduce((s, p) => s + p[0], 0) / 4 / vw;
+      const cy = res.quad.reduce((s, p) => s + p[1], 0) / 4 / vh;
+      if (lastCenter && Math.hypot(cx - lastCenter[0], cy - lastCenter[1]) > 0.25) resetCard();
+      lastCenter = [cx, cy];
+      if (!startRef.current) startRef.current = performance.now();
+      try {
+        const bitmap = await createImageBitmap(video);
+        shotsRef.current.push({ bitmap, w: vw, h: vh, corners: res.quad.map(([x, y]) => [x / vw, y / vh]) });
+        while (shotsRef.current.length > KEEP_SHOTS) shotsRef.current.shift()?.bitmap.close();
+      } catch {
+        // the printing check uses the frames it has
+      }
+      const single = judge(scanner.catalog, [{ fp: res.fp, art: -1, at: 0 }]);
+      looksRef.current.push({ fp: res.fp, art: single?.hits[0]?.art ?? -1, at: performance.now() });
+      const v = judge(scanner.catalog, looksRef.current);
+      if (!v) continue;
+      setLive(`Reading… ${printingAt(scanner.catalog, v.hits[0].rows[0]).name}?`);
+      const waited = performance.now() - startRef.current;
+      if (!v.sure && waited <= DECIDE.giveUpMs) continue;
+      runningRef.current = false;
+      draw(res.quad, vw, vh, v.sure);
+      setVerdict(v);
+      if (!v.sure) {
+        beep(false);
+        setFound(null);
+        setQuery("");
+        setPhase("pick");
+        break;
+      }
+      setPhase("adding");
+      setLive(`Found ${printingAt(scanner.catalog, v.hits[0].rows[0]).name}. Checking the printing…`);
+      const pick = await settlePrinting(scanner.catalog, v, shotsRef.current);
+      await addOne(toScanned(pick));
+      if (streamRef.current) startScanning(true);
+      break;
+    }
+    // startScanning is defined below and only reads refs and setters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resetCard, addOne]);
+
+  const startScanning = useCallback(
+    (waitClear = false) => {
+      waitClearRef.current = waitClear;
+      resetCard();
+      setPhase("scanning");
+      runningRef.current = true;
+      void loop();
+    },
+    [loop, resetCard],
+  );
+
+  const start = async () => {
+    setError(null);
+    try {
+      audioRef.current ??= new AudioContext();
+      void audioRef.current.resume();
+    } catch {
+      // no beep
+    }
+    try {
+      if (!scannerRef.current) {
+        setPhase("loading");
+        scannerRef.current = await getScanner((label, done, total) => setLoading((l) => ({ ...l, [label]: [done, total] })));
+      }
+      if (!streamRef.current) {
+        if (!navigator.mediaDevices?.getUserMedia) throw new Error("This browser can't open the camera here.");
+        const stream = await navigator.mediaDevices.getUserMedia({ video: CAMERA, audio: false });
+        streamRef.current = stream;
+        const video = videoRef.current;
+        if (video) {
+          video.srcObject = stream;
+          await video.play();
+        }
+        setTorch(false);
+      }
+      startScanning();
+    } catch (e) {
+      setPhase("idle");
+      const msg = e instanceof Error ? e.message : String(e);
+      setError(/denied|NotAllowed|Permission/i.test(msg) ? "The camera is blocked. Allow camera access for deckgenome.com in your browser, then try again." : msg);
+    }
+  };
+
+  const toggleTorch = async () => {
+    const track = streamRef.current?.getVideoTracks()[0];
+    if (!track) return;
+    setLightNote(null);
+    if (hasTorch(track)) {
+      const on = !torch;
+      if (await setTorchOn(track, on)) setTorch(on);
+      else setLightNote(on ? "The phone didn't turn the light on." : "The phone didn't turn the light off.");
+      return;
+    }
+    setLightNote("Looking for a camera with a light…");
+    const other = await findTorchCamera(track, CAMERA);
+    if (!other) {
+      setLightNote("This device doesn't let web pages use its light (iPhones never do). A lamp over the table works too.");
+      return;
+    }
+    for (const t of streamRef.current?.getTracks() ?? []) if (!other.getTracks().includes(t)) t.stop();
+    streamRef.current = other;
+    const video = videoRef.current;
+    if (video) {
+      video.srcObject = other;
+      await video.play().catch(() => {});
+    }
+    const ok = await setTorchOn(other.getVideoTracks()[0], true);
+    setTorch(ok);
+    setLightNote(ok ? null : "This device doesn't let web pages use its light. A lamp over the table works too.");
+  };
+
+  const close = () => {
+    stopCamera();
+    onClose();
+  };
+
+  const choose = async (p: ScannedPrinting) => {
+    setPhase("adding");
+    await addOne(p);
+    startScanning(true);
+  };
+
+  const undo = async (item: Added) => {
+    if (!item.undo || item.undone) return;
+    const failed = await item.undo();
+    if (failed) setNote(failed);
+    else setAdded((list) => list.map((a) => (a.key === item.key ? { ...a, undone: true } : a)));
+  };
+
+  const cat = scannerRef.current?.catalog;
+  const camera = phase === "scanning" || phase === "adding" || phase === "pick";
+  const count = added.filter((a) => !a.undone).length;
+
+  return (
+    <div role="dialog" aria-modal="true" aria-label={title} className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-background">
+      <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-white/10 bg-background/95 px-4 py-3">
+        <div className="min-w-0">
+          <p className="eyebrow">Card scanner · beta</p>
+          <h2 className="display truncate text-lg">{title}</h2>
+        </div>
+        <button type="button" className="btn btn-gold min-h-11 shrink-0 px-4" onClick={close}>
+          Done{count ? ` · ${count} added` : ""}
+        </button>
+      </div>
+
+      <div className="mx-auto w-full max-w-2xl flex-1 px-4 pb-8">
+        {controls && <div className="mt-3">{controls}</div>}
+
+        <div className="relative mt-3 overflow-hidden rounded-lg bg-black" style={{ display: camera ? "block" : "none" }}>
+          <video ref={videoRef} playsInline muted className="block h-auto max-h-[55vh] w-full object-contain" />
+          <canvas ref={overlayRef} className="pointer-events-none absolute inset-0 h-full w-full" />
+        </div>
+
+        {phase === "idle" && (
+          <div className="mt-4">
+            <p className="text-sm opacity-80">
+              Lay a card on a plain table, or hold it up, with the whole card in view. The scanner beeps when it knows the card and adds it, then you show the next one.
+              The first start downloads about 70 MB once; this device keeps it.
+            </p>
+            <button type="button" className="btn btn-gold mt-3 min-h-12 w-full text-base" onClick={start}>
+              📷 Start scanning
+            </button>
+          </div>
+        )}
+        {phase === "loading" && (
+          <div className="mt-4 space-y-1 text-sm">
+            <p>Getting the scanner ready…</p>
+            {Object.entries(loading).map(([label, [done, total]]) => (
+              <p key={label} className="opacity-75">
+                {label}: {(done / 2 ** 20).toFixed(1)} of {(total / 2 ** 20).toFixed(1)} MB
+              </p>
+            ))}
+          </div>
+        )}
+
+        {camera && (
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+            <span className="mr-auto opacity-85" role="status">
+              {phase === "pick" ? "Not sure which card that is. Tap it below." : live || "Starting…"}
+            </span>
+            <label className="flex min-h-11 items-center gap-2">
+              <input
+                type="checkbox"
+                checked={foil}
+                onChange={(e) => {
+                  setFoil(e.target.checked);
+                  try {
+                    localStorage.setItem(FOIL_KEY, e.target.checked ? "1" : "0");
+                  } catch {
+                    // per-device convenience only
+                  }
+                }}
+              />
+              Foil
+            </label>
+            {torch !== null && (
+              <button type="button" className="btn min-h-11" onClick={toggleTorch}>
+                Light {torch ? "off" : "on"}
+              </button>
+            )}
+          </div>
+        )}
+        {lightNote && torch !== null && <p className="mt-1 text-sm opacity-80">{lightNote}</p>}
+        {note && <p className="mt-2 text-sm text-amber-300">{note}</p>}
+        {error && <p className="mt-2 text-sm text-red-400">{error}</p>}
+
+        {phase === "pick" && verdict && cat && (
+          <div className="mt-3">
+            <h3 className="eyebrow">Best guess and its printings</h3>
+            <Tiles rows={printingsOfArt(cat, verdict.hits[0].art, verdict.sims).slice(0, 12).map((r) => toScanned(printingAt(cat, r)))} onPick={choose} />
+            <h3 className="eyebrow mt-3">Or one of these</h3>
+            <Tiles rows={verdict.hits.slice(1, 6).map((h) => toScanned(printingAt(cat, h.rows[0])))} onPick={choose} />
+            <form
+              className="mt-3 flex gap-2"
+              onSubmit={async (e) => {
+                e.preventDefault();
+                const list = await searchCards(query).catch(() => []);
+                setFound(list.map((p) => ({ id: p.id, face: 0, oracleId: p.oracleId, name: p.name, set: p.set, number: p.number })));
+              }}
+            >
+              <input className="min-h-11 flex-1 rounded-md border border-white/20 bg-transparent px-3" placeholder="Not here? Type the name" value={query} onChange={(e) => setQuery(e.target.value)} />
+              <button className="btn min-h-11">Find</button>
+            </form>
+            {found && (found.length ? <Tiles rows={found} onPick={choose} /> : <p className="mt-2 text-sm opacity-75">Nothing found.</p>)}
+            <button type="button" className="btn mt-3 min-h-12 w-full" onClick={() => startScanning(true)}>
+              Skip this card
+            </button>
+          </div>
+        )}
+
+        {added.length > 0 && (
+          <div className="mt-5">
+            <h3 className="eyebrow">Added this time ({count})</h3>
+            <ul className="mt-2 divide-y divide-white/10">
+              {added.map((a) => (
+                <li key={a.key} className={`flex items-center gap-3 py-2 text-sm ${a.undone ? "opacity-50 line-through" : ""}`}>
+                  <img src={a.image} alt="" className="h-14 w-10 shrink-0 rounded object-cover" loading="lazy" />
+                  <span className="min-w-0 flex-1">{a.label}</span>
+                  {a.undo && !a.undone && (
+                    <button type="button" className="btn min-h-11 shrink-0" onClick={() => void undo(a)}>
+                      Undo
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <p className="mt-6 text-xs opacity-60">
+          Beta: check what it adds, especially the printing. Card recognition built on DINOv2 by Meta AI,{" "}
+          <a className="underline" href={`${scannerBase()}LICENSE-DINOv2.txt`} target="_blank" rel="noreferrer">
+            Apache License 2.0
+          </a>
+          . Card pictures from Scryfall.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function Tiles({ rows, onPick }: { rows: ScannedPrinting[]; onPick: (p: ScannedPrinting) => void }) {
+  return (
+    <div className="mt-1 grid grid-cols-3 gap-2 sm:grid-cols-6">
+      {rows.map((p) => (
+        <button key={`${p.id}-${p.face}`} type="button" className="rounded-md p-1 text-left text-xs hover:bg-white/5" onClick={() => onPick(p)}>
+          <img src={printingImage(p.id, p.face, "small")} alt={p.name} className="w-full rounded" loading="lazy" />
+          <span className="block truncate">{p.name}</span>
+          <span className="opacity-70">
+            {p.set.toUpperCase()} {p.number}
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+}

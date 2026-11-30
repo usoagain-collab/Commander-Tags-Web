@@ -61,7 +61,9 @@ export async function createDeck(formData: FormData) {
   }
 
   revalidatePath("/decks");
-  redirect(`/decks/${data.id}`);
+  // Scan cards (Nov 30, 2026): the Collection page's "New deck" opens the deck with its scanner running.
+  const scan = String(formData.get("scan") ?? "");
+  redirect(scan === "collection" ? `/decks/${data.id}?scan=collection` : `/decks/${data.id}`);
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

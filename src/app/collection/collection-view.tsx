@@ -37,6 +37,7 @@ import { useLocations } from "@/lib/deck/use-locations";
 import { CollectionSheet } from "./collection-sheet";
 import { BinderPages, CustomizeLocation, LocationBar, LocationHeader, NewLocation, SIZE_COLUMNS, SIZE_STACK } from "./locations-ui";
 import { resolveImport } from "./import-collection";
+import { ScanCards } from "./scan-cards";
 import { DropTray, HowMany, MOVE_TYPE, MoveMenu, SelectBar } from "./move-ui";
 
 const PAGE = 200;
@@ -92,6 +93,7 @@ export function CollectionView({ userId, savedTagView, initialQuery }: { userId:
   const [open, setOpen] = useState<CardSummary | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [importOpen, setImportOpen] = useState(false);
+  const [scanning, setScanning] = useState(false);
   // Moving cards between binders: select mode, the right-click menu and drags.
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -253,6 +255,9 @@ export function CollectionView({ userId, savedTagView, initialQuery }: { userId:
               setOpen(card);
             }}
           />
+          <button type="button" onClick={() => setScanning(true)} className="btn btn-gold min-h-11 px-4" title="Add cards by holding them up to your camera">
+            📷 Scan cards
+          </button>
           <button type="button" aria-expanded={importOpen} onClick={() => setImportOpen((o) => !o)} className={`btn min-h-11 px-4 ${importOpen ? "border-gold" : ""}`}>
             ⤓ Import
           </button>
@@ -280,6 +285,20 @@ export function CollectionView({ userId, savedTagView, initialQuery }: { userId:
           setMessage(failed ?? `Added ${card.name}${where}. You have ${have + 1} of that one.`);
         }}
       />
+
+      {scanning && (
+        <ScanCards
+          locations={locations.list}
+          startIn={addTo}
+          createLocation={locations.create}
+          add={collection.add}
+          onCard={(card) => setCards((c) => (c[card.oracle_id] ? c : { ...c, [card.oracle_id]: card }))}
+          onClose={(into) => {
+            setScanning(false);
+            if (into) setWhere(into);
+          }}
+        />
+      )}
 
       <ImportPanel
         open={importOpen || (collection.loaded && known.length === 0)}
