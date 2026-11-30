@@ -288,17 +288,24 @@ export interface PrintingPick {
 
 // photos: the flat card from one or more frames (detail pictures); templates: the candidates' clean pictures
 // (detail pictures). With several frames each frame votes and the scores add up.
-export function pickPrinting(photos: Gray[], templates: Gray[]): PrintingPick {
-  const k = templates.length;
-  if (k <= 1 || !photos.length) return { scores: templates.map(() => 1), best: 0, margin: 1, tiles: 0 };
-  const tp = templates.map((t) => padded(t, TPL_PLAY));
-  const pp = photos.map((p) => padded(p, SHIFT + PLAY + 2));
-  // the candidates' average picture, for alignment
-  const mean: Gray = { w: PW, h: PH, px: new Float32Array(PW * PH) };
-  for (const t of templates) for (let i = 0; i < mean.px.length; i++) mean.px[i] += t.px[i] / k;
+export function pickPrinting(photos: Gray[], templates: Gray[], opts: VoteOptions = {}): PrintingPick {
+  return votePrinting(preparePrinting(templates), photos, opts);
+}
 
-  // tiles where the candidates differ, and how much
-  const voting: { x: number; y: number; dis: number; bottom: boolean; tl: Tile[] }[] = [];
+// The part that depends only on the candidates (their pictures, the average picture for alignment, and the tiles
+// where they differ). It can be made while the scanner is still deciding, and reused for every frame.
+export interface PrintingPrep {
+  k: number;
+  mean: Gray;
+  voting: { x: number; y: number; dis: number; bottom: boolean; tl: Tile[] }[];
+}
+export function preparePrinting(templates: Gray[]): PrintingPrep {
+  const k = templates.length;
+  const mean: Gray = { w: PW, h: PH, px: new Float32Array(PW * PH) };
+  if (k <= 1) return { k, mean, voting: [] };
+  const tp = templates.map((t) => padded(t, TPL_PLAY));
+  for (const t of templates) for (let i = 0; i < mean.px.length; i++) mean.px[i] += t.px[i] / k;
+  const voting: PrintingPrep["voting"] = [];
   for (const [x, y] of votingTiles()) {
     const tl = templates.map((t) => cut(t, x, y));
     let dis = 0;
@@ -312,28 +319,50 @@ export function pickPrinting(photos: Gray[], templates: Gray[]): PrintingPick {
     }
     if (dis >= MIN_DIFFER) voting.push({ x, y, dis, bottom: (y + TILE / 2) / PH > BOTTOM_BAND, tl });
   }
+  return { k, mean, voting };
+}
+
+export interface VoteOptions {
+  // find each tile's place once with the candidates' average tile, then let each candidate move 1 px around it
+  // (instead of each candidate searching ±4 px on its own): about 3 times less work
+  shared?: boolean;
+}
+
+// Each frame votes; the scores add up.
+export function votePrinting(prep: PrintingPrep, photos: Gray[], opts: VoteOptions = {}): PrintingPick {
+  const { k, voting, mean } = prep;
+  if (k <= 1 || !photos.length) return { scores: new Array(Math.max(k, 1)).fill(1), best: 0, margin: 1, tiles: 0 };
   const total = new Array(k).fill(0);
   if (!voting.length) return { scores: total, best: 0, margin: 0, tiles: 0 };
-
-  for (const photo of pp) {
+  const meanTiles = opts.shared ? voting.map((v) => cut(mean, v.x, v.y)) : null;
+  for (const raw of photos) {
+    const photo = padded(raw, SHIFT + PLAY + 2);
     const H = where(photo, mean);
     const vb = new Array(k).fill(0);
     const vr = new Array(k).fill(0);
     let nb = 0;
     let nr = 0;
     const c = TILE / 2;
-    for (const v of voting) {
+    voting.forEach((v, n) => {
       const [u, w] = apply(H, v.x + c, v.y + c);
-      const ox = Math.max(-SHIFT, Math.min(SHIFT, Math.round(u - (v.x + c))));
-      const oy = Math.max(-SHIFT, Math.min(SHIFT, Math.round(w - (v.y + c))));
-      const sc = v.tl.map((t) => best(photo, t, v.x + ox, v.y + oy, PLAY, PLAY_STEP).s);
+      let ox = Math.max(-SHIFT, Math.min(SHIFT, Math.round(u - (v.x + c))));
+      let oy = Math.max(-SHIFT, Math.min(SHIFT, Math.round(w - (v.y + c))));
+      let sc: number[];
+      if (meanTiles) {
+        const m = best(photo, meanTiles[n], v.x + ox, v.y + oy, PLAY, PLAY_STEP);
+        ox += m.dx;
+        oy += m.dy;
+        sc = v.tl.map((t) => best(photo, t, v.x + ox, v.y + oy, 1).s);
+      } else {
+        sc = v.tl.map((t) => best(photo, t, v.x + ox, v.y + oy, PLAY, PLAY_STEP).s);
+      }
       const avg = sc.reduce((a, b) => a + b, 0) / k;
       const d = Math.max(v.dis, MIN_DIFFER);
       const into = v.bottom ? vb : vr;
       sc.forEach((s, i) => (into[i] += Math.max(-1, Math.min(1, (s - avg) / d))));
       if (v.bottom) nb++;
       else nr++;
-    }
+    });
     for (let i = 0; i < k; i++) {
       const b = vb[i] / Math.max(nb, 1);
       const r = vr[i] / Math.max(nr, 1);

@@ -13,7 +13,7 @@ import { printingAt, printingImage, printingsOfArt, type Catalog, type CatalogPr
 import { DECIDE, judge, type Look, type Verdict } from "@/lib/scan/model/decide";
 import { loadScanner, scannerBase, type Scanner } from "@/lib/scan/model/runtime";
 import { printingCandidates } from "@/lib/scan/model/printing";
-import { flattenGray, pictureGray, runPrintingStep } from "@/lib/scan/model/printing-browser";
+import { feedPrintingFrame, flattenGray, runPrintingStep, warmPrinting } from "@/lib/scan/model/printing-browser";
 import { searchCards } from "@/lib/scan/pipeline";
 import { findTorchCamera, hasTorch, setTorch as setTorchOn } from "@/lib/scan/torch";
 
@@ -24,6 +24,8 @@ export type ScanOutcome = { ok: true; label: string; price?: number | null; undo
 
 type Phase = "idle" | "loading" | "scanning" | "adding" | "pick";
 interface Shot {
+  fid: number; // names the frame for the printing check
+  flat?: Float32Array; // the card flattened for the printing check, made once
   bitmap: ImageBitmap;
   w: number;
   h: number;
@@ -59,15 +61,18 @@ function getScanner(progress: (label: string, done: number, total: number) => vo
 
 const toScanned = (p: CatalogPrinting): ScannedPrinting => ({ id: p.id, face: p.face, oracleId: p.oracleId, name: p.name, set: p.set, number: p.number });
 
+const PRINTING_FRAMES = 5; // frames the printing check compares (they're voted on while scanning, so 5 costs little)
+let nextFid = 1;
+const leadingCandidates = (cat: Catalog, v: Verdict) => printingCandidates(printingsOfArt(cat, v.hits[0].art, v.sims).map((r) => printingAt(cat, r)));
+
 /** The printing to add: the picture's best guess, or, when that art has several printings, the one the frames match. */
 async function settlePrinting(cat: Catalog, v: Verdict, shots: Shot[]): Promise<CatalogPrinting> {
   const best = printingAt(cat, v.hits[0].rows[0]);
-  const cands = printingCandidates(printingsOfArt(cat, v.hits[0].art, v.sims).map((r) => printingAt(cat, r)));
+  const cands = leadingCandidates(cat, v);
   if (cands.length < 2 || !shots.length) return best;
   try {
-    const photos = shots.map((s) => flattenGray(s.bitmap, s.w, s.h, s.corners));
-    const templates = await Promise.all(cands.map((c) => pictureGray(printingImage(c.id, c.face, "normal"))));
-    const answer = await runPrintingStep(photos, templates);
+    const frames = shots.slice(-PRINTING_FRAMES).map((s) => ({ fid: s.fid, flat: (s.flat ??= flattenGray(s.bitmap, s.w, s.h, s.corners)) }));
+    const answer = await runPrintingStep(frames, cands);
     return "error" in answer ? best : cands[answer.pick.best];
   } catch {
     return best;
@@ -271,13 +276,28 @@ export function CardScanner({
       if (!startRef.current) startRef.current = performance.now();
       try {
         const bitmap = await createImageBitmap(video);
-        shotsRef.current.push({ bitmap, w: vw, h: vh, corners: res.quad.map(([x, y]) => [x / vw, y / vh]) });
+        shotsRef.current.push({ fid: nextFid++, bitmap, w: vw, h: vh, corners: res.quad.map(([x, y]) => [x / vw, y / vh]) });
         while (shotsRef.current.length > KEEP_SHOTS) shotsRef.current.shift()?.bitmap.close();
       } catch {
         // the printing check uses the frames it has
       }
       looksRef.current.push({ fp: res.fp, art: singleArt, at: performance.now() });
       const v = judge(scanner.catalog, looksRef.current);
+      // get the printing check ready while the scanner keeps looking: fetch the leading artwork's printings, and
+      // let the worker vote on each frame as it comes, so little is left to do once the card is decided
+      if (v) {
+        const cands = leadingCandidates(scanner.catalog, v);
+        warmPrinting(cands);
+        const shot = shotsRef.current[shotsRef.current.length - 1];
+        if (cands.length > 1 && shot) {
+          try {
+            shot.flat ??= flattenGray(shot.bitmap, shot.w, shot.h, shot.corners);
+            feedPrintingFrame(shot.fid, shot.flat, cands);
+          } catch {
+            // the final check flattens it again
+          }
+        }
+      }
       if (!v) continue;
       setLive(`Reading… ${printingAt(scanner.catalog, v.hits[0].rows[0]).name}?`);
       const waited = performance.now() - startRef.current;

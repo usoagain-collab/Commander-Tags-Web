@@ -3,7 +3,7 @@
 // Needs ml/data (laptop only). Usage: node scripts/run-ts.mjs scripts/printing-check.mts [--test]
 import { readFileSync } from "node:fs";
 import sharp from "sharp";
-import { detail, pickPrinting, printingCandidates, PH, PW, toGray, type Gray } from "@/lib/scan/model/printing";
+import { detail, pickPrinting, preparePrinting, printingCandidates, votePrinting, PH, PW, toGray, type Gray } from "@/lib/scan/model/printing";
 
 const DIR = "ml/data/cache/printing";
 interface Cand { id: string; face: number; set: string; number: string; lang: string; score: number }
@@ -11,6 +11,11 @@ interface Frame { frame: string; part: string; truth: string; right_printing: bo
 
 const frames = JSON.parse(readFileSync(`${DIR}/frames.json`, "utf8")) as Frame[];
 const parts = process.argv.includes("--test") ? ["dev", "test"] : ["dev"];
+// --frames N: frames per scan (the phone keeps 5); --shared: one search per tile (VoteOptions.shared); --scans: per scan only
+const arg = (name: string) => process.argv[process.argv.indexOf(name) + 1];
+const FRAMES = process.argv.includes("--frames") ? Number(arg("--frames")) : 5;
+const OPTS = { shared: process.argv.includes("--shared") };
+const SCANS_ONLY = process.argv.includes("--scans");
 
 async function gray(path: string): Promise<Gray> {
   const { data, info } = await sharp(path).resize(PW, PH, { fit: "fill", kernel: "linear" }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
@@ -33,10 +38,10 @@ for (const part of parts) {
     const photo = detail(await gray(`${DIR}/${f.frame}`), false);
     photos.set(f.frame, photo);
     let chosen = cands[0].id;
-    if (cands.length > 1) {
+    if (cands.length > 1 && !SCANS_ONLY) {
       const tpl = await Promise.all(cands.map(pic));
       const t0 = performance.now();
-      const r = pickPrinting([photo], tpl);
+      const r = pickPrinting([photo], tpl, OPTS);
       ms.push(performance.now() - t0);
       chosen = cands[r.best].id;
     }
@@ -47,6 +52,7 @@ for (const part of parts) {
   for (const f of fs) groups.set(f.frame.replace(/_[^_]+$/, ""), [...(groups.get(f.frame.replace(/_[^_]+$/, "")) ?? []), f]);
   let pooled = 0;
   const pooledMs: number[] = [];
+  const prepMs: number[] = [];
   for (const g of groups.values()) {
     const sum = new Map<string, number>();
     for (const f of g) for (const c of f.candidates) sum.set(c.id, (sum.get(c.id) ?? 0) + c.score);
@@ -57,13 +63,16 @@ for (const part of parts) {
     if (cands.length > 1) {
       const tpl = await Promise.all(cands.map(pic));
       const t0 = performance.now();
-      const r = pickPrinting(g.slice(-5).map((f) => photos.get(f.frame)!), tpl);
+      const prep = preparePrinting(tpl);
+      const t1 = performance.now();
+      const r = votePrinting(prep, g.slice(-FRAMES).map((f) => photos.get(f.frame)!), OPTS);
       pooledMs.push(performance.now() - t0);
+      prepMs.push(t1 - t0);
       chosen = cands[r.best].id;
     }
     if (chosen === g[0].truth) pooled++;
   }
   const med = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)] ?? 0;
   console.log(`${part}: single frame ${((100 * single) / fs.length).toFixed(1)}% (${fs.length}), per scan ${((100 * pooled) / groups.size).toFixed(1)}% (${groups.size}); ` +
-    `time per frame median ${med(ms).toFixed(0)} ms, max ${Math.max(...ms).toFixed(0)} ms; per scan median ${med(pooledMs).toFixed(0)} ms, max ${Math.max(...pooledMs).toFixed(0)} ms`);
+    `time per frame median ${med(ms).toFixed(0)} ms, max ${Math.max(...ms).toFixed(0)} ms; per scan median ${med(pooledMs).toFixed(0)} ms (candidates part ${med(prepMs).toFixed(0)} ms), max ${Math.max(...pooledMs).toFixed(0)} ms; frames ${FRAMES}, shared ${OPTS.shared}`);
 }

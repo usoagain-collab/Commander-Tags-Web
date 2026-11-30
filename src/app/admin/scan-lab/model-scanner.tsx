@@ -14,7 +14,7 @@ import { loadScanner, scannerBase, SCANNER_VERSION, type Scanner } from "@/lib/s
 import { MODEL_RESULTS_KEY, modelResultsText, readModelResults, summarizeModel, type CaptureMeta, type ModelResult } from "@/lib/scan/model/results";
 import { searchCards, type Printing } from "@/lib/scan/pipeline";
 import { printingCandidates } from "@/lib/scan/model/printing";
-import { flattenGray, pictureGray, runPrintingStep } from "@/lib/scan/model/printing-browser";
+import { flattenGray, runPrintingStep, warmPrinting } from "@/lib/scan/model/printing-browser";
 import { findTorchCamera, hasTorch, setTorch as setTorchOn } from "@/lib/scan/torch";
 
 type Phase = "idle" | "loading" | "scanning" | "result";
@@ -211,8 +211,7 @@ export function ModelScanner() {
     setPrintStep({ state: "running", count: cands.length });
     void (async () => {
       try {
-        const templates = await Promise.all(cands.map((c) => pictureGray(printingImage(c.id, c.face, "normal"))));
-        const answer = await runPrintingStep(photos, templates);
+        const answer = await runPrintingStep(photos.map((flat, i) => ({ fid: -(job * 10 + i + 1), flat })), cands);
         if (job !== printJobRef.current) return;
         if ("error" in answer) throw new Error(answer.error);
         const pick = cands[answer.pick.best];
@@ -282,6 +281,7 @@ export function ModelScanner() {
       const single = judge(scanner.catalog, [{ fp: res.fp, art: -1, at: 0 }]);
       looksRef.current.push({ fp: res.fp, art: single?.hits[0]?.art ?? -1, at: performance.now() });
       const v = judge(scanner.catalog, looksRef.current);
+      if (v) warmPrinting(printingCandidates(printingsOfArt(scanner.catalog, v.hits[0].art, v.sims).map((r) => printingAt(scanner.catalog, r))));
       if (!v) continue;
       const best = printingAt(scanner.catalog, v.hits[0].rows[0]);
       setLive(`${v.frames} frames · ${best.name} · ahead by ${v.gap.toFixed(3)} · ${Math.round(res.ms.corners)} + ${Math.round(res.ms.recognize)} ms`);
