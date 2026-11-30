@@ -2,8 +2,10 @@
 
 // The card scanner for everyone (Nov 30, 2026): scanner v0.1 (src/lib/scan/model/) in a full-screen camera view.
 // Hold a card up: when the scanner is sure it checks which printing of that art it is, adds it through `onAdd`, beeps,
-// and waits for the next card. When it isn't sure after a few seconds it shows its guesses to tap. Every card added in
-// this visit is listed with Undo. The admin scan lab (src/app/admin/scan-lab/) keeps its own copy of the loop, with
+// and keeps scanning. The card just added is ignored until a different one shows up (David, Nov 30, 2026: waiting
+// for an empty screen was too slow), so more copies of it go through + on the bottom bar. When it isn't sure after a
+// few seconds it shows its guesses to tap. The bottom bar shows the latest card with its price; the tray above it
+// holds the whole scan. Pause keeps the camera on but stops reading. The admin scan lab (src/app/admin/scan-lab/) keeps its own copy of the loop, with
 // scoring and test captures; this one saves nothing but the cards.
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
@@ -18,7 +20,7 @@ import { findTorchCamera, hasTorch, setTorch as setTorchOn } from "@/lib/scan/to
 /** The printing the scanner settled on (or the one the person tapped). */
 export type ScannedPrinting = { id: string; face: number; oracleId: string; name: string; set: string; number: string };
 /** What `onAdd` reports: a line for the list (and how to take it back), or why it couldn't be added. */
-export type ScanOutcome = { ok: true; label: string; undo?: () => Promise<string | null> } | { ok: false; reason: string };
+export type ScanOutcome = { ok: true; label: string; price?: number | null; undo?: () => Promise<string | null> } | { ok: false; reason: string };
 
 type Phase = "idle" | "loading" | "scanning" | "adding" | "pick";
 interface Shot {
@@ -27,13 +29,19 @@ interface Shot {
   h: number;
   corners: [number, number][];
 }
+/** One printing (and finish) in the tray, with a way to take back each copy added. */
 interface Added {
   key: number;
+  p: ScannedPrinting;
+  foil: boolean;
   label: string;
   image: string;
-  undo?: () => Promise<string | null>;
-  undone?: boolean;
+  price: number | null;
+  count: number;
+  undos: (() => Promise<string | null>)[];
 }
+const sameEntry = (a: Added, p: ScannedPrinting, foil: boolean) => a.p.id === p.id && a.p.face === p.face && a.foil === foil;
+const money = (n: number) => `$${n.toFixed(2)}`;
 
 const KEEP_SHOTS = 5;
 const CAMERA: MediaTrackConstraints = { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } };
@@ -91,6 +99,8 @@ export function CardScanner({
   const [query, setQuery] = useState("");
   const [found, setFound] = useState<ScannedPrinting[] | null>(null);
   const [note, setNote] = useState<string | null>(null);
+  const [paused, setPaused] = useState(false);
+  const [trayOpen, setTrayOpen] = useState(false);
 
   const scannerRef = useRef<Scanner | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -101,8 +111,11 @@ export function CardScanner({
   const shotsRef = useRef<Shot[]>([]);
   const startRef = useRef(0);
   const audioRef = useRef<AudioContext | null>(null);
-  const waitClearRef = useRef(false);
+  // The artwork just added (or skipped): frames showing it are ignored until a different card comes into view.
+  const lastArtRef = useRef<number | null>(null);
+  const pausedRef = useRef(false);
   const keyRef = useRef(0);
+  const addedRef = useRef<Added[]>([]);
   const onAddRef = useRef(onAdd);
   onAddRef.current = onAdd;
   const foilRef = useRef(foil);
@@ -176,9 +189,14 @@ export function CardScanner({
     ctx.stroke();
   };
 
-  /** Adds one printing through the page, and lists it. Returns false when the page refused it. */
-  const addOne = useCallback(async (p: ScannedPrinting) => {
-    const out = await onAddRef.current(p, foilRef.current).catch((e: unknown): ScanOutcome => ({ ok: false, reason: e instanceof Error ? e.message : String(e) }));
+  const setTray = (next: Added[]) => {
+    addedRef.current = next;
+    setAdded(next);
+  };
+
+  /** Adds one copy through the page. The same printing again joins its tray row, which moves to the front. */
+  const addOne = useCallback(async (p: ScannedPrinting, foil = foilRef.current) => {
+    const out = await onAddRef.current(p, foil).catch((e: unknown): ScanOutcome => ({ ok: false, reason: e instanceof Error ? e.message : String(e) }));
     if (!out.ok) {
       setNote(out.reason);
       beep(false);
@@ -186,9 +204,26 @@ export function CardScanner({
     }
     setNote(null);
     beep(true);
-    setAdded((list) => [{ key: ++keyRef.current, label: out.label, image: printingImage(p.id, p.face, "small"), undo: out.undo }, ...list]);
+    const list = addedRef.current;
+    const had = list.find((a) => sameEntry(a, p, foil));
+    const row: Added = had
+      ? { ...had, count: had.count + 1, undos: out.undo ? [...had.undos, out.undo] : had.undos, price: out.price ?? had.price }
+      : { key: ++keyRef.current, p, foil, label: out.label, image: printingImage(p.id, p.face, "small"), price: out.price ?? null, count: 1, undos: out.undo ? [out.undo] : [] };
+    setTray([row, ...list.filter((a) => a !== had)]);
     return true;
   }, []);
+
+  /** Takes one copy of a tray row back out. */
+  const minusOne = async (row: Added) => {
+    const undo = row.undos[row.undos.length - 1];
+    if (!undo) return;
+    const failed = await undo();
+    if (failed) return setNote(failed);
+    const list = addedRef.current;
+    const cur = list.find((a) => a.key === row.key);
+    if (!cur) return;
+    setTray(cur.count <= 1 ? list.filter((a) => a !== cur) : list.map((a) => (a === cur ? { ...a, count: a.count - 1, undos: a.undos.slice(0, -1) } : a)));
+  };
 
   const loop = useCallback(async () => {
     const video = videoRef.current;
@@ -216,19 +251,19 @@ export function CardScanner({
       draw(res.quad, vw, vh, false);
       if (!res.fp || !res.quad) {
         misses++;
-        if (misses >= 3) {
-          waitClearRef.current = false;
-          if (looksRef.current.length) resetCard();
-        }
-        setLive(waitClearRef.current ? "Next card" : res.quad ? "Hold the card a little closer" : "Hold a card in view");
-        continue;
-      }
-      if (waitClearRef.current) {
-        misses = 0;
-        setLive("Next card");
+        if (misses >= 3 && looksRef.current.length) resetCard();
+        setLive(res.quad ? "Hold the card a little closer" : addedRef.current.length ? "Next card" : "Hold a card in view");
         continue;
       }
       misses = 0;
+      const single = judge(scanner.catalog, [{ fp: res.fp, art: -1, at: 0 }]);
+      const singleArt = single?.hits[0]?.art ?? -1;
+      // still the card just added: wait for a different one (more copies go through + on the bottom bar)
+      if (lastArtRef.current !== null && singleArt === lastArtRef.current) {
+        if (looksRef.current.length) resetCard();
+        setLive(addedRef.current.length ? "Next card (tap + below for another copy of this one)" : "Next card");
+        continue;
+      }
       const cx = res.quad.reduce((s, p) => s + p[0], 0) / 4 / vw;
       const cy = res.quad.reduce((s, p) => s + p[1], 0) / 4 / vh;
       if (lastCenter && Math.hypot(cx - lastCenter[0], cy - lastCenter[1]) > 0.25) resetCard();
@@ -241,8 +276,7 @@ export function CardScanner({
       } catch {
         // the printing check uses the frames it has
       }
-      const single = judge(scanner.catalog, [{ fp: res.fp, art: -1, at: 0 }]);
-      looksRef.current.push({ fp: res.fp, art: single?.hits[0]?.art ?? -1, at: performance.now() });
+      looksRef.current.push({ fp: res.fp, art: singleArt, at: performance.now() });
       const v = judge(scanner.catalog, looksRef.current);
       if (!v) continue;
       setLive(`Reading… ${printingAt(scanner.catalog, v.hits[0].rows[0]).name}?`);
@@ -251,6 +285,7 @@ export function CardScanner({
       runningRef.current = false;
       draw(res.quad, vw, vh, v.sure);
       setVerdict(v);
+      lastArtRef.current = v.hits[0].art;
       if (!v.sure) {
         beep(false);
         setFound(null);
@@ -262,7 +297,8 @@ export function CardScanner({
       setLive(`Found ${printingAt(scanner.catalog, v.hits[0].rows[0]).name}. Checking the printing…`);
       const pick = await settlePrinting(scanner.catalog, v, shotsRef.current);
       await addOne(toScanned(pick));
-      if (streamRef.current) startScanning(true);
+      if (streamRef.current && !pausedRef.current) startScanning();
+      else setPhase("scanning");
       break;
     }
     // startScanning is defined below and only reads refs and setters.
@@ -270,8 +306,7 @@ export function CardScanner({
   }, [resetCard, addOne]);
 
   const startScanning = useCallback(
-    (waitClear = false) => {
-      waitClearRef.current = waitClear;
+    () => {
       resetCard();
       setPhase("scanning");
       runningRef.current = true;
@@ -345,22 +380,31 @@ export function CardScanner({
     onClose();
   };
 
+  const resume = () => {
+    pausedRef.current = false;
+    setPaused(false);
+    if (streamRef.current) startScanning();
+  };
+  const pause = () => {
+    pausedRef.current = true;
+    setPaused(true);
+    runningRef.current = false;
+    resetCard();
+    draw(null, 1, 1, false);
+  };
+
   const choose = async (p: ScannedPrinting) => {
     setPhase("adding");
     await addOne(p);
-    startScanning(true);
-  };
-
-  const undo = async (item: Added) => {
-    if (!item.undo || item.undone) return;
-    const failed = await item.undo();
-    if (failed) setNote(failed);
-    else setAdded((list) => list.map((a) => (a.key === item.key ? { ...a, undone: true } : a)));
+    if (pausedRef.current) setPhase("scanning");
+    else startScanning();
   };
 
   const cat = scannerRef.current?.catalog;
   const camera = phase === "scanning" || phase === "adding" || phase === "pick";
-  const count = added.filter((a) => !a.undone).length;
+  const count = added.reduce((n, a) => n + a.count, 0);
+  const total = added.reduce((n, a) => n + (a.price ?? 0) * a.count, 0);
+  const latest = added[0];
 
   return (
     <div role="dialog" aria-modal="true" aria-label={title} className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-background">
@@ -407,8 +451,13 @@ export function CardScanner({
         {camera && (
           <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
             <span className="mr-auto opacity-85" role="status">
-              {phase === "pick" ? "Not sure which card that is. Tap it below." : live || "Starting…"}
+              {phase === "pick" ? "Not sure which card that is. Tap it below." : paused ? "Paused" : live || "Starting…"}
             </span>
+            {phase !== "pick" && (
+              <button type="button" className={`btn min-h-11 ${paused ? "btn-gold" : ""}`} onClick={paused ? resume : pause}>
+                {paused ? "▶ Resume" : "❚❚ Pause"}
+              </button>
+            )}
             <label className="flex min-h-11 items-center gap-2">
               <input
                 type="checkbox"
@@ -453,28 +502,9 @@ export function CardScanner({
               <button className="btn min-h-11">Find</button>
             </form>
             {found && (found.length ? <Tiles rows={found} onPick={choose} /> : <p className="mt-2 text-sm opacity-75">Nothing found.</p>)}
-            <button type="button" className="btn mt-3 min-h-12 w-full" onClick={() => startScanning(true)}>
+            <button type="button" className="btn mt-3 min-h-12 w-full" onClick={() => (pausedRef.current ? setPhase("scanning") : startScanning())}>
               Skip this card
             </button>
-          </div>
-        )}
-
-        {added.length > 0 && (
-          <div className="mt-5">
-            <h3 className="eyebrow">Added this time ({count})</h3>
-            <ul className="mt-2 divide-y divide-white/10">
-              {added.map((a) => (
-                <li key={a.key} className={`flex items-center gap-3 py-2 text-sm ${a.undone ? "opacity-50 line-through" : ""}`}>
-                  <img src={a.image} alt="" className="h-14 w-10 shrink-0 rounded object-cover" loading="lazy" />
-                  <span className="min-w-0 flex-1">{a.label}</span>
-                  {a.undo && !a.undone && (
-                    <button type="button" className="btn min-h-11 shrink-0" onClick={() => void undo(a)}>
-                      Undo
-                    </button>
-                  )}
-                </li>
-              ))}
-            </ul>
           </div>
         )}
 
@@ -486,7 +516,53 @@ export function CardScanner({
           . Card pictures from Scryfall.
         </p>
       </div>
+
+      {latest && (
+        <div className="sticky bottom-0 z-10 border-t border-white/10 bg-background/95 backdrop-blur">
+          {trayOpen && (
+            <ul className="mx-auto max-h-[45vh] w-full max-w-2xl divide-y divide-white/10 overflow-y-auto px-4">
+              {added.map((a) => (
+                <TrayRow key={a.key} row={a} onPlus={() => void addOne(a.p, a.foil)} onMinus={() => void minusOne(a)} />
+              ))}
+            </ul>
+          )}
+          <div className="mx-auto w-full max-w-2xl px-4">
+            <button type="button" aria-expanded={trayOpen} className="flex min-h-11 w-full items-center justify-between text-sm" onClick={() => setTrayOpen((o) => !o)}>
+              <span className="eyebrow">{trayOpen ? "▾ Hide scanned cards" : "▴ Scanned cards"}</span>
+              <span className="opacity-85">
+                {count} {count === 1 ? "card" : "cards"} · {money(total)}
+              </span>
+            </button>
+            {!trayOpen && (
+              <ul>
+                <TrayRow row={latest} onPlus={() => void addOne(latest.p, latest.foil)} onMinus={() => void minusOne(latest)} big />
+              </ul>
+            )}
+          </div>
+        </div>
+      )}
     </div>
+  );
+}
+
+function TrayRow({ row, onPlus, onMinus, big }: { row: Added; onPlus: () => void; onMinus: () => void; big?: boolean }) {
+  return (
+    <li className={`flex items-center gap-3 py-2 text-sm ${big ? "pb-3" : ""}`}>
+      <img src={row.image} alt="" className={`${big ? "h-20 w-14" : "h-14 w-10"} shrink-0 rounded object-cover`} loading="lazy" />
+      <span className="min-w-0 flex-1">
+        <span className="block">{row.label}</span>
+        <span className="opacity-75">{row.price == null ? "No price" : `${money(row.price)} each`}</span>
+      </span>
+      <span className="flex shrink-0 items-center gap-1">
+        <button type="button" aria-label={`One less ${row.p.name}`} disabled={!row.undos.length} className="btn min-h-11 min-w-11 px-0" onClick={onMinus}>
+          −
+        </button>
+        <span className="w-7 text-center font-semibold">{row.count}</span>
+        <button type="button" aria-label={`One more ${row.p.name}`} className="btn min-h-11 min-w-11 px-0" onClick={onPlus}>
+          +
+        </button>
+      </span>
+    </li>
   );
 }
 

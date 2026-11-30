@@ -9,7 +9,7 @@ import { CardScanner, type ScannedPrinting, type ScanOutcome } from "@/component
 import { createClient } from "@/lib/supabase/client";
 import { resolveDrop } from "@/lib/drop/resolve";
 import { finishFor, infoOf } from "@/lib/deck/collection-targets";
-import { foilFor } from "@/lib/deck/printing";
+import { foilFor, printingPrice } from "@/lib/deck/printing";
 import { LOCATION_KINDS, locationNameProblem, NAME_MAX, type CollectionLocation, type LocationKind } from "@/lib/deck/locations";
 import type { CardSummary } from "@/lib/deck/model";
 import type { OwnedTarget } from "@/lib/deck/use-collection";
@@ -59,7 +59,7 @@ export function ScanCards({
       const failed = await add(target, 1);
       if (failed) return { ok: false, reason: failed };
       const where = printing ? ` (${printing.set.toUpperCase()} ${printing.number}${target.finish === "nonfoil" ? "" : `, ${target.finish}`})` : "";
-      return { ok: true, label: `${r.card.name}${where}`, undo: () => add(target, -1) };
+      return { ok: true, label: `${r.card.name}${where}`, price: (printing ? printingPrice(printing) : null) ?? r.card.price_usd, undo: () => add(target, -1) };
     };
     return <CardScanner title={`Scanning into ${placeName}`} onAdd={scanAdd} onClose={() => onClose(step.to)} />;
   }
