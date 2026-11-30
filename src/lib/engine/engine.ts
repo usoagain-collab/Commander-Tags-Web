@@ -52,7 +52,7 @@ import {
 import { answerResolution, leaveStack, newResolution, runResolution, setCastProvider, setManaSourceProvider, setTargetProvider } from "./lang/run";
 import { numberOf, test } from "./lang/eval";
 import { faceKeyword } from "./lang/abilities";
-import { flushTriggers } from "./triggers";
+import { flushTriggers, stateTriggers } from "./triggers";
 import { answerOrder, placeNextTrigger } from "./trigger-stack";
 import { RULES } from "./rules-refs";
 import { specialRefusal } from "./special";
@@ -395,7 +395,7 @@ function settle(s0: GameState, ev: GameEvent[]): GameState {
   let s = s0;
   for (let round = 0; ; round++) {
     if (round > 1000) return drawGame(s, ev, `state-based actions and triggers didn't settle (${RULES.loopGuard})`);
-    s = stateBasedActions(noticeControl(flushTriggers(s, ev), ev), ev);
+    s = stateTriggers(stateBasedActions(noticeControl(flushTriggers(s, ev), ev), ev));
     if (s.over) return s;
     const back = returnExiled(s, ev);
     if (back !== s) {
@@ -612,6 +612,17 @@ function skipsDraw(s: GameState): boolean {
   return s.seatOrder.length === 2 && s.turn.number === 1;
 }
 
+/**
+ * 614.10, 500.7 (engine 0.26.0): is this player's extra turn skipped? A rule { skipExtraTurns: "you" | "opponents" |
+ * "each" } (Trouble in Pairs) says whose, relative to its controller.
+ */
+function extraTurnSkipped(s: GameState, seat: Seat): boolean {
+  return rulesInForce(s).some((r) => {
+    const who = r.rule.skipExtraTurns;
+    return who === "each" || (who === "you" && seat === r.controller) || (who === "opponents" && seat !== r.controller);
+  });
+}
+
 export function advanceStep(s0: GameState, ev: GameEvent[]): GameState {
   const current = s0.turn.step;
   // 500.4; engine 0.18.0: say which lasting mana ends with this step (the turn, or the combat phase)
@@ -628,6 +639,12 @@ export function advanceStep(s0: GameState, ev: GameEvent[]): GameState {
     const keep = s.gameMemory.extraTurns.map((seat) => !s.seats[seat].lost);
     const extra = s.gameMemory.extraTurns.filter((_, i) => keep[i]);
     const tags = tags0.filter((_, i) => keep[i]);
+    // 614.10, 500.7 (engine 0.26.0): "If an opponent would begin an extra turn, that player skips that turn instead"
+    while (extra.length && extraTurnSkipped(s, extra[0])) {
+      ev.push({ type: "turnSkipped", seat: extra[0] });
+      extra.shift();
+      tags.shift();
+    }
     const resume = s.gameMemory.resumeAfter ?? s.turn.activeSeat;
     if (extra.length) {
       const [seat, ...rest] = extra;

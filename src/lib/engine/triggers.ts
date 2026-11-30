@@ -155,6 +155,31 @@ export function flushTriggers(sIn: GameState, ev: GameEvent[]): GameState {
 }
 
 /**
+ * 603.8 (engine 0.26.0): state triggers ("When Dark Depths has no ice counters on it, ..."): `when: { event: "state",
+ * if: <condition> }`. Checked each time a player would get priority, like state-based actions. It triggers once each
+ * time its condition is true, then not again until that ability has left the stack (resolved, countered or removed).
+ */
+export function stateTriggers(s: GameState): GameState {
+  if (s.over) return s;
+  const found: Omit<PendingTrigger, "id">[] = [];
+  for (const id of s.zones.battlefield) {
+    const o = pmapGet(s.objects, id)!;
+    for (const t of objectTriggers(chars(s, id).abilities)) {
+      if (t.when.event !== "state" || t.zone !== "battlefield") continue;
+      const same = (x: { source: ObjectId; face: number; index: number }) => x.source === id && x.face === t.face && x.index === t.index;
+      if (s.pendingTriggers.some(same)) continue;
+      if (s.zones.stack.some((sid) => { const a = pmapGet(s.objects, sid)?.ability; return !!a?.trigger && same(a); })) continue;
+      if (!test(s, ctxFor(s, o), t.when.if as Json)) continue;
+      const p = pending(s, s, o, t, { bind: {}, moved: {}, key: `state${id}` }, []);
+      if (p) found.push(p);
+    }
+  }
+  if (!found.length) return s;
+  let next = s.nextTimestamp;
+  return { ...s, nextTimestamp: next + found.length, pendingTriggers: [...s.pendingTriggers, ...found.map((p) => ({ ...p, id: next++ }))] };
+}
+
+/**
  * 603.2d: how many effects make this triggered ability trigger an additional time. Each is a rule change
  * { triggerAgain: true | { when, source } } of a permanent (or emblem) whose controller controls the
  * ability's source, a permanent: `when` is the event that must have caused it (an artifact or creature
@@ -295,6 +320,16 @@ const seen = (bind: Record<string, Val>, key: string, moved: Record<number, numb
 function matchEvent(now: GameState, sx: GameState, ctx: EvalCtx, when: JsonObject, e: GameEvent): Seen | null {
   const w = when as Record<string, any>;
   switch (w.event) {
+    case "anyOf": {
+      // engine 0.26.0 (603.2): "whenever A, B, or C": one ability with several trigger events. An event that
+      // fits more than one of them triggers it once.
+      // A part's own onlyIf (with its own as: bindings) is checked here, as the event happens.
+      for (const sub of w.of as JsonObject[]) {
+        const hit = matchEvent(now, sx, ctx, sub, e);
+        if (hit && (sub.onlyIf === undefined || test(sx, { ...ctx, vars: { ...ctx.vars, ...bindings(sub, hit) } }, sub.onlyIf))) return hit;
+      }
+      return null;
+    }
     case "zoneChange": {
       if (e.type !== "zoneChange") return null;
       // engine 0.24.0: from may be a list ("from your library and/or your graveyard"); owner: whose card it is
@@ -458,12 +493,14 @@ function matchEvent(now: GameState, sx: GameState, ctx: EvalCtx, when: JsonObjec
       if (w.kind !== undefined && w.kind !== e.kind) return null;
       const r: Ref | null = e.object !== null ? { o: e.object } : e.seat !== undefined ? { p: e.seat } : null;
       if (!r || !refIs(now, ctx, r, w.on)) return null;
+      // engine 0.26.0: by: who put them ("whenever you put one or more counters on a permanent or player")
+      if (w.by !== undefined && (e.by === undefined || !playerIs(ctx, e.by, w.by))) return null;
       // 122.6 (engine 0.24.0): "when the twelfth hour counter is put on [it]": the count goes from below N to N or more
       if (typeof w.reaches === "number") {
         const total = e.total ?? (e.object !== null ? maybeObj(now, e.object)?.counters[e.kind] ?? 0 : 0);
         if (!(total - e.amount < w.reaches && w.reaches <= total)) return null;
       }
-      return seen({ object: [r], amount: e.amount }, `n${"o" in r ? r.o : `p${r.p}`}`);
+      return seen({ object: [r], amount: e.amount, ...(e.by !== undefined ? { player: [{ p: e.by }] } : {}) }, `n${"o" in r ? r.o : `p${r.p}`}`);
     }
     case "countersRemoved": {
       // 122.1 (engine 0.18.0): "whenever one or more [kind] counters are removed from [it]"; last: the last one
@@ -639,6 +676,9 @@ function bindings(when: JsonObject, hit: Seen): Record<string, Val> {
 function pending(now: GameState, look: GameState, o: GameObject, t: TriggerDef, hit: Seen, fresh: GameEvent[]): Omit<PendingTrigger, "id"> | null {
   const sx = maybeObj(now, o.id) ? now : look;
   const ctx: EvalCtx = { ...ctxFor(sx, o), vars: bindings(t.when, hit), moved: hit.moved };
+  // engine 0.26.0 (603.2, 603.4): a trigger condition that is part of the trigger event ("whenever an opponent who
+  // controls ... draws a card"): checked only as it triggers, never again on resolution (unlike an intervening "if").
+  if (t.when.onlyIf !== undefined && !test(sx, ctx, t.when.onlyIf)) return null;
   // 603.4: an intervening "if" clause: the ability triggers only if the condition is true now.
   if (t.if !== undefined && !test(sx, ctx, t.if)) return null;
   // 400.7e: an ability that triggers on its own source moving to a public zone can find the new object.

@@ -263,6 +263,24 @@ export const RULES = {
   miracle: "702.94",
   impending: "702.176",
   mapToken: "111.10s",
+  // engine 0.26.0
+  anyOfTrigger: "603.2",
+  triggerCondition: "603.4",
+  stateTrigger: "603.8",
+  countersPlacedBy: "122.6",
+  setCount: "614.1a",
+  compleated: "702.150a",
+  retrace: "702.81a",
+  mayhem: "702.187b",
+  boast: "702.142a",
+  encore: "702.141a",
+  attackThatPlayer: "508.1d",
+  spendAnyType: "609.4b",
+  skipExtraTurns: "614.10",
+  drawnThisTurn: "121.1",
+  chooseCardName: "201.3",
+  nthFromTop: "401.7",
+  costChoicesInOrder: "601.2h",
 } as const;
 
 export type RuleKey = keyof typeof RULES;

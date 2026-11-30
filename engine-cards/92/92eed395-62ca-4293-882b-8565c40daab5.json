@@ -1,0 +1,72 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "92eed395-62ca-4293-882b-8565c40daab5",
+  "name": "Sylvan Library",
+  "oracleHash": "32a6459a69873eb7",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "draw",
+            "player": "you"
+          },
+          "effect": [
+            {
+              "may": {
+                "prompt": "Draw two additional cards?",
+                "do": [
+                  {
+                    "draw": 2
+                  }
+                ],
+                "as": "did"
+              }
+            },
+            {
+              "if": "$did",
+              "then": [
+                {
+                  "choose": {
+                    "select": {
+                      "zone": "hand",
+                      "owner": "you",
+                      "kind": "card",
+                      "drawnThisTurn": true
+                    },
+                    "count": 2,
+                    "prompt": "Choose two cards in your hand drawn this turn",
+                    "as": "c"
+                  }
+                },
+                {
+                  "forEach": {
+                    "over": "$c",
+                    "as": "card",
+                    "do": [
+                      {
+                        "unless": {
+                          "player": "you",
+                          "pay": {
+                            "payLife": 4
+                          },
+                          "then": [
+                            {
+                              "putOnTop": "$card"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

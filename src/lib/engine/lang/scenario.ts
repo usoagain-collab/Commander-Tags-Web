@@ -232,6 +232,7 @@ function answerOf(s: GameState, m: Move): Choice | null {
   // { pay: "auto", life: 1 }: one Phyrexian symbol paid with 2 life (107.4f)
   if ("pay" in m) return { pay: m.pay, ...(m.life !== undefined ? { life: m.life } : {}) };
   if ("creatureType" in m) return { creatureType: m.creatureType };
+  if ("cardName" in m) return { cardName: m.cardName };
   if ("divide" in m) return { amounts: m.divide };
   if ("piles" in m) return { piles: (m.piles as string[][]).map((p) => idsFor(s, p, d.candidates ?? [])) };
   if ("pile" in m) return { pile: m.pile };
