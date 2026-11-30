@@ -527,7 +527,7 @@ export function CardScanner({
           <div className="mt-4">
             <p className="text-sm opacity-80">
               Lay a card on a plain table, or hold it up, with the whole card in view. The scanner beeps when it knows the card and adds it, then you show the next one.
-              The first start downloads about 70 MB once; this device keeps it.
+              The first start downloads about 47 MB once; this device keeps it.
             </p>
             <button type="button" className="btn btn-gold mt-3 min-h-12 w-full text-base" onClick={start}>
               📷 Start scanning

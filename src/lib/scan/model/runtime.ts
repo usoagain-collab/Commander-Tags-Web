@@ -4,19 +4,24 @@
 // - The models run with onnxruntime-web, loaded from the jsDelivr CDN on first use (like Tesseract), on WebGPU when the
 //   phone has it, else on WebAssembly (one thread: the site isn't cross-origin isolated, which would break Scryfall
 //   pictures). Phone tests (Nov 27, 2026): fp16 on WebGPU 110-189 ms a run, on WebAssembly 209-332 ms.
-// - Files come from the public Supabase Storage bucket "scanner" (uploaded by scripts/upload-scanner.mjs) and are kept
-//   in the browser's Cache Storage, so they download once per version (about 70 MB).
+// - Files come from Cloudflare R2 (scripts/upload-scanner-r2.mjs), or the Supabase bucket "scanner" as a fallback, and
+//   are kept in the browser's Cache Storage, so they download once per version (about 50 MB since v0.1.1).
 
 import { homography, warp, type Pt } from "@/lib/scan/image";
 import { readCatalog, type Catalog } from "./catalog";
 import { cropBox, quadWidth } from "./decide";
+import { expandQ8 } from "./q8";
 
-export const SCANNER_VERSION = "v0.1";
+export const SCANNER_VERSION = "v0.1.1";
 const ORT_VERSION = "1.23.2";
 const ORT_BASE = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ORT_VERSION}/dist/`;
 const CACHE = "deck-genome-scanner";
 
+// Files live on Cloudflare R2 (free egress) when NEXT_PUBLIC_SCANNER_BASE_URL is set (the bucket's public address),
+// else in the public Supabase Storage bucket "scanner" (counts toward Supabase's 5 GB a month egress).
 export function scannerBase(): string {
+  const r2 = process.env.NEXT_PUBLIC_SCANNER_BASE_URL?.replace(/\/+$/, "");
+  if (r2) return `${r2}/${SCANNER_VERSION}/`;
   return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/scanner/${SCANNER_VERSION}/`;
 }
 
@@ -33,6 +38,12 @@ interface Ort {
   env: { wasm: { wasmPaths: string; numThreads: number }; logLevel?: string };
   Tensor: new (type: "float32", data: Float32Array, dims: number[]) => OrtTensor;
   InferenceSession: { create(model: Uint8Array, opts: Record<string, unknown>): Promise<OrtSession> };
+}
+
+// A model file plus, for the packed recognizer, its rebuilt fp16 weights (ONNX external data).
+interface ModelBytes {
+  model: ArrayBuffer;
+  weights?: { path: string; data: Uint8Array };
 }
 
 let ortPromise: Promise<Ort> | null = null;
@@ -97,6 +108,7 @@ interface Manifest {
   recognizer: string;
   corners: string;
   catalog: string;
+  recognizerWeights?: string; // v0.1.1+: recognizer.q8, expanded on the phone (see q8.ts)
   hashes?: Record<string, string>;
 }
 
@@ -140,8 +152,12 @@ function toChw(img: ImageData): Float32Array {
   return out;
 }
 
-async function session(ort: Ort, buf: ArrayBuffer, gpu: boolean): Promise<OrtSession> {
-  return ort.InferenceSession.create(new Uint8Array(buf), { executionProviders: [gpu ? "webgpu" : "wasm"], graphOptimizationLevel: "all" });
+async function session(ort: Ort, m: ModelBytes, gpu: boolean): Promise<OrtSession> {
+  return ort.InferenceSession.create(new Uint8Array(m.model), {
+    executionProviders: [gpu ? "webgpu" : "wasm"],
+    graphOptimizationLevel: "all",
+    ...(m.weights ? { externalData: [m.weights] } : {}),
+  });
 }
 
 export async function loadScanner(progress: Progress): Promise<Scanner> {
@@ -150,14 +166,17 @@ export async function loadScanner(progress: Progress): Promise<Scanner> {
   if (!res.ok) throw new Error(`Couldn't read the scanner's file list (HTTP ${res.status}).`);
   const m = (await res.json()) as Manifest;
   const url = (file: string) => `${base}${file}?h=${m.hashes?.[file] ?? "0"}`;
-  const urls = [url(m.recognizer), url(m.corners), url(m.catalog)];
+  const urls = [url(m.recognizer), url(m.corners), url(m.catalog), ...(m.recognizerWeights ? [url(m.recognizerWeights)] : [])];
   void dropOthers(new Set(urls));
-  const [ort, recBuf, cornerBuf, catBuf] = await Promise.all([
+  const [ort, recModel, cornerModel, catBuf, packed] = await Promise.all([
     loadOrt(),
     fetchFile(urls[0], "recognizer", progress),
     fetchFile(urls[1], "corner finder", progress),
     fetchFile(urls[2], "catalog", progress),
+    m.recognizerWeights ? fetchFile(urls[3], "recognizer weights", progress) : Promise.resolve(null),
   ]);
+  const recBuf: ModelBytes = { model: recModel, ...(packed ? { weights: { path: "recognizer.weights", data: expandQ8(packed) } } : {}) };
+  const cornerBuf: ModelBytes = { model: cornerModel };
   const catalog = readCatalog(catBuf);
   let gpu = typeof navigator !== "undefined" && "gpu" in navigator;
   let rec: OrtSession;
