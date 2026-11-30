@@ -105,6 +105,22 @@ export function hasCreatureType(c: Characteristics, type: string): boolean {
   return c.subtypes.some((x) => x.toLowerCase() === type.toLowerCase()) || (!!c.allCreatureTypes && isCreatureType(type));
 }
 
+/**
+ * engine 0.17.0: "target creatures that share a creature type": which of these objects could be in a group of at
+ * least `min` that all have one creature type (205.3m: an object with every creature type has each one).
+ */
+export function inSharedTypeGroup(cs: Characteristics[], min: number): boolean[] {
+  const types = [...new Set(cs.flatMap((c) => c.subtypes.filter((x) => isCreatureType(x))))];
+  const all = cs.map((c) => !!c.allCreatureTypes);
+  const ok = cs.map(() => false);
+  if (all.filter(Boolean).length >= min) all.forEach((a, i) => (ok[i] = ok[i] || a));
+  for (const ty of types) {
+    const members = cs.map((c) => hasCreatureType(c, ty));
+    if (members.filter(Boolean).length >= min) members.forEach((m, i) => (ok[i] = ok[i] || m));
+  }
+  return ok;
+}
+
 /** Characteristics now, or the last known ones if the object left its zone (608.2h, 113.7a). */
 /** Do these two share a creature type? An object with every creature type (205.3m) shares with any that has one. */
 export function sharesCreatureType(a: Characteristics, b: Characteristics): boolean {
@@ -174,7 +190,7 @@ export function matches(s: GameState, ctx: EvalCtx, ref: Ref, sel: any): boolean
   if (!sel || typeof sel !== "object") return false;
   if ("p" in ref) return matchesPlayer(s, ctx, ref.p, sel);
   const o = maybeObj(s, ref.o);
-  if (!o) return false;
+  if (!o) return sel.lki === true && matchesLki(s, ctx, ref.o, sel);
   // 702.26b: a phased-out permanent is treated as though it doesn't exist.
   if (o.status.phasedOut) return false;
   const c = chars(s, ref.o);
@@ -321,12 +337,98 @@ export function matches(s: GameState, ctx: EvalCtx, ref: Ref, sel: any): boolean
         if ((col !== undefined && c.colors.includes(col)) !== v) return false;
         break;
       }
+      case "lki":
+        break;
+      case "modified": {
+        // 700.9 (engine 0.17.0): it has a counter, is equipped, or is enchanted by an Aura its controller controls
+        const has = Object.values(o.counters).some((n) => n > 0) || s.zones.battlefield.some((b) => {
+          const att = maybeObj(s, b);
+          if (att?.attachedTo !== ref.o) return false;
+          const ac = chars(s, b);
+          return ac.subtypes.includes("Equipment") || (ac.subtypes.includes("Aura") && ac.controller === c.controller);
+        });
+        if (has !== v) return false;
+        break;
+      }
+      case "sharesCardType": {
+        // engine 0.17.0: shares at least one card type with one of those objects (205.2a)
+        const others = objIds(refsOf(s, ctx, v as Json)).filter((x) => x !== ref.o);
+        if (!others.some((x) => { const oc = charsOf(s, x); return !!oc && oc.types.some((t) => c.types.includes(t)); })) return false;
+        break;
+      }
+      case "chosenCardType": {
+        // engine 0.17.0, 607.2d: "of the chosen type" when the source chose a card type with `choose: { option }`
+        const t = chosenOf(s, ctx.self)?.option;
+        if ((t !== undefined && c.types.some((x) => x.toLowerCase() === t.toLowerCase())) !== v) return false;
+        break;
+      }
       case "chosenType": {
         // 607.2d: "of the chosen type": the creature type chosen for this ability's source
         const t = chosenOf(s, ctx.self)?.creatureType;
         if ((t !== undefined && hasCreatureType(c, t)) !== v) return false;
         break;
       }
+    }
+  }
+  return true;
+}
+
+/**
+ * engine 0.17.0: `lki: true` lets a selector read an object that already left its zone (a sacrificed or
+ * discarded cost, 608.2h) by its last known characteristics. Only characteristic fields are read.
+ */
+function matchesLki(s: GameState, ctx: EvalCtx, id: ObjectId, sel: any): boolean {
+  const c = pmapGet(s.lki, id);
+  if (!c) return false;
+  for (const [k, v] of Object.entries(sel)) {
+    switch (k) {
+      case "lki":
+        break;
+      case "type":
+        if (!lower(v).some((t) => c.types.some((x) => x.toLowerCase() === t))) return false;
+        break;
+      case "subtype":
+        if (!lower(v).some((t) => c.subtypes.some((x) => x.toLowerCase() === t) || (!!c.allCreatureTypes && isCreatureType(t.charAt(0).toUpperCase() + t.slice(1))))) return false;
+        break;
+      case "supertype":
+        if (!lower(v).some((t) => c.supertypes.some((x) => x.toLowerCase() === t))) return false;
+        break;
+      case "color": {
+        const ok = (Array.isArray(v) ? v : [v]).some((col: string) => {
+          if (col === "colorless") return c.colors.length === 0;
+          if (col === "multicolored") return c.colors.length > 1;
+          if (col === "monocolored") return c.colors.length === 1;
+          return c.colors.includes(COLOR_CODE[col] as never);
+        });
+        if (!ok) return false;
+        break;
+      }
+      case "name":
+        if (!lower(v).includes(c.name.toLowerCase())) return false;
+        break;
+      case "manaValue":
+        if (!compareNum(s, ctx, c.manaValue, v)) return false;
+        break;
+      case "power":
+        if (!compareNum(s, ctx, c.power, v)) return false;
+        break;
+      case "toughness":
+        if (!compareNum(s, ctx, c.toughness, v)) return false;
+        break;
+      case "is":
+        if (!objIds(refsOf(s, ctx, v as Json)).includes(id)) return false;
+        break;
+      case "not":
+        if (matchesLki(s, ctx, id, { ...(v as object), lki: true })) return false;
+        break;
+      case "anyOf":
+        if (!(v as any[]).some((x) => matchesLki(s, ctx, id, x))) return false;
+        break;
+      case "allOf":
+        if (!(v as any[]).every((x) => matchesLki(s, ctx, id, x))) return false;
+        break;
+      default:
+        return false;
     }
   }
   return true;
@@ -640,6 +742,30 @@ export function numberOf(s: GameState, ctx: EvalCtx, expr: Json | undefined): nu
       return Math.min(...(arg as Json[]).map((x) => numberOf(s, ctx, x)));
     case "max":
       return Math.max(...(arg as Json[]).map((x) => numberOf(s, ctx, x)));
+    case "distinct": {
+      // engine 0.17.0: different values among those objects (coven: three or more different powers; 201.2 names)
+      const by = (arg as { by: "power" | "toughness" | "name" | "manaValue" }).by;
+      return new Set(objIds(objectsOf(s, ctx, (arg as { of: Json }).of)).map((id) => charsOf(s, id)?.[by])).size;
+    }
+    case "greatest": {
+      // engine 0.17.0: the number for each of those players, the highest (0 with no players)
+      const g = arg as { players?: Json; as: string; of: Json };
+      const vals = seatsOf(s, ctx, g.players ?? "each").map((p) => numberOf(s, { ...ctx, vars: { ...ctx.vars, [g.as]: [{ p }] } }, g.of));
+      return vals.length ? Math.max(...vals) : 0;
+    }
+    case "resolvedThisTurn": {
+      // engine 0.17.0: how many times this ability has resolved this turn, this time included
+      const n = ctx.vars.__resolvedThisTurn;
+      return typeof n === "number" ? n : 0;
+    }
+    case "startingLife":
+      // 103.4: the starting life total (40 in Commander, 903.7)
+      return s.table.startingLife;
+    case "turnsTaken": {
+      // engine 0.17.0: how many turns that player has begun this game, counting the current one
+      const seat = seatOf(s, ctx, arg);
+      return seat === null ? 0 : s.gameMemory.turnsTaken[seat] ?? 0;
+    }
     case "librarySize": {
       const seat = seatOf(s, ctx, arg);
       return seat === null ? 0 : s.zones.library[seat]?.length ?? 0;
@@ -779,6 +905,14 @@ export function test(s: GameState, ctx: EvalCtx, cond: Json | undefined): boolea
     }
     case "castWith":
       return ctx.castWith.includes(arg);
+    case "chosenOption":
+      // engine 0.17.0, 607.2d: the source's chosen option is this word (Sieges: "Khans" / "Dragons")
+      return chosenOf(s, ctx.self)?.option === arg;
+    case "castFrom": {
+      // engine 0.17.0, 601.2a: cast from that zone (the castWith words carry "from:<zone>")
+      const from = ctx.castWith.find((w) => w.startsWith("from:"))?.slice(5);
+      return from !== undefined && zoneIn(from, arg);
+    }
     case "isTurnOf":
       return seatOf(s, ctx, arg) === s.turn.activeSeat;
     case "combatPhaseOf":
@@ -818,4 +952,11 @@ export function test(s: GameState, ctx: EvalCtx, cond: Json | undefined): boolea
     }
   }
   return false;
+}
+
+/** engine 0.17.0: does a zone fit a zone, a list of zones, or { not: zone }? */
+export function zoneIn(zone: string, v: any): boolean {
+  if (typeof v === "string") return zone === v;
+  if (Array.isArray(v)) return v.includes(zone);
+  return !!v && typeof v === "object" && typeof v.not === "string" && zone !== v.not;
 }

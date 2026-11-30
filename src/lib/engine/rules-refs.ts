@@ -143,6 +143,15 @@ export const RULES = {
   gift: "702.174a",
   offspring: "702.175a",
   tiered: "702.183a",
+  // engine 0.17.0
+  connive: "701.50a",
+  noLegendRule: "704.5j",
+  lifeCantChange: "119.10",
+  modified: "700.9",
+  playsLand: "305.1",
+  copyNotCast: "707.10",
+  perPlayerTrigger: "603.2c",
+  lastKnownInfo: "608.2h",
 } as const;
 
 export type RuleKey = keyof typeof RULES;

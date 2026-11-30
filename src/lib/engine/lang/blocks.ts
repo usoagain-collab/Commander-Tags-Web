@@ -82,6 +82,8 @@ export const BLOCKS: BlockDef[] = [
   block("putOnTop", "cards", "401.4", "now", { ...OBJ }, { shorthand: "objects", oneOf: ["object", "objects"] }),
   // engine 0.15.0
   block("discover", "cards", "701.57", "now", { amount: f("number", true), player: f("player"), ...AS }, { shorthand: "amount" }),
+  // engine 0.17.0, 701.50: "connives (N)": draw N, discard N, a +1/+1 counter on it for each nonland card discarded
+  block("connive", "cards", "701.50", "now", { object: f("objects", true), amount: f("number") }, { shorthand: "object", core: false }),
   block("revealUntil", "cards", "701.20", "now", { select: f("selector", true), count: f("number"), player: f("player"), exile: f("bool"), as: f("bind"), rest: f("bind") }),
   block("putOnBottom", "cards", "401.4", "now", { ...OBJ, random: f("bool") }, { shorthand: "objects", oneOf: ["object", "objects"] }),
 
@@ -120,7 +122,7 @@ export const BLOCKS: BlockDef[] = [
   // ---- numbers
   block("gainLife", "numbers", "119.3", "now", { amount: f("number", true), player: f("player"), players: f("players") }, { shorthand: "amount" }),
   block("loseLife", "numbers", "119.3", "now", { amount: f("number", true), player: f("player"), players: f("players"), ...AS }, { shorthand: "amount" }),
-  block("dealDamage", "numbers", "120", "now", { amount: f("number"), divided: f("bool"), to: f("objects", true), source: f("objects") }),
+  block("dealDamage", "numbers", "120", "now", { amount: f("number"), divided: f("bool"), to: f("objects", true), source: f("objects"), ...AS }),
   block("addCounters", "numbers", "122.1", "now", { kind: f("string", true), amount: f("number"), on: f("objects", true) }),
   block("proliferate", "numbers", "701.34", "now", { ...AS }, { core: false }),
   block("removeCounters", "numbers", "122.1", "now", { kind: f("string", true), amount: f("number"), on: f("objects", true) }),
@@ -155,7 +157,7 @@ export const BLOCKS: BlockDef[] = [
   // engine 0.16.0: onceEachTurn: "Do this only once each turn" (only a yes uses it up)
   block("may", "choices", "608.2d", "now", { do: f("steps", true), player: f("player"), prompt: f("string"), onceEachTurn: f("bool"), ...AS }),
   // engine 0.16.0: payOptions: "unless that player sacrifices a nonland permanent or discards a card" (118.12): they pick one
-  block("unless", "choices", "118.12", "now", { player: f("player", true), pay: f("cost"), payOptions: f("any"), then: f("steps", true), ...AS }, { oneOf: ["pay", "payOptions"] }),
+  block("unless", "choices", "118.12", "now", { player: f("player", true), pay: f("cost"), payOptions: f("any"), payGeneric: f("number"), then: f("steps", true), ...AS }, { oneOf: ["pay", "payOptions", "payGeneric"] }),
   block(
     "choose",
     "choices",
@@ -177,11 +179,14 @@ export const BLOCKS: BlockDef[] = [
       orColorless: f("bool"),
       // 205.3m, 607.2d: "choose a creature type"; binds the type, and the source remembers it as "the chosen type"
       creatureType: f("bool"),
+      // engine 0.17.0, 607.2d: "choose artifact, creature, ... or sorcery" / "choose Dragons or Jeskai": one of these words,
+      // asked like a mode (chooseModes); the source remembers it as its chosen option
+      option: f("any"),
       player: f("player"),
       prompt: f("string"),
       as: f("bind", true),
     },
-    { oneOf: ["from", "select", "opponent", "number", "color", "creatureType"] },
+    { oneOf: ["from", "select", "opponent", "number", "color", "creatureType", "option"] },
   ),
   block("splitPiles", "choices", "700.3", "now", { objects: f("objects", true), player: f("player"), piles: f("number"), as: f("bind", true) }),
   block("choosePile", "choices", "700.3", "now", { from: f("objects", true), player: f("player"), as: f("bind", true), other: f("bind") }),

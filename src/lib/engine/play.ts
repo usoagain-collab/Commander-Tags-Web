@@ -9,12 +9,12 @@
 
 import { castableFaces } from "./cards";
 import { chars, controllerOf, hasKeyword, playerAbilities, rulesInForce } from "./chars";
-import { activationForbidden, ruleCovers, splitSecondOnStack } from "./restrictions";
+import { activationForbidden, lifeLocked, ruleCovers, splitSecondOnStack } from "./restrictions";
 import { hasFlashPermission, noteUse, permissionFor, permittedCandidates } from "./permissions";
 import { addGeneric, costWithX, isFreeCost, parseCost, payFromPool, phyrexianCount, planAutoPay, poolTotal, withPhyrexianLife, type ManaSource } from "./mana";
 import { pmapGet, pmapSet } from "./pmap";
 import { activatableAt, activatedAbilitiesOf, costAbilities, costParts, faceKeyword, manaAbilitiesOf, manaPart, spellAbility, triggerAt, type Activatable, type CostPart, type TriggerDef } from "./lang/abilities";
-import { apnap, charsOf, manaReader, matches, numberOf, refKey, selectAll, test, valRefs, type EvalCtx } from "./lang/eval";
+import { apnap, charsOf, inSharedTypeGroup, isObjRef, manaReader, matches, numberOf, refKey, selectAll, test, valRefs, type EvalCtx } from "./lang/eval";
 import { protectedFrom, tapPlan } from "./lang/run";
 import type { Json, JsonObject, Step } from "./lang/script-types";
 import { castWords, freshStatus, maybeObj, nextDecisionId, obj, setObj, setSeat, setTapped } from "./state";
@@ -112,6 +112,7 @@ function manaCostRefusal(s: GameState, id: ObjectId, parts: CostPart[], cond?: J
     }
     // 119.4: a player can pay life only up to their life total
     if ("payLife" in p && manaLifeCost(s, seat, id, p) > s.seats[seat].life) return `you can't pay ${manaLifeCost(s, seat, id, p)} life`;
+    if ("payLife" in p && manaLifeCost(s, seat, id, p) > 0 && lifeLocked(s, seat)) return "your life total can't change (119.10)";
   }
   return null;
 }
@@ -391,7 +392,7 @@ export function beginCast(s1: GameState, ev: GameEvent[], seat: Seat, id: Object
   const [s, spell] = moveObject({ ...s0, pendingDecision: null }, ev, id, "stack", {
     controller: seat,
     upFace: o.def.layout === "modal_dfc" ? face : 0,
-    castInfo: { face, fromZone: o.zone, turn: s0.turn.number, ...(via ? { via } : {}) },
+    castInfo: { face, fromZone: o.zone, turn: s0.turn.number, ...(via ? { via } : {}), ...(s0.turn.activeSeat === seat && (s0.turn.step === "main1" || s0.turn.step === "main2") ? { mainPhase: true } : {}) },
   });
   const casting: CastInProgress = { kind: "spell", object: spell, seat, cost: "", checkpoint: s1, face, targets: {}, divide: {}, ...(via ? { via } : {}), ...preset };
   return nextCastStep({ ...s, casting }, ev);
@@ -432,7 +433,7 @@ export function beginActivation(s0: GameState, ev: GameEvent[], seat: Seat, id: 
 
 // ---------------------------------------------------------------- what the spell or ability needs
 
-type TargetSpec = { id: string; select: any; min: number; max: number; divide?: number; differentFrom?: Json; prompt?: string };
+type TargetSpec = { id: string; select: any; min: number; max: number; divide?: number; differentFrom?: Json; prompt?: string; share?: "creatureType" };
 
 /** The activated ability behind a stack ability, from its source's script. */
 export function stackActivatable(o: GameObject): Activatable | null {
@@ -487,7 +488,7 @@ type Plan = {
 
 /** Everything the stack object will need chosen, given the choices made so far. */
 export function planFor(s: GameState, o: GameObject, c: { seat: Seat; face: number; via?: string; modes?: number[]; kicked?: boolean; offspring?: boolean; gift?: Seat | null; x?: number; targets: Record<string, Ref[]> }): Plan {
-  const ctx: EvalCtx = { controller: c.seat, self: selfOf(o), vars: { ...c.targets }, x: c.x ?? 0, castWith: castWords(c) };
+  const ctx: EvalCtx = { controller: c.seat, self: selfOf(o), vars: { ...(o.ability?.trigger?.vars ?? {}), ...c.targets }, x: c.x ?? 0, castWith: castWords(c) };
   let effect: Step[] = [];
   let topTargets: Json | undefined;
   let modes: Plan["modes"];
@@ -556,7 +557,7 @@ export function planFor(s: GameState, o: GameObject, c: { seat: Seat; face: numb
     const n = t.count;
     const min = n === undefined ? 1 : typeof n === "object" ? numberOf(s, ctx, n.min ?? 0) : numberOf(s, ctx, n);
     const max = n === undefined ? 1 : typeof n === "object" ? numberOf(s, ctx, n.max ?? n.min ?? 1) : min;
-    return { id: t.id, select: t.select, min, max, divide: t.divide === undefined ? undefined : numberOf(s, ctx, t.divide), differentFrom: t.differentFrom, prompt: t.prompt };
+    return { id: t.id, select: t.select, min, max, divide: t.divide === undefined ? undefined : numberOf(s, ctx, t.divide), differentFrom: t.differentFrom, prompt: t.prompt, ...(t.share ? { share: t.share } : {}) };
   });
   return { modes, kicker, offspring, gift, costChoice, hasX, effect, specs };
 }
@@ -615,6 +616,13 @@ export function legalTarget(s: GameState, ctx: EvalCtx, stackObj: ObjectId, spec
   return true;
 }
 
+/** engine 0.17.0: the refs that are in a group of at least `min` sharing one creature type. */
+function sharedTypeRefs(s: GameState, refs: Ref[], min: number): Ref[] {
+  const objs = refs.filter(isObjRef);
+  const ok = inSharedTypeGroup(objs.map((r) => chars(s, r.o)), min);
+  return objs.filter((_, i) => ok[i]);
+}
+
 function legalTargets(s: GameState, ctx: EvalCtx, stackObj: ObjectId, spec: TargetSpec): Ref[] {
   return selectAll(s, ctx, spec.select).filter((r) => legalTarget(s, ctx, stackObj, spec, r));
 }
@@ -631,7 +639,9 @@ function ask(s0: GameState, d: Omit<Decision, "id" | "seat" | "hiddenFromOthers"
 }
 
 function castCtx(s: GameState, c: CastInProgress): EvalCtx {
-  return { controller: c.seat, self: selfOf(obj(s, c.object)), vars: { ...c.targets }, x: c.x ?? 0, castWith: castWords(c) };
+  const o = obj(s, c.object);
+  // engine 0.17.0 (603.3d): a trigger's bindings (`as:`) are known while its targets are chosen (Kogla, Scrap Trawler)
+  return { controller: c.seat, self: selfOf(o), vars: { ...(o.ability?.trigger?.vars ?? {}), ...c.targets }, x: c.x ?? 0, castWith: castWords(c) };
 }
 
 /** Asks for the next thing the cast or activation needs, or finishes it. */
@@ -666,7 +676,9 @@ export function nextCastStep(s: GameState, ev: GameEvent[]): GameState {
   const ctx = castCtx(s, c);
   for (const spec of plan.specs) {
     if (!(spec.id in c.targets)) {
-      const refs = legalTargets(s, ctx, c.object, spec);
+      const refs0 = legalTargets(s, ctx, c.object, spec);
+      // engine 0.17.0: "target creatures that share a creature type": only ones that can be in such a group
+      const refs = spec.share === "creatureType" ? sharedTypeRefs(s, refs0, Math.max(spec.min, 2)) : refs0;
       // 601.2c: a spell needs legal targets; with too few, the cast can't be made. 603.3d: a triggered
       // ability without the targets it needs is removed from the stack (rollback does that for triggers).
       if (refs.length < spec.min) return rollback(s, ev, `no legal target for ${name}`);
@@ -926,6 +938,7 @@ function lifeOf(s: GameState, c: CastInProgress, p: CostPart): number {
 function nonManaRefusal(s: GameState, c: CastInProgress, parts: CostPart[]): string | null {
   const life = parts.reduce((n, p) => n + lifeOf(s, c, p), 0);
   if (life > s.seats[c.seat].life) return `you can't pay ${life} life`;
+  if (life > 0 && lifeLocked(s, c.seat)) return "your life total can't change, so you can't pay life (119.10)";
   for (const p of parts) {
     if (!("tapUntapped" in p)) continue;
     // 601.2h: Sephara's "tap four untapped creatures you control with flying"
@@ -1004,6 +1017,7 @@ export function answerCast(s0: GameState, ev: GameEvent[], choice: Choice): Game
       const legal = new Set((d.refs ?? []).map(refKey));
       if (!keys.every((k) => legal.has(k))) return "that isn't a legal target";
       const spec = planFor(s, obj(s, c.object), c).specs.find((x) => !(x.id in c.targets))!;
+      if (spec.share === "creatureType" && t.length > 1 && sharedTypeRefs(s, t, t.length).length !== t.length) return "those targets don't share a creature type";
       return go({ targets: { ...c.targets, [spec.id]: t } });
     }
     case "divide": {
@@ -1186,7 +1200,7 @@ export function completeCast(s0: GameState, ev: GameEvent[], plan: ReturnType<ty
       const gm = s.gameMemory;
       s = { ...s, gameMemory: { ...gm, commanderCasts: { ...gm.commanderCasts, [o.cardId]: commanderTax(s, o.cardId) + 1 } } };
     }
-    ev.push({ type: "cast", seat: c.seat, object: o.id, face: o.castInfo?.face ?? 0, nth });
+    ev.push({ type: "cast", seat: c.seat, object: o.id, face: o.castInfo?.face ?? 0, nth, ...(o.castInfo?.fromZone ? { from: o.castInfo.fromZone } : {}) });
   }
   return s;
 }
@@ -1268,7 +1282,7 @@ export function recheckTargets(s: GameState, o: GameObject): { vars: Record<stri
   const chosen = o.targets ?? {};
   const info = o.castInfo;
   const plan = planFor(s, o, { seat: o.controller, face: o.ability ? o.ability.face : info?.face ?? 0, via: info?.via, modes: modesOf(o), kicked: info?.kicked, offspring: info?.offspring, gift: info?.gift, x: xOf(o), targets: chosen });
-  const ctx: EvalCtx = { controller: o.controller, self: selfOf(o), vars: { ...chosen }, x: xOf(o) ?? 0, castWith: castWords(info) };
+  const ctx: EvalCtx = { controller: o.controller, self: selfOf(o), vars: { ...(o.ability?.trigger?.vars ?? {}), ...chosen }, x: xOf(o) ?? 0, castWith: castWords(info) };
   const vars: Record<string, Ref[]> = {};
   let had = false;
   let anyLegal = false;

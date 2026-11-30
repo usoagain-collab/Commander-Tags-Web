@@ -28,6 +28,7 @@ David's subscription. No Anthropic API use (David, Nov 29, 2026). Card rows come
 | Engine 0.14.0 (PR 215) | earlier manual | +46 | -46 | 1544 of 2000 (77.2%) |
 | Engine 0.15.0 (PR 217) | earlier manual | +79 | -79 | 1623 of 2000 (81.2%) |
 | Engine 0.16.0 (PR 218) | earlier manual | +43 | -43 | 1666 of 2000 (83.3%) |
+| Engine 0.17.0 (PR 219) | earlier manual | +45 | -45 | 1711 of 2000 (85.6%) |
 
 ## Engine fixes found by the batches
 
@@ -52,7 +53,7 @@ David's subscription. No Anthropic API use (David, Nov 29, 2026). Card rows come
 - B9: a target `count` written as an object expression (`{x: true}`) is read as min/max and comes out "0 to 1"; write `{min: X, max: X}` (`planFor` in play.ts; Heliod's Intervention).
 - B9: `additionalLands` covers only its controller (Rites of Flourishing); `protectedFrom` can't say multicolored (Stonecoil Serpent); only poison counters exist on players (Meren).
 - B9: `compiler check --batch` reports only "needs 2 or more tests" for a script that has no tests yet, hiding schema errors.
-- B10: "one or more creatures deal combat damage" is not grouped per player (Professional Face-Breaker is wrong in multiplayer); trigger once per counter put (Fathom Mage); rule effects that cover objects arriving later (Orim's Chant, Gingerbrute).
+- B10 (fixed in 0.17.0: `perPlayer`): "one or more creatures deal combat damage" is not grouped per player (Professional Face-Breaker is wrong in multiplayer). Still open: trigger once per counter put (Fathom Mage); rule effects that cover objects arriving later (Orim's Chant, Gingerbrute).
 - B11: modes sharing one target id ask only one target (Casualties of War, use distinct ids).
 - B11: no "if you cast it" condition (Zacama is written as a nontoken moving from the stack to the battlefield); cost increases can't be written (reductions clamp at 0); toxic, explore, discover, impending, encore (warp added in 0.13.0).
 - B12: cards put on the bottom "in any order" go in engine order with no question (Teferi's Puzzle Box, like Thassa's Oracle); a damage source that left reads its owner as controller (Phyrexian Obliterator edge case); no choose-a-basic-land-type question.
@@ -72,6 +73,7 @@ David's subscription. No Anthropic API use (David, Nov 29, 2026). Card rows come
 - B5: `"defending"` passes the schema as a player but resolves to no one; use the attack target instead (Kozilek).
 
 - 0.14.0: the city's blessing (ascend) is given by the state checks, so it can wait for the next check; turn memory (life, damage, deaths, tokens, attackers, entered) is fed from the trigger flush, so a manual change made with "Don't apply card effects" isn't noted; a script-level token can't use `$` variables in `pt`; B4's token id from a source that left now works when it left the battlefield (Idol of Oblivion) but still not from the hand (Sokenzan). Still open from 0.13.0 and 0.12.0: the attack-tax question, hexproof from a color, protection preventing damage to players (702.16e), "whenever you attack a player" once per player, a cost asking for more than one object choice (Jarad), improvise with artifacts that have mana abilities, "bottom in any order". Top missing now: repeat, spend mana as though any color, choice of additional costs, face-down cards, gift, discover, reveal until.
+- 0.17.0: connive, `lki`, cast-from triggers, `perPlayer`, chosen words and card types, no legend rule, life can't change. Top missing now: spend mana as though any color, face-down cards, mana that stays as steps end, reconfigure, the Ring tempts you, attack and block count limits, gaining another object's activated abilities.
 - 0.16.0: multikicker (Comet Storm, Everflowing Chalice) needs the number of kicks readable while targets are chosen; Delina's token copies get "At end of combat, exile this token" as a copied ability, and her roll-again test covers only rolls under 15; a choice of additional costs is asked as a mode choice (`modes` in tests), and a single payable option is taken without a question; delve exiles graveyard cards in the order auto-pay finds them, with no choice of which. Top missing now: spend mana as though any color, face-down cards, mana that stays as steps end, reconfigure, the Ring tempts you, attack and block count limits, gaining another object's activated abilities.
 - 0.15.0: an optional ("you may instead") replacement and a mode choice inside a replacement (Abundance); an X limit (Open the Way); a "shares a card type" selector (Wild Magic Surge); granting escape to other cards (Underworld Breach); player counters as a number (Skrelv's Hive); "bottom in any order" is still random. Top missing now: repeat, spend mana as though any color, choice of additional costs, face-down cards, gift, mana that stays as steps end, token replacements by kind, modes not chosen this turn, reconfigure, the Ring tempts you.
 - 0.13.0: attack taxes (Ghostly Prison, Norn's Annex) are paid automatically on declaration, with no question; a token entering "tapped and attacking" with no named player attacks what its source attacks, else the first opponent, with no choice (508.4, Anim Pakal); "whenever you attack a player" once per player attacked can't be written (Horizon Explorer).
@@ -79,9 +81,9 @@ David's subscription. No Anthropic API use (David, Nov 29, 2026). Card rows come
 
 - B4: a token id from a script's `tokens` list makes nothing when the source card already left (Sokenzan's channel
   discards itself as a cost); Sokenzan uses an inline token definition instead.
-- B4: "one or more ... deals combat damage to a player" groups into one trigger in total, but the card should trigger
+- B4 (fixed in 0.17.0, `perPlayer`): "one or more ... deals combat damage to a player" groups into one trigger in total, but the card should trigger
   once per player (Grim Hireling, Thopter Spy Network).
-- B4: trigger bindings (`$o`) aren't available while the trigger's targets are chosen (Scrap Trawler).
+- B4 (fixed in 0.17.0): trigger bindings (`$o`) aren't available while the trigger's targets are chosen (Scrap Trawler).
 - B4: auto-pay can't cast a spell through a filter-style `{1}, {T}` land (Desolate Mire); activate it by hand.
 - B4: tokens listed in a test setup aren't tokens (`isToken` unset); make them with a card instead (Jaheira).
 

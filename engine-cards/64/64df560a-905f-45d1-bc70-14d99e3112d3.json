@@ -1,0 +1,107 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "64df560a-905f-45d1-bc70-14d99e3112d3",
+  "name": "Windcrag Siege",
+  "oracleHash": "51d26b68e350b6e7",
+  "tokens": [
+    {
+      "id": "goblin",
+      "name": "Goblin",
+      "types": [
+        "creature"
+      ],
+      "subtypes": [
+        "Goblin"
+      ],
+      "colors": [
+        "red"
+      ],
+      "pt": [
+        1,
+        1
+      ]
+    }
+  ],
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "replacement",
+          "self": true,
+          "replaces": {
+            "event": "enters",
+            "object": "self"
+          },
+          "with": [
+            {
+              "choose": {
+                "option": [
+                  "Mardu",
+                  "Jeskai"
+                ],
+                "prompt": "Choose Mardu or Jeskai",
+                "as": "mode"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "static",
+          "if": {
+            "chosenOption": "Mardu"
+          },
+          "effects": [
+            {
+              "ruleEffect": {
+                "triggerAgain": {
+                  "when": {
+                    "event": "attacks",
+                    "object": {
+                      "type": "creature"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "upkeep",
+            "turnOf": "you"
+          },
+          "if": {
+            "chosenOption": "Jeskai"
+          },
+          "effect": [
+            {
+              "createToken": {
+                "token": "goblin",
+                "as": "g"
+              }
+            },
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": "$g",
+                "duration": "endOfTurn",
+                "do": {
+                  "gainAbility": [
+                    {
+                      "keyword": "lifelink"
+                    },
+                    {
+                      "keyword": "haste"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

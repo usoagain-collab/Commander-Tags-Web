@@ -17,7 +17,7 @@ import { phaseInFor } from "./phasing";
 import { sagaChapters, sagasToSacrifice } from "./saga";
 import { chars, hasKeyword, rulesInForce } from "./chars";
 import { cantLose, landsPerTurn, maxHandSize, noMaxHandSize, restricted, untapsForOthers } from "./restrictions";
-import { dropDeadEffects, endTurnEffects, nextTurnEffects, spendRuleEffect } from "./effects";
+import { dropDeadEffects, endTurnEffects, nextTurnEffects, spendRuleEffect, untapStepEffects } from "./effects";
 import { needsLayers as needsLayersCheck } from "./layers";
 import { answerAssignment, answerAttackers, answerBlockers, beginCombatDamage, beginDeclareAttackers, beginDeclareBlockers, resumeCombat, secondDamageStep } from "./combat";
 import { answerSbaChoice, companionRefusal, SBA_CHOICES, sbaChoice, takeCompanion } from "./commander";
@@ -511,6 +511,9 @@ function beginStep(s0: GameState, ev: GameEvent[]): GameState {
       // 502.3 (engine 0.14.0): "untap all permanents you control during each other player's untap step" (Seedborn
       // Muse): a rule effect `untapDuringOthers: <objects>` of a player whose untap step this isn't.
       for (const id of untapsForOthers(s, activeSeat)) if (obj(s, id).status.tapped && !stay.has(id)) s = setTapped(s, ev, id, false);
+      // engine 0.17.0: "doesn't untap during its controller's next untap step" has now done its work
+      const sNow = s;
+      s = untapStepEffects(s, ev, activeSeat, (id) => (maybeObj(sNow, id)?.zone === "battlefield" ? chars(sNow, id).controller : null));
       return advanceStep(s, ev);
     }
     case "draw":
@@ -777,18 +780,22 @@ function resolveTop(s0: GameState, ev: GameEvent[]): GameState {
   // 702.174j (engine 0.16.0): an instant's or sorcery's gift happens before its other effects
   const giftKw = !o.ability && info?.gift !== undefined ? faceKeyword(o, face, "gift") : undefined;
   const effect = giftKw ? [{ __gift: { gift: giftKw.gift as string } }, ...effect0] : effect0;
+  // engine 0.17.0: "if this is the second time this ability has resolved this turn" (a new object starts again, 400.7)
+  const resKey = o.ability ? `${selfOf(o)}:${o.ability.face}:${o.ability.index}` : null;
+  const timesResolved = resKey ? (s0.turnMemory.resolved?.[resKey] ?? 0) + 1 : 0;
+  const s1 = resKey ? { ...s0, turnMemory: { ...s0.turnMemory, resolved: { ...(s0.turnMemory.resolved ?? {}), [resKey]: timesResolved } } } : s0;
   const resolution = newResolution({
     object: top,
     controller: o.controller,
     self: selfOf(o),
-    castWith: castWords(info ?? srcInfo),
+    castWith: castWords(info ?? srcInfo, !!o.isCopy),
     x: xOf(o) ?? srcInfo?.x ?? 0,
     divide: o.divide ?? {},
     effect: effect as typeof plan.effect,
-    vars: { ...(o.paid ?? {}), ...(tv?.vars ?? {}), ...vars },
+    vars: { ...(o.paid ?? {}), ...(tv?.vars ?? {}), ...vars, ...(resKey ? { __resolvedThisTurn: timesResolved } : {}) },
     chosen: o.targets ?? {},
   });
-  return runResolution({ ...s0, resolving: tv ? { ...resolution, moved: { ...tv.moved } } : resolution }, ev);
+  return runResolution({ ...s1, resolving: tv ? { ...resolution, moved: { ...tv.moved } } : resolution }, ev);
 }
 
 /** 702.185a: the delayed trigger a warped permanent gets (it isn't a triggered ability of the card itself). */

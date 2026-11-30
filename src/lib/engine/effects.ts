@@ -21,6 +21,8 @@ export function durationOf(d: Json | undefined): ContinuousEffect["until"] {
   if (d === "endOfTurn" || d === "thisTurn") return "endOfTurn";
   if (d === "untilYourNextTurn" || d === "yourNextTurn") return "yourNextTurn";
   if (d === "untilEndOfYourNextTurn" || d === "endOfYourNextTurn") return "endOfYourNextTurn";
+  // 502.3 (engine 0.17.0): "it doesn't untap during its controller's next untap step"
+  if (d === "nextUntapStep") return "nextUntapStep";
   return "never";
 }
 
@@ -103,6 +105,18 @@ function endWhere(s: GameState, ev: GameEvent[], ends: (e: ContinuousEffect) => 
 
 /** 514.2: "until end of turn" and "this turn" effects end in the cleanup step. */
 export const endTurnEffects = (s: GameState, ev: GameEvent[]) => endWhere(s, ev, (e) => e.until === "endOfTurn");
+
+/**
+ * 502.3 (engine 0.17.0): "during its controller's next untap step" effects end once an untap step of the player who
+ * controls every object they're fixed to has passed (gone objects don't hold them).
+ */
+export function untapStepEffects(s: GameState, ev: GameEvent[], seat: Seat, controllerOf: (id: ObjectId) => Seat | null): GameState {
+  const fixed = (e: ContinuousEffect): ObjectId[] => [
+    ...(e.objects ?? []),
+    ...e.parts.flatMap((p) => (p.layer === "rule" && p.arg && typeof p.arg === "object" ? Object.values(p.arg as Record<string, unknown>).flatMap((v) => (v && typeof v === "object" && Array.isArray((v as { ids?: unknown }).ids) ? ((v as { ids: ObjectId[] }).ids) : [])) : [])),
+  ];
+  return endWhere(s, ev, (e) => e.until === "nextUntapStep" && fixed(e).every((id) => { const c = controllerOf(id); return c === null || c === seat; }));
+}
 
 /** "Until your next turn" effects end as that player's next turn begins. */
 export function nextTurnEffects(s0: GameState, ev: GameEvent[], seat: Seat): GameState {

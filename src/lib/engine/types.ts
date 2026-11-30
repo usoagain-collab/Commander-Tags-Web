@@ -79,6 +79,8 @@ export type CastInfo = {
   face: number; // face cast (MDFC back, adventure, split half)
   fromZone: ZoneName;
   turn: number;
+  /** 505.1 (engine 0.17.0): cast during its caster's own main phase (addendum, "if you cast this spell during your main phase"). */
+  mainPhase?: boolean;
   /** How it was cast: "flashback", "overload", or a cost ability's name (an alternative cost, 118.9). */
   via?: string;
   kicked?: boolean;
@@ -177,7 +179,7 @@ export type GameObject = {
 };
 
 /** Values chosen for an object ("As this enters, choose a creature type"), kept until it changes zones (400.7). */
-export type ChosenValues = { creatureType?: string; color?: Color };
+export type ChosenValues = { creatureType?: string; color?: Color; option?: string };
 
 // ---------- derived characteristics ----------
 
@@ -336,6 +338,8 @@ export type TurnMemory = {
   activated: string[];
   /** engine 0.16.0 (700.2): modes chosen this turn by abilities that can't repeat one, as "source:face:index". */
   modesChosen?: Record<string, number[]>;
+  /** engine 0.17.0: times each ability resolved this turn, as "source:face:index" ("the second time this ability has resolved this turn"). */
+  resolved?: Record<string, number>;
   /** Engine 0.14.0 (turn-memory.ts): what happened this turn, noted as triggers read the events. */
   /** 508.1: the creatures each player declared as attackers this turn ("if you attacked this turn", raid). */
   attackers?: Record<Seat, ObjectId[]>;
@@ -401,7 +405,7 @@ export type ContinuousEffect = {
   players?: Seat[];
   vars: Record<string, Val>;
   /** When it ends (514.2 for end of turn; as its controller's next turn begins; at the end of that turn; never). */
-  until: "endOfTurn" | "yourNextTurn" | "endOfYourNextTurn" | "never";
+  until: "endOfTurn" | "yourNextTurn" | "endOfYourNextTurn" | "nextUntapStep" | "never";
   /** For rule effects that are used up ("skip your next draw step"). */
   uses?: number;
   /** 611.2b: "for as long as": the effect ends once this object is gone (left its zone, 400.7). */
@@ -766,7 +770,7 @@ export type GameEvent =
   | { type: "manaSpent"; seat: Seat; mana: Partial<ManaPool> }
   | { type: "manaEmptied"; seat: Seat }
   | { type: "landPlayed"; seat: Seat; object: ObjectId }
-  | { type: "cast"; seat: Seat; object: ObjectId; face: number; nth?: number }
+  | { type: "cast"; seat: Seat; object: ObjectId; face: number; nth?: number; from?: ZoneName }
   | { type: "castRolledBack"; seat: Seat; reason: string }
   | { type: "resolve"; object: ObjectId }
   | { type: "priority"; seat: Seat }

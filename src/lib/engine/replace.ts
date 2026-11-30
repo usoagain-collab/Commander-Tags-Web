@@ -29,6 +29,7 @@ import { execute } from "./lang/run";
 import type { Json, JsonObject, Step } from "./lang/script-types";
 import { castWords, createObject, freshStatus, maybeObj, obj, placeObject, setObj, setSeat } from "./state";
 import { sagaChapters } from "./saga";
+import { lifeLocked } from "./restrictions";
 import type {
   CardDef,
   Choice,
@@ -472,7 +473,7 @@ function runWith(s0: GameState, ev: GameEvent[], c: Candidate, p: ProposedEvent)
     self,
     todo: withSteps(c.with).map((step): Task => ({ step })),
     vars: c.vars,
-    castWith: castWords(info),
+    castWith: castWords(info, !!moving?.isCopy),
     x: info?.x ?? 0,
     divide: {},
     moved: { ...c.moved },
@@ -599,7 +600,7 @@ export function drawCard(s0: GameState, ev: GameEvent[], seat: Seat): GameState 
 
 /** 119.3: a player gains life (after replacement effects). */
 export function gainLife(s0: GameState, ev: GameEvent[], seat: Seat, amount: number): GameState {
-  if (amount <= 0 || s0.seats[seat]?.lost) return s0;
+  if (amount <= 0 || s0.seats[seat]?.lost || lifeLocked(s0, seat)) return s0;
   const [s, p] = replaceEvent(s0, ev, { kind: "gainLife", seat, amount });
   if (!p || p.kind !== "gainLife" || p.amount <= 0 || s.seats[p.seat]?.lost) return s;
   ev.push({ type: "lifeGain", seat: p.seat, amount: p.amount });
