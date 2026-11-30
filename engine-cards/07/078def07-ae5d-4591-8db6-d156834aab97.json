@@ -1,0 +1,77 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "078def07-ae5d-4591-8db6-d156834aab97",
+  "name": "Etali, Primal Storm",
+  "oracleHash": "eaa64f2761c5dbbb",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "attacks",
+            "object": "self"
+          },
+          "effect": [
+            {
+              "forEach": {
+                "player": "each",
+                "collect": {
+                  "ex": "all"
+                },
+                "do": [
+                  {
+                    "exile": {
+                      "objects": {
+                        "topOf": {
+                          "library": "$each",
+                          "count": 1
+                        }
+                      },
+                      "as": "ex"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "forEach": {
+                "over": "$all",
+                "as": "card",
+                "do": [
+                  {
+                    "if": {
+                      "exists": {
+                        "is": "$card",
+                        "zone": "exile",
+                        "not": {
+                          "type": "land"
+                        }
+                      }
+                    },
+                    "then": [
+                      {
+                        "may": {
+                          "prompt": "Cast this card without paying its mana cost?",
+                          "do": [
+                            {
+                              "castSpell": {
+                                "objects": "$card",
+                                "free": true,
+                                "optional": false
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

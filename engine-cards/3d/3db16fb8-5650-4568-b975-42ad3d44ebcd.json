@@ -1,0 +1,98 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "3db16fb8-5650-4568-b975-42ad3d44ebcd",
+  "name": "Electro, Assaulting Battery",
+  "oracleHash": "4ae364bbbeee039a",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "flying"
+        },
+        {
+          "kind": "static",
+          "effects": [
+            {
+              "ruleEffect": {
+                "keepMana": {
+                  "players": "you",
+                  "mana": [
+                    "R"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "cast",
+            "by": "you",
+            "object": {
+              "type": [
+                "instant",
+                "sorcery"
+              ]
+            }
+          },
+          "effect": [
+            {
+              "addMana": "{R}"
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "zoneChange",
+            "from": "battlefield",
+            "object": "self"
+          },
+          "effect": [
+            {
+              "choose": {
+                "number": {
+                  "min": 0,
+                  "max": 99
+                },
+                "prompt": "Choose X",
+                "as": "x"
+              }
+            },
+            {
+              "unless": {
+                "player": "you",
+                "payGeneric": "$x",
+                "then": [],
+                "as": "paid"
+              }
+            },
+            {
+              "reflexive": {
+                "if": "$paid",
+                "targets": [
+                  {
+                    "id": "p",
+                    "select": {
+                      "kind": "player"
+                    }
+                  }
+                ],
+                "effect": [
+                  {
+                    "dealDamage": {
+                      "amount": "$x",
+                      "to": "$p"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

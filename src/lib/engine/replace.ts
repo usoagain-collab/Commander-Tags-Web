@@ -327,6 +327,8 @@ function keywordReplacement(a: Ability): Ability | null {
   // 702.43a (engine 0.21.0): modular N: "This permanent enters with N +1/+1 counters on it"
   if (a.keyword === "modular") return { kind: "replacement", self: true, replaces: { event: "enters", object: "self" }, with: { enterWithCounters: { kind: "+1/+1", amount: a.amount as Json } } };
   if (a.keyword === "riot") return RIOT;
+  // 702.176a (engine 0.25.0): impending N: "If you chose to pay this permanent's impending cost, it enters with N time counters on it"
+  if (a.keyword === "impending") return { kind: "replacement", self: true, replaces: { event: "enters", object: "self" }, if: { castWith: "impending" }, with: { enterWithCounters: { kind: "time", amount: a.amount as Json } } };
   return null;
 }
 
@@ -387,7 +389,8 @@ function candidates(s: GameState, p: ProposedEvent): Candidate[] {
         if (zone !== az && !(selfPattern && o.id === subject)) continue;
       }
       const controller = zone === "battlefield" || zone === "stack" ? (asItEnters ? o.controller : chars(s, o.id).controller) : o.owner;
-      const ctx: EvalCtx = { controller, self: o.id, vars: {}, x: 0, castWith: [], moved: {} };
+      // engine 0.25.0: a spell entering from the stack reads how it was cast ("if its impending cost was paid", 702.176a)
+      const ctx: EvalCtx = { controller, self: o.id, vars: {}, x: 0, castWith: asItEnters && maybeObj(s, o.id)?.zone === "stack" ? castWords(o.castInfo, !!o.isCopy) : [], moved: {} };
       const hit = matchEvent(s, ctx, w, p);
       if (!hit) continue;
       const vars = bindings(w, hit);

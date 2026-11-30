@@ -72,7 +72,7 @@ setManaSourceProvider((s, seat, convoke) => manaSources(s, seat, convoke));
 // 702.85a: cascade casts a card without paying its mana cost while its trigger resolves (X is 0, 107.3).
 setTargetProvider(targetSpecsFor);
 setCastProvider((s, ev, seat, id, opts = {}) =>
-  beginCast(s, ev, seat, id, castableFaces(obj(s, id).def)[0] ?? 0, opts.free ? "free" : undefined, { ...(opts.free ? { x: 0 } : {}), ...(opts.checkpoint ? { checkpoint: opts.checkpoint } : {}), ...(opts.gainsHaste ? { gainsHaste: true } : {}) }),
+  beginCast(s, ev, seat, id, castableFaces(obj(s, id).def)[0] ?? 0, opts.free ? "free" : opts.via, { ...(opts.free ? { x: 0 } : {}), ...(opts.checkpoint ? { checkpoint: opts.checkpoint } : {}), ...(opts.gainsHaste ? { gainsHaste: true } : {}) }),
 );
 
 export const STEP_ORDER: Step[] = [
@@ -498,7 +498,7 @@ function noticeControl(s0: GameState, ev: GameEvent[]): GameState {
   return s;
 }
 
-export function startTurn(s1: GameState, ev: GameEvent[], seat: Seat): GameState {
+export function startTurn(s1: GameState, ev: GameEvent[], seat: Seat, extraTag?: number): GameState {
   // "Until your next turn" ends as that turn begins; for players who left, as their turn would have begun (800.4m).
   let s2 = flushTriggers(s1, ev);
   const order = s2.seatOrder;
@@ -512,7 +512,7 @@ export function startTurn(s1: GameState, ev: GameEvent[], seat: Seat): GameState
   const number = s0.turn.number + 1;
   const s: GameState = {
     ...s0,
-    turn: { number, activeSeat: seat, step: "untap", attackersDeclared: false },
+    turn: { number, activeSeat: seat, step: "untap", attackersDeclared: false, ...(extraTag !== undefined ? { extraTag } : {}) },
     priority: { seat: null, passedInRow: [] },
     pendingDecision: null,
     turnMemory: { landsPlayed: {}, spellsCast: {}, loyaltyUsed: [], activated: [] },
@@ -624,11 +624,15 @@ export function advanceStep(s0: GameState, ev: GameEvent[]): GameState {
   if (current === "cleanup") {
     // 500.7: extra turns come right after this one, the most recently created first.
     // After them, play goes on from the player whose regular turn came before them.
-    const extra = s.gameMemory.extraTurns.filter((seat) => !s.seats[seat].lost);
+    const tags0 = s.gameMemory.extraTurnTags ?? s.gameMemory.extraTurns.map(() => null);
+    const keep = s.gameMemory.extraTurns.map((seat) => !s.seats[seat].lost);
+    const extra = s.gameMemory.extraTurns.filter((_, i) => keep[i]);
+    const tags = tags0.filter((_, i) => keep[i]);
     const resume = s.gameMemory.resumeAfter ?? s.turn.activeSeat;
     if (extra.length) {
       const [seat, ...rest] = extra;
-      return startTurn({ ...s, gameMemory: { ...s.gameMemory, extraTurns: rest, resumeAfter: resume } }, ev, seat);
+      const [tag, ...restTags] = tags;
+      return startTurn({ ...s, gameMemory: { ...s.gameMemory, extraTurns: rest, extraTurnTags: restTags, resumeAfter: resume } }, ev, seat, tag ?? undefined);
     }
     const { resumeAfter: _done, ...memory } = s.gameMemory;
     void _done;

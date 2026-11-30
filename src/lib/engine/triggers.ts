@@ -13,7 +13,7 @@
 
 import { chars, rulesInForce } from "./chars";
 import { objectTriggers, triggeredAbilitiesOf, type TriggerDef } from "./lang/abilities";
-import { matches, seatOf, test, zoneIn, type EvalCtx } from "./lang/eval";
+import { matches, numberOf, seatOf, test, zoneIn, type EvalCtx } from "./lang/eval";
 import { tokenFits } from "./lang/tokens";
 import type { Json, JsonObject, Ref, Val } from "./lang/script-types";
 import { pmapGet, pmapSet } from "./pmap";
@@ -63,6 +63,8 @@ const WATCHED = new Set<GameEvent["type"]>([
   "ringTempts", // engine 0.23.0: ringTempts, ringBearerChosen (701.54)
   "blockStatus", // engine 0.24.0: becomesBlocked (509.3c), unblocked (509.3g)
   "countered", // engine 0.24.0: countersSpell (701.6a)
+  "crime", // engine 0.25.0: commitsCrime (700.13)
+  "becameMonarch", // engine 0.25.0: becomesMonarch (726)
 ]);
 
 /** 603.10a: events that took something off the battlefield, whose triggers look back in time. */
@@ -383,6 +385,8 @@ function matchEvent(now: GameState, sx: GameState, ctx: EvalCtx, when: JsonObjec
       if (e.type !== "stepBegin" || (Array.isArray(w.step) ? !w.step.includes(e.step) : e.step !== w.step)) return null;
       const active = now.turn.activeSeat;
       if (!playerIs(ctx, active, w.player ?? w.turnOf)) return null;
+      // engine 0.25.0: "at the beginning of that turn's end step": only in the extra turn bound by extraTurn's `as`
+      if (w.extraTurn !== undefined && now.turn.extraTag !== numberOf(now, ctx, w.extraTurn)) return null;
       return seen({ player: [{ p: active }] }, `s${now.turn.number}${e.step}`);
     }
     case "playerAttacks": {
@@ -392,6 +396,16 @@ function matchEvent(now: GameState, sx: GameState, ctx: EvalCtx, when: JsonObjec
       if (!playerIs(ctx, e.seat, w.player)) return null;
       if (e.defender !== null && !playerIs(ctx, e.defender, w.defender)) return null;
       return seen({ player: [{ p: e.seat }], ...(e.defender !== null ? { defender: [{ p: e.defender }] } : {}), object: e.objects.map((o) => ({ o })) }, `pa${e.seat}:${e.defender ?? "all"}`);
+    }
+    case "commitsCrime": {
+      // 700.13 (engine 0.25.0): "whenever [a player] commits a crime"
+      if (e.type !== "crime" || !playerIs(ctx, e.seat, w.player)) return null;
+      return seen({ player: [{ p: e.seat }], spell: [{ o: e.object }] }, `cr${e.object}`);
+    }
+    case "becomesMonarch": {
+      // 726 (engine 0.25.0): "whenever [a player] becomes the monarch"
+      if (e.type !== "becameMonarch" || !playerIs(ctx, e.seat, w.player)) return null;
+      return seen({ player: [{ p: e.seat }] }, `mo${e.seat}`);
     }
     case "countersSpell": {
       // 701.6a (engine 0.24.0): "whenever a spell or ability you control counters a spell"; player = who countered it
