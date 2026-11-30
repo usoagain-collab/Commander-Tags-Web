@@ -529,6 +529,20 @@ function toTrigger(a: Ability, def: CardDef, face: number, index: number): Trigg
     case "annihilator":
       // 702.86a: "Whenever this creature attacks, defending player sacrifices N permanents."
       return { ...base, when: { event: "attacks", object: "self" }, effect: [{ sacrifice: { select: { kind: "permanent" }, count: a.amount as Json, player: "defending" } }], zone: "battlefield", from: "annihilator" };
+    case "evolve": {
+      // 702.100a (engine 0.24.0): "Whenever a creature you control enters, if that creature has greater power or
+      // toughness than this creature, put a +1/+1 counter on this creature." The check is made again on
+      // resolution (603.4), against the entering creature as it last existed if it left (702.100c).
+      const bigger = { or: [{ compare: [{ power: "$__evo" }, ">", { power: "self" }] }, { compare: [{ toughness: "$__evo" }, ">", { toughness: "self" }] }] };
+      return { ...base, when: { event: "enters", object: { type: "creature", controller: "you", not: { is: "self" } }, as: { object: "__evo" } }, if: bigger, effect: [{ addCounters: { kind: "+1/+1", amount: 1, on: "self" } }], zone: "battlefield", from: "evolve" };
+    }
+    case "dethrone":
+      // 702.105a (engine 0.24.0): "Whenever this creature attacks the player with the most life or tied for most
+      // life, put a +1/+1 counter on this creature."
+      return { ...base, when: { event: "attacks", object: "self", as: { target: "__dtp" } }, if: { exists: { is: "$__dtp", kind: "player", mostLife: true } }, effect: [{ addCounters: { kind: "+1/+1", amount: 1, on: "self" } }], zone: "battlefield", from: "dethrone" };
+    case "afflict":
+      // 702.130a (engine 0.24.0): "Whenever this creature becomes blocked, defending player loses N life."
+      return { ...base, when: { event: "becomesBlocked", object: "self", as: { defender: "__afd" } }, effect: [{ loseLife: { amount: a.amount as Json, player: "$__afd" } }], zone: "battlefield", from: "afflict" };
     case "hideaway":
       // 702.75a (engine 0.18.0): "When this permanent enters, look at the top N cards of your library. Exile one of them
       // face down and put the rest on the bottom of your library in a random order." The exiled card is linked to the

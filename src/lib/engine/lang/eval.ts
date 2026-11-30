@@ -8,7 +8,7 @@ import { isCreatureType } from "../layers";
 import { manaAbilitiesOf } from "./abilities";
 import { pmapGet, pmapValues } from "../pmap";
 import { living, maybeObj } from "../state";
-import { attackedThisTurn, attackersThisTurn } from "../turn-memory";
+import { attackedThisTurn, attackersThisTurn, timesAttacked } from "../turn-memory";
 import type { CardDef, Characteristics, ChosenValues, Color, GameState, ManaType, ObjectId, Seat } from "../types";
 import type { Json, Ref, Val } from "./script-types";
 
@@ -308,6 +308,13 @@ export function matches(s: GameState, ctx: EvalCtx, ref: Ref, sel: any): boolean
         }
         break;
       }
+      case "inCombatWith": {
+        // 509.1g-h (engine 0.24.0): "blocking or blocked by a Goblin or Orc": a creature it blocks or that blocks it fits
+        const pairs = s.combat?.blockers ?? [];
+        const partners = [...pairs.filter((b) => b.id === ref.o).map((b) => b.attacker), ...pairs.filter((b) => b.attacker === ref.o).map((b) => b.id)];
+        if (!partners.some((x) => maybeObj(s, x) && matches(s, ctx, { o: x }, v))) return false;
+        break;
+      }
       case "blocking":
         // 509.1g: a creature declared as a blocker that is still on the battlefield
         if (!!s.combat?.blockers.some((x) => x.id === ref.o) !== v) return false;
@@ -366,6 +373,16 @@ export function matches(s: GameState, ctx: EvalCtx, ref: Ref, sel: any): boolean
         if (above !== v) return false;
         break;
       }
+      case "controllerCombatDamagedBy": {
+        // 510.2 (engine 0.24.0): "whose controller was dealt combat damage by this creature this turn" (turn-memory.ts)
+        const by = objIds(refsOf(s, ctx, v as Json));
+        if (!by.some((x) => (s.turnMemory.combatDamaged?.[x] ?? []).includes(c.controller))) return false;
+        break;
+      }
+      case "withCounter":
+        // 122.1 (engine 0.24.0): has at least one counter of that kind on it
+        if (!((o.counters[v as string] ?? 0) > 0)) return false;
+        break;
       case "modified": {
         // 700.9 (engine 0.17.0): it has a counter, is equipped, or is enchanted by an Aura its controller controls
         const has = Object.values(o.counters).some((n) => n > 0) || s.zones.battlefield.some((b) => {
@@ -497,6 +514,16 @@ function matchesPlayer(s: GameState, ctx: EvalCtx, seat: Seat, sel: any): boolea
       case "landsEnteredThisTurn":
         if (!compareNum(s, ctx, s.turnMemory.landsEntered?.[seat] ?? 0, v)) return false;
         break;
+      // engine 0.24.0 (119.1): "the player with the most life or tied for most life" among living players
+      case "mostLife": {
+        const top = Math.max(...living(s).map((p) => s.seats[p].life));
+        if ((s.seats[seat].life === top) !== v) return false;
+        break;
+      }
+      // engine 0.24.0: { is: $player, ... } checks a bound player
+      case "is":
+        if (!refsOf(s, ctx, v as Json).some((r) => "p" in r && r.p === seat)) return false;
+        break;
       case "not":
         if (matchesPlayer(s, ctx, seat, v)) return false;
         break;
@@ -510,7 +537,7 @@ function matchesPlayer(s: GameState, ctx: EvalCtx, seat: Seat, sel: any): boolea
         return false; // object-only fields never match a player
     }
   }
-  return "kind" in sel || "player" in sel || "anyOf" in sel || "allOf" in sel;
+  return "kind" in sel || "player" in sel || "anyOf" in sel || "allOf" in sel || "is" in sel;
 }
 
 /** Everything a selector matches, in a stable order (players in turn order, then objects by zone). */
@@ -668,7 +695,10 @@ export function seatOf(s: GameState, ctx: EvalCtx, expr: Json | undefined): Seat
       const r = refsOf(s, ctx, e.ownerOf)[0];
       if (!r) return null;
       if ("p" in r) return r.p;
-      return maybeObj(s, r.o)?.owner ?? null;
+      // engine 0.24.0: a card that moved during this resolution still has its owner (108.3), even in a hidden zone
+      // ("Shuffle Black Sun's Zenith into its owner's library")
+      const moved = ctx.moved?.[r.o];
+      return (maybeObj(s, r.o) ?? (moved !== undefined ? maybeObj(s, moved) : undefined))?.owner ?? null;
     }
   }
   return null;
@@ -819,6 +849,9 @@ export function numberOf(s: GameState, ctx: EvalCtx, expr: Json | undefined): nu
     case "startingLife":
       // 103.4: the starting life total (40 in Commander, 903.7)
       return s.table.startingLife;
+    case "playersInGame":
+      // engine 0.24.0 (102.1, 800.4a): the players still in the game
+      return living(s).length;
     case "turnsTaken": {
       // engine 0.17.0: how many turns that player has begun this game, counting the current one
       const seat = seatOf(s, ctx, arg);
@@ -882,9 +915,14 @@ export function numberOf(s: GameState, ctx: EvalCtx, expr: Json | undefined): nu
     case "damageTaken":
     case "tokensCreated": {
       // 119.3, 120.3, 111.1: this turn, for one player (turn-memory.ts)
+      // engine 0.24.0: "opponents" / "each" adds up those players ("1 life your opponents have lost this turn")
+      if (arg === "opponents" || arg === "each") return seatsOf(s, ctx, arg).reduce((n, p) => n + (s.turnMemory[key as "lifeGained"]?.[p] ?? 0), 0);
       const seat = seatOf(s, ctx, arg);
       return seat === null ? 0 : s.turnMemory[key as "lifeGained"]?.[seat] ?? 0;
     }
+    case "timesAttacked":
+      // 508.1 (engine 0.24.0): how many times this turn it was declared as an attacker ("for the first time each turn")
+      return objIds(refsOf(s, ctx, arg)).reduce((n, id) => n + timesAttacked(s, id), 0);
     case "attackersThisTurn": {
       // 508.1: creatures this player attacked with this turn ("if you attacked with three or more creatures this turn")
       const seat = seatOf(s, ctx, arg);
@@ -980,6 +1018,9 @@ export function test(s: GameState, ctx: EvalCtx, cond: Json | undefined): boolea
     case "combatPhaseOf":
       // engine 0.15.0, 506.1: "if it's your combat phase": that player's turn, in one of the combat steps
       return seatOf(s, ctx, arg) === s.turn.activeSeat && ["beginCombat", "declareAttackers", "declareBlockers", "combatDamage", "endCombat"].includes(s.turn.step);
+    case "mainPhaseOf":
+      // engine 0.24.0, 505.1: "if it's your main phase": that player's turn, in a main phase
+      return seatOf(s, ctx, arg) === s.turn.activeSeat && (s.turn.step === "main1" || s.turn.step === "main2");
     case "samePlayer": {
       // "an opponent other than defending player": two player references name the same player
       const [a, b] = arg as Json[];

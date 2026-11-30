@@ -29,7 +29,7 @@ import { execute } from "./lang/run";
 import type { Ability, Json, JsonObject, Step } from "./lang/script-types";
 import { castWords, createObject, freshStatus, maybeObj, obj, placeObject, setObj, setSeat } from "./state";
 import { sagaChapters } from "./saga";
-import { lifeLocked, ruleCovers } from "./restrictions";
+import { cantBeSacrificed, lifeLocked, ruleCovers } from "./restrictions";
 import type {
   CardDef,
   Choice,
@@ -661,6 +661,8 @@ export function destroyObject(s0: GameState, ev: GameEvent[], id: ObjectId, noRe
 export function sacrificeObject(s0: GameState, ev: GameEvent[], id: ObjectId): [GameState, ObjectId] {
   const o = maybeObj(s0, id);
   if (!o || o.zone !== "battlefield") return [s0, id];
+  // engine 0.24.0 (701.21a): a permanent that can't be sacrificed stays (Alexios)
+  if (cantBeSacrificed(s0, id)) return [s0, id];
   const seat = chars(s0, id).controller;
   const [s, newId] = moveObject(s0, ev, id, "graveyard");
   if (newId !== id || !maybeObj(s, id)) ev.push({ type: "sacrificed", seat, oldId: id, newId });

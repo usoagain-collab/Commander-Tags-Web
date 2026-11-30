@@ -14,7 +14,7 @@ import { copiableValues } from "../layers";
 import { pmapGet, pmapSet } from "../pmap";
 import { planAutoPay, parseCost, payFromPool, addToPool, bundleOf, COLORS, type PayStep } from "../mana";
 import { eliminate } from "../players";
-import { cantLose, cantWin, landsPerTurn, lifeFloor, lifeLocked, manaMultiplier } from "../restrictions";
+import { cantBeSacrificed, cantLose, cantWin, landsPerTurn, lifeFloor, lifeLocked, manaMultiplier } from "../restrictions";
 import { nextFloat, nextInt, shuffled } from "../rng";
 import { ceaseToExist, freshStatus, maybeObj, nextDecisionId, obj, setObj, setSeat, setTapped } from "../state";
 import { addRestricted } from "../spend";
@@ -114,8 +114,9 @@ function apply(out: Out, step: Step, ev: GameEvent[], local?: GameEvent[]): Game
     s = { ...s, pendingDecision: { ...out.ask.decision, id } as Decision };
   }
   s = { ...s, resolving: next };
-  // The resolving object can be gone if its controller lost mid-resolution (Door to Nothingness on yourself).
-  if (!maybeObj(s, next.object) && !s.over) return { ...s, resolving: null, pendingDecision: s.pendingDecision && next.waiting ? null : s.pendingDecision };
+  // The resolving object can be gone if its controller lost mid-resolution (Door to Nothingness on yourself). A
+  // spell that moved itself (engine 0.24.0: "Shuffle Black Sun's Zenith into its owner's library") keeps resolving.
+  if (!maybeObj(s, next.object) && !s.over && (s.seats[next.controller]?.lost || !moved[next.object])) return { ...s, resolving: null, pendingDecision: s.pendingDecision && next.waiting ? null : s.pendingDecision };
   return s;
 }
 
@@ -857,7 +858,7 @@ const HANDLERS: Record<string, Handler> = {
     }
     if (a.players !== undefined) return sacrificeEach(s, ev, ctx, a, answer, data);
     const seat = seatOf(s, ctx, a.player) ?? ctx.controller;
-    const candidates = s.zones.battlefield.filter((id) => chars(s, id).controller === seat && matches(s, { ...ctx, controller: seat }, { o: id }, a.select));
+    const candidates = s.zones.battlefield.filter((id) => chars(s, id).controller === seat && !cantBeSacrificed(s, id) && matches(s, { ...ctx, controller: seat }, { o: id }, a.select));
     const { min, max } = chooseCount(s, ctx, { count: a.count ?? 1 }, candidates.length);
     if (candidates.length <= max) return finish(candidates);
     if (!answer) {
@@ -924,7 +925,7 @@ const HANDLERS: Record<string, Handler> = {
         ev.push({ type: "cantBeCountered", object: id });
         continue;
       }
-      ev.push({ type: "countered", object: id });
+      ev.push({ type: "countered", object: id, by: ctx.controller });
       // 701.6a; engine 0.15.0: "if that spell is countered this way, exile it instead" (`to: "exile"`, Force of Negation)
       s = leaveStack(s, ev, id, a.to === "exile" || a.to === "hand" || a.to === "library" ? a.to : "graveyard");
     }
@@ -1309,6 +1310,14 @@ const HANDLERS: Record<string, Handler> = {
       if (opps.length <= 1) return { s, bind: { [a.as]: opps.map((p) => ({ p })) } };
       if (!answer) return { s, ask: { decision: decision({ seat, kind: "chooseOpponent", prompt: "Choose an opponent", default: { player: opps[0] } }), data: opps.map((p) => ({ p })) } };
       if (!("player" in answer) || !opps.includes(answer.player)) return "choose an opponent";
+      return { s, bind: { [a.as]: [{ p: answer.player }] } };
+    }
+    if (a.playerWith !== undefined) {
+      // engine 0.24.0: one player among those the selector fits (asked like an opponent choice when several do)
+      const fits = apnap(s).filter((p) => matches(s, ctx, { p }, { kind: "player", ...a.playerWith }));
+      if (fits.length <= 1) return { s, bind: { [a.as]: fits.map((p) => ({ p })) } };
+      if (!answer) return { s, ask: { decision: decision({ seat, kind: "chooseOpponent", prompt: a.prompt ?? "Choose a player", default: { player: fits[0] } }), data: fits.map((p) => ({ p })) } };
+      if (!("player" in answer) || !fits.includes(answer.player)) return "choose one of those players";
       return { s, bind: { [a.as]: [{ p: answer.player }] } };
     }
     if (a.number !== undefined) {
@@ -2165,7 +2174,7 @@ function uncounterableByRule(s: GameState, id: ObjectId): boolean {
 
 // Restrictions from a resolving spell or ability affect the objects found as it resolves (611.2c): "target
 // creature can't be blocked this turn" stays with that creature, and ends if it changes zones (400.7).
-const FROZEN_RULE_KEYS = ["cantAttack", "cantBlock", "cantAttackOrBlock", "cantBeBlocked", "doesntUntap", "blocking", "cantActivate"]; // mustAttack and goaded stay live: Kardur also covers creatures that enter later
+const FROZEN_RULE_KEYS = ["cantBeSacrificed", "cantAttack", "cantBlock", "cantAttackOrBlock", "cantBeBlocked", "doesntUntap", "blocking", "cantActivate"]; // mustAttack and goaded stay live: Kardur also covers creatures that enter later
 
 // 506.4 (engine 0.20.0): "remove target attacking creature from combat": it stops being an attacking, blocking,
 // blocked or unblocked creature; a creature it blocked stays blocked (509.1h), one that blocked it now blocks nothing
@@ -2257,7 +2266,7 @@ function rememberChoice(s: GameState, ctx: EvalCtx & { r: Resolution }, values: 
  */
 function sacrificeEach(s: GameState, ev: GameEvent[], ctx: EvalCtx & { r: Resolution }, a: A, answer: Choice | undefined, data: Val | null): Out | string {
   const seats = seatsOf(s, ctx, a.players);
-  const candidatesOf = (seat: Seat) => s.zones.battlefield.filter((id) => chars(s, id).controller === seat && matches(s, { ...ctx, controller: seat }, { o: id }, a.select));
+  const candidatesOf = (seat: Seat) => s.zones.battlefield.filter((id) => chars(s, id).controller === seat && !cantBeSacrificed(s, id) && matches(s, { ...ctx, controller: seat }, { o: id }, a.select));
   let picked: ObjectId[] = [];
   let none: Seat[] = [];
   let from = 0;

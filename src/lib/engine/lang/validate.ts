@@ -26,7 +26,7 @@ const NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 // 107.4f: Phyrexian {W/P} and hybrid Phyrexian {W/U/P} are mana symbols too
 const MANA_STRING = /^(\{([WUBRGCSX]|\d+|[WUBRG]\/[WUBRGP]|[WUBRG]\/[WUBRG]\/P|T|Q)\})+$/;
 /** Rule-change fields that name objects (restrictions.ts). */
-const RULE_OBJECT_KEYS = ["cantAttack", "cantBlock", "cantAttackOrBlock", "cantBeBlocked", "doesntUntap", "blocking", "mustAttack", "goaded", "cantActivate", "untapDuringOthers"];
+const RULE_OBJECT_KEYS = ["cantBeSacrificed", "cantAttack", "cantBlock", "cantAttackOrBlock", "cantBeBlocked", "doesntUntap", "blocking", "mustAttack", "goaded", "cantActivate", "untapDuringOthers"];
 const COLORS_WORDS = ["white", "blue", "black", "red", "green", "W", "U", "B", "R", "G", "colorless", "multicolored", "monocolored"];
 const KIND_WORDS = ["permanent", "card", "spell", "ability", "token", "player", "nontoken"];
 const PLAYER_REL = ["you", "opponent", "notYou", "any"];
@@ -65,6 +65,9 @@ const EVENTS = [
   "exerted", // 701.43 (engine 0.23.0): a permanent is exerted (object, player: who exerted it)
   "ringTempts", // 701.54c (engine 0.23.0): "whenever the Ring tempts you" (player)
   "ringBearerChosen", // 701.54c (engine 0.23.0): "whenever you choose a creature as your Ring-bearer" (player, object)
+  "becomesBlocked", // 509.3c (engine 0.24.0): "whenever [it] becomes blocked" (object, player: its controller, defender)
+  "countersSpell", // 701.6a (engine 0.24.0): "whenever a spell or ability [you] control counters a spell" (player, object)
+  "unblocked", // 509.3g (engine 0.24.0): "whenever [a creature] attacks and isn't blocked" (object, player, defender)
 ];
 
 /** engine 0.16.0: a token filter { type, subtype, name }, each a word or a list of words. */
@@ -397,6 +400,9 @@ class Checker {
   private ruleEffect(path: string, v: JsonObject, scope: Scope) {
     for (const k of RULE_OBJECT_KEYS) if (v[k] !== undefined) this.objects(`${path}.${k}`, v[k], scope);
     if (v.blocking !== undefined && v.cantBlock === undefined) this.err(`${path}.blocking`, "blocking goes with cantBlock (\"X can't block Y\")");
+    // 508.1c (engine 0.24.0): "can't attack you [or planeswalkers you control]", "can't attack its owner", "can't attack a player it has already attacked this turn"
+    if (v.defender !== undefined && (v.cantAttack === undefined || !["you", "owner", "attackedThisTurn"].includes(v.defender as string))) this.err(`${path}.defender`, 'defender ("you", "owner" or "attackedThisTurn") goes with cantAttack');
+    if (v.planeswalkers !== undefined && (v.defender === undefined || v.planeswalkers !== true)) this.err(`${path}.planeswalkers`, "planeswalkers: true goes with cantAttack and defender (their planeswalkers too)");
     if (v.additionalLands !== undefined && !(Number.isInteger(v.additionalLands) && (v.additionalLands as number) > 0)) this.err(`${path}.additionalLands`, "additionalLands is how many more lands its controller may play each turn (305.2a), like 1");
     if (v.noMaxHandSize !== undefined && !["you", "opponents", "each"].includes(v.noMaxHandSize as string)) this.err(`${path}.noMaxHandSize`, 'noMaxHandSize is "you", "opponents" or "each"');
     // engine 0.15.0: cantCast { players, select } (Void Winnower); sorceryTimingOnly: <players> (Teferi, Time Raveler)
@@ -589,12 +595,17 @@ class Checker {
         this.err(`${path}.token`, 'token: { type, subtype, name } (each a word or a list) goes on a createTokens pattern');
     }
     // 603.2c (engine 0.17.0): a count-grouped damage trigger once per player dealt damage
-    if (v.perPlayer !== undefined && (v.event !== "damage" || v.perPlayer !== true || !isObj(v.as) || !("count" in v.as))) this.err(`${path}.perPlayer`, "perPlayer: true goes on a damage pattern whose as: binds count (\"one or more ... deal combat damage to a player\", once per player)");
+    if (v.perPlayer !== undefined && ((v.event !== "damage" && v.event !== "unblocked") || v.perPlayer !== true || !isObj(v.as) || !("count" in v.as))) this.err(`${path}.perPlayer`, "perPlayer: true goes on a damage pattern whose as: binds count (\"one or more ... deal combat damage to a player\", once per player)");
+    // engine 0.24.0: a zoneChange pattern's from may be a list of zones; owner is whose card moved
+    if (v.event === "zoneChange" && v.from !== undefined && !zoneListOk(v.from)) this.err(`${path}.from`, "from on a zoneChange pattern is a zone, a list of zones, or { not: zone }");
+    if (v.event === "zoneChange" && v.owner !== undefined && !PLAYER_REL.includes(v.owner as string)) this.err(`${path}.owner`, `owner on a zoneChange pattern is ${PLAYER_REL.join(", ")}`);
     // 700.4 (engine 0.22.0): "leaves the battlefield without dying": a zoneChange pattern that excludes a destination
     if (v.notTo !== undefined && (v.event !== "zoneChange" || typeof v.notTo !== "string" || !["graveyard", "exile", "hand", "library", "battlefield", "stack", "command"].includes(v.notTo)))
       this.err(`${path}.notTo`, 'notTo is a zone, on a zoneChange pattern ("leaves the battlefield without dying" is from battlefield, notTo graveyard)');
+    if (v.reaches !== undefined && (v.event !== "putCounters" || typeof v.kind !== "string" || typeof v.reaches !== "number" || !Number.isInteger(v.reaches) || v.reaches < 1)) this.err(`${path}.reaches`, "reaches is a whole number, on a putCounters pattern with a kind (\"when the twelfth hour counter is put on it\" = 12)");
+    if (v.each !== undefined && (v.event !== "putCounters" || v.each !== true)) this.err(`${path}.each`, "each: true goes on a putCounters pattern (\"whenever a counter is put on\": once per counter)");
     if (v.last !== undefined && (v.event !== "countersRemoved" || v.last !== true)) this.err(`${path}.last`, "last: true goes on a countersRemoved pattern (\"when the last ... counter is removed\")");
-    if (v.defender !== undefined && v.event !== "playerAttacks") this.err(`${path}.defender`, "defender goes on a playerAttacks pattern");
+    if (v.defender !== undefined && !["playerAttacks", "becomesBlocked", "unblocked"].includes(v.event as string)) this.err(`${path}.defender`, "defender goes on a playerAttacks, becomesBlocked or unblocked pattern");
     // engine 0.23.0: "whenever [a creature] becomes blocked by a creature": attacker on a blocks pattern
     if (v.attacker !== undefined) {
       if (v.event !== "blocks") this.err(`${path}.attacker`, "attacker goes on a blocks pattern (the creature it blocks)");
@@ -892,6 +903,7 @@ class Checker {
         return this.number(`${path}.greatest.of`, arg.of, inner);
       }
       case "resolvedThisTurn": // engine 0.17.0: times this ability resolved this turn, this time included
+      case "playersInGame": // engine 0.24.0 (102.1): how many players are still in the game
       case "startingLife": // engine 0.17.0, 103.4: the game's starting life total
       case "chosenNumber": // engine 0.20.0, 607.2d: the number its source chose with choose { number }
         if (arg !== true) this.err(`${path}.${k}`, `${k}: true`);
@@ -936,8 +948,13 @@ class Checker {
       case "lifeLost":
       case "damageTaken":
       case "tokensCreated":
+        // engine 0.24.0: "opponents" or "each" adds those players up
+        if (arg === "opponents" || arg === "each") return;
+        return this.player(`${path}.${k}`, arg, scope);
       case "attackersThisTurn":
         return this.player(`${path}.${k}`, arg, scope);
+      case "timesAttacked": // 508.1 (engine 0.24.0): times these were declared as attackers this turn
+        return this.objects(`${path}.${k}`, arg, scope);
       case "creaturesDied":
         // 700.4: true (anyone's), a player (ones they controlled), or { controller?, tokens? }
         if (arg === true) return;
@@ -951,7 +968,7 @@ class Checker {
       case "greatestManaValue": // 202.3
         return this.selectorOrObjects(`${path}.${k}`, arg, scope);
       default:
-        this.err(path, `"${k}" isn't a number operation (lifeGained, lifeLost, damageTaken, tokensCreated, attackersThisTurn, creaturesDied, greatestManaValue, count, devotion, x, power, toughness, manaValue, add, times, minus, min, max, halfUp, halfDown, manaSpent, cardTypes, librarySize, handSize, life, counters, spellsCast, cardsDrawn, castThisTurn, stormCount, commanderColors, distinct, greatest, startingLife, turnsTaken, resolvedThisTurn)`);
+        this.err(path, `"${k}" isn't a number operation (lifeGained, lifeLost, damageTaken, tokensCreated, attackersThisTurn, timesAttacked, creaturesDied, greatestManaValue, count, devotion, x, power, toughness, manaValue, add, times, minus, min, max, halfUp, halfDown, manaSpent, cardTypes, librarySize, handSize, life, counters, spellsCast, cardsDrawn, castThisTurn, stormCount, commanderColors, distinct, greatest, startingLife, playersInGame, turnsTaken, resolvedThisTurn)`);
     }
   }
 
@@ -1005,8 +1022,9 @@ class Checker {
         return;
       case "isTurnOf":
         return this.player(`${path}.isTurnOf`, arg, scope);
+      case "mainPhaseOf": // engine 0.24.0, 505.1: "if it's your main phase"
       case "combatPhaseOf": // engine 0.15.0, 506.1: "if it's your combat phase"
-        return this.player(`${path}.combatPhaseOf`, arg, scope);
+        return this.player(`${path}.${k}`, arg, scope);
       case "samePlayer":
         if (!Array.isArray(arg) || arg.length !== 2) return this.err(`${path}.samePlayer`, "samePlayer is [player, player]");
         return arg.forEach((x, i) => this.player(`${path}.samePlayer[${i}]`, x, scope));
@@ -1102,8 +1120,12 @@ class Checker {
         case "modified": // 700.9 (engine 0.17.0): has a counter, an Equipment, or an Aura its controller controls
         case "hasManaAbility": // 605.1a (engine 0.22.0): has a mana ability (scripted, or from a basic land type)
         case "powerAboveBase": // 208.4b (engine 0.22.0): its power is greater than its base power
+        case "mostLife": // 119.1 (engine 0.24.0), players only: has the most life or is tied for the most
         case "lki": // engine 0.17.0: an object that left its zone still matches by its last known characteristics
           if (typeof x !== "boolean") this.err(p, "should be true or false");
+          break;
+        case "withCounter": // 122.1 (engine 0.24.0): has at least one counter of this kind ("for as long as it has a vow counter on it")
+          if (typeof x !== "string" || !x) this.err(p, 'withCounter is a counter kind, like "vow"');
           break;
         case "abilityKind": // engine 0.19.0 (113.3): an ability on the stack that is triggered or activated
           if (x !== "triggered" && x !== "activated") this.err(p, 'abilityKind is "triggered" or "activated"');
@@ -1114,7 +1136,11 @@ class Checker {
         case "sharesCreatureType": // engine 0.15.0: shares a creature type with one of these objects
         case "sameName": // engine 0.15.0: has the same name as one of these objects
         case "sharesCardType": // engine 0.17.0: shares a card type with one of these objects
+        case "controllerCombatDamagedBy": // 510.2 (engine 0.24.0): its controller was dealt combat damage by one of these this turn
           this.objects(p, x, scope);
+          break;
+        case "inCombatWith": // 509.1g-h (engine 0.24.0): blocking, or blocked by, a creature that fits this selector
+          this.selector(p, x, scope);
           break;
         case "not":
         case "targets": // engine 0.19.0 (115.1): a spell or ability on the stack with a chosen target that matches
@@ -1139,7 +1165,7 @@ class Checker {
         default:
           this.err(
             p,
-            `unknown selector field "${k}" (type, subtype, supertype, color, controller, owner, player, zone, kind, name, manaValue, power, toughness, tapped, other, self, chosenType, chosenColor, chosenCardType, attackedThisTurn, enteredThisTurn, ringBearer, commander, attacking, blocking, blocked, unblocked, targetCount, targets, abilityKind, sharesCreatureType, sharesCardType, sameName, lki, modified, not, anyOf, allOf, with, attachedTo, is)`,
+            `unknown selector field "${k}" (type, subtype, supertype, color, controller, owner, player, zone, kind, name, manaValue, power, toughness, tapped, other, self, chosenType, chosenColor, chosenCardType, attackedThisTurn, enteredThisTurn, ringBearer, commander, attacking, blocking, blocked, unblocked, targetCount, targets, abilityKind, sharesCreatureType, sharesCardType, sameName, lki, modified, withCounter, inCombatWith, controllerCombatDamagedBy, mostLife, not, anyOf, allOf, with, attachedTo, is)`,
           );
       }
     }

@@ -12,7 +12,7 @@ import { apnap, selectAll, test } from "./lang/eval";
 import type { Json } from "./lang/script-types";
 import { exertObject } from "./exert";
 import { dealDamage, protectedFrom } from "./lang/run";
-import { attackCountRefusal, attackLimits, attackRequirements, attackTax, blockAllowed, blockersLeft, restricted } from "./restrictions";
+import { attackCountRefusal, attackLimits, attackRequirements, attackTargetForbidden, attackTax, blockAllowed, blockersLeft, restricted } from "./restrictions";
 import { phyrexianCount, withPhyrexianLife } from "./mana";
 import { payCostNow } from "./lang/run";
 import { RULES } from "./rules-refs";
@@ -81,7 +81,8 @@ export function beginDeclareAttackers(s0: GameState, ev: GameEvent[], then: Then
   // 508.1d: the default answer obeys every requirement (each creature that must attack, at a target it may pick)
   const must = attackRequirements(s, candidates);
   // 508.1d: a requirement never makes a player pay an attack cost, so the default leaves out taxed attacks
-  const free = (attacker: ObjectId) => refs.filter((r) => !attackTax(s, [{ attacker, target: r }]));
+  // engine 0.24.0 (508.1c): nor a target it can't attack ("can't attack its owner")
+  const free = (attacker: ObjectId) => refs.filter((r) => !attackTax(s, [{ attacker, target: r }]) && !attackTargetForbidden(s, attacker, r));
   const attacks = [...must]
     .map(([attacker, avoid]) => ({ attacker, target: free(attacker).find((r) => !avoid.includes(defenderSeat(s, r))) ?? free(attacker)[0] }))
     .filter((a) => a.target !== undefined);
@@ -107,6 +108,9 @@ export function answerAttackers(s0: GameState, ev: GameEvent[], d: Decision, cho
   for (const a of attacks) {
     if (!legal.has(a.attacker)) return `that creature can't attack (it must be an untapped creature you control that has been there since the turn began, or has haste, and doesn't have defender: ${RULES.declareAttackers})`;
     if (!a.target || !targets.has(refKey(a.target))) return "a creature can attack only an opponent or a planeswalker an opponent controls";
+    // 508.1c (engine 0.24.0): "can't attack you", "can't attack its owner", "can't attack a player it has already attacked this turn"
+    const why = attackTargetForbidden(s0, a.attacker, a.target);
+    if (why) return why;
   }
   // 701.43d (engine 0.23.0): "you may exert this creature as it attacks": only one with that ability, if it allows it now
   for (const a of attacks) if (a.exert && !canExertAsAttacks(s0, a.attacker)) return `${chars(s0, a.attacker).name} can't be exerted as it attacks (701.43d)`;
@@ -121,7 +125,7 @@ export function answerAttackers(s0: GameState, ev: GameEvent[], d: Decision, cho
   // a count limit can make a requirement impossible: then as many required creatures as the limit allows attack
   const requiredAttacking = attacks.filter((a) => required.has(a.attacker)).length;
   const atLimit = (r: Ref) => "p" in r && limits.perPlayer.has(r.p) && attacks.filter((a) => "p" in a.target && a.target.p === r.p).length >= limits.perPlayer.get(r.p)!;
-  const untaxed = (id: ObjectId) => refs.filter((r) => !attackTax(s0, [{ attacker: id, target: r }]) && !atLimit(r));
+  const untaxed = (id: ObjectId) => refs.filter((r) => !attackTax(s0, [{ attacker: id, target: r }]) && !atLimit(r) && !attackTargetForbidden(s0, id, r));
   for (const [id, avoid] of required) {
     const a = attacks.find((x) => x.attacker === id);
     const name = chars(s0, id).name;
@@ -273,6 +277,8 @@ function nextBlocker(s0: GameState, ev: GameEvent[], then: Then): GameState {
   // 509.1h: attackers with blockers are blocked; the rest are unblocked.
   const c = combatOf(s);
   const blocked = c.attackers.filter((a) => c.blockers.some((b) => b.attacker === a.id)).map((a) => a.id);
+  // engine 0.24.0: "whenever [it] becomes blocked" (509.3c) and "attacks and isn't blocked" (509.3g) read these
+  for (const a of c.attackers) if (inPlayCreature(s, a.id)) ev.push({ type: "blockStatus", object: a.id, blocked: blocked.includes(a.id), defender: defenderOf(s, a.target) });
   return then(withCombat(s, { toBlock: [], blocked }));
 }
 

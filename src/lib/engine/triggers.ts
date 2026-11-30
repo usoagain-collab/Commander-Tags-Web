@@ -61,6 +61,8 @@ const WATCHED = new Set<GameEvent["type"]>([
   "activate", // engine 0.19.0: activates (602.2)
   "exerted", // engine 0.23.0: exerted (701.43)
   "ringTempts", // engine 0.23.0: ringTempts, ringBearerChosen (701.54)
+  "blockStatus", // engine 0.24.0: becomesBlocked (509.3c), unblocked (509.3g)
+  "countered", // engine 0.24.0: countersSpell (701.6a)
 ]);
 
 /** 603.10a: events that took something off the battlefield, whose triggers look back in time. */
@@ -108,6 +110,8 @@ export function flushTriggers(sIn: GameState, ev: GameEvent[]): GameState {
         const seen = matchEvent(s0, sx, ctx, t.when, e);
         if (seen && holder.zone === "battlefield" && entering(e) && enteringSilenced(sx, chars(sx, holder.o.id).controller)) continue;
         if (seen) hits.push({ ...seen, ev: e });
+        // engine 0.24.0: "whenever a +1/+1 counter is put on [it]" (each: true) triggers once for each counter
+        if (seen && t.when.each === true && e.type === "counters") for (let i = 1; i < e.amount; i++) hits.push({ ...seen, key: `${seen.key}#${i}`, ev: e });
       }
       for (const hit of group(t.when, hits)) {
         const key = t.oncePerTurn ? `t:${holder.o.id}:${t.face}:${t.index}${t.part ? `:${t.part}` : ""}` : "";
@@ -291,8 +295,10 @@ function matchEvent(now: GameState, sx: GameState, ctx: EvalCtx, when: JsonObjec
   switch (w.event) {
     case "zoneChange": {
       if (e.type !== "zoneChange") return null;
-      if (w.from !== undefined && w.from !== e.from) return null;
+      // engine 0.24.0: from may be a list ("from your library and/or your graveyard"); owner: whose card it is
+      if (w.from !== undefined && !zoneIn(e.from, w.from)) return null;
       if (w.to !== undefined && w.to !== e.to) return null;
+      if (w.owner !== undefined && !playerIs(ctx, e.owner, w.owner)) return null;
       // 700.4 (engine 0.22.0): "without dying": any destination but this one
       if (w.notTo !== undefined && w.notTo === e.to) return null;
       const id = e.from === "battlefield" ? e.oldId : e.newId;
@@ -387,6 +393,22 @@ function matchEvent(now: GameState, sx: GameState, ctx: EvalCtx, when: JsonObjec
       if (e.defender !== null && !playerIs(ctx, e.defender, w.defender)) return null;
       return seen({ player: [{ p: e.seat }], ...(e.defender !== null ? { defender: [{ p: e.defender }] } : {}), object: e.objects.map((o) => ({ o })) }, `pa${e.seat}:${e.defender ?? "all"}`);
     }
+    case "countersSpell": {
+      // 701.6a (engine 0.24.0): "whenever a spell or ability you control counters a spell"; player = who countered it
+      if (e.type !== "countered" || e.by === undefined) return null;
+      if (!playerIs(ctx, e.by, w.player)) return null;
+      return seen({ player: [{ p: e.by }], object: [{ o: e.object }] }, `ctr${e.object}`);
+    }
+    case "becomesBlocked":
+    case "unblocked": {
+      // 509.3c / 509.3g (engine 0.24.0): read once blockers are declared; player = the attacker's controller
+      if (e.type !== "blockStatus" || e.blocked !== (w.event === "becomesBlocked")) return null;
+      if (!objectIs(now, ctx, e.object, w.object)) return null;
+      const ctl = chars(now, e.object).controller;
+      if (!playerIs(ctx, ctl, w.player)) return null;
+      if (w.defender !== undefined && (e.defender === null || !playerIs(ctx, e.defender, w.defender))) return null;
+      return seen({ object: [{ o: e.object }], player: [{ p: ctl }], ...(e.defender !== null ? { defender: [{ p: e.defender }] } : {}) }, `bs${e.object}`);
+    }
     case "attacks":
     case "blocks":
     case "attacksOrBlocks": {
@@ -422,6 +444,11 @@ function matchEvent(now: GameState, sx: GameState, ctx: EvalCtx, when: JsonObjec
       if (w.kind !== undefined && w.kind !== e.kind) return null;
       const r: Ref | null = e.object !== null ? { o: e.object } : e.seat !== undefined ? { p: e.seat } : null;
       if (!r || !refIs(now, ctx, r, w.on)) return null;
+      // 122.6 (engine 0.24.0): "when the twelfth hour counter is put on [it]": the count goes from below N to N or more
+      if (typeof w.reaches === "number") {
+        const total = e.total ?? (e.object !== null ? maybeObj(now, e.object)?.counters[e.kind] ?? 0 : 0);
+        if (!(total - e.amount < w.reaches && w.reaches <= total)) return null;
+      }
       return seen({ object: [r], amount: e.amount }, `n${"o" in r ? r.o : `p${r.p}`}`);
     }
     case "countersRemoved": {
@@ -562,7 +589,8 @@ function group(when: JsonObject, hits: Seen[]): Seen[] {
   if (when.perPlayer === true) {
     const byPlayer = new Map<string, Seen[]>();
     for (const h of hits) {
-      const r = (h.bind.target as Ref[] | undefined)?.[0];
+      // engine 0.24.0: on an unblocked pattern the batch is per attacking player ("that player")
+      const r = ((h.bind.target ?? h.bind.player) as Ref[] | undefined)?.[0];
       const k = r ? ("p" in r ? `p${r.p}` : `o${r.o}`) : "none";
       byPlayer.set(k, [...(byPlayer.get(k) ?? []), h]);
     }
