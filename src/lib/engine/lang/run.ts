@@ -17,11 +17,11 @@ import { cantLose, cantWin, lifeFloor, lifeLocked, manaMultiplier } from "../res
 import { nextFloat, nextInt, shuffled } from "../rng";
 import { ceaseToExist, freshStatus, maybeObj, nextDecisionId, obj, setObj, setSeat, setTapped } from "../state";
 import { addRestricted } from "../spend";
-import { addShield, createTokens, destroyObject, drawCard, sacrificeObject, gainLife, moveObject, putCounters, replaceEvent } from "../replace";
+import { addShield, createTokens, destroyObject, drawCard, sacrificeObject, gainLife, lifeLossAfterReplacement, moveObject, putCounters, replaceEvent } from "../replace";
 import { flushTriggers, tapForManaTriggers } from "../triggers";
-import type { CardDef, ChosenValues, Choice, Decision, DelayedTrigger, GameEvent, GameObject, GameState, ManaType, ObjectId, PendingTrigger, ProposedEvent, ReplacementInstance, Resolution, Seat, Step as TurnStep, Task } from "../types";
+import type { CardDef, ChosenValues, Choice, Decision, DelayedTrigger, GameEvent, GameObject, GameState, ManaType, NextSpell, ObjectId, PendingTrigger, ProposedEvent, ReplacementInstance, Resolution, Seat, Step as TurnStep, Task } from "../types";
 import { BLOCK_BY_NAME } from "./blocks";
-import { cantBeCountered, costParts, giftSteps, landTypes, manaAbilitiesOf, manaPart } from "./abilities";
+import { cantBeCountered, costParts, giftSteps, landTypes, manaAbilitiesOf, manaPart, spendOf } from "./abilities";
 import { apnap, charsOf, manaReader, isObjRef, matches, numberOf, objIds, refKey, refsOf, seatOf, seatsOf, selectAll, test, topOfLibrary, valRefs, type EvalCtx } from "./eval";
 import type { Json, JsonObject, Ref, Step, Val } from "./script-types";
 import { LANGUAGE_VERSION } from "./script-types";
@@ -422,9 +422,12 @@ function dealDamageNow(s0: GameState, ev: GameEvent[], source: ObjectId, to: Ref
     if (src?.keywords.some((k) => k.keyword === "infect")) s = putCounters(s, ev, to, "poison", amount);
     else if (!lifeLocked(s, to.p)) {
       // 119.3a: damage makes its player lose that much life (not while their life total can't change, 119.10)
+      // engine 0.22.0: the life lost after replacement effects ("they lose twice that much life instead", Bloodletter)
+      let loss: number;
+      [s, loss] = lifeLossAfterReplacement(s, ev, to.p, amount);
       const before = s.seats[to.p].life;
       // engine 0.21.0 (Angel's Grace): damage that would take the life total below 1 takes it to 1 instead
-      const after = before - amount < 1 && lifeFloor(s, to.p) ? 1 : before - amount;
+      const after = before - loss < 1 && lifeFloor(s, to.p) ? 1 : before - loss;
       s = setSeat(s, to.p, { life: after });
       if (before - after > 0) ev.push({ type: "lifeLoss", seat: to.p, amount: before - after });
     }
@@ -545,7 +548,8 @@ export function tapPlan(s0: GameState, ev: GameEvent[], seat: Seat, plan: PaySte
       if (by > 1) step = { ...step, bundle: Array.from({ length: by }, () => step.bundle).flat() };
     }
     // 106.6: mana with a spending restriction goes to its own list
-    s = m?.spend ? addRestricted(s, seat, step.object, m.spend, step.bundle) : setSeat(s, seat, { pool: addToPool(s.seats[seat].pool, step.bundle) });
+    // engine 0.22.0: mana with a rider (Path of Ancestry) goes there too, so the spell it is spent on can be told
+    s = m && spendOf(m) ? addRestricted(s, seat, step.object, spendOf(m)!, step.bundle) : setSeat(s, seat, { pool: addToPool(s.seats[seat].pool, step.bundle) });
     for (const mt of new Set(step.bundle)) ev.push({ type: "manaAdded", seat, mana: mt, amount: step.bundle.filter((x) => x === mt).length });
     // 605.1a: the rest of the ability (a pain land's 1 damage to you) happens as it resolves, right away
     if (m?.effect) s = runNow(s, ev, seat, step.object, m.effect);
@@ -954,9 +958,13 @@ const HANDLERS: Record<string, Handler> = {
     const seats = a.players !== undefined ? seatsOf(s, ctx, a.players) : [seatOf(s, ctx, a.player)].filter((x): x is Seat => x !== null);
     for (const seat of seats) {
       if (n <= 0 || s.seats[seat].lost || lifeLocked(s, seat)) continue;
-      s = setSeat(s, seat, { life: s.seats[seat].life - n });
-      ev.push({ type: "lifeLoss", seat, amount: n });
-      total += n;
+      // engine 0.22.0: after replacement effects (614.1a: "they lose twice that much life instead")
+      let lost: number;
+      [s, lost] = lifeLossAfterReplacement(s, ev, seat, n);
+      if (lost <= 0 || s.seats[seat].lost) continue;
+      s = setSeat(s, seat, { life: s.seats[seat].life - lost });
+      ev.push({ type: "lifeLoss", seat, amount: lost });
+      total += lost;
     }
     return { s, bind: bindAs(a, total) };
   },
@@ -1655,6 +1663,21 @@ HANDLERS.grantFlashback = (s, ev, ctx, a) => {
   return { s: addEffect(s, ev, ruleEffectFrom(s, ctx, { grantFlashback: ids }, a.duration ?? "endOfTurn")) };
 };
 
+// engine 0.22.0 (601.2, 611.2c): "the next spell you cast this turn ...": noted for the controller, used up by the
+// first matching spell they cast this turn (play.ts reads it while casting and as the spell becomes cast)
+HANDLERS.nextSpell = (s, _ev, ctx, a) => {
+  const c = a.counters as JsonObject | undefined;
+  const entry: NextSpell = {
+    seat: ctx.controller,
+    source: ctx.self,
+    ...(a.select !== undefined ? { select: a.select as Json } : {}),
+    ...(a.uncounterable ? { uncounterable: true as const } : {}),
+    ...(a.keyword ? { keyword: a.keyword as "improvise" | "convoke" } : {}),
+    ...(c ? { counters: { kind: String(c.kind), amount: Math.max(0, numberOf(s, ctx, (c.amount ?? 1) as Json)) } } : {}),
+  };
+  return { s: { ...s, turnMemory: { ...s.turnMemory, nextSpell: [...(s.turnMemory.nextSpell ?? []), entry] } } };
+};
+
 // 601.3, 305.1: "you may play / cast those cards this turn": a permission fixed to the objects found now (611.2c).
 HANDLERS.grantPermission = (s, ev, ctx, a) => {
   const ids = liveIds(s, refsOf(s, ctx, a.objects));
@@ -1739,7 +1762,7 @@ HANDLERS.enterWithCounters = (s, ev, ctx, a) =>
 /** The number an event is about: tokens to create, counters to put, damage, life. */
 function scaled(e: ProposedEvent, f: (n: number) => number): ProposedEvent | null {
   if (e.kind === "tokens") return { ...e, count: f(e.count), ...(e.extra ? { extra: e.extra.map((g) => ({ ...g, count: f(g.count) })) } : {}) };
-  if (e.kind === "counters" || e.kind === "damage" || e.kind === "gainLife") return { ...e, amount: f(e.amount) };
+  if (e.kind === "counters" || e.kind === "damage" || e.kind === "gainLife" || e.kind === "loseLife") return { ...e, amount: f(e.amount) };
   return null;
 }
 
@@ -1795,7 +1818,7 @@ HANDLERS.prevent = (s, ev, ctx, a) =>
 HANDLERS.moveTo = (s, ev, ctx, a) =>
   editEvent(s, ctx, (e) =>
     e.kind === "move" && !e.created
-      ? { event: { ...e, to: a.to, opts: { ...e.opts, bottom: a.position === "bottom" }, ...(typeof a.counter === "string" ? { counters: { ...e.counters, [a.counter]: (e.counters[a.counter] ?? 0) + 1 } } : {}) } }
+      ? { event: { ...e, to: a.to, opts: { ...e.opts, bottom: a.position === "bottom", ...(typeof a.link === "string" ? { linkTo: { source: ctx.self, name: a.link } } : {}) }, ...(typeof a.counter === "string" ? { counters: { ...e.counters, [a.counter]: (e.counters[a.counter] ?? 0) + 1 } } : {}) } }
       : null,
   );
 

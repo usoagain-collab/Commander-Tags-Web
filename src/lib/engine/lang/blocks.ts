@@ -230,6 +230,15 @@ export const BLOCKS: BlockDef[] = [
     objects: f("objects", true),
     duration: f("string", false, ["endOfTurn", "forever"]),
   }, { core: false }),
+  // engine 0.22.0: "the next spell you cast this turn can't be countered / has improvise" (Mistrise Village, Archway of
+  // Innovation), "when you next cast a creature spell this turn, that creature enters with an additional +1/+1 counter"
+  // (Summon: Fenrir): one use, by the first spell this player casts this turn that matches `select`
+  block("nextSpell", "lasting", "601.2, 611.2c", "now", {
+    select: f("selector"),
+    uncounterable: f("bool"),
+    keyword: f("string", false, ["improvise", "convoke"]),
+    counters: f("any"),
+  }, { core: false, oneOf: ["uncounterable", "keyword", "counters"] }),
   block("grantPermission", "lasting", "601.3, 611.2c", "now", {
     objects: f("objects", true),
     what: f("string", false, ["cards", "spells", "lands"]),
@@ -269,7 +278,8 @@ export const BLOCKS: BlockDef[] = [
   block("addCount", "replace", "614.1a", "now", { amount: f("number", true) }, { shorthand: "amount" }),
   block("prevent", "replace", "615", "now", { amount: f("any") }, { shorthand: "amount" }),
   // engine 0.15.0: `counter` puts a counter of that kind on the card in its new zone ("exile it with a void counter on it", 122.1)
-  block("moveTo", "replace", "614.1a", "now", { to: f("zone", true), position: f("string", false, ["top", "bottom"]), counter: f("string") }, { shorthand: "to" }),
+  // engine 0.22.0: `link` notes the card in its new zone on the effect's source, like a linked ability (607.2a: "exiled with Valgavoth")
+  block("moveTo", "replace", "614.1a, 607.2a", "now", { to: f("zone", true), position: f("string", false, ["top", "bottom"]), counter: f("string"), link: f("string") }, { shorthand: "to" }),
   // engine 0.16.0: token events: swap the token for another (Divine Visitation), or add tokens to the event (Xorn, Chatterfang)
   block("swapToken", "replace", "614.1a", "now", { token: f("token", true), only: f("any") }, { shorthand: "token", core: false }),
   block("addTokens", "replace", "614.1a", "now", { token: f("token", true), count: f("number") }, { shorthand: "token", core: false }),
@@ -318,7 +328,8 @@ export const ABILITY_KINDS: Record<string, AbilityKindDef> = {
   // 605.1a: a mana ability may do more than add mana (effect, run as it resolves); 602.5b: "Activate only if" (if).
   // 106.6: "Spend this mana only to cast creature spells [or activate abilities of creatures]" (spend).
   // engine 0.19.0: instant: "Activate only as an instant" (602.5d)
-  mana: { rule: "605", runs: "now", fields: { cost: f("cost", true), add: f("mana", true), effect: f("steps"), if: f("condition"), spend: f("any"), instant: f("bool") } },
+  // engine 0.22.0: rider: "When that mana is spent to cast a creature spell ..., scry 1" / "If you spend this mana to cast your commander, it enters with ..." (106.6)
+  mana: { rule: "605", runs: "now", fields: { cost: f("cost", true), add: f("mana", true), effect: f("steps"), if: f("condition"), spend: f("any"), instant: f("bool"), rider: f("any"), limit: f("string", false, ["oncePerTurn"]) } },
   loyalty: { rule: "606", runs: "now", fields: { loyalty: f("number", true), effect: f("steps", true), ...TARGETS } },
   triggered: {
     rule: "603",
@@ -465,6 +476,7 @@ export const LAYER_OF_DO: Record<string, string[]> = {
   copyOf: ["1"],
   setController: ["2"],
   changeText: ["3"],
+  setName: ["3"], // engine 0.22.0
   addTypes: ["4"],
   removeTypes: ["4"],
   setLandSubtypes: ["4"],

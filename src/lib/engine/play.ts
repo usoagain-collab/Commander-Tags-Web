@@ -11,16 +11,16 @@ import { castableFaces } from "./cards";
 import { chars, controllerOf, hasKeyword, playerAbilities, rulesInForce } from "./chars";
 import { activationForbidden, lifeLocked, ruleCovers, splitSecondOnStack } from "./restrictions";
 import { findPermission, grantedFlashback, hasFlashPermission, noteUse, permissionFor, permittedCandidates, spendsAnyColor } from "./permissions";
-import { addGeneric, anyColorCost, costWithX, isFreeCost, parseCost, payFromPool, phyrexianCount, planAutoPay, poolTotal, withPhyrexianLife, type ManaSource } from "./mana";
+import { addGeneric, anyColorCost, costWithX, isFreeCost, manaValue, parseCost, payFromPool, phyrexianCount, planAutoPay, poolTotal, withPhyrexianLife, type ManaSource } from "./mana";
 import { pmapGet, pmapSet } from "./pmap";
-import { activatableAt, activatedAbilitiesOf, costAbilities, costParts, faceKeyword, manaAbilitiesOf, manaPart, spellAbility, triggerAt, type Activatable, type CostPart, type TriggerDef } from "./lang/abilities";
+import { activatableAt, activatedAbilitiesOf, costAbilities, costParts, faceKeyword, manaAbilitiesOf, manaPart, spellAbility, spendOf, triggerAt, type Activatable, type CostPart, type TriggerDef } from "./lang/abilities";
 import { apnap, charsOf, inSharedTypeGroup, isObjRef, manaReader, matches, numberOf, refKey, selectAll, test, topOfLibrary, valRefs, type EvalCtx } from "./lang/eval";
 import { protectedFrom, tapPlan } from "./lang/run";
 import type { Json, JsonObject, Step } from "./lang/script-types";
 import { castWords, freshStatus, maybeObj, nextDecisionId, obj, setObj, setSeat, setTapped } from "./state";
 import { moveObject, putCounters, sacrificeObject } from "./replace";
 import { freezeSpend, mayPayFor, poolFor, spendFor } from "./spend";
-import type { Action, CastInProgress, Choice, Decision, GameEvent, GameObject, GameState, ManaPool, ManaType, ObjectId, Ref, Seat } from "./types";
+import type { Action, CastInProgress, Choice, Decision, GameEvent, GameObject, GameState, ManaPool, ManaType, NextSpell, ObjectId, PendingTrigger, Ref, RiderCounters, Seat } from "./types";
 
 const isMain = (s: GameState) => s.turn.step === "main1" || s.turn.step === "main2";
 const sorceryTime = (s: GameState, seat: Seat) => s.turn.activeSeat === seat && isMain(s) && s.zones.stack.length === 0;
@@ -61,7 +61,7 @@ export function manaSources(s: GameState, seat: Seat, convoke = false, except: O
       ? manaAbilitiesOf(c.abilities, c.subtypes, manaReader(s, id))
           .filter((m) => autoPayable(m.parts) && lifeIn(m.parts) <= s.seats[seat].life && conditionHolds(s, seat, id, m.if))
           // 106.6: restricted mana only for what it may pay for
-          .filter((m) => !m.spend || (forObject !== undefined && mayPayFor(s, { source: id, controller: seat, spend: freezeSpend(s, id, m.spend) }, forObject)))
+          .filter((m) => !spendOf(m) || (forObject !== undefined && mayPayFor(s, { source: id, controller: seat, spend: freezeSpend(s, id, spendOf(m)!) }, forObject)))
           .flatMap((m) => {
             const cost = manaPart(m.parts);
             return m.options.filter((bundle) => bundle.length > 0).map((bundle) => ({ ability: m.index, bundle, ...(cost ? { cost } : {}), ...(m.effect || lifeIn(m.parts) ? { effect: true } : {}) }));
@@ -94,6 +94,7 @@ export function manaActions(s: GameState, seat: Seat): Action[] {
     const zone = obj(s, id).zone;
     for (const m of manaAbilitiesOf(c.abilities, c.subtypes, manaReader(s, id), zone)) {
       if (!m.options.length || manaCostRefusal(s, id, m.parts, m.if)) continue;
+      if (m.limit && s.turnMemory.activated.includes(manaLimitKey(s, id, m.index))) continue; // 602.5b (engine 0.22.0)
       if (m.instant && (s.casting || s.resolving)) continue; // 602.5d (engine 0.19.0)
       const colors = [...new Set(m.options.map((b) => b[0]).filter((c) => c !== undefined))];
       // 106.1b: a mixed combination ({R}{G}) is its own choice, named by the whole bundle
@@ -104,6 +105,9 @@ export function manaActions(s: GameState, seat: Seat): Action[] {
   }
   return out;
 }
+
+/** engine 0.22.0: the turnMemory key of a mana ability that can be activated only once each turn. */
+const manaLimitKey = (s: GameState, id: ObjectId, index: number) => `${obj(s, id).cardId}:mana:${index}`;
 
 function manaCostRefusal(s: GameState, id: ObjectId, parts: CostPart[], cond?: Json): string | null {
   const o = obj(s, id);
@@ -130,6 +134,11 @@ function manaCostRefusal(s: GameState, id: ObjectId, parts: CostPart[], cond?: J
     // 119.4: a player can pay life only up to their life total
     if ("payLife" in p && manaLifeCost(s, seat, id, p) > s.seats[seat].life) return `you can't pay ${manaLifeCost(s, seat, id, p)} life`;
     if ("payLife" in p && manaLifeCost(s, seat, id, p) > 0 && lifeLocked(s, seat)) return "your life total can't change (119.10)";
+    // engine 0.22.0: "Remove three +1/+1 counters from this creature" in a mana ability's cost (Runaway Steam-Kin)
+    if ("removeCounters" in p) {
+      const r = p.removeCounters as any;
+      if ((o.counters[r.kind] ?? 0) < (typeof r.amount === "number" ? r.amount : 1)) return `not enough ${r.kind} counters`;
+    }
   }
   return null;
 }
@@ -204,6 +213,8 @@ export function activateManaAbility(
   if (!m.options.length) return "it has no color of mana to make (903.4f: no commander, or no color chosen)";
   const why = manaCostRefusal(s0, id, m.parts, m.if);
   if (why) return why;
+  // 602.5b (engine 0.22.0): "Activate only once each turn"
+  if (m.limit && s0.turnMemory.activated.includes(manaLimitKey(s0, id, m.index))) return "only once each turn";
   // 602.5d (engine 0.19.0): "Activate only as an instant": only when its controller could cast an instant, so not
   // while a spell is being cast or an ability activated (601.2g) and not in the middle of resolving something
   if (m.instant && (s0.casting || s0.resolving || s0.pendingDecision?.kind !== "priority" || s0.pendingDecision.seat !== seat)) return "only as an instant (when you have priority)";
@@ -256,6 +267,20 @@ export function activateManaAbility(
     if ("untap" in p) s = setTapped(s, ev, id, false);
   }
   s = payFixedParts(s, ev, seat, id, m.parts);
+  // engine 0.22.0: counters removed from the source as the cost (122.1)
+  for (const p of m.parts) {
+    if (!("removeCounters" in p)) continue;
+    const r = p.removeCounters as any;
+    const now = obj(s, id);
+    const n = typeof r.amount === "number" ? r.amount : 1;
+    const left = (now.counters[r.kind] ?? 0) - n;
+    const counters = { ...now.counters };
+    if (left > 0) counters[r.kind] = left;
+    else delete counters[r.kind];
+    s = setObj(s, { ...now, counters });
+    ev.push({ type: "counters", object: id, kind: r.kind, amount: -n, total: Math.max(0, left) });
+  }
+  if (m.limit) s = { ...s, turnMemory: { ...s.turnMemory, activated: [...s.turnMemory.activated, manaLimitKey(s, id, m.index)] } };
   // Its own mana cost comes out of the pool (a Signet's {1}); generic is paid with {C} first, then WUBRG.
   const own = manaPart(m.parts);
   let paid: GameState["seats"][number]["pool"] | undefined;
@@ -312,6 +337,8 @@ export function castActions(s: GameState, seat: Seat): Action[] {
     const o = obj(s, id);
     if (o.zone !== "hand" && !(o.zone === "exile" && o.onAdventure)) for (const face of castableFaces(o.def)) tryCast(id, face);
     if (permissionFor(s, seat, id, "spell", true)) for (const face of castableFaces(o.def)) tryCast(id, face, "free");
+    // 118.9 (engine 0.22.0): "pay life equal to its mana value rather than pay its mana cost" (Bolas's Citadel)
+    if (permissionFor(s, seat, id, "spell", false, "payLife")) for (const face of castableFaces(o.def)) tryCast(id, face, "lifeInstead");
   }
   // 903.8: a player may cast a commander they own from the command zone.
   for (const id of s.zones.command) {
@@ -339,6 +366,9 @@ export function castRefusal(s: GameState, seat: Seat, id: ObjectId, face?: numbe
     // 702.34a flashback, 702.138a escape (engine 0.15.0): cast from your graveyard for that cost
     if (o.zone !== "graveyard" || o.owner !== seat) return `${via} casts a card from your graveyard`;
     if (!faceKeyword(o, fi, via) && !(via === "flashback" && grantedFlashback(s, id))) return `that card has no ${via}`;
+  } else if (via === "lifeInstead") {
+    // 118.9b (engine 0.22.0): only a permission that says so lets a spell be cast for life (Bolas's Citadel)
+    if (!permissionFor(s, seat, id, "spell", false, "payLife")) return "nothing lets you pay life rather than that card's mana cost";
   } else if (via === "free" && !namedAlt) {
     // 118.9: "without paying its mana cost", allowed by a permission for this card where it is (Omniscience)
     if (!permissionFor(s, seat, id, "spell", true)) return "nothing lets you cast that without paying its mana cost";
@@ -358,7 +388,7 @@ export function castRefusal(s: GameState, seat: Seat, id: ObjectId, face?: numbe
   // engine 0.21.0: 702.109a dash, 702.152a blitz (from your hand, like warp)
   if (via && (ALT_KEYWORDS as readonly string[]).includes(via) && !faceKeyword(o, fi, via)) return `that card has no ${via}`;
   if ((via === "warp" || via === "dash" || via === "blitz") && o.zone !== "hand") return `${via} casts a card from your hand`;
-  if (via && via !== "flashback" && via !== "escape" && via !== "overload" && !(ALT_KEYWORDS as readonly string[]).includes(via) && !(via === "free" && !namedAlt)) {
+  if (via && via !== "flashback" && via !== "escape" && via !== "overload" && via !== "lifeInstead" && !(ALT_KEYWORDS as readonly string[]).includes(via) && !(via === "free" && !namedAlt)) {
     const alt = costAbilities(o, fi).find((c) => c.name === via && c.alternative !== undefined);
     if (!alt) return `that card has no alternative cost "${via}"`;
     if (alt.if !== undefined && !test(s, { controller: seat, self: id, vars: {}, x: 0, castWith: [via] }, alt.if as Json)) return `you can't use "${via}" now`;
@@ -449,6 +479,10 @@ export function activateRefusal(s: GameState, seat: Seat, id: ObjectId, ability:
 const untappedFor = (s: GameState, seat: Seat, ctx: EvalCtx, select: Json) =>
   s.zones.battlefield.filter((id) => chars(s, id).controller === seat && !obj(s, id).status.tapped && matches(s, ctx, { o: id }, select));
 
+/** 602.2 (engine 0.22.0): the tapped permanents this player controls that fit an "untap a tapped ..." cost. */
+const tappedFor = (s: GameState, seat: Seat, ctx: EvalCtx, select: Json, self: ObjectId) =>
+  s.zones.battlefield.filter((id) => id !== self && chars(s, id).controller === seat && obj(s, id).status.tapped && matches(s, ctx, { o: id }, select));
+
 const crewCandidates = (s: GameState, seat: Seat, self: ObjectId) =>
   s.zones.battlefield.filter((id) => id !== self && chars(s, id).controller === seat && !obj(s, id).status.tapped && chars(s, id).types.includes("Creature"));
 
@@ -457,8 +491,10 @@ const crewCandidates = (s: GameState, seat: Seat, self: ObjectId) =>
 export function beginCast(s1: GameState, ev: GameEvent[], seat: Seat, id: ObjectId, face: number, via?: string, preset: Partial<CastInProgress> = {}): GameState {
   const o = obj(s1, id);
   // A cast by a permission uses it up for the turn ("once each turn"; rolled back with the cast).
-  const byPermission = via === "free" ? o.zone !== "stack" : o.zone !== "hand" && !(o.zone === "exile" && o.onAdventure) && !(o.zone === "command" && o.isCommander) && via !== "flashback" && via !== "escape";
-  const found = byPermission ? findPermission(s1, seat, id, "spell", via === "free") : null;
+  const byPermission = via === "free" || via === "lifeInstead" ? o.zone !== "stack" : o.zone !== "hand" && !(o.zone === "exile" && o.onAdventure) && !(o.zone === "command" && o.isCommander) && via !== "flashback" && via !== "escape";
+  const found = byPermission ? findPermission(s1, seat, id, "spell", via === "free", via === "lifeInstead" ? "payLife" : undefined) : null;
+  // 107.3b (engine 0.22.0): an alternative cost without X (life equal to its mana value) makes X 0
+  const pre: Partial<CastInProgress> = via === "lifeInstead" && preset.x === undefined ? { ...preset, x: 0 } : preset;
   const s0 = noteUse(s1, found?.key ?? null);
   // 601.2a: the card moves to the stack. Its upFace says which face is being cast (712.8f).
   const [s, spell] = moveObject({ ...s0, pendingDecision: null }, ev, id, "stack", {
@@ -466,7 +502,7 @@ export function beginCast(s1: GameState, ev: GameEvent[], seat: Seat, id: Object
     upFace: o.def.layout === "modal_dfc" ? face : 0,
     castInfo: { face, fromZone: o.zone, turn: s0.turn.number, ...(via ? { via } : {}), ...(s0.turn.activeSeat === seat && (s0.turn.step === "main1" || s0.turn.step === "main2") ? { mainPhase: true } : {}) },
   });
-  const casting: CastInProgress = { kind: "spell", object: spell, seat, cost: "", checkpoint: s1, face, targets: {}, divide: {}, ...(via ? { via } : {}), ...(found?.p.anyColor ? { anyColor: true } : {}), ...preset };
+  const casting: CastInProgress = { kind: "spell", object: spell, seat, cost: "", checkpoint: s1, face, targets: {}, divide: {}, ...(via ? { via } : {}), ...(found?.p.anyColor ? { anyColor: true } : {}), ...pre };
   return nextCastStep({ ...s, casting }, ev);
 }
 
@@ -868,6 +904,8 @@ function costPartsOf(s: GameState, c: CastInProgress, o: GameObject): CostPart[]
   if (c.via === "flashback" && !faceKeyword(o, f, "flashback")) base = costParts(o.def.faces[f].manaCost ?? "");
   else if (c.via === "flashback" || c.via === "escape") base = costParts(faceKeyword(o, f, c.via)?.cost as Json);
   else if (c.via === "overload" || (ALT_KEYWORDS as readonly string[]).includes(c.via ?? "")) base = costParts(faceKeyword(o, f, c.via!)?.cost as Json);
+  // 118.9 (engine 0.22.0): life equal to its mana value (202.3: X is 0 here, 107.3b), rather than its mana cost
+  else if (c.via === "lifeInstead") base = manaValue(o.def.faces[f].manaCost) > 0 ? [{ payLife: manaValue(o.def.faces[f].manaCost) }] : [];
   else if (c.via) base = costParts(costAbilities(o, f).find((a) => a.name === c.via)?.alternative as Json);
   else base = costParts(o.def.faces[f].manaCost ?? "");
   const extra: CostPart[] = [];
@@ -1031,6 +1069,12 @@ function costChoice(s: GameState, c: CastInProgress, parts: CostPart[]): Paramet
       const candidates = untappedFor(s, c.seat, castCtx(s, c), spec.select).filter((id) => !tapsSelf || id !== self);
       const n = typeof spec.count === "number" ? spec.count : 1;
       return { kind: "chooseObjects", purpose: "cost", prompt: `Choose ${n} untapped to tap`, candidates, min: n, max: n, default: { objects: candidates.slice(0, n) } };
+    }
+    if ("untapTapped" in p) {
+      const spec = p.untapTapped as any;
+      const candidates = tappedFor(s, c.seat, castCtx(s, c), spec.select, self);
+      const n = typeof spec.count === "number" ? spec.count : 1;
+      return { kind: "chooseObjects", purpose: "cost", prompt: `Choose ${n} tapped to untap`, candidates, min: n, max: n, default: { objects: candidates.slice(0, n) } };
     }
     for (const k of ["sacrifice", "discard", "exile", "returnToHand"] as const) {
       if (!(k in p)) continue;
@@ -1210,8 +1254,10 @@ function reservedForCost(s: GameState, c: CastInProgress): ObjectId[] {
 
 function paySources(s: GameState, c: CastInProgress): ManaSource[] {
   const o = obj(s, c.object);
-  const convoke = !o.ability && hasKeyword(s, o.id, "convoke");
-  const improvise = !o.ability && hasKeyword(s, o.id, "improvise");
+  // engine 0.22.0: "the next spell you cast this turn has improvise" (Archway of Innovation) counts while it is cast
+  const next = o.ability ? undefined : nextSpellFor(s, c.seat, o.id);
+  const convoke = !o.ability && (hasKeyword(s, o.id, "convoke") || next?.keyword === "convoke");
+  const improvise = !o.ability && (hasKeyword(s, o.id, "improvise") || next?.keyword === "improvise");
   const reserved = reservedForCost(s, c);
   const sources = manaSources(s, c.seat, convoke, reserved, c.object, improvise);
   // 702.66a (engine 0.16.0): delve: each card exiled from your graveyard while casting it pays for {1} (no colors)
@@ -1306,7 +1352,19 @@ export function completeCast(s0: GameState, ev: GameEvent[], plan: ReturnType<ty
     return { ...setObj(s, o), casting: null, pendingDecision: null };
   }
   // 601.2h: what was spent stays with the spell (adamant, "if {R} was spent to cast it"); 106.6: Cavern of Souls
-  const spentInfo = { ...(Object.keys(spent).length ? { spent } : {}), ...(paid.uncounterable ? { uncounterable: true } : {}) };
+  // 106.6 (engine 0.22.0): rider mana spent on it: counters its permanent will enter with (Opal Palace)
+  const riderCounters: RiderCounters[] = paid.riders.flatMap((r) => {
+    const c = (r.spend.rider as JsonObject | undefined)?.counters as JsonObject | undefined;
+    return c ? [{ kind: String(c.kind), amount: c.amount, controller: r.controller, source: r.source }] : [];
+  });
+  // engine 0.22.0: a waiting "next spell you cast this turn" effect is used up by this spell
+  const nextAt = c.kind === "spell" && !o.ability ? nextSpellIndex(s, c.seat, o.id) : -1;
+  const next = nextAt < 0 ? undefined : s.turnMemory.nextSpell![nextAt];
+  if (next) {
+    s = { ...s, turnMemory: { ...s.turnMemory, nextSpell: s.turnMemory.nextSpell!.filter((_, i) => i !== nextAt) } };
+    if (next.counters) riderCounters.push({ kind: next.counters.kind, amount: next.counters.amount, controller: next.seat, source: next.source });
+  }
+  const spentInfo = { ...(Object.keys(spent).length ? { spent } : {}), ...(paid.uncounterable || next?.uncounterable ? { uncounterable: true } : {}), ...(riderCounters.length ? { riderCounters } : {}) };
   if (!o.ability) o = { ...o, castInfo: { ...o.castInfo!, ...(c.modes ? { modes: c.modes } : {}), ...(c.kicked ? { kicked: true } : {}), ...(c.kicks ? { kicks: c.kicks } : {}), ...(c.gainsHaste ? { gainsHaste: true } : {}), ...(c.offspring ? { offspring: true } : {}), ...(c.gift !== undefined && c.gift !== null ? { gift: c.gift } : {}), ...(c.costChoice !== undefined ? { costChoice: c.costChoice } : {}), ...(c.x !== undefined ? { x: c.x } : {}), ...spentInfo } };
   s = { ...setObj(s, o), casting: null, pendingDecision: null };
   if (o.ability && (c.x !== undefined || c.modes)) {
@@ -1336,8 +1394,29 @@ export function completeCast(s0: GameState, ev: GameEvent[], plan: ReturnType<ty
       s = { ...s, gameMemory: { ...gm, commanderCasts: { ...gm.commanderCasts, [o.cardId]: commanderTax(s, o.cardId) + 1 } } };
     }
     ev.push({ type: "cast", seat: c.seat, object: o.id, face: o.castInfo?.face ?? 0, nth, ...(o.castInfo?.fromZone ? { from: o.castInfo.fromZone } : {}) });
+    // 106.6, 603.7a (engine 0.22.0): "When that mana is spent to cast ...": one trigger for each such mana spent (106.6a),
+    // controlled by the player who made the mana, waiting like any other triggered ability (603.3)
+    for (const r of paid.riders) {
+      const effect = (r.spend.rider as JsonObject | undefined)?.effect as Step[] | undefined;
+      if (!effect || !r.sourceDef || r.sourceCard === undefined) continue;
+      const t: PendingTrigger = { id: s.nextTimestamp, controller: r.controller, source: r.source, sourceCard: r.sourceCard, def: r.sourceDef, face: 0, index: -1, name: r.sourceDef.faces[0].name, trigger: { vars: { spell: [{ o: o.id }] }, moved: {}, effect } };
+      s = { ...s, nextTimestamp: s.nextTimestamp + 1, pendingTriggers: [...s.pendingTriggers, t] };
+    }
   }
   return s;
+}
+
+/**
+ * engine 0.22.0 (601.2, 611.2c): the first waiting "next spell you cast this turn" effect of this player's that this
+ * spell matches. It is used up as the spell becomes cast (601.2i); a cast that rolls back leaves it waiting.
+ */
+function nextSpellIndex(s: GameState, seat: Seat, spell: ObjectId): number {
+  return (s.turnMemory.nextSpell ?? []).findIndex((n) => n.seat === seat && (n.select === undefined || matches(s, { controller: seat, self: n.source, vars: {}, x: 0, castWith: [] }, { o: spell }, n.select)));
+}
+
+function nextSpellFor(s: GameState, seat: Seat, spell: ObjectId): NextSpell | undefined {
+  const i = nextSpellIndex(s, seat, spell);
+  return i < 0 ? undefined : s.turnMemory.nextSpell![i];
 }
 
 function payNonMana(s0: GameState, ev: GameEvent[], c: CastInProgress): GameState {
@@ -1361,6 +1440,10 @@ function payNonMana(s0: GameState, ev: GameEvent[], c: CastInProgress): GameStat
         s = setTapped(s, ev, id, true);
         note("paidTapped", id);
       }
+      chosen = [];
+    } else if ("untapTapped" in p) {
+      // 602.2 (engine 0.22.0): the chosen tapped permanents untap as the cost is paid
+      for (const id of chosen) s = setTapped(s, ev, id, false);
       chosen = [];
     } else if ("removeCounters" in p) {
       const r = p.removeCounters as any;

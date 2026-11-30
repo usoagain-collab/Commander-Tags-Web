@@ -50,7 +50,7 @@ import {
   targetSpecsFor,
 } from "./play";
 import { answerResolution, leaveStack, newResolution, runResolution, setCastProvider, setManaSourceProvider, setTargetProvider } from "./lang/run";
-import { test } from "./lang/eval";
+import { numberOf, test } from "./lang/eval";
 import { faceKeyword } from "./lang/abilities";
 import { flushTriggers } from "./triggers";
 import { answerOrder, placeNextTrigger } from "./trigger-stack";
@@ -800,7 +800,13 @@ function resolveTop(s0: GameState, ev: GameEvent[]): GameState {
     // haste" (and for blitz, "When this permanent is put into a graveyard from the battlefield, draw a card")
     const grant: Json[] | null = info?.gainsHaste || info?.via === "dash" ? [{ keyword: "haste" }] : info?.via === "blitz" ? [{ keyword: "haste" }, BLITZ_DRAW] : null;
     const haste = grant ? [{ controller: o.controller, source: top, sourceCard: o.cardId, name: info?.via === "dash" || info?.via === "blitz" ? info.via : "suspend", parts: [{ layer: "6" as const, op: "gainAbility", arg: grant }], vars: {}, until: "never" as const }] : [];
-    const moved = moveObject(s0, ev, top, "battlefield", { controller: o.controller, upFace: o.status.upFace, ...(haste.length ? { effects: haste } : {}) });
+    // 106.6, 614.1c (engine 0.22.0): "it enters with ... additional +1/+1 counters" from rider mana spent on it (Opal Palace)
+    const riderCounters: Record<string, number> = {};
+    for (const r of info?.riderCounters ?? []) {
+      const n = Math.max(0, numberOf(s0, { controller: r.controller, self: r.source, vars: { spell: [{ o: top }] }, x: 0, castWith: [] }, r.amount as Json));
+      if (n > 0) riderCounters[r.kind] = (riderCounters[r.kind] ?? 0) + n;
+    }
+    const moved = moveObject(s0, ev, top, "battlefield", { controller: o.controller, upFace: o.status.upFace, ...(haste.length ? { effects: haste } : {}), ...(Object.keys(riderCounters).length ? { counters: riderCounters } : {}) });
     let s = moved[0];
     const id = moved[1];
     // 303.4f: an Aura spell enters attached to the object it targeted.

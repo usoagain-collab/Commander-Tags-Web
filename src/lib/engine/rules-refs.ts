@@ -218,6 +218,21 @@ export const RULES = {
   liveRestriction: "611.2c",
   drawAndSpellLimits: "101.2",
   noEnterTriggers: "603.2",
+  // engine 0.22.0
+  payLifeRatherThanMana: "118.9",
+  payLifeXIsZero: "107.3b",
+  linkedExile: "607.2a",
+  manaRider: "106.6",
+  manaRiderTrigger: "106.6a",
+  commanderCasts: "903.8",
+  lifeLossReplaced: "119.3",
+  damageIsLifeLoss: "120.3a",
+  basePowerToughness: "208.4b",
+  manaAbilityOncePerTurn: "605.1a",
+  leavesWithoutDying: "700.4",
+  untapCost: "602.2",
+  nextSpellThisTurn: "611.2c",
+  graveyardPermission: "113.6b",
 } as const;
 
 export type RuleKey = keyof typeof RULES;

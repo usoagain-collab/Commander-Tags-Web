@@ -45,6 +45,8 @@ export type CostPart =
   | { tapCreatures: JsonObject }
   // 602.2, 701.26a: "Tap an untapped creature you control": { select, count? }, any of them, summoning sick or not
   | { tapUntapped: JsonObject }
+  // 602.2 (engine 0.22.0): "Untap a tapped creature you control" (Halo Fountain): { select, count? }
+  | { untapTapped: JsonObject }
   // engine 0.19.0: "Return two lands you control to their owner's hand" ({ object: self } or { select, count }),
   // "Mill a card" (a number), "Put a -1/-1 counter on this creature" ({ kind, amount? }, on itself)
   | { returnToHand: JsonObject }
@@ -92,7 +94,18 @@ export type ManaAbility = {
   spend?: JsonObject;
   /** engine 0.19.0 (602.5d): "Activate only as an instant": only while its controller has priority, not mid-payment. */
   instant?: boolean;
+  /**
+   * 106.6 (engine 0.22.0): its mana can be spent on anything, but spent to cast a spell matching `spells` it does more:
+   * `effect` is a triggered ability that triggers when that mana is spent (603.7a), `counters` the counters that spell's
+   * permanent enters with (614.1c) (Path of Ancestry, Opal Palace).
+   */
+  rider?: JsonObject;
+  /** 602.5b (engine 0.22.0): "Activate only once each turn" (Vivi Ornitier). */
+  limit?: "oncePerTurn";
 };
+
+/** 106.6: how a mana ability's mana may be spent: its restriction, or (engine 0.22.0) anything, with a rider. */
+export const spendOf = (m: ManaAbility): JsonObject | undefined => m.spend ?? (m.rider ? { any: true, rider: m.rider } : undefined);
 
 /** Mana abilities from an object's abilities after layers (`chars(s, id).abilities`) and its land types (305.6). */
 export function manaAbilitiesOf(abilities: AbilityInstance[], subtypes: string[], read?: ManaReader, zone = "battlefield"): ManaAbility[] {
@@ -111,6 +124,8 @@ export function manaAbilitiesOf(abilities: AbilityInstance[], subtypes: string[]
       ...(a.ability.if !== undefined ? { if: a.ability.if } : {}),
       ...(a.ability.spend !== undefined ? { spend: a.ability.spend as JsonObject } : {}),
       ...(a.ability.instant === true ? { instant: true } : {}),
+      ...(a.ability.rider !== undefined ? { rider: a.ability.rider as JsonObject } : {}),
+      ...(a.ability.limit === "oncePerTurn" ? { limit: "oncePerTurn" as const } : {}),
     });
   }
   return out;

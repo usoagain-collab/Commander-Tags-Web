@@ -291,6 +291,8 @@ function matchEvent(now: GameState, sx: GameState, ctx: EvalCtx, when: JsonObjec
       if (e.type !== "zoneChange") return null;
       if (w.from !== undefined && w.from !== e.from) return null;
       if (w.to !== undefined && w.to !== e.to) return null;
+      // 700.4 (engine 0.22.0): "without dying": any destination but this one
+      if (w.notTo !== undefined && w.notTo === e.to) return null;
       const id = e.from === "battlefield" ? e.oldId : e.newId;
       const where = e.from === "battlefield" ? sx : now;
       if (!objectIs(where, ctx, id, w.object)) return null;

@@ -100,6 +100,8 @@ export type CastInfo = {
   spent?: Partial<ManaPool>;
   /** Mana with "that spell can't be countered" was spent on it (106.6). */
   uncounterable?: boolean;
+  /** 106.6 (engine 0.22.0): counters its permanent enters with, from rider mana spent on it. */
+  riderCounters?: RiderCounters[];
 };
 
 /** An activated or loyalty ability on the stack (602.2a). It isn't a card; it ceases to exist when it leaves. */
@@ -210,6 +212,9 @@ export type Characteristics = {
   abilities: AbilityInstance[];
   /** 205.3m: it has every creature type (changeling, Omo's everything counter). */
   allCreatureTypes?: boolean;
+  /** 208.4b (engine 0.22.0): base power and toughness: after layers 7a and 7b, before counters and other changes. */
+  basePower?: number | null;
+  baseToughness?: number | null;
 };
 
 /**
@@ -268,7 +273,18 @@ export type PlayerState = {
  * ("the chosen type" is written in): `spells` and `abilities` select what it can pay for (a spell, or an
  * activated ability's source); `uncounterable`: a spell it was spent on can't be countered (Cavern of Souls).
  */
-export type RestrictedMana = { mana: ManaType; source: ObjectId; controller: Seat; spend: { spells?: JsonObject; abilities?: JsonObject; uncounterable?: boolean } };
+export type RestrictedMana = {
+  mana: ManaType;
+  source: ObjectId;
+  controller: Seat;
+  spend: { spells?: JsonObject; abilities?: JsonObject; uncounterable?: boolean; any?: boolean; rider?: JsonObject };
+  /** 106.6 (engine 0.22.0): the source's card, for a rider's trigger after the source is gone (603.7d). */
+  sourceCard?: CardInstanceId;
+  sourceDef?: CardDef;
+};
+
+/** 106.6, 614.1c (engine 0.22.0): counters a spell's permanent enters with because rider mana was spent on it (Opal Palace). */
+export type RiderCounters = { kind: string; amount: Json; controller: Seat; source: ObjectId };
 
 export type Step =
   | "untap"
@@ -375,9 +391,14 @@ export type TurnMemory = {
   tokensCreated?: Record<Seat, number>;
   /** Permanents that entered the battlefield this turn (they keep their id while they stay). */
   entered?: ObjectId[];
+  /** engine 0.22.0: "the next spell you cast this turn ...": waiting until a matching spell of that player's is cast. */
+  nextSpell?: NextSpell[];
   /** engine 0.21.0: lands that entered the battlefield under each player's control this turn (305.1, 110.2). */
   landsEntered?: Record<Seat, number>;
 };
+
+/** engine 0.22.0: one "next spell you cast this turn" effect (select read from the source's point of view). */
+export type NextSpell = { seat: Seat; source: ObjectId; select?: Json; uncounterable?: true; keyword?: "improvise" | "convoke"; counters?: { kind: string; amount: number } };
 
 export type GameMemory = {
   /** 903.8: times each commander card has been cast from the command zone (the tax is {2} for each). */
@@ -477,6 +498,8 @@ export type MoveOptions = {
   effects?: Omit<ContinuousEffect, "id" | "timestamp" | "objects">[];
   /** 614.12, 607.2d: what was chosen as it enters ("choose a creature type"); the new object keeps it. */
   chosen?: ChosenValues;
+  /** 607.2a (engine 0.22.0): a replacement's moveTo with `link` notes the new object on this source under this name. */
+  linkTo?: { source: ObjectId; name: string };
 };
 
 /**
@@ -489,6 +512,8 @@ export type ProposedEvent =
   | { kind: "draw"; seat: Seat }
   | { kind: "damage"; source: ObjectId; to: Ref; amount: number; combat: boolean }
   | { kind: "gainLife"; seat: Seat; amount: number }
+  // engine 0.22.0 (119.3, 120.3a): a player losing life from an effect or from damage (paying life is a cost, 119.4, not this)
+  | { kind: "loseLife"; seat: Seat; amount: number }
   | { kind: "counters"; on: Ref; counter: string; amount: number }
   // engine 0.16.0: `def` is the token being made; `extra` holds other tokens a replacement adds to the same event
   // ("those tokens plus that many 1/1 Squirrels", 614.1a), each group with its own count

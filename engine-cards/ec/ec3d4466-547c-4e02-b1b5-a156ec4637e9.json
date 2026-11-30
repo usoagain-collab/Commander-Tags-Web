@@ -1,0 +1,67 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "ec3d4466-547c-4e02-b1b5-a156ec4637e9",
+  "name": "Chrome Mox",
+  "oracleHash": "f0a67c470c34d708",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": "self"
+          },
+          "effect": [
+            {
+              "may": {
+                "prompt": "Exile a nonartifact, nonland card from your hand (imprint)?",
+                "do": [
+                  {
+                    "choose": {
+                      "select": {
+                        "zone": "hand",
+                        "owner": "you",
+                        "not": {
+                          "type": [
+                            "artifact",
+                            "land"
+                          ]
+                        }
+                      },
+                      "count": 1,
+                      "prompt": "Choose a card to imprint",
+                      "as": "pick"
+                    }
+                  },
+                  {
+                    "exile": {
+                      "objects": "$pick",
+                      "as": "imprinted"
+                    }
+                  },
+                  {
+                    "link": {
+                      "name": "imprint",
+                      "objects": "$imprinted"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "mana",
+          "cost": "tap",
+          "add": {
+            "colorsAmong": {
+              "linked": "imprint",
+              "zone": "exile"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
