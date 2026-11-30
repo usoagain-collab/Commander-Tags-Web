@@ -1,0 +1,115 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "3c7ea603-c985-4107-806b-a467b5fcca36",
+  "name": "Scholar of New Horizons",
+  "oracleHash": "447863cac81f4d2c",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "replacement",
+          "self": true,
+          "replaces": {
+            "event": "enters",
+            "object": "self"
+          },
+          "with": {
+            "enterWithCounters": {
+              "kind": "+1/+1",
+              "amount": 1
+            }
+          }
+        },
+        {
+          "kind": "activated",
+          "cost": [
+            "tap",
+            {
+              "removeCounters": {
+                "kind": "any",
+                "amount": 1,
+                "from": {
+                  "controller": "you"
+                }
+              }
+            }
+          ],
+          "effect": [
+            {
+              "search": {
+                "player": "you",
+                "select": {
+                  "kind": "card",
+                  "subtype": "Plains"
+                },
+                "max": 1,
+                "reveal": true,
+                "as": "found"
+              }
+            },
+            {
+              "if": {
+                "anyPlayer": {
+                  "players": "opponents",
+                  "as": "q",
+                  "if": {
+                    "compare": [
+                      {
+                        "count": {
+                          "type": "land",
+                          "controller": "$q"
+                        }
+                      },
+                      ">",
+                      {
+                        "count": {
+                          "type": "land",
+                          "controller": "you"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "then": [
+                {
+                  "may": {
+                    "prompt": "Put that card onto the battlefield tapped?",
+                    "do": [
+                      {
+                        "move": {
+                          "objects": "$found",
+                          "to": "battlefield",
+                          "tapped": true
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "if": {
+                "exists": {
+                  "is": "$found",
+                  "zone": "library"
+                }
+              },
+              "then": [
+                {
+                  "move": {
+                    "objects": "$found",
+                    "to": "hand"
+                  }
+                }
+              ]
+            },
+            {
+              "shuffle": "you"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

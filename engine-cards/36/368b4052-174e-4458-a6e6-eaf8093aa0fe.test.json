@@ -1,0 +1,189 @@
+{
+  "card": "368b4052-174e-4458-a6e6-eaf8093aa0fe",
+  "name": "Goblin Chieftain",
+  "tests": [
+    {
+      "name": "Goblin Chieftain: your other Goblin (Goblin Raider) is 3/3 with haste; Chieftain itself stays 2/2, Grizzly Bears and the opponent's Goblin Raider get nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Goblin Chieftain",
+              "Goblin Raider",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Goblin Raider"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Goblin Raider@0",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "keywords": "Goblin Raider@0",
+          "has": [
+            "haste"
+          ]
+        },
+        {
+          "chars": "Goblin Chieftain",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "keywords": "Goblin Chieftain",
+          "has": [
+            "haste"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "haste"
+          ]
+        },
+        {
+          "chars": "Goblin Raider@1",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "keywords": "Goblin Raider@1",
+          "lacks": [
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Goblin Chieftain cast this turn attacks (haste) with a summoning-sick Goblin Raider (given haste, 3/3): 5 damage",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Goblin Chieftain"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              {
+                "card": "Goblin Raider",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Goblin Chieftain"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Goblin Chieftain": "player:1",
+            "Goblin Raider": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Goblin Chieftain's bonus ends when it leaves: Lightning Bolt kills it, Goblin Raider is 2/2 again",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Goblin Chieftain",
+              "Goblin Raider"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Goblin Raider",
+              "power": 3,
+              "toughness": 3
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Goblin Chieftain"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Goblin Chieftain"
+          ]
+        },
+        {
+          "chars": "Goblin Raider",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "keywords": "Goblin Raider",
+          "lacks": [
+            "haste"
+          ]
+        }
+      ]
+    }
+  ]
+}

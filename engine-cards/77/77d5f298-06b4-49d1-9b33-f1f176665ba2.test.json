@@ -1,0 +1,237 @@
+{
+  "card": "77d5f298-06b4-49d1-9b33-f1f176665ba2",
+  "name": "Transpose",
+  "tests": [
+    {
+      "name": "Transpose from hand: draw, discard Grizzly Bears, lose 1 life, a 0/1 black Wizard; Transpose is exiled (rebound)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Transpose",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Transpose"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        },
+        {
+          "life": [
+            39,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Wizard"
+          ],
+          "count": 4
+        },
+        {
+          "chars": "Wizard",
+          "power": 0,
+          "toughness": 1,
+          "colors": [
+            "B"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Transpose"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Transpose's Wizard token deals 1 damage to each opponent when you cast a noncreature spell (Quick Thought)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Transpose",
+              "Grizzly Bears",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Transpose"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            39,
+            39,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Transpose rebound: cast free from exile at your next upkeep, no second Wizard, then it goes to the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Transpose"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Transpose"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "handSize": 0
+            },
+            {
+              "life": [
+                39,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "draw"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Wizard"
+          ],
+          "count": 4
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Transpose",
+            "Island"
+          ],
+          "count": 3
+        },
+        {
+          "zone": "exile",
+          "lacks": [
+            "Transpose"
+          ]
+        },
+        {
+          "life": [
+            38,
+            39
+          ]
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    }
+  ]
+}

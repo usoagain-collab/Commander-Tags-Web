@@ -1,0 +1,190 @@
+{
+  "card": "7c4b2203-a937-4d91-8e39-2283fe686b45",
+  "name": "Urabrask's Forge",
+  "tests": [
+    {
+      "name": "Urabrask's Forge: beginning of combat puts an oil counter on it and makes a 1/1 red Phyrexian Horror with trample and haste; it attacks for 1 and is sacrificed at the end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Urabrask's Forge"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Urabrask's Forge",
+              "kind": "oil",
+              "is": 1
+            },
+            {
+              "chars": "Phyrexian Horror",
+              "power": 1,
+              "toughness": 1,
+              "types": [
+                "Creature"
+              ],
+              "subtypes": [
+                "Phyrexian",
+                "Horror"
+              ],
+              "colors": [
+                "R"
+              ]
+            },
+            {
+              "keywords": "Phyrexian Horror",
+              "has": [
+                "trample",
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Phyrexian Horror": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1,
+          "has": [
+            "Urabrask's Forge"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Urabrask's Forge with 2 oil counters: the third counter makes a 3/1 Phyrexian Horror",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Urabrask's Forge",
+                "counters": {
+                  "oil": 2
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Urabrask's Forge",
+          "kind": "oil",
+          "is": 3
+        },
+        {
+          "chars": "Phyrexian Horror",
+          "power": 3,
+          "toughness": 1
+        }
+      ]
+    },
+    {
+      "name": "Urabrask's Forge: nothing at the beginning of combat on an opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Urabrask's Forge"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Urabrask's Forge",
+          "kind": "oil",
+          "is": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

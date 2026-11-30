@@ -1,0 +1,205 @@
+{
+  "card": "c6bb3a58-131a-4d7b-8c07-173a7de23b06",
+  "name": "Ghirapur Orrery",
+  "tests": [
+    {
+      "name": "Ghirapur Orrery: you may play two lands this turn, not three",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "battlefield": [
+              "Ghirapur Orrery"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "play": "Forest"
+        },
+        {
+          "refused": {
+            "play": "Forest"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Ghirapur Orrery: an opponent may play an additional land too",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ghirapur Orrery"
+            ]
+          },
+          {
+            "hand": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "play": "Forest"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 2
+        },
+        {
+          "handSize": 0,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Ghirapur Orrery: you have no cards in hand at your upkeep, so you draw three",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ghirapur Orrery"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 3,
+          "seat": 0
+        },
+        {
+          "librarySize": 7,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Ghirapur Orrery: an opponent with an empty hand draws three at their upkeep",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ghirapur Orrery"
+            ],
+            "hand": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 3,
+          "seat": 1
+        },
+        {
+          "handSize": 1,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Ghirapur Orrery: a card in hand at your upkeep means no draw",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ghirapur Orrery"
+            ],
+            "hand": [
+              "Forest"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 1,
+          "seat": 0
+        }
+      ]
+    }
+  ]
+}

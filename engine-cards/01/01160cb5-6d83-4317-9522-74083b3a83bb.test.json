@@ -1,0 +1,303 @@
+{
+  "card": "01160cb5-6d83-4317-9522-74083b3a83bb",
+  "name": "Eldrazi Confluence",
+  "tests": [
+    {
+      "name": "Eldrazi Confluence: three Eldrazi Scion tokens, each sacrifices itself for {C}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Eldrazi Confluence"
+            ],
+            "battlefield": [
+              "Sol Ring",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Eldrazi Confluence"
+        },
+        {
+          "modes": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Eldrazi Scion"
+              ],
+              "count": 6
+            },
+            {
+              "chars": "Eldrazi Scion",
+              "power": 1,
+              "toughness": 1,
+              "colors": []
+            }
+          ]
+        },
+        {
+          "mana": "Eldrazi Scion",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "name": "Eldrazi Confluence +3/-3 twice on Big Colossus (13/1) and flickers the opponent's Grizzly Bears (with a +1/+1 counter): it returns tapped, as a new object, under its owner",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Eldrazi Confluence"
+            ],
+            "battlefield": [
+              "Sol Ring",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Eldrazi Confluence"
+        },
+        {
+          "modes": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "targets": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "targets": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Big Colossus",
+          "power": 13,
+          "toughness": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears",
+            "Big Colossus"
+          ],
+          "count": 2
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": true
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "chars": "Grizzly Bears",
+          "controller": 1
+        }
+      ]
+    },
+    {
+      "name": "Eldrazi Confluence +3/-3 three times kills Hill Giant; the flicker mode can't target a land",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Eldrazi Confluence"
+            ],
+            "battlefield": [
+              "Sol Ring",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Eldrazi Confluence"
+        },
+        {
+          "modes": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Eldrazi Confluence's flicker mode offers nonland permanents only; {C}{C} can't be paid with four Islands",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Eldrazi Confluence"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Eldrazi Confluence"
+        },
+        {
+          "modes": [
+            1,
+            2,
+            2
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket"
+              ],
+              "notChoices": [
+                "Forest",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Eldrazi Confluence"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    }
+  ]
+}

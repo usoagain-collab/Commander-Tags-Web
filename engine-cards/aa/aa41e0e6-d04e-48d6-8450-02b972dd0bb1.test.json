@@ -1,0 +1,233 @@
+{
+  "card": "aa41e0e6-d04e-48d6-8450-02b972dd0bb1",
+  "name": "Mnemonic Betrayal",
+  "tests": [
+    {
+      "name": "Mnemonic Betrayal exiles the opponent's graveyard (not yours) and exiles itself; you cast their Grizzly Bears with Islands",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mnemonic Betrayal"
+            ],
+            "graveyard": [
+              "Savannah Lions"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Swamp",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mnemonic Betrayal"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Grizzly Bears",
+                "Hill Giant",
+                "Mnemonic Betrayal"
+              ]
+            },
+            {
+              "zone": "graveyard",
+              "seat": 1,
+              "count": 0
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Savannah Lions"
+              ],
+              "count": 1
+            }
+          ]
+        },
+        {
+          "cast": "Grizzly Bears@1"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "controller": 0
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant",
+            "Mnemonic Betrayal"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mnemonic Betrayal: at the next end step the uncast Hill Giant returns to its owner's graveyard; the cast Grizzly Bears stays",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mnemonic Betrayal"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Swamp",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mnemonic Betrayal"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Grizzly Bears@1"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Mnemonic Betrayal"
+          ],
+          "lacks": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mnemonic Betrayal: the opponent's Quick Thought is castable from exile this turn; uncast, it returns to their graveyard at the end step",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mnemonic Betrayal"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Swamp"
+            ]
+          },
+          {
+            "graveyard": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mnemonic Betrayal"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Quick Thought"
+              },
+              "is": true
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 1,
+              "has": [
+                "Quick Thought"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "lacks": [
+            "Quick Thought"
+          ]
+        }
+      ]
+    }
+  ]
+}

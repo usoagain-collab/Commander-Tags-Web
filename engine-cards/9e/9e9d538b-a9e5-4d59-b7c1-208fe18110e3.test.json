@@ -1,0 +1,281 @@
+{
+  "card": "9e9d538b-a9e5-4d59-b7c1-208fe18110e3",
+  "name": "Siege-Gang Lieutenant",
+  "tests": [
+    {
+      "name": "Siege-Gang Lieutenant with your commander out: two 1/1 Goblins with haste at beginning of combat; one attacks",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Siege-Gang Lieutenant",
+              {
+                "card": "Ancient Dragon",
+                "commander": true,
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "count": 4
+            },
+            {
+              "keywords": "Goblin",
+              "has": [
+                "haste"
+              ]
+            },
+            {
+              "chars": "Goblin",
+              "power": 1,
+              "toughness": 1,
+              "colors": [
+                "R"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Goblin": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Siege-Gang Lieutenant without a commander: no Goblins",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Siege-Gang Lieutenant",
+              "Ancient Dragon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Siege-Gang Lieutenant: a commander in the command zone isn't controlled, no Goblins",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Siege-Gang Lieutenant"
+            ],
+            "command": [
+              "Ancient Dragon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Siege-Gang Lieutenant: {2}, sacrifice a Goblin (Goblin Raider, not Grizzly Bears): 1 damage to the opponent",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Siege-Gang Lieutenant",
+              "Goblin Raider",
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Siege-Gang Lieutenant",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Goblin Raider",
+                "Siege-Gang Lieutenant"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Goblin Raider"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Goblin Raider"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Siege-Gang Lieutenant's ping can't be paid without {2}: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Siege-Gang Lieutenant",
+              "Goblin Raider"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Siege-Gang Lieutenant",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "choose": [
+            "Goblin Raider"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Goblin Raider"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

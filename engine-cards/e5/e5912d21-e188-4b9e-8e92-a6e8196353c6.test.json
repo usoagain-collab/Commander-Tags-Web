@@ -1,0 +1,193 @@
+{
+  "card": "e5912d21-e188-4b9e-8e92-a6e8196353c6",
+  "name": "Mogis, God of Slaughter",
+  "tests": [
+    {
+      "name": "Mogis alone (devotion 2): not a creature, indestructible",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mogis, God of Slaughter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Mogis, God of Slaughter",
+          "types": [
+            "Enchantment"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "keywords": "Mogis, God of Slaughter",
+          "has": [
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mogis with devotion 7 to black and red is a 7/5 creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mogis, God of Slaughter",
+              "Dusk Imp",
+              "Zombie Thrall",
+              "Goblin Raider",
+              "Ancient Dragon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Mogis, God of Slaughter",
+          "types": [
+            "Enchantment",
+            "Creature"
+          ],
+          "power": 7,
+          "toughness": 5
+        }
+      ]
+    },
+    {
+      "name": "Mogis: the opponent doesn't sacrifice at their upkeep and takes 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mogis, God of Slaughter"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "payOrNot"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 1,
+                "step": "upkeep"
+              }
+            },
+            {
+              "decision": "payOrNot",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mogis: the opponent sacrifices Grizzly Bears instead of taking 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mogis, God of Slaughter"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "payOrNot"
+          }
+        },
+        {
+          "pay": "auto"
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mogis: an opponent with no creature takes 2 at their upkeep",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mogis, God of Slaughter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    }
+  ]
+}

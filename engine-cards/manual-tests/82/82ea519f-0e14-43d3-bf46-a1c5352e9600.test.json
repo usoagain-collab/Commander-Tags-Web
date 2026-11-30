@@ -1,0 +1,254 @@
+{
+  "card": "82ea519f-0e14-43d3-bf46-a1c5352e9600",
+  "name": "The Jolly Balloon Man",
+  "tests": [
+    {
+      "name": "The Jolly Balloon Man: {1}, {T} copies Hill Giant (not itself or the opponent's Grizzly Bears); the token is sacrificed at the next end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Jolly Balloon Man",
+              "Hill Giant",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Jolly Balloon Man",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "The Jolly Balloon Man",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "event": "tokenCreated",
+              "times": 1
+            },
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "count": 4
+            },
+            {
+              "tapped": "The Jolly Balloon Man"
+            },
+            {
+              "tapped": "Mountain"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "The Jolly Balloon Man"
+          ],
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "The Jolly Balloon Man (haste, so its {T} works the turn it arrives): the Balloon copy of a summoning-sick Hill Giant is a 1/1 with haste and flying, attacks for 1 and the opponent's Grizzly Bears can't block it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "The Jolly Balloon Man",
+                "sick": true
+              },
+              {
+                "card": "Hill Giant",
+                "sick": true
+              },
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Jolly Balloon Man",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "step": "declareBlockers"
+              }
+            },
+            {
+              "decision": "priority"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Jolly Balloon Man: activate only as a sorcery, refused on the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Jolly Balloon Man",
+              "Hill Giant",
+              "Mountain"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "The Jolly Balloon Man",
+            "ability": 0,
+            "seat": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "tapped": "The Jolly Balloon Man",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "The Jolly Balloon Man: tapped, the ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "The Jolly Balloon Man",
+                "tapped": true
+              },
+              "Hill Giant",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "The Jolly Balloon Man",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3
+        }
+      ]
+    }
+  ]
+}

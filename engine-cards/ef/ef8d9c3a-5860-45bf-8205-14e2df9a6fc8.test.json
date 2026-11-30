@@ -1,0 +1,263 @@
+{
+  "card": "ef8d9c3a-5860-45bf-8205-14e2df9a6fc8",
+  "name": "Nulldrifter",
+  "tests": [
+    {
+      "name": "Nulldrifter cast for {7}: the cast trigger draws two before it resolves; a 4/4 flier",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Nulldrifter"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Nulldrifter"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "handSize": 2
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Nulldrifter"
+          ]
+        },
+        {
+          "chars": "Nulldrifter",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "keywords": "Nulldrifter",
+          "has": [
+            "flying",
+            "annihilator"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Nulldrifter evoked for {2}{U}: draws two, enters, is sacrificed",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Nulldrifter"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Nulldrifter",
+          "via": "evoke"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "handSize": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Nulldrifter"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Nulldrifter"
+          ]
+        },
+        {
+          "handSize": 2
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Nulldrifter's evoke can't be paid with two Islands: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Nulldrifter"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Nulldrifter",
+          "via": "evoke"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Nulldrifter"
+          ]
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Nulldrifter's annihilator 1: the defending player sacrifices one permanent of their choice",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nulldrifter"
+            ]
+          },
+          {
+            "battlefield": [
+              "Plains",
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Nulldrifter": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Plains"
+          ],
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

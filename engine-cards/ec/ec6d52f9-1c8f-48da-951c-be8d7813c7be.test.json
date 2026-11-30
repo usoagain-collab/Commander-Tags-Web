@@ -1,0 +1,221 @@
+{
+  "card": "ec6d52f9-1c8f-48da-951c-be8d7813c7be",
+  "name": "Harvest Season",
+  "tests": [
+    {
+      "name": "Harvest Season with two tapped creatures: two basic lands onto the battlefield tapped (the untapped Savannah Lions and the opponent's tapped creature don't count)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Harvest Season"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island",
+              "Island",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              },
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              },
+              "Savannah Lions"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Plains",
+              "Swamp",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Big Colossus",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Harvest Season"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Plains",
+                "Swamp",
+                "Mountain"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "refused": {
+            "choose": [
+              "Plains",
+              "Swamp",
+              "Mountain"
+            ]
+          }
+        },
+        {
+          "choose": [
+            "Plains",
+            "Swamp"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Plains",
+            "Swamp"
+          ],
+          "count": 8
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "tapped": "Swamp"
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Harvest Season"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Harvest Season with no tapped creatures finds nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Harvest Season"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Plains",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Harvest Season"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "choose": [
+              "Plains"
+            ]
+          }
+        },
+        {
+          "choose": []
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Harvest Season"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Harvest Season: up to X, one Forest is fine",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Harvest Season"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island",
+              "Island",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              },
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              }
+            ],
+            "library": [
+              "Forest",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Harvest Season"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 6
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    }
+  ]
+}
