@@ -258,6 +258,30 @@ export async function loadScanner(progress: Progress, stage: Stage = () => {}): 
     return { quad, present: out.present.data[0] };
   }
 
+  // The corner finder was trained on upright phone frames (taller than wide), stretched to 2:3. A computer's webcam
+  // gives a wide 16:9 frame, which stretched to 2:3 squeezes the card to a third of its width, so the finder misses
+  // it and the recognizer sees junk. For wide frames look at an unstretched 2:3 box instead: the middle of the frame
+  // at full height (where people hold the card), and the whole width with black above and below; keep the surer one.
+  // The box that last found a card is tried first, and the other only when it finds none, so a card held still costs
+  // one pass here instead of two (it matters without a graphics card, where every pass blocks the page).
+  let wideFirst = false;
+  async function firstLook(src: CanvasImageSource, w: number, h: number) {
+    if (w * 3 <= h * 2 * 1.15) return findCorners(src, w, h, { x: 0, y: 0, w, h });
+    const boxes = [
+      { x: (w - (h * 2) / 3) / 2, y: 0, w: (h * 2) / 3, h },
+      { x: 0, y: (h - w * 1.5) / 2, w, h: w * 1.5 },
+    ];
+    const order = wideFirst ? [1, 0] : [0, 1];
+    const a = await findCorners(src, w, h, boxes[order[0]]);
+    if (a.present > 0) return a;
+    const b = await findCorners(src, w, h, boxes[order[1]]);
+    if (b.present > a.present) {
+      wideFirst = order[1] === 1;
+      return b;
+    }
+    return a;
+  }
+
   // flatten the card to 224 × 308: first shrink its area so the card is about 270 px wide (no skipped pixels), then warp
   function flatten(src: CanvasImageSource, w: number, h: number, quad: Pt[]): ImageData {
     const xs = quad.map((p) => p[0]);
@@ -302,7 +326,7 @@ export async function loadScanner(progress: Progress, stage: Stage = () => {}): 
     backend: gpu ? "webgpu" : "wasm",
     async frame(src, w, h) {
       const t0 = performance.now();
-      const first = await findCorners(src, w, h, { x: 0, y: 0, w, h });
+      const first = await firstLook(src, w, h);
       let quad = first.quad;
       let present = first.present;
       if (present > -2) {

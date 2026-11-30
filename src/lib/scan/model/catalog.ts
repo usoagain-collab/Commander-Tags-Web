@@ -16,6 +16,20 @@ export interface Catalog {
   oracleIds: Uint8Array; // 16 bytes per card
   names: string[]; // per card
   prints: string[]; // per row: "set|number|lang"
+  skip?: Uint8Array; // 1 = never a match (Art Series cards), from artSeriesRows
+}
+
+// Art Series cards ("a" + the parent set's code: AMH2, ALTC, AWOE…) are art cards, not playable cards, and many have
+// Scryfall's "Reverse face not yet available" placeholder as a picture, which a blurry or odd camera frame can
+// resemble. They're never what someone scans into a deck or collection.
+export function artSeriesRows(prints: string[]): Uint8Array {
+  const sets = new Set(prints.map((p) => p.split("|")[0]));
+  const out = new Uint8Array(prints.length);
+  prints.forEach((p, r) => {
+    const set = p.split("|")[0];
+    if (set.length >= 4 && set[0] === "a" && sets.has(set.slice(1))) out[r] = 1;
+  });
+  return out;
 }
 
 interface Section {
@@ -66,6 +80,7 @@ export function readCatalog(buf: ArrayBuffer): Catalog {
     oracleIds: new Uint8Array(buf, o.at, o.bytes),
     names: header.names,
     prints: header.prints,
+    skip: artSeriesRows(header.prints),
   };
 }
 
@@ -111,9 +126,13 @@ export function printingAt(cat: Catalog, row: number, score = 0): CatalogPrintin
 
 // Similarity of a fingerprint (length 1) to every printing. About 15 million multiply-adds; 10-30 ms on a phone.
 export function similarities(cat: Catalog, q: Float32Array): Float32Array {
-  const { rows, dim, vectors, scales } = cat;
+  const { rows, dim, vectors, scales, skip } = cat;
   const out = new Float32Array(rows);
   for (let r = 0, o = 0; r < rows; r++, o += dim) {
+    if (skip?.[r]) {
+      out[r] = -Infinity;
+      continue;
+    }
     let s = 0;
     for (let d = 0; d < dim; d++) s += q[d] * vectors[o + d];
     out[r] = s * scales[r];
@@ -164,7 +183,7 @@ export function topArtworks(cat: Catalog, sims: Float32Array, k = 6, look = 400)
 // Every printing of one artwork, best first (also the ones outside the top rows).
 export function printingsOfArt(cat: Catalog, art: number, sims: Float32Array): number[] {
   const rows: number[] = [];
-  for (let r = 0; r < cat.rows; r++) if (cat.art[r] === art) rows.push(r);
+  for (let r = 0; r < cat.rows; r++) if (cat.art[r] === art && !cat.skip?.[r]) rows.push(r);
   return rows.sort((a, b) => sims[b] - sims[a]);
 }
 
