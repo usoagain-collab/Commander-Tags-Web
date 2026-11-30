@@ -31,7 +31,10 @@ const sorceryTime = (s: GameState, seat: Seat) => s.turn.activeSeat === seat && 
 export function canTapForCost(s: GameState, id: ObjectId): boolean {
   const o = obj(s, id);
   if (!chars(s, id).types.includes("Creature")) return true;
-  return !o.summoningSick || hasKeyword(s, id, "haste");
+  if (!o.summoningSick || hasKeyword(s, id, "haste")) return true;
+  // engine 0.20.0, 302.6: "You may activate abilities of creatures you control as though those creatures had haste"
+  // (Thousand-Year Elixir): rule hasteForAbilities: <selector>, read from the rule's controller's point of view
+  return rulesInForce(s).some((r) => r.rule.hasteForAbilities !== undefined && matches(s, { controller: r.controller, self: r.source, vars: {}, x: 0, castWith: [] }, { o: id }, r.rule.hasteForAbilities));
 }
 
 /** Auto-pay may use a mana ability whose cost is {T}, or {T} plus mana from the pool (a Signet's "{1}, {T}"). */
@@ -373,6 +376,17 @@ export function castRefusal(s: GameState, seat: Seat, id: ObjectId, face?: numbe
     if (!cc || !ruleCovers(cc.players, r.controller, seat)) continue;
     if (matches(s, { controller: r.controller, self: r.source, vars: {}, x: 0, castWith: [] }, { o: id }, cc.select)) return "a rule says you can't cast that spell";
   }
+  // engine 0.20.0, 101.2: "Each player can't cast more than one noncreature spell each turn" (Deafening Silence):
+  // maxSpells { players, count, types?, notTypes? } counts this turn's spells of those types (as they were cast)
+  for (const r of rulesInForce(s)) {
+    const m = r.rule.maxSpells as { players?: unknown; count?: number; types?: string[]; notTypes?: string[] } | undefined;
+    if (!m || !ruleCovers(m.players, r.controller, seat)) continue;
+    const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+    const fits = (types: string[]) => (!m.types || m.types.some((t) => types.includes(cap(t)))) && !(m.notTypes ?? []).some((t) => types.includes(cap(t)));
+    if (!fits(f.types)) continue;
+    const before = (s.turnMemory.casts ?? []).filter((c) => c.seat === seat && fits(c.types)).length;
+    if (before >= (m.count ?? 1)) return `a rule says you can't cast more than ${m.count ?? 1} of those spells each turn`;
+  }
   // 205.4d, 101.2 (engine 0.15.0): a legendary sorcery needs a legendary creature or planeswalker you control
   if (f.types.includes("Sorcery") && (f.supertypes ?? []).includes("Legendary") && !s.zones.battlefield.some((b) => { const c = chars(s, b); return c.controller === seat && c.supertypes.includes("Legendary") && (c.types.includes("Creature") || c.types.includes("Planeswalker")); }))
     return "you may cast a legendary sorcery only if you control a legendary creature or planeswalker (205.4d)";
@@ -567,7 +581,7 @@ function modeParts(options: any[], chosen: number[]): { effect: Step[]; targets:
 
 /** Everything the stack object will need chosen, given the choices made so far. */
 export function planFor(s: GameState, o: GameObject, c: { seat: Seat; face: number; via?: string; modes?: number[]; kicked?: boolean; kicks?: number; offspring?: boolean; gift?: Seat | null; x?: number; targets: Record<string, Ref[]> }): Plan {
-  const ctx: EvalCtx = { controller: c.seat, self: selfOf(o), vars: { ...(o.ability?.trigger?.vars ?? {}), ...c.targets }, x: c.x ?? 0, castWith: castWords(c) };
+  const ctx: EvalCtx = { controller: c.seat, self: selfOf(o), vars: { ...(o.ability?.trigger?.vars ?? {}), ...c.targets }, x: c.x ?? 0, castWith: castingWords(s, o, c) };
   let effect: Step[] = [];
   let topTargets: Json | undefined;
   let modes: Plan["modes"];
@@ -722,7 +736,15 @@ function ask(s0: GameState, d: Omit<Decision, "id" | "seat" | "hiddenFromOthers"
 function castCtx(s: GameState, c: CastInProgress): EvalCtx {
   const o = obj(s, c.object);
   // engine 0.17.0 (603.3d): a trigger's bindings (`as:`) are known while its targets are chosen (Kogla, Scrap Trawler)
-  return { controller: c.seat, self: selfOf(o), vars: { ...(o.ability?.trigger?.vars ?? {}), ...c.targets }, x: c.x ?? 0, castWith: castWords(c) };
+  return { controller: c.seat, self: selfOf(o), vars: { ...(o.ability?.trigger?.vars ?? {}), ...c.targets }, x: c.x ?? 0, castWith: castingWords(s, o, c) };
+}
+
+/**
+ * engine 0.20.0: the castWith words while a spell is being cast (601.2c): "If you cast this spell during your main
+ * phase, ... up to one other target" (Return to Dust) is known as targets are chosen. A spell's castInfo has it.
+ */
+function castingWords(s: GameState, o: GameObject, c: Parameters<typeof castWords>[0]): string[] {
+  return castWords(!o.ability && o.castInfo?.mainPhase ? { ...c, mainPhase: true } : c);
 }
 
 /** Asks for the next thing the cast or activation needs, or finishes it. */
@@ -1343,9 +1365,12 @@ function payNonMana(s0: GameState, ev: GameEvent[], c: CastInProgress): GameStat
         if (spec.object !== "self") chosen = [];
         for (const id of ids) {
           if (!maybeObj(s, id)) continue;
-          note(k === "sacrifice" ? "paidSacrificed" : k === "discard" ? "paidDiscarded" : k === "returnToHand" ? "paidReturned" : "paidExiled", id);
+          if (k !== "exile") note(k === "sacrifice" ? "paidSacrificed" : k === "discard" ? "paidDiscarded" : "paidReturned", id);
           let nid: ObjectId;
           [s, nid] = k === "sacrifice" ? sacrificeObject(s, ev, id) : moveObject(s, ev, id, k === "exile" ? "exile" : k === "returnToHand" ? "hand" : "graveyard");
+          // engine 0.20.0: $paidExiled is the card in exile (a card that wasn't on the battlefield has no last
+          // known object to copy, so "create a token that's a copy of it" copies the exiled card: eternalize)
+          if (k === "exile") note("paidExiled", maybeObj(s, nid) ? nid : id);
           if (k === "discard") ev.push({ type: "discard", seat: c.seat, object: nid });
           // 702.29c: discarding the card itself to pay a cycling cost is cycling it
           if (k === "discard" && id === self && o.ability && stackActivatable(o)?.from === "cycling") ev.push({ type: "cycled", seat: c.seat, object: nid, x: c.x ?? 0 });

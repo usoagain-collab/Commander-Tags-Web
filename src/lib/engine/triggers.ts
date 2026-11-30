@@ -17,9 +17,10 @@ import { matches, seatOf, test, zoneIn, type EvalCtx } from "./lang/eval";
 import { tokenFits } from "./lang/tokens";
 import type { Json, JsonObject, Ref, Val } from "./lang/script-types";
 import { pmapGet, pmapSet } from "./pmap";
+import { ruleCovers } from "./restrictions";
 import { castWords, maybeObj } from "./state";
 import { noteTurnEvents } from "./turn-memory";
-import type { CastRecord, DelayedTrigger, GameEvent, GameObject, GameState, ObjectId, PendingTrigger, Seat } from "./types";
+import type { CastRecord, DelayedTrigger, GameEvent, GameObject, GameState, ManaType, ObjectId, PendingTrigger, Seat } from "./types";
 
 /** Events already matched against triggers. Each event object is read once, wherever it was pushed. */
 const scanned = new WeakSet<GameEvent>();
@@ -56,6 +57,7 @@ const WATCHED = new Set<GameEvent["type"]>([
   "cycled",
   "tap",
   "untap", // engine 0.15.0: becomesUntapped
+  "tappedForMana", // engine 0.20.0: tapForMana abilities that use the stack (605.1b)
   "activate", // engine 0.19.0: activates (602.2)
 ]);
 
@@ -90,6 +92,7 @@ export function flushTriggers(sIn: GameState, ev: GameEvent[]): GameState {
   // Printed triggered abilities, source by source in a stable order (battlefield, then the other zones).
   for (const holder of holders(look, s0)) {
     for (const t of holder.triggers) {
+      if (isManaTrigger(t)) continue; // 605.1b: run at once by tapForManaTriggers, never put on the stack
       // An emblem's abilities work in the command zone (114.4), whatever zone the ability names.
       if (t.zone !== holder.zone && !(holder.zone === "command" && holder.o.def.layout === "emblem")) continue;
       const hits: Seen[] = [];
@@ -101,6 +104,7 @@ export function flushTriggers(sIn: GameState, ev: GameEvent[]): GameState {
         const sx = leaving ? look : s0;
         const ctx = ctxFor(sx, holder.o);
         const seen = matchEvent(s0, sx, ctx, t.when, e);
+        if (seen && holder.zone === "battlefield" && entering(e) && enteringSilenced(sx, chars(sx, holder.o.id).controller)) continue;
         if (seen) hits.push({ ...seen, ev: e });
       }
       for (const hit of group(t.when, hits)) {
@@ -169,6 +173,19 @@ function additionalTimes(now: GameState, look: GameState, holder: Holder, hit: S
     n++;
   }
   return n;
+}
+
+/** engine 0.20.0: a permanent entering the battlefield (moved there or created as a token). */
+function entering(e: GameEvent): boolean {
+  return (e.type === "zoneChange" && e.to === "battlefield") || e.type === "tokenCreated";
+}
+
+/**
+ * engine 0.20.0: "Permanents entering don't cause abilities of permanents your opponents control to trigger"
+ * (Elesh Norn, Mother of Machines, Torpor Orb): rule noEnterTriggers: <players whose permanents are silenced>.
+ */
+function enteringSilenced(s: GameState, seat: Seat): boolean {
+  return rulesInForce(s).some((r) => r.rule.noEnterTriggers !== undefined && ruleCovers(r.rule.noEnterTriggers, r.controller, seat));
 }
 
 /** The state with permanents that just left put back on the battlefield as they last were. */
@@ -345,6 +362,8 @@ function matchEvent(now: GameState, sx: GameState, ctx: EvalCtx, when: JsonObjec
       const ev = e as Extract<GameEvent, { type: "draw" | "discard" }>;
       if (!playerIs(ctx, ev.seat, w.player)) return null;
       if (w.nth !== undefined && (ev.type !== "draw" || ev.nth !== w.nth)) return null; // 121.2: "draws their second card each turn"
+      // engine 0.20.0: "draws a card except the first one they draw in each of their draw steps" (504.1)
+      if (w.exceptFirstInDrawStep === true && (ev.type !== "draw" || ev.firstInDrawStep)) return null;
       // engine 0.16.0: "discards a permanent card": the discarded card as it is in the graveyard
       if (w.object !== undefined && !objectIs(now, ctx, ev.object, w.object)) return null;
       return seen({ player: [{ p: ev.seat }], object: [{ o: ev.object }] }, `${e.type}${ev.object}`);
@@ -452,8 +471,15 @@ function matchEvent(now: GameState, sx: GameState, ctx: EvalCtx, when: JsonObjec
       if (!objectIs(now, ctx, e.object, w.object)) return null;
       return seen({ object: [{ o: e.object }], player: [{ p: chars(now, e.object).controller }] }, `${e.type === "tap" ? "t" : "u"}${e.object}`);
     }
+    case "tapForMana": {
+      // engine 0.20.0, 605.1b: one that targets or adds no mana (Forbidden Orchard, Treasure Nabber) uses the stack;
+      // the triggered mana abilities among them are run by tapForManaTriggers as the mana is added
+      if (e.type !== "tappedForMana" || !maybeObj(now, e.object)) return null;
+      if (!objectIs(now, ctx, e.object, w.object)) return null;
+      if (typeof w.mana === "string" && !e.mana.includes(w.mana as ManaType)) return null;
+      return seen({ object: [{ o: e.object }], player: [{ p: e.seat }], __produced: e.mana.join("") }, `tm${e.object}`);
+    }
     default:
-      // tapForMana triggers (605.1b) are mana abilities: tapForManaTriggers runs them as the mana is added.
       return null;
   }
 }
@@ -465,21 +491,42 @@ function matchEvent(now: GameState, sx: GameState, ctx: EvalCtx, when: JsonObjec
  */
 export function tapForManaTriggers(s: GameState, tapped: ObjectId, produced: string[] = []): { source: ObjectId; controller: Seat; effect: TriggerDef["effect"]; vars: Record<string, Val> }[] {
   const out: { source: ObjectId; controller: Seat; effect: TriggerDef["effect"]; vars: Record<string, Val> }[] = [];
+  const made = { __produced: [...new Set(produced)].join("") };
   for (const id of s.zones.battlefield) {
     const o = maybeObj(s, id);
     if (!o || o.status.phasedOut) continue;
     for (const t of objectTriggers(chars(s, id).abilities)) {
-      if (t.when.event !== "tapForMana") continue;
+      if (t.when.event !== "tapForMana" || !isManaTrigger(t)) continue;
       const ctx = ctxFor(s, o);
       if (!objectIs(s, ctx, tapped, t.when.object)) continue;
       // "Whenever you tap a permanent for {C}" (Forsaken Monument): `mana` names the type that must be among what it made
       if (typeof t.when.mana === "string" && !produced.includes(t.when.mana)) continue;
-      const vars = bindings(t.when, seen({ object: [{ o: tapped }], player: [{ p: chars(s, tapped).controller }] }, ""));
+      const vars = { ...made, ...bindings(t.when, seen({ object: [{ o: tapped }], player: [{ p: chars(s, tapped).controller }] }, "")) };
       if (t.if !== undefined && !test(s, { ...ctx, vars }, t.if)) continue;
       out.push({ source: id, controller: ctx.controller, effect: t.effect, vars });
     }
   }
+  // engine 0.20.0: "Until end of turn, whenever a player taps an Island for mana, that player adds an additional {U}"
+  // (High Tide): a delayed triggered mana ability made with `thisTurn`
+  for (const d of s.delayedTriggers) {
+    if (d.thisTurn !== s.turn.number || d.when.event !== "tapForMana" || !isManaTrigger({ when: d.when, effect: d.effect })) continue;
+    const ctx: EvalCtx = { controller: d.controller, self: d.source, vars: d.vars, x: 0, castWith: [], moved: d.moved };
+    if (!objectIs(s, ctx, tapped, d.when.object)) continue;
+    if (typeof d.when.mana === "string" && !produced.includes(d.when.mana)) continue;
+    const vars = { ...d.vars, ...made, ...bindings(d.when, seen({ object: [{ o: tapped }], player: [{ p: chars(s, tapped).controller }] }, "")) };
+    out.push({ source: d.source, controller: d.controller, effect: d.effect, vars });
+  }
   return out;
+}
+
+/**
+ * 605.1b: a triggered mana ability triggers from a mana ability, adds mana and has no target. Anything else that
+ * watches "tapped for mana" (a token for an opponent, gaining control) is an ordinary triggered ability.
+ */
+export function isManaTrigger(t: Pick<TriggerDef, "when" | "effect"> & { targets?: unknown }): boolean {
+  if (t.when.event !== "tapForMana" || (Array.isArray(t.targets) && t.targets.length)) return false;
+  const text = JSON.stringify(t.effect);
+  return text.includes('"addMana"') && !text.includes('"target"');
 }
 
 /**

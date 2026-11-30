@@ -771,6 +771,9 @@ export function numberOf(s: GameState, ctx: EvalCtx, expr: Json | undefined): nu
       const n = ctx.vars.__resolvedThisTurn;
       return typeof n === "number" ? n : 0;
     }
+    case "chosenNumber":
+      // engine 0.20.0, 607.2d: "the chosen number" (Talion, the Kindly Lord): the number its source chose
+      return chosenOf(s, ctx.self)?.number ?? 0;
     case "startingLife":
       // 103.4: the starting life total (40 in Commander, 903.7)
       return s.table.startingLife;
@@ -922,6 +925,9 @@ export function test(s: GameState, ctx: EvalCtx, cond: Json | undefined): boolea
     case "chosenOption":
       // engine 0.17.0, 607.2d: the source's chosen option is this word (Sieges: "Khans" / "Dragons")
       return chosenOf(s, ctx.self)?.option === arg;
+    case "wasCast":
+      // engine 0.20.0, 601.2: "if you cast it" (The One Ring): it was cast, from any zone (a copy never was, 707.10)
+      return ctx.castWith.some((w) => w.startsWith("from:")) === (arg !== false);
     case "castFrom": {
       // engine 0.17.0, 601.2a: cast from that zone (the castWith words carry "from:<zone>")
       const from = ctx.castWith.find((w) => w.startsWith("from:"))?.slice(5);

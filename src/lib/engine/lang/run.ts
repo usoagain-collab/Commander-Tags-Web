@@ -6,14 +6,14 @@
 
 import { phaseOut } from "../phasing";
 import { castableFaces } from "../cards";
-import { chars, controllerOf, hasKeyword, rulesInForce } from "../chars";
+import { chars, controllerOf, hasKeyword, playerAbilities, rulesInForce } from "../chars";
 import { addEffect, continuousFrom, freezeExcept, type NewEffect } from "../effects";
 import { creatureTypeNamed } from "../creature-types";
 import { copiableValues } from "../layers";
 import { pmapGet, pmapSet } from "../pmap";
 import { planAutoPay, parseCost, payFromPool, addToPool, bundleOf, COLORS, type PayStep } from "../mana";
 import { eliminate } from "../players";
-import { cantLose, cantWin, lifeLocked } from "../restrictions";
+import { cantLose, cantWin, lifeLocked, manaMultiplier } from "../restrictions";
 import { nextFloat, nextInt, shuffled } from "../rng";
 import { ceaseToExist, freshStatus, maybeObj, nextDecisionId, obj, setObj, setSeat, setTapped } from "../state";
 import { addRestricted } from "../spend";
@@ -286,6 +286,8 @@ export function dealDamage(s0: GameState, ev: GameEvent[], source: ObjectId, to:
     const c = chars(s, to.o);
     if (src && protectedFrom(c.keywords, src.colors, { s, id: source, holder: c.controller })) return [s, 0]; // 702.16e: damage is prevented
   } else if (s.seats[to.p]?.lost) return [s, 0];
+  // 702.16e (engine 0.20.0): damage to a player with protection from its source is prevented too
+  else if (src && protectedFrom(playerAbilities(s, to.p), src.colors, { s, id: source, holder: to.p })) return [s, 0];
   // 614, 615: replacement and prevention effects (doubling, "prevent the next 3", Fog) see the damage first.
   const [s1, p] = replaceEvent(s, ev, { kind: "damage", source, to, amount, combat: !!opts.combat });
   s = s1;
@@ -511,7 +513,7 @@ export function payCostNow(s0: GameState, ev: GameEvent[], seat: Seat, cost: Jso
 
 export function tapPlan(s0: GameState, ev: GameEvent[], seat: Seat, plan: PayStep[]): GameState {
   let s = s0;
-  for (const step of plan) {
+  for (let step of plan) {
     const c = maybeObj(s, step.object) ? chars(s, step.object) : null;
     const zone = maybeObj(s, step.object)?.zone ?? "battlefield";
     const m = !step.convoke && step.ability >= 0 && c ? manaAbilitiesOf(c.abilities, c.subtypes, manaReader(s, step.object), zone).find((x) => x.index === step.ability) : undefined;
@@ -533,6 +535,12 @@ export function tapPlan(s0: GameState, ev: GameEvent[], seat: Seat, plan: PaySte
       s = setSeat(s, seat, { life: s.seats[seat].life - n });
       ev.push({ type: "lifeLoss", seat, amount: n });
     }
+    // 106.12, 614.1a (engine 0.20.0): "If you tap a permanent for mana, it produces twice / three times as much of
+    // that mana instead" (Mana Reflection, Nyxbloom Ancient): a {T} mana ability of a permanent; several multiply
+    if (m && zone === "battlefield" && m.parts.some((p) => "tap" in p) && step.bundle.length) {
+      const by = manaMultiplier(s, seat);
+      if (by > 1) step = { ...step, bundle: Array.from({ length: by }, () => step.bundle).flat() };
+    }
     // 106.6: mana with a spending restriction goes to its own list
     s = m?.spend ? addRestricted(s, seat, step.object, m.spend, step.bundle) : setSeat(s, seat, { pool: addToPool(s.seats[seat].pool, step.bundle) });
     for (const mt of new Set(step.bundle)) ev.push({ type: "manaAdded", seat, mana: mt, amount: step.bundle.filter((x) => x === mt).length });
@@ -541,6 +549,8 @@ export function tapPlan(s0: GameState, ev: GameEvent[], seat: Seat, plan: PaySte
     // 106.12a: tapping a permanent for mana with a {T} ability; 605.4a: triggered mana abilities resolve at once
     if (m && step.bundle.length > 0 && m.parts.some((p) => "tap" in p)) {
       for (const tr of tapForManaTriggers(s, step.object, step.bundle)) s = runNow(s, ev, tr.controller, tr.source, tr.effect, tr.vars);
+      // engine 0.20.0, 605.1b: a "whenever ... tapped for mana" ability that targets or adds no mana uses the stack
+      ev.push({ type: "tappedForMana", seat, object: step.object, mana: step.bundle });
     }
   }
   return s;
@@ -1072,7 +1082,9 @@ const HANDLERS: Record<string, Handler> = {
               ? landTypes(a.mana, read) // 106.7 (engine 0.16.0)
               : a.mana.colorsAmong !== undefined
                 ? read.colorsAmong(a.mana.colorsAmong) // engine 0.16.0
-                : [...new Set((a.mana.oneOf as string[]).flatMap((c) => (c === "chosen" ? (read.chosenColor ? [read.chosenColor] : []) : [c as ManaType])))];
+                : a.mana.produced === true
+                  ? [...new Set(String(ctx.vars.__produced ?? "").split("").filter(Boolean) as ManaType[])] // engine 0.20.0: "any type that land produced"
+                  : [...new Set((a.mana.oneOf as string[]).flatMap((c) => (c === "chosen" ? (read.chosenColor ? [read.chosenColor] : []) : [c as ManaType])))];
       const n = a.mana.anyColor !== undefined ? numberOf(s, ctx, a.mana.anyColor) : a.mana.amount === undefined ? 1 : numberOf(s, ctx, a.mana.amount);
       if (!colors.length) return { s }; // 903.4f: no commander (or no color chosen): no mana
       // a choice with one way to answer is made for you: "add {B} for each ..." asks nothing
@@ -1280,7 +1292,8 @@ const HANDLERS: Record<string, Handler> = {
       const max = typeof a.number === "object" ? numberOf(s, ctx, a.number.max ?? 99) : numberOf(s, ctx, a.number);
       if (!answer) return { s, ask: { decision: decision({ seat, kind: "chooseNumber", prompt: `Choose a number from ${min} to ${max}`, min, max, default: { number: min } }), data: null } };
       if (!("number" in answer) || !Number.isInteger(answer.number) || answer.number < min || answer.number > max) return `choose a whole number from ${min} to ${max}`;
-      return { s, bind: { [a.as]: answer.number } };
+      // engine 0.20.0, 607.2d: the source remembers it for "the chosen number" (Talion)
+      return { ...rememberChoice(s, ctx, { number: answer.number }), bind: { [a.as]: answer.number } };
     }
     if (Array.isArray(a.option)) {
       // engine 0.17.0, 607.2d: one of a list of words, remembered by the source as its chosen option
@@ -1480,6 +1493,21 @@ HANDLERS.connive = (s, ev, ctx, a) => {
     { draw: { amount: n, player: "$__conniver" } },
     { discard: { amount: n, player: "$__conniver", as: "__connived" } },
     { addCounters: { kind: "+1/+1", amount: { count: { is: "$__connived", not: { type: "land" }, lki: true } }, on: a.object } },
+  ];
+  return { s, push: push as unknown as Step[] };
+};
+
+// 701.47a (engine 0.20.0): "amass Orcs N": an Army token if you have none, then N +1/+1 counters on an Army you
+// choose, which becomes an Orc too if it isn't one. `as` binds the amassed Army (701.47c).
+HANDLERS.amass = (s, ev, ctx, a) => {
+  const sub = String(a.subtype);
+  const army = { type: "creature", subtype: "Army", controller: "you" };
+  const as = typeof a.as === "string" ? a.as : "__amassed";
+  const push = [
+    { if: { not: { exists: army } }, then: [{ createToken: { token: { name: `${sub} Army`, types: ["creature"], subtypes: [sub, "Army"], colors: ["black"], pt: [0, 0] } } }] },
+    { choose: { select: army, count: 1, prompt: `Choose an Army to amass ${sub} ${String(a.amount)}`, as } },
+    { addCounters: { kind: "+1/+1", amount: a.amount, on: "$" + as } },
+    { continuous: { layer: "4", affects: "$" + as, do: { addSubtypes: [sub] } } },
   ];
   return { s, push: push as unknown as Step[] };
 };
@@ -2026,6 +2054,30 @@ function uncounterableByRule(s: GameState, id: ObjectId): boolean {
 // creature can't be blocked this turn" stays with that creature, and ends if it changes zones (400.7).
 const FROZEN_RULE_KEYS = ["cantAttack", "cantBlock", "cantAttackOrBlock", "cantBeBlocked", "doesntUntap", "blocking", "cantActivate"]; // mustAttack and goaded stay live: Kardur also covers creatures that enter later
 
+// 506.4 (engine 0.20.0): "remove target attacking creature from combat": it stops being an attacking, blocking,
+// blocked or unblocked creature; a creature it blocked stays blocked (509.1h), one that blocked it now blocks nothing
+HANDLERS.removeFromCombat = (s, ev, ctx, a) => {
+  if (!s.combat) return { s };
+  const gone = new Set(onField(s, objectsArg(s, ctx, a)));
+  if (!gone.size) return { s };
+  const c = s.combat;
+  const out = (ids: ObjectId[] | null) => (ids ? ids.filter((x) => !gone.has(x)) : ids);
+  return {
+    s: {
+      ...s,
+      combat: {
+        ...c,
+        attackers: c.attackers.filter((x) => !gone.has(x.id)),
+        blockers: c.blockers.filter((x) => !gone.has(x.id) && !gone.has(x.attacker)),
+        blocked: c.blocked.filter((x) => !gone.has(x)),
+        firstStrikers: out(c.firstStrikers),
+        toAssign: out(c.toAssign),
+        assigned: c.assigned.filter((x) => !gone.has(x.source)),
+      },
+    },
+  };
+};
+
 // 701.15a: goaded until the goading player's next turn; 701.15c: goading it again changes nothing
 HANDLERS.goad = (s, ev, ctx, a) => {
   const ids = onField(s, objectsArg(s, ctx, a));
@@ -2043,9 +2095,17 @@ HANDLERS.rollDie = (s, ev, ctx, a) => {
 };
 
 HANDLERS.ruleEffect = (s, ev, ctx, a) => {
-  const { duration, ...rule0 } = a;
+  const { duration, live, ...rule0 } = a;
   const rule: JsonObject = { ...rule0 };
-  for (const k of FROZEN_RULE_KEYS) if (rule[k] !== undefined) rule[k] = { ids: objIds(refsOf(s, ctx, rule[k])) };
+  // engine 0.20.0, 611.2c: only characteristic and control changes are locked to the objects found now, so "creatures
+  // can't attack this turn" (Orim's Chant) with `live: true` also covers creatures that arrive later this turn
+  if (live !== true) for (const k of FROZEN_RULE_KEYS) if (rule[k] !== undefined) rule[k] = { ids: objIds(refsOf(s, ctx, rule[k])) };
+  // engine 0.20.0: "target player can't cast spells this turn": a player reference becomes that seat
+  if (typeof rule.cantCastSpells === "string" && rule.cantCastSpells.startsWith("$")) {
+    const seat = seatOf(s, ctx, rule.cantCastSpells);
+    if (seat === undefined || seat === null) return { s };
+    rule.cantCastSpells = seat;
+  }
   return { s: addEffect(s, ev, ruleEffectFrom(s, ctx, rule, duration)) };
 };
 

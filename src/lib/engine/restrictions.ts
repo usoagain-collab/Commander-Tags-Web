@@ -26,7 +26,7 @@
 
 import { chars, controllerOf, rulesInForce } from "./chars";
 import { pmapGet } from "./pmap";
-import { numberOf, objIds, refsOf, type EvalCtx } from "./lang/eval";
+import { matches, numberOf, objIds, refsOf, type EvalCtx } from "./lang/eval";
 import type { Json, JsonObject } from "./lang/script-types";
 import type { RuleChange } from "./layers";
 import type { GameState, ObjectId, Ref, Seat } from "./types";
@@ -88,7 +88,8 @@ export function attackRequirements(s: GameState, candidates: ObjectId[]): Map<Ob
 export function blockAllowed(s: GameState, blocker: ObjectId, attacker: ObjectId): boolean {
   if (!anyRule(s, "cantBlock") && !anyRule(s, "cantAttackOrBlock") && !anyRule(s, "cantBeBlocked")) return true;
   for (const r of rulesInForce(s)) {
-    if (r.rule.cantBeBlocked !== undefined && ruleObjects(s, r, r.rule.cantBeBlocked).includes(attacker)) return false;
+    // engine 0.20.0: "can't be blocked except by creatures with haste" (Gingerbrute): exceptBy names the blockers still allowed
+    if (r.rule.cantBeBlocked !== undefined && ruleObjects(s, r, r.rule.cantBeBlocked).includes(attacker) && !(r.rule.exceptBy !== undefined && matches(s, ctxOf(r), { o: blocker }, r.rule.exceptBy))) return false;
     if (r.rule.cantAttackOrBlock !== undefined && ruleObjects(s, r, r.rule.cantAttackOrBlock).includes(blocker)) return false;
     if (r.rule.cantBlock !== undefined && ruleObjects(s, r, r.rule.cantBlock).includes(blocker)) {
       if (r.rule.blocking === undefined || ruleObjects(s, r, r.rule.blocking).includes(attacker)) return false;
@@ -239,4 +240,15 @@ export function blockersLeft(s: GameState, already: number): number {
     if (m) left = Math.min(left, (m.count ?? 0) - already);
   }
   return Math.max(0, left);
+}
+
+/**
+ * 106.12, 614.1a (engine 0.20.0): `manaMultiplier: N` ("If you tap a permanent for mana, it produces twice as much of
+ * that mana instead"): the product of every such rule its controller has. Only mana abilities with {T} in the cost
+ * of a permanent count (106.12a); mana added by a triggered mana ability (Crypt Ghast) isn't multiplied.
+ */
+export function manaMultiplier(s: GameState, seat: Seat): number {
+  let by = 1;
+  for (const r of rulesInForce(s)) if (typeof r.rule.manaMultiplier === "number" && r.controller === seat) by *= r.rule.manaMultiplier;
+  return by;
 }

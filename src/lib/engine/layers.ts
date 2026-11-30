@@ -420,6 +420,11 @@ function applyOp(s: GameState, table: Table, part: Part, args: Json, c: Characte
         const t = chosenOf(s, part.ctx.self)?.creatureType;
         return t ? { ...c, subtypes: [...new Set([...c.subtypes, t])] } : c;
       }
+      // engine 0.20.0: { chosenOption: true }: "is the chosen [basic land] type" (Multiversal Passage, choose { option })
+      if (arg && typeof arg === "object" && !Array.isArray(arg) && (arg as JsonObject).chosenOption === true) {
+        const t = chosenOf(s, part.ctx.self)?.option;
+        return t ? { ...c, subtypes: [...new Set([...c.subtypes, t])] } : c;
+      }
       const words = capAll(arg).flatMap((w) => (w === "AllLandTypes" ? LAND_TYPES : [w]));
       const all = capAll(arg).includes("AllCreatureTypes");
       return { ...c, subtypes: [...new Set([...c.subtypes, ...words.filter((w) => w !== "AllCreatureTypes")])], ...(all ? { allCreatureTypes: true } : {}) };
@@ -512,6 +517,8 @@ export const copyTarget = (arg: Json): Json => (arg && typeof arg === "object" &
 function copyExcept(c: Characteristics, x: JsonObject, name: string): Characteristics {
   let out: Characteristics = { ...c };
   if (typeof x.name === "string") out.name = x.name;
+  // engine 0.20.0, 702.129a: "with no mana cost" (eternalize, embalm-like copies): its mana value becomes 0 (202.3b)
+  if (x.noManaCost === true) out = { ...out, manaCost: null, manaValue: 0 };
   if (x.legendary === false) out.supertypes = out.supertypes.filter((t) => t !== "Legendary");
   if (x.legendary === true && !out.supertypes.includes("Legendary")) out.supertypes = [...out.supertypes, "Legendary"];
   if (Array.isArray(x.addTypes)) out.types = [...new Set([...out.types, ...capAll(x.addTypes)])];

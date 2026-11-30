@@ -20,7 +20,7 @@
 // in the log, so replays and rewinds work as before.
 /* eslint-disable @typescript-eslint/no-explicit-any -- scripts are checked by validate.ts before they get here */
 
-import { chars } from "./chars";
+import { chars, rulesInForce } from "./chars";
 import { addEffect } from "./effects";
 import { printedAbilities } from "./lang/abilities";
 import { tokenFits } from "./lang/tokens";
@@ -29,7 +29,7 @@ import { execute } from "./lang/run";
 import type { Ability, Json, JsonObject, Step } from "./lang/script-types";
 import { castWords, createObject, freshStatus, maybeObj, obj, placeObject, setObj, setSeat } from "./state";
 import { sagaChapters } from "./saga";
-import { lifeLocked } from "./restrictions";
+import { lifeLocked, ruleCovers } from "./restrictions";
 import type {
   CardDef,
   Choice,
@@ -231,6 +231,8 @@ function matchEvent(s: GameState, ctx: EvalCtx, w: Record<string, any>, p: Propo
     }
     case "draw": {
       if (p.kind !== "draw" || !playerIs(ctx, p.seat, w.player)) return null;
+      // engine 0.20.0: "except the first one [they] draw in each of [their] draw steps"
+      if (w.exceptFirstInDrawStep === true && isFirstDrawStepDraw(s, p.seat)) return null;
       return { player: [{ p: p.seat }] };
     }
     case "damage": {
@@ -618,7 +620,16 @@ export function sacrificeObject(s0: GameState, ev: GameEvent[], id: ObjectId): [
 }
 
 /** 121.1: a player draws a card (after replacement effects, which apply even with an empty library, 614.11). */
+/** 504.1 (engine 0.20.0): would this player's next draw be the first one they draw in their own draw step? */
+export function isFirstDrawStepDraw(s: GameState, seat: Seat): boolean {
+  return s.turn.step === "draw" && s.turn.activeSeat === seat && !s.turnMemory.drawStepDraws;
+}
+
 export function drawCard(s0: GameState, ev: GameEvent[], seat: Seat): GameState {
+  // engine 0.20.0, 101.2: "Each opponent can't draw more than one card each turn" (Narset): maxDraws { players, count }.
+  // A draw that can't happen doesn't, and there is nothing for a replacement effect to replace.
+  const drawnSoFar = s0.turnMemory.cardsDrawn?.[seat] ?? 0;
+  if (rulesInForce(s0).some((r) => typeof r.rule.maxDraws === "object" && r.rule.maxDraws !== null && ruleCovers((r.rule.maxDraws as JsonObject).players, r.controller, seat) && drawnSoFar >= Number((r.rule.maxDraws as JsonObject).count ?? 1))) return s0;
   const [s1, p] = replaceEvent(s0, ev, { kind: "draw", seat });
   if (!p || s1.seats[seat].lost) return s1;
   const lib = s1.zones.library[seat];
@@ -630,8 +641,11 @@ export function drawCard(s0: GameState, ev: GameEvent[], seat: Seat): GameState 
   // 121.2: count the draw, so "your second card each turn" can be matched
   const drawn = s.turnMemory.cardsDrawn ?? {};
   const nth = (drawn[seat] ?? 0) + 1;
-  ev.push({ type: "draw", seat, card, object: newId, nth });
-  return { ...s, turnMemory: { ...s.turnMemory, cardsDrawn: { ...drawn, [seat]: nth } } };
+  // engine 0.20.0 (504.1): the first card the active player draws in their draw step
+  const inDrawStep = s.turn.step === "draw" && s.turn.activeSeat === seat;
+  const first = inDrawStep && !s.turnMemory.drawStepDraws;
+  ev.push({ type: "draw", seat, card, object: newId, nth, ...(first ? { firstInDrawStep: true as const } : {}) });
+  return { ...s, turnMemory: { ...s.turnMemory, cardsDrawn: { ...drawn, [seat]: nth }, ...(inDrawStep ? { drawStepDraws: (s.turnMemory.drawStepDraws ?? 0) + 1 } : {}) } };
 }
 
 /** 119.3: a player gains life (after replacement effects). */

@@ -273,11 +273,26 @@ function toActivatable(a: Ability, def: CardDef, face: number, index: number): A
         kind: "activated",
         zone: "battlefield",
         parts: costParts(a.cost),
-        targets: [{ id: "equipTarget", select: { type: "creature", controller: "you", other: true } }],
+        // engine 0.20.0: "Equip legendary creature {1}" (702.6a): `select` narrows what it can be attached to
+        targets: [{ id: "equipTarget", select: { type: "creature", controller: "you", other: true, ...((a.select as JsonObject | undefined) ?? {}) } }],
         effect: [{ attach: { object: "self", to: "$equipTarget" } }],
         sorcery: true,
         oncePerTurn: false,
         from: "equip",
+      };
+    } else if (k === "eternalize") {
+      // 702.129a (engine 0.20.0): "[Cost], Exile this card from your graveyard: Create a token that's a copy of it,
+      // except it's a 4/4 black Zombie with no mana cost. Eternalize only as a sorcery." (707.9: the copy is of
+      // the card as it last existed in the graveyard)
+      return {
+        ...base,
+        kind: "activated",
+        zone: "graveyard",
+        parts: [...costParts(a.cost), { exile: { object: "self" } }],
+        effect: [{ copy: { object: "$paidExiled", except: { power: 4, toughness: 4, colors: ["B"], addSubtypes: ["Zombie"], noManaCost: true } } }],
+        sorcery: true,
+        oncePerTurn: false,
+        from: "eternalize",
       };
     } else if (k === "crew") {
       // 702.122a: "Tap any number of untapped creatures you control with total power N or more: This Vehicle

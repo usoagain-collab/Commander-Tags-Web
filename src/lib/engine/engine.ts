@@ -17,7 +17,7 @@ import { phaseInFor } from "./phasing";
 import { sagaChapters, sagasToSacrifice } from "./saga";
 import { chars, hasKeyword, rulesInForce } from "./chars";
 import { cantLose, landsPerTurn, maxHandSize, noMaxHandSize, restricted, untapsForOthers } from "./restrictions";
-import { dropDeadEffects, endTurnEffects, nextTurnEffects, spendRuleEffect, untapStepEffects } from "./effects";
+import { dropDeadEffects, endStepEffects, endTurnEffects, nextTurnEffects, spendRuleEffect, untapStepEffects } from "./effects";
 import { needsLayers as needsLayersCheck } from "./layers";
 import { answerAssignment, answerAttackers, answerBlockers, beginCombatDamage, beginDeclareAttackers, beginDeclareBlockers, resumeCombat, secondDamageStep } from "./combat";
 import { answerSbaChoice, companionRefusal, SBA_CHOICES, sbaChoice, takeCompanion } from "./commander";
@@ -522,6 +522,7 @@ function beginStep(s0: GameState, ev: GameEvent[]): GameState {
     return advanceStep(s, ev);
   }
   ev.push({ type: "stepBegin", step: current });
+  if (current === "end") s = endStepEffects(s, ev, activeSeat);
   // 800.4j: a turn whose player has left goes on, but there's no one to take its turn-based actions.
   const gone = s.seats[activeSeat].lost;
   switch (current) {
