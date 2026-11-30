@@ -1,0 +1,360 @@
+{
+  "card": "c4485bf9-e7ff-48b5-a983-02900939ee9d",
+  "name": "Spider-Sense",
+  "tests": [
+    {
+      "name": "Spider-Sense (seat 1) counters seat 0's Lightning Bolt",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          },
+          {
+            "hand": [
+              "Spider-Sense"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Spider-Sense",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "countered"
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Spider-Sense"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Spider-Sense can't target a creature spell: with only Grizzly Bears on the stack the cast is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "hand": [
+              "Spider-Sense"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Spider-Sense",
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Spider-Sense"
+          ]
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Spider-Sense counters a triggered ability: Faerie Seer's enters trigger never scries",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Faerie Seer"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Spider-Sense"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Faerie Seer"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Spider-Sense",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Faerie Seer"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "decision": "priority"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Faerie Seer"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Spider-Sense"
+          ]
+        },
+        {
+          "librarySize": 10,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Spider-Sense web-slinging {U}: return seat 1's tapped Hill Giant to hand and counter Lightning Bolt with one Island",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          },
+          {
+            "hand": [
+              "Spider-Sense"
+            ],
+            "battlefield": [
+              "Island",
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Spider-Sense",
+          "seat": 1,
+          "via": "webSlinging"
+        },
+        {
+          "targets": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "countered"
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Spider-Sense web-slinging needs a tapped creature: with only an untapped Hill Giant it's rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          },
+          {
+            "hand": [
+              "Spider-Sense"
+            ],
+            "battlefield": [
+              "Island",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Spider-Sense",
+          "seat": 1,
+          "via": "webSlinging"
+        },
+        {
+          "targets": [
+            "Lightning Bolt"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Spider-Sense"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

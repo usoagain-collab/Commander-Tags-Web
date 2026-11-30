@@ -1,0 +1,253 @@
+{
+  "card": "7cbdba72-ed33-40c6-a9c0-4d65c280a4d0",
+  "name": "Lifestream's Blessing",
+  "tests": [
+    {
+      "name": "Lifestream's Blessing cast from hand: draw 3 (your Hill Giant's power; seat 1's Big Colossus doesn't count), no life gained",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lifestream's Blessing"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lifestream's Blessing"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 3
+        },
+        {
+          "librarySize": 7
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Lifestream's Blessing"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lifestream's Blessing foretold for {2}, cast from exile next turn for {4}{G}: draw 3 and gain 6 life",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lifestream's Blessing"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "special": "foretell",
+          "card": "Lifestream's Blessing"
+        },
+        {
+          "check": [
+            {
+              "faceDown": "Lifestream's Blessing",
+              "is": true
+            },
+            {
+              "handSize": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "handSize": 1
+            }
+          ]
+        },
+        {
+          "cast": "Lifestream's Blessing",
+          "via": "foretell"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 4
+        },
+        {
+          "life": [
+            46,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Lifestream's Blessing"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lifestream's Blessing with no creatures: X is 0, nothing drawn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lifestream's Blessing"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lifestream's Blessing"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lifestream's Blessing foretell cost {4}{G} can't be paid with four Forests: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lifestream's Blessing"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "special": "foretell",
+          "card": "Lifestream's Blessing"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Lifestream's Blessing",
+          "via": "foretell"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Lifestream's Blessing"
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

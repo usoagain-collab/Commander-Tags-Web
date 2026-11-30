@@ -1,0 +1,171 @@
+{
+  "card": "b0f99367-4313-4bb1-a9fd-7711bc4ce40e",
+  "name": "Kuldotha Forgemaster",
+  "tests": [
+    {
+      "name": "Kuldotha Forgemaster: tap and sacrifice three Trinkets to put Big Colossus from the library onto the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kuldotha Forgemaster",
+              "Trinket",
+              "Trinket",
+              "Trinket"
+            ],
+            "library": [
+              "Island",
+              "Big Colossus",
+              "Ornithopter",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Kuldotha Forgemaster",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Trinket",
+            "Trinket",
+            "Trinket"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "count": 3
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Big Colossus",
+                "Ornithopter"
+              ],
+              "notChoices": [
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Big Colossus"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Kuldotha Forgemaster",
+            "Big Colossus"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ],
+          "count": 3
+        },
+        {
+          "tapped": "Kuldotha Forgemaster"
+        },
+        {
+          "librarySize": 3
+        }
+      ]
+    },
+    {
+      "name": "Kuldotha Forgemaster: a tapped Forgemaster can't activate",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Kuldotha Forgemaster",
+                "tapped": true
+              },
+              "Trinket",
+              "Trinket",
+              "Trinket"
+            ],
+            "library": [
+              "Big Colossus"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Kuldotha Forgemaster",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        }
+      ]
+    },
+    {
+      "name": "Kuldotha Forgemaster with only two artifacts (itself and a Trinket) can't pay the sacrifice: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kuldotha Forgemaster",
+              "Trinket",
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Big Colossus"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Kuldotha Forgemaster",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3
+        },
+        {
+          "tapped": "Kuldotha Forgemaster",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

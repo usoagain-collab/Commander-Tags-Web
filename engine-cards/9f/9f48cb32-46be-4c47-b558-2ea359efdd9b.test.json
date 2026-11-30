@@ -1,0 +1,259 @@
+{
+  "card": "9f48cb32-46be-4c47-b558-2ea359efdd9b",
+  "name": "Wrecking Ball Arm",
+  "tests": [
+    {
+      "name": "Wrecking Ball Arm: equip legendary creature {3} onto Lone Legend makes it 7/7; Grizzly Bears isn't a legal target for that ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wrecking Ball Arm",
+              "Lone Legend",
+              "Grizzly Bears",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Wrecking Ball Arm",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Lone Legend"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Lone Legend"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Wrecking Ball Arm",
+          "to": "Lone Legend"
+        },
+        {
+          "chars": "Lone Legend",
+          "power": 7,
+          "toughness": 7
+        },
+        {
+          "tapped": "Swamp"
+        }
+      ]
+    },
+    {
+      "name": "Wrecking Ball Arm: equip {7} onto Grizzly Bears makes it 7/7",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wrecking Ball Arm",
+              "Grizzly Bears",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Wrecking Ball Arm",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Wrecking Ball Arm",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 7,
+          "toughness": 7
+        }
+      ]
+    },
+    {
+      "name": "Wrecking Ball Arm: equip legendary {3} can't be paid with two lands (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wrecking Ball Arm",
+              "Lone Legend",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Wrecking Ball Arm",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Lone Legend"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Wrecking Ball Arm",
+          "to": null
+        },
+        {
+          "chars": "Lone Legend",
+          "power": 1,
+          "toughness": 1
+        }
+      ]
+    },
+    {
+      "name": "Wrecking Ball Arm: base 7/7 is set before counters (a +1/+1 counter makes 8/8); Savannah Lions (power 2) can't block it, Hill Giant (power 3) can and dies",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              {
+                "card": "Wrecking Ball Arm",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 8,
+              "toughness": 8
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Savannah Lions",
+                "Grizzly Bears"
+              ]
+            ]
+          }
+        },
+        {
+          "block": [
+            [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

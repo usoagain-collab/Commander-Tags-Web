@@ -1,0 +1,236 @@
+{
+  "card": "73dc28a7-37ac-4b16-aa00-967c9c44d979",
+  "name": "Baylen, the Haymaker",
+  "tests": [
+    {
+      "name": "Baylen: tap two untapped Treasure tokens for one mana of any color",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Baylen, the Haymaker",
+              {
+                "card": "Treasure",
+                "token": true
+              },
+              {
+                "card": "Treasure",
+                "token": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Baylen, the Haymaker",
+          "ability": 0,
+          "color": "G"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Treasure",
+            "Treasure"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ],
+          "count": 3
+        },
+        {
+          "tapped": "Baylen, the Haymaker",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Baylen: tap three tokens (summoning-sick Grizzly Bears tokens) to draw a card; Baylen itself isn't a token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Baylen, the Haymaker",
+              {
+                "card": "Grizzly Bears",
+                "token": true,
+                "sick": true
+              },
+              {
+                "card": "Grizzly Bears",
+                "token": true,
+                "sick": true
+              },
+              {
+                "card": "Grizzly Bears",
+                "token": true,
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Baylen, the Haymaker",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "notChoices": [
+                "Baylen, the Haymaker"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears",
+            "Grizzly Bears",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "tapped": "Baylen, the Haymaker",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Baylen: tap four tokens for three +1/+1 counters and trample",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Baylen, the Haymaker",
+              {
+                "card": "Treasure",
+                "token": true
+              },
+              {
+                "card": "Treasure",
+                "token": true
+              },
+              {
+                "card": "Grizzly Bears",
+                "token": true
+              },
+              {
+                "card": "Grizzly Bears",
+                "token": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Baylen, the Haymaker",
+          "ability": 1
+        },
+        {
+          "choose": [
+            "Treasure",
+            "Treasure",
+            "Grizzly Bears",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Baylen, the Haymaker",
+          "kind": "+1/+1",
+          "is": 3
+        },
+        {
+          "chars": "Baylen, the Haymaker",
+          "power": 7,
+          "toughness": 6
+        },
+        {
+          "keywords": "Baylen, the Haymaker",
+          "has": [
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Baylen: two tokens and a nontoken Hill Giant can't pay the draw ability: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Baylen, the Haymaker",
+              {
+                "card": "Treasure",
+                "token": true
+              },
+              {
+                "card": "Treasure",
+                "token": true
+              },
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Baylen, the Haymaker",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

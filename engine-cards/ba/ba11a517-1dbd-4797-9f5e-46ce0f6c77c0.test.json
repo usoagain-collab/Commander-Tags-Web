@@ -1,0 +1,208 @@
+{
+  "card": "ba11a517-1dbd-4797-9f5e-46ce0f6c77c0",
+  "name": "Scene of the Crime",
+  "tests": [
+    {
+      "name": "Scene of the Crime enters tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Scene of the Crime"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Scene of the Crime"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Scene of the Crime"
+        },
+        {
+          "chars": "Scene of the Crime",
+          "types": [
+            "Artifact",
+            "Land"
+          ],
+          "subtypes": [
+            "Clue"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Scene of the Crime entered tapped: next turn it taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Scene of the Crime"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Scene of the Crime"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Scene of the Crime",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Scene of the Crime: {T}, tap an untapped creature you control: one mana of any color",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Scene of the Crime",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Scene of the Crime",
+          "ability": 1,
+          "color": "R"
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "tapped": "Scene of the Crime"
+        },
+        {
+          "tapped": "Grizzly Bears"
+        }
+      ]
+    },
+    {
+      "name": "Scene of the Crime: {2}, sacrifice it: draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Scene of the Crime",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Scene of the Crime",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Scene of the Crime"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Scene of the Crime (tapped) with no other mana: {2} can't be paid, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Scene of the Crime",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Scene of the Crime",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Scene of the Crime"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

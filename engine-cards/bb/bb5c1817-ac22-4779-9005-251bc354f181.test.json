@@ -1,0 +1,165 @@
+{
+  "card": "bb5c1817-ac22-4779-9005-251bc354f181",
+  "name": "Mistveil Plains",
+  "tests": [
+    {
+      "name": "Mistveil Plains enters tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mistveil Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Mistveil Plains"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Mistveil Plains"
+        }
+      ]
+    },
+    {
+      "name": "Mistveil Plains taps for {W}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mistveil Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Mistveil Plains"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "W": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mistveil Plains with two white permanents: {W}, {T}: put Grizzly Bears from your graveyard on the bottom of your library",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mistveil Plains",
+              "Plains",
+              "Savannah Lions",
+              "Human Squire"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mistveil Plains",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "tapped": "Mistveil Plains"
+            },
+            {
+              "tapped": "Plains"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "bottom": "Grizzly Bears"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "librarySize": 11
+        }
+      ]
+    },
+    {
+      "name": "Mistveil Plains with one white permanent: can't be activated",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mistveil Plains",
+              "Plains",
+              "Savannah Lions"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Mistveil Plains",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Mistveil Plains",
+          "is": false
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

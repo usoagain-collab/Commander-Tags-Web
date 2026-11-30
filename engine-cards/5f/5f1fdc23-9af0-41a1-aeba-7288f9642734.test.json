@@ -1,0 +1,231 @@
+{
+  "card": "5f1fdc23-9af0-41a1-aeba-7288f9642734",
+  "name": "Mari, the Killing Quill",
+  "tests": [
+    {
+      "name": "Mari: seat 1's Grizzly Bears dies to Murder and is exiled with a hit counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Mari, the Killing Quill",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "hit",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Mari: your own Grizzly Bears dying isn't exiled",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Mari, the Killing Quill",
+              "Grizzly Bears",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Murder"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mari (an Assassin) has deathtouch; Grizzly Bears doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mari, the Killing Quill",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Mari, the Killing Quill",
+          "has": [
+            "deathtouch"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "deathtouch"
+          ]
+        },
+        {
+          "chars": "Mari, the Killing Quill",
+          "power": 3,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Mari deals combat damage to seat 1: remove the hit counter from seat 1's exiled Grizzly Bears, draw a card and make two Treasures",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mari, the Killing Quill"
+            ]
+          },
+          {
+            "exile": [
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "hit": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Mari, the Killing Quill": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "life": [
+                40,
+                37
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "hit",
+          "is": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ],
+          "count": 3
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,200 @@
+{
+  "card": "2121bcb4-f5fe-447f-9112-c7e5b5c45baf",
+  "name": "Dina, Soul Steeper",
+  "tests": [
+    {
+      "name": "Dina: gaining life (Swords to Plowshares on your Savannah Lions) makes each opponent lose 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dina, Soul Steeper",
+              "Plains",
+              "Savannah Lions"
+            ],
+            "hand": [
+              "Swords to Plowshares"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Swords to Plowshares"
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            39,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dina: {1}, sacrifice Hill Giant: Dina gets +3/+0",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dina, Soul Steeper",
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Dina, Soul Steeper",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "notChoices": [
+                "Dina, Soul Steeper"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Dina, Soul Steeper",
+          "power": 4,
+          "toughness": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Dina: with no other creature to sacrifice, the ability is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dina, Soul Steeper",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Dina, Soul Steeper",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "chars": "Dina, Soul Steeper",
+          "power": 1,
+          "toughness": 3
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Dina's pump lasts until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dina, Soul Steeper",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Dina, Soul Steeper",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Dina, Soul Steeper",
+              "power": 3
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Dina, Soul Steeper",
+          "power": 1,
+          "toughness": 3
+        }
+      ]
+    }
+  ]
+}

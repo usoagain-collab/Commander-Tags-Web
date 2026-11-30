@@ -1,0 +1,191 @@
+{
+  "card": "1869eb1e-7786-4fea-8a92-2bd839de47df",
+  "name": "Flesh Duplicate",
+  "tests": [
+    {
+      "name": "Flesh Duplicate enters as a copy of seat 1's Hill Giant: a 3/3 Hill Giant with vanishing 3 (three time counters)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Flesh Duplicate"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Flesh Duplicate"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Flesh Duplicate",
+          "name": "Hill Giant",
+          "power": 3,
+          "toughness": 3,
+          "subtypes": [
+            "Giant"
+          ],
+          "notSubtypes": [
+            "Shapeshifter"
+          ],
+          "controller": 0
+        },
+        {
+          "counters": "Flesh Duplicate",
+          "kind": "time",
+          "is": 3
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        }
+      ]
+    },
+    {
+      "name": "Flesh Duplicate copying Hill Giant: at seat 0's next upkeep vanishing removes a time counter (3 -> 2), it stays",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Flesh Duplicate"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Flesh Duplicate"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Flesh Duplicate",
+          "kind": "time",
+          "is": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Flesh Duplicate"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Flesh Duplicate declining to copy: it's a 0/0 and dies",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Flesh Duplicate"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Flesh Duplicate"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Flesh Duplicate"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,180 @@
+{
+  "card": "85292bfb-32d7-449e-9ebb-5be828e8ecf6",
+  "name": "Heroes' Podium",
+  "tests": [
+    {
+      "name": "Heroes' Podium: each of your two legendary creatures gets +1/+1 (Lone Legend 2/2, Ancient Dragon 7/7); nonlegendary Grizzly Bears and the opponent's Lone Legend unchanged",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Heroes' Podium",
+              "Lone Legend",
+              "Ancient Dragon",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Lone Legend"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Lone Legend@0",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "chars": "Ancient Dragon",
+          "power": 7,
+          "toughness": 7
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "chars": "Lone Legend@1",
+          "power": 1,
+          "toughness": 1
+        }
+      ]
+    },
+    {
+      "name": "Heroes' Podium: an opponent's legendary creature doesn't count as an other legendary creature you control (Ancient Dragon stays 6/6)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Heroes' Podium",
+              "Ancient Dragon"
+            ]
+          },
+          {
+            "battlefield": [
+              "Lone Legend"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Ancient Dragon",
+          "power": 6,
+          "toughness": 6
+        }
+      ]
+    },
+    {
+      "name": "Heroes' Podium: {X}{T} with X=3 looks at the top three, reveals Ancient Dragon to hand, the other two go to the bottom",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Heroes' Podium",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Hill Giant",
+              "Ancient Dragon",
+              "Forest",
+              "Plains",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Heroes' Podium",
+          "ability": 0
+        },
+        {
+          "x": 3
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Ancient Dragon"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Forest",
+                "Plains"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Ancient Dragon"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Ancient Dragon"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 4
+        },
+        {
+          "top": [
+            "Plains"
+          ]
+        },
+        {
+          "tapped": "Heroes' Podium"
+        }
+      ]
+    },
+    {
+      "name": "Heroes' Podium: a tapped Podium can't activate",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Heroes' Podium",
+                "tapped": true
+              },
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Heroes' Podium",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

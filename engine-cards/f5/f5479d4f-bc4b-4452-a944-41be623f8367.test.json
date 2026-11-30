@@ -1,0 +1,201 @@
+{
+  "card": "f5479d4f-bc4b-4452-a944-41be623f8367",
+  "name": "Teferi's Time Twist",
+  "tests": [
+    {
+      "name": "Teferi's Time Twist exiles your tapped Grizzly Bears; at the next end step it returns untapped with a +1/+1 counter (3/3)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Teferi's Time Twist"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Teferi's Time Twist"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Grizzly Bears"
+              ]
+            },
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "lacks": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Teferi's Time Twist on a noncreature Trinket: it returns at the end step with no counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Teferi's Time Twist"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Teferi's Time Twist"
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "counters": "Trinket",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Teferi's Time Twist targets only a permanent you control",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Teferi's Time Twist"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Teferi's Time Twist"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Island"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Trinket"
+              ]
+            }
+          ]
+        },
+        {
+          "cancel": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Teferi's Time Twist"
+          ]
+        }
+      ]
+    }
+  ]
+}

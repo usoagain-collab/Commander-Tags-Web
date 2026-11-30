@@ -1,0 +1,195 @@
+{
+  "card": "c91b0dd5-4c63-49a5-95bf-c342b6ff2076",
+  "name": "Vraska Joins Up",
+  "tests": [
+    {
+      "name": "Vraska Joins Up enters: a deathtouch counter on each creature you control (Grizzly Bears, Lone Legend), not the opponent's Savannah Lions",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Vraska Joins Up"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Forest",
+              "Grizzly Bears",
+              "Lone Legend"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Vraska Joins Up"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "deathtouch",
+          "is": 1
+        },
+        {
+          "counters": "Lone Legend",
+          "kind": "deathtouch",
+          "is": 1
+        },
+        {
+          "counters": "Savannah Lions",
+          "kind": "deathtouch",
+          "is": 0
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "deathtouch"
+          ]
+        },
+        {
+          "keywords": "Savannah Lions",
+          "lacks": [
+            "deathtouch"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Vraska Joins Up: legendary Lone Legend's combat damage to a player draws a card; nonlegendary Grizzly Bears' doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vraska Joins Up",
+              "Lone Legend",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Lone Legend": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        }
+      ]
+    },
+    {
+      "name": "Vraska Joins Up: legendary Ancient Dragon blocked by Hill Giant deals no damage to a player, so no draw",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vraska Joins Up",
+              "Ancient Dragon"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Ancient Dragon": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Hill Giant",
+              "Ancient Dragon"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

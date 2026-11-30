@@ -1,0 +1,231 @@
+{
+  "card": "515cee6a-a2e1-4eeb-8e1d-293724313b14",
+  "name": "Chandra's Incinerator",
+  "tests": [
+    {
+      "name": "Chandra's Incinerator costs {3} less after Lightning Bolt dealt 3 to an opponent: cast with the 3 Mountains left; has trample",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt",
+              "Chandra's Incinerator"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Chandra's Incinerator"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Chandra's Incinerator"
+          ]
+        },
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "chars": "Chandra's Incinerator",
+          "power": 6,
+          "toughness": 6
+        },
+        {
+          "keywords": "Chandra's Incinerator",
+          "has": [
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chandra's Incinerator with no noncombat damage dealt this turn costs the full {5}{R}: 4 Mountains aren't enough (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Chandra's Incinerator"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Chandra's Incinerator"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Chandra's Incinerator"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chandra's Incinerator: Shock deals 2 to seat 1, so Incinerator deals 2 to target creature seat 1 controls (Hill Giant; not seat 0's Grizzly Bears)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Shock"
+            ],
+            "battlefield": [
+              "Chandra's Incinerator",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Shock"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Chandra's Incinerator"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 2
+        },
+        {
+          "damage": "Grizzly Bears",
+          "is": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Chandra's Incinerator: Shock dealt to a creature (not an opponent) doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Shock"
+            ],
+            "battlefield": [
+              "Chandra's Incinerator",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Shock"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 2
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

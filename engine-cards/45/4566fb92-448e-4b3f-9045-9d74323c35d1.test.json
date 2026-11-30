@@ -1,0 +1,265 @@
+{
+  "card": "4566fb92-448e-4b3f-9045-9d74323c35d1",
+  "name": "Wrenn and Realmbreaker",
+  "tests": [
+    {
+      "name": "Wrenn and Realmbreaker: your Island taps for any color ({R} here) with the granted ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wrenn and Realmbreaker",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island",
+          "ability": 1,
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Wrenn and Realmbreaker +1: your Forest is a 3/3 Elemental land creature with vigilance, hexproof and haste until your next turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wrenn and Realmbreaker",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Wrenn and Realmbreaker",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Forest",
+              "power": 3,
+              "toughness": 3,
+              "types": [
+                "Creature",
+                "Land"
+              ],
+              "subtypes": [
+                "Elemental",
+                "Forest"
+              ]
+            },
+            {
+              "keywords": "Forest",
+              "has": [
+                "vigilance",
+                "hexproof",
+                "haste"
+              ]
+            },
+            {
+              "counters": "Wrenn and Realmbreaker",
+              "kind": "loyalty",
+              "is": 5
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "chars": "Forest",
+              "types": [
+                "Creature"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Forest",
+          "types": [
+            "Land"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wrenn and Realmbreaker -2: mill three, take the Grizzly Bears (a permanent card), not Quick Thought",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wrenn and Realmbreaker"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Quick Thought",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Wrenn and Realmbreaker",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Forest"
+              ],
+              "notChoices": [
+                "Quick Thought",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Quick Thought",
+            "Forest"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "counters": "Wrenn and Realmbreaker",
+          "kind": "loyalty",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "Wrenn and Realmbreaker -7: emblem; play Forest and cast Grizzly Bears from your graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Wrenn and Realmbreaker",
+                "counters": {
+                  "loyalty": 7
+                }
+              },
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Wrenn and Realmbreaker",
+          "ability": 2
+        },
+        {
+          "resolve": true
+        },
+        {
+          "play": "Forest"
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "emblemCreated"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Wrenn and Realmbreaker"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 4
+        }
+      ]
+    }
+  ]
+}

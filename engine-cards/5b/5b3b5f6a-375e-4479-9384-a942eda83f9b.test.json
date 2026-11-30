@@ -1,0 +1,213 @@
+{
+  "card": "5b3b5f6a-375e-4479-9384-a942eda83f9b",
+  "name": "Gandalf the White",
+  "tests": [
+    {
+      "name": "Gandalf the White: cast Trinket (an artifact) in seat 1's main phase as though it had flash",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              "Gandalf the White",
+              "Plains"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Trinket",
+          "seat": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "turn": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gandalf the White: cast Ancient Dragon (legendary) in seat 1's turn, but not Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ancient Dragon",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Gandalf the White",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "cast": "Grizzly Bears",
+            "seat": 0
+          },
+          "seat": 0
+        },
+        {
+          "cast": "Ancient Dragon",
+          "seat": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gandalf the White: Baleful Strix (an artifact) entering makes its draw trigger twice",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Baleful Strix"
+            ],
+            "battlefield": [
+              "Gandalf the White",
+              "Island",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Baleful Strix"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "orderTriggers"
+            }
+          ]
+        },
+        {
+          "default": true
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        },
+        {
+          "librarySize": 8
+        }
+      ]
+    },
+    {
+      "name": "Gandalf the White: Coiling Oracle (not an artifact, not legendary) entering triggers once",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Coiling Oracle"
+            ],
+            "battlefield": [
+              "Gandalf the White",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Coiling Oracle"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "librarySize": 9
+        }
+      ]
+    }
+  ]
+}
