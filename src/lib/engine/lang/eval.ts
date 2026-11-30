@@ -248,6 +248,14 @@ export function matches(s: GameState, ctx: EvalCtx, ref: Ref, sel: any): boolean
         // 115.9a: "a spell with a single target": how many times a target was chosen for it (a spell or ability on the stack)
         if (o.zone !== "stack" || !compareNum(s, ctx, Object.values(o.targets ?? {}).reduce((n, r) => n + r.length, 0), v)) return false;
         break;
+      case "abilityKind":
+        // engine 0.19.0 (113.3b-c): a triggered or an activated ability on the stack
+        if (o.zone !== "stack" || !o.ability || (v === "triggered") !== !!o.ability.trigger) return false;
+        break;
+      case "targets":
+        // engine 0.19.0 (115.1): "a spell that targets a permanent you control": one of its chosen targets matches
+        if (o.zone !== "stack" || !Object.values(o.targets ?? {}).some((refs) => refs.some((r) => matches(s, ctx, r, v)))) return false;
+        break;
       case "tapped":
         if (o.status.tapped !== v) return false;
         break;

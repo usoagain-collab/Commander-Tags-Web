@@ -94,7 +94,8 @@ export const BLOCKS: BlockDef[] = [
     "400.7",
     "now",
     // counters (engine 0.16.0): { kind: amount } it enters the battlefield with (614.1c)
-    { ...OBJ, to: f("zone", true), tapped: f("bool"), faceDown: f("bool"), underControlOf: f("player"), position: f("string", false, ["top", "bottom"]), counters: f("any"), ...AS },
+    // attachTo (engine 0.19.0): an Aura or Equipment put onto the battlefield attached to that permanent (303.4i, 301.5e)
+    { ...OBJ, to: f("zone", true), tapped: f("bool"), faceDown: f("bool"), underControlOf: f("player"), position: f("string", false, ["top", "bottom"]), counters: f("any"), attachTo: f("objects"), ...AS },
     { oneOf: ["object", "objects", "select"] },
   ),
   block("destroy", "moving", "701.8, 701.19c", "now", { ...OBJ, noRegenerate: f("bool"), ...AS }, { shorthand: "object", oneOf: ["object", "objects", "select"] }),
@@ -105,7 +106,7 @@ export const BLOCKS: BlockDef[] = [
   // transformed: 712.11a "return it to the battlefield transformed" (its back face up)
   // becomes: 614.1c, 611.2e a layer 4-7 change it enters with and keeps ("It's an enchantment. (It's not a creature.)")
   // counters (engine 0.16.0): "with a +1/+1 counter on it": { "+1/+1": 1 } (614.1c, 122.6)
-  block("returnToBattlefield", "moving", "400.7, 614.1c", "now", { ...OBJ, tapped: f("bool"), underControlOf: f("player"), transformed: f("bool"), becomes: f("any"), counters: f("any"), ...AS }, { shorthand: "object", oneOf: ["object", "objects"] }),
+  block("returnToBattlefield", "moving", "400.7, 614.1c", "now", { ...OBJ, tapped: f("bool"), underControlOf: f("player"), transformed: f("bool"), becomes: f("any"), counters: f("any"), attachTo: f("objects"), ...AS }, { shorthand: "object", oneOf: ["object", "objects"] }),
   // engine 0.15.0: `to`: where a spell countered this way goes instead of its owner's graveyard (exile, hand, library)
   block("counter", "moving", "701.6", "now", { ...OBJ, to: f("zone") }, { shorthand: "object", oneOf: ["object", "objects"] }),
 
@@ -122,16 +123,25 @@ export const BLOCKS: BlockDef[] = [
   // ---- numbers
   block("gainLife", "numbers", "119.3", "now", { amount: f("number", true), player: f("player"), players: f("players") }, { shorthand: "amount" }),
   block("loseLife", "numbers", "119.3", "now", { amount: f("number", true), player: f("player"), players: f("players"), ...AS }, { shorthand: "amount" }),
-  block("dealDamage", "numbers", "120", "now", { amount: f("number"), divided: f("bool"), to: f("objects", true), source: f("objects"), ...AS }),
+  // engine 0.19.0: excessTo: "excess damage is dealt to that creature's controller instead" (120.4a)
+  block("dealDamage", "numbers", "120", "now", { amount: f("number"), divided: f("bool"), to: f("objects", true), source: f("objects"), excessTo: f("player"), ...AS }),
   block("addCounters", "numbers", "122.1", "now", { kind: f("string", true), amount: f("number"), on: f("objects", true) }),
   block("proliferate", "numbers", "701.34", "now", { ...AS }, { core: false }),
-  block("removeCounters", "numbers", "122.1", "now", { kind: f("string", true), amount: f("number"), on: f("objects", true) }),
+  // engine 0.19.0: kind "any" with upTo: "remove up to three counters from target permanent" (its controller picks the kinds)
+  block("removeCounters", "numbers", "122.1", "now", { kind: f("string", true), amount: f("number"), on: f("objects", true), upTo: f("bool") }),
+  // engine 0.19.0 (122.5): move counters from one object to another: one (of a kind chosen), "any number", or "all"
+  block("moveCounters", "numbers", "122.5", "now", { from: f("objects", true), to: f("objects", true), kind: f("string"), amount: f("any") }, { core: false }),
+  // engine 0.19.0 (122.8): "put those counters on ...": as many of each kind as that object had (last known)
+  block("putCountersOf", "numbers", "122.8", "now", { from: f("objects", true), on: f("objects", true) }, { core: false }),
+  // engine 0.19.0 (122.1, 701.10f-ish): "double the number of each kind of counter on ..."
+  block("doubleCounters", "numbers", "122.1", "now", { objects: f("objects", true) }, { shorthand: "objects", core: false }),
   // engine 0.18.0: lasts: the mana isn't lost as steps and phases end, until end of turn or end of combat (106.4)
   block("addMana", "numbers", "106.4", "now", { mana: f("mana", true), player: f("player"), lasts: f("string", false, ["endOfTurn", "endOfCombat"]) }, { shorthand: "mana" }),
   block("payLife", "numbers", "119.4", "now", { amount: f("number", true), player: f("player"), ...AS }, { shorthand: "amount" }),
 
   // ---- state
-  block("fight", "state", "701.14", "now", { object: f("objects", true), with: f("objects", true) }),
+  // engine 0.19.0: excess binds the excess damage dealt to `with` (120.10: "is dealt excess damage this way")
+  block("fight", "state", "701.14", "now", { object: f("objects", true), with: f("objects", true), excess: f("bind") }),
   block("tap", "state", "701.26", "now", { ...OBJ }, { shorthand: "object", oneOf: ["object", "objects", "select"] }),
   // 701.15a: "goad target creature": until your next turn it attacks each combat if able, and not you if able
   block("goad", "state", "701.15", "now", { ...OBJ }, { shorthand: "object", oneOf: ["object", "objects", "select"] }),
@@ -303,7 +313,8 @@ export const ABILITY_KINDS: Record<string, AbilityKindDef> = {
   },
   // 605.1a: a mana ability may do more than add mana (effect, run as it resolves); 602.5b: "Activate only if" (if).
   // 106.6: "Spend this mana only to cast creature spells [or activate abilities of creatures]" (spend).
-  mana: { rule: "605", runs: "now", fields: { cost: f("cost", true), add: f("mana", true), effect: f("steps"), if: f("condition"), spend: f("any") } },
+  // engine 0.19.0: instant: "Activate only as an instant" (602.5d)
+  mana: { rule: "605", runs: "now", fields: { cost: f("cost", true), add: f("mana", true), effect: f("steps"), if: f("condition"), spend: f("any"), instant: f("bool") } },
   loyalty: { rule: "606", runs: "now", fields: { loyalty: f("number", true), effect: f("steps", true), ...TARGETS } },
   triggered: {
     rule: "603",

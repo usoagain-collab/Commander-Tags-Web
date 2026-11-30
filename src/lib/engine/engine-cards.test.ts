@@ -177,7 +177,8 @@ describe("the cards cover the language", () => {
     expect(KEYWORD_NAMES.filter((k) => !kws.has(k))).toEqual([]);
   });
   it("uses only blocks the language has", () => {
-    expect([...used].filter((b) => !BLOCK_BY_NAME[b] && !["tapCreatures"].includes(b))).toEqual([]);
+    // cost parts that share the shape of a block: tapCreatures, and returnToHand / putCounters (engine 0.19.0)
+    expect([...used].filter((b) => !BLOCK_BY_NAME[b] && !["tapCreatures", "returnToHand", "putCounters"].includes(b))).toEqual([]);
   });
 });
 

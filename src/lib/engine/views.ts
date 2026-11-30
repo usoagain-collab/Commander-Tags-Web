@@ -254,6 +254,8 @@ export function noteKnowledge(s0: GameState, events: GameEvent[]): GameState {
   // the top card. While a spell is being cast or an ability activated, a new top card can't be looked at yet.
   if (!s.casting) {
     for (const r of rulesInForce(s)) {
+      // 401.5 (engine 0.19.0): "play with the top card of your library revealed": every player knows it
+      if (r.rule.topRevealed !== undefined) for (const seat of s.seatOrder) if (lookCovers(r.rule.topRevealed, r.controller, seat)) for (const id of topOfLibrary(s, seat, 1)) mark(id, s.seatOrder);
       if (r.rule.lookAtTop === undefined) continue;
       for (const seat of s.seatOrder) if (lookCovers(r.rule.lookAtTop, r.controller, seat)) for (const id of topOfLibrary(s, seat, 1)) mark(id, [r.controller]);
     }
