@@ -63,7 +63,7 @@ function block(
 
 export const BLOCKS: BlockDef[] = [
   // ---- cards
-  block("draw", "cards", "121.1", "now", { amount: f("number", true), player: f("player") }, { shorthand: "amount" }),
+  block("draw", "cards", "121.1", "now", { amount: f("number", true), player: f("player"), ...AS }, { shorthand: "amount" }),
   block("discard", "cards", "701.9", "now", { amount: f("number"), all: f("bool"), player: f("player"), random: f("bool"), ...OBJ, ...AS }, { shorthand: "amount" }),
   block("mill", "cards", "701.17", "now", { amount: f("number", true), player: f("player"), ...AS }, { shorthand: "amount" }),
   block("reveal", "cards", "701.20", "now", { ...OBJ, player: f("player"), zone: f("zone"), top: f("number"), ...AS }, { oneOf: ["object", "objects", "top"] }),
@@ -171,7 +171,8 @@ export const BLOCKS: BlockDef[] = [
   // engine 0.16.0: onceEachTurn: "Do this only once each turn" (only a yes uses it up)
   block("may", "choices", "608.2d", "now", { do: f("steps", true), player: f("player"), prompt: f("string"), onceEachTurn: f("bool"), ...AS }),
   // engine 0.16.0: payOptions: "unless that player sacrifices a nonland permanent or discards a card" (118.12): they pick one
-  block("unless", "choices", "118.12", "now", { player: f("player", true), pay: f("cost"), payOptions: f("any"), payGeneric: f("number"), then: f("steps", true), ...AS }, { oneOf: ["pay", "payOptions", "payGeneric"] }),
+  // engine 0.21.0: times: the cost is paid that many times over ("for each age counter on it", 702.24a)
+  block("unless", "choices", "118.12", "now", { player: f("player", true), pay: f("cost"), payOptions: f("any"), payGeneric: f("number"), times: f("number"), then: f("steps", true), ...AS }, { oneOf: ["pay", "payOptions", "payGeneric"] }),
   block(
     "choose",
     "choices",
@@ -208,7 +209,7 @@ export const BLOCKS: BlockDef[] = [
 
   // ---- control flow (if is written { if, then, else })
   block("if", "flow", "608.2c", "now", { if: f("condition", true), then: f("steps", true), else: f("steps") }),
-  block("forEach", "flow", "608.2c", "now", { over: f("objects"), player: f("players"), select: f("selector"), as: f("bind"), do: f("steps", true) }, { oneOf: ["over", "player", "select"] }),
+  block("forEach", "flow", "608.2c", "now", { over: f("objects"), player: f("players"), select: f("selector"), as: f("bind"), do: f("steps", true), collect: f("any") }, { oneOf: ["over", "player", "select"] }),
   // engine 0.16.0: "repeat this process [X times / any number of times / until ...]" (608.2c): `do` runs once, then
   // again while `while` holds (or until `until` does), or `times` times in all. `collect` gathers a variable each pass.
   block("repeat", "flow", "608.2c", "now", { times: f("number"), do: f("steps", true), while: f("condition"), until: f("condition"), collect: f("any") }, { core: false }),
@@ -428,6 +429,18 @@ export const KEYWORDS: Record<string, KeywordDef> = {
   equip: kw("702.6", "now", "sorcery-speed: attach to a creature you control (with `select`: only one matching it)", { cost: f("cost", true), select: f("selector") }),
   // engine 0.20.0
   eternalize: kw("702.129", "now", "from your graveyard, pay and exile it: a token copy that's a 4/4 black Zombie with no mana cost, only as a sorcery (702.129a)", { cost: f("cost", true) }),
+  // engine 0.21.0
+  extort: kw("702.101", "now", "a cast trigger: you may pay {W/B}; if you do, each opponent loses 1 life and you gain the total lost (702.101a)"),
+  modular: kw("702.43", "now", "enters with N +1/+1 counters; when it dies, you may put its +1/+1 counters on target artifact creature (702.43a)", { amount: f("number", true) }),
+  decayed: kw("702.147", "now", "can't block; when it attacks, sacrifice it at end of combat (702.147a)"),
+  mobilize: kw("702.181", "now", "an attack trigger: N tapped and attacking 1/1 red Warriors, sacrificed at the beginning of the next end step (702.181a)", { amount: f("number", true) }),
+  cumulativeUpkeep: kw("702.24", "now", "an upkeep trigger: an age counter, then sacrifice it unless you pay the cost once for each age counter (702.24a)", { cost: f("cost", true) }),
+  echo: kw("702.30", "now", "an upkeep trigger: if it came under your control since your last upkeep began, sacrifice it unless you pay the echo cost (702.30a)", { cost: f("cost", true) }),
+  riot: kw("702.136", "now", "as it enters, its controller chooses an additional +1/+1 counter or haste (702.136a)"),
+  dash: kw("702.109", "now", "cast it for its dash cost: it has haste and returns to its owner's hand at the beginning of the next end step (702.109a)", { cost: f("cost", true) }),
+  blitz: kw("702.152", "now", "cast it for its blitz cost: it has haste and \"when this dies, draw a card\", and is sacrificed at the beginning of the next end step (702.152a)", { cost: f("cost", true) }),
+  escalate: kw("702.120", "now", "pay the cost once more for each mode chosen beyond the first (702.120a)", { cost: f("cost", true) }),
+  strive: kw("207.2c", "now", "ability word: the spell costs this much more for each target beyond the first (601.2f)", { cost: f("cost", true) }),
   enchant: kw("702.5", "now", "an Aura spell targets what it can enchant; it falls off otherwise (704.5m)", { select: f("selector", true) }),
   landfall: kw("207.2c", "now", "ability word: a trigger when a land enters under your control", { effect: f("steps", true), targets: f("any") }),
   affinity: kw("702.41", "now", "costs {1} less for each matching permanent you control", { for: f("selector") }),

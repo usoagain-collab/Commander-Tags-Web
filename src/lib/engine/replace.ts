@@ -319,7 +319,35 @@ function keywordReplacement(a: Ability): Ability | null {
   if (a.kind !== "keyword") return null;
   if (a.keyword === "dredge") return dredgeReplacement(Number(a.amount));
   if (a.keyword === "umbraArmor") return UMBRA_ARMOR;
+  // 702.43a (engine 0.21.0): modular N: "This permanent enters with N +1/+1 counters on it"
+  if (a.keyword === "modular") return { kind: "replacement", self: true, replaces: { event: "enters", object: "self" }, with: { enterWithCounters: { kind: "+1/+1", amount: a.amount as Json } } };
+  if (a.keyword === "riot") return RIOT;
   return null;
+}
+
+/**
+ * 702.136a (engine 0.21.0): riot: "You may have this permanent enter with an additional +1/+1 counter on it. If you
+ * don't, it gains haste." Each instance works separately (702.136b). The haste lasts as long as the permanent does.
+ */
+const RIOT: Ability = {
+  kind: "replacement",
+  self: true,
+  replaces: { event: "enters", object: "self" },
+  with: [
+    { may: { prompt: "Riot: enter with an additional +1/+1 counter? (No: it gains haste)", do: [{ enterWithCounters: { kind: "+1/+1", amount: 1 } }], as: "__riotCounter" } },
+    { if: { not: "$__riotCounter" }, then: [{ continuous: { layer: "6", affects: "self", do: { gainAbility: [{ keyword: "haste" }] } } }] },
+  ],
+};
+
+/** Does this card give other objects a keyword that is a replacement effect (riot), so entering objects must be read with layers? */
+const grantsReplacement = new WeakMap<CardDef, boolean>();
+function grantsReplacementKeyword(def: CardDef): boolean {
+  let v = grantsReplacement.get(def);
+  if (v === undefined) {
+    v = /"keyword":"(riot|modular|dredge|umbraArmor)"/.test(JSON.stringify(def.script ?? {}).replace(/\s/g, ""));
+    grantsReplacement.set(def, v);
+  }
+  return v;
 }
 
 function candidates(s: GameState, p: ProposedEvent): Candidate[] {
@@ -327,8 +355,10 @@ function candidates(s: GameState, p: ProposedEvent): Candidate[] {
   const subject = subjectOf(p);
   const entering = p.kind === "move" && p.to === "battlefield" && !p.created;
 
+  // engine 0.21.0: a keyword granted to the entering object (Rhythm of the Wild's riot) counts as it enters (614.12)
+  const granted = entering && s.zones.battlefield.some((id) => grantsReplacementKeyword(obj(s, id).def));
   const consider = (o: GameObject, zone: ZoneName, asItEnters: boolean) => {
-    if (!mayReplace(o.def)) return;
+    if (!mayReplace(o.def) && !(asItEnters && granted)) return;
     // On the battlefield, the abilities it has after layers (Humility can take a replacement away); elsewhere, printed.
     // As it enters (614.12), the abilities it will have there, after other permanents' effects (Blood Moon, Humility).
     const list = asItEnters
@@ -336,7 +366,9 @@ function candidates(s: GameState, p: ProposedEvent): Candidate[] {
       : zone === "battlefield" && maybeObj(s, o.id)
         ? chars(s, o.id).abilities
         : printedAbilities(o);
-    for (const { ability: printed, face, index } of list) {
+    for (const inst of list) {
+      const { ability: printed, face, index } = inst;
+      const granted = "printed" in inst && inst.printed === false;
       const a = keywordReplacement(printed) ?? printed;
       if (a.kind !== "replacement") continue;
       const w = a.replaces as JsonObject;
@@ -356,7 +388,7 @@ function candidates(s: GameState, p: ProposedEvent): Candidate[] {
       const vars = bindings(w, hit);
       if (a.if !== undefined && !test(s, { ...ctx, vars }, a.if)) continue;
       out.push({
-        key: `p${o.cardId}:${face}:${index}`,
+        key: granted ? `p${o.cardId}:${(inst as unknown as { key: string }).key}` : `p${o.cardId}:${face}:${index}`,
         name: o.def.faces[face]?.name ?? o.def.faces[0].name,
         source: o.id,
         controller,
@@ -364,7 +396,7 @@ function candidates(s: GameState, p: ProposedEvent): Candidate[] {
         moved: {},
         with: a.with,
         rank: rankOf(a.with, a.self === true),
-        same: `${o.def.oracleId}:${face}:${index}`,
+        same: granted ? `${JSON.stringify(printed)}:${(inst as unknown as { key: string }).key}` : `${o.def.oracleId}:${face}:${index}`,
         // engine 0.18.0: "you may" replacements (dredge, 702.52a): the effect's controller chooses as it would apply
         ...(a.optional === true ? { optional: controller } : {}),
       });
@@ -436,7 +468,9 @@ export function replaceEvent(s0: GameState, ev: GameEvent[], p0: ProposedEvent):
     const rank = Math.min(...found.map((c) => c.rank));
     const pool = found.filter((c) => c.rank === rank);
     let c = pool[0];
-    if (pool.length > 1 && new Set(pool.map((x) => x.same)).size > 1) {
+    // engine 0.21.0: "enters tapped" and "enters with counters" give the same result in either order (modular on a
+    // land that enters tapped), so no one is asked
+    if (pool.length > 1 && new Set(pool.map((x) => x.same)).size > 1 && !pool.every((x) => commutes(x.with))) {
       const seat = affected(s, now);
       const choice = takeAnswer(
         {
@@ -489,6 +523,11 @@ export function replaceEvent(s0: GameState, ev: GameEvent[], p0: ProposedEvent):
     }
   }
   return [s, p];
+}
+
+/** A replacement that only makes an object enter tapped or with counters commutes with any other such one. */
+function commutes(w: Json): boolean {
+  return !!w && typeof w === "object" && !Array.isArray(w) && Object.keys(w).every((k) => k === "enterTapped" || k === "enterWithCounters");
 }
 
 /** The steps of a replacement's `with`: a list, or an object of modifiers ({ enterTapped: true }). */

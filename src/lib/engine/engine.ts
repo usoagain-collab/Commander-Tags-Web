@@ -62,6 +62,7 @@ import { applyManual, beginManualResolve, manualRefusal, resolvesByHand } from "
 import { noteKnowledge } from "./views";
 import { BadAnswer, destroyObject, drawCard, putCounters, sacrificeObject, dryRun, endTurnShields, moveObject, NeedChoice, nextTurnShields, withAnswers } from "./replace";
 import { ceaseToExist, emptyPools, living, maybeObj, nextDecisionId, nextLiving, obj, setObj, setSeat, setTapped } from "./state";
+import type { Json } from "./lang/script-types";
 import type { Action, Choice, Decision, GameEvent, GameObject, GameState, ObjectId, Seat, Step, StepResult } from "./types";
 
 export { manaSources } from "./play";
@@ -474,7 +475,8 @@ function noticeControl(s0: GameState, ev: GameEvent[]): GameState {
     const now = chars(s, id).controller;
     const before = o.seenController ?? o.controller;
     if (now === before) continue;
-    s = setObj(s, { ...o, seenController: now, summoningSick: true });
+    s = setObj(s, { ...o, seenController: now, summoningSick: true, controlSince: s.nextTimestamp });
+    s = { ...s, nextTimestamp: s.nextTimestamp + 1 };
     ev.push({ type: "controlChanged", object: id, from: before, to: now });
     if (s.combat) s = { ...s, combat: { ...s.combat, attackers: s.combat.attackers.filter((x) => x.id !== id), blockers: s.combat.blockers.filter((x) => x.id !== id) } };
   }
@@ -522,6 +524,11 @@ function beginStep(s0: GameState, ev: GameEvent[]): GameState {
     return advanceStep(s, ev);
   }
   ev.push({ type: "stepBegin", step: current });
+  // 702.30a (engine 0.21.0): remember when this player's upkeeps begin (echo)
+  if (current === "upkeep") {
+    const marks = s.seats[activeSeat].upkeepMarks;
+    s = { ...setSeat(s, activeSeat, { upkeepMarks: [marks ? marks[1] : -1, s.nextTimestamp] }), nextTimestamp: s.nextTimestamp + 1 };
+  }
   if (current === "end") s = endStepEffects(s, ev, activeSeat);
   // 800.4j: a turn whose player has left goes on, but there's no one to take its turn-based actions.
   const gone = s.seats[activeSeat].lost;
@@ -789,7 +796,10 @@ function resolveTop(s0: GameState, ev: GameEvent[]): GameState {
   if (permanent) {
     // 608.3: a permanent spell enters the battlefield under its controller's control, as the face cast.
     // 702.62a (engine 0.18.0): a creature spell cast by suspend gains haste (kept while it stays on the battlefield)
-    const haste = info?.gainsHaste ? [{ controller: o.controller, source: top, sourceCard: o.cardId, name: "suspend", parts: [{ layer: "6" as const, op: "gainAbility", arg: [{ keyword: "haste" }] }], vars: {}, until: "never" as const }] : [];
+    // engine 0.21.0: 702.109a dash, 702.152a blitz: "as long as this permanent's dash / blitz cost was paid, it has
+    // haste" (and for blitz, "When this permanent is put into a graveyard from the battlefield, draw a card")
+    const grant: Json[] | null = info?.gainsHaste || info?.via === "dash" ? [{ keyword: "haste" }] : info?.via === "blitz" ? [{ keyword: "haste" }, BLITZ_DRAW] : null;
+    const haste = grant ? [{ controller: o.controller, source: top, sourceCard: o.cardId, name: info?.via === "dash" || info?.via === "blitz" ? info.via : "suspend", parts: [{ layer: "6" as const, op: "gainAbility", arg: grant }], vars: {}, until: "never" as const }] : [];
     const moved = moveObject(s0, ev, top, "battlefield", { controller: o.controller, upFace: o.status.upFace, ...(haste.length ? { effects: haste } : {}) });
     let s = moved[0];
     const id = moved[1];
@@ -804,6 +814,9 @@ function resolveTop(s0: GameState, ev: GameEvent[]): GameState {
     // 702.185a: "If this spell's warp cost was paid, exile the permanent this spell becomes at the beginning of the
     // next end step. Its owner may cast this card after the current turn has ended for as long as it remains exiled."
     if (info?.via === "warp") s = warpDelayed(s, ev, o, id);
+    // 702.109a: "return the permanent this spell becomes to its owner's hand at the beginning of the next end step";
+    // 702.152a: "sacrifice the permanent this spell becomes at the beginning of the next end step"
+    if (info?.via === "dash" || info?.via === "blitz") s = endStepDelayed(s, ev, o, id, info.via === "dash" ? [{ bounce: "$__alt" }] : [{ sacrifice: "$__alt" }]);
     // PR 5: a manual permanent with rules text: its controller does what it says as it enters (counters it
     // enters with, its power and toughness, "when this enters") before state-based actions look at it.
     if (resolvesByHand(o)) return beginManualResolve(s, ev, id);
@@ -831,6 +844,16 @@ function resolveTop(s0: GameState, ev: GameEvent[]): GameState {
     chosen: o.targets ?? {},
   });
   return runResolution({ ...s1, resolving: tv ? { ...resolution, moved: { ...tv.moved } } : resolution }, ev);
+}
+
+/** 702.152a: the ability a blitzed permanent has while its blitz cost was paid. */
+const BLITZ_DRAW: Json = { kind: "triggered", when: { event: "dies", object: "self" }, effect: [{ draw: 1 }] };
+
+/** 702.109a, 702.152a: a delayed trigger at the beginning of the next end step that acts on the permanent (if it's still that object). */
+function endStepDelayed(s: GameState, ev: GameEvent[], spell: GameObject, id: ObjectId, effect: Json[]): GameState {
+  ev.push({ type: "delayedCreated", seat: spell.controller, source: id });
+  const d = { id: s.nextTimestamp, controller: spell.controller, source: id, sourceCard: spell.cardId, def: spell.def, when: { event: "beginStep", step: "end" }, effect, vars: { __alt: [{ o: id }] }, moved: {} };
+  return { ...s, nextTimestamp: s.nextTimestamp + 1, delayedTriggers: [...s.delayedTriggers, d as never] };
 }
 
 /** 702.185a: the delayed trigger a warped permanent gets (it isn't a triggered ability of the card itself). */

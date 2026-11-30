@@ -558,6 +558,79 @@ function toTrigger(a: Ability, def: CardDef, face: number, index: number): Trigg
         from: a.keyword,
       };
     }
+    // ---- engine 0.21.0
+    case "extort":
+      // 702.101a: "Whenever you cast a spell, you may pay {W/B}. If you do, each opponent loses 1 life and you gain
+      // life equal to the total life lost this way." Each instance triggers separately (702.101b).
+      return {
+        ...base,
+        when: { event: "cast", by: "you" },
+        effect: [
+          { unless: { player: "you", pay: "{W/B}", then: [], as: "__extorted" } },
+          { if: "$__extorted", then: [{ loseLife: { amount: 1, players: "opponents", as: "__extortLost" } }, { gainLife: { amount: "$__extortLost" } }] },
+        ],
+        zone: "battlefield",
+        from: "extort",
+      };
+    case "modular":
+      // 702.43a: "When this permanent is put into a graveyard from the battlefield, you may put a +1/+1 counter on
+      // target artifact creature for each +1/+1 counter on this permanent." (Its counters as it last existed.)
+      return {
+        ...base,
+        when: { event: "zoneChange", from: "battlefield", to: "graveyard", object: "self", as: { object: "__modular" } },
+        targets: [{ id: "__modularT", select: { type: ["artifact", "creature"] } }],
+        effect: [{ addCounters: { kind: "+1/+1", amount: { counters: { on: "$__modular", kind: "+1/+1" } }, on: "$__modularT" } }],
+        optional: true,
+        zone: "battlefield",
+        from: "modular",
+      };
+    case "decayed":
+      // 702.147a: "When this creature attacks, sacrifice it at end of combat." (The "can't block" part is in canBlock.)
+      return {
+        ...base,
+        when: { event: "attacks", object: "self", as: { object: "__decayed" } },
+        effect: [{ delayed: { when: { event: "beginStep", step: "endCombat" }, effect: [{ sacrifice: "$__decayed" }] } }],
+        zone: "battlefield",
+        from: "decayed",
+      };
+    case "mobilize":
+      // 702.181a: "Whenever this creature attacks, create N 1/1 red Warrior creature tokens. Those tokens enter tapped
+      // and attacking. Sacrifice them at the beginning of the next end step."
+      return {
+        ...base,
+        when: { event: "attacks", object: "self" },
+        effect: [
+          { createToken: { token: { id: "Warrior", name: "Warrior", types: ["creature"], subtypes: ["Warrior"], colors: ["red"], pt: [1, 1] }, count: a.amount as Json, tapped: true, attacking: true, as: "__mobilized" } },
+          { delayed: { when: { event: "beginStep", step: "end" }, effect: [{ sacrifice: "$__mobilized" }] } },
+        ],
+        zone: "battlefield",
+        from: "mobilize",
+      };
+    case "cumulativeUpkeep":
+      // 702.24a: "At the beginning of your upkeep, if this permanent is on the battlefield, put an age counter on this
+      // permanent. Then you may pay [cost] for each age counter on it. If you don't, sacrifice it." 702.24b: each
+      // instance counts every age counter as it resolves.
+      return {
+        ...base,
+        when: { event: "beginStep", step: "upkeep", player: "you" },
+        effect: [
+          { addCounters: { kind: "age", amount: 1, on: "self" } },
+          { unless: { player: "you", pay: a.cost as Json, times: { counters: { on: "self", kind: "age" } }, then: [{ sacrifice: "self" }] } },
+        ],
+        zone: "battlefield",
+        from: "cumulativeUpkeep",
+      };
+    case "echo":
+      // 702.30a: "At the beginning of your upkeep, if this permanent came under your control since the beginning of
+      // your last upkeep, sacrifice it unless you pay [cost]."
+      return {
+        ...base,
+        when: { event: "beginStep", step: "upkeep", player: "you" },
+        if: { controlSinceUpkeep: "self" },
+        effect: [{ unless: { player: "you", pay: a.cost as Json, then: [{ sacrifice: "self" }] } }],
+        zone: "battlefield",
+        from: "echo",
+      };
     case "storm":
       // 702.40a: "When you cast this spell, copy it for each other spell that was cast before it this turn."
       // Copying a spell (707.10) arrives with PR 4c; until then the copies are a notYet event.

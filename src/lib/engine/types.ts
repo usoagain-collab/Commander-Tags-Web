@@ -144,6 +144,8 @@ export type GameObject = {
   controller: Seat; // base controller, before layer 2
   /** The controller after layer 2 the last time the engine looked; a change makes it new to its controller (302.6). */
   seenController?: Seat;
+  /** 702.30a (engine 0.21.0): the timestamp when it last came under a new controller's control (echo); else `timestamp`. */
+  controlSince?: number;
   zone: ZoneName;
   status: ObjectStatus;
   counters: Record<string, number>;
@@ -239,6 +241,8 @@ export type PlayerState = {
   poison: number;
   /** 122.1 (engine 0.18.0): other counters a player has (experience, energy, rad), by kind. Poison is `poison`. */
   counters?: Record<string, number>;
+  /** 702.30a (engine 0.21.0): timestamps of the beginnings of this player's previous and latest upkeeps (echo). */
+  upkeepMarks?: [number, number];
   pool: ManaPool;
   commanderDamage: Record<CardInstanceId, number>;
   drewFromEmpty: boolean; // 704.5b, checked at the next state check
@@ -371,6 +375,8 @@ export type TurnMemory = {
   tokensCreated?: Record<Seat, number>;
   /** Permanents that entered the battlefield this turn (they keep their id while they stay). */
   entered?: ObjectId[];
+  /** engine 0.21.0: lands that entered the battlefield under each player's control this turn (305.1, 110.2). */
+  landsEntered?: Record<Seat, number>;
 };
 
 export type GameMemory = {

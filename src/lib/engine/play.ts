@@ -280,6 +280,9 @@ export const commanderTax = (s: GameState, card: number): number => s.gameMemory
 
 // ---------------------------------------------------------------- what can be cast and activated
 
+/** Alternative costs from a keyword, cast from the hand (702.74a evoke, 702.185a warp, 702.109a dash, 702.152a blitz). */
+export const ALT_KEYWORDS = ["evoke", "warp", "dash", "blitz"] as const;
+
 /** The ways a card can be cast now (601.3), as actions. Payment isn't checked: an unpayable cast rolls back. */
 export function castActions(s: GameState, seat: Seat): Action[] {
   const out: Action[] = [];
@@ -291,7 +294,7 @@ export function castActions(s: GameState, seat: Seat): Action[] {
     for (const face of castableFaces(o.def)) {
       tryCast(id, face);
       if (faceKeyword(o, face, "overload")) tryCast(id, face, "overload");
-      for (const k of ["evoke", "warp"]) if (faceKeyword(o, face, k)) tryCast(id, face, k);
+      for (const k of ALT_KEYWORDS) if (faceKeyword(o, face, k)) tryCast(id, face, k);
       for (const c of costAbilities(o, face)) if (c.alternative !== undefined && typeof c.name === "string") tryCast(id, face, c.name);
     }
   }
@@ -352,9 +355,10 @@ export function castRefusal(s: GameState, seat: Seat, id: ObjectId, face?: numbe
   else if (o.zone !== "hand" || o.owner !== seat) return "that card isn't in your hand";
   if (via === "overload" && !faceKeyword(o, fi, "overload")) return "that card has no overload";
   // 702.74a evoke, 702.185a warp (from your hand only): alternative costs from a keyword
-  if ((via === "evoke" || via === "warp") && !faceKeyword(o, fi, via)) return `that card has no ${via}`;
-  if (via === "warp" && o.zone !== "hand") return "warp casts a card from your hand (702.185a)";
-  if (via && via !== "flashback" && via !== "escape" && via !== "overload" && via !== "evoke" && via !== "warp" && !(via === "free" && !namedAlt)) {
+  // engine 0.21.0: 702.109a dash, 702.152a blitz (from your hand, like warp)
+  if (via && (ALT_KEYWORDS as readonly string[]).includes(via) && !faceKeyword(o, fi, via)) return `that card has no ${via}`;
+  if ((via === "warp" || via === "dash" || via === "blitz") && o.zone !== "hand") return `${via} casts a card from your hand`;
+  if (via && via !== "flashback" && via !== "escape" && via !== "overload" && !(ALT_KEYWORDS as readonly string[]).includes(via) && !(via === "free" && !namedAlt)) {
     const alt = costAbilities(o, fi).find((c) => c.name === via && c.alternative !== undefined);
     if (!alt) return `that card has no alternative cost "${via}"`;
     if (alt.if !== undefined && !test(s, { controller: seat, self: id, vars: {}, x: 0, castWith: [via] }, alt.if as Json)) return `you can't use "${via}" now`;
@@ -627,7 +631,8 @@ export function planFor(s: GameState, o: GameObject, c: { seat: Seat; face: numb
     offspring = faceKeyword(o, c.face, "offspring")?.cost as Json | undefined;
     gift = !!faceKeyword(o, c.face, "gift");
     costChoice = costAbilities(o, c.face).find((a) => Array.isArray(a.choice))?.choice as Json[] | undefined;
-    hasX = parseCost(o.def.faces[c.face].manaCost).x > 0;
+    // 601.2b (engine 0.21.0): X in an additional cost ("As an additional cost to cast this spell, pay X life") is announced too
+    hasX = parseCost(o.def.faces[c.face].manaCost).x > 0 || costAbilities(o, c.face).some((a) => a.additional !== undefined && JSON.stringify(a.additional).includes('"x":true'));
     if (sp?.modes) {
       const m = sp.modes as any;
       const n = m.count;
@@ -862,7 +867,7 @@ function costPartsOf(s: GameState, c: CastInProgress, o: GameObject): CostPart[]
   // 702.34a (engine 0.18.0): flashback given by an effect costs the card's mana cost
   if (c.via === "flashback" && !faceKeyword(o, f, "flashback")) base = costParts(o.def.faces[f].manaCost ?? "");
   else if (c.via === "flashback" || c.via === "escape") base = costParts(faceKeyword(o, f, c.via)?.cost as Json);
-  else if (c.via === "overload" || c.via === "evoke" || c.via === "warp") base = costParts(faceKeyword(o, f, c.via)?.cost as Json);
+  else if (c.via === "overload" || (ALT_KEYWORDS as readonly string[]).includes(c.via ?? "")) base = costParts(faceKeyword(o, f, c.via!)?.cost as Json);
   else if (c.via) base = costParts(costAbilities(o, f).find((a) => a.name === c.via)?.alternative as Json);
   else base = costParts(o.def.faces[f].manaCost ?? "");
   const extra: CostPart[] = [];
@@ -879,6 +884,15 @@ function costPartsOf(s: GameState, c: CastInProgress, o: GameObject): CostPart[]
   // 702.172a: spree: each chosen mode adds its own cost (also when cast without paying the mana cost, 702.172b)
   const opts = ((spellAbility(o, f)?.modes as JsonObject | undefined)?.options as JsonObject[] | undefined) ?? [];
   for (const i of c.modes ?? []) if (opts[i]?.cost !== undefined) extra.push(...costParts(opts[i].cost));
+  // 702.120a (engine 0.21.0): escalate: the cost once more for each mode chosen beyond the first
+  const esc = faceKeyword(o, f, "escalate");
+  if (esc) for (let i = 1; i < (c.modes ?? []).length; i++) extra.push(...costParts(esc.cost as Json));
+  // 207.2c, 601.2f (engine 0.21.0): strive: "costs [cost] more to cast for each target beyond the first"
+  const strive = faceKeyword(o, f, "strive");
+  if (strive) {
+    const n = Object.values(c.targets ?? {}).reduce((k, refs) => k + refs.length, 0);
+    for (let i = 1; i < n; i++) extra.push(...costParts(strive.cost as Json));
+  }
   return [...base, ...extra];
 }
 

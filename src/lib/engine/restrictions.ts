@@ -111,6 +111,10 @@ export function cantLose(s: GameState, seat: Seat): boolean {
 export function lifeLocked(s: GameState, seat: Seat): boolean {
   return rulesInForce(s).some((r) => r.rule.lifeCantChange !== undefined && ruleCovers(r.rule.lifeCantChange, r.controller, seat));
 }
+/** 614.1a (engine 0.21.0): "damage that would reduce your life total to less than 1 reduces it to 1 instead" (Angel's Grace). */
+export function lifeFloor(s: GameState, seat: Seat): boolean {
+  return rulesInForce(s).some((r) => r.rule.lifeFloor !== undefined && ruleCovers(r.rule.lifeFloor, r.controller, seat));
+}
 export function cantWin(s: GameState, seat: Seat): boolean {
   return rulesInForce(s).some((r) => r.rule.cantWin !== undefined && ruleCovers(r.rule.cantWin, r.controller, seat));
 }

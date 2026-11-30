@@ -150,7 +150,8 @@ function relation(s: GameState, ctx: EvalCtx, seat: Seat, rel: string): boolean 
     case "each":
       return true;
     default:
-      if (rel.startsWith("$")) return seatOf(s, ctx, rel) === seat;
+      // engine 0.21.0: a variable holding several players ("those opponents") matches any of them
+      if (rel.startsWith("$")) return seatOf(s, ctx, rel) === seat || seatsOf(s, ctx, rel).includes(seat);
       return false;
   }
 }
@@ -471,6 +472,13 @@ function matchesPlayer(s: GameState, ctx: EvalCtx, seat: Seat, sel: any): boolea
       case "player":
         if (!relation(s, ctx, seat, v as string)) return false;
         break;
+      // engine 0.21.0: "each opponent who drew two or more cards this turn" / "had two or more lands enter ... this turn"
+      case "cardsDrawnThisTurn":
+        if (!compareNum(s, ctx, s.turnMemory.cardsDrawn?.[seat] ?? 0, v)) return false;
+        break;
+      case "landsEnteredThisTurn":
+        if (!compareNum(s, ctx, s.turnMemory.landsEntered?.[seat] ?? 0, v)) return false;
+        break;
       case "not":
         if (matchesPlayer(s, ctx, seat, v)) return false;
         break;
@@ -652,6 +660,14 @@ export function seatsOf(s: GameState, ctx: EvalCtx, expr: Json | undefined): Sea
   if (expr === "each") return order;
   if (expr === "opponent" || expr === "opponents" || expr === "others") return order.filter((p) => p !== ctx.controller);
   if (Array.isArray(expr)) return expr.flatMap((e) => seatsOf(s, ctx, e));
+  // engine 0.21.0 (115.1d): a variable holding several players ("any number of target players") means all of them, in APNAP order
+  if (typeof expr === "string" && expr.startsWith("$")) {
+    const refs = valRefs(ctx.vars[expr.slice(1)]);
+    if (refs.length > 1 && refs.every((r) => "p" in r)) {
+      const seats = new Set(refs.map((r) => (r as { p: Seat }).p));
+      return order.filter((p) => seats.has(p));
+    }
+  }
   const one = seatOf(s, ctx, expr);
   return one === null || s.seats[one]?.lost ? [] : [one];
 }
@@ -953,6 +969,20 @@ export function test(s: GameState, ctx: EvalCtx, cond: Json | undefined): boolea
       // 508.1: "if you attacked this turn" (raid): that player declared one or more attackers this turn
       const seat = seatOf(s, ctx, arg);
       return seat !== null && attackersThisTurn(s, seat).length > 0;
+    }
+    case "controlSinceUpkeep": {
+      // 702.30a (engine 0.21.0): "if this permanent came under your control since the beginning of your last upkeep":
+      // it entered or changed control at or after that mark. During its controller's own upkeep, "your last upkeep"
+      // is the one before this one.
+      const r = refsOf(s, ctx, arg).find(isObjRef);
+      const o = r ? maybeObj(s, r.o) : undefined;
+      if (!o || o.zone !== "battlefield") return false;
+      const seat = ctx.controller;
+      const marks = s.seats[seat].upkeepMarks;
+      if (!marks) return true; // no upkeep of yours yet this game
+      const inOwnUpkeep = s.turn.activeSeat === seat && s.turn.step === "upkeep";
+      const mark = inOwnUpkeep ? marks[0] : marks[1];
+      return (o.controlSince ?? o.timestamp) >= mark;
     }
     case "firstCombatPhase":
       // 505.1, 506.1: counted as each combat phase begins
