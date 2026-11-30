@@ -1,0 +1,282 @@
+{
+  "card": "a20dd48d-d344-4db1-b0e9-a2b71c3cc9d1",
+  "name": "Karn, the Great Creator",
+  "tests": [
+    {
+      "name": "Karn, the Great Creator: your Sol Ring still taps for {C}{C}; seat 1 can't activate its Mind Stone's mana ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Karn, the Great Creator",
+              "Sol Ring"
+            ]
+          },
+          {
+            "battlefield": [
+              "Mind Stone"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "mana": "Sol Ring"
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "C": 2
+              }
+            }
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "check": [
+            {
+              "decision": "priority",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "refused": {
+            "mana": "Mind Stone"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Mind Stone",
+          "is": false
+        },
+        {
+          "pool": {
+            "C": 0
+          },
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Karn, the Great Creator: seat 1 can't activate Mind Stone's draw ability either",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Karn, the Great Creator"
+            ]
+          },
+          {
+            "battlefield": [
+              "Mind Stone",
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Mind Stone",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Mind Stone"
+          ]
+        },
+        {
+          "handSize": 0,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Karn, the Great Creator +1: seat 1's Mind Stone becomes a 2/2 artifact creature until your next turn; Ornithopter isn't a target; loyalty 6",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Karn, the Great Creator"
+            ],
+            "library": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Mind Stone",
+              "Ornithopter"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Karn, the Great Creator",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Mind Stone"
+              ],
+              "notChoices": [
+                "Ornithopter"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Mind Stone"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Mind Stone",
+              "types": [
+                "Artifact",
+                "Creature"
+              ],
+              "power": 2,
+              "toughness": 2
+            },
+            {
+              "counters": "Karn, the Great Creator",
+              "kind": "loyalty",
+              "is": 6
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "chars": "Mind Stone",
+              "types": [
+                "Creature"
+              ],
+              "power": 2
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Mind Stone",
+          "types": [
+            "Artifact"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Karn, the Great Creator -2: put Trinket (a face-up artifact card you own in exile) into your hand; not your Grizzly Bears or seat 1's Ruby Golem; loyalty 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Karn, the Great Creator"
+            ],
+            "exile": [
+              "Trinket",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "exile": [
+              "Ruby Golem"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Karn, the Great Creator",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Ruby Golem"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears",
+            "Ruby Golem"
+          ],
+          "lacks": [
+            "Trinket"
+          ]
+        },
+        {
+          "counters": "Karn, the Great Creator",
+          "kind": "loyalty",
+          "is": 3
+        }
+      ]
+    }
+  ]
+}

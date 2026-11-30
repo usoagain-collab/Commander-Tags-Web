@@ -1,0 +1,200 @@
+{
+  "card": "1b09d0cf-403c-4a15-aeee-602a1bdaf0c1",
+  "name": "Darksteel Colossus",
+  "tests": [
+    {
+      "name": "Darksteel Colossus tramples over a blocking Hill Giant (3 to the Giant, 8 to the player) and survives",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Darksteel Colossus"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Darksteel Colossus": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Hill Giant",
+              "Darksteel Colossus"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            32
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Darksteel Colossus"
+          ]
+        },
+        {
+          "keywords": "Darksteel Colossus",
+          "has": [
+            "trample",
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Darksteel Colossus is indestructible: Murder doesn't destroy it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Darksteel Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Darksteel Colossus"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Darksteel Colossus"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Darksteel Colossus milled by Thought Scour is revealed and shuffled into its owner's library instead of the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Thought Scour"
+            ],
+            "battlefield": [
+              "Island"
+            ],
+            "library": [
+              "Darksteel Colossus",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Thought Scour"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Darksteel Colossus"
+          ],
+          "has": [
+            "Island",
+            "Thought Scour"
+          ]
+        },
+        {
+          "zone": "library",
+          "seat": 0,
+          "has": [
+            "Darksteel Colossus"
+          ]
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    }
+  ]
+}

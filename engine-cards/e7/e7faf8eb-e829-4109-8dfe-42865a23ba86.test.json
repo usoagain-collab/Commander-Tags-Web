@@ -1,0 +1,219 @@
+{
+  "card": "e7faf8eb-e829-4109-8dfe-42865a23ba86",
+  "name": "Aura of Silence",
+  "tests": [
+    {
+      "name": "Aura of Silence: the opponent's Trinket costs {2} more; two Islands can't pay (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Aura of Silence"
+            ]
+          },
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Aura of Silence: with three Islands the opponent casts Trinket for {3}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Aura of Silence"
+            ]
+          },
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "tapped": "Island@1"
+        }
+      ]
+    },
+    {
+      "name": "Aura of Silence: your own Trinket and the opponent's creature spell cost normal",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              "Aura of Silence",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Aura of Silence: sacrifice it to destroy the opponent's Charm Bauble (an enchantment); creatures aren't targets",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Aura of Silence"
+            ]
+          },
+          {
+            "battlefield": [
+              "Charm Bauble",
+              "Grizzly Bears",
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Aura of Silence",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Charm Bauble",
+                "Trinket"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Aura of Silence"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket",
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

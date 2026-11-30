@@ -1,0 +1,241 @@
+{
+  "card": "cada2a1c-5db2-4702-9a57-cbe7da1bf208",
+  "name": "Tome of Legends",
+  "tests": [
+    {
+      "name": "Tome of Legends enters with a page counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tome of Legends"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Tome of Legends"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Tome of Legends",
+          "kind": "page",
+          "is": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Tome of Legends: {1}, {T}, remove a page counter: draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Tome of Legends",
+                "counters": {
+                  "page": 1
+                }
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tome of Legends",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "counters": "Tome of Legends",
+          "kind": "page",
+          "is": 0
+        },
+        {
+          "tapped": "Tome of Legends"
+        }
+      ]
+    },
+    {
+      "name": "Tome of Legends: with no page counter the draw ability can't be paid",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Tome of Legends",
+                "counters": {
+                  "page": 0
+                }
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Tome of Legends",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "tapped": "Tome of Legends",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Tome of Legends: your commander (Lone Legend) entering adds a page counter; a non-commander Grizzly Bears doesn't",
+      "setup": {
+        "seats": [
+          {
+            "command": [
+              "Lone Legend"
+            ],
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              {
+                "card": "Tome of Legends",
+                "counters": {
+                  "page": 1
+                }
+              },
+              "Forest",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lone Legend"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Tome of Legends",
+              "kind": "page",
+              "is": 2
+            }
+          ]
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Tome of Legends",
+          "kind": "page",
+          "is": 2
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Tome of Legends: your commander attacking adds a page counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Tome of Legends",
+                "counters": {
+                  "page": 1
+                }
+              },
+              {
+                "card": "Lone Legend",
+                "commander": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Lone Legend": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Tome of Legends",
+          "kind": "page",
+          "is": 2
+        }
+      ]
+    }
+  ]
+}

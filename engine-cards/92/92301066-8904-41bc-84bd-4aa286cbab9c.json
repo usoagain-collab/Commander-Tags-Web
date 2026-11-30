@@ -1,0 +1,163 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "92301066-8904-41bc-84bd-4aa286cbab9c",
+  "name": "Liliana of the Dark Realms",
+  "oracleHash": "89c25e7ca0d56eca",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "loyalty",
+          "loyalty": 1,
+          "effect": [
+            {
+              "search": {
+                "select": {
+                  "subtype": "Swamp"
+                },
+                "max": 1,
+                "reveal": true,
+                "as": "found"
+              }
+            },
+            {
+              "move": {
+                "objects": "$found",
+                "to": "hand"
+              }
+            },
+            {
+              "shuffle": "you"
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": -3,
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "creature"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "choose": {
+                "option": [
+                  "+X/+X",
+                  "-X/-X"
+                ],
+                "prompt": "Does the creature get +X/+X or -X/-X?",
+                "as": "pm"
+              }
+            },
+            {
+              "if": {
+                "equals": [
+                  "$pm",
+                  "+X/+X"
+                ]
+              },
+              "then": [
+                {
+                  "continuous": {
+                    "affects": "$t",
+                    "do": {
+                      "modifyPT": [
+                        {
+                          "count": {
+                            "subtype": "Swamp",
+                            "controller": "you"
+                          }
+                        },
+                        {
+                          "count": {
+                            "subtype": "Swamp",
+                            "controller": "you"
+                          }
+                        }
+                      ]
+                    },
+                    "duration": "endOfTurn"
+                  }
+                }
+              ],
+              "else": [
+                {
+                  "continuous": {
+                    "affects": "$t",
+                    "do": {
+                      "modifyPT": [
+                        {
+                          "times": [
+                            -1,
+                            {
+                              "count": {
+                                "subtype": "Swamp",
+                                "controller": "you"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "times": [
+                            -1,
+                            {
+                              "count": {
+                                "subtype": "Swamp",
+                                "controller": "you"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    "duration": "endOfTurn"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": -6,
+          "effect": [
+            {
+              "createEmblem": {
+                "abilities": [
+                  {
+                    "kind": "static",
+                    "effects": [
+                      {
+                        "continuous": {
+                          "layer": "6",
+                          "affects": {
+                            "select": {
+                              "subtype": "Swamp",
+                              "controller": "you"
+                            }
+                          },
+                          "lockSet": false,
+                          "do": {
+                            "gainAbility": {
+                              "kind": "mana",
+                              "cost": "tap",
+                              "add": "{B}{B}{B}{B}"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,232 @@
+{
+  "card": "88d0a394-79e2-42ac-9a37-1a7b78231941",
+  "name": "Thunderclap Drake",
+  "tests": [
+    {
+      "name": "Thunderclap Drake makes Night's Whisper cost {B}: castable with one Swamp",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Night's Whisper"
+            ],
+            "battlefield": [
+              "Thunderclap Drake",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Night's Whisper"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        },
+        {
+          "life": [
+            38,
+            40
+          ]
+        },
+        {
+          "tapped": "Swamp"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Night's Whisper"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Thunderclap Drake doesn't reduce creature spells: Grizzly Bears can't be cast with one Forest",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Thunderclap Drake",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Thunderclap Drake's ability after one commander cast: the next Night's Whisper is copied once (draw 4, lose 4)",
+      "setup": {
+        "seats": [
+          {
+            "command": [
+              "Lone Legend"
+            ],
+            "hand": [
+              "Night's Whisper"
+            ],
+            "battlefield": [
+              "Thunderclap Drake",
+              "Island",
+              "Island",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lone Legend"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Thunderclap Drake",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Thunderclap Drake"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Night's Whisper"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 4
+        },
+        {
+          "life": [
+            36,
+            40
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Thunderclap Drake's ability with no commander cast from the command zone: no copies (the Drake is gone, so Night's Whisper costs full {1}{B})",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Night's Whisper"
+            ],
+            "battlefield": [
+              "Thunderclap Drake",
+              "Island",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Thunderclap Drake",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Night's Whisper"
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        },
+        {
+          "life": [
+            38,
+            40
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

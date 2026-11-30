@@ -1,0 +1,164 @@
+{
+  "card": "b2747459-05ec-42a6-81be-e97e182bc778",
+  "name": "Bloodthirsty Blade",
+  "tests": [
+    {
+      "name": "Bloodthirsty Blade {1}: attach to the opponent's Hill Giant (not seat 0's Grizzly Bears); it gets +2/+0",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bloodthirsty Blade",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Bloodthirsty Blade",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Bloodthirsty Blade",
+          "to": "Hill Giant"
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 5,
+          "toughness": 3
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Bloodthirsty Blade's attach only as a sorcery: refused on the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bloodthirsty Blade",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "Bloodthirsty Blade",
+            "ability": 0,
+            "seat": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Bloodthirsty Blade",
+          "to": null
+        }
+      ]
+    },
+    {
+      "name": "Bloodthirsty Blade: the goaded Hill Giant must attack, and not the Blade's controller (seat 0) when seat 2 can be attacked",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Bloodthirsty Blade",
+                "attachedTo": "Hill Giant"
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {}
+          }
+        },
+        {
+          "refused": {
+            "attack": {
+              "Hill Giant": "player:0"
+            }
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:2"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40,
+            35
+          ]
+        }
+      ]
+    }
+  ]
+}

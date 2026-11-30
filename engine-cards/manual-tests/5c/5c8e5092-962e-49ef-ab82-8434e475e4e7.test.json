@@ -1,0 +1,186 @@
+{
+  "card": "5c8e5092-962e-49ef-ab82-8434e475e4e7",
+  "name": "Food Chain",
+  "tests": [
+    {
+      "name": "Food Chain: exile Hill Giant (mana value 4) for five green mana",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Food Chain",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Food Chain",
+          "color": "G"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 5
+          }
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Food Chain's mana casts a creature spell: Hill Giant's five plus two Forests pay for Big Colossus",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Big Colossus"
+            ],
+            "battlefield": [
+              "Food Chain",
+              "Hill Giant",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Food Chain",
+          "color": "G"
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "cast": "Big Colossus"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Big Colossus"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Food Chain's mana can't pay for a noncreature spell: Slow Thought is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Slow Thought"
+            ],
+            "battlefield": [
+              "Food Chain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Food Chain",
+          "color": "B"
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "B": 3
+              }
+            }
+          ]
+        },
+        {
+          "cast": "Slow Thought"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Slow Thought"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Food Chain: X counts mana value only: Ornithopter (mana value 0) gives one mana",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Food Chain",
+              "Ornithopter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Food Chain",
+          "color": "R"
+        },
+        {
+          "choose": [
+            "Ornithopter"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Ornithopter"
+          ]
+        }
+      ]
+    }
+  ]
+}

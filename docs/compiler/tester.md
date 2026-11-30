@@ -39,7 +39,7 @@ A work packet `engine-cards/work/batch-NN.json` with each card's `oracleId`, `na
   mana abilities are used with `{ "mana": "Card", "ability": n, "color": "G" }`, indexed among its mana abilities.
   A basic land type gives the land one fixed mana ability per type, in WUBRG order (305.6), before any printed mana
   ability: Tundra (Plains Island) taps for {W} with ability 0 and {U} with ability 1. `color` only picks a color for an
-  ability that offers a choice ("one mana of any color", "{R} or {G}"); a fixed ability ignores it.
+  ability that offers a choice ("one mana of any color", "{R} or {G}"); on a fixed ability, leave `color` out: the engine refuses a color the ability can't make. A `tapUntapped` cost (tap two Foods) always asks which objects with a `choose`, even when only that many exist.
 - Answer questions with the moves in `scenario.ts` (`targets`, `choose`, `yes`, `modes`, `x`, `color`, ...).
   `{ "check": [...] }` mid-game runs checks without moving.
 - Two or more triggers of one player at once ask for their order (`orderTriggers`; `passTo` stops there). Answer

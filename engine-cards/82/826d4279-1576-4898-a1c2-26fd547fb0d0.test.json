@@ -1,0 +1,226 @@
+{
+  "card": "826d4279-1576-4898-a1c2-26fd547fb0d0",
+  "name": "Treasonous Ogre",
+  "tests": [
+    {
+      "name": "Treasonous Ogre: pay 3 life, add {R}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Treasonous Ogre"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Treasonous Ogre"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "life": [
+            37,
+            40
+          ]
+        },
+        {
+          "tapped": "Treasonous Ogre",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Treasonous Ogre's mana pays for Lightning Bolt",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Treasonous Ogre"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Treasonous Ogre"
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            37,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Treasonous Ogre: with 2 life you can't pay 3 life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Treasonous Ogre"
+            ],
+            "life": 2
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Treasonous Ogre"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            2,
+            40
+          ]
+        },
+        {
+          "pool": {
+            "R": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Treasonous Ogre dethrone: attacking the player tied for most life puts a +1/+1 counter on it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Treasonous Ogre"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Treasonous Ogre": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Treasonous Ogre",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Treasonous Ogre dethrone: attacking a player with less life than you, no counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Treasonous Ogre"
+            ]
+          },
+          {
+            "life": 30
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Treasonous Ogre": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Treasonous Ogre",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "life": [
+            40,
+            28
+          ]
+        }
+      ]
+    }
+  ]
+}
