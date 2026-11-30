@@ -146,6 +146,137 @@
           "count": 0
         }
       ]
+    },
+    {
+      "name": "a manifested creature card can be turned face up for its mana cost",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reality Shift"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Forest",
+              "Forest",
+              "Hill Giant"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Reality Shift"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "faceDown": "Grizzly Bears",
+              "is": true
+            },
+            {
+              "legal": {
+                "kind": "special",
+                "card": "Grizzly Bears",
+                "via": "manifest"
+              }
+            }
+          ]
+        },
+        {
+          "special": "turnFaceUp",
+          "card": "Grizzly Bears",
+          "via": "manifest"
+        }
+      ],
+      "expect": [
+        {
+          "faceDown": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2,
+          "name": "Grizzly Bears"
+        },
+        {
+          "event": "turnedFaceUp"
+        }
+      ]
+    },
+    {
+      "name": "a manifested land can't be turned face up",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reality Shift"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Forest",
+              "Forest",
+              "Hill Giant"
+            ],
+            "library": [
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Reality Shift"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "special": "turnFaceUp",
+            "card": "Mountain"
+          },
+          "match": "no way to be turned face up"
+        }
+      ],
+      "expect": [
+        {
+          "faceDown": "Mountain",
+          "is": true
+        },
+        {
+          "chars": "Mountain",
+          "types": [
+            "Creature"
+          ],
+          "notTypes": [
+            "Land"
+          ]
+        }
+      ]
     }
   ]
 }

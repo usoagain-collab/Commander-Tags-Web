@@ -58,12 +58,13 @@ import { RULES } from "./rules-refs";
 import { specialRefusal } from "./special";
 import { suspendActions, suspendCard, suspendRefusal } from "./suspend";
 import { noteUse, permissionFor, permittedCandidates } from "./permissions";
+import { faceUpActions, faceUpRefusal, foretellActions, foretellCard, foretellRefusal, turnFaceUp } from "./face-down";
 import { applyManual, beginManualResolve, manualRefusal, resolvesByHand } from "./manual";
 import { noteKnowledge } from "./views";
 import { BadAnswer, destroyObject, drawCard, putCounters, sacrificeObject, dryRun, endTurnShields, moveObject, NeedChoice, nextTurnShields, withAnswers } from "./replace";
 import { ceaseToExist, emptyPools, living, maybeObj, nextDecisionId, nextLiving, obj, setObj, setSeat, setTapped } from "./state";
 import type { Json } from "./lang/script-types";
-import type { Action, Choice, Decision, GameEvent, GameObject, GameState, ObjectId, Seat, Step, StepResult } from "./types";
+import type { Action, Choice, Decision, GameEvent, GameObject, GameState, MoveOptions, ObjectId, Seat, Step, StepResult } from "./types";
 
 export { manaSources } from "./play";
 
@@ -321,6 +322,18 @@ function priorityAction(
         if (why) return refuse(why);
         return done(givePriority(suspendCard(s, ev, seat, action.object!), ev, seat)); // 116.3c
       }
+      if (action.special === "turnFaceUp") {
+        // 116.2b, 702.37e, 701.40b (engine 0.23.0): turning a face-down permanent face up doesn't use the stack
+        const why = faceUpRefusal(s, seat, action.object, action.via);
+        if (why) return refuse(why);
+        return done(givePriority(turnFaceUp(s, ev, seat, action.object!, action.via), ev, seat));
+      }
+      if (action.special === "foretell") {
+        // 116.2h, 702.143a (engine 0.23.0)
+        const why = foretellRefusal(s, seat, action.object);
+        if (why) return refuse(why);
+        return done(givePriority(foretellCard(s, ev, seat, action.object!), ev, seat));
+      }
       if (action.special !== "companion") return refuse(specialRefusal(action.special));
       const why = companionRefusal(s, seat);
       if (why) return refuse(why);
@@ -344,6 +357,8 @@ export function legalStartingActions(s: GameState, seat: Seat): Action[] {
   out.push(...castActions(s, seat), ...activateActions(s, seat), ...manaActions(s, seat));
   if (!companionRefusal(s, seat)) out.push({ kind: "special", special: "companion" });
   for (const object of suspendActions(s, seat)) out.push({ kind: "special", special: "suspend", object });
+  for (const a of faceUpActions(s, seat)) out.push({ kind: "special", special: "turnFaceUp", object: a.object, via: a.via });
+  for (const object of foretellActions(s, seat)) out.push({ kind: "special", special: "foretell", object });
   return out;
 }
 
@@ -799,14 +814,16 @@ function resolveTop(s0: GameState, ev: GameEvent[]): GameState {
     // engine 0.21.0: 702.109a dash, 702.152a blitz: "as long as this permanent's dash / blitz cost was paid, it has
     // haste" (and for blitz, "When this permanent is put into a graveyard from the battlefield, draw a card")
     const grant: Json[] | null = info?.gainsHaste || info?.via === "dash" ? [{ keyword: "haste" }] : info?.via === "blitz" ? [{ keyword: "haste" }, BLITZ_DRAW] : null;
-    const haste = grant ? [{ controller: o.controller, source: top, sourceCard: o.cardId, name: info?.via === "dash" || info?.via === "blitz" ? info.via : "suspend", parts: [{ layer: "6" as const, op: "gainAbility", arg: grant }], vars: {}, until: "never" as const }] : [];
+    const haste: NonNullable<MoveOptions["effects"]> = grant ? [{ controller: o.controller, source: top, sourceCard: o.cardId, name: info?.via === "dash" || info?.via === "blitz" ? info.via : "suspend", parts: [{ layer: "6" as const, op: "gainAbility", arg: grant }], vars: {}, until: "never" as const }] : [];
+    // 106.6 (engine 0.23.0): rider mana "it gains haste until end of turn" (Arena of Glory)
+    if (info?.riderHaste) haste.push({ controller: o.controller, source: top, sourceCard: o.cardId, name: "haste", parts: [{ layer: "6" as const, op: "gainAbility", arg: [{ keyword: "haste" }] }], vars: {}, until: "endOfTurn" });
     // 106.6, 614.1c (engine 0.22.0): "it enters with ... additional +1/+1 counters" from rider mana spent on it (Opal Palace)
     const riderCounters: Record<string, number> = {};
     for (const r of info?.riderCounters ?? []) {
       const n = Math.max(0, numberOf(s0, { controller: r.controller, self: r.source, vars: { spell: [{ o: top }] }, x: 0, castWith: [] }, r.amount as Json));
       if (n > 0) riderCounters[r.kind] = (riderCounters[r.kind] ?? 0) + n;
     }
-    const moved = moveObject(s0, ev, top, "battlefield", { controller: o.controller, upFace: o.status.upFace, ...(haste.length ? { effects: haste } : {}), ...(Object.keys(riderCounters).length ? { counters: riderCounters } : {}) });
+    const moved = moveObject(s0, ev, top, "battlefield", { controller: o.controller, upFace: o.status.upFace, ...(o.status.faceDown ? { faceDown: o.status.faceDown } : {}), ...(haste.length ? { effects: haste } : {}), ...(Object.keys(riderCounters).length ? { counters: riderCounters } : {}) });
     let s = moved[0];
     const id = moved[1];
     // 303.4f: an Aura spell enters attached to the object it targeted.

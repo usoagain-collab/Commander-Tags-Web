@@ -51,7 +51,9 @@ export type CostPart =
   // "Mill a card" (a number), "Put a -1/-1 counter on this creature" ({ kind, amount? }, on itself)
   | { returnToHand: JsonObject }
   | { mill: Json }
-  | { putCounters: JsonObject };
+  | { putCounters: JsonObject }
+  // engine 0.23.0, 701.43a: "Exert this permanent" ({ exert: true }); always payable (701.43b)
+  | { exert: true };
 
 /** A cost as written in a script, as a list of parts. "{1}{T}" is { mana: "{1}" } and { tap }. */
 export function costParts(cost: Json | undefined): CostPart[] {
@@ -468,6 +470,9 @@ function toTrigger(a: Ability, def: CardDef, face: number, index: number): Trigg
     case "evoke":
       // 702.74a: "When this permanent enters, if its evoke cost was paid, its controller sacrifices it."
       return { ...base, when: { event: "enters", object: "self" }, if: { castWith: "evoke" }, effect: [{ sacrifice: "self" }], zone: "battlefield", from: "evoke" };
+    case "exert":
+      // 701.43d (engine 0.23.0): "When you do, ...": triggers when it's exerted as it attacks (combat.ts)
+      return { ...base, when: { event: "exerted", object: "self" }, effect: (a.effect as Step[]) ?? [], ...(a.targets !== undefined ? { targets: a.targets } : {}), zone: "battlefield", from: "exert" };
     case "landfall":
       // 207.2c ability word: "Whenever a land you control enters, ..."
       return { ...base, when: { event: "enters", object: { type: "land", controller: "you" } }, effect: (a.effect as Step[]) ?? [], ...(a.targets !== undefined ? { targets: a.targets } : {}), zone: "battlefield", from: "landfall" };

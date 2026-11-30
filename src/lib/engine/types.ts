@@ -102,6 +102,8 @@ export type CastInfo = {
   uncounterable?: boolean;
   /** 106.6 (engine 0.22.0): counters its permanent enters with, from rider mana spent on it. */
   riderCounters?: RiderCounters[];
+  /** 106.6 (engine 0.23.0): rider mana that gives the spell haste until end of turn was spent on it (Arena of Glory). */
+  riderHaste?: true;
 };
 
 /** An activated or loyalty ability on the stack (602.2a). It isn't a card; it ceases to exist when it leaves. */
@@ -184,6 +186,8 @@ export type GameObject = {
   phasedController?: Seat;
   /** 702.26g: it phased out because the permanent it is attached to did; it phases in only with that one. */
   phasedIndirect?: boolean;
+  /** 702.143a (engine 0.23.0): the turn number it was foretold (it may be cast for its foretell cost after that turn). */
+  foretoldTurn?: number;
   /** 717.2b: a Class's level (a designation, not a counter, not copiable). Missing means level 1 (717.2d). */
   classLevel?: number;
 };
@@ -242,6 +246,8 @@ export type ManaPool = Record<ManaType, number>;
 
 export type PlayerState = {
   seat: Seat;
+  /** 701.54 (engine 0.23.0): the Ring: times it has tempted this player, their Ring-bearer, and their "The Ring" emblem. */
+  ring?: { level: number; bearer: ObjectId | null; emblem: ObjectId };
   life: number;
   poison: number;
   /** 122.1 (engine 0.18.0): other counters a player has (experience, energy, rad), by kind. Poison is `poison`. */
@@ -395,6 +401,8 @@ export type TurnMemory = {
   nextSpell?: NextSpell[];
   /** engine 0.21.0: lands that entered the battlefield under each player's control this turn (305.1, 110.2). */
   landsEntered?: Record<Seat, number>;
+  /** engine 0.23.0 (701.43): permanents exerted this turn ("if this creature hasn't been exerted this turn"). */
+  exerted?: ObjectId[];
 };
 
 /** engine 0.22.0: one "next spell you cast this turn" effect (select read from the source's point of view). */
@@ -488,7 +496,8 @@ export type MoveOptions = {
   upFace?: number;
   castInfo?: GameObject["castInfo"];
   tapped?: boolean; // enters the battlefield tapped
-  faceDown?: boolean;
+  /** 708.3, 701.40a (engine 0.23.0): enters face down; a kind says what made it so (morph, manifest, foretell). */
+  faceDown?: boolean | FaceDownKind;
   onAdventure?: boolean; // 715.4: exiled by its own Adventure
   /** Keep these fields from the old object (a spell's targets travel with it onto the stack and off it). */
   keep?: Partial<Pick<GameObject, "targets" | "divide">>;
@@ -694,7 +703,7 @@ export type Choice =
   | { color: ManaType }
   | { creatureType: string } // chooseCreatureType (205.3m)
   | { player: Seat }
-  | { attacks: { attacker: ObjectId; target: Ref }[] } // 508.1
+  | { attacks: { attacker: ObjectId; target: Ref; exert?: boolean }[] } // 508.1; exert: 701.43d (engine 0.23.0)
   | { blocks: { blocker: ObjectId; attacker: ObjectId }[] } // 509.1
   | { replacement: number } // orderReplacements: the index of the effect to apply first (616.1)
   | { done: true } // manualResolve: the card's changes have been made by hand
@@ -706,7 +715,8 @@ export type Action =
   | { kind: "cast"; object: ObjectId; face?: number; via?: string }
   | { kind: "activate"; object: ObjectId; ability: number }
   | { kind: "activateMana"; object: ObjectId; ability: number; color?: ManaType; mana?: ManaType[]; sacrifice?: ObjectId[] }
-  | { kind: "special"; special: SpecialKind; object?: ObjectId }
+  // engine 0.23.0: `via` picks how a face-down permanent is turned face up ("morph" cost, or "manifest": its mana cost)
+  | { kind: "special"; special: SpecialKind; object?: ObjectId; via?: string }
   | { kind: "answer"; decision: DecisionId; choice: Choice }
   | { kind: "concede" }
   | { kind: "setPreference"; commanderAlways: boolean } // any time, any seat; doesn't use priority
@@ -849,6 +859,14 @@ export type GameEvent =
   | { type: "attack"; object: ObjectId; target: Ref }
   /** 702.62a (engine 0.18.0): a card was exiled with suspend (the special action, 116.2f). */
   | { type: "suspended"; seat: Seat; object: ObjectId; name: string }
+  /** 702.143a (engine 0.23.0): a card was foretold (exiled face down by the special action, 116.2h). */
+  | { type: "foretold"; seat: Seat; object: ObjectId }
+  /** 708.8, 116.2b (engine 0.23.0): a face-down permanent was turned face up. */
+  | { type: "turnedFaceUp"; seat: Seat; object: ObjectId }
+  /** 701.43a (engine 0.23.0): a permanent was exerted (it won't untap during its controller's next untap step). */
+  | { type: "exerted"; seat: Seat; object: ObjectId }
+  /** 701.54a (engine 0.23.0): the Ring tempted a player; `bearer` is the creature they chose (null: they control none). */
+  | { type: "ringTempts"; seat: Seat; bearer: ObjectId | null }
   /** 508.3d (engine 0.18.0): a player attacked: once with defender null for the whole declaration, then once per player attacked directly. */
   | { type: "attacksDeclared"; seat: Seat; defender: Seat | null; objects: ObjectId[] }
   | { type: "block"; object: ObjectId; attacker: ObjectId }

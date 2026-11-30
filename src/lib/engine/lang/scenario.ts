@@ -195,12 +195,15 @@ function answerOf(s: GameState, m: Move): Choice | null {
   const d = s.pendingDecision!;
   if ("attack" in m) {
     // { attack: { "Grizzly Bears": "player:1" } }: each attacker by name, and what it attacks
+    // engine 0.23.0: { attack: {...}, exert: ["Combat Celebrant"] } exerts those as they attack (701.43d)
     const used = new Set<string>();
     const pool = (d.candidates ?? []).map((o) => ({ o }));
+    const exert: string[] = Array.isArray(m.exert) ? m.exert : [];
     return {
       attacks: Object.entries(m.attack as Record<string, string>).map(([n, target]) => ({
         attacker: (ref(s, n, pool, used, d.seat) as { o: number }).o,
         target: target.startsWith("player:") ? { p: Number(target.slice(7)) } : ref(s, target, d.refs ?? [], new Set(), d.seat),
+        ...(exert.includes(n) ? { exert: true } : {}),
       })),
     };
   }
@@ -271,7 +274,8 @@ function actionOf(s: GameState, m: Move, seat: Seat): Action | null {
   if ("pass" in m) return { kind: "pass" };
   if ("concede" in m) return { kind: "concede" };
   // engine 0.18.0: a special action, { special: "suspend", card: "Name" } (116.2)
-  if ("special" in m) return { kind: "special", special: m.special, ...(m.card ? { object: find(s, m.card, seat, ["hand", "exile", "battlefield"]) } : {}) };
+  // engine 0.23.0: { special: "turnFaceUp", card, via?: "morph" | "manifest" }, { special: "foretell", card }
+  if ("special" in m) return { kind: "special", special: m.special, ...(m.card ? { object: find(s, m.card, seat, ["hand", "exile", "battlefield"]) } : {}), ...(typeof m.via === "string" ? { via: m.via } : {}) };
   return null;
 }
 
@@ -431,6 +435,9 @@ function check(s: GameState, events: GameEvent[], checks: Check[], where: string
         for (const t of c.notTypes ?? []) if (ch.types.includes(t)) fail(c, `is a ${t}`);
         for (const t of c.subtypes ?? []) if (!ch.subtypes.includes(t) && !(ch.allCreatureTypes && isCreatureType(t))) fail(c, `isn't a ${t} (${ch.subtypes.join(" ")})`);
         for (const t of c.notSubtypes ?? []) if (ch.subtypes.includes(t) || (ch.allCreatureTypes && isCreatureType(t))) fail(c, `is a ${t}`);
+        // engine 0.23.0: supertypes (the Ring makes the Ring-bearer legendary)
+        for (const t of c.supertypes ?? []) if (!ch.supertypes.includes(t)) fail(c, `isn't ${t} (${ch.supertypes.join(" ") || "no supertypes"})`);
+        for (const t of c.notSupertypes ?? []) if (ch.supertypes.includes(t)) fail(c, `is ${t}`);
         if (c.colors !== undefined && [...ch.colors].sort().join("") !== [...c.colors].sort().join("")) fail(c, `colors are ${ch.colors.join("") || "none"}`);
         if (c.abilities !== undefined && ch.abilities.length !== c.abilities) fail(c, `${ch.abilities.length} abilities`);
       }
@@ -476,6 +483,10 @@ function check(s: GameState, events: GameEvent[], checks: Check[], where: string
     } else if (c.face !== undefined) {
       const o = one(c, c.face);
       if (o && o.status.upFace !== c.is) fail(c, `face ${o.status.upFace}`);
+    } else if (c.faceDown !== undefined) {
+      // engine 0.23.0: { faceDown: "Name", is: true } (708)
+      const o = one(c, c.faceDown);
+      if (o && !!o.status.faceDown !== (c.is ?? true)) fail(c, o.status.faceDown ? `face down (${o.status.faceDown})` : "face up");
     } else if (c.activations !== undefined) {
       const o = one(c, c.activations);
       if (o && activatedAbilitiesOf(chars(s, o.id).abilities).length !== c.is) fail(c, `${activatedAbilitiesOf(chars(s, o.id).abilities).length} activated abilities`);

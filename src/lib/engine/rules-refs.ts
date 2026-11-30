@@ -233,6 +233,20 @@ export const RULES = {
   untapCost: "602.2",
   nextSpellThisTurn: "611.2c",
   graveyardPermission: "113.6b",
+  // engine 0.23.0
+  faceDownCharacteristics: "708.2a",
+  faceDownSpell: "708.4",
+  faceDownLook: "708.5",
+  turnFaceUp: "708.8",
+  turnFaceUpSpecial: "116.2b",
+  morph: "702.37",
+  manifest: "701.40",
+  foretell: "702.143",
+  foretellSpecial: "116.2h",
+  noCharacteristicsInExile: "406.3a",
+  gainActivatedAbilities: "613.1f",
+  exert: "701.43",
+  ringTempts: "701.54",
 } as const;
 
 export type RuleKey = keyof typeof RULES;

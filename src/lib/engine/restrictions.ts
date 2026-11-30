@@ -89,7 +89,8 @@ export function blockAllowed(s: GameState, blocker: ObjectId, attacker: ObjectId
   if (!anyRule(s, "cantBlock") && !anyRule(s, "cantAttackOrBlock") && !anyRule(s, "cantBeBlocked")) return true;
   for (const r of rulesInForce(s)) {
     // engine 0.20.0: "can't be blocked except by creatures with haste" (Gingerbrute): exceptBy names the blockers still allowed
-    if (r.rule.cantBeBlocked !== undefined && ruleObjects(s, r, r.rule.cantBeBlocked).includes(attacker) && !(r.rule.exceptBy !== undefined && matches(s, ctxOf(r), { o: blocker }, r.rule.exceptBy))) return false;
+    // engine 0.23.0: exceptBy sees the attacker as $attacker ("can't be blocked by creatures with greater power", the Ring)
+    if (r.rule.cantBeBlocked !== undefined && ruleObjects(s, r, r.rule.cantBeBlocked).includes(attacker) && !(r.rule.exceptBy !== undefined && matches(s, { ...ctxOf(r), vars: { ...ctxOf(r).vars, attacker: [{ o: attacker }] } }, { o: blocker }, r.rule.exceptBy))) return false;
     if (r.rule.cantAttackOrBlock !== undefined && ruleObjects(s, r, r.rule.cantAttackOrBlock).includes(blocker)) return false;
     if (r.rule.cantBlock !== undefined && ruleObjects(s, r, r.rule.cantBlock).includes(blocker)) {
       if (r.rule.blocking === undefined || ruleObjects(s, r, r.rule.blocking).includes(attacker)) return false;

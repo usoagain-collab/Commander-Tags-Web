@@ -37,6 +37,7 @@ const MAX_COUNT = 99;
 export function resolvesByHand(o: GameObject): boolean {
   if (o.ability) return !!o.ability.manual;
   if (o.def.script !== null) return false;
+  if (o.status.faceDown) return false; // 708.2a: a face-down spell or permanent has no text
   return (o.def.faces[o.castInfo?.face ?? o.status.upFace]?.oracleText ?? "").trim() !== "";
 }
 

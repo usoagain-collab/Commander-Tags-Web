@@ -117,13 +117,15 @@ export function printedFaceIndex(obj: GameObject): number | "all" {
   }
 }
 
-/** Face-down objects are 2/2 with no name, text, cost or color (708.2). */
-const FACE_DOWN: FaceDef = face({ name: "", typeLine: "Creature", power: "2", toughness: "2", colors: [] });
+/** Face-down spells and permanents are 2/2 creatures with no name, text, cost or color (708.2a, 702.37a, 701.40a). */
+export const FACE_DOWN: FaceDef = face({ name: "", typeLine: "Creature", power: "2", toughness: "2", colors: [] });
+/** 406.3a (engine 0.23.0): a card face down in another zone (exile: foretell, hideaway) has no characteristics at all. */
+const FACE_DOWN_CARD: FaceDef = face({ name: "", typeLine: "", colors: [] });
 
 /** The printed face whose characteristics apply right now (712.8, 709.4, 715.3, 708). */
 export function printedFace(obj: GameObject): FaceDef {
   const { def, zone, status } = obj;
-  if (status.faceDown) return FACE_DOWN;
+  if (status.faceDown) return zone === "battlefield" || zone === "stack" ? FACE_DOWN : FACE_DOWN_CARD;
   const onStackOrField = zone === "stack" || zone === "battlefield";
   switch (def.layout) {
     case "transform":

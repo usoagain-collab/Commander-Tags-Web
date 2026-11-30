@@ -324,6 +324,12 @@ export function matches(s: GameState, ctx: EvalCtx, ref: Ref, sel: any): boolean
         // 508.1: a creature declared as an attacker this turn (it is still the same object)
         if (attackedThisTurn(s, ref.o) !== v) return false;
         break;
+      case "ringBearer": {
+        // 701.54a (engine 0.23.0): its controller's Ring-bearer
+        const bearer = o.zone === "battlefield" && s.seats[c.controller]?.ring?.bearer === ref.o;
+        if (bearer !== v) return false;
+        break;
+      }
       case "enteredThisTurn":
         // a permanent that entered the battlefield this turn
         if ((o.zone === "battlefield" && !!s.turnMemory.entered?.includes(ref.o)) !== v) return false;
@@ -989,6 +995,11 @@ export function test(s: GameState, ctx: EvalCtx, cond: Json | undefined): boolea
       // 508.1: "if you attacked this turn" (raid): that player declared one or more attackers this turn
       const seat = seatOf(s, ctx, arg);
       return seat !== null && attackersThisTurn(s, seat).length > 0;
+    }
+    case "exertedThisTurn": {
+      // 701.43 (engine 0.23.0): "if this creature hasn't been exerted this turn" (with not)
+      const ids = objIds(refsOf(s, ctx, arg));
+      return ids.length > 0 && ids.every((id) => (s.turnMemory.exerted ?? []).includes(id));
     }
     case "controlSinceUpkeep": {
       // 702.30a (engine 0.21.0): "if this permanent came under your control since the beginning of your last upkeep":
