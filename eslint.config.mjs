@@ -36,6 +36,11 @@ const eslintConfig = [
     },
   },
   {
+    // Playwright fixtures hand their value on through a callback named "use" by convention; it is not a React hook.
+    files: ["e2e/**/*.ts"],
+    rules: { "react-hooks/rules-of-hooks": "off", "no-empty-pattern": "off" },
+  },
+  {
     ignores: [
       "node_modules/**",
       ".next/**",

@@ -507,6 +507,12 @@ Legal notices (Nov 11, 2026): the footer in src/app/layout.tsx and the Terms pag
 - **Engine 0.29.0 (built Nov 30, 2026): more blocks for manual cards.** `copySpell` replacements with new targets for each extra copy (707.10c), control of spells (110.2), copies of spells that left the stack, casting a copy of a card (707.12, 704.5e), cost reductions per paid object and per tapped creature's power (601.2f), keywords harmonize (702.180) and fuse (702.102) (95 keywords), static `optionalCost` (601.2b), `plot` (702.170) and `airbend` (701.65a), permissions with `altCost`, `additional`, `anyOwner` and `exileAfter` (118.8, 118.9, 601.3), `createToken` `attachTo` (303.7) and the Role rule (704.5s), `transforms` replacements (614.1c), number `damageDealtThisTurn` (120.1). Unit tests in `blocks-0290.test.ts`, details in `docs/card-language.md`. 1983 of 2000 cards pass (19 more), 17 manual, 0 failing. Not built: mana spent from a particular source, controlling another player (722) and secret simultaneous choices.
 - **Rules re-read (Nov 28, 2026, Nov 6, 2026 Comprehensive Rules):** 613.8 and 903.9a/b match the design; 800.4a's order (owned objects leave, control effects end, stack objects that aren't cards cease to exist, the rest exiled) is now written correctly in `engine-design.md`. 800.4j closed in PR 3. Nov 2026 renumbering: Taking Shortcuts is 733, Handling Illegal Actions 734, menace 702.111. Not yet: tables `card_faces` and `card_script_status` are approved but not migrated.
 
+## Tests and speed checks (refactor M0, Nov 30, 2026)
+
+- **CI on every PR** (`.github/workflows/ci.yml`): lint + `npm run typecheck`, `npm run test:site` (about 5 s) and `npm run test:engine` (about 6 min) as separate jobs.
+- **Browser tests** (`e2e/`, Playwright, `npm run e2e`; details in `e2e/README.md`): about 30 flows against each Vercel preview (`.github/workflows/e2e.yml`, on `deployment_status`). Own account `e2e-user@commander-tags.test`, private "E2E: …" decks seeded and deleted per test. GitHub secrets `SUPABASE_SERVICE_ROLE_KEY` and `VERCEL_AUTOMATION_BYPASS_SECRET`. Any change that renames a button or label the tests use must update the test too.
+- **`npm run perf:check`** (`scripts/perf-check.mts`): page times, database averages from `pg_stat_statements`, JavaScript per page (`--bundle`, after a build) and code counts, saved to `perf/<date>[-label].json`. Baseline: `perf/2026-11-30-baseline.json`. Every refactor milestone reruns it with its own label.
+
 ## Stack (decided)
 
 - **Next.js + TypeScript**, hosted on **Vercel** (free tier).
