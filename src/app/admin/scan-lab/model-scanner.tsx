@@ -414,7 +414,7 @@ export function ModelScanner() {
       <h2 className="display text-xl">Scanner v0.1 (trained model)</h2>
       <p className="mt-1 text-sm opacity-75">
         Hold one card in view. The gold outline follows it; when it&apos;s sure it beeps and shows the card. Then tap the printing
-        you really scanned. The first start downloads about 70 MB once (the phone keeps it).
+        you really scanned. The first start downloads about 47 MB once (the phone keeps it).
       </p>
 
       <div className="relative mt-3 overflow-hidden rounded-lg bg-black" style={{ display: phase === "idle" || phase === "loading" ? "none" : "block" }}>
