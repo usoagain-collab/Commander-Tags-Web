@@ -40,7 +40,7 @@ David's subscription. No Anthropic API use (David, Nov 29, 2026). Card rows come
 | Engine 0.26.0 (PR 234) | earlier manual | +21 | -21 | 1922 of 2000 (96.1%) |
 | Engine 0.27.0 (PR 235) | earlier manual | +21 | -21 | 1943 of 2000 (97.2%) |
 | Engine 0.28.0 (PR 236) | earlier manual | +21 | -21 | 1964 of 2000 (98.2%) |
-| Engine 0.29.0 (PR TBD) | earlier manual | +19 | -19 | 1983 of 2000 (99.2%) |
+| Engine 0.29.0 (PR 237) | earlier manual | +19 | -19 | 1983 of 2000 (99.2%) |
 
 ## Engine fixes found by the batches
 
