@@ -47,7 +47,7 @@ David's subscription. No Anthropic API use (David, Nov 29, 2026). Card rows come
 | B13 (PR 243) | 2001-2125 | 110 | 15 | 2110 of 2125 (99.3%) |
 | B14 (PR 244) | 2126-2250 | 107 | 18 | 2217 of 2250 (98.5%) |
 | B15 (PR 245) | 2251-2375 | 103 | 22 | 2320 of 2375 (97.7%) |
-| B16 (PR TBD) | 2376-2500 | 107 | 18 | 2427 of 2500 (97.1%) |
+| B16 (PR 246) | 2376-2500 | 107 | 18 | 2427 of 2500 (97.1%) |
 
 ## Engine fixes found by the batches
 
