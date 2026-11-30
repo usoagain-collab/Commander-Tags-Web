@@ -61,6 +61,7 @@ const EVENTS = [
   "countersRemoved", // 122.1 (engine 0.18.0): counters removed from an object (kind, last: the last one)
   "playerAttacks", // 508.3d (engine 0.18.0): "whenever [a player] attacks" / "attacks [a player]" (defender)
   "playsLand", // 305.1 (engine 0.17.0): "whenever a player plays a land" (not a land put onto the battlefield)
+  "activates", // 602.2 (engine 0.19.0): an activated ability is activated (player, source); never a mana ability
 ];
 
 /** engine 0.16.0: a token filter { type, subtype, name }, each a word or a list of words. */
@@ -409,6 +410,8 @@ class Checker {
     if (v.noLegendRule !== undefined && !["you", "each"].includes(v.noLegendRule as string)) this.err(`${path}.noLegendRule`, 'noLegendRule is "you" (permanents you control) or "each"');
     // 401.5: "you may look at the top card of your library any time"
     if (v.lookAtTop !== undefined && v.lookAtTop !== "you") this.err(`${path}.lookAtTop`, 'lookAtTop is "you" (its controller may look at the top card of their library any time)');
+    // 401.5 (engine 0.19.0): "play with the top card of your library revealed"
+    if (v.topRevealed !== undefined && v.topRevealed !== "you") this.err(`${path}.topRevealed`, 'topRevealed is "you" (its controller plays with the top card of their library revealed)');
     // 702.8a, 601.3e: "you may cast [spells] as though they had flash": true (every spell) or a selector for the spell
     if (v.flash !== undefined && v.flash !== true) this.selector(`${path}.flash`, v.flash, scope);
     // 603.2d: "that ability triggers an additional time": { when?: event pattern, source?: selector }
@@ -660,6 +663,9 @@ class Checker {
     if (def.name === "continuous") this.continuous(p, args, scope);
     if (def.name === "ruleEffect") this.ruleEffect(p, args, scope);
     if (def.name === "copy" && args.except !== undefined) this.copyExcept(`${p}.except`, args.except, scope);
+    // engine 0.19.0 (122.5): a number of counters, "any" (any number of each kind) or "all"
+    if (def.name === "moveCounters" && args.amount !== undefined && args.amount !== "all" && args.amount !== "any") this.number(`${p}.amount`, args.amount, scope);
+    if (def.name === "removeCounters" && args.upTo !== undefined && args.kind !== "any") this.err(`${p}.upTo`, 'upTo goes with kind "any" ("remove up to N counters")');
     if (def.name === "returnToBattlefield" && args.becomes !== undefined) this.continuous(`${p}.becomes`, { do: args.becomes }, scope);
     if ((def.name === "returnToBattlefield" || def.name === "move") && args.counters !== undefined) {
       if (!isObj(args.counters) || !Object.keys(args.counters).length) this.err(`${p}.counters`, 'counters is { "<kind>": <number> }, like { "+1/+1": 1 }');
@@ -703,7 +709,8 @@ class Checker {
         return;
       }
       case "follow":
-        if (typeof v.follow !== "string" || !this.ref(`${path}.follow`, v.follow, scope)) this.err(`${path}.follow`, "follow takes a $variable");
+        // engine 0.19.0: "self" too ("return this card", for an ability whose source has since changed zones)
+        if (typeof v.follow !== "string" || (v.follow !== "self" && !this.ref(`${path}.follow`, v.follow, scope))) this.err(`${path}.follow`, "follow takes a $variable or self");
         for (const x of keys) if (!["follow", "to", "in"].includes(x)) this.err(`${path}.${x}`, `unknown field "${x}" in follow (allowed: to, in)`);
         return;
       case "attachedTo":
@@ -1005,6 +1012,9 @@ class Checker {
         case "lki": // engine 0.17.0: an object that left its zone still matches by its last known characteristics
           if (typeof x !== "boolean") this.err(p, "should be true or false");
           break;
+        case "abilityKind": // engine 0.19.0 (113.3): an ability on the stack that is triggered or activated
+          if (x !== "triggered" && x !== "activated") this.err(p, 'abilityKind is "triggered" or "activated"');
+          break;
         case "attacking": // 508.1k: is attacking (true / false), or is attacking a player (you, opponent, $p) or their planeswalker
           if (!(typeof x === "boolean" || (typeof x === "string" && (PLAYER_REL.includes(x) || this.ref(p, x, scope))))) this.err(p, "attacking is true, false, or the player attacked (you, opponent, $p)");
           break;
@@ -1014,6 +1024,7 @@ class Checker {
           this.objects(p, x, scope);
           break;
         case "not":
+        case "targets": // engine 0.19.0 (115.1): a spell or ability on the stack with a chosen target that matches
           this.selector(p, x, scope);
           break;
         case "anyOf":
@@ -1035,7 +1046,7 @@ class Checker {
         default:
           this.err(
             p,
-            `unknown selector field "${k}" (type, subtype, supertype, color, controller, owner, player, zone, kind, name, manaValue, power, toughness, tapped, other, self, chosenType, chosenColor, chosenCardType, attackedThisTurn, enteredThisTurn, commander, attacking, blocking, blocked, unblocked, targetCount, sharesCreatureType, sharesCardType, sameName, lki, modified, not, anyOf, allOf, with, attachedTo, is)`,
+            `unknown selector field "${k}" (type, subtype, supertype, color, controller, owner, player, zone, kind, name, manaValue, power, toughness, tapped, other, self, chosenType, chosenColor, chosenCardType, attackedThisTurn, enteredThisTurn, commander, attacking, blocking, blocked, unblocked, targetCount, targets, abilityKind, sharesCreatureType, sharesCardType, sameName, lki, modified, not, anyOf, allOf, with, attachedTo, is)`,
           );
       }
     }
@@ -1048,6 +1059,11 @@ class Checker {
     }
     if (isObj(v)) {
       if ("anyColor" in v && Object.keys(v).length === 1) return this.number(`${path}.anyColor`, v.anyColor, scope);
+      // 700.5 (engine 0.19.0): a color of the player's choice, as much as their devotion to it (Nykthos)
+      if ("devotionColor" in v) {
+        if (v.devotionColor !== true || Object.keys(v).length !== 1) this.err(`${path}.devotionColor`, "devotionColor is true and takes no other fields");
+        return;
+      }
       if ("oneOf" in v) {
         if (!Array.isArray(v.oneOf) || !v.oneOf.every((c) => typeof c === "string" && /^([WUBRGC]|chosen)$/.test(c))) this.err(`${path}.oneOf`, 'oneOf is a list of mana letters or "chosen", like ["G", "U"]');
         if (v.amount !== undefined) this.number(`${path}.amount`, v.amount, scope);
@@ -1092,17 +1108,32 @@ class Checker {
       if (!MANA_STRING.test(v)) this.err(path, `"${v}" isn't a cost (a mana cost like "{2}{U}", or tap)`);
       return;
     }
-    if (!isObj(v) || Object.keys(v).length !== 1) return this.err(path, "a cost part is a mana string, tap, or one of { payLife }, { sacrifice }, { discard }, { removeCounters }, { exile }, { tapCreatures }, { tapUntapped }");
+    if (!isObj(v) || Object.keys(v).length !== 1) return this.err(path, "a cost part is a mana string, tap, or one of { payLife }, { sacrifice }, { discard }, { removeCounters }, { exile }, { tapCreatures }, { tapUntapped }, { returnToHand }, { mill }, { putCounters }");
     const [k] = Object.keys(v);
     const arg = v[k];
     switch (k) {
       case "payLife":
       case "life":
         return this.number(`${path}.${k}`, arg, scope);
+      case "mill":
+        // engine 0.19.0 (701.17b): "Mill a card" as a cost
+        return this.number(`${path}.mill`, arg, scope);
+      case "putCounters":
+        // engine 0.19.0 (122.1): "Put a -1/-1 counter on this creature" as a cost (always on the source)
+        if (!isObj(arg) || typeof arg.kind !== "string") return this.err(`${path}.putCounters`, "putCounters is { kind, amount? }");
+        for (const x of Object.keys(arg)) if (!["kind", "amount"].includes(x)) this.err(`${path}.putCounters.${x}`, `unknown field "${x}" (allowed: kind, amount)`);
+        if (arg.amount !== undefined) this.number(`${path}.putCounters.amount`, arg.amount, scope);
+        return;
+      case "returnToHand":
       case "sacrifice":
       case "discard":
       case "exile":
         if (!isObj(arg)) return this.err(`${path}.${k}`, `${k} is { object: self } or { select, count }`);
+        // engine 0.19.0: { all: true } on discard: "Discard your hand"
+        if (k === "discard" && arg.all !== undefined) {
+          if (arg.all !== true || Object.keys(arg).length !== 1) this.err(`${path}.discard.all`, "discard { all: true } (discard your hand) takes no other fields");
+          return;
+        }
         for (const x of Object.keys(arg)) if (!["object", "select", "count"].includes(x)) this.err(`${path}.${k}.${x}`, `unknown field "${x}" (allowed: object, select, count)`);
         if (arg.object !== undefined) this.objects(`${path}.${k}.object`, arg.object, scope);
         if (arg.select !== undefined) this.selector(`${path}.${k}.select`, arg.select, scope);
@@ -1124,7 +1155,7 @@ class Checker {
         if (!isObj(arg) || arg.power === undefined) return this.err(`${path}.tapCreatures`, "tapCreatures is { power } (crew)");
         return this.number(`${path}.tapCreatures.power`, arg.power, scope);
       default:
-        this.err(path, `"${k}" isn't a cost part (payLife, sacrifice, discard, exile, removeCounters, tapCreatures, tapUntapped)`);
+        this.err(path, `"${k}" isn't a cost part (payLife, sacrifice, discard, exile, removeCounters, tapCreatures, tapUntapped, returnToHand, mill, putCounters)`);
     }
   }
 

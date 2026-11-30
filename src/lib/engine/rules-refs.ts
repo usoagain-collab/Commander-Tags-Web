@@ -177,6 +177,17 @@ export const RULES = {
   suspend: "702.62a",
   suspendSpecialAction: "116.2f",
   spendAnyColor: "609.4b",
+  // engine 0.19.0
+  millCost: "701.17b",
+  instantManaAbility: "602.5d",
+  activatesTrigger: "603.2",
+  excessDamage: "120.4a",
+  auraEntersAttached: "303.4i",
+  equipmentEntersUnattached: "303.4h",
+  auraTriggerFollows: "400.7f",
+  countersOfLeaving: "122.8",
+  topRevealed: "401.3",
+  devotion: "700.5",
 } as const;
 
 export type RuleKey = keyof typeof RULES;

@@ -884,7 +884,16 @@ export function stateBasedActions(s0: GameState, ev: GameEvent[]): GameState {
     const sagas = sagasToSacrifice(s); // 715.4
     if (losers.length === 0 && dying.length === 0 && destroyed.length === 0 && gone.length === 0 && unattach.length === 0 && annihilate.length === 0 && sagas.length === 0) return s;
     for (const id of sagas) if (maybeObj(s, id)?.zone === "battlefield" && !dying.includes(id)) [s] = sacrificeObject(s, ev, id);
-    for (const id of new Set(dying)) if (maybeObj(s, id)?.zone === "battlefield") [s] = moveObject(s, ev, id, "graveyard");
+    for (const id of new Set(dying)) {
+      if (maybeObj(s, id)?.zone !== "battlefield") continue;
+      const aura = chars(s, id).subtypes.includes("Aura");
+      let nid: ObjectId;
+      [s, nid] = moveObject(s, ev, id, "graveyard");
+      // 400.7f (engine 0.19.0): a trigger of an Aura whose permanent left can find the card it became in the graveyard
+      // when the Aura got there by this state-based action ("return this card", Gift of Immortality)
+      if (aura && maybeObj(s, nid)?.zone === "graveyard" && s.pendingTriggers.some((t) => t.source === id))
+        s = { ...s, pendingTriggers: s.pendingTriggers.map((t) => (t.source === id ? { ...t, source: nid, trigger: { ...t.trigger, moved: { ...(t.trigger.moved ?? {}), [id]: nid } } } : t)) };
+    }
     for (const id of new Set(destroyed)) if (!dying.includes(id) && maybeObj(s, id)?.zone === "battlefield") [s] = destroyObject(s, ev, id);
     for (const id of gone) if (maybeObj(s, id)) s = ceaseToExist(s, ev, id);
     for (const id of unattach) if (maybeObj(s, id)) s = setObj(s, { ...obj(s, id), attachedTo: null });

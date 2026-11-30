@@ -56,6 +56,7 @@ const WATCHED = new Set<GameEvent["type"]>([
   "cycled",
   "tap",
   "untap", // engine 0.15.0: becomesUntapped
+  "activate", // engine 0.19.0: activates (602.2)
 ]);
 
 /** 603.10a: events that took something off the battlefield, whose triggers look back in time. */
@@ -318,6 +319,13 @@ function matchEvent(now: GameState, sx: GameState, ctx: EvalCtx, when: JsonObjec
       if (w.from !== undefined && (!e.from || !zoneIn(e.from, w.from))) return null;
       if (!objectIs(now, ctx, e.object, w.object)) return null;
       return seen({ spell: [{ o: e.object }], object: [{ o: e.object }], player: [{ p: e.seat }] }, `c${e.object}`);
+    }
+    case "activates": {
+      // 602.2 (engine 0.19.0): "whenever you activate an ability" / "whenever an ability of equipped creature is
+      // activated". Mana abilities don't use the stack (605.3a) and never send this event; copies aren't activated.
+      if (e.type !== "activate" || !playerIs(ctx, e.seat, w.player)) return null;
+      if (w.source !== undefined && !objectIs(maybeObj(now, e.source) ? now : sx, ctx, e.source, w.source)) return null;
+      return seen({ ability: [{ o: e.object }], object: [{ o: e.source }], player: [{ p: e.seat }] }, `ac${e.object}`);
     }
     case "playsLand": {
       // 305.1 (engine 0.17.0): a player plays a land (the special action), not a land put onto the battlefield

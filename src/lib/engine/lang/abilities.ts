@@ -44,7 +44,12 @@ export type CostPart =
   | { removeCounters: JsonObject }
   | { tapCreatures: JsonObject }
   // 602.2, 701.26a: "Tap an untapped creature you control": { select, count? }, any of them, summoning sick or not
-  | { tapUntapped: JsonObject };
+  | { tapUntapped: JsonObject }
+  // engine 0.19.0: "Return two lands you control to their owner's hand" ({ object: self } or { select, count }),
+  // "Mill a card" (a number), "Put a -1/-1 counter on this creature" ({ kind, amount? }, on itself)
+  | { returnToHand: JsonObject }
+  | { mill: Json }
+  | { putCounters: JsonObject };
 
 /** A cost as written in a script, as a list of parts. "{1}{T}" is { mana: "{1}" } and { tap }. */
 export function costParts(cost: Json | undefined): CostPart[] {
@@ -85,6 +90,8 @@ export type ManaAbility = {
   if?: Json;
   /** 106.6: "Spend this mana only to ...": what its mana can pay for ({ spells?, abilities?, uncounterable? }). */
   spend?: JsonObject;
+  /** engine 0.19.0 (602.5d): "Activate only as an instant": only while its controller has priority, not mid-payment. */
+  instant?: boolean;
 };
 
 /** Mana abilities from an object's abilities after layers (`chars(s, id).abilities`) and its land types (305.6). */
@@ -103,6 +110,7 @@ export function manaAbilitiesOf(abilities: AbilityInstance[], subtypes: string[]
       ...(Array.isArray(a.ability.effect) && a.ability.effect.length ? { effect: a.ability.effect as Step[] } : {}),
       ...(a.ability.if !== undefined ? { if: a.ability.if } : {}),
       ...(a.ability.spend !== undefined ? { spend: a.ability.spend as JsonObject } : {}),
+      ...(a.ability.instant === true ? { instant: true } : {}),
     });
   }
   return out;
@@ -132,6 +140,13 @@ function manaOptions(add: Json | undefined, read?: ManaReader): ManaType[][] {
     if (add.colorsAmong !== undefined) return bundles(read ? read.colorsAmong(add.colorsAmong) : [], amount(add.amount));
     // engine 0.16.0: "for each color among permanents you control, add one mana of that color" (Bloom Tender): one bundle
     if (add.eachColorAmong !== undefined) return [read ? read.colorsAmong(add.eachColorAmong) : []];
+    // 700.5 (engine 0.19.0): "Choose a color. Add an amount of mana of that color equal to your devotion to that
+    // color" (Nykthos): one bundle per color, as many of it as the devotion; none at all adds nothing
+    if (add.devotionColor === true) {
+      const all = COLORS.map((c) => Array<ManaType>(amount({ devotion: c })).fill(c));
+      const out = all.filter((b) => b.length > 0);
+      return all.some((b) => b.length === 0) ? [...out, []] : out;
+    }
     // 106.1b: "in any combination of colors" / "{R}{R}, {R}{G}, or {G}{G}": every mix of the colors, n mana in all
     if (add.combination !== undefined) return combinations(add.combination === "any" ? COLORS : (add.combination as ManaType[]), amount(add.amount));
   }

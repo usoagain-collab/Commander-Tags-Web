@@ -293,6 +293,108 @@ export function dealDamage(s0: GameState, ev: GameEvent[], source: ObjectId, to:
   return dealDamageNow(s, ev, p.source, p.to, p.amount, opts);
 }
 
+/**
+ * 120.4a, 120.10 (engine 0.19.0): how much damage would be lethal to this permanent: a creature's toughness minus
+ * the damage marked on it (1 at most from a deathtouch source, with `deathtouch`), a planeswalker's loyalty, a
+ * battle's defense. With several of those types, the smallest (so the excess is the greatest).
+ */
+export function lethalDamage(s: GameState, id: ObjectId, source: ObjectId, deathtouch: boolean): number {
+  const o = obj(s, id);
+  const c = chars(s, id);
+  const out: number[] = [];
+  if (c.types.includes("Creature")) {
+    const left = Math.max(0, (c.toughness ?? 0) - o.damage);
+    out.push(deathtouch && charsOf(s, source)?.keywords.some((k) => k.keyword === "deathtouch") ? Math.min(left, 1) : left);
+  }
+  if (c.types.includes("Planeswalker")) out.push(o.counters.loyalty ?? 0);
+  if (c.types.includes("Battle")) out.push(o.counters.defense ?? 0);
+  return out.length ? Math.min(...out) : 0;
+}
+
+/**
+ * 303.4i (engine 0.19.0): an Aura put onto the battlefield attached to an object enters only if it could legally
+ * enchant it (its enchant ability, protection); otherwise it stays where it is. Anything else may always enter.
+ */
+function auraMayEnter(s: GameState, ctx: EvalCtx, id: ObjectId, host: ObjectId | null, controller: Seat): boolean {
+  const c = charsOf(s, id);
+  if (!c?.subtypes.includes("Aura")) return true;
+  if (host === null) return false;
+  const o = obj(s, id);
+  const en = o.def.script?.faces[o.status.upFace ?? 0]?.abilities.find((x) => x.kind === "keyword" && x.keyword === "enchant") as { select?: Json } | undefined;
+  if (!en?.select || !matches(s, { ...ctx, controller, self: id }, { o: host }, en.select)) return false;
+  const hc = chars(s, host);
+  return !protectedFrom(hc.keywords, c.colors, { s, id, holder: hc.controller });
+}
+
+/** 303.4i, 301.5e (engine 0.19.0): Auras enter attached to the host; Equipment too when it could equip it; others unattached (303.4h). */
+function attachOnEntry(s0: GameState, ev: GameEvent[], ids: ObjectId[], host: ObjectId): GameState {
+  let s = s0;
+  for (const id of ids) {
+    if (maybeObj(s, id)?.zone !== "battlefield" || maybeObj(s, host)?.zone !== "battlefield" || id === host) continue;
+    const c = chars(s, id);
+    const hc = chars(s, host);
+    const ok = c.subtypes.includes("Aura") || (c.subtypes.includes("Equipment") && !c.types.includes("Creature") && hc.types.includes("Creature") && !protectedFrom(hc.keywords, c.colors, { s, id, holder: hc.controller }));
+    if (!ok) continue;
+    s = setObj(s, { ...obj(s, id), attachedTo: host });
+    ev.push({ type: "attached", object: id, to: host });
+  }
+  return s;
+}
+
+/**
+ * engine 0.19.0: which counters to take, kind by kind. `upTo`: for each kind a number from 0 up to what is there
+ * (and what's left of `total`); otherwise `total` counters (1 for "a counter"), the kind asked only when there are
+ * several to pick from. Progress between questions rides in the waiting step's data.
+ */
+function perKind(s: GameState, ctx: EvalCtx, kinds: [string, number][], total: number, upTo: boolean, answer: Choice | undefined, data: Val | null, verb: string): Out | string | { picks: Record<string, number> } {
+  const seat = ctx.controller;
+  if (!upTo) {
+    if (kinds.length === 0) return { picks: {} };
+    if (kinds.length === 1 || total >= kinds.reduce((n, [, c]) => n + c, 0)) {
+      let left = total;
+      const picks: Record<string, number> = {};
+      for (const [k, n] of kinds) {
+        picks[k] = Math.min(n, left);
+        left -= picks[k];
+      }
+      return { picks };
+    }
+    if (!answer) return { s, ask: { decision: decision({ seat, kind: "chooseModes", purpose: "option", prompt: `Choose the kind of counter to ${verb}: ${kinds.map(([k]) => k).join(", ")}`, min: 1, max: 1, default: { modes: [0] } }), data: null } };
+    if (!("modes" in answer) || answer.modes.length !== 1 || !Number.isInteger(answer.modes[0]) || !kinds[answer.modes[0]]) return `choose a kind (modes: [index]): ${kinds.map(([k]) => k).join(", ")}`;
+    const [k, n] = kinds[answer.modes[0]];
+    return { picks: { [k]: Math.min(n, total) } };
+  }
+  const prog = typeof data === "string" ? (JSON.parse(data) as { i: number; picks: Record<string, number> }) : { i: 0, picks: {} as Record<string, number> };
+  if (answer) {
+    const [k, n] = kinds[prog.i];
+    const left = total - Object.values(prog.picks).reduce((x, y) => x + y, 0);
+    const max = Math.min(n, left);
+    if (!("number" in answer) || !Number.isInteger(answer.number) || answer.number < 0 || answer.number > max) return `choose a whole number from 0 to ${max}`;
+    prog.picks = { ...prog.picks, [k]: answer.number };
+    prog.i++;
+  }
+  const left = total - Object.values(prog.picks).reduce((x, y) => x + y, 0);
+  if (prog.i >= kinds.length || left <= 0) return { picks: prog.picks };
+  const [k, n] = kinds[prog.i];
+  const max = Math.min(n, left);
+  return { s, ask: { decision: decision({ seat, kind: "chooseNumber", prompt: `How many ${k} counters to ${verb} (0 to ${max})?`, min: 0, max, default: { number: max } }), data: JSON.stringify(prog) } };
+}
+
+/** Removes these counters from an object (as many as it has), one event per kind. */
+function takeCounters(s0: GameState, ev: GameEvent[], id: ObjectId, picks: Record<string, number>): GameState {
+  const o = obj(s0, id);
+  const counters = { ...o.counters };
+  for (const [kind, want] of Object.entries(picks)) {
+    const have = counters[kind] ?? 0;
+    const n = Math.min(have, want);
+    if (n <= 0) continue;
+    counters[kind] = have - n;
+    if (counters[kind] === 0) delete counters[kind];
+    ev.push({ type: "counters", object: id, kind, amount: -n, total: have - n });
+  }
+  return setObj(s0, { ...o, counters });
+}
+
 /** The damage itself, once replacement and prevention effects are done. */
 function dealDamageNow(s0: GameState, ev: GameEvent[], source: ObjectId, to: Ref, amount: number, opts: { combat?: boolean }): [GameState, number] {
   let s = s0;
@@ -682,8 +784,11 @@ const HANDLERS: Record<string, Handler> = {
   // ---- moving
   move(s0, ev, ctx, a) {
     const controller = a.underControlOf !== undefined ? seatOf(s0, ctx, a.underControlOf) ?? ctx.controller : undefined;
-    const ids = liveIds(s0, objectsArg(s0, ctx, a));
-    const [s, moved] = moveAll(s0, ev, ids, a.to, { tapped: !!a.tapped, faceDown: !!a.faceDown, bottom: a.position === "bottom", ...(controller !== undefined ? { controller } : {}), ...(a.counters ? { counters: countersArg(s0, ctx, a.counters) } : {}) });
+    const ids0 = liveIds(s0, objectsArg(s0, ctx, a));
+    const host = a.attachTo !== undefined && a.to === "battlefield" ? onField(s0, refsOf(s0, ctx, a.attachTo))[0] ?? null : undefined;
+    const ids = host === undefined ? ids0 : ids0.filter((id) => auraMayEnter(s0, ctx, id, host, controller ?? obj(s0, id).owner));
+    const [s1, moved] = moveAll(s0, ev, ids, a.to, { tapped: !!a.tapped, faceDown: !!a.faceDown, bottom: a.position === "bottom", ...(controller !== undefined ? { controller } : {}), ...(a.counters ? { counters: countersArg(s0, ctx, a.counters) } : {}) });
+    const s = host === undefined || host === null ? s1 : attachOnEntry(s1, ev, moved, host);
     return { s, bind: bindAs(a, asRefs(moved)) };
   },
 
@@ -773,10 +878,12 @@ const HANDLERS: Record<string, Handler> = {
 
   returnToBattlefield(s0, ev, ctx, a) {
     const controller = a.underControlOf !== undefined ? seatOf(s0, ctx, a.underControlOf) ?? undefined : undefined;
-    const ids = liveIds(s0, objectsArg(s0, ctx, a)).filter((id) => obj(s0, id).zone !== "battlefield" && obj(s0, id).zone !== "stack");
+    const host = a.attachTo !== undefined ? onField(s0, refsOf(s0, ctx, a.attachTo))[0] ?? null : undefined;
+    const ids = liveIds(s0, objectsArg(s0, ctx, a)).filter((id) => obj(s0, id).zone !== "battlefield" && obj(s0, id).zone !== "stack" && (host === undefined || auraMayEnter(s0, ctx, id, host, controller ?? obj(s0, id).owner)));
     // 614.1c, 611.2e: "It's an enchantment. (It's not a creature.)" (the Enduring cycle) applies as it enters
     const becomes = a.becomes !== undefined ? (({ objects: _o, ...rest }) => (void _o, rest))(continuousFrom(s0, ctx, { do: a.becomes, affects: [], duration: null }, effectName(s0, ctx))) : null;
-    const [s, moved] = moveAll(s0, ev, ids, "battlefield", { tapped: !!a.tapped, ...(controller !== undefined ? { controller } : {}), ...(a.transformed ? { upFace: 1 } : {}), ...(becomes ? { effects: [becomes] } : {}), ...(a.counters ? { counters: countersArg(s0, ctx, a.counters) } : {}) });
+    const [s1, moved] = moveAll(s0, ev, ids, "battlefield", { tapped: !!a.tapped, ...(controller !== undefined ? { controller } : {}), ...(a.transformed ? { upFace: 1 } : {}), ...(becomes ? { effects: [becomes] } : {}), ...(a.counters ? { counters: countersArg(s0, ctx, a.counters) } : {}) });
+    const s = host === undefined || host === null ? s1 : attachOnEntry(s1, ev, moved, host);
     return { s, bind: bindAs(a, asRefs(moved)) };
   },
 
@@ -838,9 +945,19 @@ const HANDLERS: Record<string, Handler> = {
     // 601.2d: divided damage uses the amounts chosen while casting, matched to each target.
     const divided = a.divided ? dividedAmounts(ctx, a.to) : null;
     let total = 0;
+    const excessTo = a.excessTo !== undefined ? seatOf(s, ctx, a.excessTo) : null;
     for (const r of recipients) {
       const n = divided ? divided.get(refKey(r)) ?? 0 : numberOf(s, ctx, a.amount);
       let dealt: number;
+      if (excessTo !== null && "o" in r && maybeObj(s, r.o)?.zone === "battlefield") {
+        // 120.4a (engine 0.19.0): the event is modified first: lethal damage to the permanent, the rest to the player
+        const lethal = Math.min(n, lethalDamage(s, r.o, source, true));
+        let more: number;
+        [s, dealt] = dealDamage(s, ev, source, r, lethal);
+        [s, more] = dealDamage(s, ev, source, { p: excessTo }, n - lethal);
+        total += dealt + more;
+        continue;
+      }
       [s, dealt] = dealDamage(s, ev, source, r, n);
       total += dealt;
     }
@@ -856,8 +973,18 @@ const HANDLERS: Record<string, Handler> = {
     return { s };
   },
 
-  removeCounters(s0, ev, ctx, a) {
+  removeCounters(s0, ev, ctx, a, answer, data) {
     let s = s0;
+    if (a.kind === "any") {
+      // engine 0.19.0 (122.1): "remove up to N counters" of any kinds: the controller picks how many of each kind
+      const id = liveIds(s, refsOf(s, ctx, a.on)).find((x) => ["battlefield", "exile"].includes(obj(s, x).zone));
+      if (id === undefined) return { s };
+      const total = a.amount === undefined ? Infinity : numberOf(s, ctx, a.amount);
+      const kinds = Object.entries(obj(s, id).counters).filter(([, n]) => n > 0);
+      const r = perKind(s, ctx, kinds, total, !!a.upTo, answer, data, "remove");
+      if (typeof r === "string" || !("picks" in r)) return r;
+      return { s: takeCounters(s, ev, id, r.picks) };
+    }
     // engine 0.18.0: a card in exile can lose counters too (suspend's time counters, 702.62a)
     for (const id of liveIds(s, refsOf(s, ctx, a.on)).filter((x) => ["battlefield", "exile"].includes(obj(s, x).zone))) {
       const o = obj(s, id);
@@ -872,6 +999,48 @@ const HANDLERS: Record<string, Handler> = {
       }
       s = setObj(s, { ...o, counters });
     }
+    return { s };
+  },
+
+  // 122.5 (engine 0.19.0): move counters. amount: a number (default 1; with no kind and several kinds on it, the
+  // controller picks the kind), "any" (how many of each kind, each asked) or "all". Moving needs two different
+  // objects, both still there (122.5); otherwise nothing moves.
+  moveCounters(s0, ev, ctx, a, answer, data) {
+    let s = s0;
+    const from = liveIds(s, refsOf(s, ctx, a.from)).find((x) => ["battlefield", "exile"].includes(obj(s, x).zone));
+    const to = refsOf(s, ctx, a.to).find((r) => !("o" in r) || maybeObj(s, r.o)?.zone === "battlefield");
+    if (from === undefined || to === undefined || ("o" in to && to.o === from)) return { s };
+    const kinds = Object.entries(obj(s, from).counters).filter(([k, n]) => n > 0 && (a.kind === undefined || k === a.kind));
+    let picks: Record<string, number>;
+    if (a.amount === "all") picks = Object.fromEntries(kinds);
+    else {
+      const any = a.amount === "any";
+      const r = perKind(s, ctx, kinds, any ? Infinity : a.amount === undefined ? 1 : numberOf(s, ctx, a.amount as Json), any, answer, data, "move");
+      if (typeof r === "string" || !("picks" in r)) return r;
+      picks = r.picks;
+    }
+    s = takeCounters(s, ev, from, picks);
+    for (const [k, n] of Object.entries(picks)) if (n > 0) s = putCounters(s, ev, to, k, n);
+    return { s };
+  },
+
+  // 122.8 (engine 0.19.0): "put those counters on target permanent": the same number of each kind it had
+  putCountersOf(s0, ev, ctx, a) {
+    let s = s0;
+    const from = objIds(refsOf(s, ctx, a.from))[0];
+    if (from === undefined) return { s };
+    const had = (maybeObj(s, from) ?? pmapGet(s.lastKnown, from))?.counters ?? {};
+    for (const r of refsOf(s, ctx, a.on)) {
+      if ("o" in r && maybeObj(s, r.o)?.zone !== "battlefield") continue;
+      for (const [k, n] of Object.entries(had)) if (n > 0) s = putCounters(s, ev, r, k, n);
+    }
+    return { s };
+  },
+
+  // engine 0.19.0: "double the number of each kind of counter on [them]": put as many more of each kind
+  doubleCounters(s0, ev, ctx, a) {
+    let s = s0;
+    for (const id of onField(s, objectsArg(s, ctx, a))) for (const [k, n] of Object.entries(obj(s, id).counters)) if (n > 0 && maybeObj(s, id)) s = putCounters(s, ev, { o: id }, k, n);
     return { s };
   },
 
@@ -945,9 +1114,13 @@ const HANDLERS: Record<string, Handler> = {
     if (!ok(x.o) || !ok(y.o)) return { s };
     const px = chars(s, x.o).power ?? 0;
     const py = chars(s, y.o).power ?? 0;
-    [s] = dealDamage(s, ev, x.o, y, px);
+    // 120.10 (engine 0.19.0): excess damage dealt to the second creature: what it was dealt beyond lethal damage
+    const lethal = lethalDamage(s, y.o, x.o, false);
+    const hit = dealDamage(s, ev, x.o, y, px);
+    s = hit[0];
+    const dealt = hit[1];
     [s] = dealDamage(s, ev, y.o, x, py);
-    return { s };
+    return { s, bind: a.excess ? { [a.excess]: Math.max(0, dealt - lethal) } : undefined };
   },
 
   tap(s0, ev, ctx, a) {
