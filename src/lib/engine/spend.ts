@@ -38,6 +38,8 @@ export function freezeSpend(s: GameState, source: ObjectId, spend: JsonObject): 
 export function mayPayFor(s: GameState, r: Pick<RestrictedMana, "source" | "controller" | "spend">, id: ObjectId): boolean {
   const o = maybeObj(s, id);
   if (!o || o.zone !== "stack") return false;
+  // 106.6 (engine 0.22.0): mana with a rider ("when that mana is spent to cast ...") may pay for anything
+  if (r.spend.any) return true;
   const ctx: EvalCtx = { controller: r.controller, self: r.source, vars: {}, x: 0, castWith: [] };
   if (o.ability) {
     // "activate abilities of creatures": the ability's source as it is now (602.2a: it is still there while paying)
@@ -56,19 +58,25 @@ export function poolFor(s: GameState, seat: Seat, id: ObjectId | undefined): Man
 
 /**
  * Takes `spent` mana (by type) for this object: restricted mana it may use first, the rest from the pool.
- * Returns the state and whether any mana spent said "that spell can't be countered".
+ * Returns the state, whether any mana spent said "that spell can't be countered", and the rider mana spent on a
+ * spell its rider names (106.6, engine 0.22.0).
  */
-export function spendFor(s: GameState, seat: Seat, id: ObjectId, spent: Partial<ManaPool>): { s: GameState; uncounterable: boolean } {
+export function spendFor(s: GameState, seat: Seat, id: ObjectId, spent: Partial<ManaPool>): { s: GameState; uncounterable: boolean; riders: RestrictedMana[] } {
   const p = s.seats[seat];
   const pool = { ...p.pool };
   let restricted = p.restrictedMana ?? [];
   let uncounterable = false;
+  const riders: RestrictedMana[] = [];
+  const spell = maybeObj(s, id);
   for (const [k, n0] of Object.entries(spent) as [ManaType, number][]) {
     let n = n0;
     for (let i = 0; n > 0 && i < restricted.length; ) {
       const r = restricted[i];
       if (r.mana === k && mayPayFor(s, r, id)) {
         if (r.spend.uncounterable) uncounterable = true;
+        // 106.6a: each mana spent makes its own trigger or effect
+        const rider = r.spend.rider as any;
+        if (rider && spell && !spell.ability && matches(s, { controller: r.controller, self: r.source, vars: {}, x: 0, castWith: [] }, { o: id }, rider.spells ?? {})) riders.push(r);
         restricted = [...restricted.slice(0, i), ...restricted.slice(i + 1)];
         n--;
       } else i++;
@@ -76,13 +84,15 @@ export function spendFor(s: GameState, seat: Seat, id: ObjectId, spent: Partial<
     pool[k] -= n;
     if (pool[k] < 0) throw new Error("spendFor: more mana spent than there was");
   }
-  return { s: setSeat(s, seat, { pool, ...(p.restrictedMana ? { restrictedMana: restricted } : {}) }), uncounterable };
+  return { s: setSeat(s, seat, { pool, ...(p.restrictedMana ? { restrictedMana: restricted } : {}) }), uncounterable, riders };
 }
 
 /** Adds restricted mana a source just made (106.6). */
 export function addRestricted(s: GameState, seat: Seat, source: ObjectId, spend: JsonObject, bundle: ManaType[]): GameState {
   if (!bundle.length) return s;
   const frozen = freezeSpend(s, source, spend);
-  const added: RestrictedMana[] = bundle.map((mana) => ({ mana, source, controller: seat, spend: frozen }));
+  const src = maybeObj(s, source);
+  const card = src && frozen.rider ? { sourceCard: src.cardId, sourceDef: src.def } : {};
+  const added: RestrictedMana[] = bundle.map((mana) => ({ mana, source, controller: seat, spend: frozen, ...card }));
   return setSeat(s, seat, { restrictedMana: [...(s.seats[seat].restrictedMana ?? []), ...added] });
 }

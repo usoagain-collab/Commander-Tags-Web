@@ -148,6 +148,7 @@ function affected(s: GameState, p: ProposedEvent): Seat {
       return holder(p.object);
     case "draw":
     case "gainLife":
+    case "loseLife":
       return p.seat;
     case "tokens":
       return p.controller;
@@ -243,7 +244,10 @@ function matchEvent(s: GameState, ctx: EvalCtx, w: Record<string, any>, p: Propo
       return { source: [{ o: p.source }], target: [p.to], amount: p.amount };
     }
     case "lifeChange": {
-      if (p.kind !== "gainLife" || w.change === "loss" || !playerIs(ctx, p.seat, w.player)) return null;
+      // engine 0.22.0: change "loss" replaces losing life (Bloodletter of Aclazotz); without it only gaining life
+      if (p.kind !== "loseLife" && p.kind !== "gainLife") return null;
+      if (p.kind === "loseLife" ? w.change !== "loss" : w.change === "loss") return null;
+      if (!playerIs(ctx, p.seat, w.player)) return null;
       return { player: [{ p: p.seat }], amount: p.amount };
     }
     case "putCounters": {
@@ -612,9 +616,13 @@ export function moveObject(s0: GameState, ev: GameEvent[], id: ObjectId, to: Zon
   const [s, p] = replaceEvent(s0, ev, { kind: "move", object: id, to, opts: rest, counters: { ...(withCounters ?? {}) } });
   if (!p || p.kind !== "move" || !maybeObj(s, id)) return [s, id];
   const entering = p.to === "battlefield";
-  const placed = placeObject(s, ev, id, p.to, entering ? { ...p.opts, noLoyalty: true } : p.opts);
+  const { linkTo, ...placeOpts } = p.opts;
+  const placed = placeObject(s, ev, id, p.to, entering ? { ...placeOpts, noLoyalty: true } : placeOpts);
   const nid = placed[1];
   let s1 = placed[0];
+  // 607.2a (engine 0.22.0): "exile it instead" by an effect that remembers what it exiled (Valgavoth)
+  const keeper = linkTo ? maybeObj(s1, linkTo.source) : undefined;
+  if (linkTo && keeper && maybeObj(s1, nid)) s1 = setObj(s1, { ...keeper, linked: { ...(keeper.linked ?? {}), [linkTo.name]: [...(keeper.linked?.[linkTo.name] ?? []), nid] } });
   // engine 0.15.0: a card put into another zone "with a counter on it" (moveTo's counter: Dauthi Voidwalker's void counters)
   if (!entering) {
     for (const [kind, n] of Object.entries(p.counters)) if (n > 0 && maybeObj(s1, nid)) s1 = putCounters(s1, ev, { o: nid }, kind, n);
@@ -694,6 +702,17 @@ export function gainLife(s0: GameState, ev: GameEvent[], seat: Seat, amount: num
   if (!p || p.kind !== "gainLife" || p.amount <= 0 || s.seats[p.seat]?.lost) return s;
   ev.push({ type: "lifeGain", seat: p.seat, amount: p.amount });
   return setSeat(s, p.seat, { life: s.seats[p.seat].life + p.amount });
+}
+
+/**
+ * 119.3, 120.3a (engine 0.22.0): how much life a player loses after replacement effects ("they lose twice that much
+ * life instead"). The caller changes the life total, so damage can still apply its own rules (a life floor).
+ */
+export function lifeLossAfterReplacement(s0: GameState, ev: GameEvent[], seat: Seat, amount: number): [GameState, number] {
+  if (amount <= 0) return [s0, 0];
+  const [s, p] = replaceEvent(s0, ev, { kind: "loseLife", seat, amount });
+  if (!p || p.kind !== "loseLife") return [s, 0];
+  return [s, Math.max(0, p.amount)];
 }
 
 /** 122.1: puts counters on a permanent or a player (after replacement effects, 614.16). */

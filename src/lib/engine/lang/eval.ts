@@ -228,7 +228,7 @@ export function matches(s: GameState, ctx: EvalCtx, ref: Ref, sel: any): boolean
       case "player":
         return false;
       case "zone":
-        if (o.zone !== v) return false;
+        if (o.zone !== v && v !== "anywhere") return false;
         break;
       case "kind":
         if (!kindMatches(o, v as string)) return false;
@@ -348,6 +348,18 @@ export function matches(s: GameState, ctx: EvalCtx, ref: Ref, sel: any): boolean
       }
       case "lki":
         break;
+      case "hasManaAbility": {
+        // 605.1a (engine 0.22.0): "a card with a mana ability": a scripted mana ability, or a basic land type's (305.6)
+        const has = c.abilities.some((a) => a.ability.kind === "mana") || ["Plains", "Island", "Swamp", "Mountain", "Forest"].some((t) => c.subtypes.includes(t));
+        if (has !== v) return false;
+        break;
+      }
+      case "powerAboveBase": {
+        // 208.4b (engine 0.22.0): "with power greater than its base power" (Kutzil)
+        const above = c.power !== null && c.power > (c.basePower ?? c.power);
+        if (above !== v) return false;
+        break;
+      }
       case "modified": {
         // 700.9 (engine 0.17.0): it has a counter, is equipped, or is enchanted by an Aura its controller controls
         const has = Object.values(o.counters).some((n) => n > 0) || s.zones.battlefield.some((b) => {
@@ -529,6 +541,8 @@ function candidatesFor(s: GameState, ctx: EvalCtx, sel: any): Ref[] {
       return all(z.exile);
     case "command":
       return all(z.command);
+    case "anywhere": // engine 0.22.0
+      return [...all(z.battlefield), ...all(z.stack), ...perSeat("graveyard"), ...perSeat("hand"), ...perSeat("library"), ...all(z.exile), ...all(z.command)];
     case undefined:
       return [...perSeat("graveyard"), ...perSeat("hand"), ...perSeat("library"), ...all(z.exile), ...all(z.command)];
     default:
@@ -786,6 +800,12 @@ export function numberOf(s: GameState, ctx: EvalCtx, expr: Json | undefined): nu
       // engine 0.17.0: how many times this ability has resolved this turn, this time included
       const n = ctx.vars.__resolvedThisTurn;
       return typeof n === "number" ? n : 0;
+    }
+    case "commanderCasts": {
+      // 903.8 (engine 0.22.0): the times a commander has been cast from the command zone this game (Opal Palace)
+      const r = refsOf(s, ctx, arg).find(isObjRef);
+      const o = r ? maybeObj(s, r.o) ?? pmapGet(s.lastKnown, r.o) : undefined;
+      return o ? s.gameMemory.commanderCasts[o.cardId] ?? 0 : 0;
     }
     case "chosenNumber":
       // engine 0.20.0, 607.2d: "the chosen number" (Talion, the Kindly Lord): the number its source chose

@@ -150,7 +150,7 @@ function find(s: GameState, name: string, seat: Seat, zonesToLook: string[], pre
   // { mana: "Island" } three times taps three Islands: an untapped one is picked first
   if (prefer) {
     for (const z of zonesToLook) {
-      const ids = z === "battlefield" || z === "stack" || z === "exile" ? s.zones[z] : (s.zones as any)[z][owner] ?? [];
+      const ids = z === "battlefield" || z === "stack" || z === "exile" || z === "command" ? s.zones[z] : (s.zones as any)[z][owner] ?? [];
       for (const id of ids) {
         const o = pmapGet(s.objects, id)!;
         const mine = z === "battlefield" ? chars(s, id).controller === owner : o.owner === owner;
@@ -159,7 +159,7 @@ function find(s: GameState, name: string, seat: Seat, zonesToLook: string[], pre
     }
   }
   for (const z of zonesToLook) {
-    const ids = z === "battlefield" || z === "stack" || z === "exile" ? s.zones[z] : (s.zones as any)[z][owner] ?? [];
+    const ids = z === "battlefield" || z === "stack" || z === "exile" || z === "command" ? s.zones[z] : (s.zones as any)[z][owner] ?? [];
     for (const id of ids) {
       const o = pmapGet(s.objects, id)!;
       const mine = z === "battlefield" ? chars(s, id).controller === owner : o.owner === owner;

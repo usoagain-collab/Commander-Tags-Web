@@ -29,6 +29,13 @@ export type Permission = {
   afterTurn?: number;
   /** 609.4b (engine 0.18.0): mana may be spent as though it were mana of any color to cast it (Grenzo). */
   anyColor?: boolean;
+  /**
+   * 118.9, 118.9b (engine 0.22.0): "If you cast a spell this way, pay life equal to its mana value rather than pay its
+   * mana cost" (Bolas's Citadel, Valgavoth): a spell cast by this permission must use that alternative cost (via "payLife").
+   */
+  payLife?: boolean;
+  /** engine 0.22.0: the permission works only for the objects the source's linked ability noted under this name (607.2a). */
+  linked?: string;
 };
 
 type Found = { p: Permission; controller: Seat; source: ObjectId; key: string };
@@ -53,6 +60,23 @@ export function permissionsInForce(s: GameState): Found[] {
       });
     }
   }
+  // 113.6b, 601.3 (engine 0.22.0): "You may cast this card from your graveyard as long as ..." (Gravecrawler): a
+  // static ability that says it works in the graveyard, read from the card there (its `select` is usually { is: "self" })
+  for (const seat of s.seatOrder)
+    for (const src of s.zones.graveyard[seat] ?? []) {
+      const o = maybeObj(s, src);
+      if (!o) continue;
+      const c = chars(s, src);
+      for (const inst of c.abilities) {
+        if (inst.ability.kind !== "static" || inst.ability.zone !== "graveyard" || !Array.isArray(inst.ability.effects)) continue;
+        if (!(inst.ability.effects as any[]).some((e) => e?.permission)) continue;
+        const ctx: EvalCtx = { controller: o.owner, self: src, vars: {}, x: 0, castWith: [] };
+        if (inst.ability.if !== undefined && !test(s, ctx, inst.ability.if)) continue;
+        (inst.ability.effects as any[]).forEach((e, i) => {
+          if (e?.permission) out.push({ p: e.permission as Permission, controller: o.owner, source: src, key: `perm:${o.cardId}:${inst.key}:${i}` });
+        });
+      }
+    }
   for (const e of s.effects)
     for (const part of e.parts) if (part.layer === "rule" && (part.arg as any)?.permission) out.push({ p: (part.arg as any).permission as Permission, controller: e.controller, source: e.source, key: `perm:e${e.id}` });
   return out;
@@ -68,12 +92,12 @@ const zonesOf = (p: Permission): string[] => {
  * the key to note in turnMemory when it is used (its "once each turn" limit). `free`: only permissions to cast
  * it without paying its mana cost. Null when nothing allows it.
  */
-export function permissionFor(s: GameState, seat: Seat, id: ObjectId, kind: "spell" | "land", free = false): string | null {
-  return findPermission(s, seat, id, kind, free)?.key ?? null;
+export function permissionFor(s: GameState, seat: Seat, id: ObjectId, kind: "spell" | "land", free = false, how?: "payLife"): string | null {
+  return findPermission(s, seat, id, kind, free, how)?.key ?? null;
 }
 
 /** The permission permissionFor finds, with its key (engine 0.18.0: the cast reads `anyColor` from it). */
-export function findPermission(s: GameState, seat: Seat, id: ObjectId, kind: "spell" | "land", free = false): { key: string; p: Permission } | null {
+export function findPermission(s: GameState, seat: Seat, id: ObjectId, kind: "spell" | "land", free = false, how?: "payLife"): { key: string; p: Permission } | null {
   const o = maybeObj(s, id);
   if (!o) return null;
   for (const f of permissionsInForce(s)) {
@@ -82,9 +106,15 @@ export function findPermission(s: GameState, seat: Seat, id: ObjectId, kind: "sp
     if (kind === "spell" && what === "lands") continue;
     if (kind === "land" && what === "spells") continue;
     if (free && !p.free) continue;
+    // 118.9b (engine 0.22.0): a permission that says how to pay ("pay life rather than its mana cost") casts only that way
+    if (kind === "spell" && !free && (how === "payLife") !== !!p.payLife) continue;
     if ((p.player ?? f.controller) !== seat) continue;
     if (p.objects) {
       if (!p.objects.includes(id)) continue;
+    } else if (p.linked !== undefined) {
+      // engine 0.22.0: "you may play cards exiled with [this]" (607.2a): the objects its linked ability noted
+      const src = maybeObj(s, f.source);
+      if (!src?.linked?.[p.linked]?.includes(id)) continue;
     } else {
       if (!zonesOf(p).includes(o.zone) || o.owner !== seat) continue;
     }
@@ -174,6 +204,7 @@ export function permittedCandidates(s: GameState, seat: Seat): ObjectId[] {
   const out = new Set<ObjectId>();
   for (const f of perms) {
     if (f.p.objects) for (const id of f.p.objects) if (maybeObj(s, id)) out.add(id);
+    if (f.p.linked !== undefined) for (const id of maybeObj(s, f.source)?.linked?.[f.p.linked] ?? []) if (maybeObj(s, id)) out.add(id);
     for (const z of zonesOf(f.p)) {
       if (z === "graveyard") for (const id of s.zones.graveyard[seat] ?? []) out.add(id);
       if (z === "exile") for (const id of s.zones.exile) if (obj(s, id).owner === seat) out.add(id);

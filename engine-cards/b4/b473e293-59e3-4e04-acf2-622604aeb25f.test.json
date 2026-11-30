@@ -1,0 +1,247 @@
+{
+  "card": "b473e293-59e3-4e04-acf2-622604aeb25f",
+  "name": "Path of Ancestry",
+  "tests": [
+    {
+      "name": "enters tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Path of Ancestry"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Path of Ancestry"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Path of Ancestry"
+          ]
+        },
+        {
+          "tapped": "Path of Ancestry"
+        }
+      ]
+    },
+    {
+      "name": "no commander: it can't add a color",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Path of Ancestry"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Path of Ancestry",
+            "color": "W"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "noEvent": "manaAdded"
+        }
+      ]
+    },
+    {
+      "name": "Path of Ancestry: its mana spent on a creature spell that shares a creature type with your commander: scry 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Path of Ancestry",
+              "Forest"
+            ],
+            "hand": [
+              "Llanowar Elves"
+            ],
+            "command": [
+              "Elvish Mystic"
+            ],
+            "library": [
+              "Island",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Path of Ancestry",
+          "color": "G"
+        },
+        {
+          "cast": "Llanowar Elves"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "arrange",
+              "purpose": "scry"
+            }
+          ]
+        },
+        {
+          "arrange": {
+            "bottom": [
+              "Island"
+            ]
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Llanowar Elves"
+          ]
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        },
+        {
+          "top": [
+            "Plains"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Path of Ancestry: spent on a creature that shares no type with your commander: no scry",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Path of Ancestry"
+            ],
+            "hand": [
+              "Birds of Paradise"
+            ],
+            "command": [
+              "Elvish Mystic"
+            ],
+            "library": [
+              "Island",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Path of Ancestry",
+          "color": "G"
+        },
+        {
+          "cast": "Birds of Paradise"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Birds of Paradise"
+          ]
+        },
+        {
+          "noEvent": "reveal"
+        }
+      ]
+    },
+    {
+      "name": "Path of Ancestry: its mana can pay for any spell (a noncreature sorcery), with no scry",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Path of Ancestry",
+              "Forest",
+              "Forest"
+            ],
+            "hand": [
+              "Cultivate"
+            ],
+            "command": [
+              "Elvish Mystic"
+            ],
+            "library": [
+              "Island",
+              "Forest",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Path of Ancestry",
+          "color": "G"
+        },
+        {
+          "cast": "Cultivate"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Forest"
+        },
+        {
+          "pool": {
+            "G": 0
+          }
+        }
+      ]
+    }
+  ]
+}

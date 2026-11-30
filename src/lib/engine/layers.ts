@@ -128,7 +128,8 @@ function withPTCounters(c: Characteristics, o: GameObject): Characteristics {
 
 /** An object when no continuous effect touches it: printed values, then its counters. */
 export function plainChars(o: GameObject): Characteristics {
-  return withPTCounters(withKeywordCounters(printedChars(o), o), o);
+  const p = printedChars(o);
+  return withPTCounters(withKeywordCounters({ ...p, basePower: p.power, baseToughness: p.toughness }, o), o);
 }
 
 // ---------------------------------------------------------------- does a state need the layer system at all?
@@ -398,6 +399,10 @@ function applyOp(s: GameState, table: Table, part: Part, args: Json, c: Characte
       const deep = (j: Json): Json => (typeof j === "string" ? swap(j) : Array.isArray(j) ? j.map(deep) : j && typeof j === "object" ? Object.fromEntries(Object.entries(j).map(([k, v]) => [k, deep(v)])) : j);
       return withAbilities({ ...c, subtypes: c.subtypes.map(swap) }, c.abilities.map((a) => (a.printed ? { ...a, ability: deep(a.ability) as Ability } : a)));
     }
+    // engine 0.22.0: "named Legitimate Businessperson" (Witness Protection). A name change that isn't a copy effect
+    // has no layer of its own in 613.1; it is applied with the text changes, after copy effects (layer 1).
+    case "setName":
+      return typeof arg === "string" ? { ...c, name: arg } : c;
     // ---- layer 4
     case "addTypes":
       return { ...c, types: [...new Set([...c.types, ...capAll(arg)])] };
@@ -574,7 +579,8 @@ export function derive(s: GameState, domain: ObjectId[], onlyCda?: ObjectId, thr
   for (const layer of LAYERS) {
     if (layer === "6") table = mapAll(table, (c, o) => withKeywordCounters(c, o), s);
     if (layer === "7a") table = mapAll(table, (c) => (c.types.includes("Creature") && (c.power === null || c.toughness === null) ? { ...c, power: c.power ?? 0, toughness: c.toughness ?? 0 } : c), s);
-    if (layer === "7c") table = mapAll(table, (c, o) => withPTCounters(c, o), s);
+    // 208.4b (engine 0.22.0): what layers 7a and 7b leave is the base power and toughness
+    if (layer === "7c") table = mapAll(table, (c, o) => withPTCounters({ ...c, basePower: c.power, baseToughness: c.toughness }, o), s);
 
     const all = gather(s, table, onlyCda !== undefined ? [onlyCda] : domain).filter((p) => (onlyCda === undefined ? true : p.cda));
     const fresh = all.filter((p) => p.layer === layer && !started.has(p.effectKey));

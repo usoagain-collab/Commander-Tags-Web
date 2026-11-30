@@ -35,7 +35,7 @@
           "check": [
             {
               "decision": "chooseObjects",
-              "purpose": "sacrifice"
+              "purpose": "cost"
             },
             {
               "notChoices": [
@@ -87,7 +87,7 @@
       ]
     },
     {
-      "name": "can't activate with nine nonland permanents (a land doesn't count)",
+      "name": "can't pay with nine nonland permanents (a land doesn't count): the activation rolls back",
       "setup": {
         "seats": [
           {
@@ -109,10 +109,8 @@
       },
       "do": [
         {
-          "refused": {
-            "activate": "Bolas's Citadel",
-            "ability": 0
-          }
+          "activate": "Bolas's Citadel",
+          "ability": 0
         }
       ],
       "expect": [
@@ -125,12 +123,14 @@
         {
           "tapped": "Bolas's Citadel",
           "is": false
+        },
+        {
+          "event": "castRolledBack"
         }
       ]
     },
     {
       "name": "cast the top card of the library by paying life equal to its mana value",
-      "pending": "needs a scenario move to cast or play the top card of the library",
       "setup": {
         "seats": [
           {
@@ -147,7 +147,8 @@
       },
       "do": [
         {
-          "castFromLibrary": "Hill Giant"
+          "cast": "Hill Giant",
+          "via": "lifeInstead"
         },
         {
           "resolve": true
@@ -176,7 +177,6 @@
     },
     {
       "name": "play a land from the top of the library",
-      "pending": "needs a scenario move to cast or play the top card of the library",
       "setup": {
         "seats": [
           {
@@ -193,7 +193,7 @@
       },
       "do": [
         {
-          "playFromLibrary": "Forest"
+          "play": "Forest"
         }
       ],
       "expect": [
@@ -212,6 +212,52 @@
         },
         {
           "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "a spell from the top can't be cast for its mana cost: only for life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bolas's Citadel",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "cast": "Hill Giant"
+          }
+        },
+        {
+          "cast": "Hill Giant",
+          "via": "lifeInstead"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            36,
+            40
+          ]
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
         }
       ]
     }
