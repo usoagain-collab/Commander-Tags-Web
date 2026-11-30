@@ -10,6 +10,7 @@
 import { homography, warp, type Pt } from "@/lib/scan/image";
 import { readCatalog, type Catalog } from "./catalog";
 import { cropBox, quadWidth } from "./decide";
+import { expandQ8 } from "./q8";
 
 export const SCANNER_VERSION = "v0.1.1";
 const ORT_VERSION = "1.23.2";
@@ -37,6 +38,12 @@ interface Ort {
   env: { wasm: { wasmPaths: string; numThreads: number }; logLevel?: string };
   Tensor: new (type: "float32", data: Float32Array, dims: number[]) => OrtTensor;
   InferenceSession: { create(model: Uint8Array, opts: Record<string, unknown>): Promise<OrtSession> };
+}
+
+// A model file plus, for the packed recognizer, its rebuilt fp16 weights (ONNX external data).
+interface ModelBytes {
+  model: ArrayBuffer;
+  weights?: { path: string; data: Uint8Array };
 }
 
 let ortPromise: Promise<Ort> | null = null;
@@ -101,6 +108,7 @@ interface Manifest {
   recognizer: string;
   corners: string;
   catalog: string;
+  recognizerWeights?: string; // v0.1.1+: recognizer.q8, expanded on the phone (see q8.ts)
   hashes?: Record<string, string>;
 }
 
@@ -144,8 +152,12 @@ function toChw(img: ImageData): Float32Array {
   return out;
 }
 
-async function session(ort: Ort, buf: ArrayBuffer, gpu: boolean): Promise<OrtSession> {
-  return ort.InferenceSession.create(new Uint8Array(buf), { executionProviders: [gpu ? "webgpu" : "wasm"], graphOptimizationLevel: "all" });
+async function session(ort: Ort, m: ModelBytes, gpu: boolean): Promise<OrtSession> {
+  return ort.InferenceSession.create(new Uint8Array(m.model), {
+    executionProviders: [gpu ? "webgpu" : "wasm"],
+    graphOptimizationLevel: "all",
+    ...(m.weights ? { externalData: [m.weights] } : {}),
+  });
 }
 
 export async function loadScanner(progress: Progress): Promise<Scanner> {
@@ -154,14 +166,17 @@ export async function loadScanner(progress: Progress): Promise<Scanner> {
   if (!res.ok) throw new Error(`Couldn't read the scanner's file list (HTTP ${res.status}).`);
   const m = (await res.json()) as Manifest;
   const url = (file: string) => `${base}${file}?h=${m.hashes?.[file] ?? "0"}`;
-  const urls = [url(m.recognizer), url(m.corners), url(m.catalog)];
+  const urls = [url(m.recognizer), url(m.corners), url(m.catalog), ...(m.recognizerWeights ? [url(m.recognizerWeights)] : [])];
   void dropOthers(new Set(urls));
-  const [ort, recBuf, cornerBuf, catBuf] = await Promise.all([
+  const [ort, recModel, cornerModel, catBuf, packed] = await Promise.all([
     loadOrt(),
     fetchFile(urls[0], "recognizer", progress),
     fetchFile(urls[1], "corner finder", progress),
     fetchFile(urls[2], "catalog", progress),
+    m.recognizerWeights ? fetchFile(urls[3], "recognizer weights", progress) : Promise.resolve(null),
   ]);
+  const recBuf: ModelBytes = { model: recModel, ...(packed ? { weights: { path: "recognizer.weights", data: expandQ8(packed) } } : {}) };
+  const cornerBuf: ModelBytes = { model: cornerModel };
   const catalog = readCatalog(catBuf);
   let gpu = typeof navigator !== "undefined" && "gpu" in navigator;
   let rec: OrtSession;

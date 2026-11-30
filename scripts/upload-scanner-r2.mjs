@@ -9,7 +9,7 @@
 //
 // Run after ml/scripts/export_web.py:  node --env-file=.env.local scripts/upload-scanner-r2.mjs [folder]
 import { createHash } from "node:crypto";
-import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { AwsClient } from "aws4fetch";
 
@@ -24,10 +24,10 @@ const r2 = new AwsClient({ accessKeyId: R2_ACCESS_KEY_ID, secretAccessKey: R2_SE
 const endpoint = `https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com/${bucket}`;
 
 const manifest = JSON.parse(readFileSync(join(folder, "manifest.json"), "utf8"));
+// Only the files the manifest names, plus the license (the folder also holds recon.onnx, which stays on the laptop).
+const files = [manifest.recognizer, manifest.recognizerWeights, manifest.corners, manifest.catalog, "LICENSE-DINOv2.txt"].filter(Boolean);
 manifest.hashes = {};
-for (const name of readdirSync(folder)) {
-  if (/\.(onnx|bin|txt)$/.test(name)) manifest.hashes[name] = createHash("sha256").update(readFileSync(join(folder, name))).digest("hex").slice(0, 12);
-}
+for (const name of files) manifest.hashes[name] = createHash("sha256").update(readFileSync(join(folder, name))).digest("hex").slice(0, 12);
 writeFileSync(join(folder, "manifest.json"), JSON.stringify(manifest, null, 1));
 
 // CORS: GET from the site. A token scoped to one bucket may not be allowed to change bucket settings; then say how.
@@ -40,10 +40,10 @@ const corsRes = await r2.fetch(`${endpoint}?cors`, { method: "PUT", body, header
 if (corsRes.ok) console.log("CORS set.");
 else console.log(`Couldn't set CORS (HTTP ${corsRes.status}). Set it in the Cloudflare dashboard: bucket > Settings > CORS policy, allow GET from https://deckgenome.com.`);
 
-const types = { ".onnx": "application/octet-stream", ".bin": "application/octet-stream", ".json": "application/json", ".txt": "text/plain" };
-for (const name of readdirSync(folder)) {
+const types = { ".onnx": "application/octet-stream", ".bin": "application/octet-stream", ".q8": "application/octet-stream", ".json": "application/json", ".txt": "text/plain" };
+// manifest.json last, so a phone never sees a file list whose files aren't there yet
+for (const name of [...files, "manifest.json"]) {
   const ext = name.slice(name.lastIndexOf("."));
-  if (!types[ext]) continue;
   const key = `${manifest.version}/${name}`;
   const size = statSync(join(folder, name)).size;
   const res = await r2.fetch(`${endpoint}/${key}`, {
