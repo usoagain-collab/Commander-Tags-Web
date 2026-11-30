@@ -199,3 +199,44 @@ export function untapsForOthers(s: GameState, activeSeat: Seat): ObjectId[] {
   }
   return [...out];
 }
+
+/**
+ * 506.4, 508.1c, 509.1b (engine 0.18.0): "No more than two creatures can attack you each combat" (`maxAttackers:
+ * { count, you: true }`, Crawlspace) and "No more than one creature can attack [block] each combat" (`maxAttackers:
+ * { count }`, `maxBlockers: { count }`, Silent Arbiter). Returns a refusal, or "".
+ */
+export function attackCountRefusal(s: GameState, attacks: { attacker: ObjectId; target: Ref }[]): string {
+  if (!anyRule(s, "maxAttackers")) return "";
+  for (const r of rulesInForce(s)) {
+    const m = r.rule.maxAttackers as { count?: number; you?: boolean } | undefined;
+    if (!m) continue;
+    const n = m.you ? attacks.filter((a) => "p" in a.target && a.target.p === r.controller).length : attacks.length;
+    if (n > (m.count ?? 0)) return m.you ? `no more than ${m.count} creature${m.count === 1 ? "" : "s"} can attack that player each combat (508.1c)` : `no more than ${m.count} creature${m.count === 1 ? "" : "s"} can attack each combat (508.1c)`;
+  }
+  return "";
+}
+
+/** The attack count limits in force: total, and per player attacked (engine 0.18.0). */
+export function attackLimits(s: GameState): { total: number; perPlayer: Map<Seat, number> } {
+  let total = Infinity;
+  const perPlayer = new Map<Seat, number>();
+  if (!anyRule(s, "maxAttackers")) return { total, perPlayer };
+  for (const r of rulesInForce(s)) {
+    const m = r.rule.maxAttackers as { count?: number; you?: boolean } | undefined;
+    if (!m) continue;
+    if (m.you) perPlayer.set(r.controller, Math.min(perPlayer.get(r.controller) ?? Infinity, m.count ?? 0));
+    else total = Math.min(total, m.count ?? 0);
+  }
+  return { total, perPlayer };
+}
+
+/** 509.1b (engine 0.18.0): how many more creatures can block this combat, given those already blocking. */
+export function blockersLeft(s: GameState, already: number): number {
+  if (!anyRule(s, "maxBlockers")) return Infinity;
+  let left = Infinity;
+  for (const r of rulesInForce(s)) {
+    const m = r.rule.maxBlockers as { count?: number } | undefined;
+    if (m) left = Math.min(left, (m.count ?? 0) - already);
+  }
+  return Math.max(0, left);
+}

@@ -43,6 +43,7 @@ const WATCHED = new Set<GameEvent["type"]>([
   "discard",
   "stepBegin",
   "attack",
+  "attacksDeclared", // engine 0.18.0: playerAttacks (508.3d)
   "block",
   "lifeGain",
   "lifeLoss",
@@ -102,7 +103,7 @@ export function flushTriggers(sIn: GameState, ev: GameEvent[]): GameState {
         if (seen) hits.push({ ...seen, ev: e });
       }
       for (const hit of group(t.when, hits)) {
-        const key = t.oncePerTurn ? `t:${holder.o.id}:${t.face}:${t.index}` : "";
+        const key = t.oncePerTurn ? `t:${holder.o.id}:${t.face}:${t.index}${t.part ? `:${t.part}` : ""}` : "";
         if (key && (s0.turnMemory.activated.includes(key) || once.includes(key))) continue;
         const p = pending(s0, look, holder.o, t, hit, fresh);
         if (p) found.push(p);
@@ -347,6 +348,14 @@ function matchEvent(now: GameState, sx: GameState, ctx: EvalCtx, when: JsonObjec
       if (!playerIs(ctx, active, w.player ?? w.turnOf)) return null;
       return seen({ player: [{ p: active }] }, `s${now.turn.number}${e.step}`);
     }
+    case "playerAttacks": {
+      // 508.3d (engine 0.18.0): "whenever [a player] attacks" (no defender: once per declaration) or "attacks [a
+      // player]" (defender: once for each player attacked directly by one or more creatures)
+      if (e.type !== "attacksDeclared" || (w.defender === undefined) !== (e.defender === null)) return null;
+      if (!playerIs(ctx, e.seat, w.player)) return null;
+      if (e.defender !== null && !playerIs(ctx, e.defender, w.defender)) return null;
+      return seen({ player: [{ p: e.seat }], ...(e.defender !== null ? { defender: [{ p: e.defender }] } : {}), object: e.objects.map((o) => ({ o })) }, `pa${e.seat}:${e.defender ?? "all"}`);
+    }
     case "attacks":
     case "blocks":
     case "attacksOrBlocks": {
@@ -381,6 +390,14 @@ function matchEvent(now: GameState, sx: GameState, ctx: EvalCtx, when: JsonObjec
       const r: Ref | null = e.object !== null ? { o: e.object } : e.seat !== undefined ? { p: e.seat } : null;
       if (!r || !refIs(now, ctx, r, w.on)) return null;
       return seen({ object: [r], amount: e.amount }, `n${"o" in r ? r.o : `p${r.p}`}`);
+    }
+    case "countersRemoved": {
+      // 122.1 (engine 0.18.0): "whenever one or more [kind] counters are removed from [it]"; last: the last one
+      if (e.type !== "counters" || e.amount >= 0 || e.object === null) return null;
+      if (w.kind !== undefined && w.kind !== e.kind) return null;
+      if (w.last === true && (e.total ?? 1) !== 0) return null;
+      if (!objectIs(now, ctx, e.object, w.object)) return null;
+      return seen({ object: [{ o: e.object }], amount: -e.amount }, `rc${e.object}:${e.kind}`);
     }
     case "chapter": {
       // 715.2b: lore counters put on its Saga bring the count from below N to N or more.
@@ -519,6 +536,7 @@ function pending(now: GameState, look: GameState, o: GameObject, t: TriggerDef, 
     def: t.def,
     face: t.face,
     index: t.index,
+    ...(t.part ? { part: t.part } : {}),
     name,
     trigger: { vars: ctx.vars, moved: { ...hit.moved, ...(source !== o.id ? { [o.id]: source } : {}) } },
   };

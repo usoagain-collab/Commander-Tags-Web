@@ -140,7 +140,7 @@ export function hasLayerAbilities(def: CardDef): boolean {
   const hit = defHasLayerAbilities.get(def);
   if (hit !== undefined) return hit;
   const yes = (def.script?.faces ?? []).some((f) =>
-    f.abilities.some((a) => a.kind === "cda" || (a.kind === "keyword" && a.keyword === "changeling") || (a.kind === "static" && Array.isArray(a.effects) && (a.effects as JsonObject[]).some((e) => !!e && typeof e === "object" && "continuous" in e))),
+    f.abilities.some((a) => a.kind === "cda" || (a.kind === "keyword" && (a.keyword === "changeling" || a.keyword === "reconfigure")) || (a.kind === "static" && Array.isArray(a.effects) && (a.effects as JsonObject[]).some((e) => !!e && typeof e === "object" && "continuous" in e))),
   );
   defHasLayerAbilities.set(def, yes);
   return yes;
@@ -233,6 +233,8 @@ type Part = {
 
 type Plan = { exists: boolean; ids: ObjectId[]; args: Json };
 
+const RECONFIGURED: Json = { exists: { is: { attachedTo: "self" }, type: "creature" } };
+
 /** Every effect part that could apply, as of the table so far: static abilities and CDAs, then resolved effects. */
 function gather(s: GameState, table: Table, domain: ObjectId[]): Part[] {
   const out: Part[] = [];
@@ -252,6 +254,9 @@ function gather(s: GameState, table: Table, domain: ObjectId[]): Part[] {
         for (const p of partsOf({ do: a.kind === "cda" ? a.do : { allCreatureTypes: true } } as JsonObject, true)) {
           out.push({ effectKey: `a${id}|${inst.key}`, order: order++, ...p, affects: "self", ctx, timestamp: -1, cda: true, source: id, abilityKey: inst.key, name: c.name });
         }
+      } else if (a.kind === "keyword" && a.keyword === "reconfigure" && staticsWork) {
+        // 702.151b (engine 0.18.0): attached to a creature, an Equipment with reconfigure stops being a creature
+        out.push({ effectKey: `s${id}|${inst.key}`, order: order++, layer: "4", op: "removeTypes", arg: ["creature"], affects: "self", ctx, timestamp: o.timestamp, cda: false, source: id, abilityKey: inst.key, cond: RECONFIGURED, name: c.name });
       } else if (a.kind === "static" && (yard ? a.zone === "graveyard" : staticsWork && a.zone !== "graveyard") && Array.isArray(a.effects)) {
         (a.effects as JsonObject[]).forEach((e) => {
           if (!e || typeof e !== "object" || !("continuous" in e)) return;
@@ -449,7 +454,10 @@ function applyOp(s: GameState, table: Table, part: Part, args: Json, c: Characte
       const fresh = add.filter((a) => !c.abilities.some((x) => x.key === a.key));
       return fresh.length ? withAbilities(c, [...c.abilities, ...fresh]) : c;
     }
-    case "removeAbility": {
+    // cantHave removes like removeAbility, but derive runs it after every
+    // other layer-6 part, so a later grant can't bring the keyword back.
+    case "removeAbility":
+    case "cantHave": {
       const names = keywordNames(arg);
       return withAbilities(c, c.abilities.filter((a) => !(a.ability.kind === "keyword" && names.includes(String(a.ability.keyword)))));
     }
@@ -583,7 +591,10 @@ export function derive(s: GameState, domain: ObjectId[], onlyCda?: ObjectId, thr
 
     // 613.3, 613.4a: characteristic-defining abilities first, in timestamp order.
     for (const p of parts.filter((x) => x.cda).sort(byTime)) run(p);
-    let rest = parts.filter((x) => !x.cda).sort(byTime);
+    // engine 0.18.0 (613.1f, 702.1): "can't have or gain [an ability]" wins over every grant in layer 6, whatever
+    // its timestamp, so those parts run after all the others there
+    const late = parts.filter((x) => !x.cda && x.op === "cantHave").sort(byTime);
+    let rest = parts.filter((x) => !x.cda && x.op !== "cantHave").sort(byTime);
     // 7c only adds and subtracts, so order can't change the result; skip the dependency trials there.
     const checkDeps = layer !== "7c";
     while (rest.length) {
@@ -592,6 +603,7 @@ export function derive(s: GameState, domain: ObjectId[], onlyCda?: ObjectId, thr
       run(pick);
       rest = rest.filter((x) => x !== pick); // 613.8c: the rest are looked at again
     }
+    for (const p of late) run(p);
     if (layer === through) break;
   }
   return table;

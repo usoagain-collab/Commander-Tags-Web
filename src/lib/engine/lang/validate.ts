@@ -58,6 +58,8 @@ const EVENTS = [
   "cycled", // 702.29c (engine 0.14.0): "when you cycle this card"
   "becomesTapped", // 701.26a (engine 0.14.0): "whenever [a permanent] becomes tapped", for any reason
   "becomesUntapped", // 701.26a (engine 0.15.0): "whenever [a permanent] becomes untapped"
+  "countersRemoved", // 122.1 (engine 0.18.0): counters removed from an object (kind, last: the last one)
+  "playerAttacks", // 508.3d (engine 0.18.0): "whenever [a player] attacks" / "attacks [a player]" (defender)
   "playsLand", // 305.1 (engine 0.17.0): "whenever a player plays a land" (not a land put onto the battlefield)
 ];
 
@@ -255,6 +257,8 @@ class Checker {
     if (kind === "static") this.staticEffects(`${path}.effects`, a.effects, scope);
     if (kind === "replacement" && a.if !== undefined) this.condition(`${path}.if`, a.if, scope);
     if (kind === "replacement" && a.with !== undefined) this.replacementWith(`${path}.with`, a.with, scope);
+    // engine 0.18.0: an optional replacement asks its controller (dredge, 702.52a)
+    if (kind === "replacement" && a.optional !== undefined && typeof a.optional !== "boolean") this.err(`${path}.optional`, "should be true or false");
     if ("zone" in a) this.value(`${path}.zone`, a.zone, { kind: "zone" }, scope);
   }
 
@@ -309,16 +313,20 @@ class Checker {
 
   private modes(path: string, v: Json, scope: Scope, triggered = false) {
     if (!isObj(v)) return this.err(path, "modes is { count, options: [ { effect } ... ] }");
-    const allowed = triggered ? ["count", "options", "notThisTurn"] : ["count", "options"];
+    // engine 0.18.0: repeat (700.2d, "you may choose the same mode more than once"); pawprints (700.2i, spells only)
+    const allowed = triggered ? ["count", "options", "notThisTurn", "repeat"] : ["count", "options", "repeat", "pawprints"];
     for (const k of Object.keys(v)) if (!allowed.includes(k)) this.err(`${path}.${k}`, `unknown field "${k}" in modes (allowed: ${allowed.join(", ")})`);
     if (v.notThisTurn !== undefined && v.notThisTurn !== true) this.err(`${path}.notThisTurn`, 'notThisTurn is true ("choose one that hasn\'t been chosen this turn")');
-    if (v.count === undefined) this.err(path, 'modes needs "count" (how many to choose)');
-    else this.count(`${path}.count`, v.count, scope);
+    if (v.repeat !== undefined && v.repeat !== true) this.err(`${path}.repeat`, 'repeat is true ("you may choose the same mode more than once")');
+    if (v.pawprints !== undefined && (typeof v.pawprints !== "number" || v.pawprints < 1)) this.err(`${path}.pawprints`, "pawprints is the {P} limit, a whole number");
+    if (v.count === undefined && v.pawprints === undefined) this.err(path, 'modes needs "count" (how many to choose)');
+    else if (v.count !== undefined) this.count(`${path}.count`, v.count, scope);
     if (!Array.isArray(v.options) || v.options.length < 2) return this.err(`${path}.options`, "a modal spell has two or more options");
     v.options.forEach((m, i) => {
       const p = `${path}.options[${i}]`;
       if (!isObj(m)) return this.err(p, "a mode is { targets?, effect }");
-      for (const k of Object.keys(m)) if (!["targets", "effect", "text", "cost"].includes(k)) this.err(`${p}.${k}`, `unknown field "${k}" in a mode (allowed: targets, effect, text, cost)`);
+      for (const k of Object.keys(m)) if (!["targets", "effect", "text", "cost", "pawprints"].includes(k)) this.err(`${p}.${k}`, `unknown field "${k}" in a mode (allowed: targets, effect, text, cost, pawprints)`);
+      if (m.pawprints !== undefined && (v.pawprints === undefined || typeof m.pawprints !== "number" || m.pawprints < 1)) this.err(`${p}.pawprints`, "a mode's pawprints (a whole number) needs pawprints on the modes");
       const inner = new Set(scope);
       // 702.172a: spree: a mode's own additional cost ("+ {1}")
       if (m.cost !== undefined) this.cost(`${p}.cost`, m.cost, inner);
@@ -384,6 +392,19 @@ class Checker {
     }
     // 101.2: "[spells] you control can't be countered": true for the spell itself, or a selector for the spells covered
     if (v.cantBeCountered !== undefined && v.cantBeCountered !== true) this.selector(`${path}.cantBeCountered`, v.cantBeCountered, scope);
+    // engine 0.18.0: count limits on attackers and blockers (508.1c, 509.1b); mana kept as steps end (106.4)
+    if (v.maxAttackers !== undefined && (!isObj(v.maxAttackers) || !Number.isInteger(v.maxAttackers.count) || Object.keys(v.maxAttackers).some((k) => !["count", "you"].includes(k)) || (v.maxAttackers.you !== undefined && v.maxAttackers.you !== true)))
+      this.err(`${path}.maxAttackers`, "maxAttackers is { count: N, you?: true } (with you: only creatures attacking the rule's controller count)");
+    if (v.maxBlockers !== undefined && (!isObj(v.maxBlockers) || !Number.isInteger(v.maxBlockers.count) || Object.keys(v.maxBlockers).length !== 1)) this.err(`${path}.maxBlockers`, "maxBlockers is { count: N }");
+    if (v.keepMana !== undefined && (!isObj(v.keepMana) || (v.keepMana.players !== undefined && !["you", "opponents", "each"].includes(v.keepMana.players as string)) || (v.keepMana.mana !== undefined && (!Array.isArray(v.keepMana.mana) || v.keepMana.mana.some((m) => !["W", "U", "B", "R", "G", "C"].includes(m as string))))))
+      this.err(`${path}.keepMana`, 'keepMana is { players?: "you" | "opponents" | "each", mana?: ["R", ...] } (no mana list: every type)');
+    // 609.4b (engine 0.18.0): "you may spend mana as though it were mana of any color [to cast X / to activate abilities of Y]"
+    if (v.spendAnyColor !== undefined) {
+      const a = v.spendAnyColor;
+      if (!isObj(a) || Object.keys(a).some((k) => !["spells", "abilities", "players"].includes(k)) || (a.players !== undefined && !["you", "opponents", "each"].includes(a.players as string)))
+        this.err(`${path}.spendAnyColor`, 'spendAnyColor is { players?: "you" | "opponents" | "each", spells?, abilities? }: spells and abilities are true or a selector ({} = everything its controller pays for)');
+      else for (const k of ["spells", "abilities"]) if (a[k] !== undefined && a[k] !== true) this.selector(`${path}.spendAnyColor.${k}`, a[k], scope);
+    }
     // 704.5j (engine 0.17.0): "the legend rule doesn't apply to permanents you control"
     if (v.noLegendRule !== undefined && !["you", "each"].includes(v.noLegendRule as string)) this.err(`${path}.noLegendRule`, 'noLegendRule is "you" (permanents you control) or "each"');
     // 401.5: "you may look at the top card of your library any time"
@@ -403,7 +424,8 @@ class Checker {
 
   /** 601.3, 305.1: { from, what, select, turn, limit, free }: casting or playing cards from somewhere else. */
   private permission(path: string, v: JsonObject, scope: Scope) {
-    for (const k of Object.keys(v)) if (!["from", "castFrom", "what", "select", "turn", "limit", "free"].includes(k)) this.err(`${path}.${k}`, `unknown field "${k}" in a permission (allowed: from, what, select, turn, limit, free)`);
+    for (const k of Object.keys(v)) if (!["from", "castFrom", "what", "select", "turn", "limit", "free", "anyColor"].includes(k)) this.err(`${path}.${k}`, `unknown field "${k}" in a permission (allowed: from, what, select, turn, limit, free, anyColor)`);
+    if (v.anyColor !== undefined && v.anyColor !== true) this.err(`${path}.anyColor`, "anyColor is true (609.4b: mana may be spent as though it were any color to cast them)");
     const zones = v.from ?? v.castFrom;
     const list = zones === undefined ? [] : Array.isArray(zones) ? zones : [zones];
     if (!list.length) this.err(path, 'a permission needs "from": a zone or a list (graveyard, exile, library, hand)');
@@ -512,6 +534,8 @@ class Checker {
     }
     // 603.2c (engine 0.17.0): a count-grouped damage trigger once per player dealt damage
     if (v.perPlayer !== undefined && (v.event !== "damage" || v.perPlayer !== true || !isObj(v.as) || !("count" in v.as))) this.err(`${path}.perPlayer`, "perPlayer: true goes on a damage pattern whose as: binds count (\"one or more ... deal combat damage to a player\", once per player)");
+    if (v.last !== undefined && (v.event !== "countersRemoved" || v.last !== true)) this.err(`${path}.last`, "last: true goes on a countersRemoved pattern (\"when the last ... counter is removed\")");
+    if (v.defender !== undefined && v.event !== "playerAttacks") this.err(`${path}.defender`, "defender goes on a playerAttacks pattern");
     // 506.5 (engine 0.15.0): "attacks alone"
     if (v.alone !== undefined && (v.event !== "attacks" || v.alone !== true)) this.err(`${path}.alone`, "alone: true goes on an attacks pattern (\"attacks alone\")");
     // 715.2: a chapter ability: { event: "chapter", chapter: 2 } or chapter: [1, 2] ("I, II —")
@@ -734,6 +758,9 @@ class Checker {
         return;
       case "x":
         if (arg !== true) this.err(`${path}.x`, "use { x: true } for the X paid");
+        return;
+      case "timesKicked": // 702.33c (engine 0.18.0)
+        if (arg !== true) this.err(`${path}.timesKicked`, "use { timesKicked: true }");
         return;
       case "totalPower":
       case "totalManaValue":

@@ -27,6 +27,8 @@ export type Permission = {
   player?: Seat;
   /** 702.185a (warp): only on turns after this one. */
   afterTurn?: number;
+  /** 609.4b (engine 0.18.0): mana may be spent as though it were mana of any color to cast it (Grenzo). */
+  anyColor?: boolean;
 };
 
 type Found = { p: Permission; controller: Seat; source: ObjectId; key: string };
@@ -67,6 +69,11 @@ const zonesOf = (p: Permission): string[] => {
  * it without paying its mana cost. Null when nothing allows it.
  */
 export function permissionFor(s: GameState, seat: Seat, id: ObjectId, kind: "spell" | "land", free = false): string | null {
+  return findPermission(s, seat, id, kind, free)?.key ?? null;
+}
+
+/** The permission permissionFor finds, with its key (engine 0.18.0: the cast reads `anyColor` from it). */
+export function findPermission(s: GameState, seat: Seat, id: ObjectId, kind: "spell" | "land", free = false): { key: string; p: Permission } | null {
   const o = maybeObj(s, id);
   if (!o) return null;
   for (const f of permissionsInForce(s)) {
@@ -105,7 +112,7 @@ export function permissionFor(s: GameState, seat: Seat, id: ObjectId, kind: "spe
       if (wantPermanent && !types.some((t) => PERMANENT_TYPES.includes(t))) continue;
       if (!matches(s, ctx, { o: id }, sel)) continue;
     }
-    return key;
+    return { key, p };
   }
   return null;
 }
@@ -129,6 +136,33 @@ export function hasFlashPermission(s: GameState, seat: Seat, id: ObjectId): bool
     if (f === true) return true;
     const ctx: EvalCtx = { controller: seat, self: r.source, vars: {}, x: 0, castWith: [] };
     if (matches(s, ctx, { o: id }, f)) return true;
+  }
+  return false;
+}
+
+/** 702.34a (engine 0.18.0): does an effect give this card flashback (with its mana cost as the cost)? */
+export function grantedFlashback(s: GameState, id: ObjectId): boolean {
+  return rulesInForce(s).some((r) => Array.isArray(r.rule.grantFlashback) && (r.rule.grantFlashback as ObjectId[]).includes(id));
+}
+
+/**
+ * 609.4b (engine 0.18.0): may `seat` spend mana as though it were mana of any color on this spell or ability?
+ * A static rule `spendAnyColor: { players?, spells?, abilities? }` (Chromatic Orrery: {} = everything its
+ * controller pays; Mycosynth Lattice: players "each"; a selector names the spells, or the abilities' sources). The cast's own flag covers a
+ * permission that says so (`anyColor`, Grenzo), read as the cast began because the card has a new id now.
+ */
+export function spendsAnyColor(s: GameState, seat: Seat, object: ObjectId, ability: boolean, flagged = false): boolean {
+  if (flagged) return true;
+  for (const r of rulesInForce(s)) {
+    const a = r.rule.spendAnyColor as { players?: string; spells?: any; abilities?: any } | undefined;
+    const who = a?.players ?? "you";
+    if (!a || !(who === "each" || (who === "you" ? seat === r.controller : seat !== r.controller))) continue;
+    const sel = ability ? a.abilities : a.spells;
+    if (a.spells === undefined && a.abilities === undefined) return true;
+    if (sel === undefined) continue;
+    if (sel === true) return true;
+    const ctx: EvalCtx = { controller: seat, self: r.source, vars: {}, x: 0, castWith: [] };
+    if (matches(s, ctx, { o: object }, sel)) return true;
   }
   return false;
 }

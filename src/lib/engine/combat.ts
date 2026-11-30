@@ -10,7 +10,7 @@
 import { chars, hasKeyword } from "./chars";
 import { apnap, selectAll } from "./lang/eval";
 import { dealDamage, protectedFrom } from "./lang/run";
-import { attackRequirements, attackTax, blockAllowed, restricted } from "./restrictions";
+import { attackCountRefusal, attackLimits, attackRequirements, attackTax, blockAllowed, blockersLeft, restricted } from "./restrictions";
 import { phyrexianCount, withPhyrexianLife } from "./mana";
 import { payCostNow } from "./lang/run";
 import { RULES } from "./rules-refs";
@@ -106,15 +106,24 @@ export function answerAttackers(s0: GameState, ev: GameEvent[], d: Decision, cho
     if (!legal.has(a.attacker)) return `that creature can't attack (it must be an untapped creature you control that has been there since the turn began, or has haste, and doesn't have defender: ${RULES.declareAttackers})`;
     if (!a.target || !targets.has(refKey(a.target))) return "a creature can attack only an opponent or a planeswalker an opponent controls";
   }
+  // engine 0.18.0 (508.1c): "no more than N creatures can attack [you] each combat"
+  const over = attackCountRefusal(s0, attacks);
+  if (over) return over;
   // 508.1d: obey as many requirements as possible. An attack that costs something (508.1g) never has to be
   // made, so a target that would cost mana counts as one the creature can't attack.
   const refs = attackTargets(s0);
-  const untaxed = (id: ObjectId) => refs.filter((r) => !attackTax(s0, [{ attacker: id, target: r }]));
-  for (const [id, avoid] of attackRequirements(s0, [...legal])) {
+  const limits = attackLimits(s0);
+  const required = attackRequirements(s0, [...legal]);
+  // a count limit can make a requirement impossible: then as many required creatures as the limit allows attack
+  const requiredAttacking = attacks.filter((a) => required.has(a.attacker)).length;
+  const atLimit = (r: Ref) => "p" in r && limits.perPlayer.has(r.p) && attacks.filter((a) => "p" in a.target && a.target.p === r.p).length >= limits.perPlayer.get(r.p)!;
+  const untaxed = (id: ObjectId) => refs.filter((r) => !attackTax(s0, [{ attacker: id, target: r }]) && !atLimit(r));
+  for (const [id, avoid] of required) {
     const a = attacks.find((x) => x.attacker === id);
     const name = chars(s0, id).name;
     if (!a) {
       if (!untaxed(id).length) continue;
+      if (Number.isFinite(limits.total) && attacks.length >= limits.total && requiredAttacking >= Math.min(limits.total, required.size)) continue;
       return `${name} attacks each combat if able (${RULES.attackRequirement})`;
     }
     // 701.15b: a goaded creature attacks a player other than the goading player if able
@@ -133,6 +142,13 @@ export function answerAttackers(s0: GameState, ev: GameEvent[], d: Decision, cho
     // 508.1f, 702.20b: attacking taps the creature unless it has vigilance.
     if (!hasKeyword(s, a.attacker, "vigilance")) s = setTapped(s, ev, a.attacker, true);
     ev.push({ type: "attack", object: a.attacker, target: a.target });
+  }
+  // 508.3d (engine 0.18.0): "whenever [a player] attacks" and "whenever [a player] attacks [a player]"
+  if (attacks.length) {
+    const seat = s0.turn.activeSeat;
+    ev.push({ type: "attacksDeclared", seat, defender: null, objects: attacks.map((a) => a.attacker) });
+    const direct = [...new Set(attacks.flatMap((a) => ("p" in a.target ? [a.target.p] : [])))];
+    for (const p of direct) ev.push({ type: "attacksDeclared", seat, defender: p, objects: attacks.filter((a) => "p" in a.target && a.target.p === p).map((a) => a.attacker) });
   }
   s = withCombat(s, { attackers: attacks.map((a) => ({ id: a.attacker, target: a.target })) });
   s = { ...s, turn: { ...s.turn, attackersDeclared: attacks.length > 0 } };
@@ -266,6 +282,9 @@ export function answerBlockers(s0: GameState, ev: GameEvent[], d: Decision, choi
     const n = blocks.filter((b) => b.attacker === a).length;
     if (n === 1) return `a creature with menace can't be blocked except by two or more creatures (${RULES.menace})`;
   }
+  // engine 0.18.0 (509.1b): "no more than one creature can block each combat" counts blockers already declared
+  const room = blockersLeft(s0, combatOf(s0).blockers.length);
+  if (blocks.length > room) return `no more than ${combatOf(s0).blockers.length + room} creature${combatOf(s0).blockers.length + room === 1 ? "" : "s"} can block each combat (509.1b)`;
   let s: GameState = { ...s0, pendingDecision: null };
   for (const b of blocks) ev.push({ type: "block", object: b.blocker, attacker: b.attacker });
   const c = combatOf(s);

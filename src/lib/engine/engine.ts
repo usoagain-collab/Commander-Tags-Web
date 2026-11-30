@@ -56,6 +56,7 @@ import { flushTriggers } from "./triggers";
 import { answerOrder, placeNextTrigger } from "./trigger-stack";
 import { RULES } from "./rules-refs";
 import { specialRefusal } from "./special";
+import { suspendActions, suspendCard, suspendRefusal } from "./suspend";
 import { noteUse, permissionFor, permittedCandidates } from "./permissions";
 import { applyManual, beginManualResolve, manualRefusal, resolvesByHand } from "./manual";
 import { noteKnowledge } from "./views";
@@ -69,7 +70,7 @@ setManaSourceProvider((s, seat, convoke) => manaSources(s, seat, convoke));
 // 702.85a: cascade casts a card without paying its mana cost while its trigger resolves (X is 0, 107.3).
 setTargetProvider(targetSpecsFor);
 setCastProvider((s, ev, seat, id, opts = {}) =>
-  beginCast(s, ev, seat, id, castableFaces(obj(s, id).def)[0] ?? 0, opts.free ? "free" : undefined, { ...(opts.free ? { x: 0 } : {}), ...(opts.checkpoint ? { checkpoint: opts.checkpoint } : {}) }),
+  beginCast(s, ev, seat, id, castableFaces(obj(s, id).def)[0] ?? 0, opts.free ? "free" : undefined, { ...(opts.free ? { x: 0 } : {}), ...(opts.checkpoint ? { checkpoint: opts.checkpoint } : {}), ...(opts.gainsHaste ? { gainsHaste: true } : {}) }),
 );
 
 export const STEP_ORDER: Step[] = [
@@ -313,6 +314,12 @@ function priorityAction(
       return done(afterCasting(beginActivation(s, ev, seat, action.object, action.ability), ev, seat));
     }
     case "special": {
+      if (action.special === "suspend") {
+        // 116.2f, 702.62a (engine 0.18.0)
+        const why = suspendRefusal(s, seat, action.object);
+        if (why) return refuse(why);
+        return done(givePriority(suspendCard(s, ev, seat, action.object!), ev, seat)); // 116.3c
+      }
       if (action.special !== "companion") return refuse(specialRefusal(action.special));
       const why = companionRefusal(s, seat);
       if (why) return refuse(why);
@@ -335,6 +342,7 @@ export function legalStartingActions(s: GameState, seat: Seat): Action[] {
   }
   out.push(...castActions(s, seat), ...activateActions(s, seat), ...manaActions(s, seat));
   if (!companionRefusal(s, seat)) out.push({ kind: "special", special: "companion" });
+  for (const object of suspendActions(s, seat)) out.push({ kind: "special", special: "suspend", object });
   return out;
 }
 
@@ -349,12 +357,35 @@ function givePriority(s0: GameState, ev: GameEvent[], seat: Seat, resetPasses = 
  * 903.9a is a state-based action, so a commander's "dies" abilities trigger before its owner is asked
  * whether it goes to the command zone, and go on the stack after.
  */
+/**
+ * 610.3a (engine 0.18.0): once the source of an "exile ... until [it] leaves the battlefield" effect has left,
+ * the exiled cards return to the battlefield under their owners' control. A card that left exile in the
+ * meantime is a new object and stays where it is (610.3b).
+ */
+function returnExiled(s0: GameState, ev: GameEvent[]): GameState {
+  const list = s0.exiledUntil ?? [];
+  const gone = list.filter((r) => maybeObj(s0, r.source)?.zone !== "battlefield");
+  if (!gone.length) return s0;
+  let s: GameState = { ...s0, exiledUntil: list.filter((r) => !gone.includes(r)) };
+  for (const r of gone)
+    for (const id of r.objects) {
+      const o = maybeObj(s, id);
+      if (o?.zone === "exile") [s] = moveObject(s, ev, id, "battlefield", { controller: o.owner });
+    }
+  return s;
+}
+
 function settle(s0: GameState, ev: GameEvent[]): GameState {
   let s = s0;
   for (let round = 0; ; round++) {
     if (round > 1000) return drawGame(s, ev, `state-based actions and triggers didn't settle (${RULES.loopGuard})`);
     s = stateBasedActions(noticeControl(flushTriggers(s, ev), ev), ev);
     if (s.over) return s;
+    const back = returnExiled(s, ev);
+    if (back !== s) {
+      s = back;
+      continue;
+    }
     // State-based actions with a choice (legend rule, commander to the command zone) ask before priority.
     const c = sbaChoice(s, ev);
     if (c) {
@@ -559,8 +590,9 @@ function skipsDraw(s: GameState): boolean {
 }
 
 export function advanceStep(s0: GameState, ev: GameEvent[]): GameState {
-  let s = emptyPools(s0, ev); // 500.4
-  const current = s.turn.step;
+  const current = s0.turn.step;
+  // 500.4; engine 0.18.0: say which lasting mana ends with this step (the turn, or the combat phase)
+  let s = emptyPools(s0, ev, { turn: current === "cleanup" && !s0.turn.cleanupAgain, combat: current === "endCombat" });
   // 514.3a: players got priority during cleanup, so another cleanup step follows.
   if (current === "cleanup" && s.turn.cleanupAgain) {
     s = { ...s, turn: { ...s.turn, cleanupAgain: false }, priority: { seat: null, passedInRow: [] }, pendingDecision: null };
@@ -755,7 +787,9 @@ function resolveTop(s0: GameState, ev: GameEvent[]): GameState {
   const plan = planFor(s0, o, { seat: o.controller, face, via: info?.via, modes: modesOf(o), kicked: info?.kicked, x: xOf(o), targets: o.targets ?? {} });
   if (permanent) {
     // 608.3: a permanent spell enters the battlefield under its controller's control, as the face cast.
-    const moved = moveObject(s0, ev, top, "battlefield", { controller: o.controller, upFace: o.status.upFace });
+    // 702.62a (engine 0.18.0): a creature spell cast by suspend gains haste (kept while it stays on the battlefield)
+    const haste = info?.gainsHaste ? [{ controller: o.controller, source: top, sourceCard: o.cardId, name: "suspend", parts: [{ layer: "6" as const, op: "gainAbility", arg: [{ keyword: "haste" }] }], vars: {}, until: "never" as const }] : [];
+    const moved = moveObject(s0, ev, top, "battlefield", { controller: o.controller, upFace: o.status.upFace, ...(haste.length ? { effects: haste } : {}) });
     let s = moved[0];
     const id = moved[1];
     // 303.4f: an Aura spell enters attached to the object it targeted.
