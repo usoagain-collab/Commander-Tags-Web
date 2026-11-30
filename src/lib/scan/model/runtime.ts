@@ -46,22 +46,28 @@ interface ModelBytes {
   weights?: { path: string; data: Uint8Array };
 }
 
-let ortPromise: Promise<Ort> | null = null;
-function loadOrt(): Promise<Ort> {
-  if (!ortPromise) {
-    ortPromise = (import(/* webpackIgnore: true */ `${ORT_BASE}ort.webgpu.min.mjs`) as Promise<Ort & { default?: Ort }>).then((m) => {
+// Two separate copies of onnxruntime: the WebGPU build and the plain WebAssembly build. If WebGPU setup hangs on a
+// computer's graphics driver, that copy can stay stuck mid-setup, so the WebAssembly fallback uses its own copy.
+const ortPromises: Partial<Record<"webgpu" | "wasm", Promise<Ort>>> = {};
+function loadOrt(kind: "webgpu" | "wasm"): Promise<Ort> {
+  let p = ortPromises[kind];
+  if (!p) {
+    const file = kind === "webgpu" ? "ort.webgpu.min.mjs" : "ort.wasm.min.mjs";
+    p = (import(/* webpackIgnore: true */ `${ORT_BASE}${file}`) as Promise<Ort & { default?: Ort }>).then((m) => {
       const ort = (m.default ?? m) as Ort;
       ort.env.wasm.wasmPaths = ORT_BASE;
       ort.env.wasm.numThreads = 1;
       ort.env.logLevel = "error";
       return ort;
     });
-    ortPromise.catch(() => (ortPromise = null));
+    ortPromises[kind] = p;
+    p.catch(() => delete ortPromises[kind]);
   }
-  return ortPromise;
+  return p;
 }
 
 export type Progress = (label: string, done: number, total: number) => void;
+export type Stage = (text: string) => void;
 
 // One file, from the browser's cache when it's there, else downloaded (with progress) and cached.
 async function fetchFile(url: string, label: string, progress: Progress): Promise<ArrayBuffer> {
@@ -162,6 +168,9 @@ async function session(ort: Ort, m: ModelBytes, gpu: boolean): Promise<OrtSessio
 
 const GPU_SETUP_MS = 30_000; // David's desktop (AMD, Chrome): under a second for both
 
+// let the screen show the newest step before a long piece of work
+const nextFrame = () => new Promise<void>((r) => setTimeout(r, 0));
+
 function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
   return new Promise((resolve, reject) => {
     const t = setTimeout(() => reject(new Error("timed out")), ms);
@@ -178,7 +187,8 @@ function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
   });
 }
 
-export async function loadScanner(progress: Progress): Promise<Scanner> {
+export async function loadScanner(progress: Progress, stage: Stage = () => {}): Promise<Scanner> {
+  stage("Downloading…");
   const base = scannerBase();
   const res = await fetch(`${base}manifest.json`, { cache: "no-store" });
   if (!res.ok) throw new Error(`Couldn't read the scanner's file list (HTTP ${res.status}).`);
@@ -186,29 +196,40 @@ export async function loadScanner(progress: Progress): Promise<Scanner> {
   const url = (file: string) => `${base}${file}?h=${m.hashes?.[file] ?? "0"}`;
   const urls = [url(m.recognizer), url(m.corners), url(m.catalog), ...(m.recognizerWeights ? [url(m.recognizerWeights)] : [])];
   void dropOthers(new Set(urls));
-  const [ort, recModel, cornerModel, catBuf, packed] = await Promise.all([
-    loadOrt(),
+  const hasGpu = typeof navigator !== "undefined" && "gpu" in navigator;
+  const [gpuOrt, recModel, cornerModel, catBuf, packed] = await Promise.all([
+    hasGpu ? loadOrt("webgpu").catch(() => null) : Promise.resolve(null),
     fetchFile(urls[0], "recognizer", progress),
     fetchFile(urls[1], "corner finder", progress),
     fetchFile(urls[2], "catalog", progress),
     m.recognizerWeights ? fetchFile(urls[3], "recognizer weights", progress) : Promise.resolve(null),
   ]);
+  stage("Unpacking the recognizer…");
+  await nextFrame();
   const recBuf: ModelBytes = { model: recModel, ...(packed ? { weights: { path: "recognizer.weights", data: expandQ8(packed) } } : {}) };
   const cornerBuf: ModelBytes = { model: cornerModel };
+  stage("Reading the card catalog…");
+  await nextFrame();
   const catalog = readCatalog(catBuf);
-  let gpu = typeof navigator !== "undefined" && "gpu" in navigator;
+  let gpu = !!gpuOrt;
+  let ort: Ort;
   let rec: OrtSession;
   let corners: OrtSession;
   try {
-    if (!gpu) throw new Error("no WebGPU");
+    if (!gpuOrt) throw new Error("no WebGPU");
+    stage("Starting the models on your graphics card…");
     // Some computers' graphics drivers never answer while WebGPU builds the models; don't wait on them forever.
-    rec = await withTimeout(session(ort, recBuf, true), GPU_SETUP_MS);
-    corners = await withTimeout(session(ort, cornerBuf, true), GPU_SETUP_MS);
+    rec = await withTimeout(session(gpuOrt, recBuf, true), GPU_SETUP_MS);
+    corners = await withTimeout(session(gpuOrt, cornerBuf, true), GPU_SETUP_MS);
+    ort = gpuOrt;
   } catch {
     gpu = false;
+    stage("Starting the models without the graphics card (slower)…");
+    ort = await loadOrt("wasm");
     rec = await session(ort, recBuf, false);
     corners = await session(ort, cornerBuf, false);
   }
+  stage("Ready");
 
   const small = canvas(CORNER_W, CORNER_H);
   const sctx = small.getContext("2d", { willReadFrequently: true })!;
@@ -266,9 +287,13 @@ export async function loadScanner(progress: Progress): Promise<Scanner> {
       scanner.backend = "wasm";
       void rec.release().catch(() => {});
       void corners.release().catch(() => {});
+      ort = await loadOrt("wasm");
       rec = await session(ort, recBuf, false);
       corners = await session(ort, cornerBuf, false);
-      return (which === "rec" ? rec : corners).run(feeds);
+      // tensors belong to the copy of onnxruntime that made them
+      const again: Record<string, OrtTensor> = {};
+      for (const [k, t] of Object.entries(feeds)) again[k] = new ort.Tensor("float32", t.data, [...t.dims]);
+      return (which === "rec" ? rec : corners).run(again);
     }
   }
 
