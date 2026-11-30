@@ -24,8 +24,8 @@ import type { Ability, Json, JsonObject, Step } from "./lang/script-types";
 import { castWords, freshStatus, maybeObj, nextDecisionId, obj, setObj, setSeat, setTapped } from "./state";
 import { attackedThisTurn } from "./turn-memory";
 import { moveObject, putCounters, sacrificeObject } from "./replace";
-import { freezeSpend, mayPayFor, poolFor, spendFor } from "./spend";
-import type { Action, CastInProgress, Choice, Decision, GameEvent, GameObject, GameState, ManaPool, ManaType, NextSpell, ObjectId, PendingTrigger, Ref, RiderCounters, Seat } from "./types";
+import { freezeSpend, mayPayFor, poolFor, spendFor, trimOrigins } from "./spend";
+import type { Action, CardDef, ManaOrigin, CastInProgress, Choice, Decision, GameEvent, GameObject, GameState, ManaPool, ManaType, NextSpell, ObjectId, PendingTrigger, Ref, RiderCounters, Seat } from "./types";
 
 const isMain = (s: GameState) => s.turn.step === "main1" || s.turn.step === "main2";
 const sorceryTime = (s: GameState, seat: Seat) => s.turn.activeSeat === seat && isMain(s) && s.zones.stack.length === 0;
@@ -151,7 +151,7 @@ function manaCostRefusal(s: GameState, id: ObjectId, parts: CostPart[], cond?: J
     if ("payLife" in p && manaLifeCost(s, seat, id, p) > s.seats[seat].life) return `you can't pay ${manaLifeCost(s, seat, id, p)} life`;
     if ("payLife" in p && manaLifeCost(s, seat, id, p) > 0 && lifeLocked(s, seat)) return "your life total can't change (119.10)";
     // engine 0.22.0: "Remove three +1/+1 counters from this creature" in a mana ability's cost (Runaway Steam-Kin)
-    if ("removeCounters" in p) {
+    if ("removeCounters" in p && (p.removeCounters as any).from === undefined) {
       const r = p.removeCounters as any;
       if ((o.counters[r.kind] ?? 0) < (typeof r.amount === "number" ? r.amount : 1)) return `not enough ${r.kind} counters`;
     }
@@ -338,7 +338,7 @@ export const commanderTax = (s: GameState, card: number): number => s.gameMemory
 /** 702.37c: a card with morph may be cast face down for {3}. */
 export const MORPH_CAST_COST = "{3}";
 
-export const ALT_KEYWORDS = ["evoke", "warp", "dash", "blitz", "impending"] as const;
+export const ALT_KEYWORDS = ["evoke", "warp", "dash", "blitz", "impending", "bestow"] as const; // bestow: engine 0.30.0
 
 /** The ways a card can be cast now (601.3), as actions. Payment isn't checked: an unpayable cast rolls back. */
 export function castActions(s: GameState, seat: Seat): Action[] {
@@ -587,7 +587,7 @@ export function activateRefusal(s: GameState, seat: Seat, id: ObjectId, ability:
   for (const p of a.parts) {
     if ("tap" in p && (o.status.tapped || !canTapForCost(s, id))) return o.status.tapped ? "it's already tapped" : "it arrived this turn (no haste)";
     if ("untap" in p && !o.status.tapped) return "it isn't tapped";
-    if ("removeCounters" in p) {
+    if ("removeCounters" in p && (p.removeCounters as any).from === undefined) {
       const r = p.removeCounters as any;
       if ((o.counters[r.kind] ?? 0) < (typeof r.amount === "number" ? r.amount : 1)) return `not enough ${r.kind} counters`;
     }
@@ -631,7 +631,7 @@ export function beginCast(s1: GameState, ev: GameEvent[], seat: Seat, id: Object
     controller: seat,
     ...(via === "morph" ? { faceDown: "morph" as const } : {}), // 708.4: cast face down
     upFace: o.def.layout === "modal_dfc" ? face : 0,
-    castInfo: { face, fromZone: o.zone, turn: s0.turn.number, ...(via ? { via } : {}), ...(found?.p.exileAfter ? { exileAfter: true } : {}), ...(s0.turn.activeSeat === seat && (s0.turn.step === "main1" || s0.turn.step === "main2") ? { mainPhase: true } : {}) },
+    castInfo: { face, fromZone: o.zone, turn: s0.turn.number, ...(via ? { via } : {}), ...(found?.p.exileAfter ? { exileAfter: true } : {}), ...(s0.turn.activeSeat === seat && (s0.turn.step === "main1" || s0.turn.step === "main2") ? { mainPhase: true } : {}), ...(sorceryTime(s0, seat) ? { sorceryTime: true } : {}) },
   });
   // 601.3b (engine 0.27.0): begun at instant timing only through "as though it had flash if it targets ...": the
   // targets offered are the ones that make that true
@@ -755,7 +755,7 @@ function modeParts(options: any[], chosen: number[]): { effect: Step[]; targets:
 }
 
 /** Everything the stack object will need chosen, given the choices made so far. */
-export function planFor(s: GameState, o: GameObject, c: { seat: Seat; face: number; via?: string; modes?: number[]; kicked?: boolean; kicks?: number; offspring?: boolean; gift?: Seat | null; x?: number; targets: Record<string, Ref[]> }): Plan {
+export function planFor(s: GameState, o: GameObject, c: { seat: Seat; face: number; via?: string; modes?: number[]; kicked?: boolean; kicks?: number; offspring?: boolean; gift?: Seat | null; x?: number; spliced?: ObjectId[]; targets: Record<string, Ref[]> }): Plan {
   const ctx: EvalCtx = { controller: c.seat, self: selfOf(o), vars: { ...(o.ability?.trigger?.vars ?? {}), ...c.targets }, x: c.x ?? 0, castWith: castingWords(s, o, c) };
   let effect: Step[] = [];
   let topTargets: Json | undefined;
@@ -832,6 +832,16 @@ export function planFor(s: GameState, o: GameObject, c: { seat: Seat; face: numb
       // 303.4a: an Aura spell targets what it can enchant.
       const en = faceKeyword(o, c.face, "enchant");
       if (en) topTargets = [{ id: "enchant", select: en.select as Json }];
+      // 702.103b (engine 0.30.0): a bestowed spell is an Aura spell with enchant creature
+      else if (c.via === "bestow" && faceKeyword(o, c.face, "bestow")) topTargets = [{ id: "enchant", select: { type: "creature" } }];
+    }
+    // 702.47b-d (engine 0.30.0): spliced cards' rules text follows the main spell's, in the order chosen; their target
+    // ids are renamed ("t" becomes "s1_t") so each card's choices stay apart
+    const spliced = splicedDefs(s, o, c.spliced);
+    if (spliced.length) {
+      const more = spliced.map((d, i) => renameTargets(spellOfDef(d), `s${i + 1}_`));
+      effect = [...effect, ...more.flatMap((a) => (a?.effect as Step[]) ?? [])];
+      topTargets = [...((topTargets as Json[]) ?? []), ...more.flatMap((a) => (a?.targets as Json[]) ?? [])];
     }
   }
   const raw: any[] = [...((topTargets as any[]) ?? [])];
@@ -851,8 +861,41 @@ function canFuse(o: GameObject): boolean {
   return o.def.layout === "split" && o.def.faces.length === 2 && !!faceKeyword(o, 0, "fuse") && !!faceKeyword(o, 1, "fuse");
 }
 
+/** 702.47 (engine 0.30.0): the rules text spliced onto a spell: chosen cards while it is cast, then what it keeps. */
+function splicedDefs(s: GameState, o: GameObject, ids: ObjectId[] | undefined): CardDef[] {
+  if (o.ability) return [];
+  if (ids) return ids.flatMap((id) => (maybeObj(s, id) ? [obj(s, id).def] : []));
+  return o.zone === "stack" ? o.castInfo?.spliced ?? [] : [];
+}
+
+const spellOfDef = (d: CardDef): Ability | undefined => d.script?.faces[0]?.abilities.find((a) => a.kind === "spell");
+const spliceOf = (d: CardDef) => d.script?.faces[0]?.abilities.find((a) => a.kind === "keyword" && a.keyword === "splice") as (Ability & { onto?: string; cost?: Json }) | undefined;
+
+/**
+ * 702.47a-b (engine 0.30.0): the cards in the caster's hand that may be spliced onto this spell: splice onto one of its
+ * subtypes, a plain (not modal) spell, and every target it needs can be chosen.
+ */
+function spliceCandidates(s: GameState, c: CastInProgress, o: GameObject): ObjectId[] {
+  if (o.ability || c.kind !== "spell") return [];
+  const hand = s.zones.hand[c.seat] ?? [];
+  if (!hand.length) return [];
+  const subtypes = chars(s, o.id).subtypes;
+  const ctx = castCtx(s, c);
+  return hand.filter((id) => {
+    const d = obj(s, id).def;
+    const k = spliceOf(d);
+    const sp = spellOfDef(d);
+    if (!k || !sp || sp.modes !== undefined || !subtypes.includes(String(k.onto))) return false;
+    return ((sp.targets as any[]) ?? []).every((t) => {
+      const n = t.count;
+      const min = n === undefined ? 1 : typeof n === "object" ? numberOf(s, ctx, n.min ?? 0) : numberOf(s, ctx, n);
+      return legalTargets(s, ctx, c.object, { id: t.id, select: t.select, min, max: min }).length >= min;
+    });
+  });
+}
+
 /** engine 0.29.0: a fused right half's ability with its target ids (and every "$id" use of them) renamed "h2_<id>". */
-function renameTargets(a: Ability | undefined): Ability | undefined {
+function renameTargets(a: Ability | undefined, prefix = "h2_"): Ability | undefined {
   if (!a) return a;
   const ids = new Set<string>();
   const find = (v: unknown, inTargets: boolean): void => {
@@ -866,10 +909,10 @@ function renameTargets(a: Ability | undefined): Ability | undefined {
   const walk = (v: unknown, inTargets: boolean): unknown => {
     if (typeof v === "string") {
       const m = /^\$([A-Za-z_][\w]*)(.*)$/.exec(v);
-      return m && ids.has(m[1]) ? `$h2_${m[1]}${m[2]}` : v;
+      return m && ids.has(m[1]) ? `$${prefix}${m[1]}${m[2]}` : v;
     }
     if (Array.isArray(v)) return v.map((x) => walk(x, inTargets));
-    if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, inTargets && k === "id" && typeof x === "string" && ids.has(x) ? `h2_${x}` : walk(x, k === "targets")]));
+    if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, inTargets && k === "id" && typeof x === "string" && ids.has(x) ? `${prefix}${x}` : walk(x, k === "targets")]));
     return v;
   };
   return walk(a, false) as Ability;
@@ -1005,6 +1048,13 @@ export function nextCastStep(s: GameState, ev: GameEvent[]): GameState {
       return ask(s, { kind: "yesNo", purpose: "optionalCost", prompt: typeof next.r.prompt === "string" ? next.r.prompt : `Pay the optional additional cost from ${chars(s, next.src).name} for ${name}?`, default: { yes: false } });
     }
   }
+  // 702.47a-b (engine 0.30.0): splice: as an Arcane spell is cast, cards with splice onto Arcane may be revealed
+  // from the hand (601.2b), each at most once; their order is the order chosen
+  if (!o.ability && c.kind === "spell" && c.spliced === undefined) {
+    const can = spliceCandidates(s, c, o);
+    if (!can.length) return nextCastStep({ ...s, casting: { ...c, spliced: [] } }, ev);
+    return ask(s, { kind: "chooseObjects", purpose: "splice", prompt: `Splice cards onto ${name}? (choose them in the order their effects happen)`, candidates: can, min: 0, max: can.length, ordered: true, default: { objects: [] } });
+  }
   // 702.174a (engine 0.16.0): gift: "As an additional cost to cast this spell, you may choose an opponent"
   if (plan.gift && c.gift === undefined) {
     const opps = apnap(s).filter((p) => p !== c.seat);
@@ -1035,6 +1085,20 @@ export function nextCastStep(s: GameState, ev: GameEvent[]): GameState {
     }
   }
   const parts = costPartsOf(s, c, o);
+  // engine 0.30.0 (118.3, 601.2h): "Remove three counters from among other artifacts, creatures, and planeswalkers you
+  // control": which counters is chosen as the cost is paid; one possible way is taken without a question
+  const fromPart = parts.find((p) => "removeCounters" in p && (p.removeCounters as any).from !== undefined) as { removeCounters: any } | undefined;
+  if (fromPart && c.counterPicks === undefined) {
+    const r = fromPart.removeCounters;
+    const n = r.amount === undefined ? 1 : numberOf(s, castCtx(s, c), r.amount);
+    const choices = counterChoicesFor(s, c, r);
+    const total = choices.reduce((k, x) => k + x.max, 0);
+    if (total < n) return rollback(s, ev, `not enough counters to remove (${total} of ${n})`);
+    const greedy = greedyCounters(choices, n);
+    if (total === n || choices.length === 1) return nextCastStep({ ...s, casting: { ...c, counterPicks: greedy } }, ev);
+    const modes = greedy.flatMap((g) => Array<number>(g.n).fill(choices.findIndex((x) => x.object === g.object && x.kind === g.kind)));
+    return ask(s, { kind: "chooseModes", purpose: "counters", prompt: `Remove ${n} counters (${choices.map((x, i) => `${i}: ${x.kind} on ${chars(s, x.object).name}`).join(", ")})`, min: n, max: n, counterChoices: choices, default: { modes } });
+  }
   if (c.costObjects === undefined) {
     // engine 0.26.0 (601.2h): each cost part that needs objects is asked in turn; one object pays only one part
     const picks = c.costPicks ?? [];
@@ -1134,6 +1198,8 @@ function costPartsOf(s: GameState, c: CastInProgress, o: GameObject): CostPart[]
   for (let i = 0; i < (c.kicks ?? 0); i++) extra.push(...costParts(faceKeyword(o, f, "multikicker")?.cost as Json));
   if (c.offspring) extra.push(...costParts(faceKeyword(o, f, "offspring")?.cost as Json));
   if (c.bargained) extra.push(BARGAIN_COST); // 702.166a (engine 0.25.0)
+  // 702.47a (engine 0.30.0): each spliced card's splice cost is an additional cost
+  for (const d of splicedDefs(s, o, c.spliced)) extra.push(...costParts(spliceOf(d)?.cost as Json));
   if (c.permissionCost !== undefined) extra.push(...costParts(c.permissionCost)); // 118.8 (engine 0.29.0)
   // 601.2b (engine 0.29.0): optional additional costs offered by other permanents, where the answer was yes
   if (c.optionalCosts?.some(Boolean)) optionalCostsFor(s, c, o).forEach((x, i) => c.optionalCosts![i] && extra.push(...costParts(x.r.cost as Json)));
@@ -1378,6 +1444,30 @@ function isChoicePart(p: CostPart): boolean {
   });
 }
 
+/** engine 0.30.0: every kind of counter on every permanent a "remove counters from among" cost may take from. */
+function counterChoicesFor(s: GameState, c: CastInProgress, r: any): { object: ObjectId; kind: string; max: number }[] {
+  const ctx = castCtx(s, c);
+  const out: { object: ObjectId; kind: string; max: number }[] = [];
+  for (const id of s.zones.battlefield) {
+    if (!matches(s, ctx, { o: id }, r.from)) continue;
+    for (const [kind, n] of Object.entries(obj(s, id).counters)) if (n > 0 && (r.kind === "any" || r.kind === kind)) out.push({ object: id, kind, max: n });
+  }
+  return out;
+}
+
+/** The default answer: counters taken in order until there are enough. */
+function greedyCounters(choices: { object: ObjectId; kind: string; max: number }[], n: number): { object: ObjectId; kind: string; n: number }[] {
+  const out: { object: ObjectId; kind: string; n: number }[] = [];
+  let left = n;
+  for (const x of choices) {
+    if (left <= 0) break;
+    const k = Math.min(left, x.max);
+    out.push({ object: x.object, kind: x.kind, n: k });
+    left -= k;
+  }
+  return out;
+}
+
 /** A cost that needs objects chosen: sacrifice or discard something, or tap creatures to crew. */
 function costChoice(s: GameState, c: CastInProgress, parts: CostPart[], skip = 0, taken: ObjectId[] = []): Parameters<typeof ask>[1] | "none" | null {
   const self = selfOf(obj(s, c.object));
@@ -1465,6 +1555,19 @@ export function answerCast(s0: GameState, ev: GameEvent[], choice: Choice): Game
     case "chooseModes": {
       if (!("modes" in choice)) return "choose modes";
       const m = choice.modes;
+      if (d.purpose === "counters") {
+        // engine 0.30.0: each mode is one counter of one kind on one permanent, chosen up to the number there
+        const list = d.counterChoices ?? [];
+        if (m.length !== d.min || !m.every((i) => Number.isInteger(i) && i >= 0 && i < list.length)) return `choose ${d.min} counters (0 to ${list.length - 1}, repeats allowed)`;
+        const picks: { object: ObjectId; kind: string; n: number }[] = [];
+        for (const i of m) {
+          const at = picks.find((p) => p.object === list[i].object && p.kind === list[i].kind);
+          if (at) at.n++;
+          else picks.push({ object: list[i].object, kind: list[i].kind, n: 1 });
+        }
+        if (picks.some((p) => p.n > list.find((x) => x.object === p.object && x.kind === p.kind)!.max)) return "that permanent doesn't have that many of those counters";
+        return go({ counterPicks: picks });
+      }
       if (d.purpose === "cost") {
         const n = planFor(s, obj(s, c.object), c).costChoice?.length ?? 0;
         if (m.length !== 1 || !Number.isInteger(m[0]) || m[0] < 0 || m[0] >= n) return `choose one of the ${n} costs`;
@@ -1550,6 +1653,10 @@ export function answerCast(s0: GameState, ev: GameEvent[], choice: Choice): Game
       if (new Set(picked).size !== picked.length) return "an object was chosen twice";
       if (!picked.every((id) => d.candidates?.includes(id))) return "that can't be chosen";
       if (picked.length < (d.min ?? 0) || picked.length > (d.max ?? Infinity)) return `choose ${d.min === d.max ? d.min : `${d.min} to ${d.max}`}`;
+      if (d.purpose === "splice") {
+        if (picked.length) ev.push({ type: "reveal", seat: c.seat, objects: picked }); // 702.47a: revealed from the hand
+        return go({ spliced: picked });
+      }
       if (d.purpose === "crew") {
         const total = picked.reduce((n, id) => n + Math.max(0, chars(s, id).power ?? 0), 0);
         if (total < (d.power ?? 0)) return `those have total power ${total}; crew needs ${d.power}`;
@@ -1677,6 +1784,7 @@ export function completeCast(s0: GameState, ev: GameEvent[], plan: ReturnType<ty
       s = setSeat(s, c.seat, { pool: { ...s.seats[c.seat].pool, [step.bundle[0]]: s.seats[c.seat].pool[step.bundle[0]] + 1 } });
     } else s = tapPlan(s, ev, c.seat, [step]);
   }
+  [s] = trimOrigins(s, c.seat); // engine 0.30.0: forget origins of mana already gone
   const before = poolFor(s, c.seat, c.object);
   const after = payFromPool(before, payCost(s, c, c.cost));
   if (!after) throw new Error("payment plan didn't cover the cost");
@@ -1685,6 +1793,10 @@ export function completeCast(s0: GameState, ev: GameEvent[], plan: ReturnType<ty
   // 106.6: restricted mana that may pay for it goes first; the rest comes out of the pool
   const paid = spendFor(s, c.seat, c.object, spent);
   s = paid.s;
+  // engine 0.30.0: the noted origins of the mana just spent (Rain of Riches: "mana from a Treasure was spent to cast")
+  const trimmed = trimOrigins(s, c.seat);
+  s = trimmed[0];
+  const manaFrom: ManaOrigin[] = trimmed[1];
   if (c.phyrexianLife) {
     // 107.4f: 2 life for each Phyrexian symbol paid that way
     s = setSeat(s, c.seat, { life: s.seats[c.seat].life - c.phyrexianLife });
@@ -1718,8 +1830,8 @@ export function completeCast(s0: GameState, ev: GameEvent[], plan: ReturnType<ty
   }
   // 106.6 (engine 0.23.0): "If any of that mana is spent on a creature spell, it gains haste until end of turn"
   const riderHaste = paid.riders.some((r) => (r.spend.rider as JsonObject | undefined)?.haste === true);
-  const spentInfo = { ...(riderHaste ? { riderHaste: true as const } : {}), ...(Object.keys(spent).length ? { spent } : {}), ...(paid.uncounterable || next?.uncounterable ? { uncounterable: true } : {}), ...(riderCounters.length ? { riderCounters } : {}) };
-  if (!o.ability) o = { ...o, castInfo: { ...o.castInfo!, ...(c.modes ? { modes: c.modes } : {}), ...(c.kicked ? { kicked: true } : {}), ...(c.phyrexianLife ? { phyrexianPaid: c.phyrexianLife / 2 } : {}), ...(c.kicks ? { kicks: c.kicks } : {}), ...(c.gainsHaste ? { gainsHaste: true } : {}), ...(c.offspring ? { offspring: true } : {}), ...(c.bargained ? { bargained: true } : {}), ...(c.gift !== undefined && c.gift !== null ? { gift: c.gift } : {}), ...(c.costChoice !== undefined ? { costChoice: c.costChoice } : {}), ...(c.x !== undefined ? { x: c.x } : {}), ...spentInfo } };
+  const spentInfo = { ...(manaFrom.length ? { manaFrom } : {}), ...(riderHaste ? { riderHaste: true as const } : {}), ...(Object.keys(spent).length ? { spent } : {}), ...(paid.uncounterable || next?.uncounterable ? { uncounterable: true } : {}), ...(riderCounters.length ? { riderCounters } : {}) };
+  if (!o.ability) o = { ...o, castInfo: { ...o.castInfo!, ...(c.modes ? { modes: c.modes } : {}), ...(c.kicked ? { kicked: true } : {}), ...(c.phyrexianLife ? { phyrexianPaid: c.phyrexianLife / 2 } : {}), ...(c.kicks ? { kicks: c.kicks } : {}), ...(c.gainsHaste ? { gainsHaste: true } : {}), ...(c.offspring ? { offspring: true } : {}), ...(c.bargained ? { bargained: true } : {}), ...(c.gift !== undefined && c.gift !== null ? { gift: c.gift } : {}), ...(c.costChoice !== undefined ? { costChoice: c.costChoice } : {}), ...(c.x !== undefined ? { x: c.x } : {}), ...(c.spliced?.length ? { spliced: splicedDefs(s, o, c.spliced) } : {}), ...spentInfo } };
   s = { ...setObj(s, o), casting: null, pendingDecision: null };
   if (o.ability && (c.x !== undefined || c.modes)) {
     o = { ...o, ability: { ...o.ability, ...(c.x !== undefined ? { x: c.x } : {}), ...(c.modes ? { modes: c.modes } : {}) } };
@@ -1741,7 +1853,7 @@ export function completeCast(s0: GameState, ev: GameEvent[], plan: ReturnType<ty
     const nth = (s.turnMemory.spellsCast[c.seat] ?? 0) + 1;
     const spellsCast = { ...s.turnMemory.spellsCast, [c.seat]: nth };
     const ch = chars(s, o.id);
-    const cast = { seat: c.seat, object: o.id, types: ch.types, colors: ch.colors, manaValue: ch.manaValue, ...(o.castInfo?.fromZone ? { from: o.castInfo.fromZone } : {}) };
+    const cast = { seat: c.seat, object: o.id, types: ch.types, colors: ch.colors, manaValue: ch.manaValue, ...(o.castInfo?.fromZone ? { from: o.castInfo.fromZone } : {}), ...(manaFrom.length ? { manaFrom } : {}) };
     s = { ...s, turnMemory: { ...s.turnMemory, spellsCast, casts: [...(s.turnMemory.casts ?? []), cast] } };
     // engine 0.26.0: names cast this game ("you've cast another spell named Approach of the Second Sun this game")
     const names = s.gameMemory.castNames ?? {};
@@ -1805,6 +1917,17 @@ function payNonMana(s0: GameState, ev: GameEvent[], c: CastInProgress): GameStat
       // 602.2 (engine 0.22.0): the chosen tapped permanents untap as the cost is paid
       for (const id of chosen) s = setTapped(s, ev, id, false);
       chosen = [];
+    } else if ("removeCounters" in p && (p.removeCounters as any).from !== undefined) {
+      // engine 0.30.0 (118.3): the counters chosen from among other permanents
+      for (const pick of c.counterPicks ?? []) {
+        const now = maybeObj(s, pick.object);
+        if (!now) continue;
+        const left = (now.counters[pick.kind] ?? 0) - pick.n;
+        const counters: Record<string, number> = { ...now.counters, [pick.kind]: left };
+        if (left <= 0) delete counters[pick.kind];
+        s = setObj(s, { ...now, counters });
+        ev.push({ type: "counters", object: pick.object, kind: pick.kind, amount: -pick.n });
+      }
     } else if ("removeCounters" in p) {
       const r = p.removeCounters as any;
       const now = obj(s, self);

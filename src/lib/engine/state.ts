@@ -18,6 +18,18 @@ export function maybeObj(s: GameState, id: ObjectId): GameObject | undefined {
   return pmapGet(s.objects, id);
 }
 
+/**
+ * 702.95 (engine 0.30.0): the creature a soulbond creature is paired with: both on the battlefield and each naming the
+ * other (a new object after a zone change names nothing, 400.7). Control and creature-ness are kept in step by
+ * `rulesCleanup` in the engine's state checks (702.95e).
+ */
+export function pairedOf(s: GameState, id: ObjectId): ObjectId | null {
+  const o = pmapGet(s.objects, id);
+  if (o?.pairedWith === undefined || o.zone !== "battlefield") return null;
+  const m = pmapGet(s.objects, o.pairedWith);
+  return m && m.zone === "battlefield" && m.pairedWith === id ? m.id : null;
+}
+
 export function setObj(s: GameState, o: GameObject): GameState {
   return { ...s, objects: pmapSet(s.objects, o.id, o) };
 }
@@ -87,13 +99,15 @@ function zoneSeat(o: GameObject): Seat {
  * The words a script's `castWith` condition can check (601.2b-f): how it was cast and what was paid. Kicker,
  * and (engine 0.16.0) offspring (702.175a) and gift ("the gift was promised", 702.174k).
  */
-export function castWords(info: { via?: string; kicked?: boolean; kicks?: number; offspring?: boolean; bargained?: boolean; gift?: Seat | null; fromZone?: string; mainPhase?: boolean } | undefined, copy = false): string[] {
+export function castWords(info: { via?: string; kicked?: boolean; kicks?: number; offspring?: boolean; bargained?: boolean; gift?: Seat | null; fromZone?: string; mainPhase?: boolean; sorceryTime?: boolean } | undefined, copy = false): string[] {
   const out: string[] = [];
   if (info?.via) out.push(info.via);
   // engine 0.17.0: where the spell was cast from, read by the castFrom condition (a copy wasn't cast, 707.10)
   if (info?.fromZone && !copy) out.push(`from:${info.fromZone}`);
   // 505.1 (engine 0.17.0): castWith "mainPhase": cast during its caster's main phase (a copy wasn't cast)
   if (info?.mainPhase && !copy) out.push("mainPhase");
+  // engine 0.30.0: castWith "sorceryTime": cast when a sorcery could have been cast (307.5, Necromancy)
+  if (info?.sorceryTime && !copy) out.push("sorceryTime");
   if (info?.kicked || (info?.kicks ?? 0) > 0) out.push("kicker", "kicked");
   // 702.33c (engine 0.18.0): multikicker: kicked that many times
   if (info?.kicks) out.push(`kicks:${info.kicks}`);
@@ -209,6 +223,7 @@ export function emptyPools(s0: GameState, ev: GameEvent[], ending?: { turn: bool
       }
       const changed = (Object.keys(pool) as ManaType[]).some((t) => kept[t] !== pool[t]) || !!s.seats[seat].restrictedMana?.length;
       s = setSeat(s, seat, { pool: kept, ...(s.seats[seat].restrictedMana ? { restrictedMana: [] } : {}), ...(s.seats[seat].lastingMana ? { lastingMana: left } : {}) });
+      if (s.seats[seat].manaOrigins?.length) s = setSeat(s, seat, { manaOrigins: [] }); // engine 0.30.0
       if (changed) ev.push({ type: "manaEmptied", seat });
     } else if (s.seats[seat].lastingMana?.length) s = setSeat(s, seat, { lastingMana: [] });
   }

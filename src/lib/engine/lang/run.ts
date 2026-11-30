@@ -18,8 +18,8 @@ import { planAutoPay, parseCost, payFromPool, addToPool, bundleOf, COLORS, type 
 import { eliminate } from "../players";
 import { cantBeSacrificed, cantLose, cantWin, landsPerTurn, lifeFloor, lifeLocked, manaMultiplier } from "../restrictions";
 import { nextFloat, nextInt, shuffled } from "../rng";
-import { ceaseToExist, freshStatus, makeCardCopy, maybeObj, nextDecisionId, obj, setObj, setSeat, setTapped } from "../state";
-import { addRestricted } from "../spend";
+import { ceaseToExist, freshStatus, makeCardCopy, maybeObj, nextDecisionId, pairedOf, obj, setObj, setSeat, setTapped } from "../state";
+import { addRestricted, noteOrigins } from "../spend";
 import { addShield, createTokens, destroyObject, drawCard, sacrificeObject, gainLife, lifeLossAfterReplacement, millAfterReplacement, moveObject, putCounters, replaceEvent } from "../replace";
 import { flushTriggers, tapForManaTriggers } from "../triggers";
 import type { CardDef, ChosenValues, Choice, Decision, DelayedTrigger, GameEvent, GameObject, GameState, ManaType, NextSpell, ObjectId, PendingTrigger, ProposedEvent, ReplacementInstance, Resolution, Seat, Step as TurnStep, Task } from "../types";
@@ -341,6 +341,37 @@ function auraMayEnter(s: GameState, ctx: EvalCtx, id: ObjectId, host: ObjectId |
   return !protectedFrom(hc.keywords, c.colors, { s, id, holder: hc.controller });
 }
 
+/**
+ * 701.3a-c: attaches one Aura, Equipment or Fortification. engine 0.30.0: to a player too (an Aura with enchant player,
+ * 303.4), and an attachment that couldn't legally be attached there doesn't move (701.3b): an Aura must fit its
+ * enchant ability, an Equipment a creature (301.5c), a Fortification a land (301.6). Attaching to what it's already
+ * on does nothing (701.3c).
+ */
+function attachOne(s: GameState, ev: GameEvent[], ctx: EvalCtx, what: ObjectId, toArg: Json): GameState {
+  const ref = refsOf(s, ctx, toArg)[0];
+  if (!ref) return s;
+  const o = obj(s, what);
+  const c = chars(s, what);
+  // its enchant ability as it is now (Animate Dead's changes, 613.1f; bestow's, 702.103b)
+  const en = c.subtypes.includes("Aura") ? (c.keywords.find((k) => k.keyword === "enchant") as { select?: Json } | undefined) : undefined;
+  const fits = (r: Ref) => !en?.select || matches(s, { ...ctx, controller: c.controller, self: what }, r, en.select);
+  if ("p" in ref) {
+    if (!c.subtypes.includes("Aura") || o.attachedPlayer === ref.p || s.seats[ref.p]?.lost || !fits(ref)) return s;
+    return { ...setObj(s, { ...o, attachedTo: null, attachedPlayer: ref.p, timestamp: s.nextTimestamp }), nextTimestamp: s.nextTimestamp + 1 };
+  }
+  const to = ref.o;
+  if (to === what || maybeObj(s, to)?.zone !== "battlefield" || o.attachedTo === to) return s;
+  const hc = chars(s, to);
+  if (c.subtypes.includes("Aura") && !fits(ref)) return s;
+  if (c.subtypes.includes("Equipment") && (!hc.types.includes("Creature") || (c.types.includes("Creature") && !c.keywords.some((k) => k.keyword === "reconfigure")))) return s; // 301.5c, 702.151b
+  if (c.subtypes.includes("Fortification") && !hc.types.includes("Land")) return s;
+  ev.push({ type: "attached", object: what, to });
+  // 701.3a: attaching gives it a new timestamp (613.7e).
+  const { attachedPlayer: _gone, ...rest } = o;
+  void _gone;
+  return { ...setObj(s, { ...rest, attachedTo: to, timestamp: s.nextTimestamp }), nextTimestamp: s.nextTimestamp + 1 };
+}
+
 /** 303.4i, 301.5e (engine 0.19.0): Auras enter attached to the host; Equipment too when it could equip it; others unattached (303.4h). */
 function attachOnEntry(s0: GameState, ev: GameEvent[], ids: ObjectId[], host: ObjectId): GameState {
   let s = s0;
@@ -607,7 +638,7 @@ export function tapPlan(s0: GameState, ev: GameEvent[], seat: Seat, plan: PaySte
     }
     // 106.6: mana with a spending restriction goes to its own list
     // engine 0.22.0: mana with a rider (Path of Ancestry) goes there too, so the spell it is spent on can be told
-    s = m && spendOf(m) ? addRestricted(s, seat, step.object, spendOf(m)!, step.bundle) : setSeat(s, seat, { pool: addToPool(s.seats[seat].pool, step.bundle) });
+    s = m && spendOf(m) ? addRestricted(s, seat, step.object, spendOf(m)!, step.bundle) : noteOrigins(setSeat(s, seat, { pool: addToPool(s.seats[seat].pool, step.bundle) }), seat, step.object, step.bundle);
     for (const mt of new Set(step.bundle)) ev.push({ type: "manaAdded", seat, mana: mt, amount: step.bundle.filter((x) => x === mt).length });
     // 605.1a: the rest of the ability (a pain land's 1 damage to you) happens as it resolves, right away
     if (m?.effect) s = runNow(s, ev, seat, step.object, m.effect);
@@ -764,6 +795,20 @@ const HANDLERS: Record<string, Handler> = {
       return { s: s1, bind: bindAs(a, asRefs(out)) };
     };
     if (a.object !== undefined || a.objects !== undefined) return finish(liveIds(s, objectsArg(s, ctx, a)).filter((id) => s.zones.hand[seat].includes(id)));
+    // engine 0.30.0 (701.9): "discard up to N" / "discard any number of cards" (with all): the player picks 0 to N
+    if (a.upTo && n > 0 && !a.random) {
+      if (!answer) {
+        return {
+          s,
+          ask: {
+            decision: decision({ seat, kind: "chooseObjects", purpose: "discard", prompt: a.all ? "Discard any number of cards" : `Discard up to ${n} card${n === 1 ? "" : "s"}`, candidates: hand.slice(), min: 0, max: n, default: { objects: [] }, hiddenFromOthers: true }),
+            data: idsData(hand),
+          },
+        };
+      }
+      const chosen = pickObjects(answer, dataIds(data), 0, n);
+      return typeof chosen === "string" ? chosen : finish(chosen);
+    }
     if (n >= hand.length || n === 0) return finish(n === 0 ? [] : hand.slice());
     if (a.random) {
       let rng = s.rng;
@@ -951,6 +996,13 @@ const HANDLERS: Record<string, Handler> = {
   },
 
   proliferate(s0, ev, ctx, a, answer, data) {
+    // engine 0.30.0 (614.1a): proliferating is a replaceable event ("proliferate twice instead", Tekuthal): the
+    // number of times is settled first, then each proliferation is its own choice
+    if (a.__once === undefined) {
+      const [s1, p] = replaceEvent(s0, ev, { kind: "proliferate", seat: ctx.controller, count: 1 });
+      const n = p && p.kind === "proliferate" ? Math.max(0, p.count) : 0;
+      return { s: s1, push: Array.from({ length: n }, () => ({ proliferate: { ...a, __once: true } }) as unknown as Step) };
+    }
     // 701.34a: choose any number of permanents and/or players that have a counter, then give each one
     // additional counter of each kind it already has. Players: opponents with poison counters are chosen
     // (never yourself); permanents are the controller's choice.
@@ -1285,13 +1337,10 @@ const HANDLERS: Record<string, Handler> = {
       ev.push({ type: "attached", object: what, to: null });
       return { s: setObj(s, { ...obj(s, what), attachedTo: null }) };
     }
-    const to = onField(s, refsOf(s, ctx, a.to))[0];
-    if (what === undefined || to === undefined || what === to) return { s };
-    const o = obj(s, what);
-    if (o.attachedTo === to) return { s };
-    ev.push({ type: "attached", object: what, to });
-    // 701.3a: attaching gives it a new timestamp (613.7e).
-    return { s: { ...setObj(s, { ...o, attachedTo: to, timestamp: s.nextTimestamp }), nextTimestamp: s.nextTimestamp + 1 } };
+    // engine 0.30.0: several objects ("attach any number of Auras and Equipment you control to ...", Ardenn), one by one
+    const whats = onField(s, refsOf(s, ctx, a.object));
+    if (whats.length > 1) return { s: whats.reduce((s1, id) => attachOne(s1, ev, ctx, id, a.to), s) };
+    return { s: what === undefined ? s : attachOne(s, ev, ctx, what, a.to) };
   },
 
   transform(s0, ev, ctx, a) {
@@ -1632,6 +1681,22 @@ HANDLERS.link = (s, ev, ctx, a) => {
 
 // 702.85a: cascade. Exile from the top until a nonland card with a lower mana value; the controller may
 // cast it without paying its mana cost; the rest go on the bottom in a random order.
+/**
+ * 702.95a, 702.95c-d (engine 0.30.0): soulbond pairs the source with the chosen creature, if both are still unpaired
+ * creatures on the battlefield under the same player's control. Both remember the pair.
+ */
+HANDLERS.__pair = (s, ev, ctx, a) => {
+  const self = maybeObj(s, ctx.self);
+  const mate = objIds(refsOf(s, ctx, a.with as Json)).map((id) => maybeObj(s, id)).find((o) => !!o);
+  if (!self || !mate || self.id === mate.id || self.zone !== "battlefield" || mate.zone !== "battlefield") return { s };
+  if (pairedOf(s, self.id) !== null || pairedOf(s, mate.id) !== null) return { s };
+  const c1 = chars(s, self.id);
+  const c2 = chars(s, mate.id);
+  if (!c1.types.includes("Creature") || !c2.types.includes("Creature") || c1.controller !== c2.controller || c1.controller !== ctx.controller) return { s };
+  ev.push({ type: "paired", objects: [self.id, mate.id] });
+  return { s: setObj(setObj(s, { ...self, pairedWith: mate.id }), { ...mate, pairedWith: self.id }) };
+};
+
 HANDLERS.__cascade = (s0, ev, ctx) => {
   let s = s0;
   const seat = ctx.controller;
@@ -1995,6 +2060,7 @@ HANDLERS.increaseSpeed = (s, ev, ctx, a) => {
 };
 HANDLERS.__speedUp = (s, ev, ctx) => ({ s: increaseSpeed(s, ev, ctx.controller, 1) });
 BLOCK_BY_NAME.__speedUp = { name: "__speedUp", group: "structure", rule: "702.179d", runs: "now", core: false, fields: {} };
+BLOCK_BY_NAME.__pair = { name: "__pair", group: "structure", rule: "702.95a", runs: "now", core: false, fields: {} };
 BLOCK_BY_NAME.__setLevel = { name: "__setLevel", group: "structure", rule: "717.2a", runs: "now", core: false, fields: {} };
 for (const name of ["__cascade", "__castFree"]) BLOCK_BY_NAME[name] = { name, group: "structure", rule: "702.85a", runs: "now", core: false, fields: {} };
 
@@ -2035,7 +2101,7 @@ HANDLERS.enterWithCounters = (s, ev, ctx, a) =>
 
 /** The number an event is about: tokens to create, counters to put, damage, life. */
 function scaled(e: ProposedEvent, f: (n: number) => number): ProposedEvent | null {
-  if (e.kind === "copySpell") return { ...e, count: f(e.count) };
+  if (e.kind === "copySpell" || e.kind === "proliferate") return { ...e, count: f(e.count) };
   if (e.kind === "tokens") return { ...e, count: f(e.count), ...(e.extra ? { extra: e.extra.map((g) => ({ ...g, count: f(g.count) })) } : {}) };
   if (e.kind === "counters" || e.kind === "damage" || e.kind === "gainLife" || e.kind === "loseLife" || e.kind === "mill") return { ...e, amount: f(e.amount) };
   return null;

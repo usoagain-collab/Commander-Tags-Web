@@ -141,7 +141,7 @@ export function hasLayerAbilities(def: CardDef): boolean {
   const hit = defHasLayerAbilities.get(def);
   if (hit !== undefined) return hit;
   const yes = (def.script?.faces ?? []).some((f) =>
-    f.abilities.some((a) => a.kind === "cda" || (a.kind === "keyword" && (a.keyword === "changeling" || a.keyword === "reconfigure" || a.keyword === "impending")) || (a.kind === "static" && Array.isArray(a.effects) && (a.effects as JsonObject[]).some((e) => !!e && typeof e === "object" && "continuous" in e))),
+    f.abilities.some((a) => a.kind === "cda" || (a.kind === "keyword" && (a.keyword === "changeling" || a.keyword === "reconfigure" || a.keyword === "impending" || a.keyword === "bestow")) || (a.kind === "static" && Array.isArray(a.effects) && (a.effects as JsonObject[]).some((e) => !!e && typeof e === "object" && "continuous" in e))),
   );
   defHasLayerAbilities.set(def, yes);
   return yes;
@@ -235,6 +235,12 @@ type Part = {
 type Plan = { exists: boolean; ids: ObjectId[]; args: Json };
 
 const IMPENDING: Json = { exists: { is: "self", with: { counter: "time" } } };
+/** 702.103 (engine 0.30.0): a bestowed Aura spell, or a permanent with bestow that is attached to something. */
+export function isBestowed(o: GameObject): boolean {
+  if (o.zone === "stack") return o.castInfo?.via === "bestow" && !o.castInfo.bestowFailed;
+  return o.zone === "battlefield" && o.attachedTo !== null;
+}
+
 const RECONFIGURED: Json = { exists: { is: { attachedTo: "self" }, type: "creature" } };
 
 /** Every effect part that could apply, as of the table so far: static abilities and CDAs, then resolved effects. */
@@ -259,6 +265,13 @@ function gather(s: GameState, table: Table, domain: ObjectId[]): Part[] {
       } else if (a.kind === "keyword" && a.keyword === "reconfigure" && staticsWork) {
         // 702.151b (engine 0.18.0): attached to a creature, an Equipment with reconfigure stops being a creature
         out.push({ effectKey: `s${id}|${inst.key}`, order: order++, layer: "4", op: "removeTypes", arg: ["creature"], affects: "self", ctx, timestamp: o.timestamp, cda: false, source: id, abilityKey: inst.key, cond: RECONFIGURED, name: c.name });
+      } else if (a.kind === "keyword" && a.keyword === "bestow" && isBestowed(o)) {
+        // 702.103b, 702.103d (engine 0.30.0): a bestowed spell, or the permanent while it is attached, is an Aura
+        // enchantment with enchant creature and not a creature (it loses its creature types too, 205.1b)
+        const base = { effectKey: `s${id}|${inst.key}`, affects: "self" as Json, ctx, timestamp: o.timestamp, cda: false, source: id, abilityKey: inst.key, name: c.name };
+        out.push({ ...base, order: order++, layer: "4", op: "removeTypes", arg: ["creature"] });
+        out.push({ ...base, order: order++, layer: "4", op: "addSubtypes", arg: ["Aura"] });
+        out.push({ ...base, order: order++, layer: "6", op: "gainAbility", arg: [{ keyword: "enchant", select: { type: "creature" } }] });
       } else if (a.kind === "keyword" && a.keyword === "impending" && staticsWork && o.castInfo?.via === "impending") {
         // 702.176a (engine 0.25.0): "As long as this permanent's impending cost was paid and it has a time counter on it, it's not a creature"
         out.push({ effectKey: `s${id}|${inst.key}`, order: order++, layer: "4", op: "removeTypes", arg: ["creature"], affects: "self", ctx, timestamp: o.timestamp, cda: false, source: id, abilityKey: inst.key, cond: IMPENDING, name: c.name });

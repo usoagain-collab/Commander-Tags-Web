@@ -7,7 +7,7 @@ import { chars } from "../chars";
 import { isCreatureType } from "../layers";
 import { manaAbilitiesOf } from "./abilities";
 import { pmapGet, pmapValues } from "../pmap";
-import { living, maybeObj } from "../state";
+import { living, maybeObj, pairedOf } from "../state";
 import { monarchOf } from "../monarch";
 import { attackedThisTurn, attackersThisTurn, timesAttacked } from "../turn-memory";
 import type { CardDef, Characteristics, ChosenValues, Color, GameState, ManaType, ObjectId, Seat } from "../types";
@@ -284,7 +284,8 @@ export function matches(s: GameState, ctx: EvalCtx, ref: Ref, sel: any): boolean
         break;
       case "with": {
         const w = v as { keyword?: string; counter?: string };
-        if (w.keyword && !c.keywords.some((x) => x.keyword === w.keyword)) return false;
+        // engine 0.30.0: "as though it had flash" isn't having flash
+        if (w.keyword && !c.keywords.some((x) => x.keyword === w.keyword && !(x as { asThough?: boolean }).asThough)) return false;
         if (w.counter === "any" ? !Object.values(o.counters).some((n) => n > 0) : w.counter && !((o.counters[w.counter] ?? 0) > 0)) return false; // "any": with counters on it
         break;
       }
@@ -319,6 +320,31 @@ export function matches(s: GameState, ctx: EvalCtx, ref: Ref, sel: any): boolean
         const at = casts.findIndex((r) => r.object === o.id);
         const seat = o.controller;
         if ((at < 0 ? casts : casts.slice(0, at)).some((r) => r.seat === seat && r.from !== undefined && zoneIn(r.from, v))) return false;
+        break;
+      }
+      case "paired":
+        // 702.95 (engine 0.30.0): paired with another creature by soulbond
+        if ((pairedOf(s, ref.o) !== null) !== v) return false;
+        break;
+      case "pairedWith": {
+        // 702.95 (engine 0.30.0): "the creature paired with this one"
+        const mate = pairedOf(s, ref.o);
+        if (mate === null || !objIds(refsOf(s, ctx, v as Json)).includes(mate)) return false;
+        break;
+      }
+      case "manaFrom":
+      case "firstManaFrom": {
+        // engine 0.30.0 (106.3, 601.2h): a spell whose cost was paid with mana from such a source (Rain of Riches,
+        // Tecutlan); firstManaFrom also needs it to be the first such spell its controller cast this turn
+        const m = v as { subtype?: string; source?: "self" };
+        const fits = (list: { source: ObjectId; subtypes: string[] }[] | undefined) =>
+          !!list?.some((x) => (m.subtype === undefined || x.subtypes.includes(m.subtype)) && (m.source === undefined || x.source === ctx.self));
+        if (o.zone !== "stack" || o.ability || !fits(o.castInfo?.manaFrom)) return false;
+        if (k === "firstManaFrom") {
+          const casts = s.turnMemory.casts ?? [];
+          const at = casts.findIndex((r) => r.object === o.id);
+          if ((at < 0 ? casts : casts.slice(0, at)).some((r) => r.seat === o.controller && fits(r.manaFrom))) return false;
+        }
         break;
       }
       case "attacking": {
@@ -1124,6 +1150,11 @@ export function test(s: GameState, ctx: EvalCtx, cond: Json | undefined): boolea
       // 508.1: "if you attacked this turn" (raid): that player declared one or more attackers this turn
       const seat = seatOf(s, ctx, arg);
       return seat !== null && attackersThisTurn(s, seat).length > 0;
+    }
+    case "descended": {
+      // 700.11 (engine 0.30.0): "if you descended this turn": a permanent card was put into that player's graveyard
+      const seat = seatOf(s, ctx, arg);
+      return seat !== null && !!s.turnMemory.descended?.includes(seat);
     }
     case "exertedThisTurn": {
       // 701.43 (engine 0.23.0): "if this creature hasn't been exerted this turn" (with not)

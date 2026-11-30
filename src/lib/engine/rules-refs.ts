@@ -343,6 +343,25 @@ export const RULES = {
   damageDealt: "120.1",
   attachedToken: "303.7",
   anyGraveyard: "601.3",
+  // engine 0.30.0
+  splice: "702.47a",
+  proliferateReplaced: "614.1a",
+  removeCountersAmong: "118.3",
+  manaOrigins: "106.3",
+  manaSpentOnSpell: "601.2h",
+  descended: "700.11",
+  discardAnyNumber: "701.9",
+  enchantPlayer: "303.4",
+  attachLegality: "701.3b",
+  auraIllegal: "704.5m",
+  soulbond: "702.95a",
+  soulbondUnpair: "702.95c",
+  bestow: "702.103a",
+  bestowTargetGone: "702.103e",
+  bestowUnattached: "702.103f",
+  gold: "111.10c",
+  flashAsThough: "601.3",
+  cleanupTrigger: "514.3a",
 } as const;
 
 export type RuleKey = keyof typeof RULES;

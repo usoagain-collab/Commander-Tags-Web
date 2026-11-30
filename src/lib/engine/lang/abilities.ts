@@ -480,6 +480,36 @@ function toTriggers(a: Ability, def: CardDef, face: number, index: number): Trig
       { ...base, part: 1, when: { event: "countersRemoved", object: "self", kind: "time", last: true }, if: { exists: { is: "self", zone: "exile" } }, effect: [{ castSpell: { objects: "self", free: true, gainsHaste: true } }] },
     ];
   }
+  if (a.kind === "keyword" && a.keyword === "soulbond") {
+    // 702.95a (engine 0.30.0): "When this creature enters, if you control both this creature and another creature and
+    // both are unpaired, you may pair this creature with another unpaired creature you control for as long as both
+    // remain creatures on the battlefield under your control" and "Whenever another creature you control enters, if
+    // you control both it and this creature and both are unpaired, you may pair this creature with it ..."
+    const base = { def, face, index, optional: false, zone: "battlefield", from: "soulbond" };
+    const mate = { type: "creature", controller: "you", other: true, paired: false };
+    return [
+      {
+        ...base,
+        when: { event: "enters", object: "self" },
+        if: { and: [{ exists: { is: "self", type: "creature", controller: "you", paired: false } }, { exists: mate }] },
+        effect: [
+          {
+            may: {
+              prompt: "Soulbond: pair this creature with another unpaired creature you control?",
+              do: [{ choose: { select: mate, count: 1, prompt: "Choose the creature to pair with", as: "__sbm" } }, { __pair: { with: "$__sbm" } }],
+            },
+          },
+        ],
+      },
+      {
+        ...base,
+        part: 1,
+        when: { event: "enters", object: { type: "creature", controller: "you", other: true }, as: { object: "__sbo" } },
+        if: { and: [{ exists: { is: "self", type: "creature", controller: "you", paired: false } }, { exists: { is: "$__sbo", type: "creature", controller: "you", paired: false } }] },
+        effect: [{ may: { prompt: "Soulbond: pair this creature with the creature that entered?", do: [{ __pair: { with: "$__sbo" } }] } }],
+      },
+    ];
+  }
   const one = toTrigger(a, def, face, index);
   return one ? [one] : [];
 }

@@ -48,6 +48,7 @@ const EVENTS = [
   "putCounters",
   "lifeChange",
   "mill", // engine 0.27.0 (701.17a): replacement effects only ("if an opponent would mill one or more cards")
+  "proliferate", // engine 0.30.0 (701.34): replacement effects only ("If you would proliferate, proliferate twice instead")
   "copySpell", // engine 0.29.0 (707.10): replacement effects only ("if you would copy a spell one or more times")
   "transforms", // engine 0.29.0 (614.1c): replacement effects only, on the face it becomes ("As this creature transforms into ...")
   "damage",
@@ -229,7 +230,7 @@ class Checker {
     for (const k of Object.keys(a)) if (!(k in allowed)) this.err(`${path}.${k}`, `unknown field "${k}" in a ${kind} ability (allowed: ${Object.keys(allowed).join(", ")})`);
     for (const [k, spec] of Object.entries(allowed)) if (spec.required && !(k in a)) this.err(path, `a ${kind} ability needs "${k}"`);
     if (kind === "triggered" && a.when !== undefined) this.eventPattern(`${path}.when`, a.when, scope);
-    if (kind === "triggered" && isObj(a.when) && (a.when.event === "mill" || a.when.event === "copySpell" || a.when.event === "transforms")) this.err(`${path}.when.event`, `"${a.when.event}" is a replacement event only (no trigger watches it yet)`);
+    if (kind === "triggered" && isObj(a.when) && (a.when.event === "mill" || a.when.event === "copySpell" || a.when.event === "transforms" || a.when.event === "proliferate")) this.err(`${path}.when.event`, `"${a.when.event}" is a replacement event only (no trigger watches it yet)`);
     if (kind === "replacement" && a.replaces !== undefined) this.eventPattern(`${path}.replaces`, a.replaces, scope);
     if (a.targets !== undefined) this.targets(`${path}.targets`, a.targets, scope);
     if (a.cost !== undefined) this.cost(`${path}.cost`, a.cost, scope);
@@ -1150,7 +1151,8 @@ class Checker {
       case "cityBlessing": // 702.131: "if you have the city's blessing"
       case "monarch": // 726.1 (engine 0.25.0): "if you're the monarch"
       case "attacked": // 508.1: "if you attacked this turn" (raid)
-        return this.player(`${path}.attacked`, arg, scope);
+      case "descended": // 700.11 (engine 0.30.0): "if you descended this turn"
+        return this.player(`${path}.${Object.keys(v)[0]}`, arg, scope);
       case "controlSinceUpkeep": // 702.30a (engine 0.21.0): echo's "came under your control since your last upkeep"
         return this.objects(`${path}.controlSinceUpkeep`, arg, scope);
       case "exertedThisTurn": // 701.43 (engine 0.23.0): "if this creature has been exerted this turn"
@@ -1235,6 +1237,26 @@ class Checker {
             if (!zoneListOk(x)) this.err(p, `${k} is a zone or a list of zones`);
           } else this.value(p, x, { kind: "zone" }, scope);
           break;
+        case "paired": // 702.95 (engine 0.30.0): a soulbond pair member (true) or unpaired (false)
+          if (typeof x !== "boolean") this.err(p, "paired is true or false");
+          break;
+        case "pairedWith": // 702.95 (engine 0.30.0): the creature paired with these
+          this.objects(p, x, scope);
+          break;
+        case "manaFrom":
+        case "firstManaFrom": {
+          // engine 0.30.0 (106.3, 601.2h): a spell paid with mana from a source of that subtype, or from this object
+          // ("if mana from a Treasure was spent to cast it"); firstManaFrom: the first such spell its controller cast this turn
+          const m = x as Record<string, Json> | null;
+          if (typeof m !== "object" || m === null || Array.isArray(m)) this.err(p, `${k} is { subtype } or { source: "self" }`);
+          else {
+            for (const y of Object.keys(m)) if (!["subtype", "source"].includes(y)) this.err(`${p}.${y}`, `unknown field "${y}" (allowed: subtype, source)`);
+            if (m.subtype !== undefined && typeof m.subtype !== "string") this.err(`${p}.subtype`, "subtype is a string");
+            if (m.source !== undefined && m.source !== "self") this.err(`${p}.source`, 'source is "self"');
+            if (m.subtype === undefined && m.source === undefined) this.err(p, `${k} needs subtype or source`);
+          }
+          break;
+        }
         case "zone":
           // engine 0.22.0: "anywhere" ("your commander", wherever it is)
           if (x !== "anywhere") this.value(p, x, { kind: "zone" }, scope);
@@ -1436,6 +1458,9 @@ class Checker {
       case "removeCounters":
         if (!isObj(arg) || typeof arg.kind !== "string") return this.err(`${path}.removeCounters`, "removeCounters is { kind, amount }");
         if (arg.amount !== undefined) this.number(`${path}.removeCounters.amount`, arg.amount, scope);
+        // engine 0.30.0 (118.3, 122.8): from: "Remove three counters from among other artifacts ... you control" (kind any or one kind)
+        if (arg.from !== undefined) this.selector(`${path}.removeCounters.from`, arg.from, scope);
+        for (const x of Object.keys(arg)) if (!["kind", "amount", "from"].includes(x)) this.err(`${path}.removeCounters.${x}`, `unknown field "${x}" (allowed: kind, amount, from)`);
         return;
       case "tapUntapped":
         // 701.26a: "Tap an untapped creature you control"

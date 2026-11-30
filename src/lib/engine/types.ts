@@ -77,6 +77,10 @@ export type ObjectStatus = {
 /** How a spell was cast; stays on the permanent it becomes. */
 export type CastInfo = {
   face: number; // face cast (MDFC back, adventure, split half)
+  /** 702.103e (engine 0.30.0): a bestowed spell whose target was illegal as it resolved: it resolves as a creature. */
+  bestowFailed?: boolean;
+  /** 307.5 (engine 0.30.0): cast at a time a sorcery could have been cast (its controller's main phase, empty stack). */
+  sorceryTime?: boolean;
   fromZone: ZoneName;
   turn: number;
   /** 505.1 (engine 0.17.0): cast during its caster's own main phase (addendum, "if you cast this spell during your main phase"). */
@@ -110,7 +114,14 @@ export type CastInfo = {
   riderCounters?: RiderCounters[];
   /** 106.6 (engine 0.23.0): rider mana that gives the spell haste until end of turn was spent on it (Arena of Glory). */
   riderHaste?: true;
+  /** 702.47a-c (engine 0.30.0): the cards spliced onto it (their rules text, in the chosen order); lost as it leaves the stack (702.47e). */
+  spliced?: CardDef[];
+  /** engine 0.30.0 (106.4, 601.2h): the sources of the mana spent to cast it, as they were when the mana was made (Rain of Riches, Tecutlan). */
+  manaFrom?: ManaOrigin[];
 };
+
+/** engine 0.30.0: where one mana spent on a spell came from: the source object and its subtypes as the mana was made. */
+export type ManaOrigin = { source: ObjectId; subtypes: string[] };
 
 /** An activated or loyalty ability on the stack (602.2a). It isn't a card; it ceases to exist when it leaves. */
 export type StackAbility = {
@@ -163,6 +174,10 @@ export type GameObject = {
   deathtouchHit: boolean;
   summoningSick: boolean; // true until its controller's next turn starts (302.6)
   attachedTo: ObjectId | Seat | null;
+  /** 303.4 (engine 0.30.0): an Aura with "enchant player" attached to this player (Curses); attachedTo stays null. */
+  attachedPlayer?: Seat;
+  /** 702.95 (engine 0.30.0): soulbond: the creature this one is paired with (both point at each other). */
+  pairedWith?: ObjectId;
   timestamp: number;
   castInfo?: CastInfo;
   isCommander?: boolean;
@@ -286,6 +301,8 @@ export type PlayerState = {
   cityBlessing?: boolean;
   /** 702.179b (engine 0.28.0): a player's speed, 1 to 4; missing means the player has no speed (0 for effects, 702.179f). */
   speed?: number;
+  /** engine 0.30.0: where the mana in the pool came from, one entry per mana made by a mana ability, oldest first (Rain of Riches, Tecutlan). */
+  manaOrigins?: (ManaOrigin & { mana: ManaType })[];
 };
 
 /**
@@ -381,7 +398,7 @@ export type MulliganState = {
 };
 
 /** A spell cast this turn: who cast it, its stack object, and its types, colors and mana value on the stack. */
-export type CastRecord = { seat: Seat; object: ObjectId; types: string[]; colors: Color[]; manaValue: number; from?: ZoneName }; // from: engine 0.27.0
+export type CastRecord = { seat: Seat; object: ObjectId; types: string[]; colors: Color[]; manaValue: number; from?: ZoneName; manaFrom?: ManaOrigin[] }; // from: engine 0.27.0; manaFrom: engine 0.30.0
 
 export type TurnMemory = {
   landsPlayed: Record<Seat, number>;
@@ -413,6 +430,8 @@ export type TurnMemory = {
   damageDealt?: { controller: Seat; colors: string[]; combat: boolean; amount: number }[];
   /** 700.4: creatures that died this turn, with who controlled and owned them as they died. */
   died?: { controller: Seat; owner: Seat; token: boolean }[];
+  /** 700.11 (engine 0.30.0): players who descended this turn (a permanent card was put into their graveyard from anywhere). */
+  descended?: Seat[];
   /** 111.1: tokens each player created this turn (the token's controller as it entered). */
   tokensCreated?: Record<Seat, number>;
   /** Permanents that entered the battlefield this turn (they keep their id while they stay). */
@@ -565,6 +584,8 @@ export type ProposedEvent =
   // ("those tokens plus that many 1/1 Squirrels", 614.1a), each group with its own count
   // engine 0.29.0 (707.10, 614.1a): a player copying a spell `count` times ("copy it that many times plus an additional time")
   | { kind: "copySpell"; controller: Seat; object: ObjectId; count: number }
+  // engine 0.30.0 (701.34, 614.1a): a player proliferating `count` times ("If you would proliferate, proliferate twice instead")
+  | { kind: "proliferate"; seat: Seat; count: number }
   | { kind: "tokens"; controller: Seat; count: number; tapped: boolean; name: string; def: CardDef; extra?: { def: CardDef; count: number }[] };
 
 /**
@@ -635,6 +656,10 @@ export type CastInProgress = {
   altCost?: string;
   /** 601.2b (engine 0.29.0): answers to optional additional costs other permanents offer (Defiler of Vigor), in order. */
   optionalCosts?: boolean[];
+  /** engine 0.30.0 (118.3): counters chosen to remove for a "remove N counters from among ..." cost. */
+  counterPicks?: { object: ObjectId; kind: string; n: number }[];
+  /** 702.47a-b (engine 0.30.0): the cards in hand chosen to splice onto it (asked once, [] = none). */
+  spliced?: ObjectId[];
   x?: number;
   targets: Record<string, Ref[]>;
   divide: Record<string, number[]>;
@@ -849,7 +874,7 @@ export type Decision = {
   default?: Choice;
   hiddenFromOthers: boolean;
   /** chooseObjects / arrange / yesNo: what the choice is for. */
-  purpose?: "openingHand" | "openingHandExile" | "discard" | "sacrifice" | "search" | "choose" | "scry" | "surveil" | "kicker" | "multikicker" | "offspring" | "bargain" | "optionalCost" | "gift" | "may" | "crew" | "cost" | "unless" | "cast" | "option";
+  purpose?: "openingHand" | "openingHandExile" | "discard" | "sacrifice" | "search" | "choose" | "scry" | "surveil" | "kicker" | "multikicker" | "offspring" | "bargain" | "optionalCost" | "gift" | "may" | "crew" | "cost" | "unless" | "cast" | "option" | "splice" | "counters";
   candidates?: ObjectId[];
   /** chooseTargets: every legal target (objects and players). */
   refs?: Ref[];
@@ -869,6 +894,8 @@ export type Decision = {
   trample?: boolean;
   /** orderTriggers: the triggered abilities to put in order (603.3b). */
   triggers?: { id: number; source: ObjectId; name: string }[];
+  /** chooseModes with purpose "counters" (engine 0.30.0): each mode is one kind of counter on one permanent; a mode may be chosen up to `max` times. */
+  counterChoices?: { object: ObjectId; kind: string; max: number }[];
   /** orderReplacements: the effects that could apply; answer with the index of the one to apply (616.1). */
   replacements?: { name: string; source: ObjectId | null }[];
 };
@@ -941,6 +968,7 @@ export type GameEvent =
   | { type: "copied"; original: ObjectId; object: ObjectId; controller: Seat } // 707.10
   | { type: "emblemCreated"; object: ObjectId; seat: Seat } // 114
   | { type: "attached"; object: ObjectId; to: ObjectId | null }
+  | { type: "paired"; objects: ObjectId[] } // 702.95 (engine 0.30.0): soulbond
   | { type: "transformed"; object: ObjectId; face: number }
   | { type: "phasedOut"; objects: ObjectId[] } // 702.26b (directly and indirectly)
   | { type: "phasedIn"; objects: ObjectId[] } // 702.26c
