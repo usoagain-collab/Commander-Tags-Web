@@ -1,0 +1,111 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "e0445c80-fa53-4c3e-881e-940e9fce7f57",
+  "name": "Braids, Arisen Nightmare",
+  "oracleHash": "98016e0fe2875677",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "end",
+            "turnOf": "you"
+          },
+          "effect": [
+            {
+              "may": {
+                "prompt": "Sacrifice an artifact, creature, enchantment, land, or planeswalker?",
+                "do": [
+                  {
+                    "sacrifice": {
+                      "select": {
+                        "type": [
+                          "artifact",
+                          "creature",
+                          "enchantment",
+                          "land",
+                          "planeswalker"
+                        ],
+                        "controller": "you"
+                      },
+                      "count": 1,
+                      "as": "sac"
+                    }
+                  },
+                  {
+                    "forEach": {
+                      "player": "opponents",
+                      "as": "p",
+                      "do": [
+                        {
+                          "if": {
+                            "exists": {
+                              "kind": "permanent",
+                              "controller": "$p",
+                              "sharesCardType": "$sac"
+                            }
+                          },
+                          "then": [
+                            {
+                              "may": {
+                                "player": "$p",
+                                "prompt": "Sacrifice a permanent that shares a card type with it?",
+                                "as": "paid",
+                                "do": [
+                                  {
+                                    "sacrifice": {
+                                      "select": {
+                                        "kind": "permanent",
+                                        "controller": "$p",
+                                        "sharesCardType": "$sac"
+                                      },
+                                      "count": 1,
+                                      "player": "$p"
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "if": {
+                                "not": "$paid"
+                              },
+                              "then": [
+                                {
+                                  "loseLife": {
+                                    "amount": 2,
+                                    "player": "$p"
+                                  }
+                                },
+                                {
+                                  "draw": 1
+                                }
+                              ]
+                            }
+                          ],
+                          "else": [
+                            {
+                              "loseLife": {
+                                "amount": 2,
+                                "player": "$p"
+                              }
+                            },
+                            {
+                              "draw": 1
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

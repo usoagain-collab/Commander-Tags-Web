@@ -58,6 +58,7 @@ const EVENTS = [
   "cycled", // 702.29c (engine 0.14.0): "when you cycle this card"
   "becomesTapped", // 701.26a (engine 0.14.0): "whenever [a permanent] becomes tapped", for any reason
   "becomesUntapped", // 701.26a (engine 0.15.0): "whenever [a permanent] becomes untapped"
+  "playsLand", // 305.1 (engine 0.17.0): "whenever a player plays a land" (not a land put onto the battlefield)
 ];
 
 /** engine 0.16.0: a token filter { type, subtype, name }, each a word or a list of words. */
@@ -333,13 +334,15 @@ class Checker {
       const p = `${path}[${i}]`;
       if (!isObj(t)) return this.err(p, "a target is { id, select, count? }");
       for (const k of Object.keys(t))
-        if (!["id", "select", "count", "divide", "prompt", "differentFrom"].includes(k)) this.err(`${p}.${k}`, `unknown field "${k}" in a target (allowed: id, select, count, divide, prompt, differentFrom)`);
+        if (!["id", "select", "count", "divide", "prompt", "differentFrom", "share"].includes(k)) this.err(`${p}.${k}`, `unknown field "${k}" in a target (allowed: id, select, count, divide, prompt, differentFrom, share)`);
       if (typeof t.id !== "string" || !NAME.test(t.id)) this.err(`${p}.id`, "a target needs an id (it is bound as $id)");
       if (t.select === undefined) this.err(p, 'a target needs "select"');
       else this.selector(`${p}.select`, t.select, scope);
       if (t.count !== undefined) this.count(`${p}.count`, t.count, scope);
       if (t.divide !== undefined) this.number(`${p}.divide`, t.divide, scope);
       if (t.differentFrom !== undefined) this.objects(`${p}.differentFrom`, t.differentFrom, scope);
+      // engine 0.17.0: "target creatures that share a creature type"
+      if (t.share !== undefined && t.share !== "creatureType") this.err(`${p}.share`, 'share is "creatureType" (the chosen targets all have one creature type)');
       if (typeof t.id === "string") scope.add(t.id);
     });
   }
@@ -372,7 +375,7 @@ class Checker {
     }
     if (v.sorceryTimingOnly !== undefined && !["you", "opponents", "each"].includes(v.sorceryTimingOnly as string)) this.err(`${path}.sorceryTimingOnly`, 'sorceryTimingOnly is "you", "opponents" or "each"');
     if (v.additionalLandsFor !== undefined && (v.additionalLands === undefined || !["you", "opponents", "each"].includes(v.additionalLandsFor as string))) this.err(`${path}.additionalLandsFor`, 'additionalLandsFor ("you", "opponents" or "each") goes with additionalLands');
-    for (const k of ["cantLose", "cantWin"]) if (v[k] !== undefined && !["you", "opponents", "each"].includes(v[k] as string)) this.err(`${path}.${k}`, `${k} is "you", "opponents" or "each"`);
+    for (const k of ["cantLose", "cantWin", "lifeCantChange"]) if (v[k] !== undefined && !["you", "opponents", "each"].includes(v[k] as string)) this.err(`${path}.${k}`, `${k} is "you", "opponents" or "each"`);
     // 402.2 (engine 0.15.0): { players, set?, add? }
     if (v.maxHandSize !== undefined) {
       const m = v.maxHandSize;
@@ -381,6 +384,8 @@ class Checker {
     }
     // 101.2: "[spells] you control can't be countered": true for the spell itself, or a selector for the spells covered
     if (v.cantBeCountered !== undefined && v.cantBeCountered !== true) this.selector(`${path}.cantBeCountered`, v.cantBeCountered, scope);
+    // 704.5j (engine 0.17.0): "the legend rule doesn't apply to permanents you control"
+    if (v.noLegendRule !== undefined && !["you", "each"].includes(v.noLegendRule as string)) this.err(`${path}.noLegendRule`, 'noLegendRule is "you" (permanents you control) or "each"');
     // 401.5: "you may look at the top card of your library any time"
     if (v.lookAtTop !== undefined && v.lookAtTop !== "you") this.err(`${path}.lookAtTop`, 'lookAtTop is "you" (its controller may look at the top card of their library any time)');
     // 702.8a, 601.3e: "you may cast [spells] as though they had flash": true (every spell) or a selector for the spell
@@ -440,6 +445,9 @@ class Checker {
       else if (layer !== undefined && !layers.includes(layer)) this.err(`${path}.do.${k}`, `${k} belongs in layer ${layers.join(" or ")}, not layer ${layer} (613.1)`);
     }
     if (v.affects !== undefined && typeof v.affects !== "string") this.selectorOrObjects(`${path}.affects`, v.affects, scope);
+    // engine 0.17.0: addSubtypes is a list of words, or { chosenType: true } (the source's chosen creature type)
+    const st = v.do.addSubtypes;
+    if (st !== undefined && !(Array.isArray(st) && st.every((x) => typeof x === "string")) && !(isObj(st) && st.chosenType === true && Object.keys(st).length === 1)) this.err(`${path}.do.addSubtypes`, "addSubtypes is a list of words or { chosenType: true }");
     // 707.9: copyOf: { of: <objects>, except: { ... } }
     const co = v.do.copyOf;
     if (isObj(co)) {
@@ -481,6 +489,20 @@ class Checker {
     if (v.mana !== undefined && (v.event !== "tapForMana" || typeof v.mana !== "string" || !/^[WUBRGC]$/.test(v.mana))) this.err(`${path}.mana`, 'mana is one mana letter, like "C", on a tapForMana pattern');
     if (v.nth !== undefined && ((v.event !== "draw" && v.event !== "cast") || typeof v.nth !== "number" || !Number.isInteger(v.nth) || v.nth < 1)) this.err(`${path}.nth`, 'nth is a whole number 1 or more, on a draw or cast pattern ("their second card each turn" = 2)');
     // 702.104a: "whenever you cast or copy ...": orCopy on a cast pattern also matches a spell being copied (707.10)
+    // engine 0.17.0: targetedBy on a becomesTarget pattern: the spell or ability that targets
+    if (v.targetedBy !== undefined) {
+      if (v.event !== "becomesTarget") this.err(`${path}.targetedBy`, "targetedBy goes on a becomesTarget pattern");
+      else this.selector(`${path}.targetedBy`, v.targetedBy, scope);
+    }
+    // engine 0.17.0: nthOf { types?, notTypes? } makes nth count only those spells ("their first noncreature spell each turn")
+    if (v.nthOf !== undefined) {
+      const n = v.nthOf;
+      const list = (x: Json) => x === undefined || (Array.isArray(x) && x.length > 0 && x.every((y) => typeof y === "string"));
+      if (v.event !== "cast" || v.nth === undefined || !isObj(n) || (n.types === undefined && n.notTypes === undefined) || !list(n.types) || !list(n.notTypes) || Object.keys(n).some((k) => k !== "types" && k !== "notTypes"))
+        this.err(`${path}.nthOf`, "nthOf is { types?: [...], notTypes?: [...] } on a cast pattern with nth");
+    }
+    // 601.2a (engine 0.17.0): "whenever you cast a spell from exile" / "from anywhere other than their hand"
+    if (v.event === "cast" && v.from !== undefined && !zoneListOk(v.from)) this.err(`${path}.from`, 'from on a cast pattern is a zone, a list of zones, or { not: zone }');
     if (v.orCopy !== undefined && (v.event !== "cast" || v.orCopy !== true)) this.err(`${path}.orCopy`, "orCopy: true goes on a cast pattern (\"whenever you cast or copy\")");
     // 614.1a (engine 0.16.0): token: { type, subtype, name } limits a createTokens pattern to those tokens
     if (v.token !== undefined) {
@@ -488,6 +510,8 @@ class Checker {
       if (v.event !== "createTokens" || !tokenFilterOk(t))
         this.err(`${path}.token`, 'token: { type, subtype, name } (each a word or a list) goes on a createTokens pattern');
     }
+    // 603.2c (engine 0.17.0): a count-grouped damage trigger once per player dealt damage
+    if (v.perPlayer !== undefined && (v.event !== "damage" || v.perPlayer !== true || !isObj(v.as) || !("count" in v.as))) this.err(`${path}.perPlayer`, "perPlayer: true goes on a damage pattern whose as: binds count (\"one or more ... deal combat damage to a player\", once per player)");
     // 506.5 (engine 0.15.0): "attacks alone"
     if (v.alone !== undefined && (v.event !== "attacks" || v.alone !== true)) this.err(`${path}.alone`, "alone: true goes on an attacks pattern (\"attacks alone\")");
     // 715.2: a chapter ability: { event: "chapter", chapter: 2 } or chapter: [1, 2] ("I, II —")
@@ -743,6 +767,22 @@ class Checker {
       case "halfDown":
         // 107.1a: "half X, rounded up / down"
         return this.number(`${path}.${k}`, arg, scope);
+      case "distinct": // engine 0.17.0: how many different powers / names / mana values among those objects
+        if (!isObj(arg) || arg.of === undefined || !["power", "toughness", "name", "manaValue"].includes(arg.by as string)) return this.err(`${path}.distinct`, 'distinct is { of: <objects or selector>, by: "power" | "toughness" | "name" | "manaValue" }');
+        return this.selectorOrObjects(`${path}.distinct.of`, arg.of, scope);
+      case "greatest": {
+        // engine 0.17.0: "the greatest number of ... among your opponents": the number worked out for each player, highest
+        if (!isObj(arg) || typeof arg.as !== "string" || !NAME.test(arg.as) || arg.of === undefined) return this.err(`${path}.greatest`, "greatest is { players, as, of: <number using $as> }");
+        if (arg.players !== undefined) this.players(`${path}.greatest.players`, arg.players, scope);
+        const inner = new Set(scope);
+        inner.add(arg.as);
+        return this.number(`${path}.greatest.of`, arg.of, inner);
+      }
+      case "resolvedThisTurn": // engine 0.17.0: times this ability resolved this turn, this time included
+      case "startingLife": // engine 0.17.0, 103.4: the game's starting life total
+        if (arg !== true) this.err(`${path}.${k}`, `${k}: true`);
+        return;
+      case "turnsTaken": // engine 0.17.0: turns that player has begun this game, this one included
       case "librarySize":
       case "handSize":
       case "life":
@@ -797,7 +837,7 @@ class Checker {
       case "greatestManaValue": // 202.3
         return this.selectorOrObjects(`${path}.${k}`, arg, scope);
       default:
-        this.err(path, `"${k}" isn't a number operation (lifeGained, lifeLost, damageTaken, tokensCreated, attackersThisTurn, creaturesDied, greatestManaValue, count, devotion, x, power, toughness, manaValue, add, times, minus, min, max, halfUp, halfDown, manaSpent, cardTypes, librarySize, handSize, life, counters, spellsCast, cardsDrawn, castThisTurn, stormCount, commanderColors)`);
+        this.err(path, `"${k}" isn't a number operation (lifeGained, lifeLost, damageTaken, tokensCreated, attackersThisTurn, creaturesDied, greatestManaValue, count, devotion, x, power, toughness, manaValue, add, times, minus, min, max, halfUp, halfDown, manaSpent, cardTypes, librarySize, handSize, life, counters, spellsCast, cardsDrawn, castThisTurn, stormCount, commanderColors, distinct, greatest, startingLife, turnsTaken, resolvedThisTurn)`);
     }
   }
 
@@ -815,7 +855,7 @@ class Checker {
       if (!this.ref(path, v, scope)) this.err(path, `"${v}" is not a condition`);
       return;
     }
-    if (!isObj(v) || Object.keys(v).length !== 1) return this.err(path, "a condition has one operation (compare, exists, doneThisTurn, zoneOf, castWith, isTurnOf, combatPhaseOf, samePlayer, attacked, cityBlessing, firstCombatPhase, and, or, not, anyPlayer, eachPlayer)");
+    if (!isObj(v) || Object.keys(v).length !== 1) return this.err(path, "a condition has one operation (compare, exists, doneThisTurn, zoneOf, castWith, castFrom, chosenOption, isTurnOf, combatPhaseOf, samePlayer, attacked, cityBlessing, firstCombatPhase, and, or, not, anyPlayer, eachPlayer)");
     const [k] = Object.keys(v);
     const arg = v[k];
     switch (k) {
@@ -839,6 +879,12 @@ class Checker {
         return;
       case "castWith":
         if (typeof arg !== "string") this.err(`${path}.castWith`, "castWith names a cast choice (overload, kicker, flashback, or a cost ability's name)");
+        return;
+      case "chosenOption": // engine 0.17.0, 607.2d: the source chose this word with choose { option }
+        if (typeof arg !== "string") this.err(`${path}.chosenOption`, "chosenOption names one of the words of a choose { option }");
+        return;
+      case "castFrom": // engine 0.17.0, 601.2a: this spell (or this permanent's spell) was cast from that zone
+        if (!zoneListOk(arg)) this.err(`${path}.castFrom`, 'castFrom is a zone ("graveyard"), a list of zones, or { not: zone }');
         return;
       case "isTurnOf":
         return this.player(`${path}.isTurnOf`, arg, scope);
@@ -870,7 +916,7 @@ class Checker {
         return this.condition(`${path}.${k}.if`, arg.if, inner);
       }
       default:
-        this.err(path, `"${k}" isn't a condition (compare, exists, zoneOf, castWith, isTurnOf, combatPhaseOf, firstCombatPhase, and, or, not, anyPlayer, eachPlayer)`);
+        this.err(path, `"${k}" isn't a condition (compare, exists, zoneOf, castWith, castFrom, chosenOption, isTurnOf, combatPhaseOf, firstCombatPhase, and, or, not, anyPlayer, eachPlayer)`);
     }
   }
 
@@ -921,12 +967,15 @@ class Checker {
         case "self":
         case "chosenType": // 607.2d: has the creature type chosen for this ability's source
         case "chosenColor": // 607.2d: is the color chosen for this ability's source
+        case "chosenCardType": // engine 0.17.0: has the card type chosen with choose { option }
         case "attackedThisTurn": // 508.1: was declared as an attacker this turn
         case "enteredThisTurn": // entered the battlefield this turn
         case "commander": // 903.3: is a commander
         case "blocking": // 509.1g: is blocking
         case "blocked": // 509.1h: is attacking and became blocked
         case "unblocked": // 509.1h: is attacking and no creature blocked it
+        case "modified": // 700.9 (engine 0.17.0): has a counter, an Equipment, or an Aura its controller controls
+        case "lki": // engine 0.17.0: an object that left its zone still matches by its last known characteristics
           if (typeof x !== "boolean") this.err(p, "should be true or false");
           break;
         case "attacking": // 508.1k: is attacking (true / false), or is attacking a player (you, opponent, $p) or their planeswalker
@@ -934,6 +983,7 @@ class Checker {
           break;
         case "sharesCreatureType": // engine 0.15.0: shares a creature type with one of these objects
         case "sameName": // engine 0.15.0: has the same name as one of these objects
+        case "sharesCardType": // engine 0.17.0: shares a card type with one of these objects
           this.objects(p, x, scope);
           break;
         case "not":
@@ -958,7 +1008,7 @@ class Checker {
         default:
           this.err(
             p,
-            `unknown selector field "${k}" (type, subtype, supertype, color, controller, owner, player, zone, kind, name, manaValue, power, toughness, tapped, other, self, chosenType, chosenColor, attackedThisTurn, enteredThisTurn, commander, attacking, blocking, blocked, unblocked, targetCount, sharesCreatureType, sameName, not, anyOf, allOf, with, attachedTo, is)`,
+            `unknown selector field "${k}" (type, subtype, supertype, color, controller, owner, player, zone, kind, name, manaValue, power, toughness, tapped, other, self, chosenType, chosenColor, chosenCardType, attackedThisTurn, enteredThisTurn, commander, attacking, blocking, blocked, unblocked, targetCount, sharesCreatureType, sharesCardType, sameName, lki, modified, not, anyOf, allOf, with, attachedTo, is)`,
           );
       }
     }
@@ -1059,4 +1109,11 @@ class Checker {
     if (isObj(v)) return this.tokenBody(path, v, scope);
     this.err(path, 'token is "Treasure", a token id, or a token definition');
   }
+}
+
+/** engine 0.17.0: a zone, a list of zones, or { not: zone } (cast patterns' `from`, the castFrom condition). */
+function zoneListOk(v: Json): boolean {
+  if (typeof v === "string") return ZONE_NAMES.includes(v);
+  if (Array.isArray(v)) return v.length > 0 && v.every((z) => typeof z === "string" && ZONE_NAMES.includes(z));
+  return isObj(v) && Object.keys(v).length === 1 && typeof v.not === "string" && ZONE_NAMES.includes(v.not);
 }

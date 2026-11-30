@@ -6,7 +6,8 @@
 // `sbaChoice` asks the next player who has a choice to make (in APNAP order). The answer is applied, and
 // state-based actions are checked again. Tax (903.8) lives in play.ts with the rest of casting.
 
-import { chars } from "./chars";
+import { chars, rulesInForce } from "./chars";
+import { ruleCovers } from "./restrictions";
 import { apnap } from "./lang/eval";
 import { tapPlan } from "./lang/run";
 import { parseCost, payFromPool, planAutoPay } from "./mana";
@@ -30,9 +31,12 @@ function commandersToOffer(s: GameState): ObjectId[] {
 /** 704.5j: groups of two or more legendary permanents with the same name and controller. */
 function legendGroups(s: GameState): { seat: Seat; ids: ObjectId[] }[] {
   const groups = new Map<string, { seat: Seat; ids: ObjectId[] }>();
+  // engine 0.17.0: "The legend rule doesn't apply to permanents you control" (Mirror Box, Sakashima)
+  const off = rulesInForce(s).filter((r) => r.rule.noLegendRule !== undefined);
   for (const id of s.zones.battlefield) {
     const c = chars(s, id);
     if (!c.supertypes.includes("Legendary")) continue;
+    if (off.some((r) => ruleCovers(r.rule.noLegendRule, r.controller, c.controller))) continue;
     const key = `${c.controller}:${c.name}`;
     const g = groups.get(key) ?? { seat: c.controller, ids: [] };
     g.ids.push(id);

@@ -13,7 +13,7 @@ import { copiableValues } from "../layers";
 import { pmapGet, pmapSet } from "../pmap";
 import { planAutoPay, parseCost, payFromPool, addToPool, bundleOf, COLORS, type PayStep } from "../mana";
 import { eliminate } from "../players";
-import { cantLose, cantWin } from "../restrictions";
+import { cantLose, cantWin, lifeLocked } from "../restrictions";
 import { nextFloat, nextInt, shuffled } from "../rng";
 import { ceaseToExist, freshStatus, maybeObj, nextDecisionId, obj, setObj, setSeat, setTapped } from "../state";
 import { addRestricted } from "../spend";
@@ -291,7 +291,8 @@ function dealDamageNow(s0: GameState, ev: GameEvent[], source: ObjectId, to: Ref
     if (s.seats[to.p]?.lost) return [s, 0];
     // 702.90b: damage from a source with infect is dealt to a player as poison counters, not life loss
     if (src?.keywords.some((k) => k.keyword === "infect")) s = putCounters(s, ev, to, "poison", amount);
-    else {
+    else if (!lifeLocked(s, to.p)) {
+      // 119.3a: damage makes its player lose that much life (not while their life total can't change, 119.10)
       s = setSeat(s, to.p, { life: s.seats[to.p].life - amount });
       ev.push({ type: "lifeLoss", seat: to.p, amount });
     }
@@ -787,7 +788,7 @@ const HANDLERS: Record<string, Handler> = {
     let total = 0;
     const seats = a.players !== undefined ? seatsOf(s, ctx, a.players) : [seatOf(s, ctx, a.player)].filter((x): x is Seat => x !== null);
     for (const seat of seats) {
-      if (n <= 0 || s.seats[seat].lost) continue;
+      if (n <= 0 || s.seats[seat].lost || lifeLocked(s, seat)) continue;
       s = setSeat(s, seat, { life: s.seats[seat].life - n });
       ev.push({ type: "lifeLoss", seat, amount: n });
       total += n;
@@ -801,11 +802,15 @@ const HANDLERS: Record<string, Handler> = {
     const recipients = refsOf(s, ctx, a.to);
     // 601.2d: divided damage uses the amounts chosen while casting, matched to each target.
     const divided = a.divided ? dividedAmounts(ctx, a.to) : null;
+    let total = 0;
     for (const r of recipients) {
       const n = divided ? divided.get(refKey(r)) ?? 0 : numberOf(s, ctx, a.amount);
-      [s] = dealDamage(s, ev, source, r, n);
+      let dealt: number;
+      [s, dealt] = dealDamage(s, ev, source, r, n);
+      total += dealt;
     }
-    return { s };
+    // engine 0.17.0: `as` binds the damage dealt this way, after prevention (120.4; Creeping Bloodsucker)
+    return { s, bind: bindAs(a, total) };
   },
 
   addCounters(s0, ev, ctx, a) {
@@ -999,7 +1004,9 @@ const HANDLERS: Record<string, Handler> = {
     return { s: s1, push: answer.yes ? a.do : [], bind: bindAs(a, answer.yes) };
   },
 
-  unless(s0, ev, ctx, a, answer, data) {
+  unless(s0, ev, ctx, a0, answer, data) {
+    // engine 0.17.0: payGeneric: "unless that player pays {X}" with X a number worked out now (Esper Sentinel)
+    const a = a0.payGeneric !== undefined ? { ...a0, pay: `{${Math.max(0, numberOf(s0, ctx, a0.payGeneric))}}` } : a0;
     const seat = seatOf(s0, ctx, a.player);
     if (seat === null) return { s: s0, push: a.then };
     // engine 0.16.0: "unless that player sacrifices a nonland permanent or discards a card": they choose one of the
@@ -1055,6 +1062,14 @@ const HANDLERS: Record<string, Handler> = {
       if (!answer) return { s, ask: { decision: decision({ seat, kind: "chooseNumber", prompt: `Choose a number from ${min} to ${max}`, min, max, default: { number: min } }), data: null } };
       if (!("number" in answer) || !Number.isInteger(answer.number) || answer.number < min || answer.number > max) return `choose a whole number from ${min} to ${max}`;
       return { s, bind: { [a.as]: answer.number } };
+    }
+    if (Array.isArray(a.option)) {
+      // engine 0.17.0, 607.2d: one of a list of words, remembered by the source as its chosen option
+      const words = a.option as string[];
+      if (!answer) return { s, ask: { decision: decision({ seat, kind: "chooseModes", purpose: "option", prompt: `Choose one: ${words.join(", ")}`, min: 1, max: 1, default: { modes: [0] } }), data: null } };
+      if (!("modes" in answer) || answer.modes.length !== 1 || !Number.isInteger(answer.modes[0]) || answer.modes[0] < 0 || answer.modes[0] >= words.length) return `choose one of ${words.join(", ")} (modes: [index])`;
+      const w = words[answer.modes[0]];
+      return { ...rememberChoice(s, ctx, { option: w }), bind: { [a.as]: w } };
     }
     if (a.creatureType) {
       // 205.3m: any one creature type; 607.2d: the source remembers it for "the chosen type"
@@ -1234,6 +1249,22 @@ HANDLERS.__cascade = (s0, ev, ctx) => {
 // with mana value N or less. You may cast it without paying its mana cost (if the spell's mana value is N or
 // less); if you don't, put it into your hand. Put the other exiled cards on the bottom in a random order.
 // `as` binds the discovered card (nothing when none was found).
+// engine 0.17.0, 701.50a: connive N = draw N, then discard N, then a +1/+1 counter for each nonland card discarded;
+// the permanent's controller does it, and it still draws and discards if the permanent left (701.50c)
+HANDLERS.connive = (s, ev, ctx, a) => {
+  const ref = refsOf(s, ctx, a.object).find(isObjRef);
+  const seat = ref && maybeObj(s, ref.o) ? chars(s, ref.o).controller : ctx.controller;
+  const n = a.amount === undefined ? 1 : numberOf(s, ctx, a.amount);
+  if (n <= 0) return { s };
+  const push = [
+    { __bind: { __conniver: [{ p: seat }] } },
+    { draw: { amount: n, player: "$__conniver" } },
+    { discard: { amount: n, player: "$__conniver", as: "__connived" } },
+    { addCounters: { kind: "+1/+1", amount: { count: { is: "$__connived", not: { type: "land" }, lki: true } }, on: a.object } },
+  ];
+  return { s, push: push as unknown as Step[] };
+};
+
 HANDLERS.discover = (s0, ev, ctx, a) => {
   let s = s0;
   const seat = seatOf(s, ctx, a.player) ?? ctx.controller;

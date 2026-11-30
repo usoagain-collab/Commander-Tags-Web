@@ -22,7 +22,7 @@
 import { printedFace } from "./cards";
 import { printedAbilities } from "./lang/abilities";
 import { KEYWORDS, LAYER_OF_DO } from "./lang/blocks";
-import { charsOf, numberOf, objIds, refsOf, seatOf, selectAll, test, type EvalCtx } from "./lang/eval";
+import { charsOf, chosenOf, numberOf, objIds, refsOf, seatOf, selectAll, test, type EvalCtx } from "./lang/eval";
 import type { Ability, Json, JsonObject } from "./lang/script-types";
 import { LANGUAGE_VERSION } from "./lang/script-types";
 import { manaValue } from "./mana";
@@ -410,6 +410,11 @@ function applyOp(s: GameState, table: Table, part: Part, args: Json, c: Characte
       return { ...c, supertypes: c.supertypes.filter((t) => !drop.includes(t)) };
     }
     case "addSubtypes": {
+      // engine 0.17.0, 607.2d: { chosenType: true }: "is the chosen type in addition to its other types"
+      if (arg && typeof arg === "object" && !Array.isArray(arg) && (arg as JsonObject).chosenType === true) {
+        const t = chosenOf(s, part.ctx.self)?.creatureType;
+        return t ? { ...c, subtypes: [...new Set([...c.subtypes, t])] } : c;
+      }
       const words = capAll(arg).flatMap((w) => (w === "AllLandTypes" ? LAND_TYPES : [w]));
       const all = capAll(arg).includes("AllCreatureTypes");
       return { ...c, subtypes: [...new Set([...c.subtypes, ...words.filter((w) => w !== "AllCreatureTypes")])], ...(all ? { allCreatureTypes: true } : {}) };

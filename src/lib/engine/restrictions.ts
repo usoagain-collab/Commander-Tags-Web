@@ -106,6 +106,10 @@ export function noMaxHandSize(s: GameState, seat: Seat): boolean {
 export function cantLose(s: GameState, seat: Seat): boolean {
   return rulesInForce(s).some((r) => r.rule.cantLose !== undefined && ruleCovers(r.rule.cantLose, r.controller, seat));
 }
+/** 119.10 (engine 0.17.0): "your life total can't change" (Flare of Fortitude): no gain, no loss, no paying life. */
+export function lifeLocked(s: GameState, seat: Seat): boolean {
+  return rulesInForce(s).some((r) => r.rule.lifeCantChange !== undefined && ruleCovers(r.rule.lifeCantChange, r.controller, seat));
+}
 export function cantWin(s: GameState, seat: Seat): boolean {
   return rulesInForce(s).some((r) => r.rule.cantWin !== undefined && ruleCovers(r.rule.cantWin, r.controller, seat));
 }

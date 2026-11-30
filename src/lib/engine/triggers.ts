@@ -13,13 +13,13 @@
 
 import { chars, rulesInForce } from "./chars";
 import { objectTriggers, triggeredAbilitiesOf, type TriggerDef } from "./lang/abilities";
-import { matches, seatOf, test, type EvalCtx } from "./lang/eval";
+import { matches, seatOf, test, zoneIn, type EvalCtx } from "./lang/eval";
 import { tokenFits } from "./lang/tokens";
 import type { Json, JsonObject, Ref, Val } from "./lang/script-types";
 import { pmapGet, pmapSet } from "./pmap";
 import { castWords, maybeObj } from "./state";
 import { noteTurnEvents } from "./turn-memory";
-import type { DelayedTrigger, GameEvent, GameObject, GameState, ObjectId, PendingTrigger, Seat } from "./types";
+import type { CastRecord, DelayedTrigger, GameEvent, GameObject, GameState, ObjectId, PendingTrigger, Seat } from "./types";
 
 /** Events already matched against triggers. Each event object is read once, wherever it was pushed. */
 const scanned = new WeakSet<GameEvent>();
@@ -35,6 +35,7 @@ export function ignoreForTriggers(events: GameEvent[]): void {
 /** Event types a trigger can watch. Anything else (priority, mana emptied...) is skipped at once. */
 const WATCHED = new Set<GameEvent["type"]>([
   "zoneChange",
+  "landPlayed", // engine 0.17.0: playsLand (305.1)
   "tokenCreated",
   "cast",
   "copied", // 707.10: "whenever you cast or copy" (orCopy)
@@ -310,9 +311,18 @@ function matchEvent(now: GameState, sx: GameState, ctx: EvalCtx, when: JsonObjec
       }
       if (e.type !== "cast") return null;
       if (!playerIs(ctx, e.seat, w.by)) return null;
-      if (w.nth !== undefined && e.nth !== w.nth) return null; // "casts their second spell each turn"
+      // "casts their second spell each turn"; engine 0.17.0: nthOf counts only spells of some card types ("first noncreature spell")
+      if (w.nth !== undefined && (w.nthOf !== undefined ? nthAmong(now, e.seat, e.object, w.nthOf) : e.nth) !== w.nth) return null;
+      // engine 0.17.0, 601.2a: "cast a spell from exile" / "from anywhere other than their hand" (a copy is never cast)
+      if (w.from !== undefined && (!e.from || !zoneIn(e.from, w.from))) return null;
       if (!objectIs(now, ctx, e.object, w.object)) return null;
       return seen({ spell: [{ o: e.object }], object: [{ o: e.object }], player: [{ p: e.seat }] }, `c${e.object}`);
+    }
+    case "playsLand": {
+      // 305.1 (engine 0.17.0): a player plays a land (the special action), not a land put onto the battlefield
+      if (e.type !== "landPlayed" || !playerIs(ctx, e.seat, w.player)) return null;
+      if (!objectIs(now, ctx, e.object, w.object)) return null;
+      return seen({ player: [{ p: e.seat }], object: [{ o: e.object }] }, `l${e.object}`);
     }
     case "cycled": {
       // 702.29c: "when you cycle this card": discarded to pay a cycling cost; it triggers from the zone the card went to
@@ -399,6 +409,8 @@ function matchEvent(now: GameState, sx: GameState, ctx: EvalCtx, when: JsonObjec
       if (e.type !== "targeted") return null;
       if (!playerIs(ctx, e.seat, w.by)) return null;
       if (!objectIs(now, ctx, e.target, w.object)) return null;
+      // engine 0.17.0: targetedBy: what did the targeting ("becomes the target of a spell": { kind: "spell" })
+      if (w.targetedBy !== undefined && !objectIs(now, ctx, e.object, w.targetedBy)) return null;
       return seen({ spell: [{ o: e.object }], object: [{ o: e.target }], player: [{ p: e.seat }] }, `tg${e.object}:${e.target}`);
     }
     case "searched": {
@@ -453,9 +465,34 @@ function group(when: JsonObject, hits: Seen[]): Seen[] {
   if (!hits.length) return [];
   const as = (when.as ?? {}) as Record<string, string>;
   if (!("count" in as)) return hits;
+  // engine 0.17.0 (603.2c): "one or more ... deal combat damage to a player" triggers once for each player dealt
+  // damage (`perPlayer: true`); each batch binds that player as `target` and the sources together as `source`
+  if (when.perPlayer === true) {
+    const byPlayer = new Map<string, Seen[]>();
+    for (const h of hits) {
+      const r = (h.bind.target as Ref[] | undefined)?.[0];
+      const k = r ? ("p" in r ? `p${r.p}` : `o${r.o}`) : "none";
+      byPlayer.set(k, [...(byPlayer.get(k) ?? []), h]);
+    }
+    return [...byPlayer.entries()].map(([k, hs]) => {
+      const b = batch(hs, `group:${k}`);
+      return { ...b, bind: { ...b.bind, source: hs.flatMap((h) => (h.bind.source as Ref[] | undefined) ?? []) } };
+    });
+  }
+  return [batch(hits, "group")];
+}
+
+/** engine 0.17.0: which of that player's spells this turn of these card types this one is (1 = the first). */
+function nthAmong(s: GameState, seat: Seat, object: ObjectId, f: { types?: string[]; notTypes?: string[] }): number {
+  const typed = (c: CastRecord, ts: string[]) => ts.some((t) => c.types.some((x) => x.toLowerCase() === t.toLowerCase()));
+  const list = (s.turnMemory.casts ?? []).filter((c) => c.seat === seat && (!f.types || typed(c, f.types)) && (!f.notTypes || !typed(c, f.notTypes)));
+  return list.findIndex((c) => c.object === object) + 1;
+}
+
+function batch(hits: Seen[], key: string): Seen {
   const objects = hits.flatMap((h) => (Array.isArray(h.bind.object) ? (h.bind.object as Ref[]) : []));
   const moved = Object.assign({}, ...hits.map((h) => h.moved)) as Record<number, number>;
-  return [{ bind: { ...hits[0].bind, object: objects, count: hits.length }, moved, key: "group", ev: hits[0].ev }];
+  return { bind: { ...hits[0].bind, object: objects, count: hits.length }, moved, key, ev: hits[0].ev };
 }
 
 /** The values a pattern's `as:` asks for, under the names it gives them. */
