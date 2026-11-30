@@ -510,7 +510,7 @@ Legal notices (Nov 11, 2026): the footer in src/app/layout.tsx and the Terms pag
 ## Tests and speed checks (refactor M0, Nov 30, 2026)
 
 - **CI on every PR** (`.github/workflows/ci.yml`): lint + `npm run typecheck`, `npm run test:site` (about 5 s) and `npm run test:engine` (about 6 min) as separate jobs.
-- **Browser tests** (`e2e/`, Playwright, `npm run e2e`; details in `e2e/README.md`): about 30 flows against each Vercel preview (`.github/workflows/e2e.yml`, on `deployment_status`). Own account `e2e-user@commander-tags.test`, private "E2E: …" decks seeded and deleted per test. GitHub secrets `SUPABASE_SERVICE_ROLE_KEY` and `VERCEL_AUTOMATION_BYPASS_SECRET`. Any change that renames a button or label the tests use must update the test too.
+- **Browser tests** (`e2e/`, Playwright, `npm run e2e`; details in `e2e/README.md`): about 30 flows against each Vercel preview (`.github/workflows/e2e.yml`, waits for the Vercel status on the PR head, then reads the preview address from Vercel's PR comment). Own account `e2e-user@commander-tags.test`, private "E2E: …" decks seeded and deleted per test. GitHub secrets `SUPABASE_SERVICE_ROLE_KEY` and `VERCEL_AUTOMATION_BYPASS_SECRET`. Any change that renames a button or label the tests use must update the test too.
 - **`npm run perf:check`** (`scripts/perf-check.mts`): page times, database averages from `pg_stat_statements`, JavaScript per page (`--bundle`, after a build) and code counts, saved to `perf/<date>[-label].json`. Baseline: `perf/2026-11-30-baseline.json`. Every refactor milestone reruns it with its own label.
 
 ## Stack (decided)
