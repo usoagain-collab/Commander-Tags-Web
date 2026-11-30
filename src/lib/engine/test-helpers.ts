@@ -1,5 +1,6 @@
 // Helpers for the engine's tests (not used by the engine itself).
 
+import { decider } from "./player-control";
 import { expect } from "vitest";
 import { step } from "./engine";
 import { checkInvariants } from "./invariants";
@@ -17,7 +18,7 @@ export function stacked(decks: CardDef[][], extra: Partial<GameSetup> = {}): Gam
 
 /** Sends an action that must be accepted; checks invariants and freezes the result. */
 export function act(s: GameState, action: Action, seat?: Seat): GameState {
-  const who = seat ?? s.pendingDecision!.seat;
+  const who = seat ?? decider(s.pendingDecision!);
   const r = step(s, who, action);
   if (r.error) throw new Error(`refused: ${r.error} (${JSON.stringify(action)})`);
   expect(checkInvariants(r.state)).toEqual([]);
@@ -116,7 +117,7 @@ export const answer = (s: GameState, choice: Choice) => act(s, { kind: "answer",
 
 /** Answers the pending decision and expects a refusal; returns the reason. */
 export function refusal(s: GameState, choice: Choice): string {
-  const r = step(s, s.pendingDecision!.seat, { kind: "answer", decision: s.pendingDecision!.id, choice });
+  const r = step(s, decider(s.pendingDecision!), { kind: "answer", decision: s.pendingDecision!.id, choice });
   if (!r.error) throw new Error("expected a refusal");
   expect(r.state).toBe(s);
   return r.error;

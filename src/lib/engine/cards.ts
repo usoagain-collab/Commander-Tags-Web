@@ -20,6 +20,7 @@ export const LAYOUT_SUPPORT: Record<Layout, "works" | "shape"> = {
   token: "works",
   flip: "shape",
   room: "shape",
+  prepare: "works", // engine 0.31.0: the prepare spell is used only by its copy (723.3c, 723.4)
   meld: "shape",
   prototype: "shape",
   class: "shape",
@@ -111,6 +112,11 @@ export function printedFaceIndex(obj: GameObject): number | "all" {
     case "adventure":
       return zone === "stack" && obj.castInfo?.face === 1 ? 1 : 0;
     case "split":
+      // 709.5 (engine 0.31.0): a Room permanent has only its unlocked halves' text
+      if (zone === "battlefield" && isRoom(def)) {
+        const open = obj.unlocked ?? [];
+        return open.length === 0 ? -1 : open.length === 1 ? open[0] : "all";
+      }
       // 702.102c (engine 0.29.0): a fused split spell has both halves' text
       return zone === "stack" && obj.castInfo && obj.castInfo.via !== "fuse" ? obj.castInfo.face : "all";
     default:
@@ -137,11 +143,20 @@ export function printedFace(obj: GameObject): FaceDef {
       return zone === "stack" && obj.castInfo?.face === 1 ? def.faces[1] : def.faces[0];
     case "split":
       if (zone === "stack" && obj.castInfo && obj.castInfo.via !== "fuse") return def.faces[obj.castInfo.face];
+      // 709.5 (engine 0.31.0): a Room permanent has the characteristics of its unlocked halves only; with every door
+      // locked it has no name, mana cost or text, but is still an Enchantment Room
+      if (zone === "battlefield" && isRoom(def)) {
+        const open = (obj.unlocked ?? []).map((i) => def.faces[i]).filter(Boolean);
+        return open.length === 1 ? open[0] : open.length ? combinedSplit(open) : { ...def.faces[0], name: "", manaCost: null, oracleText: "", colors: [] };
+      }
       return combinedSplit(def.faces);
     default:
       return def.faces[0];
   }
 }
+
+/** 709.5 (engine 0.31.0): a split card whose halves are Rooms. */
+export const isRoom = (def: CardDef): boolean => (def.layout === "split" || def.layout === "room") && def.faces.length === 2 && def.faces.every((f) => f.subtypes.includes("Room"));
 
 /** 709.4: a split card off the stack has both halves' characteristics combined. */
 function combinedSplit(faces: FaceDef[]): FaceDef {

@@ -4,6 +4,7 @@
 // Every answer it gives is one the player could have sent by hand, so a game with auto-yield replays the
 // same as one without it.
 
+import { decider } from "./player-control";
 import { maybeObj } from "./state";
 import type { Action, CardInstanceId, GameState, Seat } from "./types";
 
@@ -21,7 +22,7 @@ export type AutoYield = {
 /** The action auto-yield sends for this seat now, or null when the seat should be asked. */
 export function autoAnswer(s: GameState, seat: Seat, prefs: AutoYield): Action | null {
   const d = s.pendingDecision;
-  if (!d || d.seat !== seat) return null;
+  if (!d || decider(d) !== seat) return null;
   if (d.kind === "orderTriggers" && prefs.orderTriggers && d.default) return { kind: "answer", decision: d.id, choice: d.default };
   if (d.kind === "payCost" && prefs.autoPay) {
     const auto = d.options.find((o) => o.kind === "answer" && "pay" in o.choice && o.choice.pay === "auto");

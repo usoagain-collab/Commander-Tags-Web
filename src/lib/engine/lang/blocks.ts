@@ -88,6 +88,15 @@ export const BLOCKS: BlockDef[] = [
   // engine 0.23.0, 701.54a: "the Ring tempts you": choose your Ring-bearer, and the Ring emblem gains its next ability
   block("ringTempts", "game", "701.54", "now", { player: f("player") }, { core: false }),
   block("becomeMonarch", "game", "726.3", "now", { player: f("player") }, { core: false }),
+  // engine 0.31.0: "Each player secretly chooses a number 0 or greater, then all players reveal those numbers
+  // simultaneously" (Wheel of Misfortune): binds the highest and lowest numbers and who revealed them
+  block("secretNumber", "game", "701.22", "now", { players: f("players"), min: f("number"), max: f("number"), highest: f("bind"), lowest: f("bind"), highestPlayers: f("bind"), notLowestPlayers: f("bind"), as: f("bind") }, { core: false }),
+  // engine 0.31.0, 723.3a-b: "this creature becomes prepared" / "becomes unprepared" (preparation cards)
+  block("prepare", "game", "723.3a", "now", { object: f("objects", true) }, { shorthand: "object", core: false }),
+  block("unprepare", "game", "723.3b", "now", { object: f("objects", true) }, { shorthand: "object", core: false }),
+  // engine 0.31.0, 724.1: "gain control of target opponent during that player's next turn" (Emrakul, the Promised End);
+  // `extraTurnAfter`: "After that turn, that player takes an extra turn"
+  block("controlPlayer", "game", "724.1", "now", { player: f("player", true), extraTurnAfter: f("bool") }, { core: false }),
   // engine 0.23.0, 701.40a: "manifest the top card of your library": face down as a 2/2 creature
   block("manifest", "moving", "701.40", "now", { player: f("player"), amount: f("number"), ...AS }, { core: false }),
   // engine 0.20.0, 701.47a: "amass Orcs N"

@@ -362,6 +362,27 @@ export const RULES = {
   gold: "111.10c",
   flashAsThough: "601.3",
   cleanupTrigger: "514.3a",
+  // engine 0.31.0
+  controlPlayer: "724.1",
+  controlNewestWins: "724.1a",
+  controlStartsNextTurn: "724.1b",
+  searchControl: "724.2",
+  controlObjectsUnchanged: "724.3",
+  controlView: "724.4",
+  controlDecisions: "724.5",
+  controlConcede: "724.6",
+  controlYourself: "724.9",
+  roomCharacteristics: "709.5",
+  roomDesignations: "709.5c",
+  roomEntersUnlocked: "709.5d",
+  unlockRoom: "116.2m",
+  unlockAtSorcerySpeed: "709.5e",
+  unlockTrigger: "709.5h",
+  prepared: "723.3a",
+  unprepared: "723.3b",
+  prepareCopy: "723.3c",
+  prepareCardFaces: "723.4",
+  unprepareOnCast: "601.2i",
 } as const;
 
 export type RuleKey = keyof typeof RULES;

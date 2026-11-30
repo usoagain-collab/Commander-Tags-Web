@@ -7,6 +7,7 @@
 import { phaseOut } from "../phasing";
 import { castableFaces, playableLandFaces } from "../cards";
 import { bearerCandidates, ringTempts } from "../ring";
+import { becomePrepared, becomeUnprepared } from "../prepare";
 import { becomeMonarch, energyOf, payEnergy } from "../monarch";
 import { increaseSpeed } from "../speed";
 import { chars, controllerOf, hasKeyword, playerAbilities, rulesInForce } from "../chars";
@@ -22,7 +23,7 @@ import { ceaseToExist, freshStatus, makeCardCopy, maybeObj, nextDecisionId, pair
 import { addRestricted, noteOrigins } from "../spend";
 import { addShield, createTokens, destroyObject, drawCard, sacrificeObject, gainLife, lifeLossAfterReplacement, millAfterReplacement, moveObject, putCounters, replaceEvent } from "../replace";
 import { flushTriggers, tapForManaTriggers } from "../triggers";
-import type { CardDef, ChosenValues, Choice, Decision, DelayedTrigger, GameEvent, GameObject, GameState, ManaType, NextSpell, ObjectId, PendingTrigger, ProposedEvent, ReplacementInstance, Resolution, Seat, Step as TurnStep, Task } from "../types";
+import type { CardDef, ChosenValues, Choice, Decision, DelayedTrigger, GameEvent, GameObject, GameState, ManaType, NextSpell, ObjectId, PendingTrigger, PlayerControl, ProposedEvent, ReplacementInstance, Resolution, Seat, Step as TurnStep, Task } from "../types";
 import { BLOCK_BY_NAME } from "./blocks";
 import { cantBeCountered, costParts, giftSteps, landTypes, manaAbilitiesOf, manaPart, spendOf } from "./abilities";
 import { apnap, charsOf, manaReader, isObjRef, matches, numberOf, objIds, refKey, refsOf, seatOf, seatsOf, selectAll, test, topOfLibrary, valRefs, type EvalCtx } from "./eval";
@@ -872,6 +873,14 @@ const HANDLERS: Record<string, Handler> = {
     const finish = (ids: ObjectId[]): Out => {
       ev.push({ type: "searched", seat: who, library: lib, found: ids.length });
       if (a.reveal && ids.length) ev.push({ type: "reveal", seat: who, objects: ids });
+      // engine 0.31.0 (Opposition Agent): "While an opponent is searching their library, they exile each card they find"
+      const agent = zone === "library" && who === lib && ids.length ? exileFoundRule(s, who) : undefined;
+      if (agent !== undefined) {
+        const [s1, moved] = moveAll(s, ev, ids, "exile");
+        const src = maybeObj(s1, agent);
+        const s2 = src ? setObj(s1, { ...src, linked: { ...(src.linked ?? {}), found: [...(src.linked?.found ?? []), ...moved] } }) : s1;
+        return { s: s2, bind: bindAs(a, []) };
+      }
       return { s, bind: bindAs(a, asRefs(ids)) };
     };
     if (!answer) {
@@ -879,7 +888,7 @@ const HANDLERS: Record<string, Handler> = {
       return {
         s,
         ask: {
-          decision: decision({ seat: who, kind: "chooseObjects", purpose: "search", prompt: `Search for up to ${max}`, candidates, min, max: Math.min(max, candidates.length), default: { objects: groupDefault(s, ctx, candidates, Math.min(max, candidates.length), a.group) }, hiddenFromOthers: true }),
+          decision: decision({ seat: who, kind: "chooseObjects", purpose: "search", library: lib, prompt: `Search for up to ${max}`, candidates, min, max: Math.min(max, candidates.length), default: { objects: groupDefault(s, ctx, candidates, Math.min(max, candidates.length), a.group) }, hiddenFromOthers: true }),
           data: idsData(candidates),
         },
       };
@@ -1797,6 +1806,56 @@ HANDLERS.becomeMonarch = (s, ev, ctx, a) => {
   return { s: becomeMonarch(s, ev, seat) };
 };
 
+// engine 0.31.0: secret simultaneous numbers (Wheel of Misfortune). Each player is asked in turn order with a
+// `secret` decision; answers wait in the resolution's data, which no view shows, so nobody learns an earlier number
+// before choosing (the same as choosing at once). Then one `numbersRevealed` event shows them all.
+HANDLERS.secretNumber = (s, ev, ctx, a, answer, data) => {
+  const players = (a.players !== undefined ? seatsOf(s, ctx, a.players) : apnap(s)).filter((p) => !s.seats[p]?.lost);
+  const min = a.min !== undefined ? numberOf(s, ctx, a.min) : 0;
+  const max = a.max !== undefined ? numberOf(s, ctx, a.max) : 999;
+  const picks = typeof data === "string" ? (JSON.parse(data) as number[]) : [];
+  if (answer) {
+    if (!("number" in answer) || !Number.isInteger(answer.number) || answer.number < min || answer.number > max) return `choose a whole number from ${min} to ${max}`;
+    picks.push(answer.number);
+  }
+  if (picks.length < players.length) {
+    const seat = players[picks.length];
+    return { s, ask: { decision: decision({ seat, kind: "chooseNumber", purpose: "secret", secret: true, prompt: `Secretly choose a number from ${min} to ${max}`, min, max, default: { number: min } }), data: JSON.stringify(picks) } };
+  }
+  const numbers = players.map((seat, i) => ({ seat, number: picks[i] }));
+  ev.push({ type: "numbersRevealed", numbers });
+  const high = numbers.length ? Math.max(...picks) : 0;
+  const low = numbers.length ? Math.min(...picks) : 0;
+  const bind: Record<string, Val> = {};
+  if (a.highest) bind[a.highest] = high;
+  if (a.lowest) bind[a.lowest] = low;
+  if (a.highestPlayers) bind[a.highestPlayers] = numbers.filter((n) => n.number === high).map((n) => ({ p: n.seat }));
+  if (a.notLowestPlayers) bind[a.notLowestPlayers] = numbers.filter((n) => n.number !== low).map((n) => ({ p: n.seat }));
+  if (a.as) bind[a.as] = numbers.map((n) => ({ p: n.seat }));
+  return { s, bind };
+};
+
+// 723.3a-c (engine 0.31.0): preparation cards (prepare.ts)
+HANDLERS.prepare = (s0, ev, ctx, a) => {
+  let s = s0;
+  for (const id of liveIds(s0, refsOf(s0, ctx, a.object))) s = becomePrepared(s, ev, id);
+  return { s };
+};
+HANDLERS.unprepare = (s0, ev, ctx, a) => {
+  let s = s0;
+  for (const id of liveIds(s0, refsOf(s0, ctx, a.object))) s = becomeUnprepared(s, ev, id);
+  return { s };
+};
+
+// 724.1 (engine 0.31.0): control of a player during their next turn waits in `state.playerControl` until that turn
+// begins (player-control.ts). 724.9: controlling yourself changes nothing. A later effect on the same player wins (724.1a).
+HANDLERS.controlPlayer = (s, _ev, ctx, a) => {
+  const seat = seatOf(s, ctx, a.player);
+  if (seat === undefined || seat === null || seat === ctx.controller || s.seats[seat]?.lost) return { s };
+  const entry: PlayerControl = { controller: ctx.controller, player: seat, timestamp: s.nextTimestamp, source: ctx.self, ...(a.extraTurnAfter ? { extraTurnAfter: true } : {}) };
+  return { s: { ...s, nextTimestamp: s.nextTimestamp + 1, playerControl: [...(s.playerControl ?? []), entry] } };
+};
+
 HANDLERS.discover = (s0, ev, ctx, a) => {
   let s = s0;
   const seat = seatOf(s, ctx, a.player) ?? ctx.controller;
@@ -2236,6 +2295,18 @@ HANDLERS.addReplacement = (s, ev, ctx, a) => {
     }),
   };
 };
+
+/** engine 0.31.0: the source of the newest `exileFound` rule covering this searching player (Opposition Agent), if any. */
+function exileFoundRule(s: GameState, seat: Seat): ObjectId | undefined {
+  let best: { id: ObjectId; ts: number } | undefined;
+  for (const r of rulesInForce(s)) {
+    const who = r.rule.exileFound as string | undefined;
+    if (who !== "opponents" || r.controller === seat || s.seats[r.controller]?.lost) continue;
+    const ts = maybeObj(s, r.source)?.timestamp ?? 0;
+    if (!best || ts > best.ts) best = { id: r.source, ts };
+  }
+  return best?.id;
+}
 
 /** engine 0.27.0: the fewest top cards a `searchTop` rule lets this player search (Infinity when none applies). */
 function searchTopLimit(s: GameState, seat: Seat): number {

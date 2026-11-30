@@ -17,7 +17,7 @@ export const SPECIAL_ACTIONS: Record<SpecialKind, SpecialRow> = {
   planarDie: { rule: "116.2i", what: "Roll the planar die", phase1: "no", works: false },
   conspiracy: { rule: "116.2j", what: "Turn a face-down conspiracy face up", phase1: "no", works: false },
   plot: { rule: "116.2k", what: "Plot", phase1: "shape", works: false },
-  unlockRoom: { rule: "116.2m", what: "Unlock a Room's locked half", phase1: "shape", works: false },
+  unlockRoom: { rule: "116.2m", what: "Unlock a Room's locked half", phase1: "shape", works: true }, // engine 0.31.0: auto-pays the door's mana cost
 };
 
 export function specialRefusal(kind: SpecialKind): string {
