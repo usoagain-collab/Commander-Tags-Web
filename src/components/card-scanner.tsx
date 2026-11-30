@@ -1,8 +1,10 @@
 "use client";
 
 // The card scanner for everyone (Nov 30, 2026): scanner v0.1 (src/lib/scan/model/) in a full-screen camera view.
-// Hold a card up: when the scanner is sure it checks which printing of that art it is, adds it through `onAdd`, beeps,
-// and keeps scanning. The card just added is ignored until a different one shows up (David, Nov 30, 2026: waiting
+// Hold a card up: when the scanner is sure of the card it adds it through `onAdd` with the picture's best printing,
+// beeps, and keeps scanning. Which printing of that art it is gets checked in the background (David, Nov 30, 2026:
+// waiting on it was the slow part); the tray swaps the copy when the frames show another printing, and marks it with a
+// yellow "!" to pick by hand when the check isn't sure. The card just added is ignored until a different one shows up (David, Nov 30, 2026: waiting
 // for an empty screen was too slow), so more copies of it go through + on the bottom bar. When it isn't sure after a
 // few seconds it shows its guesses to tap. The bottom bar shows the latest card with its price; the tray above it
 // holds the whole scan. Pause keeps the camera on but stops reading. The admin scan lab (src/app/admin/scan-lab/) keeps its own copy of the loop, with
@@ -41,6 +43,8 @@ interface Added {
   price: number | null;
   count: number;
   undos: (() => Promise<string | null>)[];
+  checking: number; // copies whose printing is still being checked in the background
+  unsure?: ScannedPrinting[]; // the printing check wasn't sure: the printings of that art to pick from
 }
 const sameEntry = (a: Added, p: ScannedPrinting, foil: boolean) => a.p.id === p.id && a.p.face === p.face && a.foil === foil;
 const money = (n: number) => `$${n.toFixed(2)}`;
@@ -65,19 +69,9 @@ const PRINTING_FRAMES = 5; // frames the printing check compares (they're voted 
 let nextFid = 1;
 const leadingCandidates = (cat: Catalog, v: Verdict) => printingCandidates(printingsOfArt(cat, v.hits[0].art, v.sims).map((r) => printingAt(cat, r)));
 
-/** The printing to add: the picture's best guess, or, when that art has several printings, the one the frames match. */
-async function settlePrinting(cat: Catalog, v: Verdict, shots: Shot[]): Promise<CatalogPrinting> {
-  const best = printingAt(cat, v.hits[0].rows[0]);
-  const cands = leadingCandidates(cat, v);
-  if (cands.length < 2 || !shots.length) return best;
-  try {
-    const frames = shots.slice(-PRINTING_FRAMES).map((s) => ({ fid: s.fid, flat: (s.flat ??= flattenGray(s.bitmap, s.w, s.h, s.corners)) }));
-    const answer = await runPrintingStep(frames, cands);
-    return "error" in answer ? best : cands[answer.pick.best];
-  } catch {
-    return best;
-  }
-}
+// Below this the printing check counts as not sure, and the tray marks the card with a yellow "!" to check by hand.
+// Its votes from 5 frames add up, so this is in those units; picked on the dev frames (scripts/printing-check.mts).
+const UNSURE_MARGIN = 0.08; // dev: flags 20 of 84 checked scans and catches 6 of the 7 wrong ones
 
 export function CardScanner({
   title,
@@ -200,23 +194,89 @@ export function CardScanner({
   };
 
   /** Adds one copy through the page. The same printing again joins its tray row, which moves to the front. */
-  const addOne = useCallback(async (p: ScannedPrinting, foil = foilRef.current) => {
+  const addOne = useCallback(async (p: ScannedPrinting, foil = foilRef.current, opts: { checking?: boolean; quiet?: boolean; unsure?: ScannedPrinting[] } = {}) => {
     const out = await onAddRef.current(p, foil).catch((e: unknown): ScanOutcome => ({ ok: false, reason: e instanceof Error ? e.message : String(e) }));
     if (!out.ok) {
       setNote(out.reason);
-      beep(false);
-      return false;
+      if (!opts.quiet) beep(false);
+      return null;
     }
     setNote(null);
-    beep(true);
+    if (!opts.quiet) beep(true);
     const list = addedRef.current;
     const had = list.find((a) => sameEntry(a, p, foil));
+    const checking = opts.checking ? 1 : 0;
     const row: Added = had
-      ? { ...had, count: had.count + 1, undos: out.undo ? [...had.undos, out.undo] : had.undos, price: out.price ?? had.price }
-      : { key: ++keyRef.current, p, foil, label: out.label, image: printingImage(p.id, p.face, "small"), price: out.price ?? null, count: 1, undos: out.undo ? [out.undo] : [] };
+      ? { ...had, count: had.count + 1, undos: out.undo ? [...had.undos, out.undo] : had.undos, price: out.price ?? had.price, checking: had.checking + checking, unsure: opts.unsure ?? had.unsure }
+      : { key: ++keyRef.current, p, foil, label: out.label, image: printingImage(p.id, p.face, "small"), price: out.price ?? null, count: 1, undos: out.undo ? [out.undo] : [], checking, unsure: opts.unsure };
     setTray([row, ...list.filter((a) => a !== had)]);
+    return { key: row.key, undo: out.undo ?? null };
+  }, []);
+
+  /** Takes one specific copy (by its undo) out of a tray row; true when it's out. */
+  const takeOut = useCallback(async (key: number, undo: (() => Promise<string | null>) | null) => {
+    if (!undo) return false;
+    const failed = await undo();
+    if (failed) {
+      setNote(failed);
+      return false;
+    }
+    const list = addedRef.current;
+    const cur = list.find((a) => a.key === key);
+    if (cur) setTray(cur.count <= 1 ? list.filter((a) => a !== cur) : list.map((a) => (a === cur ? { ...a, count: a.count - 1, undos: a.undos.filter((u) => u !== undo) } : a)));
     return true;
   }, []);
+
+  const updateRow = useCallback((key: number, change: (a: Added) => Added) => setTray(addedRef.current.map((a) => (a.key === key ? change(a) : a))), []);
+
+  // Printing checks still running in the background (Done waits for them).
+  const pendingRef = useRef(new Set<Promise<void>>());
+  const [pending, setPending] = useState(0);
+
+  /** The card is in with the picture's guess; check the printing in the background and swap it when the frames show
+   * another printing of that art. Not sure: the row gets a yellow "!". Scanning goes on meanwhile. */
+  const checkInBackground = useCallback(
+    (guess: ScannedPrinting, foil: boolean, added: { key: number; undo: (() => Promise<string | null>) | null }, frames: { fid: number; flat: Float32Array }[], cands: CatalogPrinting[]) => {
+      const job = (async () => {
+        try {
+          const answer = await runPrintingStep(frames, cands);
+          if ("error" in answer) throw new Error(answer.error);
+          const pick = toScanned(cands[answer.pick.best]);
+          const unsure = answer.pick.margin < UNSURE_MARGIN ? cands.map(toScanned) : undefined;
+          updateRow(added.key, (a) => ({ ...a, checking: Math.max(0, a.checking - 1) }));
+          const other = pick.id !== guess.id || pick.face !== guess.face;
+          if (other && (await takeOut(added.key, added.undo))) {
+            // the frames show another printing: this copy moves to it
+            await addOne(pick, foil, { quiet: true, unsure });
+          } else if (unsure || other) {
+            // not sure, or it couldn't be swapped: leave it for the person to check
+            updateRow(added.key, (a) => ({ ...a, unsure: cands.map(toScanned) }));
+          }
+        } catch {
+          // keep the picture's guess, marked to check by hand
+          updateRow(added.key, (a) => ({ ...a, checking: Math.max(0, a.checking - 1), unsure: a.unsure ?? cands.map(toScanned) }));
+        }
+      })();
+      pendingRef.current.add(job);
+      setPending(pendingRef.current.size);
+      void job.finally(() => {
+        pendingRef.current.delete(job);
+        setPending(pendingRef.current.size);
+      });
+    },
+    [addOne, takeOut, updateRow],
+  );
+
+  const [fixing, setFixing] = useState<number | null>(null);
+  /** The person picked the printing for a row marked "!": every copy in that row moves to it. */
+  const fixPrinting = async (row: Added, to: ScannedPrinting) => {
+    setFixing(null);
+    if (to.id === row.p.id && to.face === row.p.face) return updateRow(row.key, (a) => ({ ...a, unsure: undefined }));
+    for (const undo of [...row.undos].reverse()) {
+      if (!(await takeOut(row.key, undo))) return;
+      await addOne(to, row.foil, { quiet: true });
+    }
+  };
 
   /** Takes one copy of a tray row back out. */
   const minusOne = async (row: Added) => {
@@ -314,16 +374,27 @@ export function CardScanner({
         break;
       }
       setPhase("adding");
-      setLive(`Found ${printingAt(scanner.catalog, v.hits[0].rows[0]).name}. Checking the printing…`);
-      const pick = await settlePrinting(scanner.catalog, v, shotsRef.current);
-      await addOne(toScanned(pick));
+      const guess = toScanned(printingAt(scanner.catalog, v.hits[0].rows[0]));
+      const cands = leadingCandidates(scanner.catalog, v);
+      // the frames the printing check needs, copied now (the next card's frames replace them)
+      let frames: { fid: number; flat: Float32Array }[] = [];
+      if (cands.length > 1) {
+        try {
+          frames = shotsRef.current.slice(-PRINTING_FRAMES).map((s) => ({ fid: s.fid, flat: (s.flat ??= flattenGray(s.bitmap, s.w, s.h, s.corners)) }));
+        } catch {
+          frames = [];
+        }
+      }
+      const foilNow = foilRef.current;
+      const added = await addOne(guess, foilNow, { checking: frames.length > 0, unsure: cands.length > 1 && !frames.length ? cands.map(toScanned) : undefined });
+      if (added && frames.length) checkInBackground(guess, foilNow, added, frames, cands);
       if (streamRef.current && !pausedRef.current) startScanning();
       else setPhase("scanning");
       break;
     }
     // startScanning is defined below and only reads refs and setters.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [resetCard, addOne]);
+  }, [resetCard, addOne, checkInBackground]);
 
   const startScanning = useCallback(
     () => {
@@ -395,8 +466,13 @@ export function CardScanner({
     setLightNote(ok ? null : "This device doesn't let web pages use its light. A lamp over the table works too.");
   };
 
-  const close = () => {
+  const [closing, setClosing] = useState(false);
+  const close = async () => {
     stopCamera();
+    if (pendingRef.current.size) {
+      setClosing(true);
+      await Promise.allSettled([...pendingRef.current]);
+    }
     onClose();
   };
 
@@ -425,6 +501,7 @@ export function CardScanner({
   const count = added.reduce((n, a) => n + a.count, 0);
   const total = added.reduce((n, a) => n + (a.price ?? 0) * a.count, 0);
   const latest = added[0];
+  const unsureCount = added.filter((a) => a.unsure).length;
 
   return (
     <div role="dialog" aria-modal="true" aria-label={title} className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-background">
@@ -433,8 +510,8 @@ export function CardScanner({
           <p className="eyebrow">Card scanner · beta</p>
           <h2 className="display truncate text-lg">{title}</h2>
         </div>
-        <button type="button" className="btn btn-gold min-h-11 shrink-0 px-4" onClick={close}>
-          Done{count ? ` · ${count} added` : ""}
+        <button type="button" className="btn btn-gold min-h-11 shrink-0 px-4" disabled={closing} onClick={() => void close()}>
+          {closing ? `Checking ${pending} printing${pending === 1 ? "" : "s"}…` : `Done${count ? ` · ${count} added` : ""}`}
         </button>
       </div>
 
@@ -542,7 +619,15 @@ export function CardScanner({
           {trayOpen && (
             <ul className="mx-auto max-h-[45vh] w-full max-w-2xl divide-y divide-white/10 overflow-y-auto px-4">
               {added.map((a) => (
-                <TrayRow key={a.key} row={a} onPlus={() => void addOne(a.p, a.foil)} onMinus={() => void minusOne(a)} />
+                <TrayRow
+                  key={a.key}
+                  row={a}
+                  onPlus={() => void addOne(a.p, a.foil)}
+                  onMinus={() => void minusOne(a)}
+                  fixing={fixing === a.key}
+                  onFix={() => setFixing(fixing === a.key ? null : a.key)}
+                  onPick={(p) => void fixPrinting(a, p)}
+                />
               ))}
             </ul>
           )}
@@ -550,12 +635,21 @@ export function CardScanner({
             <button type="button" aria-expanded={trayOpen} className="flex min-h-11 w-full items-center justify-between text-sm" onClick={() => setTrayOpen((o) => !o)}>
               <span className="eyebrow">{trayOpen ? "▾ Hide scanned cards" : "▴ Scanned cards"}</span>
               <span className="opacity-85">
+                {unsureCount > 0 && <span className="mr-2 font-semibold text-amber-300">! {unsureCount} to check</span>}
                 {count} {count === 1 ? "card" : "cards"} · {money(total)}
               </span>
             </button>
             {!trayOpen && (
               <ul>
-                <TrayRow row={latest} onPlus={() => void addOne(latest.p, latest.foil)} onMinus={() => void minusOne(latest)} big />
+                <TrayRow
+                  row={latest}
+                  onPlus={() => void addOne(latest.p, latest.foil)}
+                  onMinus={() => void minusOne(latest)}
+                  big
+                  fixing={fixing === latest.key}
+                  onFix={() => setFixing(fixing === latest.key ? null : latest.key)}
+                  onPick={(p) => void fixPrinting(latest, p)}
+                />
               </ul>
             )}
           </div>
@@ -565,32 +659,75 @@ export function CardScanner({
   );
 }
 
-function TrayRow({ row, onPlus, onMinus, big }: { row: Added; onPlus: () => void; onMinus: () => void; big?: boolean }) {
+function TrayRow({
+  row,
+  onPlus,
+  onMinus,
+  big,
+  fixing,
+  onFix,
+  onPick,
+}: {
+  row: Added;
+  onPlus: () => void;
+  onMinus: () => void;
+  big?: boolean;
+  fixing: boolean;
+  onFix: () => void;
+  onPick: (p: ScannedPrinting) => void;
+}) {
   return (
-    <li className={`flex items-center gap-3 py-2 text-sm ${big ? "pb-3" : ""}`}>
-      <img src={row.image} alt="" className={`${big ? "h-20 w-14" : "h-14 w-10"} shrink-0 rounded object-cover`} loading="lazy" />
-      <span className="min-w-0 flex-1">
-        <span className="block">{row.label}</span>
-        <span className="opacity-75">{row.price == null ? "No price" : `${money(row.price)} each`}</span>
-      </span>
-      <span className="flex shrink-0 items-center gap-1">
-        <button type="button" aria-label={`One less ${row.p.name}`} disabled={!row.undos.length} className="btn min-h-11 min-w-11 px-0" onClick={onMinus}>
-          −
-        </button>
-        <span className="w-7 text-center font-semibold">{row.count}</span>
-        <button type="button" aria-label={`One more ${row.p.name}`} className="btn min-h-11 min-w-11 px-0" onClick={onPlus}>
-          +
-        </button>
-      </span>
+    <li className={`py-2 text-sm ${big ? "pb-3" : ""}`}>
+      <div className="flex items-center gap-3">
+        <img src={row.image} alt="" className={`${big ? "h-20 w-14" : "h-14 w-10"} shrink-0 rounded object-cover`} loading="lazy" />
+        <span className="min-w-0 flex-1">
+          <span className="block">{row.label}</span>
+          <span className="opacity-75">
+            {row.price == null ? "No price" : `${money(row.price)} each`}
+            {row.checking > 0 && " · checking the printing…"}
+          </span>
+        </span>
+        {row.unsure && (
+          <button
+            type="button"
+            aria-label={`Not sure of the printing of ${row.p.name}: pick it`}
+            aria-expanded={fixing}
+            className="btn min-h-11 min-w-11 shrink-0 px-0 text-lg font-bold text-amber-300"
+            onClick={onFix}
+          >
+            !
+          </button>
+        )}
+        <span className="flex shrink-0 items-center gap-1">
+          <button type="button" aria-label={`One less ${row.p.name}`} disabled={!row.undos.length} className="btn min-h-11 min-w-11 px-0" onClick={onMinus}>
+            −
+          </button>
+          <span className="w-7 text-center font-semibold">{row.count}</span>
+          <button type="button" aria-label={`One more ${row.p.name}`} className="btn min-h-11 min-w-11 px-0" onClick={onPlus}>
+            +
+          </button>
+        </span>
+      </div>
+      {fixing && row.unsure && (
+        <div className="mt-2">
+          <p className="text-xs text-amber-300">Not sure which printing this is. Tap the one you have{row.count > 1 ? ` (moves all ${row.count})` : ""}.</p>
+          <Tiles rows={row.unsure} onPick={onPick} current={row.p} />
+        </div>
+      )}
     </li>
   );
 }
 
-function Tiles({ rows, onPick }: { rows: ScannedPrinting[]; onPick: (p: ScannedPrinting) => void }) {
+function Tiles({ rows, onPick, current }: { rows: ScannedPrinting[]; onPick: (p: ScannedPrinting) => void; current?: ScannedPrinting }) {
   return (
     <div className="mt-1 grid grid-cols-3 gap-2 sm:grid-cols-6">
       {rows.map((p) => (
-        <button key={`${p.id}-${p.face}`} type="button" className="rounded-md p-1 text-left text-xs hover:bg-white/5" onClick={() => onPick(p)}>
+        <button
+          key={`${p.id}-${p.face}`}
+          type="button"
+          className={`rounded-md p-1 text-left text-xs hover:bg-white/5 ${current && current.id === p.id && current.face === p.face ? "ring-2 ring-[var(--color-gold,#d4a64a)]" : ""}`}
+          onClick={() => onPick(p)}
+        >
           <img src={printingImage(p.id, p.face, "small")} alt={p.name} className="w-full rounded" loading="lazy" />
           <span className="block truncate">{p.name}</span>
           <span className="opacity-70">
