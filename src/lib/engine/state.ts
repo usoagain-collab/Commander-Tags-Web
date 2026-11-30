@@ -154,6 +154,13 @@ export function placeObject(s0: GameState, ev: GameEvent[], id: ObjectId, to: Zo
 export function setTapped(s: GameState, ev: GameEvent[], id: ObjectId, tapped: boolean): GameState {
   const o = obj(s, id);
   if (o.status.tapped === tapped) return s;
+  // 122.1d (engine 0.21.0): a permanent with a stun counter that would become untapped loses a stun counter instead
+  const stun = o.counters.stun ?? 0;
+  if (!tapped && o.zone === "battlefield" && stun > 0) {
+    const counters = Object.fromEntries(Object.entries({ ...o.counters, stun: stun - 1 }).filter(([k, n]) => k !== "stun" || n > 0)) as typeof o.counters;
+    ev.push({ type: "counters", object: id, kind: "stun", amount: -1, total: stun - 1 });
+    return setObj(s, { ...o, counters });
+  }
   ev.push({ type: tapped ? "tap" : "untap", object: id });
   return setObj(s, { ...o, status: { ...o.status, tapped } });
 }

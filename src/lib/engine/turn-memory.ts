@@ -3,6 +3,7 @@
 // `flushTriggers` reads them (each event once), so a condition or number read after an event sees it.
 // `startTurn` resets `turnMemory`, so all of it lasts until the turn ends.
 
+import { chars } from "./chars";
 import { pmapGet } from "./pmap";
 import { maybeObj } from "./state";
 import type { GameEvent, GameState, ObjectId, Seat, TurnMemory } from "./types";
@@ -32,7 +33,11 @@ export function noteTurnEvents(s: GameState, fresh: GameEvent[]): GameState {
         break;
       }
       case "zoneChange": {
-        if (e.to === "battlefield") m = { ...m, entered: [...(m.entered ?? []), e.newId] };
+        if (e.to === "battlefield") {
+          m = { ...m, entered: [...(m.entered ?? []), e.newId] };
+          const land = landController(s, e.newId);
+          if (land !== null) m = { ...m, landsEntered: add(m.landsEntered, land, 1) };
+        }
         // 700.4: "dies" = put into a graveyard from the battlefield
         if (e.from === "battlefield" && e.to === "graveyard") {
           const c = pmapGet(s.lki, e.oldId);
@@ -44,11 +49,20 @@ export function noteTurnEvents(s: GameState, fresh: GameEvent[]): GameState {
       case "tokenCreated": {
         const o = maybeObj(s, e.object);
         if (o) m = { ...m, tokensCreated: add(m.tokensCreated, o.controller, 1), entered: [...(m.entered ?? []), e.object] };
+        const land = landController(s, e.object);
+        if (land !== null) m = { ...m, landsEntered: add(m.landsEntered, land, 1) };
         break;
       }
     }
   }
   return m === s.turnMemory ? s : { ...s, turnMemory: m };
+}
+
+/** A land that entered: its controller (as it is now, or as it last was on the battlefield), else null. */
+function landController(s: GameState, id: ObjectId): Seat | null {
+  const here = maybeObj(s, id);
+  const c = here?.zone === "battlefield" ? chars(s, id) : pmapGet(s.lki, id);
+  return c?.types.includes("Land") ? c.controller : null;
 }
 
 /** 508.1: the creatures this player declared as attackers this turn. */

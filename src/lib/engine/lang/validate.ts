@@ -384,7 +384,7 @@ class Checker {
     }
     if (v.sorceryTimingOnly !== undefined && !["you", "opponents", "each"].includes(v.sorceryTimingOnly as string)) this.err(`${path}.sorceryTimingOnly`, 'sorceryTimingOnly is "you", "opponents" or "each"');
     if (v.additionalLandsFor !== undefined && (v.additionalLands === undefined || !["you", "opponents", "each"].includes(v.additionalLandsFor as string))) this.err(`${path}.additionalLandsFor`, 'additionalLandsFor ("you", "opponents" or "each") goes with additionalLands');
-    for (const k of ["cantLose", "cantWin", "lifeCantChange"]) if (v[k] !== undefined && !["you", "opponents", "each"].includes(v[k] as string)) this.err(`${path}.${k}`, `${k} is "you", "opponents" or "each"`);
+    for (const k of ["cantLose", "cantWin", "lifeCantChange", "lifeFloor"]) if (v[k] !== undefined && !["you", "opponents", "each"].includes(v[k] as string)) this.err(`${path}.${k}`, `${k} is "you", "opponents" or "each"`);
     // 402.2 (engine 0.15.0): { players, set?, add? }
     if (v.maxHandSize !== undefined) {
       const m = v.maxHandSize;
@@ -686,6 +686,16 @@ class Checker {
       inner.add(as);
     }
     this.fields(p, args, def.fields, inner, name);
+    // engine 0.21.0: forEach collect { "<variable bound in do>": "<new variable>" }, readable after the forEach
+    if (def.name === "forEach" && args.collect !== undefined) {
+      const collect = isObj(args.collect) ? args.collect : null;
+      if (!collect) this.err(`${p}.collect`, 'collect is { "<variable bound in do>": "<new variable>" }');
+      for (const [from, into] of Object.entries(collect ?? {})) {
+        if (!inner.has(from)) this.err(`${p}.collect.${from}`, `$${from} isn't bound in do`);
+        if (typeof into !== "string" || !NAME.test(into)) this.err(`${p}.collect`, "collect names a new variable (without the $)");
+        else scope.add(into);
+      }
+    }
     if (def.oneOf && !def.oneOf.some((k) => k in (args as JsonObject))) this.err(p, `${name} needs one of: ${def.oneOf.join(", ")}`);
     if (def.name === "continuous") this.continuous(p, args, scope);
     if (def.name === "ruleEffect") this.ruleEffect(p, args, scope);
@@ -917,7 +927,7 @@ class Checker {
       if (!this.ref(path, v, scope)) this.err(path, `"${v}" is not a condition`);
       return;
     }
-    if (!isObj(v) || Object.keys(v).length !== 1) return this.err(path, "a condition has one operation (compare, exists, doneThisTurn, zoneOf, castWith, castFrom, chosenOption, isTurnOf, combatPhaseOf, samePlayer, attacked, cityBlessing, firstCombatPhase, and, or, not, anyPlayer, eachPlayer)");
+    if (!isObj(v) || Object.keys(v).length !== 1) return this.err(path, "a condition has one operation (compare, exists, doneThisTurn, zoneOf, castWith, castFrom, chosenOption, isTurnOf, combatPhaseOf, samePlayer, attacked, cityBlessing, firstCombatPhase, controlSinceUpkeep, and, or, not, anyPlayer, eachPlayer)");
     const [k] = Object.keys(v);
     const arg = v[k];
     switch (k) {
@@ -961,6 +971,8 @@ class Checker {
       case "cityBlessing": // 702.131: "if you have the city's blessing"
       case "attacked": // 508.1: "if you attacked this turn" (raid)
         return this.player(`${path}.attacked`, arg, scope);
+      case "controlSinceUpkeep": // 702.30a (engine 0.21.0): echo's "came under your control since your last upkeep"
+        return this.objects(`${path}.controlSinceUpkeep`, arg, scope);
       case "firstCombatPhase": // 505.1, 506.1: "if it's the first combat phase of the turn"
         if (typeof arg !== "boolean") this.err(`${path}.firstCombatPhase`, "firstCombatPhase is true or false");
         return;
@@ -1016,6 +1028,8 @@ class Checker {
         case "manaValue":
         case "power":
         case "toughness":
+        case "cardsDrawnThisTurn": // engine 0.21.0, players only (121.2)
+        case "landsEnteredThisTurn": // engine 0.21.0, players only
         case "targetCount": // 115.9a: how many targets a spell or ability on the stack has
           if (isObj(x) && ("even" in x || "odd" in x)) {
             // engine 0.15.0: { even: true } or { odd: true }

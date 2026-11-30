@@ -187,6 +187,8 @@ export function canBlock(s: GameState, blocker: ObjectId, attacker: ObjectId): b
   const b = chars(s, blocker);
   const has = (k: string) => b.keywords.some((x) => x.keyword === k);
   if (a.keywords.some((x) => x.keyword === "flying") && !has("flying") && !has("reach")) return false;
+  // 702.147a (engine 0.21.0): decayed: "This creature can't block."
+  if (has("decayed")) return false;
   if (protectedFrom(a.keywords, b.colors, { s, id: blocker, holder: a.controller })) return false;
   // engine 0.15.0: evasion keywords. 702.36b fear: only artifact and/or black creatures block it; 702.13b
   // intimidate: only artifact creatures and creatures that share a color with it; 702.28b, 702.28c shadow: only

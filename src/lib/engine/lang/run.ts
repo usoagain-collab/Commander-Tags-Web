@@ -13,7 +13,7 @@ import { copiableValues } from "../layers";
 import { pmapGet, pmapSet } from "../pmap";
 import { planAutoPay, parseCost, payFromPool, addToPool, bundleOf, COLORS, type PayStep } from "../mana";
 import { eliminate } from "../players";
-import { cantLose, cantWin, lifeLocked, manaMultiplier } from "../restrictions";
+import { cantLose, cantWin, lifeFloor, lifeLocked, manaMultiplier } from "../restrictions";
 import { nextFloat, nextInt, shuffled } from "../rng";
 import { ceaseToExist, freshStatus, maybeObj, nextDecisionId, obj, setObj, setSeat, setTapped } from "../state";
 import { addRestricted } from "../spend";
@@ -422,8 +422,11 @@ function dealDamageNow(s0: GameState, ev: GameEvent[], source: ObjectId, to: Ref
     if (src?.keywords.some((k) => k.keyword === "infect")) s = putCounters(s, ev, to, "poison", amount);
     else if (!lifeLocked(s, to.p)) {
       // 119.3a: damage makes its player lose that much life (not while their life total can't change, 119.10)
-      s = setSeat(s, to.p, { life: s.seats[to.p].life - amount });
-      ev.push({ type: "lifeLoss", seat: to.p, amount });
+      const before = s.seats[to.p].life;
+      // engine 0.21.0 (Angel's Grace): damage that would take the life total below 1 takes it to 1 instead
+      const after = before - amount < 1 && lifeFloor(s, to.p) ? 1 : before - amount;
+      s = setSeat(s, to.p, { life: after });
+      if (before - after > 0) ev.push({ type: "lifeLoss", seat: to.p, amount: before - after });
     }
     // 702.164c: a player dealt combat damage by a creature with toxic N also gets N poison counters (toxic adds up)
     const toxic = opts.combat ? (src?.keywords ?? []).reduce((n, k) => n + (k.keyword === "toxic" ? Number((k as { amount?: number }).amount ?? 0) : 0), 0) : 0;
@@ -622,6 +625,12 @@ function payUnless(s0: GameState, ev: GameEvent[], ctx: EvalCtx, a: A, seat: Sea
   return { s: paid, push: steps as unknown as Step[], bind: { ...bindAs(a, true), [payer]: [{ p: seat }] } };
 }
 
+/** engine 0.21.0: a cost paid n times: a mana string repeated ("{1}" x 3 = "{1}{1}{1}"), anything else listed n times. */
+function repeatCost(cost: Json, n: number): Json {
+  if (typeof cost === "string" && cost !== "tap" && !cost.includes("{T}")) return cost.repeat(n);
+  return Array.from({ length: n }, () => cost).flat() as Json;
+}
+
 /** engine 0.16.0: the key that "do this only once each turn" is kept under: the resolving ability's source. */
 function onceKey(s: GameState): string | null {
   const r = s.resolving;
@@ -664,8 +673,12 @@ const HANDLERS: Record<string, Handler> = {
     const seat = seatOf(s, ctx, a.player);
     if (seat === null) return { s };
     const n = numberOf(s, ctx, a.amount);
+    const from = ev.length;
     for (let i = 0; i < n; i++) s = drawCard(s, ev, seat);
-    return { s };
+    if (a.as === undefined) return { s };
+    // engine 0.21.0: `as` binds the cards actually drawn (a replaced draw or an empty library draws none)
+    const drawn = ev.slice(from).flatMap((e) => (e.type === "draw" && e.seat === seat ? [{ o: e.object }] : []));
+    return { s, bind: { [a.as]: drawn } };
   },
 
   discard(s, ev, ctx, a, answer, data) {
@@ -1237,7 +1250,9 @@ const HANDLERS: Record<string, Handler> = {
 
   unless(s0, ev, ctx, a0, answer, data) {
     // engine 0.17.0: payGeneric: "unless that player pays {X}" with X a number worked out now (Esper Sentinel)
-    const a = a0.payGeneric !== undefined ? { ...a0, pay: `{${Math.max(0, numberOf(s0, ctx, a0.payGeneric))}}` } : a0;
+    const a1 = a0.payGeneric !== undefined ? { ...a0, pay: `{${Math.max(0, numberOf(s0, ctx, a0.payGeneric))}}` } : a0;
+    // engine 0.21.0: "pay [cost] for each age counter on it" (702.24a): the cost repeated that many times
+    const a = a1.times !== undefined ? { ...a1, pay: repeatCost(a1.pay, Math.max(0, numberOf(s0, ctx, a1.times))) } : a1;
     const seat = seatOf(s0, ctx, a.player);
     if (seat === null) return { s: s0, push: a.then };
     // engine 0.16.0: "unless that player sacrifices a nonland permanent or discards a card": they choose one of the
@@ -1372,8 +1387,19 @@ const HANDLERS: Record<string, Handler> = {
     const as = a.as ?? "each";
     const items: Ref[] = a.player !== undefined ? seatsOf(s, ctx, a.player).map((p) => ({ p })) : a.select !== undefined ? selectAll(s, ctx, a.select) : refsOf(s, ctx, a.over);
     const push: Step[] = [];
-    for (const it of items) push.push({ __bind: { [as]: [it] } } as unknown as Step, ...(a.do as Step[]));
-    return { s, push };
+    // engine 0.21.0: collect { var: into } gathers each pass's var into `into`; a var that is true adds the pass's item
+    const collect = (a.collect ?? {}) as Record<string, string>;
+    const bind: Record<string, Val> = {};
+    const reset: Record<string, Val> = {};
+    for (const [from, into] of Object.entries(collect)) {
+      bind[into] = [];
+      reset[from] = [];
+    }
+    for (const it of items) {
+      push.push({ __bind: { ...reset, [as]: [it] } } as unknown as Step, ...(a.do as Step[]));
+      if (Object.keys(collect).length) push.push({ __forEachCollect: { collect, item: it } } as unknown as Step);
+    }
+    return { s, bind, push };
   },
 };
 
@@ -1398,6 +1424,16 @@ HANDLERS.__repeatNext = (s, ev, ctx, a) => {
   return { s, bind, push: [...(a.do as Step[]), { __repeatNext: { ...a, left: a.left - 1 } } as unknown as Step] };
 };
 BLOCK_BY_NAME.__repeatNext = { name: "__repeatNext", group: "structure", rule: "608.2c", runs: "now", core: false, fields: {} };
+
+HANDLERS.__forEachCollect = (s, ev, ctx, a) => {
+  const bind: Record<string, Val> = {};
+  for (const [from, into] of Object.entries(a.collect as Record<string, string>)) {
+    const v = ctx.vars[from];
+    bind[into] = [...valRefs(ctx.vars[into]), ...(v === true ? [a.item as Ref] : valRefs(v))];
+  }
+  return { s, bind };
+};
+BLOCK_BY_NAME.__forEachCollect = { name: "__forEachCollect", group: "structure", rule: "608.2c", runs: "now", core: false, fields: {} };
 
 // forEach binds its variable with an internal step; it never appears in scripts (the schema refuses it).
 HANDLERS.__bind = (s, ev, ctx, a) => ({ s, bind: a as Record<string, Val> });
