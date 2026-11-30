@@ -141,8 +141,8 @@ export function emptyPools(s0: GameState, ev: GameEvent[]): GameState {
   let s = s0;
   for (const seat of s.seatOrder) {
     const pool = s.seats[seat].pool;
-    if (Object.values(pool).some((n) => n > 0)) {
-      s = setSeat(s, seat, { pool: emptyPool() });
+    if (Object.values(pool).some((n) => n > 0) || s.seats[seat].restrictedMana?.length) {
+      s = setSeat(s, seat, { pool: emptyPool(), ...(s.seats[seat].restrictedMana ? { restrictedMana: [] } : {}) });
       ev.push({ type: "manaEmptied", seat });
     }
   }

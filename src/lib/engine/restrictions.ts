@@ -9,6 +9,9 @@
 //   cantAttackOrBlock: <objects>          both of the above
 //   cantBeBlocked: <objects>              509.1b: no creature can block these
 //   doesntUntap: <objects>                502.3: these don't untap during their controller's untap step
+//   mustAttack: <objects>                 508.1d: these creatures attack each combat if able
+//   goaded: <objects>                     701.15b: these attack each combat if able, and attack a player other than
+//                                         the rule's controller (the goading player) if able
 //   noMaxHandSize: <players>              402.2, 514.1: these players don't discard in cleanup
 //
 // <objects> is any object reference ("self", { attachedTo: "self" }, { select }); a resolved effect stores
@@ -51,6 +54,26 @@ export function restricted(s: GameState, key: RestrictionKey, id: ObjectId): boo
   const keys: string[] = key === "cantAttack" || key === "cantBlock" ? [key, "cantAttackOrBlock"] : [key];
   if (!keys.some((k) => anyRule(s, k))) return false;
   return rulesInForce(s).some((r) => keys.some((k) => r.rule[k] !== undefined && (k !== "cantBlock" || r.rule.blocking === undefined) && ruleObjects(s, r, r.rule[k]).includes(id)));
+}
+
+/**
+ * 508.1d, 701.15b: the attack requirements on the active player's creatures that could attack: each must attack
+ * if able, and a goaded one must avoid its goaders' seats (and their planeswalkers) when another target is open.
+ */
+export function attackRequirements(s: GameState, candidates: ObjectId[]): Map<ObjectId, Seat[]> {
+  const out = new Map<ObjectId, Seat[]>();
+  if (!anyRule(s, "mustAttack") && !anyRule(s, "goaded")) return out;
+  for (const r of rulesInForce(s)) {
+    for (const k of ["mustAttack", "goaded"] as const) {
+      if (r.rule[k] === undefined) continue;
+      for (const id of ruleObjects(s, r, r.rule[k])) {
+        if (!candidates.includes(id)) continue;
+        const avoid = out.get(id) ?? [];
+        out.set(id, k === "goaded" && !avoid.includes(r.controller) ? [...avoid, r.controller] : avoid);
+      }
+    }
+  }
+  return out;
 }
 
 /** 509.1b: may `blocker` block `attacker`, as far as rule effects go? ("can't block", "can't be blocked", Champion of Lambholt) */

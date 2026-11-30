@@ -18,7 +18,8 @@ import { topOfLibrary } from "./eval";
 export type CardTests = { card: string; tests: Scenario[] };
 export type Scenario = { name: string; pending?: string; setup: Setup; do?: Move[]; expect?: Check[] };
 // chosenType / chosenColor: a permanent already on the battlefield with "the chosen creature type" or color set (607.2d); commander: a commander (903.3)
-type Entry = string | { card: string; tapped?: boolean; sick?: boolean; counters?: Record<string, number>; face?: number; attachedTo?: string; onAdventure?: boolean; chosenType?: string; chosenColor?: Color; commander?: boolean };
+// token: a token already on the battlefield (111.1; "Treasure" alone is a card with the Treasure's text, so it doesn't cease to exist)
+type Entry = string | { card: string; token?: boolean; tapped?: boolean; sick?: boolean; counters?: Record<string, number>; face?: number; attachedTo?: string; onAdventure?: boolean; chosenType?: string; chosenColor?: Color; commander?: boolean };
 type SeatSetup = { hand?: Entry[]; battlefield?: Entry[]; command?: Entry[]; graveyard?: Entry[]; exile?: Entry[]; library?: Entry[]; life?: number };
 type Setup = { seats: SeatSetup[]; active?: Seat; seed?: number };
 type Move = Record<string, any>;
@@ -103,6 +104,7 @@ function build(pool: CardPool, setup: Setup): GameState {
       s = setObj(s, {
         ...o,
         summoningSick: !!opts.sick && x.z === "battlefield",
+        ...(opts.token && x.z === "battlefield" ? { isToken: true } : {}),
         counters: { ...o.counters, ...(opts.counters ?? {}) },
         ...(opts.face ? { status: { ...o.status, transformed: o.def.layout === "transform" } } : {}),
         ...(opts.chosenType || opts.chosenColor ? { chosen: { ...(opts.chosenType ? { creatureType: opts.chosenType } : {}), ...(opts.chosenColor ? { color: opts.chosenColor } : {}) } } : {}),
@@ -374,7 +376,9 @@ function check(s: GameState, events: GameEvent[], checks: Check[], where: string
       const o = one(c, c.counters);
       if (o && (o.counters[c.kind] ?? 0) !== c.is) fail(c, `${o.counters[c.kind] ?? 0} ${c.kind} counters`);
     } else if (c.pool !== undefined) {
-      const p = s.seats[c.seat ?? 0].pool;
+      // the pool plus mana with a spending restriction (106.6), which is in the pool too as far as a player sees
+      const p = { ...s.seats[c.seat ?? 0].pool };
+      for (const r of s.seats[c.seat ?? 0].restrictedMana ?? []) p[r.mana]++;
       for (const [k, v] of Object.entries(c.pool)) if (p[k as keyof typeof p] !== v) fail(c, `pool is ${JSON.stringify(p)}`);
     } else if (c.decision !== undefined) {
       const d = s.pendingDecision;

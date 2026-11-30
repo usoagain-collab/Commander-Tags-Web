@@ -2,7 +2,7 @@
 // duration runs out (514.2, "until your next turn"), when a player leaves (800.4a), or when they're used up.
 // The layer system (layers.ts) reads them from `state.effects`.
 
-import { affectedNow, copiableValues, partsOf } from "./layers";
+import { affectedNow, copiableValues, copyTarget, partsOf } from "./layers";
 import { pmapGet } from "./pmap";
 import { numberOf, objIds, refsOf, seatOf, seatsOf, type EvalCtx } from "./lang/eval";
 import type { Json, JsonObject } from "./lang/script-types";
@@ -40,8 +40,10 @@ export function frozenParts(s: GameState, ctx: EvalCtx, step: JsonObject): Effec
         return { ...p, arg: seatOf(s, ctx, p.arg === true ? "you" : p.arg) };
       case "copyOf": {
         // 707.2: the copiable values as the effect begins; the copy keeps them if the original changes or leaves.
-        const id = objIds(refsOf(s, ctx, p.arg))[0];
-        return { ...p, arg: (id === undefined ? null : copiableValues(s, id)) as Json };
+        const id = objIds(refsOf(s, ctx, copyTarget(p.arg)))[0];
+        const values = id === undefined ? null : copiableValues(s, id);
+        const except = p.arg && typeof p.arg === "object" && !Array.isArray(p.arg) ? (p.arg.except as JsonObject | undefined) : undefined;
+        return { ...p, arg: (values && except ? { ...values, except: freezeExcept(s, ctx, except) } : values) as Json };
       }
       case "gainAbility":
         // "protection from the color of your choice": the chosen color, fixed as the effect begins (611.2c)
@@ -50,6 +52,13 @@ export function frozenParts(s: GameState, ctx: EvalCtx, step: JsonObject): Effec
         return p;
     }
   });
+}
+
+/** 707.9: an "except" with its numbers worked out as the copy effect begins ("half that creature's power"). */
+export function freezeExcept(s: GameState, ctx: EvalCtx, x: JsonObject): JsonObject {
+  const out: JsonObject = { ...x };
+  for (const k of ["power", "toughness"]) if (x[k] !== undefined) out[k] = numberOf(s, ctx, x[k] as Json);
+  return out;
 }
 
 function fixChosenColors(ctx: EvalCtx, arg: Json): Json {

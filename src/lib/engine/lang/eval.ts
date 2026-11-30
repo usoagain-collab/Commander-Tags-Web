@@ -445,6 +445,12 @@ export function topOfLibrary(s: GameState, seat: Seat, n: number): ObjectId[] {
 export function seatOf(s: GameState, ctx: EvalCtx, expr: Json | undefined): Seat | null {
   if (expr === undefined || expr === "you") return ctx.controller;
   if (expr === "active") return s.turn.activeSeat;
+  if (expr === "defending") {
+    // 506.2: the player this object attacks, or the controller of the planeswalker it attacks
+    const t = s.combat?.attackers.find((a) => a.id === ctx.self)?.target;
+    if (!t) return null;
+    return "p" in t ? t.p : charsOf(s, t.o)?.controller ?? null;
+  }
   if (typeof expr === "string" && expr.startsWith("$")) {
     const refs = valRefs(ctx.vars[expr.slice(1)]);
     const r = refs[0];
@@ -539,6 +545,21 @@ export function numberOf(s: GameState, ctx: EvalCtx, expr: Json | undefined): nu
       const [a, ...rest] = (arg as Json[]).map((x) => numberOf(s, ctx, x));
       return rest.reduce((n, x) => n - x, a);
     }
+    case "manaSpent": {
+      // 601.2h: the mana spent to cast it, or only one type of it (adamant counts each color); a permanent keeps it (castInfo)
+      const of = arg && typeof arg === "object" && !Array.isArray(arg) && "of" in arg ? (arg as any).of : arg;
+      const color = arg && typeof arg === "object" && !Array.isArray(arg) && "of" in arg ? ((arg as any).color as ManaType | undefined) : undefined;
+      const r = refsOf(s, ctx, of).find(isObjRef);
+      const o = r ? maybeObj(s, r.o) ?? pmapGet(s.lastKnown, r.o) : undefined;
+      const spent = o?.castInfo?.spent ?? {};
+      // 702.119a converge: "the number of colors of mana spent"
+      if (arg && typeof arg === "object" && !Array.isArray(arg) && (arg as any).colors === true) return (["W", "U", "B", "R", "G"] as const).filter((k) => (spent[k] ?? 0) > 0).length;
+      return color ? spent[color] ?? 0 : Object.values(spent).reduce((n: number, v) => n + (v ?? 0), 0);
+    }
+    case "halfUp": // 107.1a: "half ..., rounded up"
+      return Math.ceil(numberOf(s, ctx, arg) / 2);
+    case "halfDown":
+      return Math.floor(numberOf(s, ctx, arg) / 2);
     case "min":
       return Math.min(...(arg as Json[]).map((x) => numberOf(s, ctx, x)));
     case "max":
@@ -566,6 +587,29 @@ export function numberOf(s: GameState, ctx: EvalCtx, expr: Json | undefined): nu
     case "spellsCast": {
       const seat = seatOf(s, ctx, arg);
       return seat === null ? 0 : s.turnMemory.spellsCast[seat] ?? 0;
+    }
+    case "cardsDrawn": {
+      // 121.2: cards this player has drawn this turn
+      const seat = seatOf(s, ctx, arg);
+      return seat === null ? 0 : s.turnMemory.cardsDrawn?.[seat] ?? 0;
+    }
+    case "castThisTurn": {
+      // spells cast this turn, as they were when cast (601.2i); "before" = cast earlier than that spell
+      let list = s.turnMemory.casts ?? [];
+      if (arg.before !== undefined) {
+        const ids = objIds(refsOf(s, ctx, arg.before));
+        const at = list.findIndex((c) => ids.includes(c.object));
+        list = at < 0 ? list : list.slice(0, at);
+      }
+      if (arg.by !== undefined && arg.by !== "anyone") {
+        const seat = seatOf(s, ctx, arg.by);
+        list = list.filter((c) => c.seat === seat);
+      } else if (arg.by === undefined) list = list.filter((c) => c.seat === ctx.controller);
+      const typed = (c: { types: string[] }, ts: Json) => (ts as string[]).some((t) => c.types.some((x) => x.toLowerCase() === t.toLowerCase()));
+      if (Array.isArray(arg.types)) list = list.filter((c) => typed(c, arg.types));
+      if (Array.isArray(arg.notTypes)) list = list.filter((c) => !typed(c, arg.notTypes));
+      if (Array.isArray(arg.colors)) list = list.filter((c) => (arg.colors as string[]).some((x) => (c.colors as string[]).includes(x)));
+      return arg.sum === "manaValue" ? list.reduce((n, c) => n + c.manaValue, 0) : list.length;
     }
     case "stormCount": // 702.40a: spells cast before this one this turn, by anyone
       return Math.max(0, Object.values(s.turnMemory.spellsCast).reduce((a, b) => a + b, 0) - 1);
@@ -622,6 +666,12 @@ export function test(s: GameState, ctx: EvalCtx, cond: Json | undefined): boolea
       return ctx.castWith.includes(arg);
     case "isTurnOf":
       return seatOf(s, ctx, arg) === s.turn.activeSeat;
+    case "samePlayer": {
+      // "an opponent other than defending player": two player references name the same player
+      const [a, b] = arg as Json[];
+      const x = seatOf(s, ctx, a);
+      return x !== null && x === seatOf(s, ctx, b);
+    }
     case "firstCombatPhase":
       // 505.1, 506.1: counted as each combat phase begins
       return ((s.turn.combats ?? 0) <= 1) === arg;
@@ -631,6 +681,13 @@ export function test(s: GameState, ctx: EvalCtx, cond: Json | undefined): boolea
       return (arg as Json[]).some((c) => test(s, ctx, c));
     case "not":
       return !test(s, ctx, arg);
+    case "anyPlayer":
+    case "eachPlayer": {
+      // "if an opponent controls more lands than you" (Land Tax): one player at a time, bound as `as`
+      const seats = seatsOf(s, ctx, arg.players ?? "opponents");
+      const one = (p: Seat) => test(s, { ...ctx, vars: { ...ctx.vars, [arg.as]: [{ p }] } }, arg.if);
+      return k === "anyPlayer" ? seats.some(one) : seats.every(one);
+    }
   }
   return false;
 }

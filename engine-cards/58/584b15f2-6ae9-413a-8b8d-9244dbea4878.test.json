@@ -1,0 +1,125 @@
+{
+  "card": "584b15f2-6ae9-413a-8b8d-9244dbea4878",
+  "name": "Unclaimed Territory",
+  "tests": [
+    {
+      "name": "taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Unclaimed Territory"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Unclaimed Territory",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Unclaimed Territory"
+        }
+      ]
+    },
+    {
+      "name": "chosen Bear: the colored mana casts a Bear spell",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Unclaimed Territory",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Unclaimed Territory"
+        },
+        {
+          "creatureType": "Bear"
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Unclaimed Territory"
+        }
+      ]
+    },
+    {
+      "name": "chosen Bear: the colored mana can't cast a non-Bear creature",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Unclaimed Territory",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Unclaimed Territory"
+        },
+        {
+          "creatureType": "Bear"
+        },
+        {
+          "mana": "Unclaimed Territory",
+          "ability": 1,
+          "color": "W"
+        },
+        {
+          "cast": "Savannah Lions"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "pool": {
+            "W": 1
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -544,6 +544,20 @@ export function destroyObject(s0: GameState, ev: GameEvent[], id: ObjectId, noRe
   return moveObject(s, ev, id, "graveyard");
 }
 
+/**
+ * 701.21a: a permanent's controller sacrifices it: it moves to its owner's graveyard (replacement effects
+ * can send it elsewhere, but it was still sacrificed). The `sacrificed` event follows the move, so
+ * "whenever you sacrifice a Treasure" triggers look back at it as it last was (603.10a).
+ */
+export function sacrificeObject(s0: GameState, ev: GameEvent[], id: ObjectId): [GameState, ObjectId] {
+  const o = maybeObj(s0, id);
+  if (!o || o.zone !== "battlefield") return [s0, id];
+  const seat = chars(s0, id).controller;
+  const [s, newId] = moveObject(s0, ev, id, "graveyard");
+  if (newId !== id || !maybeObj(s, id)) ev.push({ type: "sacrificed", seat, oldId: id, newId });
+  return [s, newId];
+}
+
 /** 121.1: a player draws a card (after replacement effects, which apply even with an empty library, 614.11). */
 export function drawCard(s0: GameState, ev: GameEvent[], seat: Seat): GameState {
   const [s1, p] = replaceEvent(s0, ev, { kind: "draw", seat });
@@ -553,8 +567,12 @@ export function drawCard(s0: GameState, ev: GameEvent[], seat: Seat): GameState 
   const top = lib[lib.length - 1];
   const card = obj(s1, top).cardId;
   const [s, newId] = moveObject(s1, ev, top, "hand");
-  if (maybeObj(s, newId)?.zone === "hand") ev.push({ type: "draw", seat, card, object: newId });
-  return s;
+  if (maybeObj(s, newId)?.zone !== "hand") return s;
+  // 121.2: count the draw, so "your second card each turn" can be matched
+  const drawn = s.turnMemory.cardsDrawn ?? {};
+  const nth = (drawn[seat] ?? 0) + 1;
+  ev.push({ type: "draw", seat, card, object: newId, nth });
+  return { ...s, turnMemory: { ...s.turnMemory, cardsDrawn: { ...drawn, [seat]: nth } } };
 }
 
 /** 119.3: a player gains life (after replacement effects). */

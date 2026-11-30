@@ -93,6 +93,17 @@ Printed facts (cost, types, P/T, colors) are NOT part of a script; the engine re
   - "You may choose new targets for the copy" is `chooseNewTargets: { object: "$c" }` after `copy: { object, as: "c" }`; "change the target of target spell with a single target" is the target selector `targetCount: 1` and `chooseNewTargets: { object: "$t", change: true, single: true }`; "change the target ... to this creature" is `to: "self"`. `copy` takes `controller` ("that player may copy this spell").
   - "When you do, ..." is `reflexive: { if: "$done", targets?, effect }` right after the step that binds `$done`.
 
+- **Sacrifice, restricted mana, X costs, copies, turn counts, attacks and costs (engine 0.11.0):**
+  - "Whenever you sacrifice a permanent" is `when: { event: "sacrificed", player: "you", object: <selector> }`.
+  - "Spend this mana only to cast creature spells" is `spend: { spells: { type: "creature" } }` on the mana ability (`abilities: <selector>` for "or activate abilities of creatures"; `chosenType: true` / `chosenColor: true` inside it; `uncounterable: true` for "that spell can't be countered"). Tests: tap it with `{ mana }`, then cast; a spell it can't pay for rolls back.
+  - "{X}, {T}: ..." works in activated abilities and loyalty `"-X"`; tests answer `{ x: N }`.
+  - "Create a token that's a copy of it, except it has haste" is `copy: { object, except: { abilities: [{ keyword: "haste" }] } }`; also `name`, `legendary: false`, `addTypes`, `addSubtypes`, `colors`, `power`, `toughness`. "Enter as a copy of a creature, except it's an Illusion" is `continuous: { affects: "self", do: { copyOf: { of: "$orig", except: { ... } } } }` in the enters replacement.
+  - "If no mana was spent to cast it" is `{ compare: [{ manaSpent: "$sp" }, "==", 0] }`; converge is `{ manaSpent: { of: "self", colors: true } }`; "half X, rounded up" is `{ halfUp: ... }`.
+  - "If an opponent controls more lands than you" is `if: { anyPlayer: { players: "opponents", as: "p", if: { compare: [...] } } }`; "each" is `eachPlayer`.
+  - "Whenever an opponent draws their second card each turn" is `when: { event: "draw", player: "opponent", nth: 2 }`; "casts their second spell each turn" is `{ event: "cast", by: "opponent", nth: 2 }`. "For each card you've drawn this turn" is `{ cardsDrawn: "you" }`; "for each other instant and sorcery spell you've cast before it this turn" is `{ castThisTurn: { types: ["instant", "sorcery"], before: "$sp" } }`.
+  - "Attacks each combat if able" is a static `ruleEffect: { mustAttack: "self" }` (or with `duration`). "Goad target creature" is `goad: "$t"`; "enchanted creature is goaded" is a static `ruleEffect: { goaded: { attachedTo: "self" } }`.
+  - "Tap an untapped creature you control" is the cost part `{ tapUntapped: { select: { type: "creature" }, count? } }`; "exile a blue card from your hand" is `{ exile: { select: { zone: "hand", owner: "you", kind: "card", color: "blue", other: true } } }`. Tests answer with `{ choose: [...] }`; too few rolls back (`castRolledBack`), it isn't refused.
+  - "Create two tokens that are tapped and attacking" is `createToken: { token, count: 2, tapped: true, attacking: true }`; `attacking: "$p"` attacks that player. `myriad` is a keyword.
 ## Naming missing blocks
 
 `missing` entries start with `needs: ` and name the smallest language feature that would unlock the card, so the
@@ -108,10 +119,9 @@ tally groups well. Reuse these names when they fit; make a new one only when non
 - `needs: player keywords` (hexproof for players, etc.)
 - `needs: saga chapters`
 - `needs: class levels`
-- `needs: copy a permanent as it enters with changes`
-- `needs: spells cast this turn count`
-- `needs: mana spent tracking` (adamant, "if mana from a Treasure was spent")
 - `needs: activated ability restriction` (can't be activated, split second)
+- `needs: whenever you attack trigger`
+- `needs: mana that changes what it is spent on` (Opal Palace, Path of Ancestry)
 
 When you finish, reply with: scripted N, manual M (each manual card with its missing names), and anything you
 weren't sure of.

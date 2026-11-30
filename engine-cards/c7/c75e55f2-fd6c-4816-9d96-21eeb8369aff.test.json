@@ -1,0 +1,336 @@
+{
+  "card": "c75e55f2-fd6c-4816-9d96-21eeb8369aff",
+  "name": "The Scarab God",
+  "tests": [
+    {
+      "name": "The Scarab God upkeep with two Zombie Thralls: the opponent loses 2 life and you scry 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Scarab God",
+              "Zombie Thrall",
+              "Zombie Thrall"
+            ],
+            "library": [
+              "Forest",
+              "Mountain",
+              "Plains"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "arrange"
+            }
+          ]
+        },
+        {
+          "arrange": {
+            "top": [
+              "Mountain"
+            ],
+            "bottom": [
+              "Forest"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "top": [
+            "Mountain",
+            "Plains"
+          ]
+        },
+        {
+          "bottom": "Forest"
+        },
+        {
+          "librarySize": 3
+        }
+      ]
+    },
+    {
+      "name": "The Scarab God upkeep with no Zombies (The Scarab God is a God): no life lost, no scry",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Scarab God",
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Forest",
+              "Mountain"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "top": [
+            "Forest",
+            "Mountain"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "The Scarab God {2}{U}{B}: exiles the opponent's Hill Giant card and makes a 4/4 black Zombie token copy of it (not a Giant, not red)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Scarab God",
+              "Island",
+              "Island",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Scarab God",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 6
+        },
+        {
+          "chars": "Hill Giant@0",
+          "power": 4,
+          "toughness": 4,
+          "colors": [
+            "B"
+          ],
+          "subtypes": [
+            "Zombie"
+          ],
+          "notSubtypes": [
+            "Giant"
+          ],
+          "controller": 0
+        }
+      ]
+    },
+    {
+      "name": "The Scarab God's ability targets only creature cards in graveyards: Grizzly Bears in your graveyard yes, Forest no",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Scarab God",
+              "Island",
+              "Island",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Forest"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Scarab God",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ],
+          "notChoices": [
+            "Forest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Scarab God dies to Wrath of God: it returns to its owner's hand at the beginning of the next end step",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Wrath of God"
+            ],
+            "battlefield": [
+              "The Scarab God",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Wrath of God"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "The Scarab God"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "The Scarab God"
+              ]
+            },
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "The Scarab God"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "The Scarab God"
+          ],
+          "has": [
+            "Wrath of God"
+          ]
+        }
+      ]
+    }
+  ]
+}

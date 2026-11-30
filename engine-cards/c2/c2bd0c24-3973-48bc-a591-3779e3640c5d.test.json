@@ -1,0 +1,266 @@
+{
+  "card": "c2bd0c24-3973-48bc-a591-3779e3640c5d",
+  "name": "Battle Angels of Tyr",
+  "tests": [
+    {
+      "name": "Battle Angels of Tyr hits a player with more cards in hand, more lands and more life than you: you draw, make a Treasure and gain 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Battle Angels of Tyr"
+            ]
+          },
+          {
+            "hand": [
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ],
+            "life": 50
+          }
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Battle Angels of Tyr",
+              "has": [
+                "flying"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Battle Angels of Tyr": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            43,
+            46
+          ]
+        },
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Battle Angels of Tyr hits a player with fewer cards, lands and life than you: nothing extra",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Island"
+            ],
+            "battlefield": [
+              "Battle Angels of Tyr",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Battle Angels of Tyr": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    },
+    {
+      "name": "Battle Angels of Tyr: ties are not 'more': equal hands (1), lands (1) and life after damage (40) give nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Island"
+            ],
+            "battlefield": [
+              "Battle Angels of Tyr",
+              "Plains"
+            ]
+          },
+          {
+            "hand": [
+              "Island"
+            ],
+            "battlefield": [
+              "Forest"
+            ],
+            "life": 44
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Battle Angels of Tyr": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Battle Angels of Tyr myriad (3 players): attacking seat 1, a token copy attacks seat 2 and is exiled at end of combat",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Battle Angels of Tyr"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Battle Angels of Tyr": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "yesNo"
+          }
+        },
+        {
+          "yes": true
+        },
+        {
+          "passTo": {
+            "decision": "orderTriggers"
+          }
+        },
+        {
+          "default": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36,
+            36
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        },
+        {
+          "event": "tokenCreated"
+        }
+      ]
+    }
+  ]
+}
