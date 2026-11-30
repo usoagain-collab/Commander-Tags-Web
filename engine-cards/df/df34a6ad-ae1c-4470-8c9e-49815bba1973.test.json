@@ -1,0 +1,329 @@
+{
+  "card": "df34a6ad-ae1c-4470-8c9e-49815bba1973",
+  "name": "Dowsing Dagger // Lost Vale",
+  "tests": [
+    {
+      "name": "Dowsing Dagger enters: target opponent creates two 0/2 green Plant tokens with defender",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dowsing Dagger // Lost Vale"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Dowsing Dagger"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "player:1"
+              ]
+            },
+            {
+              "notChoices": [
+                "player:0"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Plant"
+          ],
+          "count": 2
+        },
+        {
+          "chars": "Plant",
+          "power": 0,
+          "toughness": 2,
+          "colors": [
+            "G"
+          ],
+          "controller": 1
+        },
+        {
+          "keywords": "Plant",
+          "has": [
+            "defender"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Plant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dowsing Dagger: equipped Grizzly Bears is 4/3; combat damage to a player -> transform into Lost Vale, which taps for three mana of one color",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Dowsing Dagger // Lost Vale",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 4,
+              "toughness": 3
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "yesNo"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                36
+              ]
+            }
+          ]
+        },
+        {
+          "yes": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "mana": "Lost Vale",
+          "ability": 0,
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "face": "Lost Vale",
+          "is": 1
+        },
+        {
+          "chars": "Lost Vale",
+          "types": [
+            "Land"
+          ]
+        },
+        {
+          "attached": "Lost Vale",
+          "to": null
+        },
+        {
+          "pool": {
+            "G": 3
+          }
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Dowsing Dagger: you may decline to transform it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Dowsing Dagger // Lost Vale",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "yesNo"
+          }
+        },
+        {
+          "yes": false
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "face": "Dowsing Dagger",
+          "is": 0
+        },
+        {
+          "attached": "Dowsing Dagger",
+          "to": "Grizzly Bears"
+        }
+      ]
+    },
+    {
+      "name": "Dowsing Dagger: equip {2} onto Grizzly Bears; one Island can't pay it (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dowsing Dagger // Lost Vale",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Dowsing Dagger",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Dowsing Dagger",
+          "to": null
+        }
+      ]
+    },
+    {
+      "name": "Dowsing Dagger: equip {2} attaches it to your creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dowsing Dagger // Lost Vale",
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Dowsing Dagger",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ]
+            },
+            {
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Dowsing Dagger",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 3
+        }
+      ]
+    }
+  ]
+}

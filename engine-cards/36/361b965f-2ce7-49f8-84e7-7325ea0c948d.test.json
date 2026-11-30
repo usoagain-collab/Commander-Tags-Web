@@ -1,0 +1,286 @@
+{
+  "card": "361b965f-2ce7-49f8-84e7-7325ea0c948d",
+  "name": "Bow of Nylea",
+  "tests": [
+    {
+      "name": "Bow of Nylea: your attacking Grizzly Bears has deathtouch; it didn't before attacking",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bow of Nylea",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "lacks": [
+                "deathtouch"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "deathtouch"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bow of Nylea: {1}{G}, {T}: put a +1/+1 counter on target creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bow of Nylea",
+              "Grizzly Bears",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Bow of Nylea",
+          "ability": 0
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "tapped": "Bow of Nylea"
+        }
+      ]
+    },
+    {
+      "name": "Bow of Nylea: 2 damage to target creature with flying (Sky Drake), not Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bow of Nylea",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Sky Drake",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Bow of Nylea",
+          "ability": 0
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Sky Drake"
+              ]
+            },
+            {
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Sky Drake"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Sky Drake"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bow of Nylea: you gain 3 life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bow of Nylea",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Bow of Nylea",
+          "ability": 0
+        },
+        {
+          "modes": [
+            2
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            43,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bow of Nylea: put target card (Hill Giant) from your graveyard on the bottom of your library",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bow of Nylea",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Bow of Nylea",
+          "ability": 0
+        },
+        {
+          "modes": [
+            3
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "bottom": "Hill Giant"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "librarySize": 11
+        }
+      ]
+    },
+    {
+      "name": "Bow of Nylea: {1}{G} with one Forest is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bow of Nylea",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Bow of Nylea",
+          "ability": 0
+        },
+        {
+          "modes": [
+            2
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "tapped": "Bow of Nylea",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

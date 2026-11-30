@@ -1,0 +1,170 @@
+{
+  "card": "1275653f-de4e-4fe9-aad8-88555fa11680",
+  "name": "Wirewood Lodge",
+  "tests": [
+    {
+      "name": "Wirewood Lodge taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wirewood Lodge"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Wirewood Lodge"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Wirewood Lodge: {G}, {T}: untap target Elf (not a non-Elf)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wirewood Lodge",
+              "Forest",
+              {
+                "card": "Elvish Scout",
+                "tapped": true
+              },
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Wirewood Lodge",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Elvish Scout"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Elvish Scout",
+          "is": false
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": true
+        },
+        {
+          "tapped": "Wirewood Lodge"
+        },
+        {
+          "tapped": "Forest"
+        }
+      ]
+    },
+    {
+      "name": "Wirewood Lodge: without {G} the untap ability rolls back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wirewood Lodge",
+              "Island",
+              {
+                "card": "Elvish Scout",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Wirewood Lodge",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Elvish Scout"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Elvish Scout"
+        },
+        {
+          "tapped": "Wirewood Lodge",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Wirewood Lodge: tapped, the untap ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Wirewood Lodge",
+                "tapped": true
+              },
+              "Forest",
+              {
+                "card": "Elvish Scout",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Wirewood Lodge",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Elvish Scout"
+        }
+      ]
+    }
+  ]
+}

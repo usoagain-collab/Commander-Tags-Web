@@ -1,0 +1,243 @@
+{
+  "card": "30c3c700-46f4-4a77-8c45-5c7e3a21bd62",
+  "name": "Wizard's Staff",
+  "tests": [
+    {
+      "name": "Wizard's Staff: equip Wizard {1} onto Archmage Emeritus; not onto Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wizard's Staff",
+              "Archmage Emeritus",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Wizard's Staff",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Archmage Emeritus"
+              ]
+            },
+            {
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Archmage Emeritus"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Wizard's Staff",
+          "to": "Archmage Emeritus"
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Wizard's Staff: equip {3} onto Grizzly Bears (not a Wizard)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wizard's Staff",
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Wizard's Staff",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Wizard's Staff",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Wizard's Staff: equip {3} with two Islands is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wizard's Staff",
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Wizard's Staff",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Wizard's Staff",
+          "to": null
+        }
+      ]
+    },
+    {
+      "name": "Wizard's Staff: the equipped Bears' prowess triggers twice for Quick Thought (4/4)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Wizard's Staff",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "default": true
+        },
+        {
+          "check": [
+            {
+              "stack": 3
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "Wizard's Staff: Captain Lannery Storm's attack trigger triggers an additional time (two Treasures)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Captain Lannery Storm",
+              {
+                "card": "Wizard's Staff",
+                "attachedTo": "Captain Lannery Storm"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Captain Lannery Storm": "player:1"
+          }
+        },
+        {
+          "default": true
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ],
+          "count": 4
+        }
+      ]
+    }
+  ]
+}

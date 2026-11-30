@@ -1,0 +1,294 @@
+{
+  "card": "276dc5c8-c8cf-4b9c-ad75-31876e6e040a",
+  "name": "The Indomitable",
+  "tests": [
+    {
+      "name": "The Indomitable: your Grizzly Bears deals combat damage to a player -> draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Indomitable",
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "The Indomitable: crew 3 with Hill Giant makes it a 6/6 trample artifact creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Indomitable",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "The Indomitable",
+              "notTypes": [
+                "Creature"
+              ]
+            }
+          ]
+        },
+        {
+          "activate": "The Indomitable",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "tapped": "Hill Giant"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "The Indomitable",
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "power": 6,
+          "toughness": 6
+        },
+        {
+          "keywords": "The Indomitable",
+          "has": [
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Indomitable: crew 3 can't be paid by Grizzly Bears alone (power 2)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Indomitable",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "The Indomitable",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "The Indomitable: cast from the graveyard while you control three tapped Pirates",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "The Indomitable"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              {
+                "card": "Greedy Freebooter",
+                "tapped": true
+              },
+              {
+                "card": "Greedy Freebooter",
+                "tapped": true
+              },
+              {
+                "card": "Greedy Freebooter",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "The Indomitable"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "The Indomitable"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "The Indomitable: two tapped Pirates and an untapped one aren't enough to cast it from the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "The Indomitable"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              {
+                "card": "Greedy Freebooter",
+                "tapped": true
+              },
+              {
+                "card": "Greedy Freebooter",
+                "tapped": true
+              },
+              "Greedy Freebooter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "The Indomitable"
+          },
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "The Indomitable: an opponent's creature dealing combat damage to you draws you nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Indomitable"
+            ],
+            "library": [
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            38,
+            40
+          ]
+        },
+        {
+          "handSize": 0,
+          "seat": 0
+        }
+      ]
+    }
+  ]
+}

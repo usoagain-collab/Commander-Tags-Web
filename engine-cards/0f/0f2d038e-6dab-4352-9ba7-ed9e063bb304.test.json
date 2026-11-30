@@ -1,0 +1,268 @@
+{
+  "card": "0f2d038e-6dab-4352-9ba7-ed9e063bb304",
+  "name": "Force of Despair",
+  "tests": [
+    {
+      "name": "Force of Despair paid with mana: destroys Llanowar Elves (entered this turn), not Hill Giant or Grizzly Bears (entered on turn 1)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Llanowar Elves",
+              "Force of Despair"
+            ],
+            "battlefield": [
+              "Forest",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Llanowar Elves"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Force of Despair"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Llanowar Elves",
+            "Force of Despair"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Force of Despair on seat 1's turn (paid with mana): seat 1's freshly cast Grizzly Bears dies, its older Hill Giant stays",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Force of Despair"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Grizzly Bears",
+          "seat": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Force of Despair",
+          "seat": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Swamp"
+        }
+      ]
+    },
+    {
+      "name": "Force of Despair on seat 1's turn: exile black Dusk Imp from hand instead of paying",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Force of Despair",
+              "Dusk Imp"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Grizzly Bears",
+          "seat": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Force of Despair",
+          "seat": 0,
+          "via": "exileBlackCard"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Dusk Imp"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Dusk Imp"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Dusk Imp"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Force of Despair"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Force of Despair: on your own turn the exile cost isn't allowed",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Force of Despair",
+              "Dusk Imp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "cast": "Force of Despair",
+            "via": "exileBlackCard"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Force of Despair",
+            "Dusk Imp"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,196 @@
+{
+  "card": "1c36ed3a-c806-47e5-83f9-e44999c67fe5",
+  "name": "Primordial Hydra",
+  "tests": [
+    {
+      "name": "Primordial Hydra enters with X +1/+1 counters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Primordial Hydra"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Primordial Hydra"
+        },
+        {
+          "x": 3
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Primordial Hydra",
+          "kind": "+1/+1",
+          "is": 3
+        },
+        {
+          "chars": "Primordial Hydra",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Primordial Hydra: at the beginning of your upkeep, double its counters",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Primordial Hydra",
+                "counters": {
+                  "+1/+1": 3
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Primordial Hydra",
+          "kind": "+1/+1",
+          "is": 6
+        }
+      ]
+    },
+    {
+      "name": "Primordial Hydra: no doubling on the opponent's upkeep",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Primordial Hydra",
+                "counters": {
+                  "+1/+1": 3
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Primordial Hydra",
+          "kind": "+1/+1",
+          "is": 3
+        }
+      ]
+    },
+    {
+      "name": "Primordial Hydra has trample with 10 counters",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Primordial Hydra",
+                "counters": {
+                  "+1/+1": 10
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "keywords": "Primordial Hydra",
+          "has": [
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Primordial Hydra lacks trample with 9 counters",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Primordial Hydra",
+                "counters": {
+                  "+1/+1": 9
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "keywords": "Primordial Hydra",
+          "lacks": [
+            "trample"
+          ]
+        }
+      ]
+    }
+  ]
+}

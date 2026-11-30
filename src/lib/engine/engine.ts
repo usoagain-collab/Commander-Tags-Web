@@ -1055,6 +1055,8 @@ export function stateBasedActions(s0: GameState, ev: GameEvent[]): GameState {
       // engine 0.30.0 (303.4, 704.5m): "enchant creature card in a graveyard" (Animate Dead) is legal on a card there
       if (c.subtypes.includes("Aura") && (o.attachedPlayer !== undefined ? !!s.seats[o.attachedPlayer]?.lost : !host || (host.zone !== "battlefield" && !enchantsOutside(s, id, c, host)))) dying.push(id);
       if (c.subtypes.includes("Equipment") && o.attachedTo !== null && (!host || host.zone !== "battlefield" || !chars(s, host.id).types.includes("Creature"))) unattach.push(id); // 704.5n
+      // engine 0.32.1: 704.5p, a permanent that isn't an Aura, Equipment or Fortification (a transformed Dowsing Dagger)
+      else if (o.attachedTo !== null && o.attachedTo !== undefined && !c.subtypes.includes("Aura") && !c.subtypes.includes("Equipment") && !c.subtypes.includes("Fortification")) unattach.push(id);
       if ((o.counters["+1/+1"] ?? 0) > 0 && (o.counters["-1/-1"] ?? 0) > 0) annihilate.push(id); // 704.5q
     }
     const sagas = sagasToSacrifice(s); // 715.4

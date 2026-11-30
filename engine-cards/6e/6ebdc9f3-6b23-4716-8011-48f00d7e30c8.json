@@ -1,0 +1,119 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "6ebdc9f3-6b23-4716-8011-48f00d7e30c8",
+  "name": "Mimic Vat",
+  "oracleHash": "c302ed183e05937f",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "dies",
+            "object": {
+              "type": "creature",
+              "kind": "nontoken"
+            },
+            "as": {
+              "object": "d"
+            }
+          },
+          "effect": [
+            {
+              "may": {
+                "prompt": "Exile that card with Mimic Vat?",
+                "do": [
+                  {
+                    "move": {
+                      "object": {
+                        "follow": "$d",
+                        "to": "graveyard"
+                      },
+                      "to": "exile",
+                      "link": "imprint",
+                      "as": "ex"
+                    }
+                  },
+                  {
+                    "if": "$ex",
+                    "then": [
+                      {
+                        "move": {
+                          "objects": {
+                            "minus": [
+                              {
+                                "select": {
+                                  "zone": "exile",
+                                  "linked": "imprint"
+                                }
+                              },
+                              "$ex"
+                            ]
+                          },
+                          "to": "graveyard"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "activated",
+          "cost": [
+            "{3}",
+            "tap"
+          ],
+          "effect": [
+            {
+              "choose": {
+                "select": {
+                  "zone": "exile",
+                  "kind": "card",
+                  "linked": "imprint"
+                },
+                "count": 1,
+                "prompt": "Choose a card exiled with Mimic Vat",
+                "as": "c"
+              }
+            },
+            {
+              "copy": {
+                "object": "$c",
+                "as": "tok"
+              }
+            },
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": "$tok",
+                "do": {
+                  "gainAbility": [
+                    {
+                      "keyword": "haste"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "delayed": {
+                "when": {
+                  "event": "beginStep",
+                  "step": "end"
+                },
+                "effect": [
+                  {
+                    "exile": "$tok"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

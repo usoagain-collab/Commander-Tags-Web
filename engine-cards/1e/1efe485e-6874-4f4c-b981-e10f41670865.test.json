@@ -1,0 +1,273 @@
+{
+  "card": "1efe485e-6874-4f4c-b981-e10f41670865",
+  "name": "Kiora, Behemoth Beckoner",
+  "tests": [
+    {
+      "name": "Kiora: Big Colossus (power 7) entering under your control draws a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Big Colossus"
+            ],
+            "battlefield": [
+              {
+                "card": "Kiora, Behemoth Beckoner",
+                "counters": {
+                  "loyalty": 7
+                }
+              },
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Big Colossus"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Big Colossus"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kiora: Hill Giant (power 3) doesn't draw; seat 1's Big Colossus doesn't either",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              {
+                "card": "Kiora, Behemoth Beckoner",
+                "counters": {
+                  "loyalty": 7
+                }
+              },
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "hand": [
+              "Big Colossus"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            },
+            {
+              "handSize": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Big Colossus",
+          "seat": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 0,
+          "seat": 0
+        },
+        {
+          "librarySize": 10,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Kiora \u22121: untap target permanent (your tapped Forest); any permanent can be targeted; loyalty 7 to 6",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Kiora, Behemoth Beckoner",
+                "counters": {
+                  "loyalty": 7
+                }
+              },
+              {
+                "card": "Forest",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Kiora, Behemoth Beckoner",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest",
+                "Hill Giant",
+                "Kiora, Behemoth Beckoner"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Forest",
+          "is": false
+        },
+        {
+          "tapped": "Hill Giant"
+        },
+        {
+          "counters": "Kiora, Behemoth Beckoner",
+          "kind": "loyalty",
+          "is": 6
+        }
+      ]
+    },
+    {
+      "name": "Kiora \u22121 only once a turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Kiora, Behemoth Beckoner",
+                "counters": {
+                  "loyalty": 7
+                }
+              },
+              {
+                "card": "Forest",
+                "tapped": true
+              },
+              {
+                "card": "Island",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Kiora, Behemoth Beckoner",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "activate": "Kiora, Behemoth Beckoner",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Island"
+        },
+        {
+          "counters": "Kiora, Behemoth Beckoner",
+          "kind": "loyalty",
+          "is": 6
+        }
+      ]
+    }
+  ]
+}

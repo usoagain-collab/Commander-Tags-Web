@@ -1,0 +1,216 @@
+{
+  "card": "d5770b0f-4493-42e9-a2d7-0e74a28da4ba",
+  "name": "The Earth King",
+  "tests": [
+    {
+      "name": "The Earth King enters: creates a 4/4 green Bear token",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "The Earth King"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "The Earth King"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Bear",
+          "power": 4,
+          "toughness": 4,
+          "colors": [
+            "G"
+          ],
+          "types": [
+            "Creature"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 6
+        }
+      ]
+    },
+    {
+      "name": "The Earth King: two attackers with power 4+ (and one with 2): search for up to two basic lands, onto the battlefield tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Earth King",
+              "Big Colossus",
+              "Ancient Dragon",
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Forest",
+              "Hill Giant",
+              "Plains",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Big Colossus": "player:1",
+            "Ancient Dragon": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest",
+                "Plains",
+                "Mountain"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest",
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Plains"
+          ],
+          "lacks": [
+            "Mountain"
+          ]
+        },
+        {
+          "tapped": "Forest"
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "The Earth King: attacking with only creatures of power under 4 (The Earth King 2, Hill Giant 3) does nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Earth King",
+              "Hill Giant"
+            ],
+            "library": [
+              "Forest",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "The Earth King": "player:1",
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Forest",
+            "Plains"
+          ]
+        },
+        {
+          "life": [
+            40,
+            35
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,326 @@
+{
+  "card": "9df2e909-ed13-456a-9636-7398732009a9",
+  "name": "Professor Onyx",
+  "tests": [
+    {
+      "name": "Professor Onyx magecraft: casting Quick Thought drains each opponent for 2",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              {
+                "card": "Professor Onyx",
+                "counters": {
+                  "loyalty": 5
+                }
+              },
+              "Island"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            38,
+            38
+          ]
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Professor Onyx magecraft doesn't trigger on a creature spell",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              {
+                "card": "Professor Onyx",
+                "counters": {
+                  "loyalty": 5
+                }
+              },
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Professor Onyx +1: lose 1 life, look at the top three, Hill Giant to hand, the rest to the graveyard; loyalty 6",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Professor Onyx",
+                "counters": {
+                  "loyalty": 5
+                }
+              }
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Forest",
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Professor Onyx",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Forest",
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Forest"
+          ],
+          "count": 2
+        },
+        {
+          "life": [
+            39,
+            40
+          ]
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "counters": "Professor Onyx",
+          "kind": "loyalty",
+          "is": 6
+        }
+      ]
+    },
+    {
+      "name": "Professor Onyx \u22123: seat 1 sacrifices its greatest-power creature (Hill Giant); loyalty 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Professor Onyx",
+                "counters": {
+                  "loyalty": 5
+                }
+              },
+              "Big Colossus"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Professor Onyx",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "counters": "Professor Onyx",
+          "kind": "loyalty",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "Professor Onyx \u22128 against an empty hand: seat 1 loses 3 life seven times; Onyx at 0 loyalty goes to the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Professor Onyx",
+                "counters": {
+                  "loyalty": 8
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Professor Onyx",
+          "ability": 2
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            19
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Professor Onyx"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Professor Onyx \u22128 can't be activated with 5 loyalty",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Professor Onyx",
+                "counters": {
+                  "loyalty": 5
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Professor Onyx",
+            "ability": 2
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Professor Onyx",
+          "kind": "loyalty",
+          "is": 5
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "card": "cb923c4d-1d2e-4039-90bb-72d1981b9738",
+  "name": "Endless Atlas",
+  "tests": [
+    {
+      "name": "Endless Atlas: with three Islands, {2}, {T}: draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Endless Atlas",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Endless Atlas",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Endless Atlas"
+        }
+      ]
+    },
+    {
+      "name": "Endless Atlas: two Islands and a Forest aren't three lands with the same name",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Endless Atlas",
+              "Island",
+              "Island",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Endless Atlas",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Endless Atlas",
+          "is": false
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Endless Atlas: a tapped one can't draw",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Endless Atlas",
+                "tapped": true
+              },
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Endless Atlas",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Endless Atlas: three tapped Islands still count, but nothing pays {2} (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Endless Atlas",
+              {
+                "card": "Island",
+                "tapped": true
+              },
+              {
+                "card": "Island",
+                "tapped": true
+              },
+              {
+                "card": "Island",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Endless Atlas",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Endless Atlas",
+          "is": false
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

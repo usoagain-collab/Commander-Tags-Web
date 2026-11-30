@@ -1,0 +1,172 @@
+{
+  "card": "63625b26-3a19-4c3c-b18a-91247bb2a40c",
+  "name": "Lignify",
+  "tests": [
+    {
+      "name": "Lignify on Hill Giant: a 0/4 Treefolk, no longer a Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lignify"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lignify"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Lignify",
+          "to": "Hill Giant"
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 0,
+          "toughness": 4,
+          "subtypes": [
+            "Treefolk"
+          ],
+          "notSubtypes": [
+            "Giant"
+          ],
+          "types": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lignify: Sky Drake loses flying and is 0/4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sky Drake",
+              {
+                "card": "Lignify",
+                "attachedTo": "Sky Drake"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "keywords": "Sky Drake",
+          "lacks": [
+            "flying"
+          ]
+        },
+        {
+          "chars": "Sky Drake",
+          "power": 0,
+          "toughness": 4,
+          "abilities": 0
+        }
+      ]
+    },
+    {
+      "name": "Lignify sets base P/T: a +1/+1 counter still applies (1/5)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              {
+                "card": "Lignify",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 1,
+          "toughness": 5
+        }
+      ]
+    },
+    {
+      "name": "Lignify: enchant creature only (a land isn't a legal target)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lignify"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lignify"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Mountain",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "cancel": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Lignify"
+          ]
+        }
+      ]
+    }
+  ]
+}

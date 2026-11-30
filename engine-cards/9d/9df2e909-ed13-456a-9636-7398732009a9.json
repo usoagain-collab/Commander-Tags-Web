@@ -1,0 +1,152 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "9df2e909-ed13-456a-9636-7398732009a9",
+  "name": "Professor Onyx",
+  "oracleHash": "88800ea48cd12955",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "cast",
+            "orCopy": true,
+            "by": "you",
+            "object": {
+              "type": [
+                "instant",
+                "sorcery"
+              ]
+            }
+          },
+          "effect": [
+            {
+              "loseLife": {
+                "amount": 2,
+                "players": "opponents"
+              }
+            },
+            {
+              "gainLife": 2
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": 1,
+          "effect": [
+            {
+              "loseLife": 1
+            },
+            {
+              "look": {
+                "top": 3,
+                "as": "seen"
+              }
+            },
+            {
+              "choose": {
+                "from": "$seen",
+                "count": {
+                  "min": {
+                    "min": [
+                      1,
+                      {
+                        "count": "$seen"
+                      }
+                    ]
+                  },
+                  "max": 1
+                },
+                "prompt": "Choose a card to put into your hand",
+                "as": "kept"
+              }
+            },
+            {
+              "move": {
+                "objects": "$kept",
+                "to": "hand"
+              }
+            },
+            {
+              "move": {
+                "objects": {
+                  "minus": [
+                    "$seen",
+                    "$kept"
+                  ]
+                },
+                "to": "graveyard"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": -3,
+          "effect": [
+            {
+              "sacrifice": {
+                "players": "opponents",
+                "select": {
+                  "type": "creature",
+                  "power": {
+                    ">=": {
+                      "greatestPower": {
+                        "type": "creature",
+                        "controller": "you"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": -8,
+          "effect": [
+            {
+              "repeat": {
+                "times": 7,
+                "do": [
+                  {
+                    "forEach": {
+                      "player": "opponents",
+                      "as": "p",
+                      "do": [
+                        {
+                          "unless": {
+                            "player": "$p",
+                            "pay": [
+                              {
+                                "discard": {
+                                  "select": {
+                                    "kind": "card"
+                                  }
+                                }
+                              }
+                            ],
+                            "then": [
+                              {
+                                "loseLife": {
+                                  "amount": 3,
+                                  "player": "$p"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

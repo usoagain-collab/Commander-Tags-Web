@@ -1,0 +1,222 @@
+{
+  "card": "92023a5d-a143-4950-a71b-d736e6b8e959",
+  "name": "Esika, God of the Tree // The Prismatic Bridge",
+  "tests": [
+    {
+      "name": "Esika, God of the Tree: {T}: add one mana of any color (G); it has vigilance and is a 1/4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Esika, God of the Tree // The Prismatic Bridge"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Esika, God of the Tree",
+          "ability": 0,
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "keywords": "Esika, God of the Tree",
+          "has": [
+            "vigilance"
+          ]
+        },
+        {
+          "chars": "Esika, God of the Tree",
+          "power": 1,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "Esika: your other legendary creature (Lone Legend) gets vigilance and taps for any color (U); Grizzly Bears doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Esika, God of the Tree // The Prismatic Bridge",
+              "Lone Legend",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Lone Legend",
+              "has": [
+                "vigilance"
+              ]
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "lacks": [
+                "vigilance"
+              ]
+            }
+          ]
+        },
+        {
+          "mana": "Lone Legend",
+          "ability": 0,
+          "color": "U"
+        },
+        {
+          "refused": {
+            "mana": "Grizzly Bears",
+            "ability": 0,
+            "color": "G"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1
+          }
+        },
+        {
+          "tapped": "Lone Legend"
+        }
+      ]
+    },
+    {
+      "name": "Esika: an opponent's legendary creature gets nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Esika, God of the Tree // The Prismatic Bridge"
+            ]
+          },
+          {
+            "battlefield": [
+              "Lone Legend"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Lone Legend",
+          "lacks": [
+            "vigilance"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Prismatic Bridge: at your upkeep, reveal until a creature (Hill Giant), put it onto the battlefield, the rest (Forest) on the bottom",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Esika, God of the Tree // The Prismatic Bridge",
+                "face": 1
+              }
+            ],
+            "library": [
+              "Forest",
+              "Hill Giant",
+              "Island",
+              "Plains"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "bottom": "Forest"
+        },
+        {
+          "top": [
+            "Island",
+            "Plains"
+          ]
+        },
+        {
+          "librarySize": 3
+        }
+      ]
+    },
+    {
+      "name": "Esika cast from the hand costs {1}{G}{G}; two Forests aren't enough",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Esika, God of the Tree // The Prismatic Bridge"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Esika, God of the Tree",
+          "face": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Esika, God of the Tree"
+          ]
+        }
+      ]
+    }
+  ]
+}
