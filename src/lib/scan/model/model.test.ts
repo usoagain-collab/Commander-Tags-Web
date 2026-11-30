@@ -170,10 +170,10 @@ describe("printing step", () => {
     expect(pickPrinting([detail(card(3, 1, -2), false), detail(card(3, 1, 2), false)], templates).best).toBe(1);
     expect(pickPrinting([detail(card(3, 1), false)], templates.slice(0, 1))).toMatchObject({ best: 0, tiles: 0 });
   });
-  it("prefers the scanner's language and keeps at most 8", () => {
-    const rows = [{ lang: "es", n: 1 }, { lang: "en", n: 2 }, ...Array.from({ length: 10 }, (_, i) => ({ lang: "en", n: 3 + i }))];
+  it("prefers the scanner's language and keeps at most 12", () => {
+    const rows = [{ lang: "es", n: 1 }, { lang: "en", n: 2 }, ...Array.from({ length: 14 }, (_, i) => ({ lang: "en", n: 3 + i }))];
     const c = printingCandidates(rows);
-    expect(c).toHaveLength(8);
+    expect(c).toHaveLength(12);
     expect(c.every((r) => r.lang === "en")).toBe(true);
     expect(printingCandidates([{ lang: "es" }, { lang: "de" }])).toHaveLength(2);
   });
