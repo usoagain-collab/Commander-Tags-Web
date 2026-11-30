@@ -232,6 +232,8 @@ class Checker {
     if (a.targets !== undefined) this.targets(`${path}.targets`, a.targets, scope);
     if (a.cost !== undefined) this.cost(`${path}.cost`, a.cost, scope);
     if (kind === "mana" && a.add !== undefined) this.mana(`${path}.add`, a.add, scope);
+    // 106.6 (engine 0.28.0): spendOnly is a color letter or "chosen"
+    if (a.spendOnly !== undefined) this.value(`${path}.spendOnly`, a.spendOnly, allowed.spendOnly, scope);
     if (kind === "mana" && a.spend !== undefined) {
       // 106.6: { spells?: selector, abilities?: selector, uncounterable?: true }
       if (!isObj(a.spend) || !Object.keys(a.spend).length) this.err(`${path}.spend`, "spend is { spells?, abilities?, uncounterable? }");
@@ -446,8 +448,8 @@ class Checker {
     // 101.2: "[spells] you control can't be countered": true for the spell itself, or a selector for the spells covered
     if (v.cantBeCountered !== undefined && v.cantBeCountered !== true) this.selector(`${path}.cantBeCountered`, v.cantBeCountered, scope);
     // engine 0.18.0: count limits on attackers and blockers (508.1c, 509.1b); mana kept as steps end (106.4)
-    if (v.maxAttackers !== undefined && (!isObj(v.maxAttackers) || !Number.isInteger(v.maxAttackers.count) || Object.keys(v.maxAttackers).some((k) => !["count", "you"].includes(k)) || (v.maxAttackers.you !== undefined && v.maxAttackers.you !== true)))
-      this.err(`${path}.maxAttackers`, "maxAttackers is { count: N, you?: true } (with you: only creatures attacking the rule's controller count)");
+    if (v.maxAttackers !== undefined && (!isObj(v.maxAttackers) || !Number.isInteger(v.maxAttackers.count) || Object.keys(v.maxAttackers).some((k) => !["count", "you", "self"].includes(k)) || (v.maxAttackers.you !== undefined && v.maxAttackers.you !== true) || (v.maxAttackers.self !== undefined && v.maxAttackers.self !== true)))
+      this.err(`${path}.maxAttackers`, "maxAttackers is { count: N, you?: true, self?: true } (with you: only creatures attacking the rule's controller count; with self: only creatures attacking its source)");
     // 614.1a (engine 0.27.0): searchTop { players?, count }: those players search only the top N cards of a library
     if (v.searchTop !== undefined && (!isObj(v.searchTop) || !Number.isInteger(v.searchTop.count) || (v.searchTop.players !== undefined && !["you", "opponents", "each"].includes(v.searchTop.players as string)) || Object.keys(v.searchTop).some((k) => !["players", "count"].includes(k))))
       this.err(`${path}.searchTop`, 'searchTop is { players?: "you" | "opponents" | "each" (default opponents), count: N }');
@@ -461,6 +463,11 @@ class Checker {
         this.err(`${path}.spendAnyColor`, 'spendAnyColor is { players?: "you" | "opponents" | "each", spells?, abilities? }: spells and abilities are true or a selector ({} = everything its controller pays for)');
       else for (const k of ["spells", "abilities"]) if (a[k] !== undefined && a[k] !== true) this.selector(`${path}.spendAnyColor.${k}`, a[k], scope);
     }
+    // engine 0.28.0 (602.5d, 118.9): equip abilities at instant speed during your turn; the first equip each of your turns for {0} (Forge Anew)
+    if (v.equipInstant !== undefined && v.equipInstant !== true) this.err(`${path}.equipInstant`, "equipInstant is true");
+    if (v.freeFirstEquip !== undefined && v.freeFirstEquip !== true) this.err(`${path}.freeFirstEquip`, "freeFirstEquip is true");
+    // engine 0.28.0 (118.9, 107.4f): "for each {B} in a cost, you may pay 2 life rather than pay that mana" (K'rrik)
+    if (v.lifeForMana !== undefined && !["W", "U", "B", "R", "G"].includes(v.lifeForMana as string)) this.err(`${path}.lifeForMana`, 'lifeForMana is a color letter: "B" lets you pay 2 life for each {B} in your costs');
     // 106.12 (engine 0.20.0): "if you tap a permanent for mana, it produces twice as much of that mana instead"
     if (v.manaMultiplier !== undefined && !(Number.isInteger(v.manaMultiplier) && (v.manaMultiplier as number) >= 2)) this.err(`${path}.manaMultiplier`, "manaMultiplier is 2 (twice as much) or 3 (three times as much)");
     // 509.1b (engine 0.20.0): exceptBy goes with cantBeBlocked: the creatures that can still block it
@@ -530,7 +537,7 @@ class Checker {
    */
   private costReduction(path: string, v: Json, scope: Scope, key = "costReduction") {
     if (!isObj(v)) return this.err(path, "should be { select, amount }");
-    const allowed = key === "costIncrease" ? ["select", "amount", "player", "notOnCastersTurn", "targets", "life"] : ["select", "amount", "player", "abilities", "minOne"];
+    const allowed = key === "costIncrease" ? ["select", "amount", "player", "notOnCastersTurn", "targets", "life"] : ["select", "amount", "player", "abilities", "minOne", "colored"];
     for (const k of Object.keys(v)) if (!allowed.includes(k)) this.err(`${path}.${k}`, `unknown field "${k}" in ${key} (allowed: ${allowed.join(", ")})`);
     if (v.select !== undefined) this.selector(`${path}.select`, v.select, scope);
     if (v.abilities !== undefined) this.selector(`${path}.abilities`, v.abilities, scope);
@@ -540,7 +547,11 @@ class Checker {
     if (v.targets !== undefined) this.selector(`${path}.targets`, v.targets, scope);
     if (v.life !== undefined) this.number(`${path}.life`, v.life, scope);
     if (v.life !== undefined && v.amount !== undefined) this.err(path, "costIncrease takes amount (mana) or life, not both");
-    else if (v.amount === undefined && v.life === undefined) this.err(path, `${key} needs "amount"`);
+    // engine 0.28.0 (601.2f): colored: "cost {W}{U}{B}{R}{G} less ... This effect reduces only the amount of colored mana you pay" (Morophon)
+    else if (v.colored !== undefined) {
+      if (typeof v.colored !== "string" || !/^(\{[WUBRG]\})+$/.test(v.colored)) this.err(`${path}.colored`, 'colored is colored mana symbols, like "{W}{U}{B}{R}{G}"');
+      if (v.amount !== undefined || v.abilities !== undefined) this.err(path, "colored goes without amount or abilities");
+    } else if (v.amount === undefined && v.life === undefined) this.err(path, `${key} needs "amount"`);
     else if (v.amount !== undefined) this.number(`${path}.amount`, v.amount, scope);
     if (v.player !== undefined && !["you", "opponents", "each"].includes(v.player as string)) this.err(`${path}.player`, 'player is "you" (the default), "opponents" or "each"');
     for (const b of ["minOne", "notOnCastersTurn"]) if (v[b] !== undefined && v[b] !== true) this.err(`${path}.${b}`, `${b} is true`);
@@ -615,7 +626,7 @@ class Checker {
     }
     if (typeof v.event !== "string" || !EVENTS.includes(v.event)) this.err(`${path}.event`, `"${String(v.event)}" is not an event (${EVENTS.join(", ")})`);
     // 106.12a: "whenever you tap a permanent for {C}": the mana type it must have made
-    if (v.mana !== undefined && (v.event !== "tapForMana" || typeof v.mana !== "string" || !/^[WUBRGC]$/.test(v.mana))) this.err(`${path}.mana`, 'mana is one mana letter, like "C", on a tapForMana pattern');
+    if (v.mana !== undefined && (v.event !== "tapForMana" || typeof v.mana !== "string" || !/^([WUBRGC]|chosen)$/.test(v.mana))) this.err(`${path}.mana`, 'mana is one mana letter, like "C", or "chosen" (the source\'s chosen color), on a tapForMana pattern');
     if (v.nth !== undefined && ((v.event !== "draw" && v.event !== "cast") || typeof v.nth !== "number" || !Number.isInteger(v.nth) || v.nth < 1)) this.err(`${path}.nth`, 'nth is a whole number 1 or more, on a draw or cast pattern ("their second card each turn" = 2)');
     // engine 0.20.0 (504.1): "except the first one [you] draw in each of [your] draw steps", on a draw pattern
     if (v.exceptFirstInDrawStep !== undefined && (v.event !== "draw" || v.exceptFirstInDrawStep !== true)) this.err(`${path}.exceptFirstInDrawStep`, "exceptFirstInDrawStep is true, on a draw pattern");
@@ -982,6 +993,7 @@ class Checker {
       case "turnsTaken": // engine 0.17.0: turns that player has begun this game, this one included
       case "librarySize":
       case "graveyardSize": // engine 0.25.0
+      case "speed": // engine 0.28.0, 702.179f
       case "handSize":
       case "life":
       case "commanderColors": // 903.4: how many colors are in the player's commanders' color identity
@@ -1111,6 +1123,9 @@ class Checker {
         return this.objects(`${path}.controlSinceUpkeep`, arg, scope);
       case "exertedThisTurn": // 701.43 (engine 0.23.0): "if this creature has been exerted this turn"
         return this.objects(`${path}.exertedThisTurn`, arg, scope);
+      case "harnessed": // 701.64b (engine 0.28.0): "if this permanent is harnessed"
+      case "solved": // 720.3b (engine 0.28.0): "if this Case is solved"
+        return this.objects(`${path}.${k}`, arg, scope);
       case "firstCombatPhase": // 505.1, 506.1: "if it's the first combat phase of the turn"
         if (typeof arg !== "boolean") this.err(`${path}.firstCombatPhase`, "firstCombatPhase is true or false");
         return;
@@ -1142,7 +1157,7 @@ class Checker {
       if (k === "share") {
         if (!["landType", "creatureType", "cardType"].includes(x as string)) this.err(`${path}.share`, 'share is "landType", "creatureType" or "cardType"');
       } else if (k === "distinct") {
-        if (!["manaValue", "name"].includes(x as string)) this.err(`${path}.distinct`, 'distinct is "manaValue" or "name"');
+        if (!["manaValue", "name", "controller"].includes(x as string)) this.err(`${path}.distinct`, 'distinct is "manaValue", "name" or "controller"');
       } else if (k === "totalManaValue") this.number(`${path}.totalManaValue`, x, scope);
       else this.err(`${path}.${k}`, `unknown field "${k}" (allowed: share, distinct, totalManaValue)`);
     }
@@ -1167,14 +1182,20 @@ class Checker {
         case "color":
           if (!words(x) || !(Array.isArray(x) ? x : [x]).every((c) => COLORS_WORDS.includes(c as string))) this.err(p, `color takes ${COLORS_WORDS.join(", ")}`);
           break;
-        case "controller":
         case "owner":
+          if (isObj(x)) {
+            this.player(p, x, scope); // engine 0.28.0: a player expression, like { controllerOf: "$a" }
+            break;
+          }
+        // falls through
+        case "controller":
           if (typeof x !== "string" || !(PLAYER_REL.includes(x) || this.ref(p, x, scope))) this.err(p, `${k} is you, opponent, notYou, any, or a $player`);
           break;
         case "player":
           if (typeof x !== "string" || !(["any", "you", "opponent", "each"].includes(x) || this.ref(p, x, scope))) this.err(p, "player is any, you, opponent, or a $player");
           break;
         case "castFrom":
+        case "wasCastFrom": // engine 0.28.0: a permanent that was cast from that zone
         case "firstCastFrom": // engine 0.27.0: and the first one its controller cast from there this turn
           // engine 0.27.0 (601.2a): a spell cast from that zone ("spells you cast from exile have convoke")
           this.value(p, x, { kind: "zone" }, scope);
@@ -1270,12 +1291,20 @@ class Checker {
     }
   }
 
-  private mana(path: string, v: Json, scope: Scope) {
+  private mana(path: string, v: Json, scope: Scope): void {
     if (typeof v === "string") {
       if (!/^(\{[WUBRGC]\})+$/.test(v)) this.err(path, `"${v}" isn't mana to add (like "{G}" or "{C}{C}")`);
       return;
     }
     if (isObj(v)) {
+      // engine 0.28.0: { if, then, else }: "Add {C}. If it has a luck counter on it, instead add one mana of any color."
+      if ("if" in v) {
+        for (const k of Object.keys(v)) if (!["if", "then", "else"].includes(k)) this.err(`${path}.${k}`, `unknown field "${k}" (a conditional add is { if, then, else })`);
+        if (v.then === undefined || v.else === undefined) return this.err(path, "a conditional add needs then and else");
+        this.condition(`${path}.if`, v.if, scope);
+        this.mana(`${path}.then`, v.then, scope);
+        return this.mana(`${path}.else`, v.else, scope);
+      }
       if ("anyColor" in v && Object.keys(v).length === 1) return this.number(`${path}.anyColor`, v.anyColor, scope);
       // 700.5 (engine 0.19.0): a color of the player's choice, as much as their devotion to it (Nykthos)
       if ("devotionColor" in v) {

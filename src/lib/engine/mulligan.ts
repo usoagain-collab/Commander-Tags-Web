@@ -92,10 +92,34 @@ function next(s0: GameState, ev: GameEvent[], then: Then): GameState {
     }
     // 103.5: nobody took a mulligan this round; every hand is an opening hand.
     // 103.6, 103.6a: then the starting player, and each other player in turn order, may put cards that say so onto the battlefield.
+    // engine 0.28.0 (103.6a): "If you do, exile a card from your hand" (Gemstone Caverns), once per such card
+    const owing = (m.openingExile ?? []).filter(live);
+    if (owing.length) {
+      const seat = owing[0];
+      s = { ...s, mulligan: { ...m, openingExile: owing.slice(1) } };
+      if (!s.zones.hand[seat].length) continue;
+      return ask(s, {
+        seat,
+        kind: "chooseObjects",
+        purpose: "openingHandExile",
+        prompt: "Exile a card from your hand (103.6a)",
+        options: [],
+        candidates: s.zones.hand[seat].slice(),
+        min: 1,
+        max: 1,
+        default: { objects: [s.zones.hand[seat][0]] },
+        hiddenFromOthers: true,
+      });
+    }
     const opening = (m.openingHand ?? inTurnOrder(s)).filter(live);
     if (opening.length) {
       const seat = opening[0];
-      const cards = s.zones.hand[seat].filter((id) => !!faceKeyword(pmapGet(s.objects, id)!, 0, "beginOnBattlefield"));
+      // engine 0.28.0: notStarting: "if ... you're not the starting player" (Gemstone Caverns)
+      const starting = inTurnOrder(s)[0] === seat;
+      const cards = s.zones.hand[seat].filter((id) => {
+        const k = faceKeyword(pmapGet(s.objects, id)!, 0, "beginOnBattlefield");
+        return !!k && !(k.notStarting === true && starting);
+      });
       s = { ...s, mulligan: { ...m, openingHand: opening.slice(1) } };
       if (!cards.length) continue;
       return ask(s, {
@@ -166,7 +190,22 @@ export function answerMulligan(s0: GameState, ev: GameEvent[], d: Decision, choi
     const picked = choice.objects;
     if (new Set(picked).size !== picked.length) return "a card was chosen twice";
     if (!picked.every((id) => (d.candidates ?? []).includes(id) && s.zones.hand[d.seat].includes(id))) return "only cards from your opening hand that allow it (103.6a)";
-    for (const id of picked) [s] = moveObject(s, ev, id, "battlefield");
+    const owe: Seat[] = [];
+    for (const id of picked) {
+      // engine 0.28.0: "with a luck counter on it" (counters) and "If you do, exile a card from your hand" (exileFromHand)
+      const k = faceKeyword(pmapGet(s.objects, id)!, 0, "beginOnBattlefield");
+      const counters = (k?.counters as Record<string, number> | undefined) ?? undefined;
+      [s] = moveObject(s, ev, id, "battlefield", counters ? { counters } : {});
+      for (let i = 0; i < ((k?.exileFromHand as number | undefined) ?? 0); i++) owe.push(d.seat);
+    }
+    if (owe.length) s = { ...s, mulligan: { ...s.mulligan!, openingExile: [...(s.mulligan!.openingExile ?? []), ...owe] } };
+    return next(s, ev, then);
+  }
+  if (d.kind === "chooseObjects" && d.purpose === "openingHandExile") {
+    if (!("objects" in choice) || choice.objects.length !== 1) return "choose one card from your hand to exile";
+    const [id] = choice.objects;
+    if (!s.zones.hand[d.seat].includes(id)) return "only a card from your hand";
+    [s] = moveObject(s, ev, id, "exile");
     return next(s, ev, then);
   }
   return "not a mulligan question";

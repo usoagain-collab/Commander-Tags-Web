@@ -13,7 +13,7 @@
 
 import { chars, rulesInForce } from "./chars";
 import { objectTriggers, triggeredAbilitiesOf, type TriggerDef } from "./lang/abilities";
-import { matches, numberOf, seatOf, test, zoneIn, type EvalCtx } from "./lang/eval";
+import { chosenOf, matches, numberOf, seatOf, test, zoneIn, type EvalCtx } from "./lang/eval";
 import { tokenFits } from "./lang/tokens";
 import type { Json, JsonObject, Ref, Val } from "./lang/script-types";
 import { pmapGet, pmapSet } from "./pmap";
@@ -289,6 +289,11 @@ function playerIs(ctx: EvalCtx, seat: Seat, rel: Json | undefined): boolean {
   if (rel === undefined || rel === "any" || rel === "each") return true;
   if (rel === "you") return seat === ctx.controller;
   if (rel === "opponent" || rel === "notYou") return seat !== ctx.controller;
+  // engine 0.28.0: a player variable ("at the beginning of that player's next end step", The Eternal Wanderer)
+  if (typeof rel === "string" && rel.startsWith("$")) {
+    const v = ctx.vars[rel.slice(1)];
+    return Array.isArray(v) && (v as Ref[]).some((r) => "p" in r && r.p === seat);
+  }
   return false;
 }
 
@@ -575,7 +580,7 @@ function matchEvent(now: GameState, sx: GameState, ctx: EvalCtx, when: JsonObjec
       // the triggered mana abilities among them are run by tapForManaTriggers as the mana is added
       if (e.type !== "tappedForMana" || !maybeObj(now, e.object)) return null;
       if (!objectIs(now, ctx, e.object, w.object)) return null;
-      if (typeof w.mana === "string" && !e.mana.includes(w.mana as ManaType)) return null;
+      if (typeof w.mana === "string" && !e.mana.includes(manaWanted(now, ctx.self, w.mana) as ManaType)) return null;
       return seen({ object: [{ o: e.object }], player: [{ p: e.seat }], __produced: e.mana.join("") }, `tm${e.object}`);
     }
     default:
@@ -599,7 +604,7 @@ export function tapForManaTriggers(s: GameState, tapped: ObjectId, produced: str
       const ctx = ctxFor(s, o);
       if (!objectIs(s, ctx, tapped, t.when.object)) continue;
       // "Whenever you tap a permanent for {C}" (Forsaken Monument): `mana` names the type that must be among what it made
-      if (typeof t.when.mana === "string" && !produced.includes(t.when.mana)) continue;
+      if (typeof t.when.mana === "string" && !produced.includes(manaWanted(s, id, t.when.mana))) continue;
       const vars = { ...made, ...bindings(t.when, seen({ object: [{ o: tapped }], player: [{ p: chars(s, tapped).controller }] }, "")) };
       if (t.if !== undefined && !test(s, { ...ctx, vars }, t.if)) continue;
       out.push({ source: id, controller: ctx.controller, effect: t.effect, vars });
@@ -616,6 +621,11 @@ export function tapForManaTriggers(s: GameState, tapped: ObjectId, produced: str
     out.push({ source: d.source, controller: d.controller, effect: d.effect, vars });
   }
   return out;
+}
+
+/** The mana type a tapForMana pattern's `mana` names; engine 0.28.0: "chosen" is the source's chosen color (Caged Sun, 607.2d). */
+function manaWanted(s: GameState, self: ObjectId, mana: string): string {
+  return mana === "chosen" ? (chosenOf(s, self)?.color ?? "") || "(none chosen)" : mana;
 }
 
 /**

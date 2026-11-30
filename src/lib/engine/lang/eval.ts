@@ -68,7 +68,7 @@ export function commanderColors(s: GameState, seat: Seat): Color[] {
 }
 
 /** What a mana ability's `add` reads from the game: its amounts, the chosen color, the commander's colors. */
-export type ManaReader = { num: (e: Json) => number; chosenColor?: ManaType; commanderColors: () => ManaType[]; landsCouldMake: (who: "you" | "opponents") => ManaType[]; colorsAmong: (sel: Json) => ManaType[] };
+export type ManaReader = { test: (c: Json) => boolean; num: (e: Json) => number; chosenColor?: ManaType; commanderColors: () => ManaType[]; landsCouldMake: (who: "you" | "opponents") => ManaType[]; colorsAmong: (sel: Json) => ManaType[] };
 
 export function manaReader(s: GameState, id: ObjectId, seen: ReadonlySet<ObjectId> = new Set([id])): ManaReader {
   const o = maybeObj(s, id);
@@ -77,6 +77,7 @@ export function manaReader(s: GameState, id: ObjectId, seen: ReadonlySet<ObjectI
   const chosen = chosenOf(s, id)?.color;
   return {
     num: (e) => numberOf(s, ctx, e),
+    test: (c) => test(s, ctx, c),
     ...(chosen ? { chosenColor: chosen } : {}),
     commanderColors: () => commanderColors(s, controller),
     landsCouldMake: (who) => landsCouldMake(s, controller, who, seen),
@@ -228,7 +229,8 @@ export function matches(s: GameState, ctx: EvalCtx, ref: Ref, sel: any): boolean
         break;
       }
       case "owner":
-        if (!relation(s, ctx, o.owner, v as string)) return false;
+        // engine 0.28.0: a player expression ("artifact card in that player's graveyard", { controllerOf: "$a" }, Goblin Welder)
+        if (v !== null && typeof v === "object" ? seatOf(s, ctx, v as Json) !== o.owner : !relation(s, ctx, o.owner, v as string)) return false;
         break;
       case "player":
         return false;
@@ -304,6 +306,10 @@ export function matches(s: GameState, ctx: EvalCtx, ref: Ref, sel: any): boolean
       case "castFrom":
         // engine 0.27.0 (601.2a): a spell on the stack that was cast from that zone (a copy was never cast, 707.10)
         if (o.zone !== "stack" || o.ability || o.castInfo?.fromZone === undefined || !zoneIn(o.castInfo.fromZone, v)) return false;
+        break;
+      case "wasCastFrom":
+        // engine 0.28.0 (601.2a, 608.3): a permanent whose spell was cast from that zone ("if you didn't cast it from your hand", Chainer)
+        if (o.zone !== "battlefield" || o.castInfo?.fromZone === undefined || !zoneIn(o.castInfo.fromZone, v)) return false;
         break;
       case "firstCastFrom": {
         // engine 0.27.0: "the first spell you cast from exile each turn": cast from that zone, and its controller cast
@@ -910,6 +916,11 @@ export function numberOf(s: GameState, ctx: EvalCtx, expr: Json | undefined): nu
       const seat = seatOf(s, ctx, arg);
       return seat === null ? 0 : s.zones.library[seat]?.length ?? 0;
     }
+    case "speed": {
+      // 702.179f (engine 0.28.0): a player's speed, 0 when they have none
+      const seat = seatOf(s, ctx, arg);
+      return seat === null ? 0 : s.seats[seat]?.speed ?? 0;
+    }
     case "graveyardSize": {
       // engine 0.25.0: "the number of cards in [a player's] graveyard"
       const seat = seatOf(s, ctx, arg);
@@ -1085,6 +1096,12 @@ export function test(s: GameState, ctx: EvalCtx, cond: Json | undefined): boolea
       const [a, b] = arg as Json[];
       const x = seatOf(s, ctx, a);
       return x !== null && x === seatOf(s, ctx, b);
+    }
+    case "harnessed":
+    case "solved": {
+      // 701.64b, 720.3b (engine 0.28.0): "if this permanent is harnessed" / "if this Case is solved"
+      const ids = objIds(refsOf(s, ctx, arg));
+      return ids.length > 0 && ids.every((id) => !!maybeObj(s, id)?.[k as "harnessed" | "solved"]);
     }
     case "monarch": {
       // 726.1 (engine 0.25.0): "if you're the monarch"
