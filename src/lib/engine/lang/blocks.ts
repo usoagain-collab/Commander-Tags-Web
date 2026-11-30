@@ -75,7 +75,8 @@ export const BLOCKS: BlockDef[] = [
     "now",
     // 701.23: the player whose library (`player`) searches it, unless `searcher` says who else does
     // engine 0.25.0: group: what the found cards must have together ("that share a land type", "with different names")
-    { player: f("player"), searcher: f("player"), zone: f("zone"), select: f("selector", true), min: f("number"), max: f("number"), count: f("count"), reveal: f("bool"), group: f("any"), ...AS },
+    // engine 0.32.0 (701.23): alsoGraveyard: "search your library and/or graveyard" (the library is shuffled if searched)
+    { player: f("player"), searcher: f("player"), zone: f("zone"), alsoGraveyard: f("bool"), select: f("selector", true), min: f("number"), max: f("number"), count: f("count"), reveal: f("bool"), group: f("any"), ...AS },
   ),
   block("shuffle", "cards", "701.24", "now", { player: f("player") }, { shorthand: "player" }),
   block("scry", "cards", "701.22", "now", { amount: f("number", true), player: f("player") }, { shorthand: "amount" }),
@@ -298,6 +299,7 @@ export const BLOCKS: BlockDef[] = [
     via: f("string", false, ["miracle"]),
     lands: f("bool"), // engine 0.23.0 (305.2a): "play" rather than "cast": a land among them is played
     copy: f("bool"), // engine 0.29.0 (707.12): "cast a copy of it": the card stays, a copy made where it is is cast
+    transformed: f("bool"), // engine 0.32.0 (712.8a, 310.12b): "cast it transformed": a transforming card's back face is cast
     count: f("any"),
     player: f("player"),
     prompt: f("string"),

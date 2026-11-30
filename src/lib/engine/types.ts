@@ -179,6 +179,8 @@ export type GameObject = {
   attachedPlayer?: Seat;
   /** 702.95 (engine 0.30.0): soulbond: the creature this one is paired with (both point at each other). */
   pairedWith?: ObjectId;
+  /** 310.9 (engine 0.32.0): a battle's protector, chosen as it enters (310.9a, 310.12a). */
+  protector?: Seat;
   timestamp: number;
   castInfo?: CastInfo;
   isCommander?: boolean;
@@ -890,7 +892,7 @@ export type Decision = {
   default?: Choice;
   hiddenFromOthers: boolean;
   /** chooseObjects / arrange / yesNo: what the choice is for. */
-  purpose?: "openingHand" | "openingHandExile" | "discard" | "sacrifice" | "search" | "choose" | "scry" | "surveil" | "kicker" | "multikicker" | "offspring" | "bargain" | "optionalCost" | "gift" | "may" | "crew" | "cost" | "unless" | "cast" | "option" | "splice" | "counters" | "secret";
+  purpose?: "openingHand" | "openingHandExile" | "discard" | "sacrifice" | "search" | "choose" | "scry" | "surveil" | "kicker" | "multikicker" | "offspring" | "bargain" | "optionalCost" | "gift" | "may" | "crew" | "cost" | "unless" | "cast" | "option" | "splice" | "counters" | "secret" | "protector";
   candidates?: ObjectId[];
   /** chooseTargets: every legal target (objects and players). */
   refs?: Ref[];
@@ -908,6 +910,11 @@ export type Decision = {
   lethal?: number[];
   /** assignCombatDamage: the attacker has trample (excess may go to the last recipient, the player or planeswalker). */
   trample?: boolean;
+  /**
+   * assignCombatDamage (engine 0.32.0): the attacker may assign its combat damage as though it weren't blocked
+   * (Zilortha): all of it to the last recipient, the player, planeswalker or battle it attacks, is also legal.
+   */
+  asThoughUnblocked?: true;
   /** orderTriggers: the triggered abilities to put in order (603.3b). */
   triggers?: { id: number; source: ObjectId; name: string }[];
   /** chooseModes with purpose "counters" (engine 0.30.0): each mode is one kind of counter on one permanent; a mode may be chosen up to `max` times. */
@@ -993,6 +1000,7 @@ export type GameEvent =
   | { type: "copied"; original: ObjectId; object: ObjectId; controller: Seat } // 707.10
   | { type: "emblemCreated"; object: ObjectId; seat: Seat } // 114
   | { type: "attached"; object: ObjectId; to: ObjectId | null }
+  | { type: "protector"; object: ObjectId; seat: Seat } // 310.9a (engine 0.32.0): a battle's protector chosen
   | { type: "paired"; objects: ObjectId[] } // 702.95 (engine 0.30.0): soulbond
   | { type: "transformed"; object: ObjectId; face: number }
   | { type: "phasedOut"; objects: ObjectId[] } // 702.26b (directly and indirectly)

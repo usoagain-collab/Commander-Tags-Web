@@ -26,7 +26,7 @@ const NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 // 107.4f: Phyrexian {W/P} and hybrid Phyrexian {W/U/P} are mana symbols too
 const MANA_STRING = /^(\{([WUBRGCSX]|\d+|[WUBRG]\/[WUBRGP]|[WUBRG]\/[WUBRG]\/P|T|Q)\})+$/;
 /** Rule-change fields that name objects (restrictions.ts). */
-const RULE_OBJECT_KEYS = ["cantBeSacrificed", "cantAttack", "cantBlock", "cantAttackOrBlock", "cantBeBlocked", "doesntUntap", "blocking", "mustAttack", "goaded", "cantActivate", "untapDuringOthers", "blockAdditional", "cantBeAttacked"];
+const RULE_OBJECT_KEYS = ["cantBeSacrificed", "cantAttack", "cantBlock", "cantAttackOrBlock", "cantBeBlocked", "doesntUntap", "blocking", "mustAttack", "goaded", "cantActivate", "untapDuringOthers", "blockAdditional", "cantBeAttacked", "assignAsUnblocked"];
 const COLORS_WORDS = ["white", "blue", "black", "red", "green", "W", "U", "B", "R", "G", "colorless", "multicolored", "monocolored"];
 const KIND_WORDS = ["permanent", "card", "spell", "ability", "token", "player", "nontoken"];
 const PLAYER_REL = ["you", "opponent", "notYou", "any"];

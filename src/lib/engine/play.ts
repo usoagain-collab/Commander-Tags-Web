@@ -631,7 +631,8 @@ export function beginCast(s1: GameState, ev: GameEvent[], seat: Seat, id: Object
   const [s, spell] = moveObject({ ...s0, pendingDecision: null }, ev, id, "stack", {
     controller: seat,
     ...(via === "morph" ? { faceDown: "morph" as const } : {}), // 708.4: cast face down
-    upFace: o.def.layout === "modal_dfc" ? face : 0,
+    // 712.8a (engine 0.32.0): a transforming card cast "transformed" goes on the stack back face up (712.6b)
+    upFace: o.def.layout === "modal_dfc" || o.def.layout === "transform" ? face : 0,
     castInfo: { face, fromZone: o.zone, turn: s0.turn.number, ...(via ? { via } : {}), ...(found?.p.exileAfter ? { exileAfter: true } : {}), ...(s0.turn.activeSeat === seat && (s0.turn.step === "main1" || s0.turn.step === "main2") ? { mainPhase: true } : {}), ...(sorceryTime(s0, seat) ? { sorceryTime: true } : {}) },
   });
   // 601.3b (engine 0.27.0): begun at instant timing only through "as though it had flash if it targets ...": the

@@ -65,7 +65,7 @@ import { unlockActions, unlockDoor, unlockRefusal } from "./room";
 import { faceUpActions, faceUpRefusal, foretellActions, foretellCard, foretellRefusal, turnFaceUp } from "./face-down";
 import { applyManual, beginManualResolve, manualRefusal, resolvesByHand } from "./manual";
 import { noteKnowledge } from "./views";
-import { BadAnswer, destroyObject, drawCard, putCounters, sacrificeObject, dryRun, endTurnShields, moveObject, NeedChoice, nextTurnShields, withAnswers } from "./replace";
+import { BadAnswer, chooseProtector, protectorChoices, destroyObject, drawCard, putCounters, sacrificeObject, dryRun, endTurnShields, moveObject, NeedChoice, nextTurnShields, withAnswers } from "./replace";
 import { ceaseToExist, emptyPools, living, maybeObj, nextDecisionId, nextLiving, obj, pairedOf, setObj, setSeat, setTapped } from "./state";
 import type { Json, JsonObject } from "./lang/script-types";
 import type { Action, Characteristics, Choice, Decision, GameEvent, GameObject, GameState, MoveOptions, ObjectId, Seat, Step, StepResult } from "./types";
@@ -75,8 +75,9 @@ export { manaSources } from "./play";
 setManaSourceProvider((s, seat, convoke) => manaSources(s, seat, convoke));
 // 702.85a: cascade casts a card without paying its mana cost while its trigger resolves (X is 0, 107.3).
 setTargetProvider(targetSpecsFor);
+// engine 0.32.0 (712.8a): "cast it transformed": a transforming double-faced card is cast with its back face up.
 setCastProvider((s, ev, seat, id, opts = {}) =>
-  beginCast(s, ev, seat, id, castableFaces(obj(s, id).def)[0] ?? 0, opts.free ? "free" : opts.via, { ...(opts.free ? { x: 0 } : {}), ...(opts.checkpoint ? { checkpoint: opts.checkpoint } : {}), ...(opts.gainsHaste ? { gainsHaste: true } : {}) }),
+  beginCast(s, ev, seat, id, opts.transformed && obj(s, id).def.layout === "transform" ? 1 : castableFaces(obj(s, id).def)[0] ?? 0, opts.free ? "free" : opts.via, { ...(opts.free ? { x: 0 } : {}), ...(opts.checkpoint ? { checkpoint: opts.checkpoint } : {}), ...(opts.gainsHaste ? { gainsHaste: true } : {}) }),
 );
 
 export const STEP_ORDER: Step[] = [
@@ -1014,6 +1015,7 @@ export function stateBasedActions(s0: GameState, ev: GameEvent[]): GameState {
 
     const unattach: ObjectId[] = [];
     const annihilate: ObjectId[] = [];
+    const reprotect: ObjectId[] = []; // 704.5x-y (engine 0.32.0)
     // 704.5d: a token that has left the battlefield ceases to exist.
     const gone: ObjectId[] = [];
     // 704.5e (engine 0.29.0): so does a copy of a card outside the stack and the battlefield (a copy not cast, 707.12)
@@ -1037,6 +1039,17 @@ export function stateBasedActions(s0: GameState, ev: GameEvent[]): GameState {
         else if (o.damage >= c.toughness && !indestructible) destroyed.push(id); // 704.5g, 702.12b
         else if (o.deathtouchHit && o.damage > 0 && !indestructible) destroyed.push(id); // 704.5h
       } else if (c.types.includes("Planeswalker") && (o.counters.loyalty ?? 0) <= 0) dying.push(id); // 704.5i
+      // engine 0.32.0: battles. 704.5v: a Siege with defense 0 goes, unless it is the source of a triggered ability
+      // that hasn't left the stack (its own "when the last defense counter is removed"); 704.5w: any other battle with 0
+      if (c.types.includes("Battle")) {
+        if ((o.counters.defense ?? 0) <= 0 && (!c.subtypes.includes("Siege") || !waitingTriggerFrom(s, id))) dying.push(id);
+        // 704.5x: no protector in the game (and nothing attacking it); 704.5y: a protector who can't be its protector
+        const p = o.protector;
+        if (p === undefined || s.seats[p]?.lost || !protectorChoices(s, id).includes(p)) {
+          const gone = p === undefined || !!s.seats[p]?.lost;
+          if (!(gone && s.combat?.attackers.some((a) => "o" in a.target && a.target.o === id))) reprotect.push(id);
+        }
+      }
       const host = typeof o.attachedTo === "number" ? maybeObj(s, o.attachedTo) : undefined;
       // 704.5m; engine 0.30.0: an Aura attached to a player stays while that player is in the game
       // engine 0.30.0 (303.4, 704.5m): "enchant creature card in a graveyard" (Animate Dead) is legal on a card there
@@ -1045,7 +1058,7 @@ export function stateBasedActions(s0: GameState, ev: GameEvent[]): GameState {
       if ((o.counters["+1/+1"] ?? 0) > 0 && (o.counters["-1/-1"] ?? 0) > 0) annihilate.push(id); // 704.5q
     }
     const sagas = sagasToSacrifice(s); // 715.4
-    if (losers.length === 0 && dying.length === 0 && destroyed.length === 0 && gone.length === 0 && unattach.length === 0 && annihilate.length === 0 && sagas.length === 0) return s;
+    if (losers.length === 0 && dying.length === 0 && destroyed.length === 0 && gone.length === 0 && unattach.length === 0 && annihilate.length === 0 && sagas.length === 0 && reprotect.length === 0) return s;
     for (const id of sagas) if (maybeObj(s, id)?.zone === "battlefield" && !dying.includes(id)) [s] = sacrificeObject(s, ev, id);
     for (const id of new Set(dying)) {
       if (maybeObj(s, id)?.zone !== "battlefield") continue;
@@ -1068,10 +1081,26 @@ export function stateBasedActions(s0: GameState, ev: GameEvent[]): GameState {
       for (const k of ["+1/+1", "-1/-1"]) if (counters[k] === 0) delete counters[k];
       s = setObj(s, { ...o, counters });
     }
+    // 704.5x-y: its controller chooses an appropriate player to protect it; if none can be chosen, it goes to its
+    // owner's graveyard
+    for (const id of reprotect) {
+      if (dying.includes(id) || maybeObj(s, id)?.zone !== "battlefield") continue;
+      if (protectorChoices(s, id).length) s = chooseProtector(s, ev, id);
+      else [s] = moveObject(s, ev, id, "graveyard");
+    }
     for (const [seat, reason] of losers) s = eliminate(s, ev, seat, reason);
     if (s.over) return s;
   }
   return drawGame(s, ev, `state-based actions didn't settle (${RULES.loopGuard})`);
+}
+
+/** 704.5v (engine 0.32.0): is this object the source of a triggered ability that has triggered but not left the stack? */
+function waitingTriggerFrom(s: GameState, id: ObjectId): boolean {
+  if (s.pendingTriggers.some((t) => t.source === id)) return true;
+  return s.zones.stack.some((x) => {
+    const o = obj(s, x);
+    return !!o.ability?.trigger && o.ability.source === id;
+  });
 }
 
 /**

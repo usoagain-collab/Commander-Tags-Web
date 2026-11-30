@@ -81,6 +81,9 @@ export function printedChars(o: GameObject): Characteristics {
   // 712.8e: a transformed permanent's mana value is its front face's.
   const costForValue = o.def.layout === "transform" ? o.def.faces[0].manaCost : f.manaCost;
   const abilities: AbilityInstance[] = printedAbilities(o).map(({ ability, face, index }) => ({ ability, def: o.def, face, index, key: `p:${face}:${index}`, printed: true }));
+  // 310.12b (engine 0.32.0): a Siege has the intrinsic "When the last defense counter is removed from this permanent,
+  // exile it, then you may cast it transformed without paying its mana cost."
+  if (f.subtypes.includes("Siege") && f.types.includes("Battle") && !o.status.faceDown) abilities.push({ ability: SIEGE_TRIGGER, def: siegeDef(o.def, f.name), face: 0, index: 0, key: "i:siege", printed: false });
   return {
     name: f.name,
     manaCost: f.manaCost,
@@ -96,6 +99,28 @@ export function printedChars(o: GameObject): Characteristics {
     keywords: keywordsIn(abilities),
     abilities,
   };
+}
+
+/** 310.12b (engine 0.32.0): the Siege's intrinsic triggered ability. */
+export const SIEGE_TRIGGER: Ability = {
+  kind: "triggered",
+  when: { event: "countersRemoved", object: "self", kind: "defense", last: true },
+  effect: [{ move: { object: "self", to: "exile", as: "__siege" } }, { castSpell: { objects: "$__siege", free: true, transformed: true, prompt: "Cast it transformed without paying its mana cost? (310.12b)" } }],
+};
+
+const siegeDefs = new WeakMap<CardDef, CardDef>();
+/** The intrinsic ability lives on its own small card definition (like a granted ability), named after the battle. */
+function siegeDef(of: CardDef, name: string): CardDef {
+  const hit = siegeDefs.get(of);
+  if (hit) return hit;
+  const def: CardDef = {
+    oracleId: `siege:${of.oracleId}`,
+    layout: "normal",
+    faces: [{ name, manaCost: null, typeLine: "", supertypes: [], types: [], subtypes: [], oracleText: "", power: null, toughness: null, loyalty: null, defense: null, colors: [] }],
+    script: { schema: LANGUAGE_VERSION, oracleId: `siege:${of.oracleId}`, name, faces: [{ abilities: [SIEGE_TRIGGER] }] },
+  };
+  siegeDefs.set(of, def);
+  return def;
 }
 
 const PT_COUNTER = /^([+-]\d+)\/([+-]\d+)$/;

@@ -12,7 +12,7 @@ import { apnap, selectAll, test } from "./lang/eval";
 import type { Json } from "./lang/script-types";
 import { exertObject } from "./exert";
 import { dealDamage, protectedFrom } from "./lang/run";
-import { attackCountRefusal, attackLimits, attackPlayerRequirements, attackRequirements, attackTargetForbidden, attackTax, blockAllowed, blockersLeft, blocksAllowed, restricted } from "./restrictions";
+import { assignsAsUnblocked, attackCountRefusal, attackLimits, attackPlayerRequirements, attackRequirements, attackTargetForbidden, attackTax, blockAllowed, blockersLeft, blocksAllowed, restricted } from "./restrictions";
 import { phyrexianCount, withPhyrexianLife } from "./mana";
 import { payCostNow } from "./lang/run";
 import { RULES } from "./rules-refs";
@@ -48,13 +48,18 @@ export function attackCandidates(s: GameState): ObjectId[] {
   return s.zones.battlefield.filter((id) => {
     const o = obj(s, id);
     if (chars(s, id).controller !== seat || o.status.tapped || !chars(s, id).types.includes("Creature")) return false;
+    // 508.1a (engine 0.32.0): a creature that is also a battle can't attack
+    if (chars(s, id).types.includes("Battle")) return false;
     if (o.summoningSick && !hasKeyword(s, id, "haste")) return false;
     // 508.1c: restrictions ("can't attack") from rule effects
     return !hasKeyword(s, id, "defender") && !restricted(s, "cantAttack", id);
   });
 }
 
-/** 802.2, 506.3: every opponent still in the game, and the planeswalkers they control. */
+/**
+ * 802.2, 506.2, 506.3: every opponent still in the game, the planeswalkers they control, and (engine 0.32.0) the
+ * battles they protect (310.9b: a battle's protector never attacks it; a Siege can be attacked by its own controller).
+ */
 export function attackTargets(s: GameState): Ref[] {
   const seat = s.turn.activeSeat;
   const out: Ref[] = apnap(s)
@@ -62,15 +67,28 @@ export function attackTargets(s: GameState): Ref[] {
     .map((p) => ({ p }));
   for (const id of s.zones.battlefield) {
     const c = chars(s, id);
-    if (c.types.includes("Planeswalker") && c.controller !== seat && !s.seats[c.controller].lost) out.push({ o: id });
+    if (c.types.includes("Battle")) {
+      const p = obj(s, id).protector;
+      if (p !== undefined && p !== seat && !s.seats[p].lost) out.push({ o: id });
+    } else if (c.types.includes("Planeswalker") && c.controller !== seat && !s.seats[c.controller].lost) out.push({ o: id });
   }
   return out;
 }
 
-/** The seat an attack target belongs to: the player, or the planeswalker's controller. */
-function defenderSeat(s: GameState, r: Ref): Seat {
-  return "p" in r ? r.p : chars(s, r.o).controller;
+/**
+ * The seat an attack target belongs to: the player, the planeswalker's controller, or (310.9d, 508.5) the battle's
+ * protector. A permanent that is both a battle and a planeswalker counts as the battle (its protector).
+ */
+export function attackedSeat(s: GameState, r: Ref): Seat | null {
+  if ("p" in r) return r.p;
+  const o = maybeObj(s, r.o);
+  if (!o || o.zone !== "battlefield") return null;
+  const c = chars(s, r.o);
+  if (c.types.includes("Battle")) return o.protector ?? null;
+  return c.controller;
 }
+
+const defenderSeat = (s: GameState, r: Ref): Seat => attackedSeat(s, r) ?? -1;
 
 /** The declare attackers step begins: ask the active player, or move on when nothing can attack. */
 export function beginDeclareAttackers(s0: GameState, ev: GameEvent[], then: Then): GameState {
@@ -197,12 +215,8 @@ function payAttackTax(s: GameState, ev: GameEvent[], seat: Seat, cost: string): 
 
 // ---------------------------------------------------------------- declaring blockers (509.1, 802.4)
 
-/** The seat being attacked by this attack: the player, or the planeswalker's controller. */
-function defenderOf(s: GameState, target: Ref): Seat | null {
-  if ("p" in target) return target.p;
-  const o = maybeObj(s, target.o);
-  return o && o.zone === "battlefield" ? chars(s, target.o).controller : null;
-}
+/** The seat being attacked by this attack: the player, the planeswalker's controller, or the battle's protector (310.9c). */
+const defenderOf = attackedSeat;
 
 /** Can this creature block that attacker? (702.9b flying and 702.17b reach, 702.16f protection, 509.1b restrictions.) */
 export function canBlock(s: GameState, blocker: ObjectId, attacker: ObjectId): boolean {
@@ -241,6 +255,7 @@ function blockOptionsFor(s: GameState, seat: Seat): { blocker: ObjectId; attacke
   for (const id of s.zones.battlefield) {
     const o = obj(s, id);
     if (chars(s, id).controller !== seat || o.status.tapped || !chars(s, id).types.includes("Creature")) continue;
+    if (chars(s, id).types.includes("Battle")) continue; // 509.1a (engine 0.32.0): a battle can't block
     const can = attacking.filter((a) => canBlock(s, id, a));
     if (can.length) out.push({ blocker: id, attackers: can });
   }
@@ -356,11 +371,13 @@ function dealsNow(s: GameState, id: ObjectId): boolean {
 
 const power = (s: GameState, id: ObjectId) => Math.max(0, chars(s, id).power ?? 0);
 
-/** 510.1b, 506.4c: the attack's target, if it can still be dealt damage. */
+/** 510.1b, 506.4c: the attack's target, if it can still be dealt damage (a battle still a battle, engine 0.32.0). */
 function liveTarget(s: GameState, target: Ref): Ref | null {
   if ("p" in target) return s.seats[target.p].lost ? null : target; // 800.4e
   const o = maybeObj(s, target.o);
-  return o && o.zone === "battlefield" && chars(s, target.o).types.includes("Planeswalker") ? target : null;
+  if (!o || o.zone !== "battlefield") return null;
+  const t = chars(s, target.o).types;
+  return t.includes("Planeswalker") || t.includes("Battle") ? target : null;
 }
 
 /** Damage still needed for lethal (702.19b), counting damage already assigned this step; deathtouch makes 1 enough (702.2c). */
@@ -371,15 +388,19 @@ function lethalFor(s: GameState, source: ObjectId, blocker: ObjectId): number {
   return hasKeyword(s, source, "deathtouch") ? Math.min(need, 1) : need;
 }
 
-/** Who an attacker may assign damage to, if its controller has a choice to make (510.1c, 702.19b). */
-function choiceFor(s: GameState, attacker: { id: ObjectId; target: Ref }): { refs: Ref[]; trample: boolean } | null {
+/**
+ * Who an attacker may assign damage to, if its controller has a choice to make (510.1c, 702.19b). engine 0.32.0:
+ * `unblocked`: it may assign its combat damage as though it weren't blocked (Zilortha), all of it to what it attacks.
+ */
+function choiceFor(s: GameState, attacker: { id: ObjectId; target: Ref }): { refs: Ref[]; trample: boolean; unblocked: boolean } | null {
   if (!combatOf(s).blocked.includes(attacker.id)) return null;
   const blockers = blockersOf(s, attacker.id);
   const trample = hasKeyword(s, attacker.id, "trample");
-  const target = trample ? liveTarget(s, attacker.target) : null;
+  const unblocked = blockers.length > 0 && assignsAsUnblocked(s, attacker.id);
+  const target = trample || unblocked ? liveTarget(s, attacker.target) : null;
   const refs: Ref[] = [...blockers.map((o) => ({ o })), ...(target ? [target] : [])];
   if (refs.length < 2) return null;
-  return { refs, trample: !!target };
+  return { refs, trample: trample && !!target, unblocked: unblocked && !!target };
 }
 
 /** A combat damage step begins (510.1): work out who deals damage, then ask for each choice. */
@@ -411,7 +432,8 @@ function nextAssignment(s: GameState, ev: GameEvent[], then: Then): GameState {
   const choice = choiceFor(s, attack);
   if (!choice) return nextAssignment(withCombat(s, { toAssign: (c.toAssign ?? []).filter((x) => x !== next) }), ev, then);
   const total = power(s, next);
-  const lethal = choice.refs.map((r) => ("o" in r && !(choice.trample && r === choice.refs[choice.refs.length - 1]) ? lethalFor(s, next, r.o) : 0));
+  const toTarget = choice.trample || choice.unblocked; // the last recipient is what it attacks
+  const lethal = choice.refs.map((r) => ("o" in r && !(toTarget && r === choice.refs[choice.refs.length - 1]) ? lethalFor(s, next, r.o) : 0));
   // Default: lethal damage to each blocker in order, the rest to the player (trample) or the first blocker.
   const amounts = lethal.map(() => 0);
   let left = total;
@@ -431,6 +453,7 @@ function nextAssignment(s: GameState, ev: GameEvent[], then: Then): GameState {
     total,
     lethal,
     trample: choice.trample,
+    ...(choice.unblocked ? { asThoughUnblocked: true as const } : {}),
     default: { amounts },
     hiddenFromOthers: false,
   });
@@ -473,7 +496,11 @@ export function answerAssignment(s0: GameState, ev: GameEvent[], d: Decision, ch
   const refs = d.refs ?? [];
   if (a.length !== refs.length || a.some((n) => !Number.isInteger(n) || n < 0)) return "give a whole number, 0 or more, for each choice";
   if (a.reduce((x, y) => x + y, 0) !== d.total) return `the amounts must add up to ${d.total} (${RULES.assignDamage})`;
-  if (d.trample && a[a.length - 1] > 0) {
+  // engine 0.32.0: "as though it weren't blocked": all of its damage to the player, planeswalker or battle it attacks
+  const allToTarget = !!d.asThoughUnblocked && a[a.length - 1] === d.total;
+  if (d.asThoughUnblocked && !d.trample && !allToTarget && a[a.length - 1] > 0)
+    return `assign all ${d.total} damage to what it attacks (as though it weren't blocked), or divide it among its blockers only (${RULES.assignDamage})`;
+  if (d.trample && !allToTarget && a[a.length - 1] > 0) {
     const lethal = d.lethal ?? [];
     if (a.slice(0, -1).some((n, i) => n < (lethal[i] ?? 0))) return `trample: each blocker must be assigned lethal damage before any goes to the player or planeswalker (${RULES.trample})`;
   }
@@ -501,8 +528,9 @@ function dealCombatDamage(s0: GameState, ev: GameEvent[], then: Then): GameState
     }
     const blockers = blockersOf(s, at.id);
     if (blockers.length === 1) plan.push({ source: at.id, to: { o: blockers[0] }, amount: n });
-    else if (blockers.length === 0 && hasKeyword(s, at.id, "trample")) {
+    else if (blockers.length === 0 && (hasKeyword(s, at.id, "trample") || assignsAsUnblocked(s, at.id))) {
       // 702.19d: blocked, but nothing is blocking it now: all of it goes to the player or planeswalker.
+      // engine 0.32.0: one that may assign its damage as though it weren't blocked does so too (it would otherwise deal none).
       const t = liveTarget(s, at.target);
       if (t) plan.push({ source: at.id, to: t, amount: n });
     }

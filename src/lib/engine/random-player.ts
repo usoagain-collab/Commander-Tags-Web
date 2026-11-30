@@ -130,6 +130,12 @@ function randomFor(s: GameState, rng0: RngState, opts: { concedeChance?: number;
     return answer({ order });
   }
 
+  // engine 0.32.0: a battle's protector (310.9a), any of the players offered
+  if (d.kind === "chooseOpponent" && d.purpose === "protector" && d.refs?.length) {
+    const r = pick(d.refs);
+    return answer({ player: "p" in r ? r.p : (d.default as { player: Seat }).player });
+  }
+
   if (d.kind === "orderReplacements") {
     // 616.1: the affected player picks any one of the effects that apply
     [f, rng] = nextFloat(rng);

@@ -47,7 +47,7 @@ export function setManaSourceProvider(f: typeof manaSourcesFor) {
  * Casting a card in the middle of a resolution (608.2g; cascade, "you may cast that card"); set by the engine.
  * `free`: without paying its mana cost (118.9). `checkpoint`: the state a cancelled cast goes back to.
  */
-let castFree: (s: GameState, ev: GameEvent[], seat: Seat, id: ObjectId, opts?: { free?: boolean; checkpoint?: GameState; gainsHaste?: boolean; via?: string }) => GameState = (s) => s;
+let castFree: (s: GameState, ev: GameEvent[], seat: Seat, id: ObjectId, opts?: { free?: boolean; checkpoint?: GameState; gainsHaste?: boolean; via?: string; transformed?: boolean }) => GameState = (s) => s;
 export function setCastProvider(f: typeof castFree) {
   castFree = f;
 }
@@ -461,6 +461,18 @@ function dealDamageNow(s0: GameState, ev: GameEvent[], source: ObjectId, to: Ref
       const now = obj(s, to.o);
       s = setObj(s, { ...now, counters: { ...now.counters, loyalty: Math.max(0, (now.counters.loyalty ?? 0) - amount) } });
     }
+    // 120.3h, 310.6 (engine 0.32.0): damage dealt to a battle removes that many defense counters from it
+    if (c.types.includes("Battle")) {
+      const now = obj(s, to.o);
+      const have = now.counters.defense ?? 0;
+      const n = Math.min(have, amount);
+      if (n > 0) {
+        const counters: Record<string, number> = { ...now.counters, defense: have - n };
+        if (counters.defense === 0) delete counters.defense;
+        s = setObj(s, { ...now, counters });
+        ev.push({ type: "counters", object: to.o, kind: "defense", amount: -n, total: have - n });
+      }
+    }
   } else {
     if (s.seats[to.p]?.lost) return [s, 0];
     // 702.90b: damage from a source with infect is dealt to a player as poison counters, not life loss
@@ -865,23 +877,37 @@ const HANDLERS: Record<string, Handler> = {
     // engine 0.27.0 (614.1a, 701.23): "If an opponent would search a library, that player searches the top four cards
     // of that library instead" (Aven Mindcensor): the searcher sees only the top N; the rest of the search is the same
     const top = zone === "library" ? searchTopLimit(s, who) : Infinity;
-    const pool = (zone === "library" ? (top < Infinity ? topOfLibrary(s, lib, top) : s.zones.library[lib]) : zone === "graveyard" ? s.zones.graveyard[lib] : s.zones.hand[lib]) ?? [];
+    const pool0 = (zone === "library" ? (top < Infinity ? topOfLibrary(s, lib, top) : s.zones.library[lib]) : zone === "graveyard" ? s.zones.graveyard[lib] : s.zones.hand[lib]) ?? [];
+    // engine 0.32.0 (701.23): "search your library and/or graveyard": one choice among the cards of both
+    const both = !!a.alsoGraveyard && zone === "library";
+    const pool = both ? [...pool0, ...(s.zones.graveyard[lib] ?? [])] : pool0;
     const candidates = pool.filter((id) => matches(s, ctx, { o: id }, a.select));
     const max = a.count !== undefined && typeof a.count === "number" ? a.count : a.max !== undefined ? numberOf(s, ctx, a.max) : 1;
     // 701.23b: a search for cards with a stated quality may find fewer, even none.
     const min = 0;
     const finish = (ids: ObjectId[]): Out => {
-      ev.push({ type: "searched", seat: who, library: lib, found: ids.length });
+      // engine 0.32.0: with alsoGraveyard, the library counts as searched unless every card found came from the
+      // graveyard (a player who takes only a graveyard card needn't search the library)
+      const fromLibrary = !both || ids.length === 0 || ids.some((id) => obj(s, id).zone === "library");
+      if (fromLibrary) ev.push({ type: "searched", seat: who, library: lib, found: both ? ids.filter((id) => obj(s, id).zone === "library").length : ids.length });
       if (a.reveal && ids.length) ev.push({ type: "reveal", seat: who, objects: ids });
+      let s0 = s;
+      if (both && fromLibrary) {
+        // "If you search your library this way, shuffle": done here. The cards found are moved by id by the next
+        // steps, so shuffling before they leave gives the rest of the library the same random order.
+        const [order, rng] = shuffled(s.zones.library[lib], s.rng);
+        ev.push({ type: "shuffle", seat: lib });
+        s0 = { ...s, rng, zones: { ...s.zones, library: { ...s.zones.library, [lib]: order } } };
+      }
       // engine 0.31.0 (Opposition Agent): "While an opponent is searching their library, they exile each card they find"
-      const agent = zone === "library" && who === lib && ids.length ? exileFoundRule(s, who) : undefined;
+      const agent = zone === "library" && who === lib && ids.length ? exileFoundRule(s0, who) : undefined;
       if (agent !== undefined) {
-        const [s1, moved] = moveAll(s, ev, ids, "exile");
+        const [s1, moved] = moveAll(s0, ev, ids, "exile");
         const src = maybeObj(s1, agent);
         const s2 = src ? setObj(s1, { ...src, linked: { ...(src.linked ?? {}), found: [...(src.linked?.found ?? []), ...moved] } }) : s1;
         return { s: s2, bind: bindAs(a, []) };
       }
-      return { s, bind: bindAs(a, asRefs(ids)) };
+      return { s: s0, bind: bindAs(a, asRefs(ids)) };
     };
     if (!answer) {
       if (candidates.length === 0) return finish([]);
@@ -1970,7 +1996,7 @@ HANDLERS.castSpell = (s, ev, ctx, a, answer, data) => {
   let castId = id;
   let from = before;
   if (a.copy) [from, castId] = makeCardCopy(before, id, seat);
-  const after = castFree(from, ev, seat, castId, { free: !!a.free, checkpoint: before, ...(a.gainsHaste ? { gainsHaste: true } : {}), ...(typeof a.via === "string" ? { via: a.via } : {}) });
+  const after = castFree(from, ev, seat, castId, { free: !!a.free, checkpoint: before, ...(a.gainsHaste ? { gainsHaste: true } : {}), ...(typeof a.via === "string" ? { via: a.via } : {}), ...(a.transformed ? { transformed: true } : {}) });
   if (!asKey || !after.resolving) return { s: after };
   return { s: { ...after, resolving: { ...after.resolving, vars: { ...after.resolving.vars, [asKey]: true } } } };
 };
