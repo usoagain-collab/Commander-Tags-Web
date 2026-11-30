@@ -453,6 +453,7 @@ Legal notices (Nov 11, 2026): the footer in src/app/layout.tsx and the Terms pag
 - Collection: **📷 Scan cards** (`src/app/collection/scan-cards.tsx`) asks "Where do these cards go?": Unsorted, a binder, a new binder or box, or a new deck (`createDeck` with `scan=collection` redirects to `/decks/<id>?scan=collection`).
 - Deck: **📷 Scan** in the hero and More › Build (`scan-panel.tsx`): Mainboard / Maybeboard / Commander (while the deck has none), and "Also add to my collection" (Unsorted; on by default when the deck came from the Collection page). Each card is one edit, so Ctrl+Z works too. `?scan=1` opens it.
 - Models download from the public Supabase bucket `scanner/` (about 70 MB once per device), which counts toward Supabase egress.
+- **Faster flow (David, Nov 30, 2026: waiting for an empty screen was too slow):** after an add it keeps reading; frames whose single-frame artwork is the one just added (or skipped) are ignored until a different card shows up (`lastArtRef`), so more copies go through **+** on the bottom bar. Bottom bar = latest card with price and − count +; it expands into the tray (every printing scanned, same printing and finish joins one row). **Pause** keeps the camera on and stops reading. `ScanOutcome.price` comes from the page (chosen printing, else the card's price).
 
 ## Smart Cutter (v2, design agreed Nov 7, 2026)
 

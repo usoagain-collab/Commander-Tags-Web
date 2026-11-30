@@ -59,7 +59,7 @@ import { useTagData, type InitialTags } from "@/lib/tags/use-tag-data";
 import { useArtTree } from "@/lib/tags/use-art-tree";
 import { usePreferredPrintings } from "@/lib/deck/use-preferred-printings";
 import { useChosenArtTags } from "@/lib/tags/use-chosen-art-tags";
-import { printingIdFromImage, type ChosenPrinting } from "@/lib/deck/printing";
+import { printingIdFromImage, printingPrice, type ChosenPrinting } from "@/lib/deck/printing";
 import {
   aKey,
   deckKeyCounts,
@@ -1565,6 +1565,7 @@ export function DeckEditor({
     return {
       ok: true,
       label: `${card.name}${where} to the ${BOARD_LABELS[board].toLowerCase()}`,
+      price: (printing ? printingPrice(printing) : null) ?? card.price_usd,
       undo: async () => {
         const cur = entriesRef.current[entryKey(board, card.oracle_id)] ?? 0;
         if (!cur) return null;
