@@ -30,6 +30,15 @@ const TPL_PLAY = 4;
 const MIN_DIFFER = 0.05;
 const BOTTOM_BAND = 0.86;
 const BOTTOM_SHARE = 0.7;
+// The collector line (bottom left: rarity, number, set code, language, artist) compared as one strip (Nov 30, 2026).
+// Its vote is added to each frame's tile vote at this weight; tuned on the dev scans (David's 114 site captures:
+// 93.9% to 97.4% with the promo prior below; the locked test unchanged at 97.5%).
+const STRIP = { x: Math.round(PW * 0.03), y: Math.round(PH * 0.905), w: Math.round(PW * 0.45), h: Math.round(PH * 0.075) };
+const STRIP_SEARCH = 10; // px, around where the alignment puts it
+const STRIP_WEIGHT = 0.25;
+// Promo twins (The List, prerelease and promo-pack stamps: pneo next to neo) are rarer than the main printing and
+// differ from it only in a small stamp, so they start this far behind, per frame (same tuning).
+export const PROMO_PRIOR = 0.01;
 export const PRINTING_MAX_CANDIDATES = 12; // 8 left out the right printing of much-reprinted cards (David's phone batch, Nov 29, 2026)
 
 // A gray picture, values 0..1, row by row.
@@ -199,6 +208,55 @@ function best(g: Padded, t: Tile, x: number, y: number, r: number, step = 1): { 
   return out;
 }
 
+// The collector strip of a picture, mean taken off, with its length.
+function stripOf(g: Gray): Tile {
+  const { x, y, w, h } = STRIP;
+  const v = new Float32Array(w * h);
+  let m = 0;
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) m += v[j * w + i] = g.px[(y + j) * g.w + x + i];
+  m /= v.length;
+  let ss = 0;
+  for (let i = 0; i < v.length; i++) {
+    v[i] -= m;
+    ss += v[i] * v[i];
+  }
+  return { v, norm: Math.max(1e-6, Math.sqrt(ss)), std: Math.sqrt(ss / (v.length - 1)) };
+}
+
+// Correlation of the strip with the photo at top-left (x, y).
+function stripAt(g: Padded, t: Tile, x: number, y: number): number {
+  const { w, h } = STRIP;
+  const X = x + g.pad;
+  const Y = y + g.pad;
+  let dot = 0;
+  for (let j = 0; j < h; j++) {
+    let o = (Y + j) * g.stride + X;
+    let q = j * w;
+    for (let i = 0; i < w; i++) dot += g.px[o++] * t.v[q++];
+  }
+  const iw = g.stride + 1;
+  const a = Y * iw + X;
+  const b = (Y + h) * iw + X;
+  const s1 = g.i1[b + w] - g.i1[b] - g.i1[a + w] + g.i1[a];
+  const s2 = g.i2[b + w] - g.i2[b] - g.i2[a + w] + g.i2[a];
+  return dot / (Math.sqrt(Math.max(1e-6, s2 - (s1 * s1) / (w * h))) * t.norm);
+}
+
+// Best strip match within ±STRIP_SEARCH px of (x, y): every 2 px, then around the best.
+function bestStrip(g: Padded, t: Tile, x: number, y: number): number {
+  let bs = -Infinity;
+  let bx = 0;
+  let by = 0;
+  for (let dy = -STRIP_SEARCH; dy <= STRIP_SEARCH; dy += 2) {
+    for (let dx = -STRIP_SEARCH; dx <= STRIP_SEARCH; dx += 2) {
+      const s = stripAt(g, t, x + dx, y + dy);
+      if (s > bs) [bs, bx, by] = [s, dx, dy];
+    }
+  }
+  for (let dy = by - 1; dy <= by + 1; dy++) for (let dx = bx - 1; dx <= bx + 1; dx++) bs = Math.max(bs, stripAt(g, t, x + dx, y + dy));
+  return bs;
+}
+
 // Weighted least squares homography from point pairs (8 unknowns, normal equations).
 function fitHomography(src: [number, number][], dst: [number, number][], w: number[]): number[] | null {
   const A = Array.from({ length: 8 }, () => new Float64Array(8));
@@ -297,12 +355,13 @@ export function pickPrinting(photos: Gray[], templates: Gray[], opts: VoteOption
 export interface PrintingPrep {
   k: number;
   mean: Gray;
+  strips: Tile[]; // each candidate's collector strip
   voting: { x: number; y: number; dis: number; bottom: boolean; tl: Tile[] }[];
 }
 export function preparePrinting(templates: Gray[]): PrintingPrep {
   const k = templates.length;
   const mean: Gray = { w: PW, h: PH, px: new Float32Array(PW * PH) };
-  if (k <= 1) return { k, mean, voting: [] };
+  if (k <= 1) return { k, mean, voting: [], strips: [] };
   const tp = templates.map((t) => padded(t, TPL_PLAY));
   for (const t of templates) for (let i = 0; i < mean.px.length; i++) mean.px[i] += t.px[i] / k;
   const voting: PrintingPrep["voting"] = [];
@@ -319,7 +378,7 @@ export function preparePrinting(templates: Gray[]): PrintingPrep {
     }
     if (dis >= MIN_DIFFER) voting.push({ x, y, dis, bottom: (y + TILE / 2) / PH > BOTTOM_BAND, tl });
   }
-  return { k, mean, voting };
+  return { k, mean, voting, strips: templates.map(stripOf) };
 }
 
 export interface VoteOptions {
@@ -330,13 +389,13 @@ export interface VoteOptions {
 
 // Each frame votes; the scores add up.
 export function votePrinting(prep: PrintingPrep, photos: Gray[], opts: VoteOptions = {}): PrintingPick {
-  const { k, voting, mean } = prep;
+  const { k, voting, mean, strips } = prep;
   if (k <= 1 || !photos.length) return { scores: new Array(Math.max(k, 1)).fill(1), best: 0, margin: 1, tiles: 0 };
   const total = new Array(k).fill(0);
   if (!voting.length) return { scores: total, best: 0, margin: 0, tiles: 0 };
   const meanTiles = opts.shared ? voting.map((v) => cut(mean, v.x, v.y)) : null;
   for (const raw of photos) {
-    const photo = padded(raw, SHIFT + PLAY + 2);
+    const photo = padded(raw, SHIFT + Math.max(PLAY, STRIP_SEARCH) + 2);
     const H = where(photo, mean);
     const vb = new Array(k).fill(0);
     const vr = new Array(k).fill(0);
@@ -363,10 +422,16 @@ export function votePrinting(prep: PrintingPrep, photos: Gray[], opts: VoteOptio
       if (v.bottom) nb++;
       else nr++;
     });
+    // the collector strip, where the alignment puts it
+    const [su, sv] = apply(H, STRIP.x + STRIP.w / 2, STRIP.y + STRIP.h / 2);
+    const sx = STRIP.x + Math.max(-SHIFT, Math.min(SHIFT, Math.round(su - (STRIP.x + STRIP.w / 2))));
+    const sy = STRIP.y + Math.max(-SHIFT, Math.min(SHIFT, Math.round(sv - (STRIP.y + STRIP.h / 2))));
+    const ss = strips.map((t) => bestStrip(photo, t, sx, sy));
+    const sMean = ss.reduce((a, b) => a + b, 0) / k;
     for (let i = 0; i < k; i++) {
       const b = vb[i] / Math.max(nb, 1);
       const r = vr[i] / Math.max(nr, 1);
-      total[i] += nr === 0 ? b : nb === 0 ? r : BOTTOM_SHARE * b + (1 - BOTTOM_SHARE) * r;
+      total[i] += (nr === 0 ? b : nb === 0 ? r : BOTTOM_SHARE * b + (1 - BOTTOM_SHARE) * r) + STRIP_WEIGHT * (ss[i] - sMean);
     }
   }
   const order = total.map((_, i) => i).sort((a, b) => total[b] - total[a]);
@@ -379,4 +444,17 @@ export function votePrinting(prep: PrintingPrep, photos: Gray[], opts: VoteOptio
 export function printingCandidates<T extends { lang: string }>(rows: T[], lang = "en"): T[] {
   const same = rows.filter((r) => r.lang === lang);
   return (same.length ? same : rows).slice(0, PRINTING_MAX_CANDIDATES);
+}
+
+// The List and promo sets named after their main set (pneo next to neo, plst). `sets`: every set code the catalog has.
+export function isPromoSet(set: string, sets: Set<string>): boolean {
+  return set === "plst" || (set.length >= 4 && set[0] === "p" && sets.has(set.slice(1)));
+}
+
+// Promo twins start PROMO_PRIOR per frame behind (`frames`: how many frames voted). Scores, best and margin redone.
+export function withPromoPrior(pick: PrintingPick, promo: boolean[], frames: number): PrintingPick {
+  if (pick.scores.length < 2 || !promo.some(Boolean)) return pick;
+  const scores = pick.scores.map((s, i) => s - (promo[i] ? PROMO_PRIOR * Math.max(1, frames) : 0));
+  const order = scores.map((_, i) => i).sort((a, b) => scores[b] - scores[a]);
+  return { ...pick, scores, best: order[0], margin: scores[order[0]] - scores[order[1]] };
 }

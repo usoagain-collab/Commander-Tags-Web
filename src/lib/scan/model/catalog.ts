@@ -2,6 +2,7 @@
 // fingerprint from the trained recognizer (128 numbers at 8 bits plus one scale), which artwork and card it belongs
 // to, its Scryfall id and face, and set / number / language. Made on the laptop by ml/scripts/export_web.py; the file
 // layout is written down there (write_catalog). Pure code, no browser APIs, so it runs in tests.
+import { isPromoSet } from "./printing";
 
 export interface Catalog {
   version: string;
@@ -17,11 +18,18 @@ export interface Catalog {
   names: string[]; // per card
   prints: string[]; // per row: "set|number|lang"
   skip?: Uint8Array; // 1 = never a match (Art Series cards), from artSeriesRows
+  promo?: Uint8Array; // 1 = a promo twin (The List, pneo next to neo), from promoRows: the printing check's prior
 }
 
 // Art Series cards ("a" + the parent set's code: AMH2, ALTC, AWOE…) are art cards, not playable cards, and many have
 // Scryfall's "Reverse face not yet available" placeholder as a picture, which a blurry or odd camera frame can
 // resemble. They're never what someone scans into a deck or collection.
+// Promo twins of a main printing (isPromoSet in printing.ts), per row.
+export function promoRows(prints: string[]): Uint8Array {
+  const sets = new Set(prints.map((p) => p.split("|")[0]));
+  return Uint8Array.from(prints, (p) => (isPromoSet(p.split("|")[0], sets) ? 1 : 0));
+}
+
 export function artSeriesRows(prints: string[]): Uint8Array {
   const sets = new Set(prints.map((p) => p.split("|")[0]));
   const out = new Uint8Array(prints.length);
@@ -81,6 +89,7 @@ export function readCatalog(buf: ArrayBuffer): Catalog {
     names: header.names,
     prints: header.prints,
     skip: artSeriesRows(header.prints),
+    promo: promoRows(header.prints),
   };
 }
 
@@ -104,6 +113,7 @@ export interface CatalogPrinting {
   art: number;
   card: number;
   score: number;
+  promo: boolean; // a promo twin of a main printing
 }
 
 export function printingAt(cat: Catalog, row: number, score = 0): CatalogPrinting {
@@ -121,6 +131,7 @@ export function printingAt(cat: Catalog, row: number, score = 0): CatalogPrintin
     art: cat.art[row],
     card,
     score,
+    promo: cat.promo?.[row] === 1,
   };
 }
 

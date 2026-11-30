@@ -20,6 +20,8 @@ too (no set code in the corner before 2015), unlike reading the corner's text.
 
 Settings tuned on the dev frames only (Nov 29, 2026); the locked test set was scored once afterwards.
 This is the reference for the browser version (src/lib/scan/model/printing.ts); keep them in step.
+Nov 30, 2026: the browser version adds a collector-line strip vote and a promo-twin prior (see its STRIP and
+PROMO_PRIOR), tuned on the dev frames with scripts/printing-misses.mts; not ported here yet.
 """
 
 import torch

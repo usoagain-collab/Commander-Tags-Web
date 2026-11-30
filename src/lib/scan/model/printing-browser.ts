@@ -3,7 +3,7 @@
 import { homography, warp, type Pt } from "@/lib/scan/image";
 import { quadWidth } from "./decide";
 import { printingImage } from "./catalog";
-import { PH, PW, toGray } from "./printing";
+import { PH, PW, toGray, withPromoPrior } from "./printing";
 import type { PrintingAnswer, PrintingJob } from "./printing.worker";
 
 function canvas(w: number, h: number) {
@@ -64,6 +64,7 @@ function cachedPicture(url: string): Promise<Float32Array> {
 export interface PrintingCandidate {
   id: string;
   face: number;
+  promo?: boolean; // a promo twin: starts a little behind (withPromoPrior)
 }
 const tag = (c: PrintingCandidate) => `${c.id}/${c.face}`;
 // The same printings in a fixed order, so the key (and the worker's prep) doesn't change when the fingerprint
@@ -152,5 +153,6 @@ export async function runPrintingStep(frames: { fid: number; flat: Float32Array 
   // back to the caller's order
   const at = given.map((g) => cands.findIndex((c) => tag(c) === tag(g)));
   const scores = at.map((i) => answer.pick.scores[i]);
-  return { ...answer, pick: { ...answer.pick, scores, best: at.indexOf(answer.pick.best) } };
+  const pick = withPromoPrior({ ...answer.pick, scores, best: at.indexOf(answer.pick.best) }, given.map((g) => !!g.promo), frames.length);
+  return { ...answer, pick };
 }

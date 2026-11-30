@@ -77,7 +77,9 @@ const leadingCandidates = (cat: Catalog, v: Verdict) => printingCandidates(print
 
 // Below this the printing check counts as not sure, and the tray marks the card with a yellow "!" to check by hand.
 // Its votes from 5 frames add up, so this is in those units; picked on the dev frames (scripts/printing-check.mts).
-const UNSURE_MARGIN = 0.08; // dev: flags 20 of 84 checked scans and catches 6 of the 7 wrong ones
+// Per frame. Dev and locked test together (Nov 30, 2026, collector strip and promo prior): flags 11 of 123 checked
+// scans; 2 wrong ones stay unflagged, as many as the old 0.08 over 5 frames left while flagging 18.
+const UNSURE_MARGIN = 0.012;
 
 export function CardScanner({
   title,
@@ -249,7 +251,7 @@ export function CardScanner({
           const answer = await runPrintingStep(frames, cands);
           if ("error" in answer) throw new Error(answer.error);
           const pick = toScanned(cands[answer.pick.best]);
-          const unsure = answer.pick.margin < UNSURE_MARGIN ? cands.map(toScanned) : undefined;
+          const unsure = answer.pick.margin / Math.max(1, frames.length) < UNSURE_MARGIN ? cands.map(toScanned) : undefined;
           updateRow(added.key, (a) => ({ ...a, checking: Math.max(0, a.checking - 1) }));
           const other = pick.id !== guess.id || pick.face !== guess.face;
           if (other && (await takeOut(added.key, added.undo))) {
