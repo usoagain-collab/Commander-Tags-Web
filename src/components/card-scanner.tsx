@@ -13,6 +13,9 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { printingAt, printingImage, printingsOfArt, type Catalog, type CatalogPrinting } from "@/lib/scan/model/catalog";
 import { DECIDE, judge, type Look, type Verdict } from "@/lib/scan/model/decide";
+
+/** Without a graphics card a frame takes a second or more, so wait longer before giving up on a sure answer. */
+const SLOW_GIVE_UP_MS = 15_000;
 import { loadScanner, scannerBase, type Scanner } from "@/lib/scan/model/runtime";
 import { printingCandidates } from "@/lib/scan/model/printing";
 import { feedPrintingFrame, flattenGray, runPrintingStep, warmPrinting } from "@/lib/scan/model/printing-browser";
@@ -308,7 +311,13 @@ export function CardScanner({
       }
       let res;
       try {
+        const t0 = performance.now();
         res = await scanner.frame(video, vw, vh);
+        // Without a graphics card the models run on the page itself and each frame blocks it, and the promises they
+        // return settle without giving the browser a turn. Rest at least as long as the frame took, so the page keeps
+        // answering clicks; with a graphics card a zero wait is enough.
+        const took = performance.now() - t0;
+        await new Promise((r) => setTimeout(r, scanner.backend === "wasm" ? Math.min(1500, Math.max(60, took)) : 0));
       } catch (e) {
         setError(`The scanner stopped: ${e instanceof Error ? e.message : String(e)}`);
         runningRef.current = false;
@@ -364,7 +373,7 @@ export function CardScanner({
       if (!v) continue;
       setLive(`Reading… ${printingAt(scanner.catalog, v.hits[0].rows[0]).name}?`);
       const waited = performance.now() - startRef.current;
-      if (!v.sure && waited <= DECIDE.giveUpMs) continue;
+      if (!v.sure && waited <= (scanner.backend === "wasm" ? SLOW_GIVE_UP_MS : DECIDE.giveUpMs)) continue;
       runningRef.current = false;
       draw(res.quad, vw, vh, v.sure);
       setVerdict(v);
@@ -570,6 +579,9 @@ export function CardScanner({
           <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
             <span className="mr-auto opacity-85" role="status">
               {phase === "pick" ? "Not sure which card that is. Tap it below." : paused ? "Paused" : live || "Starting…"}
+              {scannerRef.current?.backend === "wasm" && (
+                <span className="block text-xs opacity-75">Running without your graphics card, so each card takes a few seconds. Hold it still.</span>
+              )}
             </span>
             {phase !== "pick" && (
               <button type="button" className={`btn min-h-11 ${paused ? "btn-gold" : ""}`} onClick={paused ? resume : pause}>
