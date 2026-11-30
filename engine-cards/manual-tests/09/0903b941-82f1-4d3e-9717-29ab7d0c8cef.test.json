@@ -1,0 +1,324 @@
+{
+  "card": "0903b941-82f1-4d3e-9717-29ab7d0c8cef",
+  "name": "Weathered Sentinels",
+  "tests": [
+    {
+      "name": "Weathered Sentinels has defender, reach, vigilance, trample; 2/5",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Weathered Sentinels"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Weathered Sentinels",
+          "has": [
+            "defender",
+            "reach",
+            "vigilance",
+            "trample"
+          ]
+        },
+        {
+          "chars": "Weathered Sentinels",
+          "power": 2,
+          "toughness": 5
+        }
+      ]
+    },
+    {
+      "name": "Weathered Sentinels can't attack a player who didn't attack you last turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Weathered Sentinels",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {
+              "Weathered Sentinels": "player:1"
+            }
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Weathered Sentinels attacks the player who attacked you last turn: +3/+3 and indestructible, stays untapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Weathered Sentinels"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                38,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Weathered Sentinels": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Weathered Sentinels",
+              "power": 5,
+              "toughness": 8
+            },
+            {
+              "keywords": "Weathered Sentinels",
+              "has": [
+                "indestructible"
+              ]
+            },
+            {
+              "tapped": "Weathered Sentinels",
+              "is": false
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            38,
+            35
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Weathered Sentinels (3 players): may attack seat 1, who attacked, not seat 2, who didn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Weathered Sentinels"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {
+              "Weathered Sentinels": "player:2"
+            }
+          }
+        },
+        {
+          "attack": {
+            "Weathered Sentinels": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            38,
+            35,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Weathered Sentinels' bonus ends at end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Weathered Sentinels"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Weathered Sentinels": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Weathered Sentinels",
+          "power": 2,
+          "toughness": 5
+        },
+        {
+          "keywords": "Weathered Sentinels",
+          "lacks": [
+            "indestructible"
+          ]
+        }
+      ]
+    }
+  ]
+}

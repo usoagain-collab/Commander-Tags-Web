@@ -1,0 +1,264 @@
+{
+  "card": "c53b7602-5e36-4900-896c-844bf6eac22e",
+  "name": "Smaug the Magnificent",
+  "tests": [
+    {
+      "name": "Smaug attacks with two Treasures: 2 damage to seat 1, then 4 combat damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Smaug the Magnificent",
+              {
+                "card": "Treasure",
+                "token": true
+              },
+              {
+                "card": "Treasure",
+                "token": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Treasure",
+                "token": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Smaug the Magnificent": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Smaug's attack trigger can hit a creature: two Treasures, 2 damage kills Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Smaug the Magnificent",
+              {
+                "card": "Treasure",
+                "token": true
+              },
+              {
+                "card": "Treasure",
+                "token": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Smaug the Magnificent": "player:1"
+          }
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Smaug: at the beginning of your upkeep, create a Treasure token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Smaug the Magnificent"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ],
+          "count": 2
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "Smaug has haste; with no Treasures of your own (seat 1's don't count) its trigger deals 0",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Smaug the Magnificent"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Treasure",
+                "token": true
+              },
+              {
+                "card": "Treasure",
+                "token": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Smaug the Magnificent"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Smaug the Magnificent": "player:1"
+          }
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "keywords": "Smaug the Magnificent",
+          "has": [
+            "flying",
+            "haste"
+          ]
+        }
+      ]
+    }
+  ]
+}

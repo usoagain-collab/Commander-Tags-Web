@@ -1,0 +1,185 @@
+{
+  "card": "126c75c0-414b-4e55-8747-2b5566ce716f",
+  "name": "Firdoch Core",
+  "tests": [
+    {
+      "name": "Firdoch Core: {T} adds one mana of any color (red)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Firdoch Core"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Firdoch Core",
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "tapped": "Firdoch Core"
+        }
+      ]
+    },
+    {
+      "name": "Firdoch Core: any color (green)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Firdoch Core"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Firdoch Core",
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1,
+            "R": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Firdoch Core: changeling, it has every creature type even while not a creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Firdoch Core"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Firdoch Core",
+          "subtypes": [
+            "Shapeshifter",
+            "Goblin",
+            "Elf",
+            "Bear"
+          ],
+          "types": [
+            "Artifact"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Firdoch Core: {4} makes it a 4/4 artifact creature until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Firdoch Core",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Firdoch Core",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Firdoch Core",
+              "power": 4,
+              "toughness": 4,
+              "types": [
+                "Artifact",
+                "Creature"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Firdoch Core",
+          "types": [
+            "Artifact"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Firdoch Core: {4} with only two Islands (plus its own mana) is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Firdoch Core",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Firdoch Core",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        },
+        {
+          "chars": "Firdoch Core",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    }
+  ]
+}

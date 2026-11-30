@@ -1,0 +1,219 @@
+# Shared pieces report
+
+Pieces several card scripts write out by hand. Each is a candidate for one named, shared rules piece in the next engine round (`npm run compiler -- shared`).
+
+## Built-in tokens defined by hand (0)
+
+None.
+
+
+## Same token defined in 2+ scripts (0)
+
+None.
+
+
+## Same ability written in 3+ scripts (101)
+
+- **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 164 cards: Adagia, Windswept Bastion, Arcane Sanctum, Arid Archway, Azorius Chancery, Azorius Guildgate, Bala Ged Recovery // Bala Ged Sanctuary, Barren Moor, Bloodfell Caves, Bloodsoaked Insight // Sanguine Morass, Blossoming Sands, Bojuka Bog, Boros Garrison, …
+  - `{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":{"enterTapped":true}}`
+- **{"add":{"anyColor":1},"cost":"tap","kind":"mana"}** in 26 cards: Arbor Adherent, Bender's Waterskin, Birds of Paradise, Bugenhagen, Wise Elder, Chromatic Lantern, City of Brass, Darksteel Ingot, Decanter of Endless Water, Dragon's Hoard, Dragonstorm Globe, Esika, God of the Tree // The Prismatic Bridge, Firdoch Core, …
+  - `{"add":{"anyColor":1},"cost":"tap","kind":"mana"}`
+- **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 20 cards: Bloodline Pretender, Cavern of Souls, Chronicle of Victory, Collective Inferno, Cover of Darkness, Door of Destinies, Herald's Horn, Kindred Discovery, Molten Echoes, Morophon, the Boundless, Patchwork Banner, Realmwalker, …
+  - `{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":[{"choose":{"as":"t","creatureType":true}}]}`
+- **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 16 cards: Agadeem's Awakening // Agadeem, the Undercrypt, Boggart Trawler // Boggart Bog, Bridgeworks Battle // Tanglespan Bridgeworks, Disciple of Freyalise // Garden of Freyalise, Emeria's Call // Emeria, Shattered Skyclave, Fell the Profane // Fell Mire, Hydroelectric Specimen // Hydroelectric Laboratory, Pinnacle Monk // Mystic Peak, Razorgrass Ambush // Razorgrass Field, Sea Gate Restoration // Sea Gate, Reborn, Shatterskull Smashing // Shatterskull, the Hammer Pass, Sink into Stupor // Soporific Springs, …
+  - `{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":[{"unless":{"pay":{"payLife":3},"player":"you","then":[{"enterTapped":true}]}}]}`
+- **{"effects":[{"ruleEffect":{"cantBeCountered":true}}],"kind":"static","zone":"sta** in 15 cards: Abrupt Decay, Allosaurus Shepherd, Carnage Tyrant, Dovin's Veto, Dragonlord Dromoka, Hexing Squelcher, Hullbreaker Horror, Koma, Cosmos Serpent, Koma, World-Eater, Nezahal, Primal Tide, Niv-Mizzet, Parun, Rise of the Eldrazi, …
+  - `{"effects":[{"ruleEffect":{"cantBeCountered":true}}],"kind":"static","zone":"stack"}`
+- **{"effect":[{"scry":1}],"kind":"triggered","when":{"event":"enters","object":"sel** in 14 cards: Crystal Grotto, Rumble Arena, Temple of Abandon, Temple of Deceit, Temple of Enlightenment, Temple of Epiphany, Temple of Malady, Temple of Malice, Temple of Mystery, Temple of Plenty, Temple of Silence, Temple of Triumph, …
+  - `{"effect":[{"scry":1}],"kind":"triggered","when":{"event":"enters","object":"self"}}`
+- **{"effect":[{"draw":1}],"kind":"triggered","when":{"event":"enters","object":"sel** in 12 cards: Abundant Growth, Baleful Strix, Elvish Visionary, Helpful Hunter, Ichor Wellspring, Kenrith's Transformation, Proft's Eidetic Memory, Spirited Companion, Unquestioned Authority, Up the Beanstalk, Wall of Blossoms, Wall of Omens
+  - `{"effect":[{"draw":1}],"kind":"triggered","when":{"event":"enters","object":"self"}}`
+- **{"effect":[{"gainLife":1}],"kind":"triggered","when":{"event":"enters","object":** in 12 cards: Bloodfell Caves, Blossoming Sands, Dismal Backwater, Graypelt Refuge, Jungle Hollow, Rugged Highlands, Scoured Barrens, Seraph Sanctuary, Swiftwater Cliffs, Thornwood Falls, Tranquil Cove, Wind-Scarred Crag
+  - `{"effect":[{"gainLife":1}],"kind":"triggered","when":{"event":"enters","object":"self"}}`
+- **{"effect":[{"surveil":1}],"kind":"triggered","when":{"event":"enters","object":"** in 12 cards: Commercial District, Conduit Pylons, Elegant Parlor, Hedge Maze, Hidden Grotto, Lush Portico, Meticulous Archive, Raucous Theater, Shadowy Backstreet, Thundering Falls, Undercity Sewers, Underground Mortuary
+  - `{"effect":[{"surveil":1}],"kind":"triggered","when":{"event":"enters","object":"self"}}`
+- **{"effects":[{"ruleEffect":{"noMaxHandSize":"you"}}],"kind":"static"}** in 12 cards: Body of Knowledge, Curiosity Crafter, Decanter of Endless Water, Nezahal, Primal Tide, Niv-Mizzet, Visionary, Proft's Eidetic Memory, Reliquary Tower, Spellbook, Thought Vessel, Triskaidekaphile, Venser's Journal, Wizard Class
+  - `{"effects":[{"ruleEffect":{"noMaxHandSize":"you"}}],"kind":"static"}`
+- **{"add":{"oneOf":["B","G"]},"cost":"tap","kind":"mana"}** in 11 cards: Blooming Marsh, Darkmoss Bridge, Deathcap Glade, Golgari Guildgate, Jungle Hollow, Necroblossom Snarl, Revitalizing Repast // Old-Growth Grove, Skull Prophet, Temple of Malady, Undergrowth Stadium, Woodland Cemetery
+  - `{"add":{"oneOf":["B","G"]},"cost":"tap","kind":"mana"}`
+- **{"add":{"oneOf":["R","G"]},"cost":"tap","kind":"mana"}** in 11 cards: Copperline Gorge, Game Trail, Gruul Guildgate, Raging Ravine, Rockfall Vale, Rootbound Crag, Ruby, Daring Tracker, Rugged Highlands, Spire Garden, Stump Stomp // Burnwillow Clearing, Temple of Abandon
+  - `{"add":{"oneOf":["R","G"]},"cost":"tap","kind":"mana"}`
+- **{"additional":{"sacrifice":{"select":{"controller":"you","type":"creature"}}},"k** in 11 cards: Corrupted Conviction, Culling the Weak, Diabolic Intent, Duty Beyond Death, Eldritch Evolution, Fling, Kazuul's Fury // Kazuul's Cliffs, Life's Legacy, Momentous Fall, Sacrifice, Village Rites
+  - `{"additional":{"sacrifice":{"select":{"controller":"you","type":"creature"}}},"kind":"cost"}`
+- **{"add":{"oneOf":["B","R"]},"cost":"tap","kind":"mana"}** in 10 cards: Blackcleave Cliffs, Bloodfell Caves, Bloodsoaked Insight // Sanguine Morass, Dragonskull Summit, Drossforge Bridge, Foreboding Ruins, Haunted Ridge, Luxury Suite, Rakdos Guildgate, Temple of Malice
+  - `{"add":{"oneOf":["B","R"]},"cost":"tap","kind":"mana"}`
+- **{"add":{"oneOf":["G","W"]},"cost":"tap","kind":"mana"}** in 10 cards: Blossoming Sands, Bountiful Promenade, Fortified Village, Graypelt Refuge, Overgrown Farmland, Razorverge Thicket, Selesnya Guildgate, Strength of the Harvest // Haven of the Harvest, Sunpetal Grove, Temple of Plenty
+  - `{"add":{"oneOf":["G","W"]},"cost":"tap","kind":"mana"}`
+- **{"add":{"oneOf":["R","W"]},"cost":"tap","kind":"mana"}** in 10 cards: Boros Guildgate, Clifftop Retreat, Furycalm Snarl, Inspiring Vantage, Legion Leadership // Legion Stronghold, Rustvale Bridge, Spectator Seating, Sundown Pass, Temple of Triumph, Wind-Scarred Crag
+  - `{"add":{"oneOf":["R","W"]},"cost":"tap","kind":"mana"}`
+- **{"add":{"oneOf":["U","B"]},"cost":"tap","kind":"mana"}** in 10 cards: Choked Estuary, Darkslick Shores, Dimir Guildgate, Dismal Backwater, Drowned Catacomb, Mistvault Bridge, Morphic Pool, Shipwreck Marsh, Temple of Deceit, Waterlogged Teachings // Inundated Archive
+  - `{"add":{"oneOf":["U","B"]},"cost":"tap","kind":"mana"}`
+- **{"cost":["{1}","tap",{"sacrifice":{"object":"self"}}],"effect":[{"draw":1}],"kin** in 10 cards: Fiery Islet, Horizon Canopy, Horizon of Progress, Mind Stone, Nurturing Peatland, Silent Clearing, Soul-Guide Lantern, Sunbaked Canyon, Vexing Bauble, Waterlogged Grove
+  - `{"cost":["{1}","tap",{"sacrifice":{"object":"self"}}],"effect":[{"draw":1}],"kind":"activated"}`
+- **{"effects":[{"ruleEffect":{"lookAtTop":"you"}}],"kind":"static"}** in 10 cards: Augur of Autumn, Bolas's Citadel, Crystal Skull, Isu Spyglass, Eladamri, Korvecdal, Elven Chorus, Mystic Forge, One with the Multiverse, Realmwalker, The Reality Chip, Traveling Chocobo
+  - `{"effects":[{"ruleEffect":{"lookAtTop":"you"}}],"kind":"static"}`
+- **{"if":{"compare":[{"count":{"controller":"you","other":true,"type":"land"}},"<",** in 10 cards: Deathcap Glade, Deserted Beach, Dreamroot Cascade, Haunted Ridge, Overgrown Farmland, Rockfall Vale, Shattered Sanctum, Shipwreck Marsh, Stormcarved Coast, Sundown Pass
+  - `{"if":{"compare":[{"count":{"controller":"you","other":true,"type":"land"}},"<",2]},"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":{"enterTapped":true}}`
+- **{"if":{"compare":[{"count":{"controller":"you","other":true,"type":"land"}},">",** in 10 cards: Blackcleave Cliffs, Blooming Marsh, Botanical Sanctum, Concealed Courtyard, Copperline Gorge, Darkslick Shores, Inspiring Vantage, Razorverge Thicket, Seachrome Coast, Spirebluff Canal
+  - `{"if":{"compare":[{"count":{"controller":"you","other":true,"type":"land"}},">",2]},"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":{"enterTapped":true}}`
+- **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 10 cards: Blood Crypt, Breeding Pool, Godless Shrine, Hallowed Fountain, Overgrown Tomb, Sacred Foundry, Steam Vents, Stomping Ground, Temple Garden, Watery Grave
+  - `{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":[{"unless":{"pay":{"payLife":2},"player":"you","then":[{"enterTapped":true}]}}]}`
+- **{"add":{"oneOf":["U","R"]},"cost":"tap","kind":"mana"}** in 9 cards: Frostboil Snarl, Izzet Guildgate, Silverbluff Bridge, Spirebluff Canal, Stormcarved Coast, Sulfur Falls, Swiftwater Cliffs, Temple of Epiphany, Training Center
+  - `{"add":{"oneOf":["U","R"]},"cost":"tap","kind":"mana"}`
+- **{"add":{"oneOf":["W","B"]},"cost":"tap","kind":"mana"}** in 9 cards: Concealed Courtyard, Goldmire Bridge, Isolated Chapel, Orzhov Guildgate, Scoured Barrens, Shattered Sanctum, Shineshadow Snarl, Temple of Silence, Vault of Champions
+  - `{"add":{"oneOf":["W","B"]},"cost":"tap","kind":"mana"}`
+- **{"add":{"oneOf":["W","U"]},"cost":"tap","kind":"mana"}** in 9 cards: Azorius Guildgate, Deserted Beach, Glacial Fortress, Port Town, Razortide Bridge, Sea of Clouds, Seachrome Coast, Temple of Enlightenment, Tranquil Cove
+  - `{"add":{"oneOf":["W","U"]},"cost":"tap","kind":"mana"}`
+- **{"effects":[{"ruleEffect":{"additionalLands":1}}],"kind":"static"}** in 9 cards: Aesi, Tyrant of Gyre Strait, Case of the Locked Hothouse, Exploration, Icetill Explorer, Loot, Exuberant Explorer, Mina and Denn, Wildborn, Oracle of Mul Daya, The Gitrog Monster, Wayward Swordtooth
+  - `{"effects":[{"ruleEffect":{"additionalLands":1}}],"kind":"static"}`
+- **{"add":{"oneOf":["G","U"]},"cost":"tap","kind":"mana"}** in 8 cards: Botanical Sanctum, Dreamroot Cascade, Hinterland Harbor, Rejuvenating Springs, Simic Guildgate, Temple of Mystery, Thornwood Falls, Vineglimmer Snarl
+  - `{"add":{"oneOf":["G","U"]},"cost":"tap","kind":"mana"}`
+- **{"effect":[{"choose":{"as":"back","count":1,"prompt":"Return a land you control ** in 8 cards: Azorius Chancery, Dimir Aqueduct, Golgari Rot Farm, Gruul Turf, Guildless Commons, Izzet Boilerworks, Orzhov Basilica, Simic Growth Chamber
+  - `{"effect":[{"choose":{"as":"back","count":1,"prompt":"Return a land you control to its owner's hand","select":{"controller":"you","type":"land"}}},{"bounce":"$back"}],"kind":"triggered","when":{"event":"enters","object":"self"}}`
+- **{"effect":[{"draw":2}],"kind":"spell"}** in 8 cards: Corrupted Conviction, Demand Answers, Laughing Mad, Quick Study, Thoughtcast, Thrill of Possibility, Tormenting Voice, Village Rites
+  - `{"effect":[{"draw":2}],"kind":"spell"}`
+- **{"if":{"compare":[{"count":{"controller":"you","supertype":"basic","type":"land"** in 8 cards: Canopy Vista, Cinder Glade, Eclipsed Steppe, Prairie Stream, Scorched Geyser, Smoldering Marsh, Sodden Verdure, Sunken Hollow
+  - `{"if":{"compare":[{"count":{"controller":"you","supertype":"basic","type":"land"}},"<",2]},"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":{"enterTapped":true}}`
+- **{"if":{"compare":[{"count":{"kind":"player","player":"opponent"}},"<",2]},"kind"** in 8 cards: Luxury Suite, Morphic Pool, Rejuvenating Springs, Sea of Clouds, Spectator Seating, Training Center, Undergrowth Stadium, Vault of Champions
+  - `{"if":{"compare":[{"count":{"kind":"player","player":"opponent"}},"<",2]},"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":{"enterTapped":true}}`
+- **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 8 cards: Goldvein Hydra, Hangarback Walker, Jacked Rabbit, Primordial Hydra, Steelbane Hydra, Stonecoil Serpent, Voracious Hydra, Walking Ballista
+  - `{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":{"enterWithCounters":{"amount":{"x":true},"kind":"+1/+1"}}}`
+- **{"additional":{"discard":{"select":{"kind":"card"}}},"kind":"cost"}** in 7 cards: Big Score, Laughing Mad, Pirate's Pillage, Seize the Spoils, Thrill of Possibility, Tormenting Voice, Unexpected Windfall
+  - `{"additional":{"discard":{"select":{"kind":"card"}}},"kind":"cost"}`
+- **{"effects":[{"ruleEffect":{"cantBeBlocked":"self"}}],"kind":"static"}** in 7 cards: Invisible Stalker, Mist-Cloaked Herald, Secret Tunnel, Silent Hallcreeper, Slither Blade, The Mindskinner, Triton Shorestalker
+  - `{"effects":[{"ruleEffect":{"cantBeBlocked":"self"}}],"kind":"static"}`
+- **{"kind":"replacement","replaces":{"controller":"you","event":"createTokens"},"wi** in 7 cards: Adrix and Nev, Twincasters, Anointed Procession, Doubling Season, Elspeth, Storm Slayer, Exalted Sunborn, Mondrak, Glory Dominus, Parallel Lives
+  - `{"kind":"replacement","replaces":{"controller":"you","event":"createTokens"},"with":{"multiplyCount":2}}`
+- **{"effects":[{"costReduction":{"amount":1,"select":{"type":["instant","sorcery"]}** in 6 cards: Archmage of Runes, Baral, Chief of Compliance, Goblin Electromancer, Haughty Djinn, Stormcatch Mentor, Thunderclap Drake
+  - `{"effects":[{"costReduction":{"amount":1,"select":{"type":["instant","sorcery"]}}}],"kind":"static"}`
+- **{"effects":[{"permission":{"from":"graveyard","what":"lands"}}],"kind":"static"}** in 6 cards: Ancient Greenwarden, Conduit of Worlds, Crucible of Worlds, Icetill Explorer, Ramunap Excavator, Walk-In Closet // Forgotten Cellar
+  - `{"effects":[{"permission":{"from":"graveyard","what":"lands"}}],"kind":"static"}`
+- **{"effects":[{"ruleEffect":{"cantBlock":"self"}}],"kind":"static"}** in 6 cards: Bloodghast, Carrion Feeder, Forsaken Miner, Gravecrawler, Skrelv, Defector Mite, Starscape Cleric
+  - `{"effects":[{"ruleEffect":{"cantBlock":"self"}}],"kind":"static"}`
+- **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 6 cards: Caged Sun, Gauntlet of Power, Heraldic Banner, Temple of the Dragon Queen, Throne of Eldraine, Utopia Sprawl
+  - `{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":[{"choose":{"as":"c","color":true}}]}`
+- **{"add":"{C}","cost":"{T}","kind":"mana"}** in 5 cards: Field of the Dead, Muraganda Raceway, Secret Tunnel, Starting Town, Talon Gates of Madara
+  - `{"add":"{C}","cost":"{T}","kind":"mana"}`
+- **{"add":{"anyColor":1},"cost":"{1}{T}","kind":"mana"}** in 5 cards: Abstergo Entertainment, Hidden Grotto, Prismatic Lens, Rumble Arena, Talon Gates of Madara
+  - `{"add":{"anyColor":1},"cost":"{1}{T}","kind":"mana"}`
+- **{"add":{"oneOf":["chosen"]},"cost":"tap","kind":"mana"}** in 5 cards: Coldsteel Heart, Crossroads Village, Heraldic Banner, Temple of the Dragon Queen, Valgavoth's Lair
+  - `{"add":{"oneOf":["chosen"]},"cost":"tap","kind":"mana"}`
+- **{"alternative":"{0}","if":{"exists":{"commander":true,"controller":"you","zone":** in 5 cards: Deadly Rollick, Deflecting Swat, Fierce Guardianship, Flawless Maneuver, Obscuring Haze
+  - `{"alternative":"{0}","if":{"exists":{"commander":true,"controller":"you","zone":"battlefield"}},"kind":"cost","name":"free"}`
+- **{"do":{"setBasePT":[{"count":{"controller":"you","type":"land"}},{"count":{"cont** in 5 cards: Ashaya, Soul of the Wild, Beanstalk Giant // Fertile Footsteps, Cultivator Colossus, Greensleeves, Maro-Sorcerer, Lumra, Bellow of the Woods
+  - `{"do":{"setBasePT":[{"count":{"controller":"you","type":"land"}},{"count":{"controller":"you","type":"land"}}]},"kind":"cda"}`
+- **{"effect":[{"gainLife":1}],"kind":"triggered","when":{"event":"enters","object":** in 5 cards: Daxos, Blessed by the Sun, Dazzling Angel, Elas il-Kor, Sadistic Pilgrim, Hinterland Sanctifier, Prosperous Innkeeper
+  - `{"effect":[{"gainLife":1}],"kind":"triggered","when":{"event":"enters","object":{"controller":"you","other":true,"type":"creature"}}}`
+- **{"effect":[{"returnToBattlefield":{"becomes":{"setTypes":["enchantment"]},"objec** in 5 cards: Enduring Courage, Enduring Curiosity, Enduring Innocence, Enduring Tenacity, Enduring Vitality
+  - `{"effect":[{"returnToBattlefield":{"becomes":{"setTypes":["enchantment"]},"object":"self","underControlOf":{"ownerOf":"self"}}}],"kind":"triggered","when":{"event":"dies","object":{"self":true,"type":"creature"}}}`
+- **{"add":{"anyColor":1},"cost":["{1}","tap"],"kind":"mana"}** in 4 cards: Conduit Pylons, Crystal Grotto, Planar Nexus, The Mycosynth Gardens
+  - `{"add":{"anyColor":1},"cost":["{1}","tap"],"kind":"mana"}`
+- **{"cost":["tap",{"sacrifice":{"object":"self"}}],"effect":[{"search":{"as":"found** in 4 cards: Escape Tunnel, Evolving Wilds, Terramorphic Expanse, Vibrant Cityscape
+  - `{"cost":["tap",{"sacrifice":{"object":"self"}}],"effect":[{"search":{"as":"found","select":{"supertype":"basic","type":"land"}}},{"move":{"objects":"$found","tapped":true,"to":"battlefield"}},{"shuffle":"you"}],"kind":"activated"}`
+- **{"effect":[{"becomeMonarch":{"player":"you"}}],"kind":"triggered","when":{"event** in 4 cards: Court of Ambition, Court of Cunning, Court of Grace, Regal Behemoth
+  - `{"effect":[{"becomeMonarch":{"player":"you"}}],"kind":"triggered","when":{"event":"enters","object":"self"}}`
+- **{"effect":[{"continuous":{"affects":"self","do":{"modifyPT":[1,1]},"duration":"e** in 4 cards: Harmonic Prodigy, Kitsa, Otterball Elite, Monastery Mentor, Stormcatch Mentor
+  - `{"effect":[{"continuous":{"affects":"self","do":{"modifyPT":[1,1]},"duration":"endOfTurn"}}],"kind":"triggered","notes":"prowess (702.108a)","when":{"by":"you","event":"cast","object":{"not":{"type":"creature"}}}}`
+- **{"effect":[{"counter":"$t"}],"kind":"spell","targets":[{"select":{"kind":"spell"** in 4 cards: Cancel, Counterspell, Flare of Denial, Force of Will
+  - `{"effect":[{"counter":"$t"}],"kind":"spell","targets":[{"select":{"kind":"spell"}}]}`
+- **{"effect":[{"destroy":"$t"}],"kind":"spell","targets":[{"select":{"type":["creat** in 4 cards: Bitter Triumph, Bone Shards, Fell the Profane // Fell Mire, Hero's Downfall
+  - `{"effect":[{"destroy":"$t"}],"kind":"spell","targets":[{"select":{"type":["creature","planeswalker"]}}]}`
+- **{"effect":[{"draw":{"amount":1,"player":"$p"}}],"kind":"triggered","when":{"as":** in 4 cards: Dictate of Kruphix, Kami of the Crescent Moon, Rites of Flourishing, Spiteful Visions
+  - `{"effect":[{"draw":{"amount":1,"player":"$p"}}],"kind":"triggered","when":{"as":{"player":"p"},"event":"beginStep","step":"draw"}}`
+- **{"effect":[{"draw":1}],"kind":"triggered","when":{"combat":true,"event":"damage"** in 4 cards: Enduring Curiosity, Ohran Frostfang, The Indomitable, Toski, Bearer of Secrets
+  - `{"effect":[{"draw":1}],"kind":"triggered","when":{"combat":true,"event":"damage","source":{"controller":"you","type":"creature"},"to":{"kind":"player"}}}`
+- **{"effect":[{"draw":3}],"kind":"spell"}** in 4 cards: Cathartic Reunion, Harmonize, Lórien Revealed, Treasure Cruise
+  - `{"effect":[{"draw":3}],"kind":"spell"}`
+- **{"effect":[{"search":{"as":"found","select":{"kind":"card"}}},{"move":{"objects"** in 4 cards: Demonic Tutor, Diabolic Intent, Diabolic Tutor, Profane Tutor
+  - `{"effect":[{"search":{"as":"found","select":{"kind":"card"}}},{"move":{"objects":"$found","to":"hand"}},{"shuffle":"you"}],"kind":"spell"}`
+- **{"effects":[{"continuous":{"affects":{"attachedTo":"self"},"do":{"modifyPT":[1,1** in 4 cards: Bitterthorn, Nissa's Animus, Goldvein Pick, Springheart Nantuko, Sword of the Animist
+  - `{"effects":[{"continuous":{"affects":{"attachedTo":"self"},"do":{"modifyPT":[1,1]},"layer":"7c"}}],"kind":"static"}`
+- **{"effects":[{"costReduction":{"amount":1,"select":{"type":"artifact"}}}],"kind":** in 4 cards: Enthusiastic Mechanaut, Etherium Sculptor, Foundry Inspector, Voyager Quickwelder
+  - `{"effects":[{"costReduction":{"amount":1,"select":{"type":"artifact"}}}],"kind":"static"}`
+- **{"if":{"not":{"exists":{"controller":"you","supertype":"basic","type":"land"}}},** in 4 cards: Abandoned Air Temple, Agna Qel'a, Ba Sing Se, Fire Nation Palace
+  - `{"if":{"not":{"exists":{"controller":"you","supertype":"basic","type":"land"}}},"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":{"enterTapped":true}}`
+- **{"if":{"not":{"exists":{"controller":"you","supertype":"legendary","type":"creat** in 4 cards: Barad-dûr, Minas Tirith, Mines of Moria, Rivendell
+  - `{"if":{"not":{"exists":{"controller":"you","supertype":"legendary","type":"creature"}}},"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":{"enterTapped":true}}`
+- **{"add":"{B}","cost":"{T}","kind":"mana"}** in 3 cards: Spymaster's Vault, Susur Secundi, Void Altar, The Soul Stone
+  - `{"add":"{B}","cost":"{T}","kind":"mana"}`
+- **{"add":{"amount":{"count":{"controller":"you","type":"creature"}},"oneOf":["G"]}** in 3 cards: Circle of Dreams Druid, Gaea's Cradle, Growing Rites of Itlimoc // Itlimoc, Cradle of the Sun
+  - `{"add":{"amount":{"count":{"controller":"you","type":"creature"}},"oneOf":["G"]},"cost":"tap","kind":"mana"}`
+- **{"add":{"anyColor":1},"cost":"tap","kind":"mana","spend":{"spells":{"type":"crea** in 3 cards: Abundant Countryside, Ancient Ziggurat, Herd Heirloom
+  - `{"add":{"anyColor":1},"cost":"tap","kind":"mana","spend":{"spells":{"type":"creature"}}}`
+- **{"add":{"anyColor":1},"cost":["tap",{"tapUntapped":{"select":{"type":"creature"}** in 3 cards: Scene of the Crime, Springleaf Drum, Survivors' Encampment
+  - `{"add":{"anyColor":1},"cost":["tap",{"tapUntapped":{"select":{"type":"creature"}}}],"kind":"mana"}`
+- **{"add":{"anyColor":3},"cost":"tap","kind":"mana"}** in 3 cards: Coveted Jewel, Dowsing Dagger // Lost Vale, Lotus Field
+  - `{"add":{"anyColor":3},"cost":"tap","kind":"mana"}`
+- **{"add":{"commanderColors":true},"cost":"tap","kind":"mana"}** in 3 cards: Arcane Signet, Command Tower, Commander's Sphere
+  - `{"add":{"commanderColors":true},"cost":"tap","kind":"mana"}`
+- **{"effect":[{"addCounters":{"amount":1,"kind":"+1/+1","on":"self"}}],"kind":"trig** in 3 cards: Aerith Gainsborough, Ajani's Pridemate, Elenda's Hierophant
+  - `{"effect":[{"addCounters":{"amount":1,"kind":"+1/+1","on":"self"}}],"kind":"triggered","when":{"change":"gain","event":"lifeChange","player":"you"}}`
+- **{"effect":[{"addMana":{"mana":{"produced":true}}}],"kind":"triggered","when":{"e** in 3 cards: Mirari's Wake, Vorinclex, Voice of Hunger, Zendikar Resurgent
+  - `{"effect":[{"addMana":{"mana":{"produced":true}}}],"kind":"triggered","when":{"event":"tapForMana","object":{"controller":"you","type":"land"}}}`
+- **{"effect":[{"choose":{"as":"l","count":1,"prompt":"Return a land you control to ** in 3 cards: Boros Garrison, Rakdos Carnarium, Selesnya Sanctuary
+  - `{"effect":[{"choose":{"as":"l","count":1,"prompt":"Return a land you control to its owner's hand","select":{"controller":"you","type":"land"}}},{"bounce":"$l"}],"kind":"triggered","when":{"event":"enters","object":"self"}}`
+- **{"effect":[{"counter":"$t"}],"kind":"spell","targets":[{"select":{"kind":"spell"** in 3 cards: Dovin's Veto, Fierce Guardianship, Negate
+  - `{"effect":[{"counter":"$t"}],"kind":"spell","targets":[{"select":{"kind":"spell","not":{"type":"creature"}}}]}`
+- **{"effect":[{"createToken":{"count":2,"token":"goblin"}}],"kind":"spell"}** in 3 cards: Dragon Fodder, Empty the Warrens, Krenko's Command
+  - `{"effect":[{"createToken":{"count":2,"token":"goblin"}}],"kind":"spell"}`
+- **{"effect":[{"dealDamage":{"amount":1,"to":"$p"}}],"kind":"triggered","when":{"as** in 3 cards: Fate Unraveler, Razorkin Needlehead, Underworld Dreams
+  - `{"effect":[{"dealDamage":{"amount":1,"to":"$p"}}],"kind":"triggered","when":{"as":{"player":"p"},"event":"draw","player":"opponent"}}`
+- **{"effect":[{"destroy":"$t"}],"kind":"spell","targets":[{"select":{"type":["artif** in 3 cards: Disenchant, Krosan Grip, Naturalize
+  - `{"effect":[{"destroy":"$t"}],"kind":"spell","targets":[{"select":{"type":["artifact","enchantment"]}}]}`
+- **{"effect":[{"destroy":{"select":{"type":"creature"}}}],"kind":"spell"}** in 3 cards: Day of Judgment, Supreme Verdict, Vanquish the Horde
+  - `{"effect":[{"destroy":{"select":{"type":"creature"}}}],"kind":"spell"}`
+- **{"effect":[{"draw":1}],"kind":"triggered","when":{"by":"you","event":"cast","obj** in 3 cards: Argothian Enchantress, Enchantress's Presence, Satyr Enchanter
+  - `{"effect":[{"draw":1}],"kind":"triggered","when":{"by":"you","event":"cast","object":{"type":"enchantment"}}}`
+- **{"effect":[{"draw":2},{"createToken":{"count":2,"token":"Treasure"}}],"kind":"sp** in 3 cards: Big Score, Pirate's Pillage, Unexpected Windfall
+  - `{"effect":[{"draw":2},{"createToken":{"count":2,"token":"Treasure"}}],"kind":"spell"}`
+- **{"effect":[{"gainLife":2}],"kind":"triggered","when":{"event":"enters","object":** in 3 cards: Adventurer's Inn, Circuit Mender, Radiant Fountain
+  - `{"effect":[{"gainLife":2}],"kind":"triggered","when":{"event":"enters","object":"self"}}`
+- **{"effect":[{"look":{"as":"seen","top":2}},{"exile":{"as":"ex","objects":"$seen"}** in 3 cards: Light Up the Stage, Reckless Impulse, Wrenn's Resolve
+  - `{"effect":[{"look":{"as":"seen","top":2}},{"exile":{"as":"ex","objects":"$seen"}},{"grantPermission":{"duration":"untilEndOfYourNextTurn","objects":"$ex"}}],"kind":"spell"}`
+- **{"effect":[{"loseLife":{"amount":"$n","player":"$t"}}],"kind":"triggered","targe** in 3 cards: Enduring Tenacity, Sanguine Bond, Vito, Thorn of the Dusk Rose
+  - `{"effect":[{"loseLife":{"amount":"$n","player":"$t"}}],"kind":"triggered","targets":[{"select":{"kind":"player","player":"opponent"}}],"when":{"as":{"amount":"n"},"change":"gain","event":"lifeChange","player":"you"}}`
+- **{"effect":[{"loseLife":{"amount":1,"players":"opponents"}}],"kind":"triggered","** in 3 cards: Dina, Soul Steeper, Marauding Blight-Priest, Starscape Cleric
+  - `{"effect":[{"loseLife":{"amount":1,"players":"opponents"}}],"kind":"triggered","when":{"change":"gain","event":"lifeChange","player":"you"}}`
+- **{"effect":[{"mill":3}],"kind":"triggered","when":{"event":"enters","object":"sel** in 3 cards: Aftermath Analyst, Colossal Grave-Reaver, Stitcher's Supplier
+  - `{"effect":[{"mill":3}],"kind":"triggered","when":{"event":"enters","object":"self"}}`
+- **{"effect":[{"returnToBattlefield":{"object":{"follow":"$o","to":"graveyard"},"ta** in 3 cards: Aclazotz, Deepest Betrayal // Temple of the Dead, Ojer Kaslem, Deepest Growth // Temple of Cultivation, Ojer Taq, Deepest Foundation // Temple of Civilization
+  - `{"effect":[{"returnToBattlefield":{"object":{"follow":"$o","to":"graveyard"},"tapped":true,"transformed":true,"underControlOf":{"ownerOf":"$o"}}}],"kind":"triggered","when":{"as":{"object":"o"},"event":"dies","object":"self"}}`
+- **{"effect":[{"sacrifice":{"select":{"linked":"animated","zone":"battlefield"}}}],** in 3 cards: Animate Dead, Dance of the Dead, Necromancy
+  - `{"effect":[{"sacrifice":{"select":{"linked":"animated","zone":"battlefield"}}}],"kind":"triggered","when":{"event":"zoneChange","from":"battlefield","object":"self"}}`
+- **{"effects":[{"continuous":{"affects":"self","do":{"addSubtypes":{"chosenType":tr** in 3 cards: Adaptive Automaton, Metallic Mimic, Roaming Throne
+  - `{"effects":[{"continuous":{"affects":"self","do":{"addSubtypes":{"chosenType":true}},"layer":"4"}}],"kind":"static"}`
+- **{"effects":[{"continuous":{"affects":{"attachedTo":"self"},"do":{"gainAbility":[** in 3 cards: Fireshrieker, Genji Glove, Lizard Blades
+  - `{"effects":[{"continuous":{"affects":{"attachedTo":"self"},"do":{"gainAbility":[{"keyword":"double strike"}]},"layer":"6"}}],"kind":"static"}`
+- **{"effects":[{"continuous":{"affects":{"controller":"you","type":"creature"},"do"** in 3 cards: Cryptolith Rite, Elven Chorus, Enduring Vitality
+  - `{"effects":[{"continuous":{"affects":{"controller":"you","type":"creature"},"do":{"gainAbility":{"add":{"anyColor":1},"cost":"tap","kind":"mana"}},"layer":"6"}}],"kind":"static"}`
+- **{"effects":[{"costReduction":{"amount":1,"select":{"color":"blue"}}}],"kind":"st** in 3 cards: Grand Arbiter Augustin IV, Sapphire Medallion, The Water Crystal
+  - `{"effects":[{"costReduction":{"amount":1,"select":{"color":"blue"}}}],"kind":"static"}`
+- **{"effects":[{"costReduction":{"amount":1,"select":{"color":"white"}}}],"kind":"s** in 3 cards: Grand Arbiter Augustin IV, Pearl Medallion, The Wind Crystal
+  - `{"effects":[{"costReduction":{"amount":1,"select":{"color":"white"}}}],"kind":"static"}`
+- **{"effects":[{"costReduction":{"amount":1,"select":{"type":"enchantment"}}}],"kin** in 3 cards: Herald of the Pantheon, Jukai Naturalist, Starfield Mystic
+  - `{"effects":[{"costReduction":{"amount":1,"select":{"type":"enchantment"}}}],"kind":"static"}`
+- **{"effects":[{"permission":{"from":"library","what":"lands"}}],"kind":"static"}** in 3 cards: Augur of Autumn, Courser of Kruphix, Oracle of Mul Daya
+  - `{"effects":[{"permission":{"from":"library","what":"lands"}}],"kind":"static"}`
+- **{"effects":[{"ruleEffect":{"attackTax":{"cost":"{2}"}}}],"kind":"static"}** in 3 cards: Ghostly Prison, Propaganda, Windborn Muse
+  - `{"effects":[{"ruleEffect":{"attackTax":{"cost":"{2}"}}}],"kind":"static"}`
+- **{"effects":[{"ruleEffect":{"doesntUntap":"self"}}],"kind":"static"}** in 3 cards: Basalt Monolith, Grim Monolith, Mana Vault
+  - `{"effects":[{"ruleEffect":{"doesntUntap":"self"}}],"kind":"static"}`
+- **{"effects":[{"ruleEffect":{"flash":true}}],"kind":"static"}** in 3 cards: High Fae Trickster, Leyline of Anticipation, Vedalken Orrery
+  - `{"effects":[{"ruleEffect":{"flash":true}}],"kind":"static"}`
+- **{"effects":[{"ruleEffect":{"keepMana":{"mana":["R"],"players":"you"}}}],"kind":"** in 3 cards: Ashling, Flame Dancer, Electro, Assaulting Battery, Leyline Tyrant
+  - `{"effects":[{"ruleEffect":{"keepMana":{"mana":["R"],"players":"you"}}}],"kind":"static"}`
+- **{"if":{"compare":[{"count":{"controller":"opponent","type":"land"}},"<",8]},"kin** in 3 cards: Turbulent Fen, Turbulent Moor, Turbulent Springs
+  - `{"if":{"compare":[{"count":{"controller":"opponent","type":"land"}},"<",8]},"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":{"enterTapped":true}}`
+- **{"kind":"replacement","replaces":{"change":"gain","event":"lifeChange","player":** in 3 cards: Alhammarret's Archive, Rhox Faithmender, The Wind Crystal
+  - `{"kind":"replacement","replaces":{"change":"gain","event":"lifeChange","player":"you"},"with":{"multiplyCount":2}}`
+- **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 3 cards: Adaptive Automaton, Icon of Ancestry, Metallic Mimic
+  - `{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":[{"choose":{"as":"type","creatureType":true}}]}`
+- **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 3 cards: Coldsteel Heart, Crossroads Village, Valgavoth's Lair
+  - `{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":[{"enterTapped":true},{"choose":{"as":"c","color":true}}]}`
+- **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 3 cards: Llanowar Reborn, Mossborn Hydra, Scholar of New Horizons
+  - `{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":{"enterWithCounters":{"amount":1,"kind":"+1/+1"}}}`
+- **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 3 cards: Genesis Hydra, Hydroid Krasis, Mikaeus, the Lunarch
+  - `{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":[{"enterWithCounters":{"amount":{"x":true},"kind":"+1/+1"}}]}`
+- **{"kind":"replacement","replaces":{"event":"putCounters","kind":"+1/+1","on":{"co** in 3 cards: Branching Evolution, Corpsejack Menace, The Earth Crystal
+  - `{"kind":"replacement","replaces":{"event":"putCounters","kind":"+1/+1","on":{"controller":"you","type":"creature"}},"with":{"multiplyCount":2}}`
+

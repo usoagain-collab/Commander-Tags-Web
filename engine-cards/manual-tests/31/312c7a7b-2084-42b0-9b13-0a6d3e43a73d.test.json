@@ -1,0 +1,320 @@
+{
+  "card": "312c7a7b-2084-42b0-9b13-0a6d3e43a73d",
+  "name": "Camellia, the Seedmiser",
+  "tests": [
+    {
+      "name": "Camellia has menace and gives it to your other Squirrels (Changeling Outcast), not to Grizzly Bears or an opponent's Squirrel",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Camellia, the Seedmiser",
+              "Changeling Outcast",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Changeling Outcast"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "keywords": "Camellia, the Seedmiser",
+          "has": [
+            "menace"
+          ]
+        },
+        {
+          "keywords": "Changeling Outcast@0",
+          "has": [
+            "menace"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "menace"
+          ]
+        },
+        {
+          "keywords": "Changeling Outcast@1",
+          "lacks": [
+            "menace"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Camellia: sacrificing a Food (Gilded Goose's) creates a 1/1 green Squirrel token, which has menace",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gilded Goose"
+            ],
+            "battlefield": [
+              "Camellia, the Seedmiser",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Gilded Goose"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Food",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Squirrel",
+              "power": 1,
+              "toughness": 1,
+              "colors": [
+                "G"
+              ],
+              "subtypes": [
+                "Squirrel"
+              ],
+              "types": [
+                "Creature"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            43,
+            40
+          ]
+        },
+        {
+          "keywords": "Squirrel",
+          "has": [
+            "menace"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Food"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Camellia: {2}, forage by exiling three graveyard cards: +1/+1 counter on each other Squirrel (Changeling Outcast), not Camellia or Grizzly Bears; no Food, no Squirrel token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Camellia, the Seedmiser",
+              "Changeling Outcast",
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Forest",
+              "Island",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Camellia, the Seedmiser",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Forest",
+            "Island",
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Changeling Outcast",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Camellia, the Seedmiser",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Forest",
+            "Island",
+            "Hill Giant"
+          ],
+          "count": 3
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Squirrel"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Camellia: forage by sacrificing a Food also makes a Squirrel, which gets the counter too (2/2)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gilded Goose"
+            ],
+            "battlefield": [
+              "Camellia, the Seedmiser",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Gilded Goose"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Camellia, the Seedmiser",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Food"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Squirrel",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "counters": "Gilded Goose",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Food"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Camellia: {2} forage with only one Island: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Camellia, the Seedmiser",
+              "Changeling Outcast",
+              "Island"
+            ],
+            "graveyard": [
+              "Forest",
+              "Island",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Camellia, the Seedmiser",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 3
+        },
+        {
+          "counters": "Changeling Outcast",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

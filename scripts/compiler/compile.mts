@@ -21,6 +21,8 @@ import { join } from "node:path";
 import { buildPool, oracleSource, type ManualRecord, type Printed, type QueueEntry } from "../../src/lib/engine/compiler/catalog.ts";
 import { checkCard, formatReport, report, type CardResult } from "../../src/lib/engine/compiler/check.ts";
 import type { CardTests } from "../../src/lib/engine/lang/scenario.ts";
+import { formatShared, sharedReport, type ScriptFile } from "../../src/lib/engine/compiler/shared.ts";
+import { BUILT_IN_TOKENS } from "../../src/lib/engine/lang/tokens.ts";
 import { LANGUAGE_VERSION } from "../../src/lib/engine/lang/script-types.ts";
 import { ENGINE_VERSION } from "../../src/lib/engine/version.ts";
 import type { Layout } from "../../src/lib/engine/types.ts";
@@ -307,6 +309,22 @@ function spot(args: string[]) {
   console.log(`docs/compiler/spot-check.md: ${picks.length} cards`);
 }
 
+// Shared pieces (David, Nov 30, 2026): run after each batch; finds go into the next engine round.
+function shared() {
+  const scripts: ScriptFile[] = [];
+  for (const dir of readdirSync(ROOT)) {
+    if (!/^[0-9a-f]{2}$/.test(dir)) continue;
+    for (const f of readdirSync(join(ROOT, dir))) {
+      if (!f.endsWith(".json") || f.endsWith(".test.json")) continue;
+      scripts.push(JSON.parse(readFileSync(join(ROOT, dir, f), "utf8")) as ScriptFile);
+    }
+  }
+  const finds = sharedReport(scripts, Object.keys(BUILT_IN_TOKENS));
+  writeFileSync(join(ROOT, "../docs/compiler/shared.md"), formatShared(finds) + "\n");
+  const n = (k: string) => finds.filter((f) => f.kind === k).length;
+  console.log(`docs/compiler/shared.md: ${scripts.length} scripts; built-in tokens by hand ${n("builtInToken")}, repeated tokens ${n("repeatedToken")}, repeated abilities ${n("repeatedAbility")}`);
+}
+
 const [cmd, ...rest] = process.argv.slice(2);
 const commands: Record<string, (a: string[]) => unknown> = {
   export: exportCards,
@@ -314,10 +332,11 @@ const commands: Record<string, (a: string[]) => unknown> = {
   check,
   tidy,
   spot,
+  shared,
   api: async (a) => (await import("./api-runner.mts")).runApi(a),
 };
 if (!commands[cmd]) {
-  console.log("Usage: npm run compiler -- export [N] | export --from <file> | next [N] | check [--push] | tidy | spot [N] | api [N]");
+  console.log("Usage: npm run compiler -- export [N] | export --from <file> | next [N] | check [--push] | tidy | spot [N] | shared | api [N]");
   process.exit(1);
 }
 await commands[cmd](rest);

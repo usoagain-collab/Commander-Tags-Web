@@ -1,0 +1,353 @@
+{
+  "card": "8e62d05a-6efd-4764-bca8-97895e0cb613",
+  "name": "Caesar, Legion's Emperor",
+  "tests": [
+    {
+      "name": "Caesar attacks, sacrifice Grizzly Bears: two hasty Soldier tokens tapped and attacking, then Caesar deals 2 (two tokens) to the opponent; 8 in all",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Caesar, Legion's Emperor",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Caesar, Legion's Emperor": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "modes": [
+            0,
+            2
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Soldier"
+              ],
+              "count": 3
+            },
+            {
+              "tapped": "Soldier"
+            },
+            {
+              "chars": "Soldier",
+              "power": 1,
+              "toughness": 1,
+              "colors": [
+                "R",
+                "W"
+              ]
+            },
+            {
+              "keywords": "Soldier",
+              "has": [
+                "haste"
+              ]
+            },
+            {
+              "life": [
+                40,
+                38
+              ]
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            32
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Caesar's trigger when you attack without Caesar: sacrifice Hill Giant, draw a card and lose 1 life plus two Soldiers",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Caesar, Legion's Emperor",
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Caesar, Legion's Emperor"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "modes": [
+            0,
+            1
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "life": [
+            39,
+            36
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Soldier"
+          ],
+          "count": 4
+        }
+      ]
+    },
+    {
+      "name": "Caesar: declining the sacrifice means no modes",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Caesar, Legion's Emperor",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Caesar, Legion's Emperor": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "lacks": [
+            "Soldier"
+          ]
+        },
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Caesar: draw + damage with no creature tokens deals 0 (Caesar and the nontoken Hill Giant don't count)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Caesar, Legion's Emperor",
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Caesar, Legion's Emperor": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "modes": [
+            1,
+            2
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            39,
+            36
+          ]
+        },
+        {
+          "handSize": 1,
+          "seat": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,333 @@
+{
+  "card": "de1316f2-1cca-4ac4-aead-0fd8b4036d88",
+  "name": "Shimmer Dragon",
+  "tests": [
+    {
+      "name": "Shimmer Dragon: tap two untapped artifacts (Trinkets): draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shimmer Dragon",
+              "Trinket",
+              "Trinket"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Shimmer Dragon",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Trinket",
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Trinket"
+        },
+        {
+          "tapped": "Shimmer Dragon",
+          "is": false
+        },
+        {
+          "keywords": "Shimmer Dragon",
+          "has": [
+            "flying"
+          ],
+          "lacks": [
+            "hexproof"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shimmer Dragon: a summoning-sick Ornithopter can be tapped for the cost (no {T} symbol)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shimmer Dragon",
+              {
+                "card": "Ornithopter",
+                "sick": true
+              },
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Shimmer Dragon",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Ornithopter",
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "tapped": "Ornithopter"
+        }
+      ]
+    },
+    {
+      "name": "Shimmer Dragon: one untapped artifact (the other tapped): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shimmer Dragon",
+              "Trinket",
+              {
+                "card": "Trinket",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Shimmer Dragon",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Shimmer Dragon with four artifacts (two tapped) has hexproof: the opponent's Murder can't target it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shimmer Dragon",
+              "Trinket",
+              "Trinket",
+              {
+                "card": "Trinket",
+                "tapped": true
+              },
+              {
+                "card": "Ruby Golem",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Shimmer Dragon",
+              "has": [
+                "hexproof"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Murder"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Ruby Golem"
+              ],
+              "notChoices": [
+                "Shimmer Dragon"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Shimmer Dragon"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Ruby Golem"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shimmer Dragon with three artifacts has no hexproof: the opponent's Murder kills it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shimmer Dragon",
+              "Trinket",
+              "Trinket",
+              "Trinket"
+            ]
+          },
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Shimmer Dragon",
+              "lacks": [
+                "hexproof"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Shimmer Dragon"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Shimmer Dragon"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shimmer Dragon: your own spell can target it even with hexproof (Giant Growth)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Giant Growth"
+            ],
+            "battlefield": [
+              "Shimmer Dragon",
+              "Trinket",
+              "Trinket",
+              "Trinket",
+              "Trinket",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Giant Growth"
+        },
+        {
+          "targets": [
+            "Shimmer Dragon"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Shimmer Dragon",
+          "power": 8,
+          "toughness": 9
+        }
+      ]
+    }
+  ]
+}

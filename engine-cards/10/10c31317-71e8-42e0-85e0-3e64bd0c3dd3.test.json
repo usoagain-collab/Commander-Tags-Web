@@ -1,0 +1,320 @@
+{
+  "card": "10c31317-71e8-42e0-85e0-3e64bd0c3dd3",
+  "name": "Vat of Rebirth",
+  "tests": [
+    {
+      "name": "Vat of Rebirth: your Grizzly Bears dies, put an oil counter on it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Vat of Rebirth",
+              "Grizzly Bears",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Vat of Rebirth",
+          "kind": "oil",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Vat of Rebirth: your artifact (Mind Stone, sacrificed) going to the graveyard adds an oil counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vat of Rebirth",
+              "Mind Stone",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mind Stone",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Vat of Rebirth",
+          "kind": "oil",
+          "is": 1
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Vat of Rebirth: an opponent's creature dying adds no counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Vat of Rebirth",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Vat of Rebirth",
+          "kind": "oil",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Vat of Rebirth {2}{B},{T}, remove four oil: returns Hill Giant from your graveyard (not seat 1's Grizzly Bears)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Vat of Rebirth",
+                "counters": {
+                  "oil": 4
+                }
+              },
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Vat of Rebirth",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "counters": "Vat of Rebirth",
+          "kind": "oil",
+          "is": 0
+        },
+        {
+          "tapped": "Vat of Rebirth"
+        }
+      ]
+    },
+    {
+      "name": "Vat of Rebirth with only three oil counters can't be activated (refused)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Vat of Rebirth",
+                "counters": {
+                  "oil": 3
+                }
+              },
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Vat of Rebirth",
+            "ability": 0
+          },
+          "match": "oil"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Vat of Rebirth",
+          "is": false
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "counters": "Vat of Rebirth",
+          "kind": "oil",
+          "is": 3
+        }
+      ]
+    },
+    {
+      "name": "Vat of Rebirth: activate only as a sorcery (refused while a spell is on the stack)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              {
+                "card": "Vat of Rebirth",
+                "counters": {
+                  "oil": 4
+                }
+              },
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Island"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "refused": {
+            "activate": "Vat of Rebirth",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "counters": "Vat of Rebirth",
+          "kind": "oil",
+          "is": 4
+        },
+        {
+          "stack": 1
+        }
+      ]
+    }
+  ]
+}

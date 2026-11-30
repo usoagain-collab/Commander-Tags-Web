@@ -1,0 +1,283 @@
+{
+  "card": "515c522f-51d5-4f6d-b9b1-ea3c7f6a378e",
+  "name": "Rousing Refrain",
+  "tests": [
+    {
+      "name": "Rousing Refrain: seat 1 has 3 cards in hand, so {R}{R}{R}; then it's exiled with three time counters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rousing Refrain"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "hand": [
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Rousing Refrain"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "player:1"
+              ],
+              "notChoices": [
+                "player:0"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 3
+          }
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Rousing Refrain"
+          ]
+        },
+        {
+          "counters": "Rousing Refrain",
+          "kind": "time",
+          "is": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Rousing Refrain"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rousing Refrain's mana stays in the pool through the turn's steps (still {R}{R}{R} in my end step)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rousing Refrain"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "hand": [
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Rousing Refrain"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 3
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rousing Refrain: suspend 3 for {1}{R} exiles it with three time counters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rousing Refrain"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "special": "suspend",
+          "card": "Rousing Refrain"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Rousing Refrain"
+          ]
+        },
+        {
+          "counters": "Rousing Refrain",
+          "kind": "time",
+          "is": 3
+        },
+        {
+          "tapped": "Mountain"
+        },
+        {
+          "pool": {
+            "R": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rousing Refrain: suspend needs {1}{R} (one Mountain isn't enough)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rousing Refrain"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "special": "suspend",
+            "card": "Rousing Refrain"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Rousing Refrain"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rousing Refrain with its last time counter: cast free in my upkeep; seat 1 holds 2 cards, so {R}{R}",
+      "setup": {
+        "seats": [
+          {
+            "exile": [
+              {
+                "card": "Rousing Refrain",
+                "counters": {
+                  "time": 1
+                }
+              }
+            ]
+          },
+          {
+            "hand": [
+              "Island",
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseObjects"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "upkeep"
+              }
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Rousing Refrain"
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 2
+          }
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Rousing Refrain"
+          ]
+        },
+        {
+          "counters": "Rousing Refrain",
+          "kind": "time",
+          "is": 3
+        }
+      ]
+    }
+  ]
+}
