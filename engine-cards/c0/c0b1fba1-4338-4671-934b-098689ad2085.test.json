@@ -1,0 +1,351 @@
+{
+  "card": "c0b1fba1-4338-4671-934b-098689ad2085",
+  "name": "Fynn, the Fangbearer",
+  "tests": [
+    {
+      "name": "Fynn (deathtouch) unblocked: 1 damage and its trigger gives the opponent poison counters",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fynn, the Fangbearer"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Fynn, the Fangbearer": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "event": "counters",
+          "times": 1
+        },
+        {
+          "keywords": "Fynn, the Fangbearer",
+          "has": [
+            "deathtouch"
+          ]
+        },
+        {
+          "lost": []
+        }
+      ]
+    },
+    {
+      "name": "Fynn: five deathtouch creatures connect, two poison counters each = 10: the opponent loses",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fynn, the Fangbearer",
+              "Nightshade Dryad",
+              "Harvester of Souls",
+              "Varragoth, Bloodsky Sire",
+              "Wurmcoil Engine"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Fynn, the Fangbearer": "player:1",
+            "Nightshade Dryad": "player:1",
+            "Harvester of Souls": "player:1",
+            "Varragoth, Bloodsky Sire": "player:1",
+            "Wurmcoil Engine": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "orderTriggers"
+          }
+        },
+        {
+          "default": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "lost": [
+            1
+          ]
+        },
+        {
+          "life": [
+            46,
+            25
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fynn: four deathtouch creatures (8 poison) aren't enough; the opponent is still in",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fynn, the Fangbearer",
+              "Nightshade Dryad",
+              "Harvester of Souls",
+              "Varragoth, Bloodsky Sire"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Fynn, the Fangbearer": "player:1",
+            "Nightshade Dryad": "player:1",
+            "Harvester of Souls": "player:1",
+            "Varragoth, Bloodsky Sire": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "orderTriggers"
+          }
+        },
+        {
+          "default": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "lost": []
+        },
+        {
+          "life": [
+            40,
+            31
+          ]
+        },
+        {
+          "event": "counters",
+          "times": 4
+        }
+      ]
+    },
+    {
+      "name": "Fynn: Grizzly Bears (no deathtouch) dealing combat damage gives no poison",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fynn, the Fangbearer",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "noEvent": "counters"
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Fynn blocked by Grizzly Bears: no damage to a player, no poison; the Bears die to deathtouch",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fynn, the Fangbearer"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Fynn, the Fangbearer": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Grizzly Bears",
+              "Fynn, the Fangbearer@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "noEvent": "counters"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fynn: an opponent's deathtouch creature (Nightshade Dryad) hitting you gives you no poison",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fynn, the Fangbearer"
+            ]
+          },
+          {
+            "battlefield": [
+              "Nightshade Dryad"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Nightshade Dryad": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            39,
+            40
+          ]
+        },
+        {
+          "noEvent": "counters"
+        }
+      ]
+    }
+  ]
+}

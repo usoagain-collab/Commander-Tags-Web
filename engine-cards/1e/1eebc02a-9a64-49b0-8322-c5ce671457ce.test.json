@@ -1,0 +1,213 @@
+{
+  "card": "1eebc02a-9a64-49b0-8322-c5ce671457ce",
+  "name": "Graveshifter",
+  "tests": [
+    {
+      "name": "Graveshifter enters: return target creature card (Hill Giant) to hand; Quick Thought and the opponent's card aren't targets",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Graveshifter"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Quick Thought"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Graveshifter"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Quick Thought",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ],
+          "lacks": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Graveshifter: the return may be declined",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Graveshifter"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Graveshifter"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Graveshifter: no creature card in the graveyard, the trigger is removed",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Graveshifter"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Quick Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Graveshifter"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Graveshifter"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Graveshifter is every creature type (changeling)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Graveshifter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Graveshifter",
+          "subtypes": [
+            "Shapeshifter",
+            "Vampire",
+            "Elf",
+            "Dragon"
+          ],
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    }
+  ]
+}

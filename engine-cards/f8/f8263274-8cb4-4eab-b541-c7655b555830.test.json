@@ -1,0 +1,195 @@
+{
+  "card": "f8263274-8cb4-4eab-b541-c7655b555830",
+  "name": "Nightshade Dryad",
+  "tests": [
+    {
+      "name": "Nightshade Dryad: first mana ability adds {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nightshade Dryad"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Nightshade Dryad",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Nightshade Dryad"
+        }
+      ]
+    },
+    {
+      "name": "Nightshade Dryad: second mana ability adds one mana of any color (black)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nightshade Dryad"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Nightshade Dryad",
+          "ability": 1,
+          "color": "B"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1,
+            "C": 0
+          }
+        },
+        {
+          "tapped": "Nightshade Dryad"
+        }
+      ]
+    },
+    {
+      "name": "Nightshade Dryad: summoning sick or tapped, both mana abilities are refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Nightshade Dryad",
+                "sick": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Nightshade Dryad",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Nightshade Dryad",
+            "ability": 0
+          }
+        },
+        {
+          "refused": {
+            "mana": "Nightshade Dryad",
+            "ability": 1,
+            "color": "G"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "mana": "Nightshade Dryad",
+            "ability": 1,
+            "color": "G"
+          },
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "noEvent": "manaAdded"
+        }
+      ]
+    },
+    {
+      "name": "Nightshade Dryad (deathtouch) blocks seat 1's Hill Giant and destroys it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nightshade Dryad"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Nightshade Dryad",
+              "Hill Giant@1"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Nightshade Dryad"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

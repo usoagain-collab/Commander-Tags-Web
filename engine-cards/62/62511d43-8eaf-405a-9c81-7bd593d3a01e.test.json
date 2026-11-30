@@ -1,0 +1,288 @@
+{
+  "card": "62511d43-8eaf-405a-9c81-7bd593d3a01e",
+  "name": "Ygra, Eater of All",
+  "tests": [
+    {
+      "name": "Ygra: other creatures (yours and the opponent's) are Food artifacts; Ygra isn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ygra, Eater of All",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "subtypes": [
+            "Food",
+            "Bear"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "subtypes": [
+            "Food"
+          ]
+        },
+        {
+          "chars": "Ygra, Eater of All",
+          "notTypes": [
+            "Artifact"
+          ],
+          "notSubtypes": [
+            "Food"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ygra: Grizzly Bears' granted {2}, {T}, sacrifice: gain 3 life; the Food going to the graveyard gives Ygra two +1/+1 counters",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ygra, Eater of All",
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Grizzly Bears",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            43,
+            40
+          ]
+        },
+        {
+          "counters": "Ygra, Eater of All",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Ygra, Eater of All",
+          "power": 8,
+          "toughness": 8
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Ygra: the opponent's Grizzly Bears (a Food) dying to Lightning Bolt gives Ygra two counters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Ygra, Eater of All",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "counters": "Ygra, Eater of All",
+          "kind": "+1/+1",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "Ygra's ward: the opponent doesn't sacrifice a Food, so Lightning Bolt is countered",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ygra, Eater of All"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Ygra, Eater of All"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Ygra, Eater of All",
+          "is": 0
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "keywords": "Ygra, Eater of All",
+          "has": [
+            "ward"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ygra: the granted Food ability needs {2}: with one Island it rolls back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ygra, Eater of All",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Grizzly Bears",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

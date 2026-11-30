@@ -1,0 +1,253 @@
+{
+  "card": "222fd9fc-7af4-4269-bbb9-cd7b8ac029bd",
+  "name": "Troll of Khazad-dûm",
+  "tests": [
+    {
+      "name": "Troll of Khazad-dûm: swampcycling {1} finds a Swamp",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Troll of Khazad-dûm"
+            ],
+            "battlefield": [
+              "Island"
+            ],
+            "library": [
+              "Forest",
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Troll of Khazad-dûm",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Troll of Khazad-dûm"
+              ]
+            },
+            {
+              "tapped": "Island"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "search"
+            },
+            {
+              "choices": [
+                "Swamp"
+              ],
+              "notChoices": [
+                "Forest",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Swamp"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Swamp"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Troll of Khazad-dûm: swampcycling without {1} rolls back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Troll of Khazad-dûm"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Troll of Khazad-dûm",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Troll of Khazad-dûm"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Troll of Khazad-dûm can't be blocked by only two creatures: 6 damage goes through",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Troll of Khazad-dûm"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Troll of Khazad-dûm": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Troll of Khazad-dûm: one blocker is refused, three blockers block it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Troll of Khazad-dûm"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Troll of Khazad-dûm": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Hill Giant",
+                "Troll of Khazad-dûm"
+              ]
+            ]
+          }
+        },
+        {
+          "block": [
+            [
+              "Grizzly Bears",
+              "Troll of Khazad-dûm"
+            ],
+            [
+              "Hill Giant",
+              "Troll of Khazad-dûm"
+            ],
+            [
+              "Savannah Lions",
+              "Troll of Khazad-dûm"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Troll of Khazad-dûm"
+          ]
+        }
+      ]
+    }
+  ]
+}

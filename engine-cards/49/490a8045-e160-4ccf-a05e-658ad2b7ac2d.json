@@ -1,0 +1,104 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "490a8045-e160-4ccf-a05e-658ad2b7ac2d",
+  "name": "Jodah, the Unifier",
+  "oracleHash": "4f81d54ce4d2fd16",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "static",
+          "effects": [
+            {
+              "continuous": {
+                "layer": "7c",
+                "affects": {
+                  "select": {
+                    "type": "creature",
+                    "supertype": "legendary",
+                    "controller": "you"
+                  }
+                },
+                "do": {
+                  "modifyPT": [
+                    {
+                      "count": {
+                        "type": "creature",
+                        "supertype": "legendary",
+                        "controller": "you"
+                      }
+                    },
+                    {
+                      "count": {
+                        "type": "creature",
+                        "supertype": "legendary",
+                        "controller": "you"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "cast",
+            "by": "you",
+            "from": "hand",
+            "object": {
+              "supertype": "legendary"
+            },
+            "as": {
+              "spell": "sp"
+            }
+          },
+          "effect": [
+            {
+              "revealUntil": {
+                "select": {
+                  "kind": "card",
+                  "supertype": "legendary",
+                  "not": {
+                    "type": "land"
+                  },
+                  "manaValue": {
+                    "<": {
+                      "manaValue": "$sp"
+                    }
+                  }
+                },
+                "exile": true,
+                "as": "hit",
+                "rest": "others"
+              }
+            },
+            {
+              "castSpell": {
+                "objects": "$hit",
+                "free": true
+              }
+            },
+            {
+              "putOnBottom": {
+                "objects": {
+                  "union": [
+                    "$others",
+                    {
+                      "select": {
+                        "is": "$hit",
+                        "zone": "exile"
+                      }
+                    }
+                  ]
+                },
+                "random": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

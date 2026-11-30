@@ -1,0 +1,362 @@
+{
+  "card": "951a0e34-e610-477f-b441-6680df55a29b",
+  "name": "Will of the Sultai",
+  "tests": [
+    {
+      "name": "Will of the Sultai first mode on seat 1: they mill three; my Plains returns tapped from my graveyard, their milled Forest stays",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Will of the Sultai"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Plains",
+              "Hill Giant"
+            ]
+          },
+          {
+            "library": [
+              "Forest",
+              "Grizzly Bears",
+              "Island",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Will of the Sultai"
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Forest",
+            "Grizzly Bears",
+            "Island"
+          ],
+          "count": 3
+        },
+        {
+          "librarySize": 3,
+          "seat": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ],
+          "count": 6
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Will of the Sultai"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Will of the Sultai first mode on myself: the milled Mountain and Swamp return tapped, Grizzly Bears stays in the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Will of the Sultai"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Mountain",
+              "Swamp",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Will of the Sultai"
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mountain",
+            "Swamp"
+          ],
+          "count": 7
+        },
+        {
+          "tapped": "Mountain"
+        },
+        {
+          "tapped": "Swamp"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Will of the Sultai"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Will of the Sultai second mode: with five lands, Grizzly Bears gets five +1/+1 counters and trample (seat 1's Hill Giant could be targeted too)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Will of the Sultai"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Will of the Sultai"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 5
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 7,
+          "toughness": 7
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Will of the Sultai: without a commander both modes are refused",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Will of the Sultai"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Will of the Sultai"
+        },
+        {
+          "refused": {
+            "modes": [
+              0,
+              1
+            ]
+          }
+        }
+      ],
+      "expect": []
+    },
+    {
+      "name": "Will of the Sultai with my commander Lone Legend out, both modes: my Plains returns first, so Grizzly Bears gets six counters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Will of the Sultai"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Grizzly Bears",
+              {
+                "card": "Lone Legend",
+                "commander": true
+              }
+            ],
+            "graveyard": [
+              "Plains"
+            ]
+          },
+          {
+            "library": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Will of the Sultai"
+        },
+        {
+          "modes": [
+            0,
+            1
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ]
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 6
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "trample"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 3
+        }
+      ]
+    }
+  ]
+}

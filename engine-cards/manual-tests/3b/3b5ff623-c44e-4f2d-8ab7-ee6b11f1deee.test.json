@@ -1,0 +1,272 @@
+{
+  "card": "3b5ff623-c44e-4f2d-8ab7-ee6b11f1deee",
+  "name": "Outcaster Trailblazer",
+  "tests": [
+    {
+      "name": "Outcaster Trailblazer enters: add one mana of any color (red); it doesn't draw for itself",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Outcaster Trailblazer"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Outcaster Trailblazer"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "stack": 0
+        },
+        {
+          "chars": "Outcaster Trailblazer",
+          "power": 4,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Outcaster Trailblazer: Big Colossus (power 7) entering draws a card; Hill Giant (power 3) doesn't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant",
+              "Big Colossus"
+            ],
+            "battlefield": [
+              "Outcaster Trailblazer",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            },
+            {
+              "handSize": 1
+            }
+          ]
+        },
+        {
+          "cast": "Big Colossus"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Island"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Outcaster Trailblazer: an opponent's power-7 creature entering doesn't draw",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Outcaster Trailblazer"
+            ]
+          },
+          {
+            "hand": [
+              "Big Colossus"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Big Colossus"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 0,
+          "seat": 0
+        },
+        {
+          "librarySize": 10,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Outcaster Trailblazer plot {2}{G}: exiled from hand, cast free on a later turn (not the same turn)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Outcaster Trailblazer"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Outcaster Trailblazer",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Outcaster Trailblazer"
+              ]
+            },
+            {
+              "tapped": "Forest"
+            }
+          ]
+        },
+        {
+          "refused": {
+            "cast": "Outcaster Trailblazer"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Outcaster Trailblazer"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Outcaster Trailblazer"
+          ]
+        },
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

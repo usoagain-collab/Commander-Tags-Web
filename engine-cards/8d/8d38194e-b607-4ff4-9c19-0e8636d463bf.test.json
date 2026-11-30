@@ -1,0 +1,357 @@
+{
+  "card": "8d38194e-b607-4ff4-9c19-0e8636d463bf",
+  "name": "Raging Ravine",
+  "tests": [
+    {
+      "name": "Raging Ravine enters tapped; next turn taps for {R}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Raging Ravine"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Raging Ravine"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Raging Ravine",
+              "is": true
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Raging Ravine",
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1,
+            "G": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Raging Ravine: next turn taps for {G}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Raging Ravine"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Raging Ravine"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Raging Ravine",
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1,
+            "R": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Raging Ravine {2}{R}{G}: a 3/3 red and green Elemental creature that is still a land",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Raging Ravine",
+              "Mountain",
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Mountain"
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "activate": "Raging Ravine",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Raging Ravine",
+          "power": 3,
+          "toughness": 3,
+          "types": [
+            "Land",
+            "Creature"
+          ],
+          "subtypes": [
+            "Elemental"
+          ],
+          "colors": [
+            "R",
+            "G"
+          ]
+        },
+        {
+          "tapped": "Raging Ravine",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Raging Ravine animated attacks: its trigger puts a +1/+1 counter on it, and it deals 4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Raging Ravine",
+              "Mountain",
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Mountain"
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "activate": "Raging Ravine",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Raging Ravine": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Raging Ravine",
+              "kind": "+1/+1",
+              "is": 1
+            },
+            {
+              "chars": "Raging Ravine",
+              "power": 4,
+              "toughness": 4
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Raging Ravine is no longer a creature at the next turn (the counter stays)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Raging Ravine",
+              "Mountain",
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Mountain"
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "activate": "Raging Ravine",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Raging Ravine": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Raging Ravine",
+          "types": [
+            "Land"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "counters": "Raging Ravine",
+          "kind": "+1/+1",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Raging Ravine: only three mana sources (itself included) can't pay {2}{R}{G}: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Raging Ravine",
+              "Mountain",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Raging Ravine",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "chars": "Raging Ravine",
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

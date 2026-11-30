@@ -1,0 +1,154 @@
+{
+  "card": "585f62dc-4461-42f1-a3a4-b19a1e550d2d",
+  "name": "Overgrown Battlement",
+  "tests": [
+    {
+      "name": "Overgrown Battlement adds {G} for each creature you control with defender (itself and Wall of Omens: 2)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Overgrown Battlement",
+              "Wall of Omens",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Wall of Omens"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "mana": "Overgrown Battlement",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 2
+          }
+        },
+        {
+          "tapped": "Overgrown Battlement"
+        }
+      ]
+    },
+    {
+      "name": "Overgrown Battlement alone adds {G}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Overgrown Battlement"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Overgrown Battlement",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Overgrown Battlement: tapped or summoning sick, its {T} ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Overgrown Battlement",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Overgrown Battlement",
+                "sick": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Overgrown Battlement",
+            "ability": 0
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "mana": "Overgrown Battlement",
+            "ability": 0
+          },
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Overgrown Battlement has defender: it can't attack (Grizzly Bears can)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Overgrown Battlement",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Grizzly Bears"
+          ],
+          "notChoices": [
+            "Overgrown Battlement"
+          ]
+        },
+        {
+          "keywords": "Overgrown Battlement",
+          "has": [
+            "defender"
+          ]
+        }
+      ]
+    }
+  ]
+}

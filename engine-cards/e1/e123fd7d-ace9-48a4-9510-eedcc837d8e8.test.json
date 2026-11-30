@@ -1,0 +1,231 @@
+{
+  "card": "e123fd7d-ace9-48a4-9510-eedcc837d8e8",
+  "name": "Iron Spider, Stark Upgrade",
+  "tests": [
+    {
+      "name": "Iron Spider {T}: a +1/+1 counter on each artifact creature you control (itself, Ornithopter), not Grizzly Bears or the opponent's Ruby Golem",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Iron Spider, Stark Upgrade",
+              "Ornithopter",
+              "Grizzly Bears",
+              "Trinket"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ruby Golem"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Iron Spider, Stark Upgrade",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Iron Spider, Stark Upgrade",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Ornithopter",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "counters": "Trinket",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "counters": "Ruby Golem",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "tapped": "Iron Spider, Stark Upgrade"
+        }
+      ]
+    },
+    {
+      "name": "Iron Spider: tapped, its {T} ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Iron Spider, Stark Upgrade",
+                "tapped": true
+              },
+              "Ornithopter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Iron Spider, Stark Upgrade",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Ornithopter",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Iron Spider {2}, remove two +1/+1 counters from among artifacts: draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Iron Spider, Stark Upgrade",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Iron Spider, Stark Upgrade",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "counters": "Iron Spider, Stark Upgrade",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "tapped": "Iron Spider, Stark Upgrade",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Iron Spider: counters on a nonartifact (Grizzly Bears) don't pay; with one artifact counter it rolls back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Iron Spider, Stark Upgrade",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Iron Spider, Stark Upgrade",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "counters": "Iron Spider, Stark Upgrade",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Iron Spider: two counters but no {2}: rolls back; vigilance",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Iron Spider, Stark Upgrade",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Iron Spider, Stark Upgrade",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "counters": "Iron Spider, Stark Upgrade",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "keywords": "Iron Spider, Stark Upgrade",
+          "has": [
+            "vigilance"
+          ]
+        }
+      ]
+    }
+  ]
+}

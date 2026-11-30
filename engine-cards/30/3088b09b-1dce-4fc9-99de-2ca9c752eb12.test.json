@@ -1,0 +1,239 @@
+{
+  "card": "3088b09b-1dce-4fc9-99de-2ca9c752eb12",
+  "name": "Inspired Tinkering",
+  "tests": [
+    {
+      "name": "Inspired Tinkering: exiles the top three, makes three Treasures; I play the exiled Plains and cast the exiled Trinket",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Inspired Tinkering"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Plains",
+              "Trinket",
+              "Hill Giant",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Inspired Tinkering"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Plains",
+                "Trinket",
+                "Hill Giant"
+              ]
+            },
+            {
+              "librarySize": 2
+            },
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "count": 10
+            },
+            {
+              "chars": "Treasure",
+              "types": [
+                "Artifact"
+              ],
+              "subtypes": [
+                "Treasure"
+              ]
+            }
+          ]
+        },
+        {
+          "play": "Plains"
+        },
+        {
+          "cast": "Trinket"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Plains",
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ],
+          "lacks": [
+            "Plains",
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Inspired Tinkering"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Inspired Tinkering: the exiled Hill Giant can still be cast on my next turn, but not the turn after",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Inspired Tinkering"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Plains",
+              "Trinket",
+              "Hill Giant",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Inspired Tinkering"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Hill Giant"
+              },
+              "is": true
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Hill Giant"
+          },
+          "is": false
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Inspired Tinkering's Treasure: tap and sacrifice it for one mana of any color ({R})",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Inspired Tinkering"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Inspired Tinkering"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "mana": "Treasure",
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 7
+        }
+      ]
+    }
+  ]
+}

@@ -39,6 +39,13 @@ more running tests, and no test reaches a "not yet" part of the engine.
 6. `npm run compiler -- spot 25` writes [spot-check.md](spot-check.md), 25 random passing cards for a person to read
    against the rules text and rulings.
 
+7. After every batch, a fresh agent reads 10 random cards scripted in that batch against their oracle text and
+   rulings and reports any mismatch (David, Nov 30, 2026).
+8. `npm run compiler -- shared` writes [shared.md](shared.md): built-in tokens defined by hand, the same token
+   defined in 2+ scripts, and the same ability (ignoring printed text) written out in 3+ scripts. Keywords and plain
+   "{T}: Add one mana" abilities are already shared and left out. Each find is a candidate for one named, shared
+   rules piece in the next engine round, so standard wording calls one piece of the rules instead of a copy.
+
 Five batches (10 agents) at once worked well in PR 6; more than that only adds waiting on the batch checks.
 
 ## When the language grows

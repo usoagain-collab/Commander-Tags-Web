@@ -1,0 +1,241 @@
+{
+  "card": "d08ce18a-0fd9-47ac-ad2f-6934b60070f1",
+  "name": "Rakdos, Patron of Chaos",
+  "tests": [
+    {
+      "name": "Rakdos: at your end step the opponent sacrifices two nonland, nontoken permanents (Grizzly Bears, Trinket); you draw nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rakdos, Patron of Chaos"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Trinket",
+              "Charm Bauble",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "end"
+              }
+            },
+            {
+              "choices": [
+                "player:1"
+              ],
+              "notChoices": [
+                "player:0"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Trinket",
+                "Charm Bauble"
+              ],
+              "notChoices": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears",
+            "Trinket"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears",
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Charm Bauble",
+            "Forest"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Rakdos: the opponent declines the sacrifice, you draw two",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rakdos, Patron of Chaos"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears",
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rakdos: an opponent with only one nonland, nontoken permanent (a Treasure token and a Forest don't count) can't sacrifice two, you draw two",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rakdos, Patron of Chaos"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Forest",
+              {
+                "card": "Treasure",
+                "token": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears",
+            "Forest",
+            "Treasure"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rakdos doesn't trigger at the opponent's end step; flying, trample",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rakdos, Patron of Chaos"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "keywords": "Rakdos, Patron of Chaos",
+          "has": [
+            "flying",
+            "trample"
+          ]
+        }
+      ]
+    }
+  ]
+}

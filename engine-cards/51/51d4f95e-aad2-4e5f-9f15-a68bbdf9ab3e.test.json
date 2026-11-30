@@ -1,0 +1,236 @@
+{
+  "card": "51d4f95e-aad2-4e5f-9f15-a68bbdf9ab3e",
+  "name": "World Map",
+  "tests": [
+    {
+      "name": "World Map {1},{T}, sacrifice: a basic land card to your hand (not Breeding Pool), then shuffle",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "World Map",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Breeding Pool",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "World Map",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "World Map"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest",
+                "Island"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Breeding Pool"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "World Map {3},{T}, sacrifice: any land card (Breeding Pool) to your hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "World Map",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Breeding Pool",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "World Map",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Breeding Pool",
+                "Forest"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Breeding Pool"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Breeding Pool"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "World Map"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "World Map: the {3} ability with two Islands is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "World Map",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Breeding Pool"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "World Map",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "World Map"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "World Map: a tapped World Map is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "World Map",
+                "tapped": true
+              },
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "World Map",
+            "ability": 0
+          }
+        },
+        {
+          "refused": {
+            "activate": "World Map",
+            "ability": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "World Map"
+          ]
+        }
+      ]
+    }
+  ]
+}

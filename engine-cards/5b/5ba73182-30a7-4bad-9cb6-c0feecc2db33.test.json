@@ -1,0 +1,173 @@
+{
+  "card": "5ba73182-30a7-4bad-9cb6-c0feecc2db33",
+  "name": "Meekstone",
+  "tests": [
+    {
+      "name": "Meekstone: seat 1's tapped Hill Giant (power 3) doesn't untap; its tapped Grizzly Bears does",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Meekstone"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              },
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant",
+          "is": true
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Meekstone: your own tapped Big Colossus stays tapped too; a Bears with a +1/+1 counter (3/3) stays tapped; tapped Elvish Scout and Island untap",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Meekstone",
+              {
+                "card": "Big Colossus",
+                "tapped": true
+              },
+              {
+                "card": "Grizzly Bears",
+                "tapped": true,
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              {
+                "card": "Elvish Scout",
+                "tapped": true
+              },
+              {
+                "card": "Island",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Big Colossus",
+          "is": true
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": true
+        },
+        {
+          "tapped": "Elvish Scout",
+          "is": false
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Meekstone gone (opponent's Disenchant): Hill Giant untaps normally",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Meekstone"
+            ]
+          },
+          {
+            "hand": [
+              "Disenchant"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Disenchant",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Meekstone"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Meekstone"
+          ]
+        }
+      ]
+    }
+  ]
+}

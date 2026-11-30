@@ -1,0 +1,420 @@
+{
+  "card": "2eb1b429-8d11-42f3-8815-5a60b6a4e2d5",
+  "name": "Witch-king of Angmar",
+  "tests": [
+    {
+      "name": "Witch-king: Grizzly Bears and Hill Giant deal combat damage to you; the opponent sacrifices one of them (their choice, not the idle Savannah Lions) and the Ring tempts you",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Witch-king of Angmar"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0",
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseObjects"
+          }
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 1
+            },
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Savannah Lions",
+                "Witch-king of Angmar"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            35,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ]
+        },
+        {
+          "event": "ringTempts"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Witch-king of Angmar"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Witch-king: only creatures that dealt combat damage to you can be sacrificed (blocked Hill Giant stays, Grizzly Bears goes)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Witch-king of Angmar",
+              "Tall Spider"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0",
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Tall Spider",
+              "Hill Giant"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            38,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "event": "ringTempts"
+        }
+      ]
+    },
+    {
+      "name": "Witch-king: no combat damage to you, no trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Witch-king of Angmar"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Witch-king of Angmar",
+              "Grizzly Bears"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "noEvent": "ringTempts"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Witch-king: discard Island to gain indestructible until end of turn and tap him; Murder then doesn't destroy him",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Island",
+              "Murder"
+            ],
+            "battlefield": [
+              "Witch-king of Angmar",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Witch-king of Angmar",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Island"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Witch-king of Angmar",
+              "has": [
+                "indestructible"
+              ]
+            },
+            {
+              "tapped": "Witch-king of Angmar"
+            }
+          ]
+        },
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Witch-king of Angmar"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Witch-king of Angmar"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Island",
+            "Murder"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Witch-king's indestructible ends at end of turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Island"
+            ],
+            "battlefield": [
+              "Witch-king of Angmar"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Witch-king of Angmar",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Island"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Witch-king of Angmar",
+          "lacks": [
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "Witch-king of Angmar",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Witch-king: with no card to discard, the ability rolls back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Witch-king of Angmar"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Witch-king of Angmar",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "keywords": "Witch-king of Angmar",
+          "lacks": [
+            "indestructible"
+          ]
+        },
+        {
+          "tapped": "Witch-king of Angmar",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

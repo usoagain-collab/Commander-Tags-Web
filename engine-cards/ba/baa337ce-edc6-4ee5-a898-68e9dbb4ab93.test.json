@@ -1,0 +1,277 @@
+{
+  "card": "baa337ce-edc6-4ee5-a898-68e9dbb4ab93",
+  "name": "Ultima, Origin of Oblivion",
+  "tests": [
+    {
+      "name": "Ultima: tapping Reliquary Tower for {C} adds an additional {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ultima, Origin of Oblivion",
+              "Reliquary Tower"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Reliquary Tower"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 2
+          }
+        },
+        {
+          "keywords": "Ultima, Origin of Oblivion",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ultima: an Island's {U} gets no extra mana",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ultima, Origin of Oblivion",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1,
+            "C": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ultima: Sol Ring isn't a land, so it still adds only {C}{C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ultima, Origin of Oblivion",
+              "Sol Ring"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Sol Ring"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ultima: an opponent's Reliquary Tower tapped for {C} by its controller gets no extra mana",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ultima, Origin of Oblivion"
+            ]
+          },
+          {
+            "battlefield": [
+              "Reliquary Tower"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "mana": "Reliquary Tower",
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          },
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Ultima attacks: blight counter on your Forest, which loses its land type and taps for {C} (doubled by Ultima to {C}{C})",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ultima, Origin of Oblivion",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Ultima, Origin of Oblivion": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest",
+                "Mountain"
+              ],
+              "notChoices": [
+                "Ultima, Origin of Oblivion"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Forest",
+              "kind": "blight",
+              "is": 1
+            },
+            {
+              "chars": "Forest",
+              "types": [
+                "Land"
+              ],
+              "notSubtypes": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "mana": "Forest",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 2,
+            "G": 0
+          }
+        },
+        {
+          "tapped": "Forest",
+          "is": true
+        }
+      ]
+    },
+    {
+      "name": "Ultima attacks: an opponent's blighted Mountain is no longer a Mountain; Ultima deals 4 in the air",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ultima, Origin of Oblivion"
+            ]
+          },
+          {
+            "battlefield": [
+              "Mountain",
+              "Tall Spider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Ultima, Origin of Oblivion": "player:1"
+          }
+        },
+        {
+          "targets": [
+            "Mountain"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Mountain",
+          "kind": "blight",
+          "is": 1
+        },
+        {
+          "chars": "Mountain",
+          "notSubtypes": [
+            "Mountain"
+          ]
+        },
+        {
+          "life": [
+            40,
+            36
+          ]
+        }
+      ]
+    }
+  ]
+}

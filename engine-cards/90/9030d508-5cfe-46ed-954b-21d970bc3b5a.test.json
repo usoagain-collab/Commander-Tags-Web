@@ -1,0 +1,205 @@
+{
+  "card": "9030d508-5cfe-46ed-954b-21d970bc3b5a",
+  "name": "Folio of Fancies",
+  "tests": [
+    {
+      "name": "Folio of Fancies {X}{X},{T} with X = 2: each player draws two",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Folio of Fancies",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Folio of Fancies",
+          "ability": 0
+        },
+        {
+          "x": 2
+        },
+        {
+          "check": [
+            {
+              "tapped": "Folio of Fancies"
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2,
+          "seat": 0
+        },
+        {
+          "handSize": 2,
+          "seat": 1
+        },
+        {
+          "librarySize": 8,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Folio of Fancies: X = 2 costs four mana, so three Islands roll it back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Folio of Fancies",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Folio of Fancies",
+          "ability": 0
+        },
+        {
+          "x": 2
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Folio of Fancies",
+          "is": false
+        },
+        {
+          "handSize": 0,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Folio of Fancies {2}{U},{T}: seat 1 mills as many cards as it has in hand (3); you don't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Folio of Fancies",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "hand": [
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Folio of Fancies",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 7,
+          "seat": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 3
+        },
+        {
+          "librarySize": 10,
+          "seat": 0
+        },
+        {
+          "handSize": 3,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Folio of Fancies: no maximum hand size (you keep 9 cards at cleanup); a tapped Folio is refused",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "battlefield": [
+              {
+                "card": "Folio of Fancies",
+                "tapped": true
+              },
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Folio of Fancies",
+            "ability": 1
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 9,
+          "seat": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

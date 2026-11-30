@@ -1,0 +1,220 @@
+{
+  "card": "6ee51134-c4ad-4101-8ce2-23dde9359cd4",
+  "name": "Drift of Phantasms",
+  "tests": [
+    {
+      "name": "Drift of Phantasms transmute {1}{U}{U}: discard it, find a card with mana value 3 (Dusk Imp)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Drift of Phantasms"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Dusk Imp",
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Drift of Phantasms",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Drift of Phantasms"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Dusk Imp"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Hill Giant",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Dusk Imp"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Dusk Imp"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Drift of Phantasms transmute can't be paid with two Islands (rolled back, stays in hand)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Drift of Phantasms"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Dusk Imp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Drift of Phantasms",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Drift of Phantasms"
+          ]
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Drift of Phantasms transmute only as a sorcery: refused while a spell is on the stack",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Drift of Phantasms",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Dusk Imp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "refused": {
+            "activate": "Drift of Phantasms",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Drift of Phantasms"
+          ]
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Drift of Phantasms is a 0/5 with flying and defender: it can't attack",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Drift of Phantasms",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Grizzly Bears"
+          ],
+          "notChoices": [
+            "Drift of Phantasms"
+          ]
+        },
+        {
+          "keywords": "Drift of Phantasms",
+          "has": [
+            "flying",
+            "defender"
+          ]
+        },
+        {
+          "chars": "Drift of Phantasms",
+          "power": 0,
+          "toughness": 5
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,334 @@
+{
+  "card": "649e4969-71d4-434f-85b0-205ec2c6b24f",
+  "name": "Collective Inferno",
+  "tests": [
+    {
+      "name": "Collective Inferno (Goblin chosen): your attacking Goblin Raider deals double (4); Grizzly Bears deals normal (2)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Collective Inferno",
+                "chosenType": "Goblin"
+              },
+              "Goblin Raider",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Goblin Raider": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Collective Inferno (Goblin chosen): the opponent's Goblin Raider isn't doubled",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Collective Inferno",
+                "chosenType": "Goblin"
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Goblin Raider"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Goblin Raider": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            38,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Collective Inferno (Goblin chosen): doubled damage to a creature too, Goblin Raider deals 4 to the blocking Big Colossus",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Collective Inferno",
+                "chosenType": "Goblin"
+              },
+              "Goblin Raider"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Goblin Raider": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Big Colossus",
+              "Goblin Raider@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "endCombat"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Big Colossus",
+          "is": 4
+        }
+      ]
+    },
+    {
+      "name": "Collective Inferno: cast, choose Goblin as it enters; next turn your Goblin Raider deals 4",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Collective Inferno"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Goblin Raider"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Collective Inferno"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseCreatureType"
+            }
+          ]
+        },
+        {
+          "creatureType": "Goblin"
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Collective Inferno"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Goblin Raider": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Collective Inferno: convoke, two red Goblin Raiders tap to help pay with three Mountains",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Collective Inferno"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Goblin Raider",
+              "Goblin Raider"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Collective Inferno"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "creatureType": "Goblin"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Collective Inferno"
+          ]
+        },
+        {
+          "tapped": "Goblin Raider@0"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Collective Inferno: four mana sources in all isn't enough even with convoke (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Collective Inferno"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Goblin Raider",
+              "Goblin Raider"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Collective Inferno"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Collective Inferno"
+          ]
+        },
+        {
+          "tapped": "Goblin Raider",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

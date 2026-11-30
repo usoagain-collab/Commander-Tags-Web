@@ -1,0 +1,331 @@
+{
+  "card": "611bfaa6-b098-48d9-9e49-1e7dc8687f15",
+  "name": "Repulsive Mutation",
+  "tests": [
+    {
+      "name": "Repulsive Mutation X=2: Grizzly Bears gets two +1/+1 counters; seat 1 declines to pay and Hasty Runner is countered",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Repulsive Mutation"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island",
+              "Forest",
+              "Forest",
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {
+            "hand": [
+              "Hasty Runner"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Hasty Runner"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Repulsive Mutation"
+        },
+        {
+          "x": 2
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "targets": [
+            "Hasty Runner"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "payOrNot",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hasty Runner"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Repulsive Mutation"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Repulsive Mutation: the price is the greatest power among MY creatures after the counters (Bears 4, not my Hill Giant 3 or seat 1's Big Colossus 7): seat 1 pays {4} with exactly four lands",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Repulsive Mutation"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island",
+              "Forest",
+              "Forest",
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {
+            "hand": [
+              "Hasty Runner"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Swamp",
+              "Plains",
+              "Forest",
+              "Island",
+              "Big Colossus"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Hasty Runner"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Repulsive Mutation"
+        },
+        {
+          "x": 2
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "targets": [
+            "Hasty Runner"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "payOrNot",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hasty Runner"
+          ]
+        },
+        {
+          "tapped": "Swamp"
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "tapped": "Forest@1"
+        },
+        {
+          "tapped": "Island@1"
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "Repulsive Mutation with no spell chosen (up to one): only the counters, Hasty Runner resolves and nobody is asked to pay",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Repulsive Mutation"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Hasty Runner"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Hasty Runner"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Repulsive Mutation"
+        },
+        {
+          "x": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "priority"
+            },
+            {
+              "counters": "Grizzly Bears",
+              "kind": "+1/+1",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hasty Runner"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "noEvent": "countered"
+        }
+      ]
+    },
+    {
+      "name": "Repulsive Mutation targets only a creature you control: seat 1's Hill Giant isn't offered",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Repulsive Mutation"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Repulsive Mutation"
+        },
+        {
+          "x": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": []
+    }
+  ]
+}

@@ -1,0 +1,374 @@
+{
+  "card": "e41e8754-028c-4399-b530-de9e134d04b0",
+  "name": "The Legend of Kyoshi // Avatar Kyoshi",
+  "tests": [
+    {
+      "name": "The Legend of Kyoshi chapter I: draw cards equal to the greatest power among your creatures (Hill Giant 3, Grizzly Bears 2: draw 3)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "The Legend of Kyoshi"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "The Legend of Kyoshi"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "The Legend of Kyoshi",
+              "kind": "lore",
+              "is": 1
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 3
+        },
+        {
+          "librarySize": 7
+        }
+      ]
+    },
+    {
+      "name": "The Legend of Kyoshi chapter I with no creatures draws nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "The Legend of Kyoshi"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "The Legend of Kyoshi"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "The Legend of Kyoshi chapter II: earthbend 3 (three cards in hand) on your Forest, which also becomes an Island",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              {
+                "card": "The Legend of Kyoshi",
+                "counters": {
+                  "lore": 1
+                }
+              },
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "counters": "The Legend of Kyoshi",
+              "kind": "lore",
+              "is": 2
+            },
+            {
+              "turn": {
+                "seat": 0,
+                "number": 3
+              }
+            },
+            {
+              "handSize": 3
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Forest",
+          "kind": "+1/+1",
+          "is": 3
+        },
+        {
+          "chars": "Forest",
+          "power": 3,
+          "toughness": 3,
+          "types": [
+            "Creature",
+            "Land"
+          ],
+          "subtypes": [
+            "Forest",
+            "Island"
+          ]
+        },
+        {
+          "keywords": "Forest",
+          "has": [
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Legend of Kyoshi chapter III: exiled and returned transformed as Avatar Kyoshi, a 5/4; your lands have trample and hexproof",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "The Legend of Kyoshi",
+                "counters": {
+                  "lore": 2
+                }
+              },
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "counters": "The Legend of Kyoshi",
+              "kind": "lore",
+              "is": 3
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Avatar Kyoshi",
+          "name": "Avatar Kyoshi",
+          "power": 5,
+          "toughness": 4,
+          "types": [
+            "Creature"
+          ],
+          "supertypes": [
+            "Legendary"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Avatar Kyoshi"
+          ]
+        },
+        {
+          "keywords": "Forest",
+          "has": [
+            "trample",
+            "hexproof"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Avatar Kyoshi: {T} adds X mana of one color, X = greatest power among your creatures (Big Colossus 7)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "The Legend of Kyoshi",
+                "face": 1
+              },
+              "Big Colossus",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Avatar Kyoshi",
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 7
+          }
+        },
+        {
+          "tapped": "Avatar Kyoshi"
+        }
+      ]
+    },
+    {
+      "name": "Avatar Kyoshi alone: {T} adds 5 red (its own power)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "The Legend of Kyoshi",
+                "face": 1
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "mana": "Avatar Kyoshi",
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 5,
+            "G": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Avatar Kyoshi: the opponent's lands don't get trample or hexproof",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "The Legend of Kyoshi",
+                "face": 1
+              },
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Forest",
+          "has": [
+            "hexproof",
+            "trample"
+          ]
+        },
+        {
+          "keywords": "Mountain",
+          "lacks": [
+            "hexproof",
+            "trample"
+          ]
+        },
+        {
+          "keywords": "Avatar Kyoshi",
+          "lacks": [
+            "hexproof"
+          ]
+        }
+      ]
+    }
+  ]
+}

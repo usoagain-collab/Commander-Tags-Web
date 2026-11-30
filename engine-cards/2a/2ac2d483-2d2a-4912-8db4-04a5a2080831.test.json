@@ -1,0 +1,210 @@
+{
+  "card": "2ac2d483-2d2a-4912-8db4-04a5a2080831",
+  "name": "Greensleeves, Maro-Sorcerer",
+  "tests": [
+    {
+      "name": "Greensleeves is */* equal to your lands; landfall creates a 3/3 green Badger and it grows",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              "Greensleeves, Maro-Sorcerer",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Greensleeves, Maro-Sorcerer",
+              "power": 3,
+              "toughness": 3
+            }
+          ]
+        },
+        {
+          "play": "Forest"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Greensleeves, Maro-Sorcerer",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "chars": "Badger",
+          "power": 3,
+          "toughness": 3,
+          "colors": [
+            "G"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Badger"
+          ]
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "Greensleeves: protection from Wizards: Harmonic Prodigy can't block it (Grizzly Bears can)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Greensleeves, Maro-Sorcerer",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Harmonic Prodigy",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Greensleeves, Maro-Sorcerer": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Grizzly Bears"
+          ],
+          "notChoices": [
+            "Harmonic Prodigy"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Greensleeves: protection from planeswalkers: Chandra's -3 can't target it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Greensleeves, Maro-Sorcerer",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Chandra, Torch of Defiance",
+                "counters": {
+                  "loyalty": 4
+                }
+              }
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "activate": "Chandra, Torch of Defiance",
+          "ability": 2
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Grizzly Bears"
+          ],
+          "notChoices": [
+            "Greensleeves, Maro-Sorcerer"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Greensleeves: an opponent's land entering doesn't trigger landfall",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Greensleeves, Maro-Sorcerer",
+              "Forest"
+            ]
+          },
+          {
+            "hand": [
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "play": "Forest"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        },
+        {
+          "chars": "Greensleeves, Maro-Sorcerer",
+          "power": 1,
+          "toughness": 1
+        }
+      ]
+    }
+  ]
+}
