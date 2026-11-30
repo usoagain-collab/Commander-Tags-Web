@@ -1,10 +1,10 @@
 // Small copy-on-write helpers. Each returns a new state that shares every unchanged part with the old one.
 // Events are pushed onto the `ev` list the caller passes in (the list is the caller's, the state is not).
 
-import { chars } from "./chars";
+import { chars, rulesInForce } from "./chars";
 import { emptyPool } from "./mana";
 import { pmapDelete, pmapGet, pmapSet } from "./pmap";
-import type { GameEvent, GameObject, GameState, MoveOptions, ObjectId, PlayerState, Seat, ZoneName } from "./types";
+import type { GameEvent, GameObject, GameState, ManaType, MoveOptions, ObjectId, PlayerState, Seat, ZoneName } from "./types";
 
 export type { MoveOptions } from "./types";
 
@@ -74,14 +74,16 @@ function zoneSeat(o: GameObject): Seat {
  * The words a script's `castWith` condition can check (601.2b-f): how it was cast and what was paid. Kicker,
  * and (engine 0.16.0) offspring (702.175a) and gift ("the gift was promised", 702.174k).
  */
-export function castWords(info: { via?: string; kicked?: boolean; offspring?: boolean; gift?: Seat | null; fromZone?: string; mainPhase?: boolean } | undefined, copy = false): string[] {
+export function castWords(info: { via?: string; kicked?: boolean; kicks?: number; offspring?: boolean; gift?: Seat | null; fromZone?: string; mainPhase?: boolean } | undefined, copy = false): string[] {
   const out: string[] = [];
   if (info?.via) out.push(info.via);
   // engine 0.17.0: where the spell was cast from, read by the castFrom condition (a copy wasn't cast, 707.10)
   if (info?.fromZone && !copy) out.push(`from:${info.fromZone}`);
   // 505.1 (engine 0.17.0): castWith "mainPhase": cast during its caster's main phase (a copy wasn't cast)
   if (info?.mainPhase && !copy) out.push("mainPhase");
-  if (info?.kicked) out.push("kicker", "kicked");
+  if (info?.kicked || (info?.kicks ?? 0) > 0) out.push("kicker", "kicked");
+  // 702.33c (engine 0.18.0): multikicker: kicked that many times
+  if (info?.kicks) out.push(`kicks:${info.kicks}`);
   if (info?.offspring) out.push("offspring");
   if (info?.gift !== undefined && info.gift !== null) out.push("gift");
   return out;
@@ -156,16 +158,45 @@ export function setTapped(s: GameState, ev: GameEvent[], id: ObjectId, tapped: b
   return setObj(s, { ...o, status: { ...o.status, tapped } });
 }
 
-export function emptyPools(s0: GameState, ev: GameEvent[]): GameState {
+export function emptyPools(s0: GameState, ev: GameEvent[], ending?: { turn: boolean; combat: boolean }): GameState {
   let s = s0;
   for (const seat of s.seatOrder) {
     const pool = s.seats[seat].pool;
     if (Object.values(pool).some((n) => n > 0) || s.seats[seat].restrictedMana?.length) {
-      s = setSeat(s, seat, { pool: emptyPool(), ...(s.seats[seat].restrictedMana ? { restrictedMana: [] } : {}) });
-      ev.push({ type: "manaEmptied", seat });
-    }
+      // engine 0.18.0 (106.4): mana that lasts, and "you don't lose unspent red mana as steps and phases end" (Ashling)
+      const lasting = (s.seats[seat].lastingMana ?? []).filter((l) => !(l.until === "turn" ? ending?.turn : ending?.combat || ending?.turn));
+      const keepAll = keptManaTypes(s, seat);
+      const kept = emptyPool();
+      const left: typeof lasting = [];
+      for (const t of Object.keys(pool) as ManaType[]) {
+        if (keepAll.includes(t)) kept[t] = pool[t];
+        let room = pool[t] - kept[t];
+        for (const l of lasting) {
+          if (l.mana !== t || room <= 0) continue;
+          const n = Math.min(room, l.amount);
+          room -= n;
+          kept[t] += n;
+          left.push({ ...l, amount: n });
+        }
+      }
+      const changed = (Object.keys(pool) as ManaType[]).some((t) => kept[t] !== pool[t]) || !!s.seats[seat].restrictedMana?.length;
+      s = setSeat(s, seat, { pool: kept, ...(s.seats[seat].restrictedMana ? { restrictedMana: [] } : {}), ...(s.seats[seat].lastingMana ? { lastingMana: left } : {}) });
+      if (changed) ev.push({ type: "manaEmptied", seat });
+    } else if (s.seats[seat].lastingMana?.length) s = setSeat(s, seat, { lastingMana: [] });
   }
   return s;
+}
+
+/** Mana types a rule effect keeps in this player's pool as steps and phases end (`keepMana`, engine 0.18.0). */
+function keptManaTypes(s: GameState, seat: Seat): ManaType[] {
+  const out: ManaType[] = [];
+  for (const r of rulesInForce(s)) {
+    const k = r.rule.keepMana as { players?: string; mana?: string[] } | undefined;
+    const who = k?.players ?? "you";
+    if (!k || !(who === "each" || (who === "you" ? seat === r.controller : seat !== r.controller))) continue;
+    for (const m of k.mana ?? ["W", "U", "B", "R", "G", "C"]) if (!out.includes(m as ManaType)) out.push(m as ManaType);
+  }
+  return out;
 }
 
 /** Creates a card object in a player's hand from outside the game (a companion, 116.2g). */

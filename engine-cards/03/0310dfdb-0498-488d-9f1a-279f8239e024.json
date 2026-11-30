@@ -1,0 +1,84 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "0310dfdb-0498-488d-9f1a-279f8239e024",
+  "name": "Meren of Clan Nel Toth",
+  "oracleHash": "dfb770791d428f9f",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "dies",
+            "object": {
+              "type": "creature",
+              "controller": "you",
+              "other": true
+            }
+          },
+          "effect": [
+            {
+              "addCounters": {
+                "on": {"select": {"kind": "player", "player": "you"}},
+                "kind": "experience",
+                "amount": 1
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "end",
+            "player": "you"
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "zone": "graveyard",
+                "owner": "you",
+                "kind": "card",
+                "type": "creature"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "if": {
+                "compare": [
+                  {
+                    "manaValue": "$t"
+                  },
+                  "<=",
+                  {
+                    "counters": {
+                      "on": {"select": {"kind": "player", "player": "you"}},
+                      "kind": "experience"
+                    }
+                  }
+                ]
+              },
+              "then": [
+                {
+                  "returnToBattlefield": {
+                    "objects": "$t"
+                  }
+                }
+              ],
+              "else": [
+                {
+                  "move": {
+                    "object": "$t",
+                    "to": "hand"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

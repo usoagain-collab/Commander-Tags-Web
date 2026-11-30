@@ -43,7 +43,7 @@ export function setManaSourceProvider(f: typeof manaSourcesFor) {
  * Casting a card in the middle of a resolution (608.2g; cascade, "you may cast that card"); set by the engine.
  * `free`: without paying its mana cost (118.9). `checkpoint`: the state a cancelled cast goes back to.
  */
-let castFree: (s: GameState, ev: GameEvent[], seat: Seat, id: ObjectId, opts?: { free?: boolean; checkpoint?: GameState }) => GameState = (s) => s;
+let castFree: (s: GameState, ev: GameEvent[], seat: Seat, id: ObjectId, opts?: { free?: boolean; checkpoint?: GameState; gainsHaste?: boolean }) => GameState = (s) => s;
 export function setCastProvider(f: typeof castFree) {
   castFree = f;
 }
@@ -152,7 +152,32 @@ function finishResolution(s0: GameState, ev: GameEvent[]): GameState {
   if (o.ability) return ceaseToExist(s, ev, o.id);
   // 715.4: an Adventure that resolves is exiled, and its owner may cast the creature later.
   if (o.def.layout === "adventure" && o.castInfo?.face === 1 && o.castInfo.via !== "flashback") return moveObject(s, ev, o.id, "exile", { onAdventure: true })[0];
+  if (o.castInfo?.fromZone === "hand" && !o.isCopy && chars(s, o.id).keywords.some((k) => k.keyword === "rebound")) return rebound(s, ev, o);
   return leaveStack(s, ev, o.id, "graveyard");
+}
+
+/**
+ * 702.88a (engine 0.18.0): rebound. "If this spell was cast from your hand, instead of putting it into your
+ * graveyard as it resolves, exile it and, at the beginning of your next upkeep, you may cast this card from
+ * exile without paying its mana cost."
+ */
+function rebound(s0: GameState, ev: GameEvent[], o: GameObject): GameState {
+  const [s, id] = moveObject(s0, ev, o.id, "exile");
+  const card = maybeObj(s, id);
+  if (card?.zone !== "exile") return s;
+  const d: DelayedTrigger = {
+    id: s.nextTimestamp,
+    controller: o.controller,
+    source: id,
+    sourceCard: card.cardId,
+    def: card.def,
+    when: { event: "beginStep", step: "upkeep", player: "you" },
+    effect: [{ may: { prompt: `Cast ${card.def.faces[0].name} from exile without paying its mana cost? (rebound)`, do: [{ castSpell: { objects: "$__rebound", free: true, optional: false } }] } }],
+    vars: { __rebound: [{ o: id }] },
+    moved: {},
+  };
+  ev.push({ type: "delayedCreated", seat: o.controller, source: id });
+  return { ...s, nextTimestamp: s.nextTimestamp + 1, delayedTriggers: [...s.delayedTriggers, d] };
 }
 
 /** A spell leaving the stack without resolving, or after: flashback exiles it wherever it was going (702.34a). */
@@ -386,7 +411,8 @@ export function tapPlan(s0: GameState, ev: GameEvent[], seat: Seat, plan: PaySte
   let s = s0;
   for (const step of plan) {
     const c = maybeObj(s, step.object) ? chars(s, step.object) : null;
-    const m = !step.convoke && step.ability >= 0 && c ? manaAbilitiesOf(c.abilities, c.subtypes, manaReader(s, step.object)).find((x) => x.index === step.ability) : undefined;
+    const zone = maybeObj(s, step.object)?.zone ?? "battlefield";
+    const m = !step.convoke && step.ability >= 0 && c ? manaAbilitiesOf(c.abilities, c.subtypes, manaReader(s, step.object), zone).find((x) => x.index === step.ability) : undefined;
     if (step.paid) {
       // 605: the ability's own mana cost comes out of the pool first (a Signet's {1})
       const pool = { ...s.seats[seat].pool };
@@ -395,7 +421,9 @@ export function tapPlan(s0: GameState, ev: GameEvent[], seat: Seat, plan: PaySte
       s = setSeat(s, seat, { pool });
     }
     // a mana ability without {T} in its cost (Ashnod's Altar) leaves its source untapped
-    if (!m || m.parts.some((p) => "tap" in p)) s = setTapped(s, ev, step.object, true);
+    if (zone === "battlefield" && (!m || m.parts.some((p) => "tap" in p))) s = setTapped(s, ev, step.object, true);
+    // engine 0.18.0: "Exile this card from your hand" as a mana ability's cost (Elvish Spirit Guide)
+    if (m?.parts.some((p) => "exile" in p && (p.exile as { object?: string })?.object === "self")) [s] = moveObject(s, ev, step.object, "exile");
     // 119.4: "Pay 1 life" in its cost (Mana Confluence): paying life is losing it
     for (const p of m?.parts ?? []) {
       if (!("payLife" in p)) continue;
@@ -676,7 +704,12 @@ const HANDLERS: Record<string, Handler> = {
   },
 
   exile(s0, ev, ctx, a) {
-    const [s, moved] = moveAll(s0, ev, liveIds(s0, objectsArg(s0, ctx, a)), "exile", { faceDown: !!a.faceDown });
+    // 610.3c (engine 0.18.0): "until [this] leaves the battlefield" does nothing if it already has
+    if (a.untilLeaves && maybeObj(s0, ctx.self)?.zone !== "battlefield") return { s: s0, bind: bindAs(a, []) };
+    const [s1, moved] = moveAll(s0, ev, liveIds(s0, objectsArg(s0, ctx, a)), "exile", { faceDown: !!a.faceDown });
+    let s = s1;
+    const held = moved.filter((id) => maybeObj(s, id)?.zone === "exile");
+    if (a.untilLeaves && held.length) s = { ...s, exiledUntil: [...(s.exiledUntil ?? []), { source: ctx.self, objects: held }] };
     return { s, bind: bindAs(a, asRefs(moved)) };
   },
 
@@ -729,6 +762,8 @@ const HANDLERS: Record<string, Handler> = {
       for (const [kind, n] of Object.entries(o.counters)) if (n > 0) s = putCounters(s, ev, { o: id }, kind, 1);
     }
     for (const p of apnap(s)) if (p !== ctx.controller && s.seats[p].poison > 0) s = putCounters(s, ev, { p }, "poison", 1);
+    // engine 0.18.0: the proliferating player also chooses themself for their other counters (experience, energy)
+    for (const [kind, n] of Object.entries(s.seats[ctx.controller].counters ?? {})) if (n > 0) s = putCounters(s, ev, { p: ctx.controller }, kind, 1);
     return { s, bind: bindAs(a, asRefs(picked)) };
   },
 
@@ -823,7 +858,8 @@ const HANDLERS: Record<string, Handler> = {
 
   removeCounters(s0, ev, ctx, a) {
     let s = s0;
-    for (const id of onField(s, refsOf(s, ctx, a.on))) {
+    // engine 0.18.0: a card in exile can lose counters too (suspend's time counters, 702.62a)
+    for (const id of liveIds(s, refsOf(s, ctx, a.on)).filter((x) => ["battlefield", "exile"].includes(obj(s, x).zone))) {
       const o = obj(s, id);
       const counters = { ...o.counters };
       for (const kind of a.kind === "all" ? Object.keys(counters) : [a.kind]) {
@@ -832,7 +868,7 @@ const HANDLERS: Record<string, Handler> = {
         if (n <= 0) continue;
         counters[kind] = have - n;
         if (counters[kind] === 0) delete counters[kind];
-        ev.push({ type: "counters", object: id, kind, amount: -n });
+        ev.push({ type: "counters", object: id, kind, amount: -n, total: have - n });
       }
       s = setObj(s, { ...o, counters });
     }
@@ -882,7 +918,11 @@ const HANDLERS: Record<string, Handler> = {
       bundle = Array<ManaType>(n).fill(answer.color);
     }
     for (const m of new Set(bundle)) ev.push({ type: "manaAdded", seat, mana: m, amount: bundle.filter((x) => x === m).length });
-    return { s: setSeat(s, seat, { pool: addToPool(s.seats[seat].pool, bundle) }) };
+    // engine 0.18.0 (106.4): "Until end of turn, you don't lose this mana as steps and phases end" / "This mana lasts
+    // until end of combat": the mana stays in the pool through those step ends
+    const lasts: "turn" | "combat" | null = a.lasts === "endOfTurn" ? "turn" : a.lasts === "endOfCombat" ? "combat" : null;
+    const lasting = lasts ? [...(s.seats[seat].lastingMana ?? []), ...[...new Set(bundle)].map((m) => ({ mana: m, amount: bundle.filter((x) => x === m).length, until: lasts }))] : undefined;
+    return { s: setSeat(s, seat, { pool: addToPool(s.seats[seat].pool, bundle), ...(lasting ? { lastingMana: lasting } : {}) }) };
   },
 
   payLife(s, ev, ctx, a) {
@@ -928,6 +968,12 @@ const HANDLERS: Record<string, Handler> = {
 
   attach(s, ev, ctx, a) {
     const what = onField(s, refsOf(s, ctx, a.object))[0];
+    if (a.to === "none") {
+      // 702.151a (engine 0.18.0): reconfigure's "Unattach this permanent"
+      if (what === undefined || obj(s, what).attachedTo === null) return { s };
+      ev.push({ type: "attached", object: what, to: null });
+      return { s: setObj(s, { ...obj(s, what), attachedTo: null }) };
+    }
     const to = onField(s, refsOf(s, ctx, a.to))[0];
     if (what === undefined || to === undefined || what === to) return { s };
     const o = obj(s, what);
@@ -1340,7 +1386,9 @@ HANDLERS.castSpell = (s, ev, ctx, a, answer, data) => {
   const candidates = answer ? dataIds(data) : pool.filter(ok);
   const left = a.count === "any" ? Infinity : a.count === undefined ? 1 : numberOf(s, ctx, a.count);
   const optional = a.optional !== false;
-  if (!answer) {
+  // engine 0.18.0: a cast that must happen and has one card to cast isn't a question
+  const forced = !answer && !optional && candidates.length === 1 && left > 0;
+  if (!answer && !forced) {
     if (!candidates.length || left <= 0) return { s, bind: asKey ? { [asKey]: already } : undefined };
     const min = optional ? 0 : 1;
     return {
@@ -1348,7 +1396,7 @@ HANDLERS.castSpell = (s, ev, ctx, a, answer, data) => {
       ask: { decision: decision({ seat, kind: "chooseObjects", purpose: "cast", prompt: a.prompt ?? `Choose a spell to cast${a.free ? " without paying its mana cost" : ""}${optional ? " (or none)" : ""}`, candidates, min, max: 1, default: { objects: candidates.slice(0, min) } }), data: idsData(candidates) },
     };
   }
-  const picked = pickObjects(answer, candidates, optional ? 0 : 1, 1);
+  const picked = forced ? candidates : pickObjects(answer!, candidates, optional ? 0 : 1, 1);
   if (typeof picked === "string") return picked;
   if (!picked.length) return { s, bind: asKey ? { [asKey]: already } : undefined };
   const id = picked[0];
@@ -1357,9 +1405,17 @@ HANDLERS.castSpell = (s, ev, ctx, a, answer, data) => {
   const more: Step[] = left > 1 && rest.length ? [{ castSpell: { ...a, objects: asRefs(rest) as unknown as Json, count: left === Infinity ? "any" : left - 1 } }] : [];
   // The cast may be cancelled: then the step counts as not cast (the checkpoint), and the rest still follow.
   const before: GameState = { ...s, resolving: { ...r, todo: [...more.map((st): Task => ({ step: st })), ...r.todo], vars: asKey ? { ...r.vars, [asKey]: already } : r.vars } };
-  const after = castFree(before, ev, seat, id, { free: !!a.free, checkpoint: before });
+  const after = castFree(before, ev, seat, id, { free: !!a.free, checkpoint: before, ...(a.gainsHaste ? { gainsHaste: true } : {}) });
   if (!asKey || !after.resolving) return { s: after };
   return { s: { ...after, resolving: { ...after.resolving, vars: { ...after.resolving.vars, [asKey]: true } } } };
+};
+
+// 702.34a (engine 0.18.0): "target instant or sorcery card in your graveyard gains flashback until end of turn.
+// The flashback cost is equal to its mana cost." Fixed to the cards found now (611.2c).
+HANDLERS.grantFlashback = (s, ev, ctx, a) => {
+  const ids = liveIds(s, refsOf(s, ctx, a.objects));
+  if (!ids.length) return { s };
+  return { s: addEffect(s, ev, ruleEffectFrom(s, ctx, { grantFlashback: ids }, a.duration ?? "endOfTurn")) };
 };
 
 // 601.3, 305.1: "you may play / cast those cards this turn": a permission fixed to the objects found now (611.2c).
@@ -1367,7 +1423,7 @@ HANDLERS.grantPermission = (s, ev, ctx, a) => {
   const ids = liveIds(s, refsOf(s, ctx, a.objects));
   if (!ids.length) return { s };
   const player = seatOf(s, ctx, a.player) ?? ctx.controller;
-  const permission: JsonObject = { objects: ids, what: a.what ?? "cards", player, ...(a.free ? { free: true } : {}) };
+  const permission: JsonObject = { objects: ids, what: a.what ?? "cards", player, ...(a.free ? { free: true } : {}), ...(a.anyColor ? { anyColor: true } : {}) };
   return { s: addEffect(s, ev, ruleEffectFrom(s, ctx, { permission }, a.duration ?? "endOfTurn")) };
 };
 
@@ -1544,6 +1600,12 @@ HANDLERS.__regen = (s0, ev, ctx, a) => {
     s = { ...s, combat: { ...c, attackers: c.attackers.filter((x) => x.id !== o.id), blockers: c.blockers.filter((x) => x.id !== o.id) } };
   }
   ev.push({ type: "regenerated", object: o.id });
+  return { s };
+};
+// 120.6 (engine 0.18.0): "remove all damage from it" (umbra armor).
+HANDLERS.removeDamage = (s0, ev, ctx, a) => {
+  let s = s0;
+  for (const id of onField(s, objectsArg(s, ctx, a))) s = setObj(s, { ...obj(s, id), damage: 0, deathtouchHit: false });
   return { s };
 };
 for (const name of ["__regenerated", "__regen"]) BLOCK_BY_NAME[name] = { name, group: "structure", rule: "701.19", runs: "now", core: false, fields: {} };

@@ -77,7 +77,7 @@ function place(s0: GameState, ev: GameEvent[], t: PendingTrigger): GameState {
     summoningSick: false,
     attachedTo: null,
     timestamp: checkpoint.nextTimestamp,
-    ability: { source: t.source, sourceCard: t.sourceCard, face: t.face, index: t.index, trigger: sourceCastOf(s0, t) },
+    ability: { source: t.source, sourceCard: t.sourceCard, face: t.face, index: t.index, ...(t.part ? { part: t.part } : {}), trigger: sourceCastOf(s0, t) },
   };
   const s: GameState = {
     ...checkpoint,

@@ -88,10 +88,13 @@ export type ManaAbility = {
 };
 
 /** Mana abilities from an object's abilities after layers (`chars(s, id).abilities`) and its land types (305.6). */
-export function manaAbilitiesOf(abilities: AbilityInstance[], subtypes: string[], read?: ManaReader): ManaAbility[] {
-  const out: ManaAbility[] = intrinsicMana(subtypes).map((m, index) => ({ index, parts: [{ tap: true }], options: [[m]], fromScript: false }));
+export function manaAbilitiesOf(abilities: AbilityInstance[], subtypes: string[], read?: ManaReader, zone = "battlefield"): ManaAbility[] {
+  const out: ManaAbility[] = zone === "battlefield" ? intrinsicMana(subtypes).map((m, index) => ({ index, parts: [{ tap: true }], options: [[m]], fromScript: false })) : [];
   for (const a of abilities) {
     if (a.ability.kind !== "mana") continue;
+    // engine 0.18.0 (113.6, 605.1a): a mana ability that works from another zone ("Exile this card from your hand:
+    // Add {G}", Elvish Spirit Guide) says `zone`; it counts only there
+    if (((a.ability.zone as string | undefined) ?? "battlefield") !== zone) continue;
     out.push({
       index: out.length,
       parts: costParts(a.ability.cost),
@@ -181,20 +184,39 @@ export type Activatable = {
   reduce?: Json;
   /** 717.2a: a Class's level bar: activate only while the level is one less than this. */
   levelUp?: number;
+  /** engine 0.18.0: the second ability of a keyword that has two (reconfigure's unattach). */
+  part?: number;
 };
 
 /** Activated abilities among an object's abilities after layers (`chars(s, id).abilities`), in order. */
 export function activatedAbilitiesOf(abilities: AbilityInstance[]): Activatable[] {
   return abilities.flatMap(({ ability, def, face, index }) => {
-    const a = toActivatable(ability, def, face, index);
-    return a ? [a] : [];
+    return toActivatables(ability, def, face, index);
   });
 }
 
 /** The activated ability at a face and index of a card's script (an ability on the stack finds its effect here). */
-export function activatableAt(def: GameObject["def"], face: number, index: number): Activatable | null {
+export function activatableAt(def: GameObject["def"], face: number, index: number, part = 0): Activatable | null {
   const a = def.script?.faces[face]?.abilities[index];
-  return a ? toActivatable(a, def, face, index) : null;
+  return a ? (toActivatables(a, def, face, index).find((x) => (x.part ?? 0) === part) ?? null) : null;
+}
+
+/**
+ * The activated abilities one script ability stands for: one, none, or two for reconfigure (702.151a,
+ * engine 0.18.0: "[Cost]: Attach this permanent to another target creature you control. Activate only as a
+ * sorcery." and "[Cost]: Unattach this permanent. Activate only if this permanent is attached to a creature
+ * and only as a sorcery.").
+ */
+function toActivatables(a: Ability, def: CardDef, face: number, index: number): Activatable[] {
+  if (a.kind === "keyword" && a.keyword === "reconfigure") {
+    const base = { def, face, index, kind: "activated" as const, zone: "battlefield" as const, parts: costParts(a.cost), sorcery: true, oncePerTurn: false, from: "reconfigure" };
+    return [
+      { ...base, targets: [{ id: "reconfigureTarget", select: { type: "creature", controller: "you", other: true } }], effect: [{ attach: { object: "self", to: "$reconfigureTarget" } }] },
+      { ...base, part: 1, if: { exists: { is: { attachedTo: "self" }, type: "creature" } }, effect: [{ attach: { object: "self", to: "none" } }] },
+    ];
+  }
+  const one = toActivatable(a, def, face, index);
+  return one ? [one] : [];
 }
 
 function toActivatable(a: Ability, def: CardDef, face: number, index: number): Activatable | null {
@@ -319,6 +341,8 @@ export type TriggerDef = {
   from: string; // "triggered", or the keyword that made it
   /** "This ability triggers only once each turn" (603.2h, 702.179d). */
   oncePerTurn?: boolean;
+  /** engine 0.18.0: the second triggered ability of a keyword that has two (suspend, 702.62a). */
+  part?: number;
 };
 
 const triggerCache = new WeakMap<GameObject["def"], TriggerDef[]>();
@@ -330,8 +354,7 @@ export function triggeredAbilitiesOf(def: GameObject["def"]): TriggerDef[] {
   const out: TriggerDef[] = [];
   (def.script?.faces ?? []).forEach((f, face) =>
     f.abilities.forEach((a, index) => {
-      const t = toTrigger(a, def, face, index);
-      if (t) out.push(t);
+      out.push(...toTriggers(a, def, face, index));
     }),
   );
   triggerCache.set(def, out);
@@ -339,16 +362,33 @@ export function triggeredAbilitiesOf(def: GameObject["def"]): TriggerDef[] {
 }
 
 /** The triggered ability at a face and index (a triggered ability on the stack finds its text here). */
-export function triggerAt(def: GameObject["def"], face: number, index: number): TriggerDef | undefined {
-  return triggeredAbilitiesOf(def).find((t) => t.face === face && t.index === index);
+export function triggerAt(def: GameObject["def"], face: number, index: number, part = 0): TriggerDef | undefined {
+  return triggeredAbilitiesOf(def).find((t) => t.face === face && t.index === index && (t.part ?? 0) === part);
 }
 
 /** The triggered abilities among an object's abilities after layers (`chars(s, id).abilities`). */
 export function objectTriggers(abilities: AbilityInstance[]): TriggerDef[] {
-  return abilities.flatMap(({ ability, def, face, index }) => {
-    const t = toTrigger(ability, def, face, index);
-    return t ? [t] : [];
-  });
+  return abilities.flatMap(({ ability, def, face, index }) => toTriggers(ability, def, face, index));
+}
+
+/**
+ * The triggered abilities one script ability stands for: one, none, or two for suspend (702.62a, engine
+ * 0.18.0): "At the beginning of your upkeep, if this card is suspended, remove a time counter from it." and
+ * "When the last time counter is removed from this card, if it's exiled, you may cast it without paying its
+ * mana cost if able. If you can't, it remains exiled. If you cast a creature spell this way, it gains haste
+ * until you lose control of the spell or the permanent it becomes." (702.62b: suspended = in exile, with
+ * suspend, with a time counter.)
+ */
+function toTriggers(a: Ability, def: CardDef, face: number, index: number): TriggerDef[] {
+  if (a.kind === "keyword" && a.keyword === "suspend") {
+    const base = { def, face, index, optional: false, zone: "exile", from: "suspend" };
+    return [
+      { ...base, when: { event: "beginStep", step: "upkeep", player: "you" }, if: { exists: { is: "self", zone: "exile", with: { counter: "time" } } }, effect: [{ removeCounters: { on: "self", kind: "time", amount: 1 } }] },
+      { ...base, part: 1, when: { event: "countersRemoved", object: "self", kind: "time", last: true }, if: { exists: { is: "self", zone: "exile" } }, effect: [{ castSpell: { objects: "self", free: true, gainsHaste: true } }] },
+    ];
+  }
+  const one = toTrigger(a, def, face, index);
+  return one ? [one] : [];
 }
 
 function toTrigger(a: Ability, def: CardDef, face: number, index: number): TriggerDef | null {
@@ -439,6 +479,27 @@ function toTrigger(a: Ability, def: CardDef, face: number, index: number): Trigg
     case "annihilator":
       // 702.86a: "Whenever this creature attacks, defending player sacrifices N permanents."
       return { ...base, when: { event: "attacks", object: "self" }, effect: [{ sacrifice: { select: { kind: "permanent" }, count: a.amount as Json, player: "defending" } }], zone: "battlefield", from: "annihilator" };
+    case "hideaway":
+      // 702.75a (engine 0.18.0): "When this permanent enters, look at the top N cards of your library. Exile one of them
+      // face down and put the rest on the bottom of your library in a random order." The exiled card is linked to the
+      // permanent's other abilities as { linked: "hideaway" } (607.2a).
+      return {
+        ...base,
+        when: { event: "enters", object: "self" },
+        effect: [
+          { look: { top: a.amount as Json, as: "__seen" } },
+          { choose: { from: "$__seen", count: 1, prompt: "Choose a card to exile face down (hideaway)", as: "__hid" } },
+          { exile: { objects: "$__hid", faceDown: true, as: "__hx" } },
+          { link: { name: "hideaway", objects: "$__hx" } },
+          { putOnBottom: { objects: { select: { is: "$__seen", zone: "library" } }, random: true } },
+        ],
+        zone: "battlefield",
+        from: "hideaway",
+      };
+    case "firebending":
+      // 702.189a (engine 0.18.0): "Whenever this creature attacks, add N {R}. Until end of combat, you don't lose this
+      // mana as steps and phases end."
+      return { ...base, when: { event: "attacks", object: "self" }, effect: [{ addMana: { mana: { oneOf: ["R"], amount: a.amount as Json }, lasts: "endOfCombat" } }], zone: "battlefield", from: "firebending" };
     case "exalted":
       // 702.83a: "Whenever a creature you control attacks alone, that creature gets +1/+1 until end of turn."
       // Each instance triggers separately (702.83b).

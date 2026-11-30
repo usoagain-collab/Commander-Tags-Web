@@ -683,6 +683,11 @@ export function numberOf(s: GameState, ctx: EvalCtx, expr: Json | undefined): nu
       return Array.isArray(arg) ? devotion(s, ctx.controller, arg.map((c: string) => COLOR_CODE[c] ?? c)) : devotion(s, ctx.controller, COLOR_CODE[arg] ?? arg);
     case "x":
       return ctx.x;
+    case "timesKicked": {
+      // 702.33c (engine 0.18.0): how many times a multikicker spell was kicked (castWith carries "kicks:N")
+      const w = ctx.castWith.find((x) => x.startsWith("kicks:"));
+      return w ? Number(w.slice(6)) : 0;
+    }
     case "power":
       return firstChars()?.power ?? 0;
     case "toughness":
@@ -786,8 +791,9 @@ export function numberOf(s: GameState, ctx: EvalCtx, expr: Json | undefined): nu
     case "counters":
       // 608.2h: an object that left the battlefield is read as it last existed there (its counters then)
       // engine 0.15.0: kind "any" counts every counter of every kind (122.1, "for each counter on it")
-      return objIds(refsOf(s, ctx, arg.on)).reduce((n, id) => {
-        const c = (maybeObj(s, id) ?? pmapGet(s.lastKnown, id))?.counters ?? {};
+      return refsOf(s, ctx, arg.on).reduce((n, r) => {
+        // engine 0.18.0: a player's counters too (122.1: poison, experience, energy)
+        const c = "p" in r ? { ...(s.seats[r.p]?.counters ?? {}), poison: s.seats[r.p]?.poison ?? 0 } : ((maybeObj(s, r.o) ?? pmapGet(s.lastKnown, r.o))?.counters ?? {});
         return n + (arg.kind === "any" ? Object.values(c).reduce((a: number, b) => a + Math.max(0, b ?? 0), 0) : c[arg.kind] ?? 0);
       }, 0);
     case "spellsCast": {

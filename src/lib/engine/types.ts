@@ -84,6 +84,10 @@ export type CastInfo = {
   /** How it was cast: "flashback", "overload", or a cost ability's name (an alternative cost, 118.9). */
   via?: string;
   kicked?: boolean;
+  /** 702.33c (engine 0.18.0): multikicker: the number of times it was kicked. */
+  kicks?: number;
+  /** 702.62a (engine 0.18.0): cast as the last time counter came off (suspend): the permanent gains haste. */
+  gainsHaste?: boolean;
   /** 702.175a (engine 0.16.0): its offspring cost was paid. */
   offspring?: boolean;
   /** 702.174a (engine 0.16.0): the opponent chosen for its gift (the gift was promised, 702.174k). */
@@ -104,6 +108,8 @@ export type StackAbility = {
   sourceCard: CardInstanceId;
   face: number;
   index: number; // index into that face's script abilities
+  /** engine 0.18.0: which of a keyword's activated abilities it is, when the keyword has two (reconfigure, 702.151a). */
+  part?: number;
   /** A triggered ability (603.3): what it saw when it triggered. Absent for activated abilities. */
   trigger?: StackTrigger;
   /** An ability of a manual card, put on the stack by hand (PR 5): its controller resolves it with the manual tools. */
@@ -231,6 +237,8 @@ export type PlayerState = {
   seat: Seat;
   life: number;
   poison: number;
+  /** 122.1 (engine 0.18.0): other counters a player has (experience, energy, rad), by kind. Poison is `poison`. */
+  counters?: Record<string, number>;
   pool: ManaPool;
   commanderDamage: Record<CardInstanceId, number>;
   drewFromEmpty: boolean; // 704.5b, checked at the next state check
@@ -241,6 +249,12 @@ export type PlayerState = {
   commanderAlways: boolean;
   /** 106.6: mana with a spending restriction ("Spend this mana only to cast creature spells"), one entry per mana. Empties with the pool (106.4). */
   restrictedMana?: RestrictedMana[];
+  /**
+   * 106.4 (engine 0.18.0): mana that isn't lost as steps and phases end, until the turn (`turn`) or the combat phase
+   * (`combat`) ends. Amounts only: as the pool empties, each type keeps up to its lasting amount (spending used the
+   * other mana first, the player's best choice), and the lasting amounts shrink to what was kept.
+   */
+  lastingMana?: { mana: ManaType; amount: number; until: "turn" | "combat" }[];
   /** 702.131: the city's blessing (ascend), kept for the rest of the game (engine 0.14.0). */
   cityBlessing?: boolean;
 };
@@ -501,6 +515,7 @@ export type PendingTrigger = {
   def: CardDef; // the source's card: the ability's text (603.3)
   face: number;
   index: number; // the ability on that face; -1 for a delayed trigger
+  part?: number; // engine 0.18.0: which of a keyword's triggered abilities (suspend has two, 702.62a)
   name: string; // the source's name, for prompts
   trigger: StackTrigger;
   /** Its controller has put their triggers in order (603.3b). */
@@ -522,8 +537,11 @@ export type CastInProgress = {
   via?: string;
   modes?: number[];
   kicked?: boolean;
+  kicks?: number; // 702.33c (engine 0.18.0): multikicker
   offspring?: boolean; // 702.175a (engine 0.16.0)
   gift?: Seat | null; // 702.174a (engine 0.16.0): null = asked and not promised
+  gainsHaste?: boolean; // 702.62a (engine 0.18.0): cast by suspend; the creature it becomes has haste
+  anyColor?: boolean; // 609.4b (engine 0.18.0): cast by a permission that lets mana be spent as any color
   costChoice?: number; // 601.2b (engine 0.16.0): the chosen one of a cost ability's `choice` costs
   x?: number;
   targets: Record<string, Ref[]>;
@@ -586,6 +604,8 @@ export type GameState = {
   effects: ContinuousEffect[];
   replacements: ReplacementInstance[];
   delayedTriggers: DelayedTrigger[];
+  /** 610.3 (engine 0.18.0): cards exiled "until [source] leaves the battlefield"; they return once it has left. */
+  exiledUntil?: { source: ObjectId; objects: ObjectId[] }[];
   pendingTriggers: PendingTrigger[];
   turnMemory: TurnMemory;
   gameMemory: GameMemory;
@@ -730,7 +750,7 @@ export type Decision = {
   default?: Choice;
   hiddenFromOthers: boolean;
   /** chooseObjects / arrange / yesNo: what the choice is for. */
-  purpose?: "openingHand" | "discard" | "sacrifice" | "search" | "choose" | "scry" | "surveil" | "kicker" | "offspring" | "gift" | "may" | "crew" | "cost" | "unless" | "cast" | "option";
+  purpose?: "openingHand" | "discard" | "sacrifice" | "search" | "choose" | "scry" | "surveil" | "kicker" | "multikicker" | "offspring" | "gift" | "may" | "crew" | "cost" | "unless" | "cast" | "option";
   candidates?: ObjectId[];
   /** chooseTargets: every legal target (objects and players). */
   refs?: Ref[];
@@ -792,6 +812,10 @@ export type GameEvent =
   | { type: "searched"; seat: Seat; library: Seat; found: number }
   | { type: "damage"; source: ObjectId; to: Ref; amount: number; combat?: boolean }
   | { type: "attack"; object: ObjectId; target: Ref }
+  /** 702.62a (engine 0.18.0): a card was exiled with suspend (the special action, 116.2f). */
+  | { type: "suspended"; seat: Seat; object: ObjectId; name: string }
+  /** 508.3d (engine 0.18.0): a player attacked: once with defender null for the whole declaration, then once per player attacked directly. */
+  | { type: "attacksDeclared"; seat: Seat; defender: Seat | null; objects: ObjectId[] }
   | { type: "block"; object: ObjectId; attacker: ObjectId }
   | { type: "commanderDamage"; seat: Seat; card: CardInstanceId; total: number }
   | { type: "mulligan"; seat: Seat; count: number }

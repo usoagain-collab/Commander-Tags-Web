@@ -26,7 +26,7 @@ import { printedAbilities } from "./lang/abilities";
 import { tokenFits } from "./lang/tokens";
 import { matches, test, type EvalCtx } from "./lang/eval";
 import { execute } from "./lang/run";
-import type { Json, JsonObject, Step } from "./lang/script-types";
+import type { Ability, Json, JsonObject, Step } from "./lang/script-types";
 import { castWords, createObject, freshStatus, maybeObj, obj, placeObject, setObj, setSeat } from "./state";
 import { sagaChapters } from "./saga";
 import { lifeLocked } from "./restrictions";
@@ -125,7 +125,7 @@ const hasReplacement = new WeakMap<CardDef, boolean>();
 function mayReplace(def: CardDef): boolean {
   let v = hasReplacement.get(def);
   if (v === undefined) {
-    v = (def.script?.faces ?? []).some((f) => f.abilities.some((a) => a.kind === "replacement"));
+    v = (def.script?.faces ?? []).some((f) => f.abilities.some((a) => a.kind === "replacement" || keywordReplacement(a) !== null));
     hasReplacement.set(def, v);
   }
   return v;
@@ -287,6 +287,39 @@ function asEntering(o: GameObject, p: Extract<ProposedEvent, { kind: "move" }>):
   return { ...o, zone: "battlefield", status: freshStatus(p.opts.upFace ?? 0), controller: p.opts.controller ?? o.controller };
 }
 
+/**
+ * 702.52a: "Dredge N" means "As long as you have at least N cards in your library, if you would draw a card,
+ * you may mill N cards instead. If you do, return this card from your graveyard to your hand." (702.52b)
+ */
+function dredgeReplacement(n: number): Ability {
+  return {
+    kind: "replacement",
+    zone: "graveyard",
+    replaces: { event: "draw", player: "you" },
+    if: { compare: [{ librarySize: "you" }, ">=", n] },
+    optional: true,
+    with: { instead: [{ mill: n }, { move: { object: "self", to: "hand" } }] },
+  };
+}
+
+/**
+ * 702.89a: umbra armor: "If enchanted creature would be destroyed, instead remove all damage from it and
+ * destroy this Aura." Not regeneration, so "can't be regenerated" doesn't stop it.
+ */
+const UMBRA_ARMOR: Ability = {
+  kind: "replacement",
+  replaces: { event: "destroy", object: { is: { attachedTo: "self" } } },
+  with: { instead: [{ removeDamage: { object: { attachedTo: "self" } } }, { destroy: "self" }] },
+};
+
+/** Keywords that are replacement effects (engine 0.18.0), written as the replacement ability they stand for. */
+function keywordReplacement(a: Ability): Ability | null {
+  if (a.kind !== "keyword") return null;
+  if (a.keyword === "dredge") return dredgeReplacement(Number(a.amount));
+  if (a.keyword === "umbraArmor") return UMBRA_ARMOR;
+  return null;
+}
+
 function candidates(s: GameState, p: ProposedEvent): Candidate[] {
   const out: Candidate[] = [];
   const subject = subjectOf(p);
@@ -301,7 +334,8 @@ function candidates(s: GameState, p: ProposedEvent): Candidate[] {
       : zone === "battlefield" && maybeObj(s, o.id)
         ? chars(s, o.id).abilities
         : printedAbilities(o);
-    for (const { ability: a, face, index } of list) {
+    for (const { ability: printed, face, index } of list) {
+      const a = keywordReplacement(printed) ?? printed;
       if (a.kind !== "replacement") continue;
       const w = a.replaces as JsonObject;
       const selfPattern = w.object === "self";
@@ -329,6 +363,8 @@ function candidates(s: GameState, p: ProposedEvent): Candidate[] {
         with: a.with,
         rank: rankOf(a.with, a.self === true),
         same: `${o.def.oracleId}:${face}:${index}`,
+        // engine 0.18.0: "you may" replacements (dredge, 702.52a): the effect's controller chooses as it would apply
+        ...(a.optional === true ? { optional: controller } : {}),
       });
     }
   };
@@ -617,7 +653,8 @@ export function putCounters(s0: GameState, ev: GameEvent[], on: Ref, kind: strin
   if (!p || p.kind !== "counters" || p.amount <= 0) return s;
   const n = p.amount;
   if ("p" in on) {
-    const s1 = kind === "poison" ? setSeat(s, on.p, { poison: s.seats[on.p].poison + n }) : s;
+    const seat = s.seats[on.p];
+    const s1 = kind === "poison" ? setSeat(s, on.p, { poison: seat.poison + n }) : setSeat(s, on.p, { counters: { ...(seat.counters ?? {}), [kind]: (seat.counters?.[kind] ?? 0) + n } });
     ev.push({ type: "counters", object: null, seat: on.p, kind, amount: n });
     return s1;
   }

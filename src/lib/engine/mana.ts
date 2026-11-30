@@ -71,6 +71,21 @@ export function addGeneric(cost: string, amount: number): string {
   return (generic > 0 ? `{${generic}}` : "") + others;
 }
 
+/**
+ * 609.4b (engine 0.18.0): spending mana as though it were mana of any color. Any mana can then pay a colored
+ * or colored-hybrid symbol, which is the same as paying generic; {C} still needs colorless mana (107.4c).
+ */
+export function anyColorCost(p: ParsedCost): ParsedCost {
+  const symbols = { ...p.symbols };
+  let generic = p.generic;
+  for (const c of COLORS) {
+    generic += symbols[c];
+    symbols[c] = 0;
+  }
+  // hybrid symbols are all of colors ({W/U}, a Phyrexian {G/U/P}), so each becomes one generic too
+  return { ...p, generic: generic + p.hybrid.length, symbols, hybrid: [] };
+}
+
 export function isFreeCost(p: ParsedCost): boolean {
   return p.generic === 0 && p.hybrid.length === 0 && Object.values(p.symbols).every((n) => n === 0);
 }

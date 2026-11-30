@@ -261,7 +261,7 @@ function actionOf(s: GameState, m: Move, seat: Seat): Action | null {
     const bundle = typeof m.bundle === "string" ? (m.bundle.match(/[WUBRGC]/g) as ManaType[]) : Array.isArray(m.bundle) ? (m.bundle as ManaType[]) : undefined;
     return {
       kind: "activateMana",
-      object: find(s, m.mana, seat, ["battlefield"], (id) => !pmapGet(s.objects, id)!.status.tapped),
+      object: find(s, m.mana, seat, ["battlefield", "hand"], (id) => !pmapGet(s.objects, id)!.status.tapped),
       ability: m.ability ?? 0,
       ...(m.color ? { color: m.color } : {}),
       ...(bundle ? { mana: bundle } : {}),
@@ -270,6 +270,8 @@ function actionOf(s: GameState, m: Move, seat: Seat): Action | null {
   }
   if ("pass" in m) return { kind: "pass" };
   if ("concede" in m) return { kind: "concede" };
+  // engine 0.18.0: a special action, { special: "suspend", card: "Name" } (116.2)
+  if ("special" in m) return { kind: "special", special: m.special, ...(m.card ? { object: find(s, m.card, seat, ["hand", "exile", "battlefield"]) } : {}) };
   return null;
 }
 

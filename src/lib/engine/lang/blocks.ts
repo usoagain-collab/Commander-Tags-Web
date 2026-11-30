@@ -98,7 +98,7 @@ export const BLOCKS: BlockDef[] = [
     { oneOf: ["object", "objects", "select"] },
   ),
   block("destroy", "moving", "701.8, 701.19c", "now", { ...OBJ, noRegenerate: f("bool"), ...AS }, { shorthand: "object", oneOf: ["object", "objects", "select"] }),
-  block("exile", "moving", "406.2", "now", { ...OBJ, faceDown: f("bool"), ...AS }, { shorthand: "object", oneOf: ["object", "objects", "select"] }),
+  block("exile", "moving", "406.2, 610.3", "now", { ...OBJ, faceDown: f("bool"), untilLeaves: f("bool"), ...AS }, { shorthand: "object", oneOf: ["object", "objects", "select"] }),
   // players: "each player sacrifices ..." (each chooses in APNAP order, then all at once); none: binds who had nothing
   block("sacrifice", "moving", "701.21", "now", { ...OBJ, count: f("count"), player: f("player"), players: f("players"), none: f("bind"), ...AS }, { shorthand: "object", oneOf: ["object", "objects", "select"] }),
   block("bounce", "moving", "400.7", "now", { ...OBJ }, { shorthand: "object", oneOf: ["object", "objects", "select"] }),
@@ -126,7 +126,8 @@ export const BLOCKS: BlockDef[] = [
   block("addCounters", "numbers", "122.1", "now", { kind: f("string", true), amount: f("number"), on: f("objects", true) }),
   block("proliferate", "numbers", "701.34", "now", { ...AS }, { core: false }),
   block("removeCounters", "numbers", "122.1", "now", { kind: f("string", true), amount: f("number"), on: f("objects", true) }),
-  block("addMana", "numbers", "106.4", "now", { mana: f("mana", true), player: f("player") }, { shorthand: "mana" }),
+  // engine 0.18.0: lasts: the mana isn't lost as steps and phases end, until end of turn or end of combat (106.4)
+  block("addMana", "numbers", "106.4", "now", { mana: f("mana", true), player: f("player"), lasts: f("string", false, ["endOfTurn", "endOfCombat"]) }, { shorthand: "mana" }),
   block("payLife", "numbers", "119.4", "now", { amount: f("number", true), player: f("player"), ...AS }, { shorthand: "amount" }),
 
   // ---- state
@@ -210,10 +211,16 @@ export const BLOCKS: BlockDef[] = [
   }),
   block("ruleEffect", "lasting", "613.10", "now", { any: f("any") }),
   // 601.3, 305.1: "you may play those cards this turn" / "until the end of your next turn"
+  // engine 0.18.0: "gains flashback until end of turn; the flashback cost is equal to its mana cost" (702.34a)
+  block("grantFlashback", "lasting", "702.34a, 611.2c", "now", {
+    objects: f("objects", true),
+    duration: f("string", false, ["endOfTurn", "forever"]),
+  }, { core: false }),
   block("grantPermission", "lasting", "601.3, 611.2c", "now", {
     objects: f("objects", true),
     what: f("string", false, ["cards", "spells", "lands"]),
     free: f("bool"),
+    anyColor: f("bool"), // 609.4b (engine 0.18.0)
     player: f("player"),
     duration: f("string", false, ["endOfTurn", "untilEndOfYourNextTurn", "untilYourNextTurn", "forever"]),
   }, { core: false }),
@@ -224,6 +231,7 @@ export const BLOCKS: BlockDef[] = [
     select: f("selector"),
     free: f("bool"),
     optional: f("bool"),
+    gainsHaste: f("bool"),
     count: f("any"),
     player: f("player"),
     prompt: f("string"),
@@ -237,6 +245,8 @@ export const BLOCKS: BlockDef[] = [
     duration: f("string", false, ["endOfTurn", "untilYourNextTurn", "forever"]),
   }),
   block("regenerate", "state", "701.19, 614.8", "now", { ...OBJ }, { shorthand: "object", oneOf: ["object", "objects", "select"] }),
+  // engine 0.18.0: "remove all damage from it" (umbra armor 702.89a; damage marked on a permanent, 120.6)
+  block("removeDamage", "state", "120.6", "now", { ...OBJ }, { shorthand: "object", oneOf: ["object", "objects", "select"] }),
 
   // ---- inside a replacement's `with` (614, 615): what happens to the event instead
   block("enterTapped", "replace", "614.1c", "now", { tapped: f("bool") }, { shorthand: "tapped" }),
@@ -303,7 +313,7 @@ export const ABILITY_KINDS: Record<string, AbilityKindDef> = {
   },
   // 611.3a: "as long as ..." (if): the effects exist only while the condition is true.
   static: { rule: "604, 611.3a", runs: "now", fields: { effects: f("any", true), if: f("condition") } },
-  replacement: { rule: "614", runs: "now", fields: { replaces: f("any", true), with: f("any", true), self: f("bool"), if: f("condition") } },
+  replacement: { rule: "614", runs: "now", fields: { replaces: f("any", true), with: f("any", true), self: f("bool"), if: f("condition"), optional: f("bool") } },
   cda: { rule: "604.3", runs: "now", fields: { do: f("any", true) } },
   cost: {
     rule: "118.9, 601.2f",
@@ -362,6 +372,12 @@ export const KEYWORDS: Record<string, KeywordDef> = {
   wither: kw("702.80", "now", "deals damage to creatures as -1/-1 counters (702.80a)"),
   toxic: kw("702.164", "now", "players dealt combat damage by this creature also get N poison counters (702.164c)", { amount: f("number", true) }),
   annihilator: kw("702.86", "now", "an attack trigger: the defending player sacrifices N permanents (702.86a)", { amount: f("number", true) }),
+  // engine 0.18.0
+  hideaway: kw("702.75", "now", "an enters trigger: look at the top N cards, exile one face down (linked as \"hideaway\"), put the rest on the bottom in a random order (702.75a)", { amount: f("number", true) }),
+  reconfigure: kw("702.151", "now", "two sorcery-speed activated abilities: attach to another target creature you control, or unattach; attached to a creature, it isn't a creature (702.151a-b)", { cost: f("cost", true) }),
+  umbraArmor: kw("702.89", "now", "on an Aura: if enchanted creature would be destroyed, instead remove all damage from it and destroy this Aura (702.89a)", {}),
+  dredge: kw("702.52", "now", "in the graveyard: if you would draw a card, you may mill N cards instead; if you do, return this card to your hand (needs N cards in the library, 702.52b)", { amount: f("number", true) }),
+  firebending: kw("702.189", "now", "an attack trigger: add N {R}, which stays in the pool until end of combat (702.189a)", { amount: f("number", true) }),
   exalted: kw("702.83", "now", "a trigger: whenever a creature you control attacks alone, it gets +1/+1 until end of turn (702.83a)"),
   undying: kw("702.93", "now", "a dies trigger: if it had no +1/+1 counters, return it with a +1/+1 counter (702.93a)"),
   persist: kw("702.79", "now", "a dies trigger: if it had no -1/-1 counters, return it with a -1/-1 counter (702.79a)"),
@@ -378,6 +394,9 @@ export const KEYWORDS: Record<string, KeywordDef> = {
   flashback: kw("702.34", "now", "cast from your graveyard for its flashback cost, then exile it", { cost: f("cost", true) }),
   cycling: kw("702.29", "now", "pay and discard it from hand: draw a card, or search (typecycling)", { cost: f("cost", true), search: f("selector") }),
   kicker: kw("702.33", "now", "optional additional cost the effect can check", { cost: f("cost", true) }),
+  suspend: kw("702.62", "now", "a special action from your hand: pay the cost and exile it with N time counters; one comes off each upkeep; with the last, you may cast it free (702.62a)", { count: f("number", true), cost: f("cost", true) }),
+  rebound: kw("702.88", "now", "cast from your hand, it's exiled as it resolves and may be cast free at your next upkeep (702.88a)"),
+  multikicker: kw("702.33c", "now", "an additional cost paid any number of times; { timesKicked: true } counts them (702.33c)", { cost: f("cost", true) }),
   convoke: kw("702.51", "now", "creatures you tap help pay"),
   improvise: kw("702.126", "now", "each artifact you tap while casting it pays for {1} (702.126a)"),
   // engine 0.16.0
@@ -432,6 +451,8 @@ export const LAYER_OF_DO: Record<string, string[]> = {
   gainAbility: ["6"],
   removeAbility: ["6"],
   removeAllAbilities: ["6"],
+  // engine 0.18.0: "can't have or gain [keywords]": applied after every other layer 6 effect
+  cantHave: ["6"],
   setBasePT: ["7a", "7b"],
   modifyPT: ["7c"],
   switchPT: ["7d"],
