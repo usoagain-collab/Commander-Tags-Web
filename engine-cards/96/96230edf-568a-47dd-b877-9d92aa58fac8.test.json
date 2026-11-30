@@ -1,0 +1,162 @@
+{
+  "card": "96230edf-568a-47dd-b877-9d92aa58fac8",
+  "name": "Nevinyrral's Disk",
+  "tests": [
+    {
+      "name": "Nevinyrral's Disk enters tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Nevinyrral's Disk"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Nevinyrral's Disk"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Nevinyrral's Disk"
+        }
+      ]
+    },
+    {
+      "name": "Nevinyrral's Disk destroys all artifacts, creatures and enchantments (itself too), lands stay",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nevinyrral's Disk",
+              "Island",
+              "Grizzly Bears",
+              "Trinket",
+              "Charm Bauble"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Nevinyrral's Disk",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Island"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Nevinyrral's Disk",
+            "Grizzly Bears",
+            "Trinket",
+            "Charm Bauble"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Nevinyrral's Disk: tapped, its ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Nevinyrral's Disk",
+                "tapped": true
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Nevinyrral's Disk",
+            "ability": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Nevinyrral's Disk: no mana for {1} (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nevinyrral's Disk",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Nevinyrral's Disk",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Nevinyrral's Disk",
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

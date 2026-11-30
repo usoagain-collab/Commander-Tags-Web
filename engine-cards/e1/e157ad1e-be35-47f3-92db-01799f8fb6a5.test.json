@@ -1,0 +1,241 @@
+{
+  "card": "e157ad1e-be35-47f3-92db-01799f8fb6a5",
+  "name": "Psychic Frog",
+  "tests": [
+    {
+      "name": "Psychic Frog: discard a card (Island) as the cost for a +1/+1 counter, now 2/3",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Island"
+            ],
+            "battlefield": [
+              "Psychic Frog"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Psychic Frog",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Island"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Psychic Frog",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Psychic Frog",
+          "power": 2,
+          "toughness": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Island"
+          ]
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "tapped": "Psychic Frog",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Psychic Frog deals combat damage to a player: draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Psychic Frog"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Psychic Frog": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        }
+      ]
+    },
+    {
+      "name": "Psychic Frog: exile three cards from your graveyard to gain flying until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Psychic Frog"
+            ],
+            "graveyard": [
+              "Island",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Psychic Frog",
+              "lacks": [
+                "flying"
+              ]
+            }
+          ]
+        },
+        {
+          "activate": "Psychic Frog",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Island",
+            "Forest",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Psychic Frog",
+              "has": [
+                "flying"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Psychic Frog",
+          "lacks": [
+            "flying"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Psychic Frog: with only two cards in the graveyard the flying ability can't be paid (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Psychic Frog"
+            ],
+            "graveyard": [
+              "Island",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Psychic Frog",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 2
+        },
+        {
+          "keywords": "Psychic Frog",
+          "lacks": [
+            "flying"
+          ]
+        }
+      ]
+    }
+  ]
+}

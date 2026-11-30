@@ -1,0 +1,270 @@
+{
+  "card": "d4d65797-2b92-4265-9169-133120c86c7f",
+  "name": "Cityscape Leveler",
+  "tests": [
+    {
+      "name": "Cityscape Leveler cast trigger: destroy the opponent's Grizzly Bears; they create a tapped Powerstone",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Cityscape Leveler"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Cityscape Leveler"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Powerstone",
+            "Forest"
+          ]
+        },
+        {
+          "tapped": "Powerstone"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Cityscape Leveler"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cityscape Leveler attacks: destroy the opponent's Trinket (lands can't be targeted), they get a Powerstone; 8 trample damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cityscape Leveler"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Cityscape Leveler": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket"
+              ],
+              "notChoices": [
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Powerstone",
+            "Island"
+          ]
+        },
+        {
+          "life": [
+            40,
+            32
+          ]
+        },
+        {
+          "keywords": "Cityscape Leveler",
+          "has": [
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cityscape Leveler: unearth {8} returns it from the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Cityscape Leveler"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Cityscape Leveler",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Cityscape Leveler"
+          ]
+        },
+        {
+          "keywords": "Cityscape Leveler",
+          "has": [
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cityscape Leveler: unearth can't be paid with seven Islands (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Cityscape Leveler"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Cityscape Leveler",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Cityscape Leveler"
+          ]
+        }
+      ]
+    }
+  ]
+}

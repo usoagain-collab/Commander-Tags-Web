@@ -1,0 +1,183 @@
+{
+  "card": "94f01534-7bb3-4b1e-8f77-e84156408686",
+  "name": "Elvish Reclaimer",
+  "tests": [
+    {
+      "name": "Elvish Reclaimer is 1/2 with two land cards in your graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Elvish Reclaimer"
+            ],
+            "graveyard": [
+              "Forest",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "graveyard": [
+              "Plains"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Elvish Reclaimer",
+          "power": 1,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Elvish Reclaimer is 3/4 with three land cards in your graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Elvish Reclaimer"
+            ],
+            "graveyard": [
+              "Forest",
+              "Island",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Elvish Reclaimer",
+          "power": 3,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "Elvish Reclaimer: {2}, {T}, sacrifice Plains: search for Mountain, put it onto the battlefield tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Elvish Reclaimer",
+              "Forest",
+              "Forest",
+              "Plains"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Elvish Reclaimer",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Mountain"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Mountain"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mountain"
+          ]
+        },
+        {
+          "tapped": "Mountain"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ]
+        },
+        {
+          "tapped": "Elvish Reclaimer"
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Elvish Reclaimer: the {T} ability of a tapped Reclaimer is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Elvish Reclaimer",
+                "tapped": true
+              },
+              "Forest",
+              "Forest",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Elvish Reclaimer",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ]
+        }
+      ]
+    }
+  ]
+}

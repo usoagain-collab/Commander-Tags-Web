@@ -1,0 +1,196 @@
+{
+  "card": "c03ae426-2536-4c20-a73a-a24e816f76b0",
+  "name": "Akiri, Fearless Voyager",
+  "tests": [
+    {
+      "name": "Akiri, Fearless Voyager: attacking with Grizzly Bears equipped with Swiftfoot Boots draws a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Akiri, Fearless Voyager",
+              "Grizzly Bears",
+              {
+                "card": "Swiftfoot Boots",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Akiri, Fearless Voyager: attacking with only unequipped creatures draws nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Akiri, Fearless Voyager",
+              "Grizzly Bears",
+              "Swiftfoot Boots"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Akiri, Fearless Voyager": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0,
+          "seat": 0
+        },
+        {
+          "life": [
+            40,
+            35
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Akiri, Fearless Voyager {W}: unattach Swiftfoot Boots from Grizzly Bears, tap Bears, it gains indestructible",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Akiri, Fearless Voyager",
+              "Plains",
+              "Grizzly Bears",
+              {
+                "card": "Swiftfoot Boots",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Akiri, Fearless Voyager",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Swiftfoot Boots",
+          "to": null
+        },
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "indestructible"
+          ]
+        },
+        {
+          "tapped": "Plains"
+        }
+      ]
+    },
+    {
+      "name": "Akiri, Fearless Voyager {W} with no Plains can't be paid (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Akiri, Fearless Voyager",
+              "Island",
+              "Grizzly Bears",
+              {
+                "card": "Swiftfoot Boots",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Akiri, Fearless Voyager",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Swiftfoot Boots",
+          "to": "Grizzly Bears"
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

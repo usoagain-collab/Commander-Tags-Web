@@ -44,6 +44,7 @@ David's subscription. No Anthropic API use (David, Nov 29, 2026). Card rows come
 | Engine 0.30.0 (PR 239) | earlier manual | +10 | -10 | 1993 of 2000 (99.7%) |
 | Engine 0.31.0 (PR 240) | earlier manual | +6 | -6 | 1999 of 2000 (99.95%) |
 | Engine 0.32.0 (PR 241) | earlier manual | +1 | -1 | 2000 of 2000 (100%) |
+| B13 (PR TBD) | 2001-2125 | 110 | 15 | 2110 of 2125 (99.3%) |
 
 ## Engine fixes found by the batches
 
@@ -117,3 +118,4 @@ David's subscription. No Anthropic API use (David, Nov 29, 2026). Card rows come
 - B4: tokens listed in a test setup aren't tokens (`isToken` unset); make them with a card instead (Jaheira).
 
 - Auto-pay never sacrifices a Treasure; a test has to tap it by hand.
+- B13: generators in a shared scratchpad overwrote each other once; give each agent its own generator file name. Test fixes: Oko's Elk loses Artifact (205.1a), `tapUntapped` costs always ask which objects, Ojer Kaslem asks for the creature and the land in two questions, a single forced choice is picked automatically. tester.md's note that `color` is ignored on fixed-color mana abilities is wrong: the engine refuses it.

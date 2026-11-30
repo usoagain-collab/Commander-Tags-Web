@@ -1,0 +1,185 @@
+{
+  "card": "9aff3d55-e25d-4f06-a783-c3aa9eb9fd50",
+  "name": "Eladamri, Korvecdal",
+  "tests": [
+    {
+      "name": "Eladamri: cast Grizzly Bears from the top of your library; the Trinket under it (noncreature) can't be cast",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Eladamri, Korvecdal",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "cast": "Trinket"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "top": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Eladamri: a land on top (Forest) can't be played from the library",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Eladamri, Korvecdal"
+            ],
+            "library": [
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "legal": {
+            "kind": "playLand",
+            "card": "Forest"
+          },
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Eladamri: {G}, {T}, tap Grizzly Bears and Savannah Lions: reveal Hill Giant from hand, it goes onto the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Eladamri, Korvecdal",
+              "Forest",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Eladamri, Korvecdal",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "tapped": "Savannah Lions"
+        },
+        {
+          "tapped": "Eladamri, Korvecdal"
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Eladamri: the ability is refused during an opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Eladamri, Korvecdal",
+              "Forest",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "Eladamri, Korvecdal",
+            "ability": 0,
+            "seat": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Eladamri, Korvecdal",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

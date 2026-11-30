@@ -1,0 +1,99 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "9aff3d55-e25d-4f06-a783-c3aa9eb9fd50",
+  "name": "Eladamri, Korvecdal",
+  "oracleHash": "1fdc0b294981ee96",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "static",
+          "effects": [
+            {
+              "ruleEffect": {
+                "lookAtTop": "you"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "static",
+          "effects": [
+            {
+              "permission": {
+                "from": "library",
+                "what": "spells",
+                "select": {
+                  "type": "creature"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "activated",
+          "cost": [
+            "{G}{T}",
+            {
+              "tapUntapped": {
+                "select": {
+                  "type": "creature"
+                },
+                "count": 2
+              }
+            }
+          ],
+          "if": {
+            "isTurnOf": "you"
+          },
+          "effect": [
+            {
+              "choose": {
+                "from": {
+                  "union": [
+                    {
+                      "select": {
+                        "zone": "hand",
+                        "owner": "you"
+                      }
+                    },
+                    {
+                      "topOf": {
+                        "library": "you",
+                        "count": 1
+                      }
+                    }
+                  ]
+                },
+                "count": 1,
+                "prompt": "Reveal a card from your hand or the top card of your library",
+                "as": "r"
+              }
+            },
+            {
+              "reveal": {
+                "objects": "$r"
+              }
+            },
+            {
+              "if": {
+                "exists": {
+                  "is": "$r",
+                  "type": "creature"
+                }
+              },
+              "then": [
+                {
+                  "move": {
+                    "objects": "$r",
+                    "to": "battlefield"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

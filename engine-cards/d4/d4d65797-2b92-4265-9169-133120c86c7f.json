@@ -1,0 +1,185 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "d4d65797-2b92-4265-9169-133120c86c7f",
+  "name": "Cityscape Leveler",
+  "oracleHash": "e78f4f729e67944d",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "trample"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "cast",
+            "object": "self"
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "kind": "permanent",
+                "not": {
+                  "type": "land"
+                }
+              },
+              "count": {
+                "min": 0,
+                "max": 1
+              }
+            }
+          ],
+          "effect": [
+            {
+              "forEach": {
+                "over": "$t",
+                "as": "o",
+                "do": [
+                  {
+                    "destroy": "$o"
+                  },
+                  {
+                    "createToken": {
+                      "token": "powerstone",
+                      "controller": {
+                        "controllerOf": "$o"
+                      },
+                      "tapped": true
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "attacks",
+            "object": "self"
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "kind": "permanent",
+                "not": {
+                  "type": "land"
+                }
+              },
+              "count": {
+                "min": 0,
+                "max": 1
+              }
+            }
+          ],
+          "effect": [
+            {
+              "forEach": {
+                "over": "$t",
+                "as": "o",
+                "do": [
+                  {
+                    "destroy": "$o"
+                  },
+                  {
+                    "createToken": {
+                      "token": "powerstone",
+                      "controller": {
+                        "controllerOf": "$o"
+                      },
+                      "tapped": true
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "activated",
+          "zone": "graveyard",
+          "cost": "{8}",
+          "timing": "sorcery",
+          "notes": "Unearth {8} (702.84a) written out.",
+          "effect": [
+            {
+              "returnToBattlefield": {
+                "object": "self",
+                "as": "r"
+              }
+            },
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": "$r",
+                "do": {
+                  "gainAbility": [
+                    {
+                      "keyword": "haste"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "delayed": {
+                "when": {
+                  "event": "beginStep",
+                  "step": "end"
+                },
+                "effect": [
+                  {
+                    "exile": "$r"
+                  }
+                ]
+              }
+            },
+            {
+              "addReplacement": {
+                "replaces": {
+                  "event": "zoneChange",
+                  "from": "battlefield",
+                  "object": "$r"
+                },
+                "with": {
+                  "moveTo": "exile"
+                },
+                "duration": "forever"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "id": "powerstone",
+      "name": "Powerstone",
+      "types": [
+        "artifact"
+      ],
+      "subtypes": [
+        "Powerstone"
+      ],
+      "colors": [],
+      "abilities": [
+        {
+          "kind": "mana",
+          "cost": "tap",
+          "add": "{C}",
+          "spend": {
+            "spells": {
+              "type": "artifact"
+            },
+            "abilities": {}
+          }
+        }
+      ]
+    }
+  ],
+  "notes": "Unearth isn't a dg-card/1 keyword, so it is written out as 702.84a defines it. The Powerstone's mana can pay for artifact spells and for any activated ability."
+}

@@ -1,0 +1,186 @@
+{
+  "card": "17b4778b-82b1-4845-ad08-00f3ff66877b",
+  "name": "Perpetual Timepiece",
+  "tests": [
+    {
+      "name": "Perpetual Timepiece {T}: mill two",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Perpetual Timepiece"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Perpetual Timepiece",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 8
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 2
+        },
+        {
+          "tapped": "Perpetual Timepiece"
+        }
+      ]
+    },
+    {
+      "name": "Perpetual Timepiece {2}, exile it: shuffle Grizzly Bears and Hill Giant from your graveyard into your library, not the opponent's card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Perpetual Timepiece",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {
+            "graveyard": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Perpetual Timepiece",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Savannah Lions"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 12
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Perpetual Timepiece"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Savannah Lions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Perpetual Timepiece: tapped, its {T} ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Perpetual Timepiece",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Perpetual Timepiece",
+            "ability": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Perpetual Timepiece: {2} with one Island can't be paid (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Perpetual Timepiece",
+              "Island"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Perpetual Timepiece",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Perpetual Timepiece"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,173 @@
+{
+  "card": "88777fc0-286d-47fc-8e94-1e289b4964c4",
+  "name": "Horn of Gondor",
+  "tests": [
+    {
+      "name": "Horn of Gondor enters: a 1/1 white Human Soldier token",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Horn of Gondor"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Horn of Gondor"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Horn of Gondor",
+            "Human Soldier"
+          ],
+          "count": 5
+        },
+        {
+          "chars": "Human Soldier",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "W"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Human",
+            "Soldier"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Horn of Gondor {3},{T}: two Human Squires (Humans) make two tokens; Grizzly Bears doesn't count",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Horn of Gondor",
+              "Human Squire",
+              "Human Squire",
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Horn of Gondor",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Human Soldier"
+          ],
+          "count": 9
+        },
+        {
+          "tapped": "Horn of Gondor"
+        }
+      ]
+    },
+    {
+      "name": "Horn of Gondor: tapped, its ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Horn of Gondor",
+                "tapped": true
+              },
+              "Human Squire",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Horn of Gondor",
+            "ability": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Horn of Gondor: two Islands can't pay {3} (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Horn of Gondor",
+              "Human Squire",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Horn of Gondor",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Horn of Gondor",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        }
+      ]
+    }
+  ]
+}

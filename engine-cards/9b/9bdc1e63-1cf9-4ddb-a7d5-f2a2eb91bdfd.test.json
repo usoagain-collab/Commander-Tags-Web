@@ -1,0 +1,207 @@
+{
+  "card": "9bdc1e63-1cf9-4ddb-a7d5-f2a2eb91bdfd",
+  "name": "Pearl-Ear, Imperial Advisor",
+  "tests": [
+    {
+      "name": "Pearl-Ear: with Ethereal Armor out, Spirit Mantle costs {W}; it targets Grizzly Bears (modified by the Armor), draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Spirit Mantle"
+            ],
+            "battlefield": [
+              "Pearl-Ear, Imperial Advisor",
+              "Plains",
+              "Grizzly Bears",
+              {
+                "card": "Ethereal Armor",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Spirit Mantle"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "attached": "Spirit Mantle",
+          "to": "Grizzly Bears"
+        },
+        {
+          "tapped": "Plains"
+        }
+      ]
+    },
+    {
+      "name": "Pearl-Ear: an Aura on an unmodified Grizzly Bears draws nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ethereal Armor"
+            ],
+            "battlefield": [
+              "Pearl-Ear, Imperial Advisor",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ethereal Armor"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "attached": "Ethereal Armor",
+          "to": "Grizzly Bears"
+        }
+      ]
+    },
+    {
+      "name": "Pearl-Ear: a +1/+1 counter makes Grizzly Bears modified, so Ethereal Armor on it draws a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ethereal Armor"
+            ],
+            "battlefield": [
+              "Pearl-Ear, Imperial Advisor",
+              "Plains",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ethereal Armor"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Pearl-Ear: no Aura out, Spirit Mantle still costs {1}{W}: one Plains can't pay (rolled back); Pearl-Ear has lifelink",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Spirit Mantle"
+            ],
+            "battlefield": [
+              "Pearl-Ear, Imperial Advisor",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Spirit Mantle"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Spirit Mantle"
+          ]
+        },
+        {
+          "keywords": "Pearl-Ear, Imperial Advisor",
+          "has": [
+            "lifelink"
+          ]
+        }
+      ]
+    }
+  ]
+}
