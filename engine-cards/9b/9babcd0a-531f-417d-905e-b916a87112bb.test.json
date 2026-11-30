@@ -1,0 +1,442 @@
+{
+  "card": "9babcd0a-531f-417d-905e-b916a87112bb",
+  "name": "Cemetery Tampering",
+  "tests": [
+    {
+      "name": "Cemetery Tampering hideaway 5: look at the top five, exile one face down, the rest go to the bottom",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Cemetery Tampering"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island",
+              "Grizzly Bears",
+              "Island",
+              "Forest",
+              "Plains",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Cemetery Tampering"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Grizzly Bears",
+                "Forest"
+              ],
+              "notChoices": [
+                "Plains"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "faceDown": "Hill Giant",
+          "is": true
+        },
+        {
+          "librarySize": 7
+        },
+        {
+          "top": [
+            "Plains"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cemetery Tampering at upkeep: mill three to reach twenty cards in the graveyard, then play Hill Giant free",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Cemetery Tampering"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Cemetery Tampering"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 20
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "tapped": "Swamp",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Cemetery Tampering: milling three to only nineteen cards leaves the exiled card in exile",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Cemetery Tampering"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Cemetery Tampering"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 19
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "decision": "priority"
+        }
+      ]
+    },
+    {
+      "name": "Cemetery Tampering: without milling, twenty cards already in the graveyard still let you play the exiled card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Cemetery Tampering"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Cemetery Tampering"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        },
+        {
+          "yes": true
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 20
+        }
+      ]
+    }
+  ]
+}

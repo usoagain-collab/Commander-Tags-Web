@@ -1,0 +1,203 @@
+{
+  "card": "66810ef7-ea3a-4afa-92f0-b21ec52cc8d0",
+  "name": "Shadow Rift",
+  "tests": [
+    {
+      "name": "Shadow Rift: Grizzly Bears gains shadow, and you draw a card; Hill Giant can't block it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Shadow Rift"
+            ],
+            "battlefield": [
+              "Island",
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Shadow Rift"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "shadow"
+              ]
+            },
+            {
+              "zone": "hand",
+              "seat": 0,
+              "has": [
+                "Hill Giant"
+              ],
+              "count": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shadow Rift can target the opponent's Hill Giant: it gains shadow and you still draw",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Shadow Rift"
+            ],
+            "battlefield": [
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Shadow Rift"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Hill Giant",
+          "has": [
+            "shadow"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "shadow"
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Shadow Rift"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shadow Rift's shadow ends at end of turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Shadow Rift"
+            ],
+            "battlefield": [
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Shadow Rift"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "shadow"
+          ]
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    }
+  ]
+}

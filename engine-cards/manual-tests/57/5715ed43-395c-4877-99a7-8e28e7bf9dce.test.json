@@ -1,0 +1,191 @@
+{
+  "card": "5715ed43-395c-4877-99a7-8e28e7bf9dce",
+  "name": "Eclipsed Realms",
+  "tests": [
+    {
+      "name": "Eclipsed Realms: first ability adds {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Eclipsed Realms",
+                "chosenType": "Elf"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Eclipsed Realms",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Eclipsed Realms"
+        }
+      ]
+    },
+    {
+      "name": "Eclipsed Realms enters untapped asking for a type; chosen Elf: its colored mana casts Elvish Scout",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Eclipsed Realms",
+              "Elvish Scout"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Eclipsed Realms"
+        },
+        {
+          "creatureType": "Elf"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Eclipsed Realms",
+              "is": false
+            }
+          ]
+        },
+        {
+          "mana": "Eclipsed Realms",
+          "ability": 1,
+          "color": "G"
+        },
+        {
+          "cast": "Elvish Scout"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "pool": {
+            "G": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Eclipsed Realms chosen Elf: its colored mana can't cast Grizzly Bears (not an Elf): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Eclipsed Realms",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Eclipsed Realms"
+        },
+        {
+          "creatureType": "Elf"
+        },
+        {
+          "mana": "Eclipsed Realms",
+          "ability": 1,
+          "color": "G"
+        },
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "pool": {
+            "G": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Eclipsed Realms chosen Goblin: Goblin Raider can be cast with its colored mana plus a Mountain",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Eclipsed Realms",
+              "Goblin Raider"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Eclipsed Realms"
+        },
+        {
+          "creatureType": "Goblin"
+        },
+        {
+          "mana": "Eclipsed Realms",
+          "ability": 1,
+          "color": "R"
+        },
+        {
+          "cast": "Goblin Raider"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Goblin Raider"
+          ]
+        },
+        {
+          "tapped": "Mountain"
+        }
+      ]
+    }
+  ]
+}

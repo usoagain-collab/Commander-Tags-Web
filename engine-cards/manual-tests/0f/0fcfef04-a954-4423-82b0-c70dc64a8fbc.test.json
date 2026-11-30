@@ -1,0 +1,173 @@
+{
+  "card": "0fcfef04-a954-4423-82b0-c70dc64a8fbc",
+  "name": "Resurgent Belief",
+  "tests": [
+    {
+      "name": "Resurgent Belief: suspend 2 for {1}{W} exiles it with two time counters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Resurgent Belief"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "special": "suspend",
+          "card": "Resurgent Belief"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Resurgent Belief"
+          ]
+        },
+        {
+          "counters": "Resurgent Belief",
+          "kind": "time",
+          "is": 2
+        },
+        {
+          "tapped": "Plains"
+        }
+      ]
+    },
+    {
+      "name": "Resurgent Belief has no mana cost: it can't be cast from the hand; suspend needs {1}{W}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Resurgent Belief"
+            ],
+            "battlefield": [
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "special": "suspend",
+            "card": "Resurgent Belief"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Resurgent Belief"
+          },
+          "is": false
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Resurgent Belief"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Resurgent Belief's last time counter: cast free, returns Charm Bauble and Doubling Season; Rancor (no creature to enchant), Trinket, Grizzly Bears and seat 1's Charm Bauble stay",
+      "setup": {
+        "seats": [
+          {
+            "exile": [
+              {
+                "card": "Resurgent Belief",
+                "counters": {
+                  "time": 1
+                }
+              }
+            ],
+            "graveyard": [
+              "Charm Bauble",
+              "Doubling Season",
+              "Rancor",
+              "Trinket",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "graveyard": [
+              "Charm Bauble"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseObjects"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "upkeep"
+              }
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Resurgent Belief"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Charm Bauble",
+            "Doubling Season"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Rancor",
+            "Trinket",
+            "Grizzly Bears",
+            "Resurgent Belief"
+          ],
+          "count": 4
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,198 @@
+{
+  "card": "9e2adca5-f39c-4a09-bcce-8238ebac2c4a",
+  "name": "Cackling Counterpart",
+  "tests": [
+    {
+      "name": "Cackling Counterpart: a token copy of your Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Cackling Counterpart"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Cackling Counterpart"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        },
+        {
+          "event": "tokenCreated"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Cackling Counterpart"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cackling Counterpart targets only a creature you control: the opponent's Savannah Lions isn't offered",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Cackling Counterpart"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Cackling Counterpart"
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Grizzly Bears"
+          ],
+          "notChoices": [
+            "Savannah Lions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cackling Counterpart flashback {5}{U}{U}: copies Grizzly Bears, then is exiled",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ],
+            "graveyard": [
+              "Cackling Counterpart"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Cackling Counterpart",
+          "via": "flashback"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 9
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Cackling Counterpart"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Cackling Counterpart flashback can't be paid with six Islands: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ],
+            "graveyard": [
+              "Cackling Counterpart"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Cackling Counterpart",
+          "via": "flashback"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Cackling Counterpart"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 7
+        }
+      ]
+    }
+  ]
+}

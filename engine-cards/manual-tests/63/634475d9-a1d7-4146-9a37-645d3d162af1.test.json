@@ -1,0 +1,275 @@
+{
+  "card": "634475d9-a1d7-4146-9a37-645d3d162af1",
+  "name": "Emet-Selch of the Third Seat",
+  "tests": [
+    {
+      "name": "Emet-Selch: the opponent loses life to Lightning Bolt, you cast Bolt again from the graveyard; it's exiled after",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Emet-Selch of the Third Seat",
+              "Mountain",
+              "Mountain"
+            ],
+            "hand": [
+              "Lightning Bolt"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                37
+              ]
+            },
+            {
+              "decision": "chooseTargets"
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Lightning Bolt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Emet-Selch: Slow Thought ({1}{B}) cast from the graveyard costs {B}, paid by the one Swamp left",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Emet-Selch of the Third Seat",
+              "Mountain",
+              "Swamp"
+            ],
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "graveyard": [
+              "Slow Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Slow Thought",
+                "Lightning Bolt"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Slow Thought"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Slow Thought"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "stack",
+              "has": [
+                "Slow Thought"
+              ]
+            },
+            {
+              "tapped": "Swamp"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Slow Thought"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Slow Thought"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Emet-Selch: only an instant or sorcery card is a target (not Grizzly Bears)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Emet-Selch of the Third Seat",
+              "Mountain"
+            ],
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Quick Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "decision": "chooseTargets"
+        },
+        {
+          "choices": [
+            "Quick Thought",
+            "Lightning Bolt"
+          ],
+          "notChoices": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Emet-Selch: you losing life doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Emet-Selch of the Third Seat",
+              "Mountain"
+            ],
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "graveyard": [
+              "Quick Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            37,
+            40
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "decision": "priority"
+        }
+      ]
+    }
+  ]
+}

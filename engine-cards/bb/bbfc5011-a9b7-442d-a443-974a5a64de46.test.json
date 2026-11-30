@@ -1,0 +1,226 @@
+{
+  "card": "bbfc5011-a9b7-442d-a443-974a5a64de46",
+  "name": "Heaped Harvest",
+  "tests": [
+    {
+      "name": "Heaped Harvest enters: search for a basic land (Plains, not Grizzly Bears), put it onto the battlefield tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Heaped Harvest"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Plains",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Heaped Harvest"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Plains",
+                "Island"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Plains"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Plains",
+            "Heaped Harvest"
+          ]
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Heaped Harvest: the enters search may be declined",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Heaped Harvest"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Plains",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Heaped Harvest"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        }
+      ]
+    },
+    {
+      "name": "Heaped Harvest {2}, {T}, sacrifice: you gain 3 life, and sacrificing it searches for a basic land",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Heaped Harvest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Plains",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Heaped Harvest",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            43,
+            40
+          ]
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Heaped Harvest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Heaped Harvest: its life ability can't be paid with one Forest (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Heaped Harvest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Heaped Harvest",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Heaped Harvest"
+          ]
+        }
+      ]
+    }
+  ]
+}

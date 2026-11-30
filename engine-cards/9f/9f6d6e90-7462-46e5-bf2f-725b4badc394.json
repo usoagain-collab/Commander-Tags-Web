@@ -1,0 +1,130 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "9f6d6e90-7462-46e5-bf2f-725b4badc394",
+  "name": "Gathering Stone",
+  "oracleHash": "1593865a21943a1f",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "replacement",
+          "self": true,
+          "replaces": {
+            "event": "enters",
+            "object": "self"
+          },
+          "with": [
+            {
+              "choose": {
+                "creatureType": true,
+                "as": "t"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "static",
+          "effects": [
+            {
+              "costReduction": {
+                "select": {
+                  "chosenType": true
+                },
+                "amount": 1
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "anyOf",
+            "of": [
+              {
+                "event": "enters",
+                "object": "self"
+              },
+              {
+                "event": "beginStep",
+                "step": "upkeep",
+                "player": "you"
+              }
+            ]
+          },
+          "effect": [
+            {
+              "look": {
+                "top": 1,
+                "as": "seen"
+              }
+            },
+            {
+              "if": {
+                "exists": {
+                  "is": "$seen",
+                  "chosenType": true
+                }
+              },
+              "then": [
+                {
+                  "may": {
+                    "prompt": "Reveal it and put it into your hand?",
+                    "do": [
+                      {
+                        "reveal": {
+                          "objects": "$seen"
+                        }
+                      },
+                      {
+                        "move": {
+                          "objects": "$seen",
+                          "to": "hand"
+                        }
+                      }
+                    ],
+                    "as": "took"
+                  }
+                },
+                {
+                  "if": {
+                    "not": "$took"
+                  },
+                  "then": [
+                    {
+                      "may": {
+                        "prompt": "Put it into your graveyard?",
+                        "do": [
+                          {
+                            "move": {
+                              "objects": "$seen",
+                              "to": "graveyard"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ],
+              "else": [
+                {
+                  "may": {
+                    "prompt": "Put it into your graveyard?",
+                    "do": [
+                      {
+                        "move": {
+                          "objects": "$seen",
+                          "to": "graveyard"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,310 @@
+{
+  "card": "536f7c92-2f1e-49e7-98de-47382a9488f1",
+  "name": "Necroskitter",
+  "tests": [
+    {
+      "name": "Necroskitter: the opponent's Ornithopter with a -1/-1 counter dies; you return it under your control",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Necroskitter",
+              "Mountain"
+            ],
+            "hand": [
+              "Lightning Bolt"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Ornithopter",
+                "counters": {
+                  "-1/-1": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "chars": "Ornithopter",
+          "controller": 0,
+          "power": 0,
+          "toughness": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "lacks": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "counters": "Ornithopter",
+          "kind": "-1/-1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Necroskitter: declining leaves it in the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Necroskitter",
+              "Mountain"
+            ],
+            "hand": [
+              "Lightning Bolt"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Ornithopter",
+                "counters": {
+                  "-1/-1": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Ornithopter"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Necroskitter: an opponent's creature with no -1/-1 counter doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Necroskitter",
+              "Mountain"
+            ],
+            "hand": [
+              "Lightning Bolt"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Necroskitter: your own creature with a -1/-1 counter doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Necroskitter",
+              "Mountain",
+              {
+                "card": "Ornithopter",
+                "counters": {
+                  "-1/-1": 1
+                }
+              }
+            ],
+            "hand": [
+              "Lightning Bolt"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Ornithopter"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Necroskitter's wither: blocking Hill Giant puts a -1/-1 counter on it instead of damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Necroskitter"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Necroskitter",
+              "Hill Giant"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Hill Giant",
+          "kind": "-1/-1",
+          "is": 1
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 0
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "damage": "Necroskitter",
+          "is": 3
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

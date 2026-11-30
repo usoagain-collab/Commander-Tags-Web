@@ -1,0 +1,269 @@
+{
+  "card": "d371031e-78be-4964-b521-b1eaa22a5480",
+  "name": "Alseid of Life's Bounty",
+  "tests": [
+    {
+      "name": "Alseid of Life's Bounty: {1}, sacrifice it: Grizzly Bears gains protection from red; the opponent's Lightning Bolt can't target it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Alseid of Life's Bounty",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Mountain"
+            ],
+            "hand": [
+              "Lightning Bolt"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Alseid of Life's Bounty",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Alseid of Life's Bounty"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseColor"
+            }
+          ]
+        },
+        {
+          "color": "R"
+        },
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "protection"
+              ]
+            }
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt",
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "decision": "chooseTargets"
+        },
+        {
+          "choices": [
+            "player:0"
+          ],
+          "notChoices": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Alseid of Life's Bounty: protection from black doesn't stop a red Lightning Bolt",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Alseid of Life's Bounty",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Mountain"
+            ],
+            "hand": [
+              "Lightning Bolt"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Alseid of Life's Bounty",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "color": "B"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt",
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Alseid of Life's Bounty: targets a creature or enchantment you control (Charm Bauble), not an artifact or an opponent's creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Alseid of Life's Bounty",
+              "Plains",
+              "Grizzly Bears",
+              "Charm Bauble",
+              "Trinket"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Alseid of Life's Bounty",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "decision": "chooseTargets"
+        },
+        {
+          "choices": [
+            "Grizzly Bears",
+            "Charm Bauble"
+          ],
+          "notChoices": [
+            "Trinket",
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Alseid of Life's Bounty: the ability can't be paid without {1}: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Alseid of Life's Bounty",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Alseid of Life's Bounty",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Alseid of Life's Bounty"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Alseid of Life's Bounty has lifelink: attacking for 1 gains 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Alseid of Life's Bounty"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Alseid of Life's Bounty": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            41,
+            39
+          ]
+        }
+      ]
+    }
+  ]
+}

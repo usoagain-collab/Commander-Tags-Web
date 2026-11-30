@@ -1,0 +1,236 @@
+{
+  "card": "01dbf1bc-ca62-4fb6-959c-ef7c0dc03bb0",
+  "name": "Benevolent Hydra",
+  "tests": [
+    {
+      "name": "Benevolent Hydra cast with X=2 enters with exactly 2 counters (its own replacement doesn't apply to itself)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Benevolent Hydra"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Benevolent Hydra"
+        },
+        {
+          "x": 2
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Benevolent Hydra",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Benevolent Hydra",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Benevolent Hydra: tap, remove a counter, one counter on Grizzly Bears becomes two",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Benevolent Hydra",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Benevolent Hydra",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Benevolent Hydra"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Benevolent Hydra",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "tapped": "Benevolent Hydra"
+        }
+      ]
+    },
+    {
+      "name": "Benevolent Hydra: Ajani's Pridemate's own +1/+1 counter (from Soul Warden's life gain) becomes two",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Benevolent Hydra",
+              "Ajani's Pridemate",
+              "Soul Warden",
+              "Plains"
+            ],
+            "hand": [
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Savannah Lions"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Ajani's Pridemate",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "life": 41
+        }
+      ]
+    },
+    {
+      "name": "Benevolent Hydra: tapped, its ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Benevolent Hydra",
+                "counters": {
+                  "+1/+1": 2
+                },
+                "tapped": true
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Benevolent Hydra",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Benevolent Hydra",
+          "kind": "+1/+1",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "Benevolent Hydra with no counters can't pay the remove-a-counter cost",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Benevolent Hydra",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Benevolent Hydra",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "tapped": "Benevolent Hydra",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

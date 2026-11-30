@@ -1,0 +1,250 @@
+{
+  "card": "bf0ee9da-6071-440c-9149-d441f730fcfb",
+  "name": "Persistent Constrictor",
+  "tests": [
+    {
+      "name": "Persistent Constrictor: at the opponent's upkeep they lose 1 and Grizzly Bears gets a -1/-1 counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Persistent Constrictor"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 1,
+                "step": "upkeep"
+              }
+            },
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Persistent Constrictor"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "-1/-1",
+          "is": 1
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 1,
+          "toughness": 1
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "-1/-1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Persistent Constrictor: up to one target, so none is fine; they still lose 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Persistent Constrictor"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "-1/-1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Persistent Constrictor: no trigger on your own upkeep",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Persistent Constrictor"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Persistent Constrictor persist: dies, returns with a -1/-1 counter (4/2); dying again with the counter, it stays dead",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Persistent Constrictor",
+              "Mountain",
+              "Mountain"
+            ],
+            "hand": [
+              "Lightning Bolt",
+              "Lightning Bolt"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Persistent Constrictor"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Persistent Constrictor",
+              "kind": "-1/-1",
+              "is": 1
+            },
+            {
+              "chars": "Persistent Constrictor",
+              "power": 4,
+              "toughness": 2
+            },
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Persistent Constrictor"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Persistent Constrictor"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Persistent Constrictor"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Persistent Constrictor"
+          ]
+        }
+      ]
+    }
+  ]
+}

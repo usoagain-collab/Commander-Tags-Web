@@ -1,0 +1,265 @@
+{
+  "card": "afa49a09-146f-4439-850e-dd1938c93cef",
+  "name": "Derevi, Empyrial Tactician",
+  "tests": [
+    {
+      "name": "Derevi enters: tap seat 1's untapped Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Derevi, Empyrial Tactician"
+            ],
+            "battlefield": [
+              "Forest",
+              "Plains",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Derevi, Empyrial Tactician"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant"
+        },
+        {
+          "stack": 0
+        },
+        {
+          "keywords": "Derevi, Empyrial Tactician",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Derevi enters: untap your tapped Forest",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Derevi, Empyrial Tactician"
+            ],
+            "battlefield": [
+              "Forest",
+              "Plains",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Derevi, Empyrial Tactician"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Forest",
+          "is": false
+        },
+        {
+          "tapped": "Plains"
+        }
+      ]
+    },
+    {
+      "name": "Derevi: your Grizzly Bears deals combat damage to a player, untap target tapped Forest",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Derevi, Empyrial Tactician",
+              "Grizzly Bears",
+              {
+                "card": "Forest",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Forest",
+          "is": false
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Derevi: Grizzly Bears blocked by Tall Spider deals no damage to a player, no trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Derevi, Empyrial Tactician",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Tall Spider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Tall Spider",
+              "Grizzly Bears"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Derevi in the command zone: its {1}{G}{W}{U} ability is offered",
+      "setup": {
+        "seats": [
+          {
+            "command": [
+              "Derevi, Empyrial Tactician"
+            ],
+            "battlefield": [
+              "Forest",
+              "Plains",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "legal": {
+            "kind": "activate",
+            "card": "Derevi, Empyrial Tactician"
+          }
+        }
+      ]
+    }
+  ]
+}

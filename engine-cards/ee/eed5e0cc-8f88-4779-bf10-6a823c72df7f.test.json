@@ -1,0 +1,261 @@
+{
+  "card": "eed5e0cc-8f88-4779-bf10-6a823c72df7f",
+  "name": "Spectacular Spider-Man",
+  "tests": [
+    {
+      "name": "Spectacular Spider-Man has flash: cast during the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Spectacular Spider-Man"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Spectacular Spider-Man"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Spectacular Spider-Man"
+          ]
+        },
+        {
+          "chars": "Spectacular Spider-Man",
+          "power": 3,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Spectacular Spider-Man {1}: it gains flying until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Spectacular Spider-Man",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Spectacular Spider-Man",
+              "lacks": [
+                "flying"
+              ]
+            }
+          ]
+        },
+        {
+          "activate": "Spectacular Spider-Man",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Spectacular Spider-Man",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "tapped": "Plains"
+        }
+      ]
+    },
+    {
+      "name": "Spectacular Spider-Man flying ends at end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Spectacular Spider-Man",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Spectacular Spider-Man",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Spectacular Spider-Man",
+          "lacks": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Spectacular Spider-Man {1}, sacrifice: your Grizzly Bears gains hexproof and indestructible; seat 1's Hill Giant doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Spectacular Spider-Man",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Spectacular Spider-Man",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Spectacular Spider-Man"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "hexproof",
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "hexproof",
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Spectacular Spider-Man sacrificed: the opponent's Lightning Bolt can't target your Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Spectacular Spider-Man",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Spectacular Spider-Man",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt",
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "player:0"
+          ],
+          "notChoices": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Spectacular Spider-Man: the hexproof and indestructible ability can't be paid with no mana (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Spectacular Spider-Man",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Spectacular Spider-Man",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Spectacular Spider-Man"
+          ]
+        }
+      ]
+    }
+  ]
+}

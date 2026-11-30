@@ -1,0 +1,238 @@
+{
+  "card": "10d13ff6-c4d0-4753-8939-a8a90f0e92bb",
+  "name": "Eye of Ugin",
+  "tests": [
+    {
+      "name": "Eye of Ugin: Artisan of Kozilek (colorless Eldrazi, {9}) costs {7}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Artisan of Kozilek"
+            ],
+            "battlefield": [
+              "Eye of Ugin",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Artisan of Kozilek"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "stack",
+          "has": [
+            "Artisan of Kozilek"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "tapped": "Eye of Ugin",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Eye of Ugin: Big Colossus (colorless but not an Eldrazi, {7}) gets no reduction: six lands can't pay, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Big Colossus"
+            ],
+            "battlefield": [
+              "Eye of Ugin",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Big Colossus"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Eye of Ugin: {7},{T}: search for a colorless creature card (Ornithopter, not Grizzly Bears)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Eye of Ugin",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Ornithopter",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Eye of Ugin",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            },
+            {
+              "choices": [
+                "Ornithopter"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Ornithopter"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Ornithopter"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "tapped": "Eye of Ugin"
+        }
+      ]
+    },
+    {
+      "name": "Eye of Ugin: the search can't be activated without {7} (six other lands): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Eye of Ugin",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Eye of Ugin",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Eye of Ugin",
+          "is": false
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Eye of Ugin tapped: the search is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Eye of Ugin",
+                "tapped": true
+              },
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Eye of Ugin",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,256 @@
+{
+  "card": "cd45a29f-73bc-435c-9d50-09a4ecaa77be",
+  "name": "Howlsquad Heavy",
+  "tests": [
+    {
+      "name": "Howlsquad Heavy: other Goblins you control have haste (not Heavy, not other creatures)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Howlsquad Heavy",
+              {
+                "card": "Goblin Raider",
+                "sick": true
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Goblin Raider"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Goblin Raider@0",
+          "has": [
+            "haste"
+          ]
+        },
+        {
+          "keywords": "Howlsquad Heavy",
+          "lacks": [
+            "haste"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "haste"
+          ]
+        },
+        {
+          "keywords": "Goblin Raider@1",
+          "lacks": [
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Howlsquad Heavy: at the beginning of combat a 1/1 red Goblin token with haste, which must attack",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Howlsquad Heavy"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "check": [
+            {
+              "chars": "Goblin",
+              "power": 1,
+              "toughness": 1,
+              "colors": [
+                "R"
+              ],
+              "subtypes": [
+                "Goblin"
+              ]
+            },
+            {
+              "keywords": "Goblin",
+              "has": [
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "refused": {
+            "attack": {}
+          }
+        },
+        {
+          "attack": {
+            "Goblin": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Howlsquad Heavy: no token on the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Howlsquad Heavy"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "lacks": [
+            "Goblin"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Howlsquad Heavy below max speed: the mana ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Howlsquad Heavy",
+              "Goblin Raider"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Howlsquad Heavy",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Howlsquad Heavy at max speed (opponent lost life on three of your turns): {T} adds {R} for each Goblin (Heavy and three tokens)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Howlsquad Heavy"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                37
+              ]
+            },
+            {
+              "turn": {
+                "seat": 0,
+                "number": 5
+              }
+            }
+          ]
+        },
+        {
+          "mana": "Howlsquad Heavy",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 4
+          }
+        },
+        {
+          "tapped": "Howlsquad Heavy"
+        }
+      ]
+    }
+  ]
+}
