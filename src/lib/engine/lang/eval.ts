@@ -537,6 +537,13 @@ export function numberOf(s: GameState, ctx: EvalCtx, expr: Json | undefined): nu
     case "totalManaValue":
       // 202.3: "the total mana value of other permanents you control" (Summon: Bahamut)
       return objIds(objectsOf(s, ctx, arg)).reduce((n, id) => n + (charsOf(s, id)?.manaValue ?? 0), 0);
+    case "cardTypes": {
+      // 205.2a: "the number of card types among cards in your graveyard" (delirium): each card type counts once
+      const CARD_TYPES = ["Artifact", "Battle", "Creature", "Enchantment", "Instant", "Kindred", "Land", "Planeswalker", "Sorcery"];
+      const seen = new Set<string>();
+      for (const id of objIds(objectsOf(s, ctx, arg))) for (const t of charsOf(s, id)?.types ?? []) if (CARD_TYPES.includes(t)) seen.add(t);
+      return seen.size;
+    }
     case "greatestPower": {
       // 0 with no creatures; otherwise the real greatest, which can be negative (Overwhelming Stampede's +X/+X)
       const powers = objIds(objectsOf(s, ctx, arg)).map((id) => charsOf(s, id)?.power ?? 0);

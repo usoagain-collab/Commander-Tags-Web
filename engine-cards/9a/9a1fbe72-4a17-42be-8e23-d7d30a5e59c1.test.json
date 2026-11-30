@@ -49,7 +49,7 @@
       ]
     },
     {
-      "name": "Norn's Annex (seat 1): Grizzly Bears attacks seat 1 only after seat 0 pays {W} with Plains",
+      "name": "Norn's Annex (seat 1): Grizzly Bears attacks seat 1 only after seat 0 pays {W} with Plains (paid with mana first)",
       "setup": {
         "seats": [
           {
@@ -77,9 +77,6 @@
           "attack": {
             "Grizzly Bears": "player:1"
           }
-        },
-        {
-          "pay": "auto"
         },
         {
           "passTo": {
@@ -101,13 +98,71 @@
       ]
     },
     {
-      "name": "Norn's Annex (seat 1): declining to pay, Grizzly Bears doesn't attack",
+      "name": "Norn's Annex (seat 1): with no {W} and 1 life, Grizzly Bears can't attack seat 1",
       "setup": {
         "seats": [
           {
             "battlefield": [
               "Grizzly Bears",
-              "Plains"
+              {
+                "card": "Plains",
+                "tapped": true
+              }
+            ],
+            "life": 1
+          },
+          {
+            "battlefield": [
+              "Norn's Annex"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {
+              "Grizzly Bears": "player:1"
+            }
+          }
+        },
+        {
+          "attack": {}
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "life": [
+            1,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Norn's Annex (seat 1): with no {W}, the attack is paid with 2 life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears"
             ]
           },
           {
@@ -131,9 +186,6 @@
           }
         },
         {
-          "pay": "decline"
-        },
-        {
           "passTo": {
             "seat": 0,
             "step": "main2"
@@ -142,17 +194,9 @@
       ],
       "expect": [
         {
-          "tapped": "Plains",
-          "is": false
-        },
-        {
-          "tapped": "Grizzly Bears",
-          "is": false
-        },
-        {
           "life": [
-            40,
-            40
+            38,
+            38
           ]
         }
       ]

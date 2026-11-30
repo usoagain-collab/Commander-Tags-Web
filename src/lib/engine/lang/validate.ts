@@ -25,7 +25,7 @@ const NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 // 107.4f: Phyrexian {W/P} and hybrid Phyrexian {W/U/P} are mana symbols too
 const MANA_STRING = /^(\{([WUBRGCSX]|\d+|[WUBRG]\/[WUBRGP]|[WUBRG]\/[WUBRG]\/P|T|Q)\})+$/;
 /** Rule-change fields that name objects (restrictions.ts). */
-const RULE_OBJECT_KEYS = ["cantAttack", "cantBlock", "cantAttackOrBlock", "cantBeBlocked", "doesntUntap", "blocking", "mustAttack", "goaded"];
+const RULE_OBJECT_KEYS = ["cantAttack", "cantBlock", "cantAttackOrBlock", "cantBeBlocked", "doesntUntap", "blocking", "mustAttack", "goaded", "cantActivate"];
 const COLORS_WORDS = ["white", "blue", "black", "red", "green", "W", "U", "B", "R", "G", "colorless", "multicolored", "monocolored"];
 const KIND_WORDS = ["permanent", "card", "spell", "ability", "token", "player", "nontoken"];
 const PLAYER_REL = ["you", "opponent", "notYou", "any"];
@@ -227,9 +227,9 @@ class Checker {
     if (kind === "triggered" && a.limit !== undefined && a.limit !== "oncePerTurn") this.err(`${path}.limit`, 'limit is "oncePerTurn" (603.2h)');
     if (a.if !== undefined && (kind === "triggered" || kind === "activated" || kind === "mana" || kind === "static")) this.condition(`${path}.if`, a.if, scope);
     if (kind === "activated" && a.reduce !== undefined) this.number(`${path}.reduce`, a.reduce, scope);
-    if (kind === "spell") {
+    if (kind === "spell" || kind === "activated") {
       if (a.modes !== undefined) this.modes(`${path}.modes`, a.modes, scope);
-      else if (a.effect === undefined) this.err(path, 'a spell ability needs "effect" (or "modes")');
+      else if (a.effect === undefined) this.err(path, `${kind === "spell" ? "a spell" : "an activated"} ability needs "effect" (or "modes")`);
     }
     if (a.effect !== undefined) this.steps(`${path}.effect`, a.effect, scope);
     if (kind === "static") this.staticEffects(`${path}.effects`, a.effects, scope);
@@ -344,6 +344,10 @@ class Checker {
     if (v.blocking !== undefined && v.cantBlock === undefined) this.err(`${path}.blocking`, "blocking goes with cantBlock (\"X can't block Y\")");
     if (v.additionalLands !== undefined && !(Number.isInteger(v.additionalLands) && (v.additionalLands as number) > 0)) this.err(`${path}.additionalLands`, "additionalLands is how many more lands its controller may play each turn (305.2a), like 1");
     if (v.noMaxHandSize !== undefined && !["you", "opponents", "each"].includes(v.noMaxHandSize as string)) this.err(`${path}.noMaxHandSize`, 'noMaxHandSize is "you", "opponents" or "each"');
+    // 101.2: "[spells] you control can't be countered": true for the spell itself, or a selector for the spells covered
+    if (v.cantBeCountered !== undefined && v.cantBeCountered !== true) this.selector(`${path}.cantBeCountered`, v.cantBeCountered, scope);
+    // 401.5: "you may look at the top card of your library any time"
+    if (v.lookAtTop !== undefined && v.lookAtTop !== "you") this.err(`${path}.lookAtTop`, 'lookAtTop is "you" (its controller may look at the top card of their library any time)');
     // 702.8a, 601.3e: "you may cast [spells] as though they had flash": true (every spell) or a selector for the spell
     if (v.flash !== undefined && v.flash !== true) this.selector(`${path}.flash`, v.flash, scope);
     // 603.2d: "that ability triggers an additional time": { when?: event pattern, source?: selector }
@@ -433,6 +437,8 @@ class Checker {
     // 106.12a: "whenever you tap a permanent for {C}": the mana type it must have made
     if (v.mana !== undefined && (v.event !== "tapForMana" || typeof v.mana !== "string" || !/^[WUBRGC]$/.test(v.mana))) this.err(`${path}.mana`, 'mana is one mana letter, like "C", on a tapForMana pattern');
     if (v.nth !== undefined && ((v.event !== "draw" && v.event !== "cast") || typeof v.nth !== "number" || !Number.isInteger(v.nth) || v.nth < 1)) this.err(`${path}.nth`, 'nth is a whole number 1 or more, on a draw or cast pattern ("their second card each turn" = 2)');
+    // 702.104a: "whenever you cast or copy ...": orCopy on a cast pattern also matches a spell being copied (707.10)
+    if (v.orCopy !== undefined && (v.event !== "cast" || v.orCopy !== true)) this.err(`${path}.orCopy`, "orCopy: true goes on a cast pattern (\"whenever you cast or copy\")");
     // 715.2: a chapter ability: { event: "chapter", chapter: 2 } or chapter: [1, 2] ("I, II —")
     if (v.event === "chapter") {
       const list = Array.isArray(v.chapter) ? v.chapter : [v.chapter];
@@ -529,6 +535,7 @@ class Checker {
     if (def.name === "continuous") this.continuous(p, args, scope);
     if (def.name === "ruleEffect") this.ruleEffect(p, args, scope);
     if (def.name === "copy" && args.except !== undefined) this.copyExcept(`${p}.except`, args.except, scope);
+    if (def.name === "returnToBattlefield" && args.becomes !== undefined) this.continuous(`${p}.becomes`, { do: args.becomes }, scope);
     // a may / unless step's own `as` is visible after it
     if ((def.name === "may" || def.name === "unless") && typeof args.as === "string") scope.add(args.as);
   }
@@ -626,6 +633,7 @@ class Checker {
       case "totalPower":
       case "totalManaValue":
       case "greatestPower":
+      case "cardTypes": // 205.2a: card types among those objects (delirium)
         return this.selectorOrObjects(`${path}.${k}`, arg, scope);
       case "power":
       case "toughness":
@@ -686,7 +694,7 @@ class Checker {
       case "stormCount":
         return;
       default:
-        this.err(path, `"${k}" isn't a number operation (count, devotion, x, power, toughness, manaValue, add, times, minus, min, max, halfUp, halfDown, manaSpent, librarySize, handSize, life, counters, spellsCast, cardsDrawn, castThisTurn, stormCount, commanderColors)`);
+        this.err(path, `"${k}" isn't a number operation (count, devotion, x, power, toughness, manaValue, add, times, minus, min, max, halfUp, halfDown, manaSpent, cardTypes, librarySize, handSize, life, counters, spellsCast, cardsDrawn, castThisTurn, stormCount, commanderColors)`);
     }
   }
 

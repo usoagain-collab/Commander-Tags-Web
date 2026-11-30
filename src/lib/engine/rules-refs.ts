@@ -80,6 +80,18 @@ export const RULES = {
   playerLeaves: "800.4a",
   commanderToCommandSba: "903.9a",
   commanderToCommandReplacement: "903.9b",
+  // engine 0.13.0
+  cantBeCounteredRule: "101.2",
+  cardTypesAmong: "205.2a",
+  lookAtTopAnyTime: "401.5",
+  attackTax: "508.1g",
+  cantActivate: "602.5",
+  returnsChanged: "614.1c",
+  modalActivated: "700.2",
+  splitSecond: "702.61a",
+  evoke: "702.74a",
+  warp: "702.185a",
+  copyIsNotCast: "707.10",
 } as const;
 
 export type RuleKey = keyof typeof RULES;

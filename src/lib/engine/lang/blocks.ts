@@ -97,7 +97,8 @@ export const BLOCKS: BlockDef[] = [
   block("sacrifice", "moving", "701.21", "now", { ...OBJ, count: f("count"), player: f("player"), players: f("players"), none: f("bind"), ...AS }, { shorthand: "object", oneOf: ["object", "objects", "select"] }),
   block("bounce", "moving", "400.7", "now", { ...OBJ }, { shorthand: "object", oneOf: ["object", "objects", "select"] }),
   // transformed: 712.11a "return it to the battlefield transformed" (its back face up)
-  block("returnToBattlefield", "moving", "400.7", "now", { ...OBJ, tapped: f("bool"), underControlOf: f("player"), transformed: f("bool"), ...AS }, { shorthand: "object", oneOf: ["object", "objects"] }),
+  // becomes: 614.1c, 611.2e a layer 4-7 change it enters with and keeps ("It's an enchantment. (It's not a creature.)")
+  block("returnToBattlefield", "moving", "400.7, 614.1c", "now", { ...OBJ, tapped: f("bool"), underControlOf: f("player"), transformed: f("bool"), becomes: f("any"), ...AS }, { shorthand: "object", oneOf: ["object", "objects"] }),
   block("counter", "moving", "701.6", "now", { ...OBJ }, { shorthand: "object", oneOf: ["object", "objects"] }),
 
   // ---- making
@@ -257,7 +258,8 @@ export const ABILITY_KINDS: Record<string, AbilityKindDef> = {
     runs: "now",
     fields: {
       cost: f("cost", true),
-      effect: f("steps", true),
+      effect: f("steps"),
+      modes: f("any"), // 700.2: "Choose one —" (Koma)
       timing: f("string", false, ["sorcery", "instant"]),
       limit: f("string", false, ["oncePerTurn"]),
       if: f("condition"), // 602.5b: "Activate only if ..."
@@ -320,6 +322,7 @@ export const KEYWORDS: Record<string, KeywordDef> = {
   shroud: kw("702.18", "now", "no spell or ability can target it (702.18a)"),
   indestructible: kw("702.12", "now", "destroy and lethal damage don't put it in the graveyard"),
   flash: kw("702.8", "now", "cast any time you could cast an instant"),
+  "split second": kw("702.61", "now", "while it is on the stack, players can't cast other spells or activate abilities that aren't mana abilities (702.61a)"),
   defender: kw("702.3", "now", "can't attack (702.3b)"),
   ward: kw("702.21", "now", "a triggered counter-unless-pay", { cost: f("cost", true) }),
   protection: kw("702.16", "now", "can't be targeted by, and damage is prevented from, what it has protection from and blocking (702.16f); enchanting and attaching: PR 4c", {
@@ -331,6 +334,8 @@ export const KEYWORDS: Record<string, KeywordDef> = {
   convoke: kw("702.51", "now", "creatures you tap help pay"),
   improvise: kw("702.126", "now", "each artifact you tap while casting it pays for {1} (702.126a)"),
   overload: kw("702.96", "now", "alternative cost that changes target to each", { cost: f("cost", true) }),
+  evoke: kw("702.74", "now", "cast it for its evoke cost; when it enters, if that cost was paid, its controller sacrifices it (702.74a)", { cost: f("cost", true) }),
+  warp: kw("702.185", "now", "cast it from your hand for its warp cost; then it is exiled at the next end step, and its owner may cast it from exile after this turn (702.185a)", { cost: f("cost", true) }),
   cascade: kw("702.85", "now", "a cast trigger"),
   equip: kw("702.6", "now", "sorcery-speed: attach to a creature you control", { cost: f("cost", true) }),
   enchant: kw("702.5", "now", "an Aura spell targets what it can enchant; it falls off otherwise (704.5m)", { select: f("selector", true) }),

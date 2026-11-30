@@ -15,7 +15,8 @@
 // view or event shows an id while its object is hidden, so an id can't tie a hidden card to a known one:
 // a card searched out of a library arrives in hand under a new id nobody else has seen.
 
-import { chars } from "./chars";
+import { chars, rulesInForce } from "./chars";
+import { topOfLibrary } from "./lang/eval";
 import { printedFace } from "./cards";
 import { pmapForEach, pmapGet, pmapSet } from "./pmap";
 import type { Combat, Decision, GameEvent, GameObject, GameState, ManaPool, ObjectId, Seat, Step, ZoneName } from "./types";
@@ -249,8 +250,18 @@ export function noteKnowledge(s0: GameState, events: GameEvent[]): GameState {
       }
     }
   }
+  // 401.5: "You may look at the top card of your library any time" (ruleEffect lookAtTop: "you"): its controller knows
+  // the top card. While a spell is being cast or an ability activated, a new top card can't be looked at yet.
+  if (!s.casting) {
+    for (const r of rulesInForce(s)) {
+      if (r.rule.lookAtTop === undefined) continue;
+      for (const seat of s.seatOrder) if (lookCovers(r.rule.lookAtTop, r.controller, seat)) for (const id of topOfLibrary(s, seat, 1)) mark(id, [r.controller]);
+    }
+  }
   return s;
 }
+
+const lookCovers = (who: unknown, controller: Seat, seat: Seat) => (who === "you" || who === true ? seat === controller : who === "each" ? true : false);
 
 const setIn = (s: GameState, o: GameObject) => pmapSet(s.objects, o.id, o);
 

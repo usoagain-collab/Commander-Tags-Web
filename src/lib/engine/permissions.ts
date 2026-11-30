@@ -25,6 +25,8 @@ export type Permission = {
   /** Granted by an effect: exactly these objects (611.2c), and the player who may use it. */
   objects?: ObjectId[];
   player?: Seat;
+  /** 702.185a (warp): only on turns after this one. */
+  afterTurn?: number;
 };
 
 type Found = { p: Permission; controller: Seat; source: ObjectId; key: string };
@@ -82,6 +84,7 @@ export function permissionFor(s: GameState, seat: Seat, id: ObjectId, kind: "spe
     if (o.zone === "library" && topOfLibrary(s, o.owner, 1)[0] !== id) continue; // 401.2: only the top card is seen
     if (!["hand", "graveyard", "exile", "library", "command"].includes(o.zone)) continue;
     if (p.turn === "yours" && s.turn.activeSeat !== seat) continue;
+    if (p.afterTurn !== undefined && s.turn.number <= p.afterTurn) continue;
     const types = chars(s, id).types;
     if (kind === "spell" && !castableFaces(o.def).length) continue;
     if (kind === "land" && !playableLandFaces(o.def).length) continue;

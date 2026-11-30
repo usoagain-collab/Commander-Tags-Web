@@ -35,6 +35,7 @@ const WATCHED = new Set<GameEvent["type"]>([
   "zoneChange",
   "tokenCreated",
   "cast",
+  "copied", // 707.10: "whenever you cast or copy" (orCopy)
   "draw",
   "discard",
   "stepBegin",
@@ -206,7 +207,10 @@ function holders(look: GameState, now: GameState): Holder[] {
 
 function ctxFor(s: GameState, o: GameObject): EvalCtx {
   const controller = o.zone === "battlefield" || o.zone === "stack" ? chars(s, o.id).controller : o.owner;
-  return { controller, self: o.id, vars: {}, x: 0, castWith: [] };
+  // 107.3m, 702.74a: a permanent's triggers see how it was cast (its X, an evoke or kicker cost paid)
+  const info = o.zone === "battlefield" && !o.ability ? o.castInfo : undefined;
+  const castWith = [...(info?.via ? [info.via] : []), ...(info?.kicked ? ["kicker", "kicked"] : [])]; // play.ts castWords
+  return { controller, self: o.id, vars: {}, x: info?.x ?? 0, castWith };
 }
 
 // ---------------------------------------------------------------- matching one event (603.2)
@@ -282,6 +286,12 @@ function matchEvent(now: GameState, sx: GameState, ctx: EvalCtx, when: JsonObjec
       return seen({ object: [{ o: e.oldId }], player: [{ p: e.seat }] }, `sac${e.oldId}`, { [e.oldId]: e.newId });
     }
     case "cast": {
+      // 702.104a (magecraft) and its like: "whenever you cast or copy ..." (`orCopy`) also sees a spell copied (707.10)
+      if (e.type === "copied" && w.orCopy === true) {
+        if (!playerIs(ctx, e.controller, w.by)) return null;
+        if (!objectIs(now, ctx, e.object, { kind: "spell" }) || !objectIs(now, ctx, e.object, w.object)) return null;
+        return seen({ spell: [{ o: e.object }], object: [{ o: e.object }], player: [{ p: e.controller }] }, `k${e.object}`);
+      }
       if (e.type !== "cast") return null;
       if (!playerIs(ctx, e.seat, w.by)) return null;
       if (w.nth !== undefined && e.nth !== w.nth) return null; // "casts their second spell each turn"

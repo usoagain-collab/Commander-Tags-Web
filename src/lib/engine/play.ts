@@ -8,11 +8,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- scripts are checked by validate.ts before they get here */
 
 import { castableFaces } from "./cards";
-import { chars, controllerOf, hasKeyword, rulesInForce } from "./chars";
-import { ruleCovers } from "./restrictions";
+import { chars, controllerOf, hasKeyword, playerAbilities, rulesInForce } from "./chars";
+import { activationForbidden, ruleCovers, splitSecondOnStack } from "./restrictions";
 import { hasFlashPermission, noteUse, permissionFor, permittedCandidates } from "./permissions";
 import { addGeneric, costWithX, isFreeCost, parseCost, payFromPool, phyrexianCount, planAutoPay, poolTotal, withPhyrexianLife, type ManaSource } from "./mana";
-import { pmapSet } from "./pmap";
+import { pmapGet, pmapSet } from "./pmap";
 import { activatableAt, activatedAbilitiesOf, costAbilities, costParts, faceKeyword, manaAbilitiesOf, manaPart, spellAbility, triggerAt, type Activatable, type CostPart, type TriggerDef } from "./lang/abilities";
 import { charsOf, manaReader, matches, numberOf, refKey, selectAll, test, valRefs, type EvalCtx } from "./lang/eval";
 import { protectedFrom, tapPlan } from "./lang/run";
@@ -54,7 +54,7 @@ export function manaSources(s: GameState, seat: Seat, convoke = false, except: O
     if (o.status.tapped || except.includes(id)) continue;
     const c = chars(s, id);
     if (c.controller !== seat) continue;
-    const options = canTapForCost(s, id)
+    const options = canTapForCost(s, id) && !activationForbidden(s, id, true)
       ? manaAbilitiesOf(c.abilities, c.subtypes, manaReader(s, id))
           .filter((m) => autoPayable(m.parts) && lifeIn(m.parts) <= s.seats[seat].life && conditionHolds(s, seat, id, m.if))
           // 106.6: restricted mana only for what it may pay for
@@ -95,6 +95,8 @@ function manaCostRefusal(s: GameState, id: ObjectId, parts: CostPart[], cond?: J
   const o = obj(s, id);
   const seat = controllerOf(s, id);
   if (!conditionHolds(s, seat, id, cond)) return "its condition isn't met (602.5b)";
+  const forbidden = activationForbidden(s, id, true);
+  if (forbidden) return forbidden;
   for (const p of parts) {
     if ("tap" in p && (o.status.tapped || !canTapForCost(s, id))) return o.status.tapped ? "it's already tapped" : "it arrived this turn (no haste)";
     if ("untap" in p && !o.status.tapped) return "it isn't tapped";
@@ -231,6 +233,7 @@ export function castActions(s: GameState, seat: Seat): Action[] {
     for (const face of castableFaces(o.def)) {
       tryCast(id, face);
       if (faceKeyword(o, face, "overload")) tryCast(id, face, "overload");
+      for (const k of ["evoke", "warp"]) if (faceKeyword(o, face, k)) tryCast(id, face, k);
       for (const c of costAbilities(o, face)) if (c.alternative !== undefined && typeof c.name === "string") tryCast(id, face, c.name);
     }
   }
@@ -266,7 +269,9 @@ export function castRefusal(s: GameState, seat: Seat, id: ObjectId, face?: numbe
   const fi = face ?? faces[0];
   const namedAlt = !!via && costAbilities(o, fi).some((c) => c.name === via && c.alternative !== undefined);
   // 613.11 rule changes: "can't cast spells" (Silence).
-  if (rulesInForce(s).some((r) => r.rule.cantCastSpells !== undefined && ruleCovers(r.rule.cantCastSpells, r.controller, seat))) return "you can't cast spells this turn";
+  if (rulesInForce(s).some((r) => r.rule.cantCastSpells !== undefined && ruleCovers(r.rule.cantCastSpells, r.controller, seat))) return "you can't cast spells now";
+  // 702.61a: no other spell while a spell with split second is on the stack
+  if (splitSecondOnStack(s)) return "a spell with split second is on the stack (702.61a)";
   // Where it can be cast from (601.3).
   if (via === "flashback") {
     if (o.zone !== "graveyard" || o.owner !== seat) return "flashback casts a card from your graveyard";
@@ -286,7 +291,10 @@ export function castRefusal(s: GameState, seat: Seat, id: ObjectId, face?: numbe
   else if (o.zone === "command") return "only a commander's owner can cast it from the command zone (903.8)";
   else if (o.zone !== "hand" || o.owner !== seat) return "that card isn't in your hand";
   if (via === "overload" && !faceKeyword(o, fi, "overload")) return "that card has no overload";
-  if (via && via !== "flashback" && via !== "overload" && !(via === "free" && !namedAlt)) {
+  // 702.74a evoke, 702.185a warp (from your hand only): alternative costs from a keyword
+  if ((via === "evoke" || via === "warp") && !faceKeyword(o, fi, via)) return `that card has no ${via}`;
+  if (via === "warp" && o.zone !== "hand") return "warp casts a card from your hand (702.185a)";
+  if (via && via !== "flashback" && via !== "overload" && via !== "evoke" && via !== "warp" && !(via === "free" && !namedAlt)) {
     const alt = costAbilities(o, fi).find((c) => c.name === via && c.alternative !== undefined);
     if (!alt) return `that card has no alternative cost "${via}"`;
     if (alt.if !== undefined && !test(s, { controller: seat, self: id, vars: {}, x: 0, castWith: [via] }, alt.if as Json)) return `you can't use "${via}" now`;
@@ -321,6 +329,8 @@ export function activateRefusal(s: GameState, seat: Seat, id: ObjectId, ability:
   if (!a) return "no such ability";
   if (a.zone !== o.zone) return a.zone === "hand" ? "that ability works from your hand" : `that ability works on the ${a.zone}`;
   if (controllerOf(s, id) !== seat) return "you don't control that";
+  const forbidden = activationForbidden(s, id, false);
+  if (forbidden) return forbidden;
   if (a.sorcery && !sorceryTime(s, seat)) return "that can only be activated in your main phase with an empty stack";
   if (a.kind === "loyalty") {
     if (s.turnMemory.loyaltyUsed.includes(id)) return "this planeswalker already used a loyalty ability this turn (606.3)";
@@ -424,10 +434,20 @@ export function stackTrigger(o: GameObject): TriggerDef | null {
 /** The modes chosen for a spell (601.2b) or a triggered ability (603.3c). */
 /** 107.3: the X a spell was cast with or an ability was activated with. */
 export const xOf = (o: GameObject): number | undefined => (o.ability ? o.ability.x : o.castInfo?.x);
-export const modesOf = (o: GameObject): number[] | undefined => o.ability?.trigger?.modes ?? o.castInfo?.modes;
+export const modesOf = (o: GameObject): number[] | undefined => o.ability?.trigger?.modes ?? o.ability?.modes ?? o.castInfo?.modes;
 
 /** What "self" means for a stack object: the spell itself, or the ability's source (602.2a, 113.7a). */
 export const selfOf = (o: GameObject): ObjectId => o.ability?.source ?? o.id;
+
+/**
+ * 107.3m, 702.74a: how the permanent a triggered ability comes from was cast (its X, an evoke or kicker cost paid),
+ * read as it last was if it has left (608.2h). Only for triggered abilities; nothing for other stack objects.
+ */
+export function triggerSourceCast(s: GameState, o: GameObject): GameObject["castInfo"] {
+  if (!o.ability?.trigger) return undefined;
+  const src = maybeObj(s, o.ability.source) ?? pmapGet(s.lastKnown, o.ability.source);
+  return src && !src.ability && src.zone === "battlefield" ? src.castInfo : undefined;
+}
 
 /** The words a script's `castWith` condition can check (601.2b-f): how it was cast and what was paid. */
 export function castWords(info: { via?: string; kicked?: boolean } | undefined): string[] {
@@ -468,6 +488,15 @@ export function planFor(s: GameState, o: GameObject, c: { seat: Seat; face: numb
     const a = stackActivatable(o);
     effect = a?.effect ?? [];
     topTargets = a?.targets;
+    if (a?.modes) {
+      // 700.2, 602.2b: an activated ability's modes are chosen as it is activated (Koma)
+      const m = a.modes as any;
+      const n = m.count;
+      const min = typeof n === "object" ? numberOf(s, ctx, n.min ?? 1) : numberOf(s, ctx, n ?? 1);
+      const max = typeof n === "object" ? numberOf(s, ctx, n.max ?? n.min ?? 1) : min;
+      modes = { min, max, options: m.options };
+      effect = [...effect, ...(c.modes ?? []).flatMap((i) => (m.options[i]?.effect as Step[]) ?? [])];
+    }
     // 107.3, 601.2b: X in an activated ability's cost ({X}{R}{G}, "Sacrifice X Treasures", "−X") is announced as it is activated
     hasX = !!a && (a.loyaltyX === true || parseCost(manaPart(a.parts)).x > 0 || a.parts.some((p) => Object.values(p).some((v) => !!v && typeof v === "object" && (v as any).count?.x === true)));
   } else {
@@ -525,6 +554,15 @@ export function legalTarget(s: GameState, ctx: EvalCtx, stackObj: ObjectId, spec
     if (onField && c.keywords.some((k) => k.keyword === "shroud")) return false;
     const src = charsOf(s, ctx.self);
     if (onField && src && protectedFrom(c.keywords, src.colors)) return false;
+  } else if ("p" in ref) {
+    // 702.11d, 702.18a, 702.16b: a player's own hexproof, shroud and protection ("You have hexproof", 613.10)
+    const k = playerAbilities(s, ref.p);
+    if (k.length) {
+      if (k.some((x) => x.keyword === "hexproof") && ref.p !== ctx.controller) return false;
+      if (k.some((x) => x.keyword === "shroud")) return false;
+      const src = charsOf(s, ctx.self);
+      if (src && protectedFrom(k as unknown as { keyword: string }[], src.colors)) return false;
+    }
   }
   if (spec.differentFrom !== undefined) {
     const other = typeof spec.differentFrom === "string" && spec.differentFrom.startsWith("$") ? valRefs(ctx.vars[spec.differentFrom.slice(1)]) : [];
@@ -614,7 +652,7 @@ function costPartsOf(s: GameState, c: CastInProgress, o: GameObject): CostPart[]
   const f = c.face;
   let base: CostPart[];
   if (c.via === "flashback") base = costParts(faceKeyword(o, f, "flashback")?.cost as Json);
-  else if (c.via === "overload") base = costParts(faceKeyword(o, f, "overload")?.cost as Json);
+  else if (c.via === "overload" || c.via === "evoke" || c.via === "warp") base = costParts(faceKeyword(o, f, c.via)?.cost as Json);
   else if (c.via) base = costParts(costAbilities(o, f).find((a) => a.name === c.via)?.alternative as Json);
   else base = costParts(o.def.faces[f].manaCost ?? "");
   const extra: CostPart[] = [];
@@ -929,8 +967,8 @@ export function completeCast(s0: GameState, ev: GameEvent[], plan: ReturnType<ty
   const spentInfo = { ...(Object.keys(spent).length ? { spent } : {}), ...(paid.uncounterable ? { uncounterable: true } : {}) };
   if (!o.ability) o = { ...o, castInfo: { ...o.castInfo!, ...(c.modes ? { modes: c.modes } : {}), ...(c.kicked ? { kicked: true } : {}), ...(c.x !== undefined ? { x: c.x } : {}), ...spentInfo } };
   s = { ...setObj(s, o), casting: null, pendingDecision: null };
-  if (o.ability && c.x !== undefined) {
-    o = { ...o, ability: { ...o.ability, x: c.x } };
+  if (o.ability && (c.x !== undefined || c.modes)) {
+    o = { ...o, ability: { ...o.ability, ...(c.x !== undefined ? { x: c.x } : {}), ...(c.modes ? { modes: c.modes } : {}) } };
     s = setObj(s, o);
   }
   if (o.ability) {

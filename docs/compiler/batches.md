@@ -24,6 +24,7 @@ David's subscription. No Anthropic API use (David, Nov 29, 2026). Card rows come
 | B12 | 1876-2000 | 70 | 54 | 1331 of 2000 (66.6%; one rank had no printed card) |
 | Engine 0.11.0 | earlier manual | +83 | -83 | 1414 of 2000 (70.7%) |
 | Engine 0.12.0 (PR 211) | earlier manual | +36 | -36 | 1450 of 2000 (72.5%) |
+| Engine 0.13.0 (PR 214) | earlier manual | +48 | -48 | 1498 of 2000 (74.9%) |
 
 ## Engine fixes found by the batches
 
@@ -50,7 +51,7 @@ David's subscription. No Anthropic API use (David, Nov 29, 2026). Card rows come
 - B9: `compiler check --batch` reports only "needs 2 or more tests" for a script that has no tests yet, hiding schema errors.
 - B10: "one or more creatures deal combat damage" is not grouped per player (Professional Face-Breaker is wrong in multiplayer); trigger once per counter put (Fathom Mage); rule effects that cover objects arriving later (Orim's Chant, Gingerbrute).
 - B11: modes sharing one target id ask only one target (Casualties of War, use distinct ids).
-- B11: no "if you cast it" condition (Zacama is written as a nontoken moving from the stack to the battlefield); cost increases can't be written (reductions clamp at 0); toxic, explore, discover, warp, impending, encore.
+- B11: no "if you cast it" condition (Zacama is written as a nontoken moving from the stack to the battlefield); cost increases can't be written (reductions clamp at 0); toxic, explore, discover, impending, encore (warp added in 0.13.0).
 - B12: cards put on the bottom "in any order" go in engine order with no question (Teferi's Puzzle Box, like Thassa's Oracle); a damage source that left reads its owner as controller (Phyrexian Obliterator edge case); no choose-a-basic-land-type question.
 - B12: a spell that moves itself to the library stops resolving, so a later shuffle never runs (Black Sun's Zenith); no per-player count of exiled objects by last controller (Winds of Abandon).
 
@@ -64,10 +65,11 @@ David's subscription. No Anthropic API use (David, Nov 29, 2026). Card rows come
 - B6: a mana ability's amount must be a fixed number (Marwyn, Cabal Stronghold: "mana amount from a count").
 - B6: auto-pay sometimes taps a mana source whose other ability the player wants next (Dragon's Hoard, Homeward Path).
 
-- B5: player hexproof can be written (layer 6) but targeting never checks it for players (Shalai).
+- B5 (fixed in 0.13.0): player hexproof, shroud and protection now stop targets (Shalai, Crystal Barricade). Still: protection doesn't prevent damage to a player (702.16e), and there is no "hexproof from <color>" (Veil of Summer).
 - B5: `"defending"` passes the schema as a player but resolves to no one; use the attack target instead (Kozilek).
 
-- 0.12.0: a cost asks for only one object choice, so two different sacrifice costs ("Sacrifice a Swamp and a Forest", Jarad) can't be written; improvise can't tap an artifact that has a mana ability (it taps for mana instead).
+- 0.13.0: attack taxes (Ghostly Prison, Norn's Annex) are paid automatically on declaration, with no question; a token entering "tapped and attacking" with no named player attacks what its source attacks, else the first opponent, with no choice (508.4, Anim Pakal); "whenever you attack a player" once per player attacked can't be written (Horizon Explorer).
+- 0.12.0 (still open): a cost asks for only one object choice, so two different sacrifice costs ("Sacrifice a Swamp and a Forest", Jarad) can't be written; improvise can't tap an artifact that has a mana ability (it taps for mana instead).
 
 - B4: a token id from a script's `tokens` list makes nothing when the source card already left (Sokenzan's channel
   discards itself as a cost); Sokenzan uses an inline token definition instead.
