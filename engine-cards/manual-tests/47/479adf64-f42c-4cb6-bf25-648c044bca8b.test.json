@@ -1,0 +1,220 @@
+{
+  "card": "479adf64-f42c-4cb6-bf25-648c044bca8b",
+  "name": "Sunspine Lynx",
+  "tests": [
+    {
+      "name": "Sunspine Lynx enters: it deals 1 to you (Command Tower) and 2 to the opponent (Exotic Orchard, Reliquary Tower); basics don't count",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sunspine Lynx"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Command Tower"
+            ]
+          },
+          {
+            "battlefield": [
+              "Exotic Orchard",
+              "Reliquary Tower",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sunspine Lynx"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            39,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sunspine Lynx enters with no nonbasic lands anywhere: no damage",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sunspine Lynx"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sunspine Lynx"
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Sunspine Lynx"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sunspine Lynx: players can't gain life (Swords to Plowshares on seat 1's Hill Giant gives them nothing)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Swords to Plowshares"
+            ],
+            "battlefield": [
+              "Sunspine Lynx",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Swords to Plowshares"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sunspine Lynx: damage can't be prevented, so the opponent's Fog doesn't stop its 5 combat damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sunspine Lynx"
+            ]
+          },
+          {
+            "hand": [
+              "Fog"
+            ],
+            "battlefield": [
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Sunspine Lynx": "player:1"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Fog",
+          "seat": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Fog"
+          ]
+        },
+        {
+          "life": [
+            40,
+            35
+          ]
+        }
+      ]
+    }
+  ]
+}

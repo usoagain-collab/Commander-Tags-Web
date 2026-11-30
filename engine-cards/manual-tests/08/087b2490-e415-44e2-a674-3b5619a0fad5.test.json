@@ -1,0 +1,257 @@
+{
+  "card": "087b2490-e415-44e2-a674-3b5619a0fad5",
+  "name": "Sovereign Okinec Ahau",
+  "tests": [
+    {
+      "name": "Sovereign Okinec Ahau attacks: Grizzly Bears with two +1/+1 counters (power 4, base 2) gets 2 more; Savannah Lions (unpumped) gets none",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sovereign Okinec Ahau",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Sovereign Okinec Ahau": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 4
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 6,
+          "toughness": 6
+        },
+        {
+          "counters": "Savannah Lions",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "counters": "Sovereign Okinec Ahau",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Sovereign Okinec Ahau with one +1/+1 counter counts itself (gets 1 more); Hill Giant with a -1/-1 counter (power below base) gets none",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Sovereign Okinec Ahau",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              {
+                "card": "Hill Giant",
+                "counters": {
+                  "-1/-1": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Sovereign Okinec Ahau": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Sovereign Okinec Ahau",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Sovereign Okinec Ahau",
+          "power": 5,
+          "toughness": 6
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Sovereign Okinec Ahau ward {2}: an opponent's Lightning Bolt is countered when they don't pay",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sovereign Okinec Ahau"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Sovereign Okinec Ahau"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Sovereign Okinec Ahau"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "damage": "Sovereign Okinec Ahau",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Sovereign Okinec Ahau ward {2}: paid, the opponent's Lightning Bolt deals 3 (it survives as a 3/4)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sovereign Okinec Ahau"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Sovereign Okinec Ahau"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Sovereign Okinec Ahau"
+          ]
+        },
+        {
+          "damage": "Sovereign Okinec Ahau",
+          "is": 3
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

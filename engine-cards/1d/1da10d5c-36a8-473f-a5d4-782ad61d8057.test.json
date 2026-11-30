@@ -1,0 +1,377 @@
+{
+  "card": "1da10d5c-36a8-473f-a5d4-782ad61d8057",
+  "name": "Umezawa's Jitte",
+  "tests": [
+    {
+      "name": "Umezawa's Jitte: equipped Grizzly Bears deals combat damage to the opponent, Jitte gets two charge counters",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Umezawa's Jitte",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Umezawa's Jitte",
+          "kind": "charge",
+          "is": 2
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Umezawa's Jitte: combat damage to a blocking Tall Spider also gives two charge counters",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Umezawa's Jitte",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Tall Spider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Tall Spider",
+              "Grizzly Bears"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Umezawa's Jitte",
+          "kind": "charge",
+          "is": 2
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Umezawa's Jitte: remove a charge counter, equipped Grizzly Bears gets +2/+2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Umezawa's Jitte",
+                "attachedTo": "Grizzly Bears",
+                "counters": {
+                  "charge": 2
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Umezawa's Jitte",
+          "ability": 0
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "counters": "Umezawa's Jitte",
+          "kind": "charge",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Umezawa's Jitte: remove a charge counter, seat 1's Savannah Lions gets -1/-1 and dies",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Umezawa's Jitte",
+                "attachedTo": "Grizzly Bears",
+                "counters": {
+                  "charge": 1
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Umezawa's Jitte",
+          "ability": 0
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "counters": "Umezawa's Jitte",
+          "kind": "charge",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Umezawa's Jitte: remove a charge counter, you gain 2 life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Umezawa's Jitte",
+                "counters": {
+                  "charge": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Umezawa's Jitte",
+          "ability": 0
+        },
+        {
+          "modes": [
+            2
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            40
+          ]
+        },
+        {
+          "counters": "Umezawa's Jitte",
+          "kind": "charge",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Umezawa's Jitte: with no charge counters its ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Umezawa's Jitte",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Umezawa's Jitte",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Umezawa's Jitte: equip {2} attaches it to Grizzly Bears; with one Island it's rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Umezawa's Jitte",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Umezawa's Jitte",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Umezawa's Jitte",
+          "to": null
+        }
+      ]
+    },
+    {
+      "name": "Umezawa's Jitte: equip {2} with two Islands attaches it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Umezawa's Jitte",
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Umezawa's Jitte",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Umezawa's Jitte",
+          "to": "Grizzly Bears"
+        }
+      ]
+    }
+  ]
+}

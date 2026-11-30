@@ -1,0 +1,220 @@
+{
+  "card": "31af78dd-e962-4d9a-b696-f3048be03486",
+  "name": "Virtue of Strength // Garenbrig Growth",
+  "tests": [
+    {
+      "name": "Virtue of Strength: a Forest tapped for mana makes {G}{G}{G}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Virtue of Strength // Garenbrig Growth",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Forest"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 3
+          }
+        }
+      ]
+    },
+    {
+      "name": "Virtue of Strength: a nonbasic land (Reliquary Tower) still makes one {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Virtue of Strength // Garenbrig Growth",
+              "Reliquary Tower"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Reliquary Tower"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Virtue of Strength: a creature's mana (Llanowar Elves) isn't tripled",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Virtue of Strength // Garenbrig Growth",
+              "Llanowar Elves"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Llanowar Elves"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Garenbrig Growth returns a creature card from your graveyard (not Lightning Bolt), then waits in exile",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Virtue of Strength // Garenbrig Growth"
+            ],
+            "battlefield": [
+              "Forest"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Lightning Bolt"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Virtue of Strength // Garenbrig Growth",
+          "face": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Lightning Bolt"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Virtue of Strength // Garenbrig Growth"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Lightning Bolt"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Garenbrig Growth can return a land card; then Virtue of Strength is cast from exile",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Virtue of Strength // Garenbrig Growth"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Virtue of Strength // Garenbrig Growth",
+          "face": 1
+        },
+        {
+          "targets": [
+            "Island"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Virtue of Strength"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Island"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Virtue of Strength"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

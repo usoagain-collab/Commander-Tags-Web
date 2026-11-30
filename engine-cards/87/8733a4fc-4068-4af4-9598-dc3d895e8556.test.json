@@ -1,0 +1,252 @@
+{
+  "card": "8733a4fc-4068-4af4-9598-dc3d895e8556",
+  "name": "Basilisk Gate",
+  "tests": [
+    {
+      "name": "Basilisk Gate: first ability adds {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Basilisk Gate"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Basilisk Gate",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Basilisk Gate"
+        }
+      ]
+    },
+    {
+      "name": "Basilisk Gate with Azorius Guildgate: Grizzly Bears gets +2/+2 (two Gates; the opponent's Simic Guildgate doesn't count)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Basilisk Gate",
+              "Azorius Guildgate",
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Simic Guildgate"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Basilisk Gate",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "tapped": "Basilisk Gate"
+        }
+      ]
+    },
+    {
+      "name": "Basilisk Gate alone: X is 1, so Grizzly Bears is 3/3, back to 2/2 next turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Basilisk Gate",
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Basilisk Gate",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 3,
+              "toughness": 3
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Basilisk Gate: only as a sorcery (refused with a spell on the stack)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Basilisk Gate",
+              "Plains",
+              "Plains",
+              "Island",
+              "Grizzly Bears"
+            ],
+            "hand": [
+              "Quick Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "refused": {
+            "activate": "Basilisk Gate",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "tapped": "Basilisk Gate",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Basilisk Gate: can't be activated without {2}: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Basilisk Gate",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Basilisk Gate",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Basilisk Gate",
+          "is": false
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2
+        }
+      ]
+    },
+    {
+      "name": "Basilisk Gate tapped: the pump ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Basilisk Gate",
+                "tapped": true
+              },
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Basilisk Gate",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

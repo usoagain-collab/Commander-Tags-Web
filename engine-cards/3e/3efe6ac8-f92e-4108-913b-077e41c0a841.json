@@ -1,0 +1,88 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "3efe6ac8-f92e-4108-913b-077e41c0a841",
+  "name": "Lae'zel's Acrobatics",
+  "oracleHash": "07b6ca27794bdc17",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "spell",
+          "effect": [
+            {
+              "exile": {
+                "select": {
+                  "type": "creature",
+                  "controller": "you",
+                  "kind": "nontoken"
+                },
+                "as": "ex"
+              }
+            },
+            {
+              "rollDie": {
+                "sides": 20,
+                "as": "r"
+              }
+            },
+            {
+              "if": {
+                "compare": [
+                  "$r",
+                  "<=",
+                  9
+                ]
+              },
+              "then": [
+                {
+                  "delayed": {
+                    "when": {
+                      "event": "beginStep",
+                      "step": "end"
+                    },
+                    "effect": [
+                      {
+                        "returnToBattlefield": {
+                          "objects": "$ex"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": [
+                {
+                  "returnToBattlefield": {
+                    "objects": "$ex",
+                    "as": "back"
+                  }
+                },
+                {
+                  "exile": {
+                    "objects": "$back",
+                    "as": "ex2"
+                  }
+                },
+                {
+                  "delayed": {
+                    "when": {
+                      "event": "beginStep",
+                      "step": "end"
+                    },
+                    "effect": [
+                      {
+                        "returnToBattlefield": {
+                          "objects": "$ex2"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

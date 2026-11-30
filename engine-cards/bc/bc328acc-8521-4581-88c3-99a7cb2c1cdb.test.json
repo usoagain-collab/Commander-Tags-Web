@@ -1,0 +1,186 @@
+{
+  "card": "bc328acc-8521-4581-88c3-99a7cb2c1cdb",
+  "name": "Flumph",
+  "tests": [
+    {
+      "name": "Flumph dealt 2 damage by Shock: you and target opponent each draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Shock"
+            ],
+            "battlefield": [
+              "Flumph",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Shock"
+        },
+        {
+          "targets": [
+            "Flumph"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "handSize": 1,
+          "seat": 1
+        },
+        {
+          "damage": "Flumph",
+          "is": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Flumph"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Flumph blocks seat 1's Hill Giant: dealt 3 combat damage, both players draw",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Flumph"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Flumph",
+              "Hill Giant@1"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "handSize": 1,
+          "seat": 1
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "damage": "Flumph",
+          "is": 3
+        }
+      ]
+    },
+    {
+      "name": "Flumph is a 0/4 with defender and flying; no damage means no draws",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Flumph"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Flumph",
+          "has": [
+            "defender",
+            "flying"
+          ]
+        },
+        {
+          "handSize": 0,
+          "seat": 0
+        },
+        {
+          "handSize": 0,
+          "seat": 1
+        },
+        {
+          "chars": "Flumph",
+          "power": 0,
+          "toughness": 4
+        }
+      ]
+    }
+  ]
+}

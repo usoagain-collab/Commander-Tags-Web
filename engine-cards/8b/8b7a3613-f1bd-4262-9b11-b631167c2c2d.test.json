@@ -1,0 +1,233 @@
+{
+  "card": "8b7a3613-f1bd-4262-9b11-b631167c2c2d",
+  "name": "Foundation Breaker",
+  "tests": [
+    {
+      "name": "Foundation Breaker enters: destroy the opponent's Sol Ring (Grizzly Bears isn't a choice)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Foundation Breaker"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Sol Ring",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Foundation Breaker"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Sol Ring"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Sol Ring"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Sol Ring"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Foundation Breaker"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Foundation Breaker: choosing not to destroy leaves Charm Bauble",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Foundation Breaker"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Charm Bauble"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Foundation Breaker"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Charm Bauble"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Foundation Breaker evoked for {1}{G}: destroys Charm Bauble and is sacrificed",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Foundation Breaker"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Charm Bauble"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Foundation Breaker",
+          "via": "evoke"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "default": true
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "passTo": {
+            "decision": "yesNo"
+          }
+        },
+        {
+          "yes": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Foundation Breaker"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Foundation Breaker: evoke {1}{G} can't be paid with one Forest (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Foundation Breaker"
+            ],
+            "battlefield": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Foundation Breaker",
+          "via": "evoke"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Foundation Breaker"
+          ]
+        }
+      ]
+    }
+  ]
+}

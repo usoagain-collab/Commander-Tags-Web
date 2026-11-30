@@ -1,0 +1,286 @@
+{
+  "card": "f76bcbfe-483f-4e63-8425-76feca1abf3e",
+  "name": "Pyromancer's Goggles",
+  "tests": [
+    {
+      "name": "Pyromancer's Goggles: its {R} pays for Lightning Bolt, the Bolt is copied (6 to the opponent)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Pyromancer's Goggles"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Pyromancer's Goggles"
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "R": 1
+              }
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ],
+          "hold": true
+        },
+        {
+          "pay": "pool"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "tapped": "Pyromancer's Goggles"
+        }
+      ]
+    },
+    {
+      "name": "Pyromancer's Goggles: the copy may get a new target (Grizzly Bears), the original still hits the opponent",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Pyromancer's Goggles"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "mana": "Pyromancer's Goggles"
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ],
+          "hold": true
+        },
+        {
+          "pay": "pool"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pyromancer's Goggles: its {R} spent on Hasty Runner (a creature spell) copies nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hasty Runner"
+            ],
+            "battlefield": [
+              "Pyromancer's Goggles"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Pyromancer's Goggles"
+        },
+        {
+          "cast": "Hasty Runner",
+          "hold": true
+        },
+        {
+          "pay": "pool"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hasty Runner"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Pyromancer's Goggles: Lightning Bolt paid with a Mountain's {R} isn't copied",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Pyromancer's Goggles",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Mountain"
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ],
+          "hold": true
+        },
+        {
+          "pay": "pool"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "tapped": "Pyromancer's Goggles",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Pyromancer's Goggles: tapped, its mana ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Pyromancer's Goggles",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Pyromancer's Goggles"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 0
+          }
+        }
+      ]
+    }
+  ]
+}
