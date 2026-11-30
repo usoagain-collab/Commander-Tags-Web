@@ -1,0 +1,250 @@
+{
+  "card": "858e12e9-3eaa-40cf-9e22-f9ccdfe485b3",
+  "name": "Broken Bond",
+  "tests": [
+    {
+      "name": "Broken Bond destroys seat 1's Trinket and you put a Forest from your hand onto the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Broken Bond",
+              "Forest",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Broken Bond"
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "lacks": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Broken Bond"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Broken Bond destroys an enchantment (Charm Bauble); putting no land is allowed",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Broken Bond",
+              "Forest"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Charm Bauble"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Broken Bond"
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": []
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Broken Bond targets only artifacts and enchantments (not Hill Giant or a land)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Broken Bond"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Trinket",
+              "Charm Bauble",
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Broken Bond"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket",
+                "Charm Bauble"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Mountain"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": []
+    },
+    {
+      "name": "Broken Bond: the land put onto the battlefield isn't your land play; you can still play a Mountain",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Broken Bond",
+              "Forest",
+              "Mountain"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Broken Bond"
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "play": "Mountain"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mountain"
+          ],
+          "count": 4
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

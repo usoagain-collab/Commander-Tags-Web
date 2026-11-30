@@ -1,0 +1,232 @@
+{
+  "card": "bdb9e933-f679-4930-b669-0d123db09d16",
+  "name": "Bloodline Bidding",
+  "tests": [
+    {
+      "name": "Bloodline Bidding naming Bear: both Grizzly Bears return from your graveyard; Hill Giant and seat 1's Bears stay",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bloodline Bidding"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bloodline Bidding"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "creatureType": "Bear"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 10
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Bloodline Bidding"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bloodline Bidding convoke: six Swamps plus tapping Zombie Thrall and Dusk Imp; naming Giant returns Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bloodline Bidding"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Zombie Thrall",
+              "Dusk Imp"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bloodline Bidding"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "creatureType": "Giant"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Zombie Thrall"
+        },
+        {
+          "tapped": "Dusk Imp"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bloodline Bidding naming a type with no cards in your graveyard returns nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bloodline Bidding"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bloodline Bidding"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "creatureType": "Dragon"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 8
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Bloodline Bidding"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bloodline Bidding with five Swamps and one creature can't be paid: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bloodline Bidding"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Zombie Thrall"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bloodline Bidding"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Bloodline Bidding"
+          ]
+        },
+        {
+          "tapped": "Zombie Thrall",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

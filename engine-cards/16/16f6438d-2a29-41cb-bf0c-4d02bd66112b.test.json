@@ -1,0 +1,177 @@
+{
+  "card": "16f6438d-2a29-41cb-bf0c-4d02bd66112b",
+  "name": "Hermit Druid",
+  "tests": [
+    {
+      "name": "Hermit Druid {G},{T}: reveals until the Island; Island to hand, Grizzly Bears, Command Tower and Sol Ring to the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hermit Druid",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Command Tower",
+              "Sol Ring",
+              "Island",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hermit Druid",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Island"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Command Tower",
+            "Sol Ring"
+          ],
+          "count": 3
+        },
+        {
+          "top": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "tapped": "Hermit Druid"
+        },
+        {
+          "tapped": "Forest"
+        }
+      ]
+    },
+    {
+      "name": "Hermit Druid with no basic land in the library: every card goes to the graveyard, nothing to hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hermit Druid",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Sol Ring",
+              "Command Tower"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hermit Druid",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Hermit Druid's ability needs {G}: with only an Island it is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hermit Druid",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hermit Druid",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Hermit Druid",
+          "is": false
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Hermit Druid tapped: its ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Hermit Druid",
+                "tapped": true
+              },
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Hermit Druid",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 10
+        }
+      ]
+    }
+  ]
+}

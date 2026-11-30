@@ -1,0 +1,302 @@
+{
+  "card": "fe174586-d36b-40f6-babd-1f98e76eec22",
+  "name": "Amonkhet Raceway",
+  "tests": [
+    {
+      "name": "Amonkhet Raceway taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Amonkhet Raceway"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Amonkhet Raceway",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Amonkhet Raceway at speed 1 (not max speed): its haste ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Amonkhet Raceway",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Amonkhet Raceway",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Amonkhet Raceway",
+          "is": false
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Amonkhet Raceway: speed rises only once a turn, so three Shocks in one turn don't reach max speed",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Shock",
+              "Shock",
+              "Shock"
+            ],
+            "battlefield": [
+              "Amonkhet Raceway",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Shock"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Shock"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Shock"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "activate": "Amonkhet Raceway",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        },
+        {
+          "tapped": "Amonkhet Raceway",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Amonkhet Raceway: after three turns of Shocking the opponent (speed 4) it gives Grizzly Bears haste until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Shock",
+              "Shock",
+              "Shock"
+            ],
+            "battlefield": [
+              "Amonkhet Raceway",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Shock"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Shock"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Shock"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Amonkhet Raceway",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "haste"
+              ]
+            },
+            {
+              "tapped": "Amonkhet Raceway"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "haste"
+          ]
+        }
+      ]
+    }
+  ]
+}

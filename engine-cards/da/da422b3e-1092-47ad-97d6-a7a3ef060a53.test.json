@@ -1,0 +1,217 @@
+{
+  "card": "da422b3e-1092-47ad-97d6-a7a3ef060a53",
+  "name": "Scour for Scrap",
+  "tests": [
+    {
+      "name": "Scour for Scrap, first mode: search for an artifact card (Trinket) to hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Scour for Scrap"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Island",
+              "Trinket",
+              "Grizzly Bears",
+              "Ornithopter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Scour for Scrap"
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket",
+                "Ornithopter"
+              ],
+              "notChoices": [
+                "Island",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Scour for Scrap, second mode: return Trinket from your graveyard (not Grizzly Bears)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Scour for Scrap"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Trinket",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Scour for Scrap"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Scour for Scrap"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Scour for Scrap, both modes: Ornithopter from the library and Trinket from the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Scour for Scrap"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Trinket"
+            ],
+            "library": [
+              "Island",
+              "Ornithopter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Scour for Scrap"
+        },
+        {
+          "modes": [
+            0,
+            1
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Ornithopter"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Trinket",
+            "Ornithopter"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    }
+  ]
+}

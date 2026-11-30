@@ -1,0 +1,308 @@
+{
+  "card": "c71b2325-bde6-4364-a93b-8477ffeb25d8",
+  "name": "Toxrill, the Corrosive",
+  "tests": [
+    {
+      "name": "Toxrill: at my end step the opponent's Hill Giant gets a slime counter (3/3 to 2/2); my Grizzly Bears gets none",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Toxrill, the Corrosive",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Hill Giant",
+          "kind": "slime",
+          "is": 1
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "slime",
+          "is": 0
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Toxrill: -1/-1 per slime counter only on creatures I don't control (opponent's Hill Giant with 2 is 1/1, my Grizzly Bears with 1 stays 2/2)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Toxrill, the Corrosive",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "slime": 1
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "counters": {
+                  "slime": 2
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "power": 1,
+          "toughness": 1
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "chars": "Toxrill, the Corrosive",
+          "power": 7,
+          "toughness": 7
+        }
+      ]
+    },
+    {
+      "name": "Toxrill: the opponent's Grizzly Bears with a slime counter gets a second at the end step, dies, and I get a 1/1 black Slug",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Toxrill, the Corrosive"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "slime": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 1,
+              "has": [
+                "Grizzly Bears"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Slug"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "chars": "Slug",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "B"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Slug"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Toxrill: the opponent's Hill Giant without a slime counter dying (Lightning Bolt) makes no Slug",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Toxrill, the Corrosive",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Slug"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Toxrill {U}{B}, sacrifice a Slug: Toxrill (a Slug Horror) can be sacrificed to draw a card; Grizzly Bears can't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Toxrill, the Corrosive",
+              "Grizzly Bears",
+              "Island",
+              "Swamp"
+            ],
+            "library": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Toxrill, the Corrosive",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Toxrill, the Corrosive"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Toxrill, the Corrosive"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Toxrill, the Corrosive"
+          ]
+        },
+        {
+          "tapped": "Island"
+        },
+        {
+          "tapped": "Swamp"
+        }
+      ]
+    }
+  ]
+}

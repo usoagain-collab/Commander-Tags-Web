@@ -1,0 +1,266 @@
+{
+  "card": "a7c6c9b3-91f2-4ecf-b2b0-b0edd96974d9",
+  "name": "Zul Ashur, Lich Lord",
+  "tests": [
+    {
+      "name": "Zul Ashur {T}: cast Zombie Thrall from your graveyard this turn; Grizzly Bears not a target",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Zombie Thrall",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Zul Ashur, Lich Lord",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "graveyard": [
+              "Zombie Thrall"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Zul Ashur, Lich Lord",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Zombie Thrall"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Zombie Thrall@0"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Zombie Thrall"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Zombie Thrall"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "lacks": [
+            "Zombie Thrall"
+          ]
+        },
+        {
+          "tapped": "Zul Ashur, Lich Lord"
+        }
+      ]
+    },
+    {
+      "name": "Zul Ashur: without the ability, Zombie Thrall can't be cast from the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Zombie Thrall"
+            ],
+            "battlefield": [
+              "Zul Ashur, Lich Lord",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "cast": "Zombie Thrall"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Zombie Thrall"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Zul Ashur: the permission ends with the turn",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Zombie Thrall"
+            ],
+            "battlefield": [
+              "Zul Ashur, Lich Lord",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Zul Ashur, Lich Lord",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Zombie Thrall"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "refused": {
+            "cast": "Zombie Thrall"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Zombie Thrall"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Zul Ashur ward: the opponent pays 2 life and Lightning Bolt kills it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Zul Ashur, Lich Lord"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Zul Ashur, Lich Lord"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Zul Ashur, Lich Lord"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Zul Ashur: a tapped Zul Ashur can't activate",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Zombie Thrall"
+            ],
+            "battlefield": [
+              {
+                "card": "Zul Ashur, Lich Lord",
+                "tapped": true
+              },
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Zul Ashur, Lich Lord",
+            "ability": 0
+          }
+        }
+      ]
+    }
+  ]
+}

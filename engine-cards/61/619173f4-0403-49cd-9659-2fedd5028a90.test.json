@@ -1,0 +1,199 @@
+{
+  "card": "619173f4-0403-49cd-9659-2fedd5028a90",
+  "name": "Shire Terrace",
+  "tests": [
+    {
+      "name": "Shire Terrace enters untapped and taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Shire Terrace"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Shire Terrace"
+        },
+        {
+          "mana": "Shire Terrace",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Shire Terrace {1},{T}, sacrifice: a basic land (not Command Tower or Grizzly Bears) onto the battlefield tapped, then shuffle",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shire Terrace",
+              "Island"
+            ],
+            "library": [
+              "Command Tower",
+              "Grizzly Bears",
+              "Mountain",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Shire Terrace",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Shire Terrace"
+              ]
+            },
+            {
+              "tapped": "Island"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "search"
+            },
+            {
+              "choices": [
+                "Mountain",
+                "Forest"
+              ],
+              "notChoices": [
+                "Command Tower",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Island"
+          ],
+          "count": 2
+        },
+        {
+          "tapped": "Forest"
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Shire Terrace's sacrifice ability needs {1}: alone it is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shire Terrace"
+            ],
+            "library": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Shire Terrace",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Shire Terrace"
+          ]
+        },
+        {
+          "tapped": "Shire Terrace",
+          "is": false
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Shire Terrace tapped: its sacrifice ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Shire Terrace",
+                "tapped": true
+              },
+              "Island"
+            ],
+            "library": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Shire Terrace",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Shire Terrace"
+          ]
+        }
+      ]
+    }
+  ]
+}
