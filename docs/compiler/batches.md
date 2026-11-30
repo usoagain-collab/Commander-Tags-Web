@@ -23,7 +23,7 @@ David's subscription. No Anthropic API use (David, Nov 29, 2026). Card rows come
 | B11 | 1751-1875 | 69 | 53 | 1261 of 1875 (67.3%; three ranks had no printed card) |
 | B12 | 1876-2000 | 70 | 54 | 1331 of 2000 (66.6%; one rank had no printed card) |
 | Engine 0.11.0 | earlier manual | +83 | -83 | 1414 of 2000 (70.7%) |
-| Engine 0.12.0 (PR ...) | earlier manual | +36 | -36 | 1450 of 2000 (72.5%) |
+| Engine 0.12.0 (PR 211) | earlier manual | +36 | -36 | 1450 of 2000 (72.5%) |
 
 ## Engine fixes found by the batches
 
