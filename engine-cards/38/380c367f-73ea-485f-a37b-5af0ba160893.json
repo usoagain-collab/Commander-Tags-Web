@@ -1,0 +1,115 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "380c367f-73ea-485f-a37b-5af0ba160893",
+  "name": "Not Dead After All",
+  "oracleHash": "73c521ae8ea029ec",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "spell",
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "creature",
+                "controller": "you"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "continuous": {
+                "affects": "$t",
+                "do": {
+                  "gainAbility": [
+                    {
+                      "kind": "triggered",
+                      "when": {
+                        "event": "dies",
+                        "object": "self"
+                      },
+                      "effect": [
+                        {
+                          "returnToBattlefield": {
+                            "object": "self",
+                            "tapped": true,
+                            "underControlOf": {
+                              "ownerOf": "self"
+                            },
+                            "as": "back"
+                          }
+                        },
+                        {
+                          "createToken": {
+                            "token": {
+                              "id": "wickedRole",
+                              "name": "Wicked Role",
+                              "types": [
+                                "enchantment"
+                              ],
+                              "subtypes": [
+                                "Aura",
+                                "Role"
+                              ],
+                              "abilities": [
+                                {
+                                  "kind": "keyword",
+                                  "keyword": "enchant",
+                                  "select": {
+                                    "type": "creature"
+                                  }
+                                },
+                                {
+                                  "kind": "static",
+                                  "effects": [
+                                    {
+                                      "continuous": {
+                                        "affects": {
+                                          "attachedTo": "self"
+                                        },
+                                        "do": {
+                                          "modifyPT": [
+                                            1,
+                                            1
+                                          ]
+                                        }
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "kind": "triggered",
+                                  "when": {
+                                    "event": "zoneChange",
+                                    "object": "self",
+                                    "from": "battlefield",
+                                    "to": "graveyard"
+                                  },
+                                  "effect": [
+                                    {
+                                      "loseLife": {
+                                        "amount": 1,
+                                        "players": "opponents"
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            "attachTo": "$back"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "duration": "endOfTurn"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

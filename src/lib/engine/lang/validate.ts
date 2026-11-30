@@ -48,6 +48,8 @@ const EVENTS = [
   "putCounters",
   "lifeChange",
   "mill", // engine 0.27.0 (701.17a): replacement effects only ("if an opponent would mill one or more cards")
+  "copySpell", // engine 0.29.0 (707.10): replacement effects only ("if you would copy a spell one or more times")
+  "transforms", // engine 0.29.0 (614.1c): replacement effects only, on the face it becomes ("As this creature transforms into ...")
   "damage",
   "tapForMana",
   "searched",
@@ -227,7 +229,7 @@ class Checker {
     for (const k of Object.keys(a)) if (!(k in allowed)) this.err(`${path}.${k}`, `unknown field "${k}" in a ${kind} ability (allowed: ${Object.keys(allowed).join(", ")})`);
     for (const [k, spec] of Object.entries(allowed)) if (spec.required && !(k in a)) this.err(path, `a ${kind} ability needs "${k}"`);
     if (kind === "triggered" && a.when !== undefined) this.eventPattern(`${path}.when`, a.when, scope);
-    if (kind === "triggered" && isObj(a.when) && a.when.event === "mill") this.err(`${path}.when.event`, '"mill" is a replacement event only (no trigger watches it yet)');
+    if (kind === "triggered" && isObj(a.when) && (a.when.event === "mill" || a.when.event === "copySpell" || a.when.event === "transforms")) this.err(`${path}.when.event`, `"${a.when.event}" is a replacement event only (no trigger watches it yet)`);
     if (kind === "replacement" && a.replaces !== undefined) this.eventPattern(`${path}.replaces`, a.replaces, scope);
     if (a.targets !== undefined) this.targets(`${path}.targets`, a.targets, scope);
     if (a.cost !== undefined) this.cost(`${path}.cost`, a.cost, scope);
@@ -399,7 +401,8 @@ class Checker {
       const [k] = Object.keys(e);
       if (k === "continuous") this.continuous(`${p}.continuous`, e[k], scope);
       else if (k === "costReduction" || k === "costIncrease") this.costReduction(`${p}.${k}`, e[k], scope, k);
-      else if (k !== "ruleEffect" && k !== "permission") this.err(p, `"${k}" isn't a static effect (continuous, ruleEffect, permission, costReduction, costIncrease)`);
+      else if (k === "optionalCost") this.optionalCost(`${p}.${k}`, e[k], scope);
+      else if (k !== "ruleEffect" && k !== "permission") this.err(p, `"${k}" isn't a static effect (continuous, ruleEffect, permission, costReduction, costIncrease, optionalCost)`);
       else if (!isObj(e[k])) this.err(`${p}.${k}`, "should be an object");
       else if (k === "ruleEffect") this.ruleEffect(`${p}.${k}`, e[k] as JsonObject, scope);
       else this.permission(`${p}.${k}`, e[k] as JsonObject, scope);
@@ -408,6 +411,12 @@ class Checker {
 
   /** 613.11 rule changes: the restriction fields (restrictions.ts) name objects or players; other fields are the engine's. */
   private ruleEffect(path: string, v: JsonObject, scope: Scope) {
+    // engine 0.29.0 (601.3): a lasting permission from a resolving ability ("Until end of turn, you may cast instant and
+    // sorcery spells from any graveyard", The Great Work)
+    if (v.permission !== undefined) {
+      if (!isObj(v.permission)) this.err(`${path}.permission`, "should be an object");
+      else this.permission(`${path}.permission`, v.permission as JsonObject, scope);
+    }
     for (const k of RULE_OBJECT_KEYS) if (v[k] !== undefined) this.objects(`${path}.${k}`, v[k], scope);
     if (v.blocking !== undefined && v.cantBlock === undefined) this.err(`${path}.blocking`, "blocking goes with cantBlock (\"X can't block Y\")");
     // 508.1c (engine 0.24.0): "can't attack you [or planeswalkers you control]", "can't attack its owner", "can't attack a player it has already attacked this turn"
@@ -513,7 +522,11 @@ class Checker {
 
   /** 601.3, 305.1: { from, what, select, turn, limit, free }: casting or playing cards from somewhere else. */
   private permission(path: string, v: JsonObject, scope: Scope) {
-    for (const k of Object.keys(v)) if (!["from", "castFrom", "what", "select", "turn", "limit", "free", "anyColor", "payLife", "linked"].includes(k)) this.err(`${path}.${k}`, `unknown field "${k}" in a permission (allowed: from, what, select, turn, limit, free, anyColor, payLife, linked)`);
+    for (const k of Object.keys(v)) if (!["from", "castFrom", "what", "select", "turn", "limit", "free", "anyColor", "payLife", "linked", "additional", "anyOwner", "exileAfter"].includes(k)) this.err(`${path}.${k}`, `unknown field "${k}" in a permission (allowed: from, what, select, turn, limit, free, anyColor, payLife, linked, additional, anyOwner, exileAfter)`);
+    // engine 0.29.0: anyOwner ("from any graveyard"), exileAfter ("If a spell cast this way would be put into a graveyard, exile it instead")
+    for (const b of ["anyOwner", "exileAfter"]) if (v[b] !== undefined && v[b] !== true) this.err(`${path}.${b}`, `${b} is true`);
+    // engine 0.29.0 (601.2b, 118.8): "by sacrificing a land in addition to paying its other costs" (Exploration Broodship)
+    if (v.additional !== undefined) this.cost(`${path}.additional`, v.additional, scope);
     // 118.9 (engine 0.22.0): "pay life equal to its mana value rather than pay its mana cost"; linked: cards exiled with it (607.2a)
     if (v.payLife !== undefined && v.payLife !== true) this.err(`${path}.payLife`, "payLife is true (118.9: a spell cast this way costs life equal to its mana value instead of its mana cost)");
     if (v.payLife !== undefined && v.free !== undefined) this.err(`${path}.payLife`, "payLife and free don't go together");
@@ -555,6 +568,18 @@ class Checker {
     else if (v.amount !== undefined) this.number(`${path}.amount`, v.amount, scope);
     if (v.player !== undefined && !["you", "opponents", "each"].includes(v.player as string)) this.err(`${path}.player`, 'player is "you" (the default), "opponents" or "each"');
     for (const b of ["minOne", "notOnCastersTurn"]) if (v[b] !== undefined && v[b] !== true) this.err(`${path}.${b}`, `${b} is true`);
+  }
+
+  /** 601.2b (engine 0.29.0): "As an additional cost to cast [spells], you may [cost]" offered by a permanent (Defiler of Vigor). */
+  private optionalCost(path: string, v: Json, scope: Scope) {
+    if (!isObj(v)) return this.err(path, "should be { select, cost, colored?, player?, prompt? }");
+    for (const k of Object.keys(v)) if (!["select", "cost", "colored", "player", "prompt"].includes(k)) this.err(`${path}.${k}`, `unknown field "${k}" in optionalCost (allowed: select, cost, colored, player, prompt)`);
+    if (v.select !== undefined) this.selector(`${path}.select`, v.select, scope);
+    if (v.cost === undefined) this.err(`${path}.cost`, "optionalCost needs cost");
+    else this.cost(`${path}.cost`, v.cost, scope);
+    if (v.colored !== undefined && (typeof v.colored !== "string" || !/^(\{[WUBRG]\})+$/.test(v.colored))) this.err(`${path}.colored`, 'colored is colored mana symbols, like "{G}"');
+    if (v.player !== undefined && !["you", "opponents", "each"].includes(v.player as string)) this.err(`${path}.player`, 'player is "you" (the default), "opponents" or "each"');
+    if (v.prompt !== undefined && typeof v.prompt !== "string") this.err(`${path}.prompt`, "prompt is text");
   }
 
   private continuous(path: string, v: Json, scope: Scope) {
@@ -1037,6 +1062,13 @@ class Checker {
         return this.player(`${path}.${k}`, arg, scope);
       case "attackersThisTurn":
         return this.player(`${path}.${k}`, arg, scope);
+      case "damageDealtThisTurn": // 120.1 (engine 0.29.0): { by?, color?, combat? }
+        if (!isObj(arg)) return this.err(`${path}.${k}`, "damageDealtThisTurn is { by?, color?, combat? }");
+        for (const x of Object.keys(arg)) if (!["by", "color", "combat"].includes(x)) this.err(`${path}.${k}.${x}`, `unknown field "${x}" (allowed: by, color, combat)`);
+        if (arg.by !== undefined) this.player(`${path}.${k}.by`, arg.by, scope);
+        if (arg.color !== undefined && !COLORS_WORDS.includes(arg.color as string)) this.err(`${path}.${k}.color`, "color is a color word");
+        if (arg.combat !== undefined && typeof arg.combat !== "boolean") this.err(`${path}.${k}.combat`, "combat is true or false");
+        return;
       case "timesAttacked": // 508.1 (engine 0.24.0): times these were declared as attackers this turn
         return this.objects(`${path}.${k}`, arg, scope);
       case "creaturesDied":
@@ -1052,7 +1084,7 @@ class Checker {
       case "greatestManaValue": // 202.3
         return this.selectorOrObjects(`${path}.${k}`, arg, scope);
       default:
-        this.err(path, `"${k}" isn't a number operation (lifeGained, lifeLost, damageTaken, tokensCreated, attackersThisTurn, timesAttacked, creaturesDied, greatestManaValue, count, devotion, x, power, toughness, manaValue, add, times, minus, min, max, halfUp, halfDown, manaSpent, cardTypes, librarySize, handSize, life, counters, spellsCast, cardsDrawn, castThisTurn, stormCount, commanderColors, distinct, greatest, startingLife, playersInGame, turnsTaken, resolvedThisTurn, castThisGame)`);
+        this.err(path, `"${k}" isn't a number operation (lifeGained, lifeLost, damageTaken, tokensCreated, attackersThisTurn, timesAttacked, creaturesDied, greatestManaValue, count, devotion, x, power, toughness, manaValue, add, times, minus, min, max, halfUp, halfDown, manaSpent, cardTypes, librarySize, handSize, life, counters, spellsCast, cardsDrawn, castThisTurn, stormCount, commanderColors, distinct, greatest, startingLife, playersInGame, turnsTaken, resolvedThisTurn, castThisGame, damageDealtThisTurn)`);
     }
   }
 
@@ -1198,7 +1230,10 @@ class Checker {
         case "wasCastFrom": // engine 0.28.0: a permanent that was cast from that zone
         case "firstCastFrom": // engine 0.27.0: and the first one its controller cast from there this turn
           // engine 0.27.0 (601.2a): a spell cast from that zone ("spells you cast from exile have convoke")
-          this.value(p, x, { kind: "zone" }, scope);
+          // engine 0.29.0: or a list of zones ("from graveyards or from exile")
+          if (Array.isArray(x)) {
+            if (!zoneListOk(x)) this.err(p, `${k} is a zone or a list of zones`);
+          } else this.value(p, x, { kind: "zone" }, scope);
           break;
         case "zone":
           // engine 0.22.0: "anywhere" ("your commander", wherever it is)
@@ -1388,11 +1423,14 @@ class Checker {
           if (arg.all !== true || Object.keys(arg).length !== 1) this.err(`${path}.discard.all`, "discard { all: true } (discard your hand) takes no other fields");
           return;
         }
-        for (const x of Object.keys(arg)) if (!["object", "select", "count"].includes(x)) this.err(`${path}.${k}.${x}`, `unknown field "${x}" (allowed: object, select, count)`);
+        for (const x of Object.keys(arg)) if (!["object", "select", "count", "reduceEach"].includes(x)) this.err(`${path}.${k}.${x}`, `unknown field "${x}" (allowed: object, select, count, reduceEach)`);
+        // engine 0.29.0 (601.2f): reduceEach: "costs {2} less for each card exiled this way"
+        if (arg.reduceEach !== undefined && (!Number.isInteger(arg.reduceEach) || (arg.reduceEach as number) < 1 || arg.select === undefined)) this.err(`${path}.${k}.reduceEach`, "reduceEach is a whole number, 1 or more, on a part with select");
         if (arg.object !== undefined) this.objects(`${path}.${k}.object`, arg.object, scope);
         if (arg.select !== undefined) this.selector(`${path}.${k}.select`, arg.select, scope);
-        // engine 0.27.0: count "any": "you may sacrifice one or more creatures" (Plumb the Forbidden), chosen as it is paid
-        if (arg.count !== undefined && !(arg.count === "any" && k === "sacrifice")) this.number(`${path}.${k}.count`, arg.count, scope);
+        // engine 0.27.0: count "any": "you may sacrifice one or more creatures" (Plumb the Forbidden), chosen as it is paid;
+        // engine 0.29.0: also exile ("exile any number of blue cards from your hand", March of Swirling Mist)
+        if (arg.count !== undefined && !(arg.count === "any" && (k === "sacrifice" || k === "exile"))) this.number(`${path}.${k}.count`, arg.count, scope);
         if (arg.object === undefined && arg.select === undefined) this.err(`${path}.${k}`, `${k} needs object or select`);
         return;
       case "removeCounters":
@@ -1402,7 +1440,9 @@ class Checker {
       case "tapUntapped":
         // 701.26a: "Tap an untapped creature you control"
         if (!isObj(arg) || arg.select === undefined) return this.err(`${path}.tapUntapped`, "tapUntapped is { select, count? }");
-        for (const x of Object.keys(arg)) if (!["select", "count"].includes(x)) this.err(`${path}.tapUntapped.${x}`, `unknown field "${x}" (allowed: select, count)`);
+        // engine 0.29.0: upTo (you may tap up to count of them), reducePower (the cost is that much less, 702.180b)
+        for (const x of Object.keys(arg)) if (!["select", "count", "upTo", "reducePower"].includes(x)) this.err(`${path}.tapUntapped.${x}`, `unknown field "${x}" (allowed: select, count, upTo, reducePower)`);
+        for (const x of ["upTo", "reducePower"]) if (arg[x] !== undefined && arg[x] !== true) this.err(`${path}.tapUntapped.${x}`, `${x} is true`);
         this.selector(`${path}.tapUntapped.select`, arg.select, scope);
         if (arg.count !== undefined && !(Number.isInteger(arg.count) && (arg.count as number) > 0)) this.err(`${path}.tapUntapped.count`, "count is a whole number, 1 or more");
         return;

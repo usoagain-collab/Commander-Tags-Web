@@ -985,6 +985,13 @@ export function numberOf(s: GameState, ctx: EvalCtx, expr: Json | undefined): nu
       const seat = seatOf(s, ctx, arg);
       return seat === null ? 0 : s.turnMemory[key as "lifeGained"]?.[seat] ?? 0;
     }
+    case "damageDealtThisTurn": {
+      // 120.1 (engine 0.29.0): damage dealt this turn by sources a player controlled, of a color, combat or not
+      // ("if red sources you controlled dealt 4 or more noncombat damage this turn")
+      const seat = seatOf(s, ctx, arg.by ?? "you");
+      const color = typeof arg.color === "string" ? (({ white: "W", blue: "U", black: "B", red: "R", green: "G" }) as Record<string, string>)[arg.color] ?? arg.color : undefined;
+      return (s.turnMemory.damageDealt ?? []).filter((d) => d.controller === seat && (color === undefined || d.colors.includes(color)) && (arg.combat === undefined || d.combat === arg.combat)).reduce((n, d) => n + d.amount, 0);
+    }
     case "timesAttacked":
       // 508.1 (engine 0.24.0): how many times this turn it was declared as an attacker ("for the first time each turn")
       return objIds(refsOf(s, ctx, arg)).reduce((n, id) => n + timesAttacked(s, id), 0);

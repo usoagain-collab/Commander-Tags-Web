@@ -1,0 +1,86 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "ddd649f4-dbaf-48ec-8ff7-95581257772d",
+  "name": "Isochron Scepter",
+  "oracleHash": "64c4525b3b0dafa3",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": "self"
+          },
+          "effect": [
+            {
+              "choose": {
+                "select": {
+                  "zone": "hand",
+                  "owner": "you",
+                  "kind": "card",
+                  "type": "instant",
+                  "manaValue": {
+                    "<=": 2
+                  }
+                },
+                "min": 0,
+                "max": 1,
+                "prompt": "Imprint: exile an instant card with mana value 2 or less from your hand (or none)",
+                "as": "pick"
+              }
+            },
+            {
+              "exile": {
+                "objects": "$pick",
+                "as": "imprinted"
+              }
+            },
+            {
+              "link": {
+                "name": "imprint",
+                "objects": "$imprinted"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "activated",
+          "cost": [
+            "{2}",
+            "tap"
+          ],
+          "effect": [
+            {
+              "may": {
+                "prompt": "Copy the exiled card?",
+                "do": [
+                  {
+                    "may": {
+                      "prompt": "Cast the copy without paying its mana cost?",
+                      "do": [
+                        {
+                          "castSpell": {
+                            "objects": {
+                              "select": {
+                                "linked": "imprint",
+                                "zone": "exile"
+                              }
+                            },
+                            "copy": true,
+                            "free": true,
+                            "optional": false
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

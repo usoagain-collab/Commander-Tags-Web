@@ -152,6 +152,7 @@ function affected(s: GameState, p: ProposedEvent): Seat {
     case "mill":
       return p.seat;
     case "tokens":
+    case "copySpell":
       return p.controller;
     case "damage":
       return "p" in p.to ? p.to.p : maybeObj(s, p.to.o) ? holder(p.to.o) : p.source;
@@ -263,6 +264,12 @@ function matchEvent(s: GameState, ctx: EvalCtx, w: Record<string, any>, p: Propo
       // engine 0.27.0 (701.17a): "If an opponent would mill one or more cards" (The Water Crystal)
       if (p.kind !== "mill" || p.amount <= 0 || !playerIs(ctx, p.seat, w.player)) return null;
       return { player: [{ p: p.seat }], amount: p.amount };
+    }
+    case "copySpell": {
+      // engine 0.29.0 (707.10): "If you would copy a spell one or more times" (Twinning Staff)
+      if (p.kind !== "copySpell" || p.count <= 0 || !playerIs(ctx, p.controller, w.controller)) return null;
+      if (w.object !== undefined && !objectIs(s, ctx, p.object, w.object)) return null;
+      return { object: [{ o: p.object }], player: [{ p: p.controller }], amount: p.count };
     }
     case "createTokens": {
       if (p.kind !== "tokens" || !playerIs(ctx, p.controller, w.controller)) return null;

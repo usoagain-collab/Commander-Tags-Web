@@ -124,7 +124,8 @@ export const BLOCKS: BlockDef[] = [
 
   // ---- making
   // attacking: 508.4, "tapped and attacking" (true = what this attacks; or a player or an attacker to follow)
-  block("createToken", "making", "111.2, 701.7", "now", { token: f("token", true), count: f("number"), controller: f("player"), tapped: f("bool"), attacking: f("any"), ...AS }, { shorthand: "token" }),
+  // engine 0.29.0: attachTo: an Aura token created attached to that permanent (303.7; Role tokens)
+  block("createToken", "making", "111.2, 701.7", "now", { token: f("token", true), count: f("number"), controller: f("player"), tapped: f("bool"), attacking: f("any"), attachTo: f("objects"), ...AS }, { shorthand: "token" }),
   // controller: who controls the copy (707.10: "that player may copy this spell", Chain of Vapor); default you
   // except: 707.9 ("except it's legendary / a 4/4 black Zombie / it has haste"); tapped: the token copies enter tapped
   block("copy", "making", "707", "now", { ...OBJ, count: f("number"), controller: f("player"), except: f("any"), tapped: f("bool"), attacking: f("any"), ...AS }),
@@ -273,6 +274,10 @@ export const BLOCKS: BlockDef[] = [
     duration: f("string", false, ["endOfTurn", "untilEndOfYourNextTurn", "untilYourNextTurn", "untilYourNextEndStep", "forever"]),
   }, { core: false }),
   // 608.2g: "you may cast [a spell from among them] [without paying its mana cost]", now, while resolving
+  // engine 0.29.0 (701.65a): "airbend": exile it; its owner may cast it for {2} while it stays exiled (Avatar's Wrath)
+  block("airbend", "cards", "701.65", "now", { objects: f("objects", true), ...AS }, { shorthand: "objects", core: false }),
+  // engine 0.29.0 (702.170): "exile target spell. It becomes plotted" (Aven Interrupter)
+  block("plot", "cards", "702.170", "now", { objects: f("objects", true), ...AS }, { shorthand: "objects", core: false }),
   block("castSpell", "cards", "608.2g, 118.9", "now", {
     objects: f("objects"),
     from: f("zone"),
@@ -283,6 +288,7 @@ export const BLOCKS: BlockDef[] = [
     // engine 0.25.0: cast for a keyword's alternative cost ("miracle")
     via: f("string", false, ["miracle"]),
     lands: f("bool"), // engine 0.23.0 (305.2a): "play" rather than "cast": a land among them is played
+    copy: f("bool"), // engine 0.29.0 (707.12): "cast a copy of it": the card stays, a copy made where it is is cast
     count: f("any"),
     player: f("player"),
     prompt: f("string"),
@@ -446,6 +452,10 @@ export const KEYWORDS: Record<string, KeywordDef> = {
   undying: kw("702.93", "now", "a dies trigger: if it had no +1/+1 counters, return it with a +1/+1 counter (702.93a)"),
   persist: kw("702.79", "now", "a dies trigger: if it had no -1/-1 counters, return it with a -1/-1 counter (702.79a)"),
   // engine 0.26.0
+  // engine 0.29.0: both halves of a split card cast together from your hand, for both costs (702.102)
+  fuse: kw("702.102", "now", "you may cast both halves of this split card from your hand (702.102a)", {}),
+  // engine 0.29.0: cast from your graveyard for this cost, tapping a creature to reduce it, then exiled (702.180a-c)
+  harmonize: kw("702.180", "now", "you may cast this card from your graveyard for its harmonize cost, tapping an untapped creature you control to reduce it by that creature's power; then it is exiled (702.180)", { cost: f("cost", true) }),
   mayhem: kw("702.187", "now", "as long as you discarded this card this turn, you may cast it from your graveyard for its mayhem cost (702.187b)", { cost: f("cost", true) }),
   boast: kw("702.142", "now", "an activated ability: activate only if this creature attacked this turn and only once each turn (702.142a); rule boastTwice lets it twice", { cost: f("cost", true), effect: f("steps", true), targets: f("any") }),
   encore: kw("702.141", "now", "from your graveyard, pay and exile it: for each opponent a hasty token copy that attacks that opponent this turn if able, sacrificed at the next end step; only as a sorcery (702.141a)", { cost: f("cost", true) }),

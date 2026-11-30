@@ -1,0 +1,198 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "70113003-be5e-406a-9aec-cb480468c36d",
+  "name": "Sephiroth, Fabled SOLDIER // Sephiroth, One-Winged Angel",
+  "oracleHash": "d998a9e732b87da1",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "anyOf",
+            "of": [
+              {
+                "event": "enters",
+                "object": "self"
+              },
+              {
+                "event": "attacks",
+                "object": "self"
+              }
+            ]
+          },
+          "effect": [
+            {
+              "may": {
+                "prompt": "Sacrifice another creature to draw a card?",
+                "do": [
+                  {
+                    "sacrifice": {
+                      "select": {
+                        "type": "creature",
+                        "controller": "you",
+                        "other": true
+                      },
+                      "count": 1,
+                      "as": "sac"
+                    }
+                  },
+                  {
+                    "if": {
+                      "exists": {
+                        "is": "$sac",
+                        "lki": true
+                      }
+                    },
+                    "then": [
+                      {
+                        "draw": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "dies",
+            "object": {
+              "type": "creature",
+              "other": true
+            }
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "kind": "player",
+                "player": "opponent"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "loseLife": {
+                "amount": 1,
+                "player": "$t"
+              }
+            },
+            {
+              "gainLife": 1
+            },
+            {
+              "if": {
+                "compare": [
+                  {
+                    "resolvedThisTurn": true
+                  },
+                  "==",
+                  4
+                ]
+              },
+              "then": [
+                {
+                  "transform": "self"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "flying"
+        },
+        {
+          "kind": "replacement",
+          "replaces": {
+            "event": "transforms",
+            "object": "self"
+          },
+          "with": [
+            {
+              "createEmblem": {
+                "abilities": [
+                  {
+                    "kind": "triggered",
+                    "when": {
+                      "event": "dies",
+                      "object": {
+                        "type": "creature"
+                      }
+                    },
+                    "targets": [
+                      {
+                        "id": "t",
+                        "select": {
+                          "kind": "player",
+                          "player": "opponent"
+                        }
+                      }
+                    ],
+                    "effect": [
+                      {
+                        "loseLife": {
+                          "amount": 1,
+                          "player": "$t"
+                        }
+                      },
+                      {
+                        "gainLife": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "attacks",
+            "object": "self"
+          },
+          "effect": [
+            {
+              "may": {
+                "prompt": "Sacrifice any number of other creatures to draw that many cards?",
+                "do": [
+                  {
+                    "sacrifice": {
+                      "select": {
+                        "type": "creature",
+                        "controller": "you",
+                        "other": true
+                      },
+                      "count": {
+                        "min": 0
+                      },
+                      "as": "sac"
+                    }
+                  },
+                  {
+                    "draw": {
+                      "amount": {
+                        "count": {
+                          "is": "$sac",
+                          "lki": true
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
