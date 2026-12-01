@@ -1,0 +1,46 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "24a29be4-5bc2-469b-b2ce-2fb305c3facb",
+  "name": "Emeritus of Ideation // Ancestral Recall",
+  "oracleHash": "ecf6d179cda97ea8",
+  "faces": [
+    {
+      "abilities": [
+        { "kind": "keyword", "keyword": "flying" },
+        { "kind": "keyword", "keyword": "ward", "cost": "{2}" },
+        { "kind": "keyword", "keyword": "entersPrepared" },
+        {
+          "kind": "triggered",
+          "when": { "event": "attacks", "object": "self" },
+          "effect": [
+            {
+              "if": { "compare": [{ "count": { "zone": "graveyard", "owner": "you", "kind": "card" } }, ">=", 8] },
+              "then": [
+                {
+                  "may": {
+                    "prompt": "Exile eight cards from your graveyard?",
+                    "do": [
+                      { "choose": { "select": { "zone": "graveyard", "owner": "you", "kind": "card" }, "count": 8, "prompt": "Choose eight cards in your graveyard to exile", "as": "c" } },
+                      { "exile": { "objects": "$c" } },
+                      { "prepare": "self" }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "abilities": [
+        {
+          "kind": "spell",
+          "targets": [{ "id": "t", "select": { "kind": "player" } }],
+          "effect": [{ "draw": { "amount": 3, "player": "$t" } }]
+        }
+      ]
+    }
+  ],
+  "notes": "With fewer than eight cards in the graveyard you can't exile eight, so the may isn't offered and it doesn't become prepared."
+}

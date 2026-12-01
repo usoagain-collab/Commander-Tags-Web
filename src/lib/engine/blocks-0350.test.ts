@@ -128,7 +128,7 @@ describe("designations", () => {
   });
   run("701.60: a suspected creature has menace and can't block", {
     setup: { seats: [{ hand: ["Test Suspect"], battlefield: ["Hill Giant"] }, { battlefield: ["Grizzly Bears"] }] },
-    do: [{ cast: "Test Suspect" }, { targets: ["Hill Giant"] }, { resolve: true }, { check: [{ keywords: "Hill Giant", has: ["menace"] }] }, toAttack, { passTo: { seat: 1, step: "declareAttackers", decision: "declareAttackers" } }],
+    do: [{ cast: "Test Suspect" }, { targets: ["Grizzly Bears"] }, { resolve: true }, { check: [{ keywords: "Grizzly Bears", has: ["menace"] }] }, toAttack, { attack: { "Hill Giant": "player:1" } }, toBlock, { refused: { block: [["Grizzly Bears", "Hill Giant"]] } }],
     expect: [],
   });
   run("702.171: saddled until end of turn", {

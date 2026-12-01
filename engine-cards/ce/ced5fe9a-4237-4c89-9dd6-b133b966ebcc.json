@@ -1,0 +1,107 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "ced5fe9a-4237-4c89-9dd6-b133b966ebcc",
+  "name": "Kastral, the Windcrested",
+  "oracleHash": "c7be3c6fdf2d85fb",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "flying"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "damage",
+            "combat": true,
+            "source": {
+              "type": "creature",
+              "subtype": "Bird",
+              "controller": "you"
+            },
+            "to": {
+              "kind": "player"
+            },
+            "perPlayer": true,
+            "as": {
+              "count": "n"
+            }
+          },
+          "modes": {
+            "count": 1,
+            "options": [
+              {
+                "text": "You may put a Bird creature card from your hand or graveyard onto the battlefield with a finality counter on it.",
+                "effect": [
+                  {
+                    "may": {
+                      "prompt": "Put a Bird creature card from your hand or graveyard onto the battlefield with a finality counter?",
+                      "do": [
+                        {
+                          "choose": {
+                            "select": {
+                              "kind": "card",
+                              "type": "creature",
+                              "subtype": "Bird",
+                              "owner": "you",
+                              "anyOf": [
+                                {
+                                  "zone": "hand"
+                                },
+                                {
+                                  "zone": "graveyard"
+                                }
+                              ]
+                            },
+                            "count": 1,
+                            "prompt": "Choose a Bird creature card from your hand or graveyard",
+                            "as": "b"
+                          }
+                        },
+                        {
+                          "move": {
+                            "objects": "$b",
+                            "to": "battlefield",
+                            "counters": {
+                              "finality": 1
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "text": "Put a +1/+1 counter on each Bird you control.",
+                "effect": [
+                  {
+                    "addCounters": {
+                      "kind": "+1/+1",
+                      "amount": 1,
+                      "on": {
+                        "select": {
+                          "subtype": "Bird",
+                          "controller": "you"
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "text": "Draw a card.",
+                "effect": [
+                  {
+                    "draw": 1
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

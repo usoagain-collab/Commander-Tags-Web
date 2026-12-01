@@ -141,6 +141,8 @@ export function attackPlayerRequirements(s: GameState, candidates: ObjectId[]): 
 
 /** 509.1b: may `blocker` block `attacker`, as far as rule effects go? ("can't block", "can't be blocked", Champion of Lambholt) */
 export function blockAllowed(s: GameState, blocker: ObjectId, attacker: ObjectId): boolean {
+  // 701.60c (engine 0.35.0): a suspected creature can't block
+  if (maybeObj(s, blocker)?.marks?.includes("suspected")) return false;
   if (!anyRule(s, "cantBlock") && !anyRule(s, "cantAttackOrBlock") && !anyRule(s, "cantBeBlocked")) return true;
   for (const r of rulesInForce(s)) {
     // engine 0.20.0: "can't be blocked except by creatures with haste" (Gingerbrute): exceptBy names the blockers still allowed

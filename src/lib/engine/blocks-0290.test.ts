@@ -177,7 +177,7 @@ describe("601.2b: an optional cost offered by a static ability", () => {
 describe("702.170, 701.65a: plot and airbend", () => {
   run("a plotted spell goes to exile and its owner can cast it free on a later turn as a sorcery", {
     setup: { seats: [{ hand: ["Test Plotter"] }, { hand: ["Hill Giant"], battlefield: ["Mountain", "Mountain", "Mountain", "Mountain"] }], active: 1 },
-    do: [{ cast: "Hill Giant", seat: 1 }, { pass: true }, { cast: "Test Plotter", seat: 0 }, { targets: ["Hill Giant"] }, { resolve: true }, { check: [{ zone: "exile", has: ["Hill Giant"] }] }, { refused: { cast: "Hill Giant", seat: 1 } }, { passTo: { seat: 0, step: "main1" } }, { passTo: { seat: 1, step: "main1" } }, { cast: "Hill Giant", seat: 1 }, { resolve: true }],
+    do: [{ cast: "Hill Giant", seat: 1 }, { pass: true }, { cast: "Test Plotter", seat: 0 }, { targets: ["Hill Giant"] }, { resolve: true }, { check: [{ zone: "exile", has: ["Hill Giant"] }] }, { refused: { cast: "Hill Giant", seat: 1 } }, { passTo: { seat: 0, step: "main1" } }, { passTo: { seat: 1, step: "main1" } }, { cast: "Hill Giant", seat: 1, via: "free" }, { resolve: true }],
     expect: [{ zone: "battlefield", seat: 1, has: ["Hill Giant"] }],
   });
   run("an airbent creature is exiled and its owner may cast it for {2}", {

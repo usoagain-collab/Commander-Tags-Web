@@ -1,0 +1,153 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "aefea339-8a0d-4531-8a62-afaecc88d078",
+  "name": "Scavenger's Talent",
+  "oracleHash": "5d64432e2760f618",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "dies",
+            "object": {
+              "type": "creature",
+              "controller": "you"
+            }
+          },
+          "limit": "oncePerTurn",
+          "effect": [
+            {
+              "createToken": "Food"
+            }
+          ]
+        },
+        {
+          "kind": "keyword",
+          "keyword": "classLevel",
+          "to": 2,
+          "cost": "{1}{B}"
+        },
+        {
+          "kind": "triggered",
+          "level": 2,
+          "when": {
+            "event": "sacrificed",
+            "player": "you",
+            "object": {
+              "kind": "permanent"
+            }
+          },
+          "targets": [
+            {
+              "id": "p",
+              "select": {
+                "kind": "player"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "mill": {
+                "amount": 2,
+                "player": "$p"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "keyword",
+          "keyword": "classLevel",
+          "to": 3,
+          "cost": "{2}{B}"
+        },
+        {
+          "kind": "triggered",
+          "level": 3,
+          "when": {
+            "event": "beginStep",
+            "step": "end",
+            "turnOf": "you"
+          },
+          "effect": [
+            {
+              "if": {
+                "compare": [
+                  {
+                    "count": {
+                      "kind": "permanent",
+                      "controller": "you",
+                      "other": true,
+                      "not": {
+                        "type": "land"
+                      }
+                    }
+                  },
+                  ">=",
+                  3
+                ]
+              },
+              "then": [
+                {
+                  "may": {
+                    "prompt": "Sacrifice three other nonland permanents to return a creature card with a finality counter?",
+                    "do": [
+                      {
+                        "sacrifice": {
+                          "select": {
+                            "kind": "permanent",
+                            "controller": "you",
+                            "other": true,
+                            "not": {
+                              "type": "land"
+                            }
+                          },
+                          "count": 3,
+                          "as": "sac"
+                        }
+                      },
+                      {
+                        "if": {
+                          "compare": [
+                            {
+                              "count": "$sac"
+                            },
+                            ">=",
+                            3
+                          ]
+                        },
+                        "then": [
+                          {
+                            "choose": {
+                              "select": {
+                                "zone": "graveyard",
+                                "owner": "you",
+                                "kind": "card",
+                                "type": "creature"
+                              },
+                              "count": 1,
+                              "prompt": "Choose a creature card to return",
+                              "as": "c"
+                            }
+                          },
+                          {
+                            "returnToBattlefield": {
+                              "objects": "$c",
+                              "counters": {
+                                "finality": 1
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
