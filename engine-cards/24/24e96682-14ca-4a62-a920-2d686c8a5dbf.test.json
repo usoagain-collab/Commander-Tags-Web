@@ -1,0 +1,161 @@
+{
+  "card": "24e96682-14ca-4a62-a920-2d686c8a5dbf",
+  "name": "Winged Sliver",
+  "tests": [
+    {
+      "name": "Winged Sliver: all Slivers have flying, yours and seat 1's Crypt Sliver; Grizzly Bears doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Winged Sliver",
+              "Crypt Sliver",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Crypt Sliver"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Winged Sliver",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "keywords": "Crypt Sliver@0",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "keywords": "Crypt Sliver@1",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Winged Sliver: your flying Crypt Sliver can't be blocked by seat 1's Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Winged Sliver",
+              "Crypt Sliver"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Crypt Sliver": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Grizzly Bears",
+                "Crypt Sliver"
+              ]
+            ]
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Winged Sliver dies (Murder): Crypt Sliver loses flying",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Winged Sliver",
+              "Crypt Sliver",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Winged Sliver"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Crypt Sliver",
+          "lacks": [
+            "flying"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Winged Sliver"
+          ]
+        }
+      ]
+    }
+  ]
+}

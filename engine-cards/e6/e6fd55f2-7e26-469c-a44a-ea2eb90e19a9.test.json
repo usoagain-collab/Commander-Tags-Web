@@ -1,0 +1,221 @@
+{
+  "card": "e6fd55f2-7e26-469c-a44a-ea2eb90e19a9",
+  "name": "Memory Deluge",
+  "tests": [
+    {
+      "name": "Memory Deluge cast for {2}{U}{U}: looks at the top 4 (X = 4 mana spent), Hill Giant and Plains to hand, Forest and Swamp to the bottom",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Memory Deluge"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Hill Giant",
+              "Forest",
+              "Plains",
+              "Swamp",
+              "Mountain",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Memory Deluge"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Forest",
+                "Plains",
+                "Swamp"
+              ],
+              "notChoices": [
+                "Mountain"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant",
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Plains"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 4
+        },
+        {
+          "top": [
+            "Mountain",
+            "Island"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Memory Deluge"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Memory Deluge flashback {5}{U}{U}: X = 7, the seventh card (Ornithopter) can be taken, the eighth (Mountain) can't; then Memory Deluge is exiled",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Memory Deluge"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Hill Giant",
+              "Forest",
+              "Plains",
+              "Swamp",
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Ornithopter",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Memory Deluge",
+          "via": "flashback"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Ornithopter"
+              ],
+              "notChoices": [
+                "Mountain"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant",
+            "Ornithopter"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Ornithopter"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 6
+        },
+        {
+          "top": [
+            "Mountain"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Memory Deluge"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Memory Deluge flashback with only six Islands can't be paid: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Memory Deluge"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Memory Deluge",
+          "via": "flashback"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Memory Deluge"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

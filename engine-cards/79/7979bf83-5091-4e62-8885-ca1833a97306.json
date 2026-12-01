@@ -1,0 +1,104 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "7979bf83-5091-4e62-8885-ca1833a97306",
+  "name": "Choco, Seeker of Paradise",
+  "oracleHash": "7ddca940698c63c3",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "attacks",
+            "object": {
+              "type": "creature",
+              "subtype": "Bird",
+              "controller": "you"
+            },
+            "as": {
+              "count": "n"
+            }
+          },
+          "effect": [
+            {
+              "look": {
+                "top": "$n",
+                "as": "seen"
+              }
+            },
+            {
+              "choose": {
+                "from": "$seen",
+                "count": {
+                  "min": 0,
+                  "max": 1
+                },
+                "prompt": "You may put one of them into your hand",
+                "as": "h"
+              }
+            },
+            {
+              "move": {
+                "objects": "$h",
+                "to": "hand"
+              }
+            },
+            {
+              "choose": {
+                "from": {
+                  "select": {
+                    "is": "$seen",
+                    "zone": "library",
+                    "type": "land"
+                  }
+                },
+                "count": {
+                  "min": 0
+                },
+                "prompt": "Put any number of land cards onto the battlefield tapped",
+                "as": "l"
+              }
+            },
+            {
+              "move": {
+                "objects": "$l",
+                "to": "battlefield",
+                "tapped": true
+              }
+            },
+            {
+              "move": {
+                "objects": {
+                  "select": {
+                    "is": "$seen",
+                    "zone": "library"
+                  }
+                },
+                "to": "graveyard"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "keyword",
+          "keyword": "landfall",
+          "effect": [
+            {
+              "continuous": {
+                "layer": "7c",
+                "affects": "self",
+                "do": {
+                  "modifyPT": [
+                    1,
+                    0
+                  ]
+                },
+                "duration": "endOfTurn"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

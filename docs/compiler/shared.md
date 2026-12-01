@@ -7,7 +7,7 @@ Pieces several card scripts write out by hand. Each is a candidate for one named
 None.
 
 
-## Same token defined in 2+ scripts (4)
+## Same token defined in 2+ scripts (5)
 
 - **Angel** in 2 cards: Angelic Accord, Speaker of the Heavens
   - `{"abilities":[{"keyword":"flying"}],"colors":["white"],"name":"Angel","pt":[4,4],"subtypes":["Angel"],"types":["creature"]}`
@@ -17,11 +17,15 @@ None.
   - `{"abilities":[{"keyword":"flying"}],"colors":["white","black"],"name":"Inkling","pt":[2,1],"subtypes":["Inkling"],"types":["creature"]}`
 - **Spirit** in 2 cards: Kaya the Inexorable, Kaya, Geist Hunter
   - `{"abilities":[{"keyword":"flying","kind":"keyword"}],"colors":["white"],"name":"Spirit","pt":[1,1],"subtypes":["Spirit"],"types":["creature"]}`
+- **Thopter** in 2 cards: Efficient Construction, Whirler Virtuoso
+  - `{"abilities":[{"keyword":"flying"}],"colors":[],"name":"Thopter","pt":[1,1],"subtypes":["Thopter"],"types":["artifact","creature"]}`
 
-## Same ability written in 3+ scripts (69)
+## Same ability written in 3+ scripts (71)
 
-- **{"add":"{C}","cost":"{T}","kind":"mana"}** in 5 cards: Field of the Dead, Muraganda Raceway, Secret Tunnel, Starting Town, Talon Gates of Madara
+- **{"add":"{C}","cost":"{T}","kind":"mana"}** in 6 cards: Field of the Dead, Hanweir Battlements, Muraganda Raceway, Secret Tunnel, Starting Town, Talon Gates of Madara
   - `{"add":"{C}","cost":"{T}","kind":"mana"}`
+- **{"effect":[{"draw":1}],"if":{"compare":[{"x":true},">=",5]},"kind":"triggered","** in 5 cards: Aberrant, Jacked Rabbit, Sporocyst, Tervigon, Tyrant Guard
+  - `{"effect":[{"draw":1}],"if":{"compare":[{"x":true},">=",5]},"kind":"triggered","when":{"event":"enters","object":"self"}}`
 - **{"effect":[{"loseLife":{"amount":1,"players":"opponents"}}],"kind":"triggered","** in 5 cards: Cliffhaven Vampire, Dina, Soul Steeper, Marauding Blight-Priest, South Wind Avatar, Starscape Cleric
   - `{"effect":[{"loseLife":{"amount":1,"players":"opponents"}}],"kind":"triggered","when":{"change":"gain","event":"lifeChange","player":"you"}}`
 - **{"add":{"anyColor":1},"cost":"tap","kind":"mana","spend":{"spells":{"type":"crea** in 4 cards: Abundant Countryside, Ancient Ziggurat, Beastcaller Savant, Herd Heirloom
@@ -30,10 +34,16 @@ None.
   - `{"effect":[{"addReplacement":{"replaces":{"combat":true,"event":"damage"},"with":{"prevent":"all"}}}],"kind":"spell"}`
 - **{"effect":[{"destroy":{"select":{"type":"creature"}}}],"kind":"spell"}** in 4 cards: Day of Judgment, Doomskar, Supreme Verdict, Vanquish the Horde
   - `{"effect":[{"destroy":{"select":{"type":"creature"}}}],"kind":"spell"}`
+- **{"effect":[{"draw":1}],"kind":"triggered","when":{"event":"zoneChange","from":"b** in 4 cards: Audacity, Chromatic Star, Ichor Wellspring, Nutrient Block
+  - `{"effect":[{"draw":1}],"kind":"triggered","when":{"event":"zoneChange","from":"battlefield","object":"self","to":"graveyard"}}`
 - **{"effect":[{"earthbend":{"amount":2,"object":"$t"}}],"kind":"triggered","targets** in 4 cards: Badgermole, Earth Kingdom General, Earthbending Student, Toph, the Blind Bandit
   - `{"effect":[{"earthbend":{"amount":2,"object":"$t"}}],"kind":"triggered","targets":[{"select":{"controller":"you","type":"land"}}],"when":{"event":"enters","object":"self"}}`
+- **{"effect":[{"loseLife":{"amount":"$n","player":"$t"}}],"kind":"triggered","targe** in 4 cards: Defiant Bloodlord, Enduring Tenacity, Sanguine Bond, Vito, Thorn of the Dusk Rose
+  - `{"effect":[{"loseLife":{"amount":"$n","player":"$t"}}],"kind":"triggered","targets":[{"select":{"kind":"player","player":"opponent"}}],"when":{"as":{"amount":"n"},"change":"gain","event":"lifeChange","player":"you"}}`
 - **{"effects":[{"continuous":{"affects":"self","do":{"addTypes":["artifact","creatu** in 4 cards: Entropic Battlecruiser, Exploration Broodship, Hearthhull, the Worldseed, Inspirit, Flagship Vessel
   - `{"effects":[{"continuous":{"affects":"self","do":{"addTypes":["artifact","creature"]}}}],"kind":"static","station":8}`
+- **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 4 cards: Citadel Siege, Frontier Siege, Outpost Siege, Palace Siege
+  - `{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":[{"choose":{"as":"mode","option":["Khans","Dragons"],"prompt":"Choose Khans or Dragons"}}]}`
 - **{"add":"{B}","cost":"{T}","kind":"mana"}** in 3 cards: Spymaster's Vault, Susur Secundi, Void Altar, The Soul Stone
   - `{"add":"{B}","cost":"{T}","kind":"mana"}`
 - **{"add":{"amount":{"count":{"controller":"you","type":"creature"}},"oneOf":["G"]}** in 3 cards: Circle of Dreams Druid, Gaea's Cradle, Growing Rites of Itlimoc // Itlimoc, Cradle of the Sun
@@ -74,8 +84,6 @@ None.
   - `{"effect":[{"dealDamage":{"amount":1,"to":{"select":{"kind":"player","player":"opponent"}}}}],"kind":"triggered","when":{"by":"you","event":"cast","object":{"type":["instant","sorcery"]}}}`
 - **{"effect":[{"draw":1}],"kind":"triggered","when":{"by":"you","event":"cast","obj** in 3 cards: Argothian Enchantress, Enchantress's Presence, Satyr Enchanter
   - `{"effect":[{"draw":1}],"kind":"triggered","when":{"by":"you","event":"cast","object":{"type":"enchantment"}}}`
-- **{"effect":[{"draw":1}],"kind":"triggered","when":{"event":"zoneChange","from":"b** in 3 cards: Audacity, Chromatic Star, Ichor Wellspring
-  - `{"effect":[{"draw":1}],"kind":"triggered","when":{"event":"zoneChange","from":"battlefield","object":"self","to":"graveyard"}}`
 - **{"effect":[{"draw":2},{"createToken":{"count":2,"token":"Treasure"}}],"kind":"sp** in 3 cards: Big Score, Pirate's Pillage, Unexpected Windfall
   - `{"effect":[{"draw":2},{"createToken":{"count":2,"token":"Treasure"}}],"kind":"spell"}`
 - **{"effect":[{"exile":{"objects":"$t","untilLeaves":true}}],"kind":"triggered","ta** in 3 cards: Banishing Light, Chains of Custody, White Auracite
@@ -90,8 +98,6 @@ None.
   - `{"effect":[{"gainLife":1}],"kind":"triggered","when":{"event":"enters","object":{"controller":"you","type":"creature"}}}`
 - **{"effect":[{"look":{"as":"seen","top":2}},{"exile":{"as":"ex","objects":"$seen"}** in 3 cards: Light Up the Stage, Reckless Impulse, Wrenn's Resolve
   - `{"effect":[{"look":{"as":"seen","top":2}},{"exile":{"as":"ex","objects":"$seen"}},{"grantPermission":{"duration":"untilEndOfYourNextTurn","objects":"$ex"}}],"kind":"spell"}`
-- **{"effect":[{"loseLife":{"amount":"$n","player":"$t"}}],"kind":"triggered","targe** in 3 cards: Enduring Tenacity, Sanguine Bond, Vito, Thorn of the Dusk Rose
-  - `{"effect":[{"loseLife":{"amount":"$n","player":"$t"}}],"kind":"triggered","targets":[{"select":{"kind":"player","player":"opponent"}}],"when":{"as":{"amount":"n"},"change":"gain","event":"lifeChange","player":"you"}}`
 - **{"effect":[{"loseLife":{"amount":1,"players":"opponents"}},{"gainLife":{"amount"** in 3 cards: Cauldron of Essence, Grave Venerations, Zulaport Cutthroat
   - `{"effect":[{"loseLife":{"amount":1,"players":"opponents"}},{"gainLife":{"amount":1,"player":"you"}}],"kind":"triggered","when":{"event":"dies","object":{"controller":"you","type":"creature"}}}`
 - **{"effect":[{"loseLife":{"amount":2,"player":"$p"}}],"kind":"triggered","when":{"** in 3 cards: Fell Specter, Liliana's Caress, Raiders' Wake
@@ -102,6 +108,8 @@ None.
   - `{"effect":[{"move":{"object":"self","to":"hand"}}],"kind":"triggered","when":{"event":"zoneChange","from":"battlefield","object":"self","to":"graveyard"}}`
 - **{"effect":[{"returnToBattlefield":{"object":{"follow":"$o","to":"graveyard"},"ta** in 3 cards: Aclazotz, Deepest Betrayal // Temple of the Dead, Ojer Kaslem, Deepest Growth // Temple of Cultivation, Ojer Taq, Deepest Foundation // Temple of Civilization
   - `{"effect":[{"returnToBattlefield":{"object":{"follow":"$o","to":"graveyard"},"tapped":true,"transformed":true,"underControlOf":{"ownerOf":"$o"}}}],"kind":"triggered","when":{"as":{"object":"o"},"event":"dies","object":"self"}}`
+- **{"effect":[{"reveal":{"as":"r","player":"you","top":1}},{"move":{"as":"h","objec** in 3 cards: Dark Confidant, Dark Tutelage, Darkstar Augur
+  - `{"effect":[{"reveal":{"as":"r","player":"you","top":1}},{"move":{"as":"h","objects":"$r","to":"hand"}},{"loseLife":{"amount":{"manaValue":"$h"},"player":"you"}}],"kind":"triggered","when":{"event":"beginStep","step":"upkeep","turnOf":"you"}}`
 - **{"effect":[{"sacrifice":{"select":{"linked":"animated","zone":"battlefield"}}}],** in 3 cards: Animate Dead, Dance of the Dead, Necromancy
   - `{"effect":[{"sacrifice":{"select":{"linked":"animated","zone":"battlefield"}}}],"kind":"triggered","when":{"event":"zoneChange","from":"battlefield","object":"self"}}`
 - **{"effect":[{"search":{"as":"found","select":{"kind":"card"}}},{"shuffle":"you"},** in 3 cards: Cruel Tutor, Imperial Seal, Vampiric Tutor
@@ -146,8 +154,6 @@ None.
   - `{"kind":"replacement","replaces":{"controller":"opponent","event":"enters","object":{"type":"creature"}},"with":{"enterTapped":true}}`
 - **{"kind":"replacement","replaces":{"event":"draw","exceptFirstInDrawStep":true,"p** in 3 cards: Alhammarret's Archive, Bard, King of Dale, Teferi's Ageless Insight
   - `{"kind":"replacement","replaces":{"event":"draw","exceptFirstInDrawStep":true,"player":"you"},"with":{"instead":[{"draw":2}]}}`
-- **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 3 cards: Citadel Siege, Frontier Siege, Outpost Siege
-  - `{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":[{"choose":{"as":"mode","option":["Khans","Dragons"],"prompt":"Choose Khans or Dragons"}}]}`
 - **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 3 cards: Clone, Naga Fleshcrafter, Stunt Double
   - `{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":[{"may":{"do":[{"choose":{"as":"orig","prompt":"Choose a creature to copy","select":{"type":"creature","zone":"battlefield"}}},{"continuous":{"affects":"self","do":{"copyOf":"$orig"}}}],"prompt":"Enter as a copy o`
 - **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 3 cards: Genesis Hydra, Hydroid Krasis, Mikaeus, the Lunarch

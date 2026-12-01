@@ -1,0 +1,177 @@
+{
+  "card": "72074972-418d-4dce-83cf-ce8cf310fc42",
+  "name": "Sidisi, Regent of the Mire",
+  "tests": [
+    {
+      "name": "Sidisi X=2: sacrifice Grizzly Bears (mana value 2) to return Dusk Imp (mana value 3); not Hill Giant, and Sidisi can't be sacrificed",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sidisi, Regent of the Mire",
+              "Grizzly Bears"
+            ],
+            "graveyard": [
+              "Dusk Imp",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sidisi, Regent of the Mire",
+          "ability": 0
+        },
+        {
+          "x": 2
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Dusk Imp"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Dusk Imp"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "notChoices": [
+                "Sidisi, Regent of the Mire"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Dusk Imp",
+            "Sidisi, Regent of the Mire"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Sidisi, Regent of the Mire"
+        }
+      ]
+    },
+    {
+      "name": "Sidisi's {T} ability is refused while it's tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Sidisi, Regent of the Mire",
+                "tapped": true
+              },
+              "Grizzly Bears"
+            ],
+            "graveyard": [
+              "Dusk Imp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Sidisi, Regent of the Mire",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Dusk Imp"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sidisi is sorcery speed: refused while your Quick Thought is on the stack",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Sidisi, Regent of the Mire",
+              "Grizzly Bears",
+              "Island"
+            ],
+            "graveyard": [
+              "Dusk Imp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "refused": {
+            "activate": "Sidisi, Regent of the Mire",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Dusk Imp"
+          ]
+        }
+      ]
+    }
+  ]
+}

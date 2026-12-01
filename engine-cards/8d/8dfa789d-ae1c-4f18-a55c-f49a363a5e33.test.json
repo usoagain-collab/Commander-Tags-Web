@@ -1,0 +1,198 @@
+{
+  "card": "8dfa789d-ae1c-4f18-a55c-f49a363a5e33",
+  "name": "Chandra, Legacy of Fire",
+  "tests": [
+    {
+      "name": "Chandra, Legacy of Fire +1 with Liliana of the Veil out: adds {R}{R}; loyalty 4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chandra, Legacy of Fire",
+              "Liliana of the Veil"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Chandra, Legacy of Fire",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 2
+          }
+        },
+        {
+          "counters": "Chandra, Legacy of Fire",
+          "kind": "loyalty",
+          "is": 4
+        }
+      ]
+    },
+    {
+      "name": "Chandra, Legacy of Fire end step: 2 damage to each opponent with two planeswalkers",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chandra, Legacy of Fire",
+              "Liliana of the Veil"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chandra, Legacy of Fire 0: remove a loyalty counter from herself and Liliana, exile the top 2 (Forest, Grizzly Bears); play Forest and cast Grizzly Bears this turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chandra, Legacy of Fire",
+              "Liliana of the Veil",
+              "Swamp"
+            ],
+            "library": [
+              "Forest",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Chandra, Legacy of Fire",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Chandra, Legacy of Fire",
+            "Liliana of the Veil"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Forest",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "play": "Forest"
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "counters": "Chandra, Legacy of Fire",
+          "kind": "loyalty",
+          "is": 2
+        },
+        {
+          "counters": "Liliana of the Veil",
+          "kind": "loyalty",
+          "is": 2
+        },
+        {
+          "top": [
+            "Island"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chandra, Legacy of Fire 0 removing a counter from nothing exiles nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chandra, Legacy of Fire"
+            ],
+            "library": [
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Chandra, Legacy of Fire",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": []
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 2
+        },
+        {
+          "zone": "exile",
+          "lacks": [
+            "Forest"
+          ]
+        },
+        {
+          "counters": "Chandra, Legacy of Fire",
+          "kind": "loyalty",
+          "is": 3
+        }
+      ]
+    }
+  ]
+}

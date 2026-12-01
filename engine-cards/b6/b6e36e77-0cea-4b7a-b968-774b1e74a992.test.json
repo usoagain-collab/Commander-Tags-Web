@@ -1,0 +1,136 @@
+{
+  "card": "b6e36e77-0cea-4b7a-b968-774b1e74a992",
+  "name": "Phyrexian Soulgorger",
+  "tests": [
+    {
+      "name": "Phyrexian Soulgorger is an 8/8 snow artifact creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Phyrexian Soulgorger"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Phyrexian Soulgorger",
+          "power": 8,
+          "toughness": 8,
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "supertypes": [
+            "Snow"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Phyrexian Soulgorger cumulative upkeep: one age counter, sacrificing Grizzly Bears keeps it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Phyrexian Soulgorger",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "payOrNot"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "upkeep"
+              }
+            },
+            {
+              "counters": "Phyrexian Soulgorger",
+              "kind": "age",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Phyrexian Soulgorger"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Phyrexian Soulgorger cumulative upkeep not paid: Soulgorger is sacrificed, Grizzly Bears stays",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Phyrexian Soulgorger",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "payOrNot"
+          }
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Phyrexian Soulgorger"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

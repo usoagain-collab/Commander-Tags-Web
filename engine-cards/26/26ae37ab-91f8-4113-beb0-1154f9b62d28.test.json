@@ -1,0 +1,208 @@
+{
+  "card": "26ae37ab-91f8-4113-beb0-1154f9b62d28",
+  "name": "Varchild, Betrayer of Kjeldor",
+  "tests": [
+    {
+      "name": "Varchild deals 3 combat damage: the opponent creates three 1/1 red Survivors; their Survivor Reluctant Role Model can't block",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Varchild, Betrayer of Kjeldor"
+            ]
+          },
+          {
+            "battlefield": [
+              "Reluctant Role Model",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Varchild, Betrayer of Kjeldor": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Reluctant Role Model"
+              ]
+            }
+          ]
+        },
+        {
+          "block": []
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Survivor"
+          ],
+          "count": 5
+        },
+        {
+          "chars": "Survivor",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "R"
+          ],
+          "subtypes": [
+            "Survivor"
+          ],
+          "controller": 1
+        }
+      ]
+    },
+    {
+      "name": "Varchild: an opponent's Survivor can't attack me but can attack another opponent",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Varchild, Betrayer of Kjeldor"
+            ]
+          },
+          {
+            "battlefield": [
+              "Reluctant Role Model"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {
+              "Reluctant Role Model": "player:0"
+            }
+          }
+        },
+        {
+          "attack": {
+            "Reluctant Role Model": "player:2"
+          }
+        },
+        {
+          "check": [
+            {
+              "tapped": "Reluctant Role Model"
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Reluctant Role Model"
+        }
+      ]
+    },
+    {
+      "name": "Varchild leaves the battlefield (my Unsummon): I gain control of all Survivors",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Unsummon"
+            ],
+            "battlefield": [
+              "Varchild, Betrayer of Kjeldor",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Reluctant Role Model",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Unsummon"
+        },
+        {
+          "targets": [
+            "Varchild, Betrayer of Kjeldor"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Varchild, Betrayer of Kjeldor"
+          ]
+        },
+        {
+          "chars": "Reluctant Role Model",
+          "controller": 0
+        },
+        {
+          "chars": "Grizzly Bears",
+          "controller": 1
+        }
+      ]
+    }
+  ]
+}

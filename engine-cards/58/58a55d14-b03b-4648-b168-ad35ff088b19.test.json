@@ -1,0 +1,166 @@
+{
+  "card": "58a55d14-b03b-4648-b168-ad35ff088b19",
+  "name": "Siren's Ruse",
+  "tests": [
+    {
+      "name": "Siren's Ruse on a tapped Pirate (Spectral Sailor with a +1/+1 counter): it returns untapped without the counter and Siren's Ruse draws a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Siren's Ruse"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              {
+                "card": "Spectral Sailor",
+                "tapped": true,
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Siren's Ruse"
+        },
+        {
+          "targets": [
+            "Spectral Sailor"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Spectral Sailor"
+          ]
+        },
+        {
+          "tapped": "Spectral Sailor",
+          "is": false
+        },
+        {
+          "counters": "Spectral Sailor",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Siren's Ruse"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Siren's Ruse on a non-Pirate (Grizzly Bears): it returns, no card drawn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Siren's Ruse"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Siren's Ruse"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "Siren's Ruse can only target a creature you control (not seat 1's Hill Giant)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Siren's Ruse"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Siren's Ruse"
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Grizzly Bears"
+          ],
+          "notChoices": [
+            "Hill Giant",
+            "player:0",
+            "player:1"
+          ]
+        }
+      ]
+    }
+  ]
+}

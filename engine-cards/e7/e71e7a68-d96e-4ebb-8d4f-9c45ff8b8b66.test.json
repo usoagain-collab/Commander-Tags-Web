@@ -1,0 +1,182 @@
+{
+  "card": "e71e7a68-d96e-4ebb-8d4f-9c45ff8b8b66",
+  "name": "Neverwinter Hydra",
+  "tests": [
+    {
+      "name": "Neverwinter Hydra with X=2 rolls two d6 and enters with counters (at least 2), with trample and ward",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Neverwinter Hydra"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Neverwinter Hydra"
+        },
+        {
+          "x": 2
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "dieRolled",
+          "times": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Neverwinter Hydra"
+          ]
+        },
+        {
+          "keywords": "Neverwinter Hydra",
+          "has": [
+            "trample",
+            "ward"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Neverwinter Hydra with X=0 rolls no dice and dies as a 0/0",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Neverwinter Hydra"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Neverwinter Hydra"
+        },
+        {
+          "x": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "noEvent": "dieRolled"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Neverwinter Hydra"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Neverwinter Hydra"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Neverwinter Hydra ward {4}: the opponent doesn't pay, Murder is countered",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Neverwinter Hydra",
+                "counters": {
+                  "+1/+1": 3
+                }
+              }
+            ]
+          },
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Murder",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Neverwinter Hydra"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Neverwinter Hydra"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Murder"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

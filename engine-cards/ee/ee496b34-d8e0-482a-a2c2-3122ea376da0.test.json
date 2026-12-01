@@ -1,0 +1,252 @@
+{
+  "card": "ee496b34-d8e0-482a-a2c2-3122ea376da0",
+  "name": "Arcbound Crusher",
+  "tests": [
+    {
+      "name": "Arcbound Crusher modular 1: enters with one +1/+1 counter as a 1/1; its own entering doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Arcbound Crusher"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Arcbound Crusher"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Arcbound Crusher",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Arcbound Crusher",
+          "power": 1,
+          "toughness": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Arcbound Crusher: your Trinket entering gives it a second +1/+1 counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              {
+                "card": "Arcbound Crusher",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Arcbound Crusher",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Arcbound Crusher",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Arcbound Crusher: seat 1's Ornithopter (an artifact) triggers it, seat 1's Grizzly Bears doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Arcbound Crusher",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears",
+              "Ornithopter"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "cast": "Ornithopter"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Arcbound Crusher",
+          "kind": "+1/+1",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "Arcbound Crusher dies with two counters (Murder): modular moves both to Ornithopter, not Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              {
+                "card": "Arcbound Crusher",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Ornithopter",
+              "Grizzly Bears",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Arcbound Crusher"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Ornithopter"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Ornithopter",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Ornithopter",
+          "power": 2,
+          "toughness": 4
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Arcbound Crusher"
+          ]
+        }
+      ]
+    }
+  ]
+}

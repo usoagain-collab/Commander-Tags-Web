@@ -1,0 +1,104 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "8dfa789d-ae1c-4f18-a55c-f49a363a5e33",
+  "name": "Chandra, Legacy of Fire",
+  "oracleHash": "b78adada7ac18e8a",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "end",
+            "turnOf": "you"
+          },
+          "effect": [
+            {
+              "dealDamage": {
+                "amount": {
+                  "count": {
+                    "type": "planeswalker",
+                    "controller": "you"
+                  }
+                },
+                "to": {
+                  "select": {
+                    "kind": "player",
+                    "player": "opponent"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": 1,
+          "effect": [
+            {
+              "addMana": {
+                "mana": {
+                  "oneOf": [
+                    "R"
+                  ],
+                  "amount": {
+                    "count": {
+                      "type": "planeswalker",
+                      "controller": "you"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": 0,
+          "effect": [
+            {
+              "choose": {
+                "select": {
+                  "kind": "permanent",
+                  "controller": "you",
+                  "withCounter": "loyalty"
+                },
+                "count": {
+                  "min": 0
+                },
+                "prompt": "Remove a loyalty counter from each of any number of permanents you control",
+                "as": "rm"
+              }
+            },
+            {
+              "removeCounters": {
+                "kind": "loyalty",
+                "amount": 1,
+                "on": "$rm"
+              }
+            },
+            {
+              "exile": {
+                "objects": {
+                  "topOf": {
+                    "library": "you",
+                    "count": {
+                      "count": "$rm"
+                    }
+                  }
+                },
+                "as": "ex"
+              }
+            },
+            {
+              "grantPermission": {
+                "objects": "$ex"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

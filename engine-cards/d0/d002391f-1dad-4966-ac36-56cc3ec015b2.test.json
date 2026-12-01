@@ -1,0 +1,186 @@
+{
+  "card": "d002391f-1dad-4966-ac36-56cc3ec015b2",
+  "name": "Ominous Cemetery",
+  "tests": [
+    {
+      "name": "Ominous Cemetery taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ominous Cemetery"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Ominous Cemetery"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Ominous Cemetery"
+        }
+      ]
+    },
+    {
+      "name": "Ominous Cemetery {5},{T}, exile it: the opponent's Hill Giant is shuffled into its owner's library",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ominous Cemetery",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "activate": "Ominous Cemetery",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "library",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "librarySize": 11,
+          "seat": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "zone": "exile",
+          "seat": 0,
+          "has": [
+            "Ominous Cemetery"
+          ]
+        },
+        {
+          "event": "shuffle"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ominous Cemetery with only four Islands for {5}: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ominous Cemetery",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ominous Cemetery",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ominous Cemetery"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Ominous Cemetery",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

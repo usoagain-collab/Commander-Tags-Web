@@ -1,0 +1,95 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "26a716b2-a2e2-405b-accd-df572416d8bf",
+  "name": "Rodolf Duskbringer",
+  "oracleHash": "ed070bc794aa0b36",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "flying"
+        },
+        {
+          "kind": "keyword",
+          "keyword": "deathtouch"
+        },
+        {
+          "kind": "keyword",
+          "keyword": "lifelink"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "lifeChange",
+            "change": "gain",
+            "player": "you"
+          },
+          "effect": [
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": "self",
+                "do": {
+                  "gainAbility": [
+                    {
+                      "keyword": "indestructible"
+                    }
+                  ]
+                },
+                "duration": "endOfTurn"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "end",
+            "turnOf": "you"
+          },
+          "effect": [
+            {
+              "unless": {
+                "player": "you",
+                "pay": "{1}{W/B}",
+                "then": [],
+                "as": "paid"
+              }
+            },
+            {
+              "reflexive": {
+                "if": "$paid",
+                "targets": [
+                  {
+                    "id": "t",
+                    "select": {
+                      "zone": "graveyard",
+                      "owner": "you",
+                      "kind": "card",
+                      "type": "creature",
+                      "manaValue": {
+                        "<=": {
+                          "lifeGained": "you"
+                        }
+                      }
+                    }
+                  }
+                ],
+                "effect": [
+                  {
+                    "returnToBattlefield": {
+                      "object": "$t",
+                      "underControlOf": "you"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
