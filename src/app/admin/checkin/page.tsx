@@ -5,8 +5,8 @@ import { isAdmin } from "@/lib/admin/access";
 import { requireAdmin } from "@/lib/admin/require-admin";
 import { monthKey, monthName, SEND_BATCH, summarize, type MonthSummary } from "@/lib/checkin/checkin";
 import { emailReady } from "@/lib/email/send";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { getCurrentUser } from "@/lib/supabase/user";
+import { adminApi } from "@/api/admin";
+import { getCurrentUser } from "@/api/server";
 import { loadAudience } from "@/lib/checkin/audience";
 import { SendPanel } from "./send-panel";
 
@@ -31,12 +31,12 @@ export default async function AdminCheckinPage() {
   let notes: Note[] = [];
   let problem: string | null = null;
   try {
-    const admin = createAdminClient();
+    const admin = adminApi();
     const [audience, sends, answers, recent] = await Promise.all([
       loadAudience(admin, month),
-      admin.from("checkin_sends").select("month").limit(10000),
-      admin.from("checkin_answers").select("month, liked, easy, better").limit(10000),
-      admin.from("checkin_answers").select("month, note, liked, easy, better, updated_at").not("note", "is", null).order("updated_at", { ascending: false }).limit(30),
+      admin.siteAdmin.checkinSends(),
+      admin.siteAdmin.checkinAnswers(),
+      admin.siteAdmin.checkinNotes(30),
     ]);
     if (sends.error || answers.error || recent.error) throw new Error("tables");
     waiting = audience.length;

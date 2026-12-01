@@ -77,7 +77,8 @@ import { roleNameFromLabel } from "@/lib/tags/role-settings";
 import { assignSubgroups, landSubgroup, subgroupCandidates, subgroupTitle } from "@/lib/tags/role-subgroups";
 import { myTagHighlight, tagsOfCard, type MyTag } from "@/lib/tags/my-tags";
 import { useMyTags } from "@/lib/tags/use-my-tags";
-import { createClient } from "@/lib/supabase/client";
+import { browserApi } from "@/api/browser";
+import type { Json } from "@/api/db";
 import { CardPanel, FloatingPreview } from "./card-panel";
 import { CardSearch } from "./card-search";
 import { ActionButton, CardSheet } from "./card-sheet";
@@ -381,7 +382,7 @@ export function DeckEditor({
   const chooseCover = async (oracleId: string | null) => {
     const before = coverId;
     setCoverId(oracleId);
-    const { error } = await createClient().from("decks").update({ cover_oracle_id: oracleId }).eq("id", deck.id);
+    const { error } = await browserApi().decks.update(deck.id, { cover_oracle_id: oracleId });
     if (error) {
       setCoverId(before);
       setNotice(`Couldn't change the deck image: ${error.message}`);
@@ -393,7 +394,7 @@ export function DeckEditor({
     const before = manaValues;
     const next = withManaValue(manaValues, oracleId, value, own);
     setManaValues(next);
-    const { error } = await createClient().from("decks").update({ mana_values: next }).eq("id", deck.id);
+    const { error } = await browserApi().decks.update(deck.id, { mana_values: next });
     if (error) {
       setManaValues(before);
       setNotice(`Couldn't change the mana value: ${error.message}`);
@@ -405,7 +406,7 @@ export function DeckEditor({
   const savePlays = async (next: Plays) => {
     const before = plays;
     setPlaysState(next);
-    const { error } = await createClient().from("decks").update({ plays: playsToSave(next) }).eq("id", deck.id);
+    const { error } = await browserApi().decks.update(deck.id, { plays: playsToSave(next) });
     if (error) {
       setPlaysState(before);
       setNotice(`Couldn't save what this deck plays: ${error.message}`);
@@ -415,7 +416,7 @@ export function DeckEditor({
   const flagFlops = useCallback(
     async (ids: string[]) => {
       for (const id of ids) {
-        const { data, error } = await createClient().rpc("flag_card", { p_deck: deck.id, p_oracle: id });
+        const { data, error } = await browserApi().decks.flag(deck.id, id);
         if (error) return setNotice(`Couldn't count a flopped card as a flag: ${error.message}`);
         setFlags((f) => ({ ...f, [id]: typeof data === "number" ? data : (f[id] ?? 0) + 1 }));
       }
@@ -429,7 +430,7 @@ export function DeckEditor({
       delete next[oracleId];
       return next;
     });
-    const { error } = await createClient().rpc("clear_flag", { p_deck: deck.id, p_oracle: oracleId });
+    const { error } = await browserApi().decks.clearFlag(deck.id, oracleId);
     if (error) setNotice(`Couldn't clear the flag: ${error.message}`);
   };
   // Bulk edit (step 3g): select mode, the selected rows (entry keys), and where a Shift-click range starts.
@@ -601,12 +602,7 @@ export function DeckEditor({
       else delete next[key];
       return next;
     });
-    const { error } = await createClient()
-      .from("deck_cards")
-      .update({ printing_split: parts.length ? parts : null })
-      .eq("deck_id", deck.id)
-      .eq("oracle_id", oracleId)
-      .eq("board", board);
+    const { error } = await browserApi().decks.setSplit(deck.id, oracleId, board, parts.length ? (parts as unknown as Json[]) : null);
     if (error) {
       setSplits(before);
       setNotice(`Couldn't save the printings: ${error.message}`);
@@ -1241,10 +1237,10 @@ export function DeckEditor({
 
   const saveDefaults = async () => {
     if (!userId) return "Sign in to save defaults.";
-    const supabase = createClient();
+    const api = browserApi();
     // Tutors stays out: each deck follows its own bracket for it.
     const targets = withoutBracketTargets(roleSettings.targets);
-    const { error } = await supabase.from("profiles").update({ default_role_targets: targets, custom_roles: roleSettings.custom }).eq("id", userId);
+    const { error } = await api.profiles.update(userId, { default_role_targets: targets, custom_roles: roleSettings.custom });
     if (error) return `Couldn't save: ${error.message}`;
     setDefaults({ targets, custom: roleSettings.custom });
     return "Saved. New decks will start with these targets.";

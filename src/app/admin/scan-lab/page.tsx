@@ -4,7 +4,7 @@
 import type { Metadata } from "next";
 import { isAdmin } from "@/lib/admin/access";
 import { requireAdmin } from "@/lib/admin/require-admin";
-import { getCurrentUser } from "@/lib/supabase/user";
+import { getCurrentUser } from "@/api/server";
 import { ModelScanner } from "./model-scanner";
 import { ScanLab } from "./scan-lab";
 

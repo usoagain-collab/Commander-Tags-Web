@@ -21,14 +21,13 @@ import {
   type CollectionPrefs,
   type CollectionSection,
 } from "@/lib/deck/collection-view";
-import { fetchSummaries } from "@/lib/deck/fetch-summaries";
 import { VIEW_LABELS } from "@/lib/deck/grouping";
 import type { CardSummary } from "@/lib/deck/model";
 import { readCardLang } from "@/lib/deck/card-language";
 import { printingIdFromImage } from "@/lib/deck/printing";
 import { useCollection, type OwnedTarget } from "@/lib/deck/use-collection";
 import { useLocalized } from "@/lib/deck/use-localized";
-import { createClient } from "@/lib/supabase/client";
+import { browserApi } from "@/api/browser";
 import { AddCardBox } from "@/components/add-card-box";
 import { CardDropTarget } from "@/components/card-drop-target";
 import { finishFor, infoOf } from "@/lib/deck/collection-targets";
@@ -60,7 +59,7 @@ const placeOf = (items: CollectionItem[]) => {
 };
 
 export function CollectionView({ userId, savedTagView, initialQuery }: { userId: string; savedTagView: Record<string, unknown>; initialQuery: string }) {
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const collection = useCollection(userId);
   const [tagView, updateTagView] = useTagViewPrefs(savedTagView, userId);
   const prefs = readCollectionPrefs(tagView.collection);
@@ -114,13 +113,13 @@ export function CollectionView({ userId, savedTagView, initialQuery }: { userId:
     const missing = ids.filter((id) => !cards[id]);
     if (!missing.length) return;
     let live = true;
-    fetchSummaries(supabase, missing)
+    api.cards.summaries(missing)
       .then((list) => live && setCards((c) => ({ ...c, ...Object.fromEntries(list.map((x) => [x.oracle_id, x])) })))
       .catch((e: Error) => live && setMessage(e.message));
     return () => {
       live = false;
     };
-  }, [ids, cards, supabase]);
+  }, [ids, cards, api]);
 
   const save = async (changes: { target: OwnedTarget; quantity: number }[]) => {
     const failed = await collection.setMany(changes);
@@ -308,7 +307,7 @@ export function CollectionView({ userId, savedTagView, initialQuery }: { userId:
           if (parsed.length === 0) return "Nothing to import: paste a collection export or a list like “4 Lightning Bolt”.";
           if (mode === "replace" && !window.confirm(`Replace your whole collection (${copies} copies) with this import?`)) return null;
           try {
-            const r = await resolveImport(supabase, parsed, setMessage);
+            const r = await resolveImport(api, parsed, setMessage);
             if (mode === "replace") {
               const failed = await collection.clear();
               if (failed) return failed;

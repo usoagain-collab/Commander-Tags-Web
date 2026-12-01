@@ -1,8 +1,8 @@
 // Packages (V3, migration 0057): a saved group of cards, such as a ramp suite, that you add to any deck in one go.
 // Packages belong to you, not a deck, and only you see them. Until the migration runs, loading fails quietly and
 // the Packages panel says the feature isn't switched on yet.
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { useCallback, useEffect, useState } from "react";
+import { browserApi } from "@/api/browser";
 import { entryKey, planBulk, planSetQuantity, type Board, type CardSummary, type Entries, type Plan } from "./model";
 
 export const PACKAGE_NAME_MAX = 60;
@@ -64,17 +64,17 @@ export type Packages = {
 };
 
 export function usePackages(userId: string | null): Packages {
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const [available, setAvailable] = useState<boolean | null>(userId ? null : false);
   const [list, setList] = useState<CardPackage[]>([]);
 
   const load = useCallback(async () => {
-    const { data, error } = await supabase.from("card_packages").select("id, name, card_package_cards(oracle_id, quantity)").order("name");
+    const { data, error } = await api.packages.list();
     if (error) return setAvailable(false);
     type Row = { id: string; name: string; card_package_cards: PackageCard[] };
     setList(((data ?? []) as Row[]).map((p) => ({ id: p.id, name: p.name, cards: p.card_package_cards ?? [] })));
     setAvailable(true);
-  }, [supabase]);
+  }, [api]);
 
   useEffect(() => {
     if (userId) load();
@@ -87,39 +87,34 @@ export function usePackages(userId: string | null): Packages {
       const name = cleanPackageName(raw);
       if (!name) return "A package needs a name.";
       if (!cards.length) return "There are no cards to save.";
-      const { data, error } = await supabase.from("card_packages").insert({ name }).select("id").single();
-      if (error) return taken(error.message, name);
-      const { error: cardsError } = await supabase.from("card_package_cards").insert(cards.map((c) => ({ package_id: data.id, ...c })));
-      if (cardsError) {
-        await supabase.from("card_packages").delete().eq("id", data.id);
-        return cardsError.message;
-      }
+      const { error, cardsFailed } = await api.packages.create(name, cards);
+      if (error) return cardsFailed ? error.message : taken(error.message, name);
       await load();
       return null;
     },
-    [supabase, load],
+    [api, load],
   );
 
   const rename = useCallback(
     async (id: string, raw: string) => {
       const name = cleanPackageName(raw);
       if (!name) return "A package needs a name.";
-      const { error } = await supabase.from("card_packages").update({ name }).eq("id", id);
+      const { error } = await api.packages.rename(id, name);
       if (error) return taken(error.message, name);
       await load();
       return null;
     },
-    [supabase, load],
+    [api, load],
   );
 
   const remove = useCallback(
     async (id: string) => {
-      const { error } = await supabase.from("card_packages").delete().eq("id", id);
+      const { error } = await api.packages.remove(id);
       if (error) return error.message;
       setList((l) => l.filter((p) => p.id !== id));
       return null;
     },
-    [supabase],
+    [api],
   );
 
   return { available, list, create, rename, remove };

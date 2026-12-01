@@ -3,9 +3,8 @@
 // Suggestions (Phase 4a). Asks suggestion_pool() (migration 0012) for candidates, scores them in the browser
 // against the deck's theme tags and under-target roles (src/lib/suggest/score.ts), and shows why each card fits.
 import { priceCard, type PriceSource } from "@/lib/deck/store-prices";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
-import { fetchSummaries } from "@/lib/deck/fetch-summaries";
+import { useEffect, useRef, useState } from "react";
+import { browserApi } from "@/api/browser";
 import { prettyTag } from "@/lib/tags/pretty";
 import type { Board, CardSummary } from "@/lib/deck/model";
 import {
@@ -83,7 +82,7 @@ type Props = {
 
 export function SuggestPanel(props: Props) {
   const { source, identity, deckIds, isInDeck, score, roleNames, hasCommander, onAdd, onPreview } = props;
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const [pool, setPool] = useState<PoolCard[] | null>(null);
   // Overall Suggest only: most-played cards for the roles the deck is short on.
   const [staplePool, setStaplePool] = useState<PoolCard[]>([]);
@@ -153,7 +152,7 @@ export function SuggestPanel(props: Props) {
       }
       const ask = async (slugs: string[], lands: boolean, tail: number) => {
         const call = () =>
-          supabase.rpc("suggestion_pool", { p_slugs: slugs, p_identity: identity, p_exclude: deckIds, p_lands: lands, p_tail: tail, ...(only ? { p_only: only } : {}) });
+          api.suggest.pool({ p_slugs: slugs, p_identity: identity, p_exclude: deckIds, p_lands: lands, p_tail: tail, ...(only ? { p_only: only } : {}) });
         let res = await call();
         // The first call after a quiet spell can hit the database's time limit while it loads the tag tables
         // into memory; the second try runs warm.
@@ -167,7 +166,7 @@ export function SuggestPanel(props: Props) {
         source.landsShort ? ask([], true, 60) : Promise.resolve({ data: [], error: null }),
         // Without migration 0050 this errors, and the row simply doesn't show.
         wordingPhrases.length
-          ? supabase.rpc("wording_pool", { p_phrases: wordingPhrases, p_identity: identity, p_exclude: deckIds, p_lim: 60, ...(only ? { p_only: only } : {}) })
+          ? api.suggest.wordingPool({ p_phrases: wordingPhrases, p_identity: identity, p_exclude: deckIds, p_lim: 60, ...(only ? { p_only: only } : {}) })
           : Promise.resolve({ data: [], error: null }),
       ]);
       if (!live) return;
@@ -188,7 +187,7 @@ export function SuggestPanel(props: Props) {
           ...[...found, ...foundStaples, ...foundLands, ...foundWords].map((c) => c.oracle_id),
         ]),
       ];
-      const c = ids.length ? await supabase.rpc("combos_within", { p_ids: ids }) : { data: [], error: null };
+      const c = ids.length ? await api.combos.within(ids) : { data: [], error: null };
       if (!live) return;
       setCombos(c.error ? [] : ((c.data ?? []) as ComboRow[]));
       if (c.error) setError(`Couldn't check combos, so suggestions may include some: ${c.error.message}`);
@@ -202,7 +201,7 @@ export function SuggestPanel(props: Props) {
     };
     // Re-ask only when what we're suggesting for changes; cards added meanwhile are filtered out below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [requestKey, supabase]);
+  }, [requestKey, api]);
 
   // Angle counts: one wording search per idea in the commander's colors, split into in the deck and not.
   const angles = source.wording?.angles ?? [];
@@ -214,7 +213,7 @@ export function SuggestPanel(props: Props) {
     const inDeck = new Set(deckIds);
     Promise.all(
       angles.map(async (a) => {
-        const { data, error } = await supabase.rpc("cards_with_wording", { p_phrases: a.phrases, p_identity: identity, lim: 2000 });
+        const { data, error } = await api.suggest.withWording(a.phrases, identity, 2000);
         if (error) return null;
         const ids = ((data ?? []) as { oracle_id: string }[]).map((r) => r.oracle_id);
         const have = ids.filter((id) => inDeck.has(id)).length;
@@ -226,15 +225,15 @@ export function SuggestPanel(props: Props) {
     };
     // Counted once per opening, like the pool.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [anglesKey, identity.join(""), supabase]);
+  }, [anglesKey, identity.join(""), api]);
 
   // One idea open: every card for it (up to 60, most phrases then most played), scored like the rest.
   useEffect(() => {
     let live = true;
     setAnglePool(null);
     if (!angle) return;
-    supabase
-      .rpc("wording_pool", { p_phrases: angle.phrases, p_identity: identity, p_exclude: deckIds, p_lim: 60, ...(ownedOn ? { p_only: ownedRef.current ?? [] } : {}) })
+    api.suggest
+      .wordingPool({ p_phrases: angle.phrases, p_identity: identity, p_exclude: deckIds, p_lim: 60, ...(ownedOn ? { p_only: ownedRef.current ?? [] } : {}) })
       .then(({ data, error }) => {
         if (!live) return;
         if (error) setError(`Couldn't load the cards for ${angle.name}: ${error.message}`);
@@ -244,7 +243,7 @@ export function SuggestPanel(props: Props) {
       live = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [angle?.key, ownedOn, supabase]);
+  }, [angle?.key, ownedOn, api]);
 
   const target = props.bracket.target;
   const eligible = pool && combos ? pool.filter((c) => !isInDeck(c.oracle_id) && (!source.roleKey || score.rolesOf(c).includes(source.roleKey))) : [];
@@ -534,19 +533,19 @@ export function SuggestPanel(props: Props) {
 
 /** The cards marked Not for this deck, each with Bring back (opened from the hidden-cards note). */
 function DismissedList({ ids, pool, onRestore }: { ids: string[]; pool: PoolCard[]; onRestore: (id: string) => void }) {
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const [names, setNames] = useState<Record<string, string>>({});
   const known: Record<string, string> = { ...Object.fromEntries(pool.map((c) => [c.oracle_id, c.name])), ...names };
   const missing = ids.filter((id) => !known[id]);
 
   useEffect(() => {
     if (!missing.length) return;
-    fetchSummaries(supabase, missing)
+    api.cards.summaries(missing)
       .then((found) => setNames((n) => ({ ...n, ...Object.fromEntries(found.map((c) => [c.oracle_id, c.name])) })))
       .catch(() => undefined);
     // Look names up once per opening; ids missing from our data just show as "Unknown card".
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [supabase]);
+  }, [api]);
 
   return (
     <ul className="mb-1.5 mt-1 flex flex-wrap gap-2">

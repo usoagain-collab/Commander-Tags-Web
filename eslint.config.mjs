@@ -36,6 +36,30 @@ const eslintConfig = [
     },
   },
   {
+    // Data API layer (refactor M3): src/api/ is the only code that talks to Supabase. Screens and lib code call
+    // its feature modules (browserApi, serverApi, anonApi, adminApi); see src/api/README.md.
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/api/**", "src/middleware.ts", "src/lib/engine/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            { group: ["@supabase/*", "@/api/supabase", "@/api/supabase/*"], message: "Call Supabase through src/api/ (browserApi, serverApi, anonApi or adminApi)." },
+          ],
+        },
+      ],
+      "no-restricted-syntax": [
+        "error",
+        { selector: "CallExpression[callee.property.name='rpc']", message: "Database functions are called from src/api/ only." },
+        {
+          selector: "CallExpression[callee.property.name='from'][arguments.0.type='Literal']:not([callee.object.name=/^(Array|Buffer|Uint8Array)$/])",
+          message: "Tables are read and written from src/api/ only.",
+        },
+      ],
+    },
+  },
+  {
     // Playwright fixtures hand their value on through a callback named "use" by convention; it is not a React hook.
     files: ["e2e/**/*.ts"],
     rules: { "react-hooks/rules-of-hooks": "off", "no-empty-pattern": "off" },

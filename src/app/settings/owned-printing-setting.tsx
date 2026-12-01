@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { browserApi } from "@/api/browser";
 
 const OPTIONS: { value: boolean; name: string; about: string }[] = [
   {
@@ -24,11 +24,7 @@ export function OwnedPrintingSetting({ userId, initial }: { userId: string; init
     setOn(next);
     setMessage(null);
     // tag_view holds other choices too, so read the latest copy and change only this one.
-    const supabase = createClient();
-    const { data, error: readError } = await supabase.from("profiles").select("tag_view").eq("id", userId).single();
-    const { error } = readError
-      ? { error: readError }
-      : await supabase.from("profiles").update({ tag_view: { ...(data.tag_view as object | null), ownedPrintings: next } }).eq("id", userId);
+    const { error } = await browserApi().profiles.setTagView(userId, { ownedPrintings: next });
     if (error) {
       setOn(before);
       setMessage(`Couldn't save that: ${error.message}`);

@@ -3,10 +3,9 @@ import { DeckUnavailable } from "@/components/deck-unavailable";
 import { backImageOf, type DeckCard } from "@/lib/playtest/game";
 import { readCardLang, type Localized } from "@/lib/deck/card-language";
 import { printingIdFromImage, printingImage } from "@/lib/deck/printing";
-import { createClient } from "@/lib/supabase/server";
+import { serverApi, getProfileLook } from "@/api/server";
 import { mergeTokens } from "@/lib/deck/token-merge";
 import { loadDeck, UUID } from "../load-deck";
-import { getProfileLook } from "@/lib/supabase/profile";
 import { PlaytestTable } from "./playtest-table";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
@@ -40,10 +39,10 @@ export default async function PlaytestPage({ params }: { params: Promise<{ id: s
   const lang = readCardLang(loaded.profile?.tag_view);
   if (lang !== "en") {
     const ids = [...new Set(cards.map((c) => printingIdFromImage(c.image)).filter((x): x is string => !!x))];
-    const supabase = await createClient();
+    const api = await serverApi();
     const found = new Map<string, Localized>();
     for (let i = 0; i < ids.length; i += 100) {
-      const { data } = await supabase.from("localized_printings").select("printing_id, localized_id, image_v").eq("lang", lang).in("printing_id", ids.slice(i, i + 100));
+      const { data } = await api.cards.localized(lang, ids.slice(i, i + 100));
       for (const r of data ?? []) if (r.localized_id) found.set(r.printing_id, { localized_id: r.localized_id, image_v: r.image_v });
     }
     for (const c of cards) {

@@ -2,13 +2,14 @@
 
 // Your default printing of each card. Saved straight away rather than through Ctrl+Z: it reaches every deck of
 // yours, so it doesn't belong in one deck's undo history.
-import { useCallback, useMemo, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { useCallback, useState } from "react";
+import { browserApi } from "@/api/browser";
+import type { Json } from "@/api/db";
 import type { PreferredPrintings } from "./model";
 import type { ChosenPrinting } from "./printing";
 
 export function usePreferredPrintings(initial: PreferredPrintings) {
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const [preferred, setPreferred] = useState(initial);
 
   /** Sets a card's default, or (null) clears it. Returns a problem to show, or null. */
@@ -24,11 +25,9 @@ export function usePreferredPrintings(initial: PreferredPrintings) {
         const info: Partial<ChosenPrinting> = { ...printing };
         delete info.id;
         delete info.foil;
-        ({ error: failed } = await supabase
-          .from("preferred_printings")
-          .upsert({ oracle_id: oracleId, printing_id: printing.id, printing_info: info, updated_at: new Date().toISOString() }));
+        ({ error: failed } = await api.cards.setPreferredPrinting(oracleId, { id: printing.id, info: info as NonNullable<Json> }));
       } else {
-        ({ error: failed } = await supabase.from("preferred_printings").delete().eq("oracle_id", oracleId));
+        ({ error: failed } = await api.cards.setPreferredPrinting(oracleId, null));
       }
       if (failed) {
         setPreferred(before);
@@ -36,7 +35,7 @@ export function usePreferredPrintings(initial: PreferredPrintings) {
       }
       return null;
     },
-    [preferred, supabase],
+    [preferred, api],
   );
 
   return { preferred, setDefault };

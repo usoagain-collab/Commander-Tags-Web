@@ -282,17 +282,35 @@ export function DeckView(props: Props) {
   );
 }
 
+/** Cards in these items that the active highlight (a role or tag) picks out. */
+export function matchCount(items: DeckItem[]) {
+  return items.reduce((n, it) => n + (it.highlighted ? 1 : 0), 0);
+}
+
+/** "N match" next to a heading's count while a highlight is on, so collapsed groups still show where the cards are. */
+function MatchBadge({ n }: { n: number }) {
+  if (n <= 0) return null;
+  return (
+    <span className="rounded-full bg-gold px-2 py-0.5 text-xs font-semibold normal-case tabular-nums tracking-normal text-gold-ink">
+      {n} match
+    </span>
+  );
+}
+
 /** A role's own heading above its subgroups; collapsing it hides all of them. */
 function ParentHeading({
   parent,
+  sections,
   collapsed,
   onToggle,
 }: {
   parent: NonNullable<ViewSection["parent"]>;
+  sections: ViewSection[];
   collapsed: Set<string>;
   onToggle: (k: string) => void;
 }) {
   const isOpen = !collapsed.has(parent.key);
+  const matches = sections.reduce((n, s) => n + (s.parent?.key === parent.key ? matchCount(s.items) : 0), 0);
   return (
     <button
       type="button"
@@ -304,6 +322,7 @@ function ParentHeading({
         ›
       </span>
       <span className="display text-lg">{parent.title}</span> <span className="rounded-full bg-foreground/10 px-2 py-0.5 text-xs font-medium tabular-nums">{parent.count}</span>
+      <MatchBadge n={matches} />
     </button>
   );
 }
@@ -337,6 +356,7 @@ function Heading({
       {prefix && <span className="font-normal">{prefix} ›</span>}
       {section.title}
       <span className="rounded-full bg-foreground/10 px-2 py-0.5 text-xs font-medium tabular-nums tracking-normal">{section.count}</span>
+      <MatchBadge n={matchCount(section.items)} />
     </button>
   );
 }
@@ -355,7 +375,10 @@ function StackHeading({ section, collapsed, onToggle }: { section: ViewSection; 
         {section.title}
       </span>
       <span className="flex justify-between text-xs tabular-nums opacity-70">
-        <span>Qty: {section.count}</span>
+        <span className="flex items-center gap-1.5">
+          Qty: {section.count}
+          <MatchBadge n={matchCount(section.items)} />
+        </span>
         <span>${price.toFixed(2)}</span>
       </span>
     </button>

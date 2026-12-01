@@ -1,19 +1,14 @@
 // Public decks read signed out (no cookies), cached per query: shared by /browse and the home page. Tag "browse"
 // lets the My decks Public switch clear it at once; otherwise it refreshes every five minutes.
 import { unstable_cache } from "next/cache";
-import { createClient as createSupabaseClient } from "@supabase/supabase-js";
+import { anonApi } from "@/api/anon";
 import { commandersNamed, loadPublicDecks, type BrowseQuery, type DeckTile } from "./public-decks";
-
-const anon = () =>
-  createSupabaseClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
 
 export const searchPublicDecks = unstable_cache(
   async (query: BrowseQuery) => {
-    const supabase = anon();
-    const ids = query.q ? await commandersNamed(supabase, query.q) : null;
-    return loadPublicDecks(supabase, query, ids);
+    const api = anonApi();
+    const ids = query.q ? await commandersNamed(api, query.q) : null;
+    return loadPublicDecks(api, query, ids);
   },
   ["browse-decks"],
   { revalidate: 300, tags: ["browse"] },

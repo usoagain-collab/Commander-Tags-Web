@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
-import { getCurrentUser } from "@/lib/supabase/user";
+import { Suspense } from "react";
+import { anonApi } from "@/api/anon";
+import { DeletedNotice } from "@/components/deleted-notice";
 import { ArtCredit } from "@/components/art-credit";
 import { GenomeStrip, type GenomeGroup } from "@/components/genome-strip";
 import { roleColor } from "@/lib/tags/pretty";
@@ -57,28 +58,18 @@ const SAMPLE_PICKS = [
   { id: "c450f6b7-bb2a-4b8c-aec7-d27555137b63", name: "Retreat to Coralhelm", role: "Ramp", tags: ["landfall", "untap", "tap down"] },
 ];
 
-export default async function Home({ searchParams }: { searchParams: Promise<{ deleted?: string }> }) {
-  const { deleted } = await searchParams;
-  const [supabase, user] = await Promise.all([createClient(), getCurrentUser()]);
+// Built once and kept five minutes for everyone (refactor M2, Dec 1, 2026): nothing here reads cookies. Signed-in
+// differences are drawn by CSS (.auth-in / .auth-out), the deleted-account note in the browser.
+export const revalidate = 300;
+
+export default async function Home() {
+  const api = anonApi();
   // The two most-played commanders make the fanned cards, so the page changes as the format does.
   // Fresh public decks (Nov 21, 2026) sit right under the hero, so a visitor sees people building here. A failed
   // read only hides the row.
   const [{ data }, { data: picks }, recent] = await Promise.all([
-    supabase
-      .from("card_summaries")
-      .select("oracle_id, name, image_art_crop, artist")
-      .eq("can_be_commander", true)
-      .not("image_art_crop", "is", null)
-      .not("edhrec_rank", "is", null)
-      .order("edhrec_rank")
-      .limit(2),
-    supabase
-      .from("card_summaries")
-      .select("oracle_id, image_normal")
-      .in(
-        "oracle_id",
-        SAMPLE_PICKS.map((p) => p.id),
-      ),
+    api.cards.topCommanders(2),
+    api.cards.images(SAMPLE_PICKS.map((p) => p.id)),
     recentPublicDecks().catch((e): DeckTile[] => {
       console.error("home: public decks failed", e);
       return [];
@@ -86,15 +77,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
   ]);
   const art = (data ?? []) as { oracle_id: string; name: string; image_art_crop: string; artist: string | null }[];
   const pickImage = new Map(((picks ?? []) as { oracle_id: string; image_normal: string | null }[]).map((p) => [p.oracle_id, p.image_normal]));
-  const start = user ? "/decks" : "/try";
 
   return (
     <main>
-      {deleted && (
-        <p role="status" className="border-b border-gold/30 bg-gold/10 px-4 py-3 text-center text-sm">
-          Your account and everything in it have been deleted. Thanks for building with us.
-        </p>
-      )}
+      <Suspense fallback={null}>
+        <DeletedNotice />
+      </Suspense>
 
       <section className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-14 px-6 pb-20 pt-14 sm:pt-20">
         <div className="min-w-0 flex-[1_1_440px]">
@@ -108,14 +96,17 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             {/* Signed out, "Start building" opens the builder straight away (/try); signing in comes when they want to keep it. */}
-            <Link href={start} className="btn btn-gold min-h-14 px-7 text-base">
-              {user ? "Go to my decks" : "Start building, free"}
+            <Link href="/try" className="auth-out btn btn-gold min-h-14 px-7 text-base">
+              Start building, free
+            </Link>
+            <Link href="/decks" className="auth-in btn btn-gold min-h-14 px-7 text-base">
+              Go to my decks
             </Link>
             <Link href="/precons" className="btn min-h-14 px-7 text-base">
               Open a precon
             </Link>
           </div>
-          {!user && <p className="mt-4 text-sm opacity-65">Sign in with Discord, Google or email when you want to keep a deck.</p>}
+          <p className="auth-out mt-4 text-sm opacity-65">Sign in with Discord, Google or email when you want to keep a deck.</p>
         </div>
 
         <div className="relative min-w-0 flex-[1_1_480px] pt-14">

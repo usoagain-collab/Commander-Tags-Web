@@ -2,13 +2,13 @@
 // List-Unsubscribe header. A plain visit (GET, which mail scanners also make) only shows the page with the button.
 import { NextResponse } from "next/server";
 import { checkinSecret, checkLink } from "@/lib/checkin/checkin";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { adminApi } from "@/api/admin";
 
 export async function POST(request: Request) {
   const url = new URL(request.url);
   const who = await checkLink(checkinSecret(), "stop", url.searchParams.get("u"), url.searchParams.get("t"));
   if (!who || !process.env.SUPABASE_SERVICE_ROLE_KEY) return NextResponse.json({ error: "Not allowed." }, { status: 403 });
-  const { error } = await createAdminClient().from("profiles").update({ checkin_emails: false }).eq("id", who);
+  const { error } = await adminApi().checkin.stopEmails(who);
   if (error) return NextResponse.json({ error: "Try again later." }, { status: 500 });
   return NextResponse.json({ ok: true });
 }

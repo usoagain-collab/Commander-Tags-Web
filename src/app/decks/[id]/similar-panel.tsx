@@ -3,8 +3,8 @@
 // Similar decks (V3): public decks with this deck's commander, most cards in common first. Compare opens the
 // two side by side.
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { useEffect, useState } from "react";
+import { browserApi } from "@/api/browser";
 import { loadSimilarCandidates, rankSimilar, type SimilarDeck } from "@/lib/deck/similar";
 import type { CompareRow } from "@/lib/deck/compare";
 import type { CardSummary } from "@/lib/deck/model";
@@ -20,7 +20,7 @@ type Props = {
 };
 
 export function SimilarPanel({ deckId, rows, cards, commanders, onCompare, onClose }: Props) {
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const [found, setFound] = useState<SimilarDeck[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const commanderKey = commanders.map((c) => c.oracle_id).sort().join(",");
@@ -29,7 +29,7 @@ export function SimilarPanel({ deckId, rows, cards, commanders, onCompare, onClo
     if (!commanderKey) return;
     let live = true;
     setFound(null);
-    loadSimilarCandidates(supabase, deckId, commanderKey.split(","))
+    loadSimilarCandidates(api, deckId, commanderKey.split(","))
       .then((candidates) => {
         if (!live) return;
         const isBasic = (id: string) => /\bBasic\b/.test(cards[id]?.type_line ?? "");
@@ -42,7 +42,7 @@ export function SimilarPanel({ deckId, rows, cards, commanders, onCompare, onClo
     };
     // Ranked once when the panel opens: re-reading 60 decks on every edit would be wasteful.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [supabase, deckId, commanderKey]);
+  }, [api, deckId, commanderKey]);
 
   return (
     <Panel title="Similar decks" onClose={onClose}>

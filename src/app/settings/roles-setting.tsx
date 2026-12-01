@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { AddRole } from "@/app/decks/[id]/role-profile";
-import { createClient } from "@/lib/supabase/client";
+import { browserApi } from "@/api/browser";
+import type { Json } from "@/api/db";
 import { DEFAULT_ROLE_TARGETS } from "@/lib/roles";
 import { roleColor } from "@/lib/tags/pretty";
 import { customKey, hiddenRoleKeys, TUTORS_KEY, withoutBracketTargets, withRoleHidden, type CustomRole } from "@/lib/tags/role-settings";
@@ -27,7 +28,7 @@ export function RolesSetting({ userId, initialTargets, initialCustom }: { userId
     setBusy(true);
     setMessage(null);
     const clean = withoutBracketTargets(targets);
-    const { error } = await createClient().from("profiles").update({ default_role_targets: clean, custom_roles: custom }).eq("id", userId);
+    const { error } = await browserApi().profiles.update(userId, { default_role_targets: clean, custom_roles: custom as unknown as NonNullable<Json> });
     setBusy(false);
     if (error) {
       setMessage(`Couldn't save that: ${error.message}`);

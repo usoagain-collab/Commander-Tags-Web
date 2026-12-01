@@ -3,8 +3,9 @@
 // Autosave: every edit (card counts, categories and My tags: one SavePayload) is queued and sent to the database in order, one call per edit.
 // The screen updates immediately (optimistic); if a save fails, the queue stops, keeps the unsaved edits,
 // and shows an error with a Retry button, so nothing is silently lost or applied out of order.
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { browserApi } from "@/api/browser";
+import { sqlNull } from "@/api/db";
 import type { SavePayload } from "./model";
 
 export type SaveStatus = { state: "saved" | "saving" | "error"; error?: string; pending: number };
@@ -12,7 +13,7 @@ export type SaveStatus = { state: "saved" | "saving" | "error"; error?: string; 
 /** `local`: a guest deck (V3 try-before-sign-in), kept in the browser by the editor, so nothing is sent.
  *  `onSaved` runs after each edit reaches the database (co-build tells the others then). */
 export function useAutosave(deckId: string, local = false, onSaved?: () => void) {
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const queue = useRef<SavePayload[]>([]);
   const running = useRef(false);
   const failed = useRef(false);
@@ -28,12 +29,12 @@ export function useAutosave(deckId: string, local = false, onSaved?: () => void)
       setStatus({ state: "saving", pending: queue.current.length });
       const next = queue.current[0];
       const call = (withNotes: boolean) =>
-        supabase.rpc("apply_deck_changes", {
+        api.decks.applyChanges({
           p_deck: deckId,
           p_changes: next.rows,
           p_categories: next.categories,
           p_tag_cards: next.tag_cards,
-          p_snapshot_name: next.snapshot_name ?? null,
+          p_snapshot_name: next.snapshot_name ?? sqlNull,
           p_printings: next.printings,
           // Only Smart Cutter edits carry notes (migration 0034); everything else sends the same call as before.
           ...(withNotes && next.notes ? { p_notes: next.notes } : {}),
@@ -52,7 +53,7 @@ export function useAutosave(deckId: string, local = false, onSaved?: () => void)
     }
     running.current = false;
     setStatus({ state: "saved", pending: 0 });
-  }, [deckId, supabase]);
+  }, [deckId, api]);
 
   const save = useCallback(
     (payload: SavePayload) => {

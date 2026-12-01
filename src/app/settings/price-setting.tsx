@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { PRICE_SOURCES, type PriceSource } from "@/lib/deck/store-prices";
-import { createClient } from "@/lib/supabase/client";
+import { browserApi } from "@/api/browser";
 
 /** Prices from (v2): which store every price on the site follows. Saved in profiles.tag_view.priceSource. */
 export function PriceSetting({ userId, initial }: { userId: string; initial: PriceSource }) {
@@ -16,11 +16,7 @@ export function PriceSetting({ userId, initial }: { userId: string; initial: Pri
     setSource(next);
     setMessage(null);
     // tag_view holds other choices too, so read the latest copy and change only this one.
-    const supabase = createClient();
-    const { data, error: readError } = await supabase.from("profiles").select("tag_view").eq("id", userId).single();
-    const { error } = readError
-      ? { error: readError }
-      : await supabase.from("profiles").update({ tag_view: { ...(data.tag_view as object | null), priceSource: next } }).eq("id", userId);
+    const { error } = await browserApi().profiles.setTagView(userId, { priceSource: next });
     if (error) {
       setSource(before);
       setMessage(`Couldn't save that: ${error.message}`);

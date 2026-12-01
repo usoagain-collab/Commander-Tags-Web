@@ -7,7 +7,7 @@
 // the laptop (scripts/pull-scan-captures.mjs). Logic in src/lib/scan/model/.
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { browserApi } from "@/api/browser";
 import { printingAt, printingImage, printingsOfArt, type CatalogPrinting } from "@/lib/scan/model/catalog";
 import { DECIDE, judge, type Look, type Verdict } from "@/lib/scan/model/decide";
 import { loadScanner, scannerBase, SCANNER_VERSION, type Scanner } from "@/lib/scan/model/runtime";
@@ -607,7 +607,7 @@ async function uploadCapture(shots: Shot[], meta: CaptureMeta): Promise<boolean>
   const res = await fetch("/api/scan-captures", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ frames: shots.length }) });
   const body = (await res.json().catch(() => ({}))) as { uploads?: { name: string; path: string; token: string }[]; error?: string };
   if (!res.ok || !body.uploads) throw new Error(body.error ?? `HTTP ${res.status}`);
-  const storage = createClient().storage.from("scan-captures");
+  const { storage } = browserApi();
   const c = document.createElement("canvas");
   const frames: CaptureMeta["frames"] = [];
   for (let i = 0; i < shots.length; i++) {
@@ -618,14 +618,12 @@ async function uploadCapture(shots: Shot[], meta: CaptureMeta): Promise<boolean>
     const blob = await new Promise<Blob | null>((r) => c.toBlob(r, "image/jpeg", 0.92));
     if (!blob) throw new Error("Couldn't make a JPEG of a frame.");
     const up = body.uploads.find((u) => u.name === `frame-${i}.jpg`)!;
-    const { error } = await storage.uploadToSignedUrl(up.path, up.token, blob, { contentType: "image/jpeg" });
+    const { error } = await storage.uploadCapture(up.path, up.token, blob, "image/jpeg");
     if (error) throw new Error(error.message);
     frames.push({ file: up.name, width: s.w, height: s.h, corners: s.corners, present: s.present });
   }
   const m = body.uploads.find((u) => u.name === "meta.json")!;
-  const { error } = await storage.uploadToSignedUrl(m.path, m.token, new Blob([JSON.stringify({ ...meta, frames }, null, 1)], { type: "application/json" }), {
-    contentType: "application/json",
-  });
+  const { error } = await storage.uploadCapture(m.path, m.token, new Blob([JSON.stringify({ ...meta, frames }, null, 1)], { type: "application/json" }), "application/json");
   if (error) throw new Error(error.message);
   return true;
 }

@@ -4,8 +4,8 @@
 // post comes from this site, then a limit per visitor (hashed IP address) and a site-wide cap per hour, both counted
 // in the feedback table itself (migration 0054).
 import { NextResponse } from "next/server";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { getCurrentUser } from "@/lib/supabase/user";
+import { adminApi } from "@/api/admin";
+import { getCurrentUser } from "@/api/server";
 import { checkFeedback, clientIp, crossSite, FEEDBACK, hashIp } from "@/lib/feedback/validate";
 
 const TRY_EMAIL = "Couldn't send it just now. Email usoagain@gmail.com instead.";
@@ -21,21 +21,12 @@ export async function POST(request: Request) {
 
   const ip = clientIp(request.headers);
   const ipHash = ip ? await hashIp(ip, secret) : null;
-  const admin = createAdminClient();
+  const admin = adminApi();
   const now = Date.now();
 
   const [visitor, site] = await Promise.all([
-    ipHash
-      ? admin
-          .from("feedback")
-          .select("id", { count: "exact", head: true })
-          .eq("ip_hash", ipHash)
-          .gte("created_at", new Date(now - FEEDBACK.visitorWindowMs).toISOString())
-      : Promise.resolve({ count: 0, error: null }),
-    admin
-      .from("feedback")
-      .select("id", { count: "exact", head: true })
-      .gte("created_at", new Date(now - 60 * 60 * 1000).toISOString()),
+    ipHash ? admin.feedback.countSince(new Date(now - FEEDBACK.visitorWindowMs).toISOString(), ipHash) : Promise.resolve({ count: 0, error: null }),
+    admin.feedback.countSince(new Date(now - 60 * 60 * 1000).toISOString(), null),
   ]);
   if (visitor.error || site.error) return NextResponse.json({ error: TRY_EMAIL }, { status: 500 });
   if ((visitor.count ?? 0) >= FEEDBACK.perVisitor)
@@ -44,7 +35,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Lots of feedback right now. Try again in a little while." }, { status: 429 });
 
   const user = await getCurrentUser();
-  const { error } = await admin.from("feedback").insert({
+  const { error } = await admin.feedback.send({
     message: check.value.message,
     page: check.value.page,
     email: check.value.email,

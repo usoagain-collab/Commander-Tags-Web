@@ -3,7 +3,7 @@
 // The deck's price over time (v2, Nov 11, 2026): one total per day from the nightly price import
 // (deck_price_history, migration 0053), in the viewer's chosen store, plus today's live total. Plain SVG.
 import { useEffect, useMemo, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { browserApi } from "@/api/browser";
 import { historyLine, priceSourceLabel, type HistoryPoint, type PriceSource } from "@/lib/deck/store-prices";
 
 const usd = (n: number) => `$${n.toFixed(n >= 1000 ? 0 : 2)}`;
@@ -15,11 +15,8 @@ export function PriceHistory({ deckId, source, total }: { deckId: string; source
   const [rows, setRows] = useState<{ day: string; totals: Record<string, number> }[] | null>(null);
   useEffect(() => {
     let live = true;
-    createClient()
-      .from("deck_price_history")
-      .select("day, totals")
-      .eq("deck_id", deckId)
-      .order("day")
+    browserApi()
+      .decks.priceHistory(deckId)
       .then(({ data, error }) => {
         // Before migration 0053 the table doesn't exist; the section then just says the line starts soon.
         if (live) setRows(error ? [] : ((data ?? []) as { day: string; totals: Record<string, number> }[]));

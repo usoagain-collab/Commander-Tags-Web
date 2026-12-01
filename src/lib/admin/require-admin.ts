@@ -2,7 +2,7 @@
 // "page not found", so the page doesn't even show that it exists.
 import "server-only";
 import { notFound } from "next/navigation";
-import { getCurrentUser } from "@/lib/supabase/user";
+import { getCurrentUser } from "@/api/server";
 import { isAdmin } from "./access";
 
 export async function requireAdmin(): Promise<{ id: string }> {

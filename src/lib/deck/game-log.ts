@@ -1,7 +1,7 @@
 // Game log (V3, migration 0058): games recorded for one of your decks. Until the migration runs, loading fails
 // quietly and the Game log panel says it isn't switched on yet.
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { useCallback, useEffect, useState } from "react";
+import { browserApi } from "@/api/browser";
 
 export type GameResult = "win" | "loss" | "draw";
 export type DeckGame = {
@@ -80,20 +80,15 @@ export type GameLog = {
 
 /** Loads and writes the deck's games. `onFlops` hears which cards flopped, to count them as playtest flags. */
 export function useGameLog(deckId: string, owner: boolean, onFlops: (ids: string[]) => void): GameLog {
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const [available, setAvailable] = useState<boolean | null>(owner ? null : false);
   const [games, setGames] = useState<DeckGame[]>([]);
 
   useEffect(() => {
     if (!owner) return;
     let live = true;
-    supabase
-      .from("deck_games")
-      .select("id, played_on, result, pod_size, opponents, note, standouts, flops")
-      .eq("deck_id", deckId)
-      .order("played_on", { ascending: false })
-      .order("created_at", { ascending: false })
-      .limit(500)
+    api.games
+      .list(deckId)
       .then(({ data, error }) => {
         if (!live) return;
         if (error) return setAvailable(false);
@@ -103,28 +98,28 @@ export function useGameLog(deckId: string, owner: boolean, onFlops: (ids: string
     return () => {
       live = false;
     };
-  }, [supabase, deckId, owner]);
+  }, [api, deckId, owner]);
 
   const log = useCallback(
     async (raw: NewGame) => {
       const g = cleanGame(raw, localToday());
-      const { data, error } = await supabase.from("deck_games").insert({ deck_id: deckId, ...g }).select("id").single();
+      const { data, error } = await api.games.add(deckId, g);
       if (error) return `Couldn't save the game: ${error.message}`;
       setGames((list) => [{ id: data.id as string, ...g }, ...list].sort((a, b) => b.played_on.localeCompare(a.played_on)));
       if (g.flops.length) onFlops(g.flops);
       return null;
     },
-    [supabase, deckId, onFlops],
+    [api, deckId, onFlops],
   );
 
   const remove = useCallback(
     async (id: string) => {
-      const { error } = await supabase.from("deck_games").delete().eq("id", id);
+      const { error } = await api.games.remove(id);
       if (error) return `Couldn't delete the game: ${error.message}`;
       setGames((list) => list.filter((g) => g.id !== id));
       return null;
     },
-    [supabase],
+    [api],
   );
 
   return { available, games, log, remove };

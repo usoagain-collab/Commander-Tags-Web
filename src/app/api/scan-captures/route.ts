@@ -4,8 +4,8 @@
 // ml/data so they join the locked test. Admin only; anyone else gets 404, like the admin pages.
 import { NextResponse } from "next/server";
 import { isAdmin } from "@/lib/admin/access";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { getCurrentUser } from "@/lib/supabase/user";
+import { adminApi } from "@/api/admin";
+import { getCurrentUser } from "@/api/server";
 
 const MAX_FRAMES = 8;
 
@@ -21,10 +21,10 @@ export async function POST(request: Request) {
   const id = `${now.toISOString().replace(/[-:]/g, "").replace(/\..*/, "")}-${crypto.randomUUID().slice(0, 8)}`;
   const folder = `${day}/${id}`;
   const names = [...Array.from({ length: n }, (_, i) => `frame-${i}.jpg`), "meta.json"];
-  const storage = createAdminClient().storage.from("scan-captures");
+  const { storage } = adminApi();
   const uploads = [];
   for (const name of names) {
-    const { data, error } = await storage.createSignedUploadUrl(`${folder}/${name}`);
+    const { data, error } = await storage.captureUploadLink(`${folder}/${name}`);
     if (error || !data) return NextResponse.json({ error: `Storage refused the upload: ${error?.message ?? "no link"}.` }, { status: 500 });
     uploads.push({ name, path: data.path, token: data.token });
   }

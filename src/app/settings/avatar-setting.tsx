@@ -1,12 +1,12 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Avatar } from "@/components/avatar";
 import type { CardSummary } from "@/lib/deck/model";
-import { createClient } from "@/lib/supabase/client";
+import { browserApi } from "@/api/browser";
+import { refreshLook } from "@/lib/look/look-client";
 
-const BUCKET = "avatars";
 const SIZE = 256;
 
 /** Cut the middle square out of a photo and shrink it, so uploads stay small and any photo size works. */
@@ -25,7 +25,7 @@ async function squareImage(file: File): Promise<Blob> {
 /** Profile picture: card art from our data, or an uploaded photo. Stored as one address in profiles.avatar_url. */
 export function AvatarSetting({ userId, name, initial }: { userId: string; name: string | null; initial: string | null }) {
   const router = useRouter();
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const fileRef = useRef<HTMLInputElement>(null);
   const [url, setUrl] = useState(initial);
   const [busy, setBusy] = useState(false);
@@ -41,27 +41,29 @@ export function AvatarSetting({ userId, name, initial }: { userId: string; name:
     }
     let current = true;
     const timer = setTimeout(async () => {
-      const { data } = await supabase.rpc("search_cards", { q, lim: 12 });
+      const { data } = await api.cards.search({ q, lim: 12 });
       if (current) setResults(((data ?? []) as CardSummary[]).filter((c) => c.image_art_crop));
     }, 150);
     return () => {
       current = false;
       clearTimeout(timer);
     };
-  }, [text, supabase]);
+  }, [text, api]);
 
   /** Save the new address, then clear out older uploads (keep = the file that is now in use). */
   async function save(next: string | null, keep?: string) {
-    const { error } = await supabase.from("profiles").update({ avatar_url: next }).eq("id", userId);
+    const { error } = await api.profiles.update(userId, { avatar_url: next });
     if (error) {
       setMessage(`Couldn't save that: ${error.message}`);
       return false;
     }
     setUrl(next);
-    setMessage("Saved.");
-    const { data: files } = await supabase.storage.from(BUCKET).list(userId);
+    const { data: files } = await api.storage.avatarFiles(userId);
     const old = (files ?? []).filter((f) => f.name !== keep).map((f) => `${userId}/${f.name}`);
-    if (old.length) await supabase.storage.from(BUCKET).remove(old);
+    if (old.length) await api.storage.removeAvatars(old);
+    // The header reads its look from cookies (src/lib/look/look.ts), so rewrite them now.
+    await refreshLook();
+    setMessage("Saved.");
     router.refresh();
     return true;
   }
@@ -84,13 +86,13 @@ export function AvatarSetting({ userId, name, initial }: { userId: string; name:
     // Browsers without WebP export hand back a PNG instead, so the name follows the real type.
     const fileName = `${crypto.randomUUID()}.${image.type === "image/webp" ? "webp" : "png"}`;
     const path = `${userId}/${fileName}`;
-    const { error } = await supabase.storage.from(BUCKET).upload(path, image, { contentType: image.type });
+    const { error } = await api.storage.uploadAvatar(path, image, image.type);
     if (error) {
       setMessage(`Couldn't upload that: ${error.message}`);
       return;
     }
-    const saved = await save(supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl, fileName);
-    if (!saved) await supabase.storage.from(BUCKET).remove([path]);
+    const saved = await save(api.storage.avatarUrl(path), fileName);
+    if (!saved) await api.storage.removeAvatars([path]);
   }
 
   return (

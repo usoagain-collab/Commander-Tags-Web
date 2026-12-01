@@ -2,7 +2,7 @@
 
 import type { Splits } from "@/lib/deck/splits";
 import { useMemo, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { browserApi } from "@/api/browser";
 import { BOARD_LABELS, BOARDS, type CardSummary, type Change, type Entries, type Printings } from "@/lib/deck/model";
 import { foilFor } from "@/lib/deck/printing";
 import { fetchPrintingsByRef, printingRef } from "@/lib/scryfall/printings";
@@ -46,7 +46,7 @@ type Lookup = {
 };
 
 export function ImportPanel({ entries, printings, deckCards, onApply, onClose }: ImportProps) {
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const deckHasCards = Object.keys(entries).length > 0;
   const [text, setText] = useState("");
   const [mode, setMode] = useState<"add" | "replace">(deckHasCards ? "add" : "replace");
@@ -59,7 +59,7 @@ export function ImportPanel({ entries, printings, deckCards, onApply, onClose }:
     setError(null);
     const { lines, ignored } = parseDeckText(text);
     const names = [...new Set(lines.map((l) => l.name))];
-    const { data, error } = await supabase.rpc("resolve_card_names", { names });
+    const { data, error } = await api.cards.resolveNames(names);
     if (error) {
       setBusy(false);
       setError(`Couldn't look up the cards: ${error.message}`);
@@ -74,7 +74,7 @@ export function ImportPanel({ entries, printings, deckCards, onApply, onClose }:
       named.length ? fetchPrintingsByRef(named).catch(() => null) : Promise.resolve(new Map()),
       Promise.all(
         missing.map(async (n) => {
-          const { data } = await supabase.rpc("fuzzy_card_names", { q: n, lim: 1, p_identity: null, p_any_legality: true, p_commanders_only: false });
+          const { data } = await api.cards.fuzzyNames({ q: n, lim: 1, p_identity: null, p_any_legality: true, p_commanders_only: false });
           const hit = ((data ?? []) as CardSummary[])[0];
           return hit ? ([n.toLowerCase(), hit] as const) : null;
         }),

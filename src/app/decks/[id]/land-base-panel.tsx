@@ -9,7 +9,7 @@ import { ManaSymbol } from "@/components/mana-cost";
 import { BASIC_NAMES, NONBASIC_SHARE, planLandBase, type LandCandidate } from "@/lib/deck/land-base";
 import type { CardSummary } from "@/lib/deck/model";
 import type { Color } from "@/lib/deck/stats";
-import { createClient } from "@/lib/supabase/client";
+import { browserApi } from "@/api/browser";
 import { GlassOverlay } from "./glass-overlay";
 
 /** The same words on the button's hover and at the top of the panel (phones read it here). */
@@ -56,7 +56,7 @@ type Props = {
 
 export function LandBasePanel(props: Props) {
   const { identity, target } = props;
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const [pool, setPool] = useState<LandCandidate[] | null>(null);
   const [basics, setBasics] = useState<Record<string, CardSummary>>({});
   const [error, setError] = useState<string | null>(null);
@@ -74,21 +74,11 @@ export function LandBasePanel(props: Props) {
     let current = true;
     (async () => {
       const [lands, basicRows] = await Promise.all([
-        supabase
-          .from("card_summaries")
-          .select("*")
-          .ilike("type_line", "%Land%")
-          .not("type_line", "ilike", "%Basic%")
-          .containedBy("color_identity", identity)
-          // The stored flag, not the computed commander_status column: filtering on that one timed out (4 s+).
-          .eq("commander_legal", true)
-          .not("edhrec_rank", "is", null)
-          .order("edhrec_rank")
-          .limit(250),
-        supabase.from("card_summaries").select("*").in("name", Object.values(BASIC_NAMES)).ilike("type_line", "Basic%"),
+        api.suggest.landCandidates(identity),
+        api.suggest.basics(Object.values(BASIC_NAMES)),
       ]);
       const rows = ((lands.data ?? []) as CardSummary[]).map((c) => priceCard(c, props.priceSource));
-      const tags = rows.length ? await supabase.rpc("card_tags_for", { oracle_ids: rows.map((c) => c.oracle_id) }) : { data: { o: {} }, error: null };
+      const tags = rows.length ? await api.tags.forCards(rows.map((c) => c.oracle_id)) : { data: { o: {} }, error: null };
       if (!current) return;
       const failed = lands.error ?? basicRows.error ?? tags.error;
       if (failed) {
@@ -104,7 +94,7 @@ export function LandBasePanel(props: Props) {
     };
     // identity is read through idKey so a new array with the same colors doesn't refetch.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [idKey, supabase]);
+  }, [idKey, api]);
 
   const plan = useMemo(
     () =>
