@@ -1,0 +1,101 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "ce8af7dd-49df-4419-9776-4157efc60b0f",
+  "name": "Satya, Aetherflux Genius",
+  "oracleHash": "f0e0056b8fc94e14",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "menace"
+        },
+        {
+          "kind": "keyword",
+          "keyword": "haste"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "attacks",
+            "object": "self"
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "creature",
+                "controller": "you",
+                "other": true,
+                "kind": "nontoken"
+              },
+              "count": {
+                "min": 0,
+                "max": 1
+              }
+            }
+          ],
+          "effect": [
+            {
+              "copy": {
+                "object": "$t",
+                "tapped": true,
+                "attacking": true,
+                "as": "tok"
+              }
+            },
+            {
+              "addCounters": {
+                "kind": "energy",
+                "amount": 2,
+                "on": {
+                  "select": {
+                    "kind": "player",
+                    "player": "you"
+                  }
+                }
+              }
+            },
+            {
+              "delayed": {
+                "when": {
+                  "event": "beginStep",
+                  "step": "end"
+                },
+                "effect": [
+                  {
+                    "if": {
+                      "exists": {
+                        "is": "$tok"
+                      }
+                    },
+                    "then": [
+                      {
+                        "unless": {
+                          "player": "you",
+                          "pay": {
+                            "energy": 1
+                          },
+                          "times": {
+                            "manaValue": "$tok"
+                          },
+                          "then": [
+                            {
+                              "sacrifice": {
+                                "object": "$tok"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,243 @@
+{
+  "card": "57ce5ebd-cfac-4bb9-b010-04d0c285be27",
+  "name": "Clement, the Worrywort",
+  "tests": [
+    {
+      "name": "Clement: your Hill Giant (MV 4) enters, return Grizzly Bears (MV 2) to hand; not Hill Giant itself or seat 1's Savannah Lions",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Clement, the Worrywort",
+              "Grizzly Bears",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Clement, the Worrywort"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Savannah Lions"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Clement, the Worrywort"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Clement (MV 3) entering: Hill Giant (MV 4) isn't lesser; choosing no target (up to one) returns nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Clement, the Worrywort"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Forest",
+              "Island",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Clement, the Worrywort"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Clement, the Worrywort"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant",
+            "Clement, the Worrywort"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Clement is a Frog: {T}: add {U}, but that mana can't cast the instant Quick Thought (rolled back); Clement has vigilance",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Clement, the Worrywort"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Clement, the Worrywort",
+          "ability": 0,
+          "color": "U"
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "U": 1
+              }
+            }
+          ]
+        },
+        {
+          "cast": "Quick Thought"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "keywords": "Clement, the Worrywort",
+          "has": [
+            "vigilance"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Clement gives another Frog (Yargle) {T}: add {G} for a creature spell: Ankle Biter is cast with it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ankle Biter"
+            ],
+            "battlefield": [
+              "Clement, the Worrywort",
+              "Yargle, Glutton of Urborg"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Yargle, Glutton of Urborg",
+          "ability": 0,
+          "color": "G"
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "G": 1
+              }
+            }
+          ]
+        },
+        {
+          "cast": "Ankle Biter"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ankle Biter"
+          ]
+        },
+        {
+          "tapped": "Yargle, Glutton of Urborg"
+        }
+      ]
+    }
+  ]
+}

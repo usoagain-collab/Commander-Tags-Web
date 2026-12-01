@@ -1,0 +1,248 @@
+{
+  "card": "55bc7f55-f73b-40b5-8912-9bf76c129ccc",
+  "name": "Azlask, the Swelling Scourge",
+  "tests": [
+    {
+      "name": "Azlask: your colorless Ornithopter dies (1 experience), then {W}{U}{B}{R}{G} gives your creatures +1/+1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Azlask, the Swelling Scourge",
+              "Ornithopter",
+              "Grizzly Bears",
+              "Mountain",
+              "Plains",
+              "Island",
+              "Swamp",
+              "Mountain",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Azlask, the Swelling Scourge",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Azlask, the Swelling Scourge",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Azlask: an opponent's colorless Ruby Golem dying gives no experience, so the pump is +0/+0",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Azlask, the Swelling Scourge",
+              "Grizzly Bears",
+              "Mountain",
+              "Plains",
+              "Island",
+              "Swamp",
+              "Mountain",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ruby Golem"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "activate": "Azlask, the Swelling Scourge",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Azlask, the Swelling Scourge",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Azlask: the pump gives an Eldrazi Spawn indestructible and annihilator 1, not Azlask itself",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Azlask, the Swelling Scourge",
+              "Awakening Zone",
+              "Plains",
+              "Island",
+              "Swamp",
+              "Mountain",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "yesNo"
+          }
+        },
+        {
+          "yes": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "activate": "Azlask, the Swelling Scourge",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Eldrazi Spawn",
+          "has": [
+            "indestructible",
+            "annihilator"
+          ]
+        },
+        {
+          "keywords": "Azlask, the Swelling Scourge",
+          "lacks": [
+            "indestructible",
+            "annihilator"
+          ]
+        },
+        {
+          "chars": "Eldrazi Spawn",
+          "power": 0,
+          "toughness": 1
+        }
+      ]
+    },
+    {
+      "name": "Azlask's {W}{U}{B}{R}{G} ability with four lands is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Azlask, the Swelling Scourge",
+              "Plains",
+              "Island",
+              "Swamp",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Azlask, the Swelling Scourge",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

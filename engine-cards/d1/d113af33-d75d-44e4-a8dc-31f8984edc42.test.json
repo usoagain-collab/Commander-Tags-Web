@@ -1,0 +1,285 @@
+{
+  "card": "d113af33-d75d-44e4-a8dc-31f8984edc42",
+  "name": "The Balrog, Durin's Bane",
+  "tests": [
+    {
+      "name": "The Balrog costs {2} less after two Treasures were sacrificed this turn: two Treasure mana plus three Mountains cast it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "The Balrog, Durin's Bane"
+            ],
+            "battlefield": [
+              {
+                "card": "Treasure",
+                "token": true
+              },
+              {
+                "card": "Treasure",
+                "token": true
+              },
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Treasure",
+          "color": "B"
+        },
+        {
+          "mana": "Treasure",
+          "color": "R"
+        },
+        {
+          "cast": "The Balrog, Durin's Bane"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "The Balrog, Durin's Bane",
+            "Mountain"
+          ],
+          "lacks": [
+            "Treasure"
+          ],
+          "count": 4
+        },
+        {
+          "tapped": "Mountain"
+        }
+      ]
+    },
+    {
+      "name": "The Balrog with nothing sacrificed this turn: five lands can't pay {5}{B}{R} (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "The Balrog, Durin's Bane"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "The Balrog, Durin's Bane"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "The Balrog, Durin's Bane"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "The Balrog dies: destroy target artifact or creature an opponent controls (Trinket); not seat 1's Plains or your Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "The Balrog, Durin's Bane",
+              "Grizzly Bears",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Trinket",
+              "Plains"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "The Balrog, Durin's Bane"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Trinket"
+              ],
+              "notChoices": [
+                "Plains",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant",
+            "Plains"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Balrog (haste) can't be blocked by Grizzly Bears, only by the legendary Lone Legend",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "The Balrog, Durin's Bane",
+                "sick": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Lone Legend"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "The Balrog, Durin's Bane": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Grizzly Bears",
+                "The Balrog, Durin's Bane"
+              ]
+            ]
+          }
+        },
+        {
+          "block": [
+            [
+              "Lone Legend",
+              "The Balrog, Durin's Bane"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lone Legend"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "The Balrog, Durin's Bane"
+          ]
+        }
+      ]
+    }
+  ]
+}

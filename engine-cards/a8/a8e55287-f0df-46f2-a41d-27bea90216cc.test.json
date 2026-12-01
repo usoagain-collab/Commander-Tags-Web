@@ -1,0 +1,254 @@
+{
+  "card": "a8e55287-f0df-46f2-a41d-27bea90216cc",
+  "name": "Arcade Cabinet",
+  "tests": [
+    {
+      "name": "Arcade Cabinet enters: +1/+1 counter on your Grizzly Bears and seat 1's Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Arcade Cabinet"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Arcade Cabinet"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Arcade Cabinet enters with up to four targets: choosing none puts no counters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Arcade Cabinet"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Arcade Cabinet"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": []
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Arcade Cabinet"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Arcade Cabinet {2}, {T}, sacrifice a token (Ruby Golem token): doubles each kind of counter on Grizzly Bears (+1/+1 2 to 4, oil 1 to 2)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Arcade Cabinet",
+              "Island",
+              "Island",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 2,
+                  "oil": 1
+                }
+              },
+              {
+                "card": "Ruby Golem",
+                "token": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Arcade Cabinet",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 4
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "oil",
+          "is": 2
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 6,
+          "toughness": 6
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "tapped": "Arcade Cabinet"
+        }
+      ]
+    },
+    {
+      "name": "Arcade Cabinet with no token to sacrifice: the ability is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Arcade Cabinet",
+              "Island",
+              "Island",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Ruby Golem"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Arcade Cabinet",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Arcade Cabinet",
+          "is": false
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ruby Golem"
+          ]
+        }
+      ]
+    }
+  ]
+}

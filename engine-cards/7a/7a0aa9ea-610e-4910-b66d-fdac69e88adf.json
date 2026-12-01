@@ -1,0 +1,83 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "7a0aa9ea-610e-4910-b66d-fdac69e88adf",
+  "name": "Industrial Advancement",
+  "oracleHash": "c1d2105e96978c05",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "end",
+            "player": "you"
+          },
+          "effect": [
+            {
+              "may": {
+                "prompt": "Sacrifice a creature?",
+                "do": [
+                  {
+                    "sacrifice": {
+                      "select": {
+                        "type": "creature",
+                        "controller": "you"
+                      },
+                      "as": "s"
+                    }
+                  },
+                  {
+                    "if": "$s",
+                    "then": [
+                      {
+                        "look": {
+                          "top": {
+                            "manaValue": "$s",
+                            "lki": true
+                          },
+                          "as": "seen"
+                        }
+                      },
+                      {
+                        "choose": {
+                          "from": "$seen",
+                          "select": {
+                            "type": "creature"
+                          },
+                          "count": {
+                            "min": 0,
+                            "max": 1
+                          },
+                          "prompt": "You may put a creature card from among them onto the battlefield",
+                          "as": "c"
+                        }
+                      },
+                      {
+                        "move": {
+                          "objects": "$c",
+                          "to": "battlefield"
+                        }
+                      },
+                      {
+                        "putOnBottom": {
+                          "objects": {
+                            "minus": [
+                              "$seen",
+                              "$c"
+                            ]
+                          },
+                          "random": true
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

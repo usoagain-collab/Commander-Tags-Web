@@ -1,0 +1,233 @@
+{
+  "card": "bc2d0702-b140-4b78-8a8f-3a6d19073b59",
+  "name": "Poppet Stitcher // Poppet Factory",
+  "tests": [
+    {
+      "name": "Poppet Stitcher: casting the instant Quick Thought makes a 2/2 black Zombie token with decayed",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Poppet Stitcher",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Zombie"
+          ],
+          "count": 3
+        },
+        {
+          "chars": "Zombie",
+          "power": 2,
+          "toughness": 2,
+          "colors": [
+            "B"
+          ]
+        },
+        {
+          "keywords": "Zombie",
+          "has": [
+            "decayed"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Poppet Stitcher: casting the creature spell Grizzly Bears makes no token",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Poppet Stitcher",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Zombie"
+          ],
+          "count": 4
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Poppet Stitcher with three creature tokens: at your upkeep you may transform; Poppet Factory makes the Ankle Biter tokens 3/3 with no deathtouch",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Poppet Stitcher",
+              {
+                "card": "Ankle Biter",
+                "token": true
+              },
+              {
+                "card": "Ankle Biter",
+                "token": true
+              },
+              {
+                "card": "Ankle Biter",
+                "token": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "yesNo"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "number": 3,
+                "step": "upkeep"
+              }
+            }
+          ]
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "face": "Poppet Stitcher",
+          "is": 1
+        },
+        {
+          "chars": "Poppet Factory",
+          "types": [
+            "Artifact"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "chars": "Ankle Biter",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "keywords": "Ankle Biter",
+          "lacks": [
+            "deathtouch"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Poppet Stitcher with only two creature tokens: no transform at your upkeep",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Poppet Stitcher",
+              {
+                "card": "Ankle Biter",
+                "token": true
+              },
+              {
+                "card": "Ankle Biter",
+                "token": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "face": "Poppet Stitcher",
+          "is": 0
+        },
+        {
+          "turn": {
+            "seat": 0,
+            "number": 3
+          }
+        },
+        {
+          "keywords": "Ankle Biter",
+          "has": [
+            "deathtouch"
+          ]
+        }
+      ]
+    }
+  ]
+}

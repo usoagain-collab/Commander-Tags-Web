@@ -1,0 +1,287 @@
+{
+  "card": "1803850e-9499-4bf7-a4d9-6bf655cbe87d",
+  "name": "Mausoleum Wanderer",
+  "tests": [
+    {
+      "name": "Mausoleum Wanderer gets +1/+1 when another Spirit (Elvish Spirit Guide) enters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Elvish Spirit Guide"
+            ],
+            "battlefield": [
+              "Mausoleum Wanderer",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Elvish Spirit Guide"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Mausoleum Wanderer",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "keywords": "Mausoleum Wanderer",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mausoleum Wanderer: a non-Spirit (Grizzly Bears) entering doesn't pump it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Mausoleum Wanderer",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "chars": "Mausoleum Wanderer",
+          "power": 1,
+          "toughness": 1
+        }
+      ]
+    },
+    {
+      "name": "Mausoleum Wanderer sacrificed: counters Divination unless its controller pays {1}; declined",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mausoleum Wanderer"
+            ]
+          },
+          {
+            "hand": [
+              "Divination"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Divination"
+        },
+        {
+          "pass": true
+        },
+        {
+          "activate": "Mausoleum Wanderer",
+          "ability": 0,
+          "seat": 0
+        },
+        {
+          "targets": [
+            "Divination"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Mausoleum Wanderer"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Divination"
+          ]
+        },
+        {
+          "handSize": 0,
+          "seat": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Mausoleum Wanderer's counter: the controller pays {1} and Divination resolves",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mausoleum Wanderer"
+            ]
+          },
+          {
+            "hand": [
+              "Divination"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Divination"
+        },
+        {
+          "pass": true
+        },
+        {
+          "activate": "Mausoleum Wanderer",
+          "ability": 0,
+          "seat": 0
+        },
+        {
+          "targets": [
+            "Divination"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2,
+          "seat": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Divination"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Mausoleum Wanderer can't target a creature spell: the activation is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mausoleum Wanderer"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "pass": true
+        },
+        {
+          "activate": "Mausoleum Wanderer",
+          "ability": 0,
+          "seat": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mausoleum Wanderer"
+          ]
+        },
+        {
+          "zone": "stack",
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

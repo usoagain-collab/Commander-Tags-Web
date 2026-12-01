@@ -1,0 +1,275 @@
+{
+  "card": "cdfcfd2b-966a-4e03-8ed5-4fa7fab423d0",
+  "name": "Bespoke Battlewagon",
+  "tests": [
+    {
+      "name": "Bespoke Battlewagon: {T} gets two energy; next turn {T}, pay two energy taps seat 1's Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bespoke Battlewagon"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Bespoke Battlewagon",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "activate": "Bespoke Battlewagon",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant"
+        },
+        {
+          "tapped": "Bespoke Battlewagon"
+        }
+      ]
+    },
+    {
+      "name": "Bespoke Battlewagon with no energy: the tap, draw and become-a-creature abilities are refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bespoke Battlewagon"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Bespoke Battlewagon",
+            "ability": 1
+          }
+        },
+        {
+          "refused": {
+            "activate": "Bespoke Battlewagon",
+            "ability": 2
+          }
+        },
+        {
+          "refused": {
+            "activate": "Bespoke Battlewagon",
+            "ability": 3
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Bespoke Battlewagon",
+          "is": false
+        },
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "chars": "Bespoke Battlewagon",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bespoke Battlewagon: four energy (two turns of {T}) makes it a 5/6 artifact creature until end of turn; the energy is spent",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bespoke Battlewagon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Bespoke Battlewagon",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "activate": "Bespoke Battlewagon",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Bespoke Battlewagon",
+              "notTypes": [
+                "Creature"
+              ]
+            }
+          ]
+        },
+        {
+          "activate": "Bespoke Battlewagon",
+          "ability": 3
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Bespoke Battlewagon",
+              "types": [
+                "Artifact",
+                "Creature"
+              ],
+              "power": 5,
+              "toughness": 6
+            }
+          ]
+        },
+        {
+          "refused": {
+            "activate": "Bespoke Battlewagon",
+            "ability": 3
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Bespoke Battlewagon",
+          "types": [
+            "Artifact"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bespoke Battlewagon crew 4 with two Grizzly Bears: a 5/6 artifact creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bespoke Battlewagon",
+              "Grizzly Bears",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Bespoke Battlewagon",
+          "ability": 4
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "crew"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Bespoke Battlewagon",
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "power": 5,
+          "toughness": 6
+        },
+        {
+          "tapped": "Grizzly Bears"
+        }
+      ]
+    }
+  ]
+}

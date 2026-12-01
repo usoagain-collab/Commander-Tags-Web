@@ -1,0 +1,180 @@
+{
+  "card": "8622a2b2-fe07-41bd-bef3-e60731e0d701",
+  "name": "Needle Drop",
+  "tests": [
+    {
+      "name": "Needle Drop after Lightning Bolt hit seat 1: 1 more damage and you draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt",
+              "Needle Drop"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Needle Drop"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Needle Drop",
+            "Lightning Bolt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Needle Drop: only things dealt damage this turn (bolted Big Colossus, not Grizzly Bears or the players)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt",
+              "Needle Drop"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Needle Drop"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Big Colossus"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "player:1",
+                "player:0"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Big Colossus",
+          "is": 4
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Needle Drop with nothing dealt damage this turn: no legal target, the cast rolls back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Needle Drop"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Needle Drop"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Needle Drop"
+          ]
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    }
+  ]
+}

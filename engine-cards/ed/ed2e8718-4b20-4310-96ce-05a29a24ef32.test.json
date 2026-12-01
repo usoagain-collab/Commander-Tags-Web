@@ -1,0 +1,230 @@
+{
+  "card": "ed2e8718-4b20-4310-96ce-05a29a24ef32",
+  "name": "Drafna, Founder of Lat-Nam",
+  "tests": [
+    {
+      "name": "Drafna {1}{U}: return your Trinket to hand; seat 1's Trinket isn't a legal target",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Drafna, Founder of Lat-Nam",
+              "Trinket",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Drafna, Founder of Lat-Nam",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket@0"
+              ],
+              "notChoices": [
+                "Trinket@1",
+                "Drafna, Founder of Lat-Nam"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket@0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Drafna {3},{T}: copy your Ruby Golem spell; the copy becomes a token, two Ruby Golems",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ruby Golem"
+            ],
+            "battlefield": [
+              "Drafna, Founder of Lat-Nam",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ruby Golem"
+        },
+        {
+          "activate": "Drafna, Founder of Lat-Nam",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ruby Golem"
+          ],
+          "count": 9
+        },
+        {
+          "tapped": "Drafna, Founder of Lat-Nam"
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "lacks": [
+            "Ruby Golem"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Drafna's copy ability can't target a creature spell that isn't an artifact (Grizzly Bears): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Drafna, Founder of Lat-Nam",
+              "Island",
+              "Island",
+              "Island",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "activate": "Drafna, Founder of Lat-Nam",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Drafna, Founder of Lat-Nam",
+          "is": false
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Drafna's copy ability is refused while Drafna is tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ruby Golem"
+            ],
+            "battlefield": [
+              {
+                "card": "Drafna, Founder of Lat-Nam",
+                "tapped": true
+              },
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ruby Golem"
+        },
+        {
+          "refused": {
+            "activate": "Drafna, Founder of Lat-Nam",
+            "ability": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        }
+      ]
+    }
+  ]
+}

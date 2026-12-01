@@ -1,0 +1,221 @@
+{
+  "card": "0923ad85-2ea4-4463-8f71-b7d0a162b486",
+  "name": "Mogg Salvage",
+  "tests": [
+    {
+      "name": "Mogg Salvage hard cast for {2}{R}: destroys seat 1's Trinket",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mogg Salvage"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mogg Salvage"
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Mogg Salvage"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mogg Salvage free: seat 1 controls an Island and you control a Mountain; your Mountain stays untapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mogg Salvage"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island",
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mogg Salvage",
+          "via": "free"
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Mogg Salvage free is refused when seat 1 controls no Island",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mogg Salvage"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Swamp",
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "cast": "Mogg Salvage",
+            "via": "free"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Mogg Salvage"
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mogg Salvage targets artifacts only (Ruby Golem and Trinket, not Grizzly Bears or Charm Bauble)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mogg Salvage"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Ruby Golem",
+              "Grizzly Bears",
+              "Charm Bauble"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mogg Salvage"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket",
+                "Ruby Golem"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Charm Bauble"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    }
+  ]
+}

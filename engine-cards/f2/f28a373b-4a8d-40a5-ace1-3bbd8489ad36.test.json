@@ -1,0 +1,219 @@
+{
+  "card": "f28a373b-4a8d-40a5-ace1-3bbd8489ad36",
+  "name": "Don't Make a Sound",
+  "tests": [
+    {
+      "name": "Don't Make a Sound counters Grizzly Bears when seat 0 doesn't pay {2}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "hand": [
+              "Don't Make a Sound"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Don't Make a Sound",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "event": "countered"
+        },
+        {
+          "stack": 0
+        },
+        {
+          "librarySize": 10,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Don't Make a Sound: seat 0 pays {2}, Grizzly Bears resolves, and seat 1 (its caster) surveils 2",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "hand": [
+              "Don't Make a Sound"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Forest",
+              "Mountain",
+              "Plains"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Don't Make a Sound",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "check": [
+            {
+              "decision": "arrange",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "arrange": {
+            "top": [
+              "Mountain"
+            ],
+            "bottom": [
+              "Forest"
+            ]
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Forest",
+            "Don't Make a Sound"
+          ],
+          "count": 2
+        },
+        {
+          "top": [
+            "Mountain",
+            "Plains"
+          ],
+          "seat": 1
+        },
+        {
+          "noEvent": "countered"
+        }
+      ]
+    },
+    {
+      "name": "Don't Make a Sound needs a spell to target: rolled back with only a creature on the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Don't Make a Sound"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Don't Make a Sound",
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Don't Make a Sound"
+          ]
+        }
+      ]
+    }
+  ]
+}

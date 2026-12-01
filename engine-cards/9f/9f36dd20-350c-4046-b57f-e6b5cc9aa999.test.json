@@ -1,0 +1,270 @@
+{
+  "card": "9f36dd20-350c-4046-b57f-e6b5cc9aa999",
+  "name": "Embrace the Unknown",
+  "tests": [
+    {
+      "name": "Embrace the Unknown exiles Grizzly Bears and Forest; you play the Forest and cast the Bears from exile",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Embrace the Unknown"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Forest",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Embrace the Unknown"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Grizzly Bears",
+                "Forest"
+              ],
+              "count": 2
+            }
+          ]
+        },
+        {
+          "play": "Forest"
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Forest"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Embrace the Unknown"
+          ]
+        },
+        {
+          "top": [
+            "Plains"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Embrace the Unknown: the exiled Forest can be played on your next turn, but the Plains not on the turn after",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Embrace the Unknown"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Forest",
+              "Plains",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Embrace the Unknown"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "play": "Forest"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "refused": {
+            "play": "Plains"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Plains"
+          ]
+        },
+        {
+          "turn": {
+            "seat": 0,
+            "number": 5
+          }
+        }
+      ]
+    },
+    {
+      "name": "Embrace the Unknown retrace: cast from the graveyard by discarding Forest; it returns to the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Embrace the Unknown"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Embrace the Unknown",
+          "via": "retrace"
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Embrace the Unknown",
+            "Forest"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "exile",
+          "count": 2
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Embrace the Unknown retrace needs a land card to discard: rolled back with only Hill Giant in hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Embrace the Unknown"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Embrace the Unknown",
+          "via": "retrace"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Embrace the Unknown"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

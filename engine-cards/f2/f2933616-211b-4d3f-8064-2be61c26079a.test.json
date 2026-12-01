@@ -1,0 +1,200 @@
+{
+  "card": "f2933616-211b-4d3f-8064-2be61c26079a",
+  "name": "Mnemonic Wall",
+  "tests": [
+    {
+      "name": "Mnemonic Wall enters: return Quick Thought from your graveyard (not Grizzly Bears or the opponent's Slow Thought)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mnemonic Wall"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Quick Thought",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "graveyard": [
+              "Slow Thought"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mnemonic Wall"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Quick Thought"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Slow Thought"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "lacks": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Slow Thought"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mnemonic Wall: the return may be declined",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mnemonic Wall"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Slow Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mnemonic Wall"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Slow Thought"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Slow Thought"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Mnemonic Wall with no instant or sorcery in your graveyard: no trigger; it has defender and is 0/4",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mnemonic Wall"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mnemonic Wall"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mnemonic Wall"
+          ]
+        },
+        {
+          "chars": "Mnemonic Wall",
+          "power": 0,
+          "toughness": 4
+        },
+        {
+          "keywords": "Mnemonic Wall",
+          "has": [
+            "defender"
+          ]
+        }
+      ]
+    }
+  ]
+}

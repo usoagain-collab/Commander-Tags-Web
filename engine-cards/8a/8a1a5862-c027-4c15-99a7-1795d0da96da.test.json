@@ -1,0 +1,217 @@
+{
+  "card": "8a1a5862-c027-4c15-99a7-1795d0da96da",
+  "name": "Tough Cookie",
+  "tests": [
+    {
+      "name": "Tough Cookie enters: create a Food token",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tough Cookie"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Tough Cookie"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Tough Cookie",
+            "Food"
+          ],
+          "count": 4
+        },
+        {
+          "chars": "Food",
+          "types": [
+            "Artifact"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tough Cookie {2}{G}: your Trinket becomes a 4/4 artifact creature until end of turn (Tough Cookie itself isn't a target)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tough Cookie",
+              "Trinket",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tough Cookie",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket@0"
+              ],
+              "notChoices": [
+                "Tough Cookie",
+                "Trinket@1"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket@0"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Trinket@0",
+              "power": 4,
+              "toughness": 4,
+              "types": [
+                "Artifact",
+                "Creature"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Trinket@0",
+          "types": [
+            "Artifact"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tough Cookie {2}, {T}, sacrifice it: gain 3 life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tough Cookie",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tough Cookie",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            43,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Tough Cookie"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tough Cookie's {2}{G} ability needs three mana: two Forests aren't enough (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tough Cookie",
+              "Trinket",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tough Cookie",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "chars": "Trinket",
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

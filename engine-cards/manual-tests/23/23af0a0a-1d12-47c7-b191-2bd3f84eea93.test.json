@@ -1,0 +1,210 @@
+{
+  "card": "23af0a0a-1d12-47c7-b191-2bd3f84eea93",
+  "name": "The Tenth Doctor",
+  "tests": [
+    {
+      "name": "The Tenth Doctor: you attack, exile Island and Forest until Hill Giant; Hill Giant gets three time counters",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Tenth Doctor",
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Island",
+              "Forest",
+              "Hill Giant",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant",
+            "Island",
+            "Forest"
+          ],
+          "count": 3
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "time",
+          "is": 3
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "The Tenth Doctor: the exiled Hill Giant gains suspend, so a time counter comes off at your next upkeep",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Tenth Doctor"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "The Tenth Doctor": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Hill Giant",
+              "kind": "time",
+              "is": 3
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Hill Giant",
+          "kind": "time",
+          "is": 2
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Tenth Doctor: no attack, no exile",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Tenth Doctor"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "The Tenth Doctor's Timey-Wimey {7}: time travel three times (adds counters to a suspended card)",
+      "pending": "time travel (701.56) has no block and a test can't set up a suspended card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Tenth Doctor",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "exile": [
+              {
+                "card": "Hill Giant",
+                "counters": {
+                  "time": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Tenth Doctor",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Hill Giant",
+          "kind": "time",
+          "is": 4
+        }
+      ]
+    }
+  ]
+}

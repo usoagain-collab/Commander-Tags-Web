@@ -1,0 +1,89 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "d377b28f-c887-4937-9f14-74484b612551",
+  "name": "Dokuchi Silencer",
+  "oracleHash": "652fa817004f5ed3",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "ninjutsu",
+          "cost": "{1}{B}"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "damage",
+            "combat": true,
+            "source": "self",
+            "to": {
+              "kind": "player"
+            },
+            "as": {
+              "target": "p"
+            }
+          },
+          "effect": [
+            {
+              "let": {
+                "d": 0
+              }
+            },
+            {
+              "may": {
+                "prompt": "Discard a creature card?",
+                "do": [
+                  {
+                    "discard": {
+                      "select": {
+                        "type": "creature"
+                      },
+                      "amount": 1,
+                      "as": "disc"
+                    }
+                  },
+                  {
+                    "let": {
+                      "d": {
+                        "count": "$disc"
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "reflexive": {
+                "if": {
+                  "compare": [
+                    "$d",
+                    ">",
+                    0
+                  ]
+                },
+                "targets": [
+                  {
+                    "id": "t",
+                    "select": {
+                      "type": [
+                        "creature",
+                        "planeswalker"
+                      ],
+                      "controller": "$p"
+                    }
+                  }
+                ],
+                "effect": [
+                  {
+                    "destroy": "$t"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

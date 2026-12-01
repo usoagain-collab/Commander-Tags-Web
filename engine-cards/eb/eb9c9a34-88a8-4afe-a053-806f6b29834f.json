@@ -1,0 +1,79 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "eb9c9a34-88a8-4afe-a053-806f6b29834f",
+  "name": "Memory Jar",
+  "oracleHash": "0067cf31f0d81550",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "activated",
+          "cost": [
+            "tap",
+            {
+              "sacrifice": {
+                "object": "self"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "exile": {
+                "select": {
+                  "zone": "hand",
+                  "kind": "card"
+                },
+                "faceDown": true,
+                "as": "ex"
+              }
+            },
+            {
+              "forEach": {
+                "player": "each",
+                "as": "p",
+                "do": [
+                  {
+                    "draw": {
+                      "amount": 7,
+                      "player": "$p"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "delayed": {
+                "when": {
+                  "event": "beginStep",
+                  "step": "end"
+                },
+                "effect": [
+                  {
+                    "forEach": {
+                      "player": "each",
+                      "as": "p",
+                      "do": [
+                        {
+                          "discard": {
+                            "all": true,
+                            "player": "$p"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "move": {
+                      "objects": "$ex",
+                      "to": "hand"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
