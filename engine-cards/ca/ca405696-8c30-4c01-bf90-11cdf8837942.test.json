@@ -1,0 +1,201 @@
+{
+  "card": "ca405696-8c30-4c01-bf90-11cdf8837942",
+  "name": "Shaman of Forgotten Ways",
+  "tests": [
+    {
+      "name": "Shaman of Forgotten Ways taps for {G}{G}, which pays for Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shaman of Forgotten Ways"
+            ],
+            "hand": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Shaman of Forgotten Ways",
+          "ability": 0,
+          "bundle": "{G}{G}"
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "G": 2
+              }
+            },
+            {
+              "tapped": "Shaman of Forgotten Ways"
+            }
+          ]
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "pool": {
+            "G": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Shaman of Forgotten Ways: its mana can't pay for an instant (Quick Thought rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shaman of Forgotten Ways"
+            ],
+            "hand": [
+              "Quick Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Shaman of Forgotten Ways",
+          "ability": 0,
+          "bundle": "{U}{U}"
+        },
+        {
+          "cast": "Quick Thought"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "pool": {
+            "U": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "Shaman of Forgotten Ways Formidable (Shaman + Big Colossus = 9 power): life totals become 2 and 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shaman of Forgotten Ways",
+              "Big Colossus",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Shaman of Forgotten Ways",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            2,
+            3
+          ]
+        },
+        {
+          "tapped": "Shaman of Forgotten Ways"
+        }
+      ]
+    },
+    {
+      "name": "Shaman of Forgotten Ways Formidable is refused with only 7 total power",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shaman of Forgotten Ways",
+              "Hill Giant",
+              "Grizzly Bears",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Shaman of Forgotten Ways",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "tapped": "Shaman of Forgotten Ways",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

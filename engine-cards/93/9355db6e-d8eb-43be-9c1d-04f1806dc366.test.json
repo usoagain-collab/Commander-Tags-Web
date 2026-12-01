@@ -1,0 +1,220 @@
+{
+ "card": "9355db6e-d8eb-43be-9c1d-04f1806dc366",
+ "name": "Lock and Load",
+ "tests": [
+  {
+   "name": "Lock and Load with no other spells this turn: draw one card",
+   "setup": {
+    "seats": [
+     {
+      "hand": [
+       "Lock and Load"
+      ],
+      "battlefield": [
+       "Island",
+       "Island",
+       "Island"
+      ]
+     },
+     {}
+    ]
+   },
+   "do": [
+    {
+     "cast": "Lock and Load"
+    },
+    {
+     "resolve": true
+    }
+   ],
+   "expect": [
+    {
+     "handSize": 1
+    },
+    {
+     "librarySize": 9
+    },
+    {
+     "zone": "graveyard",
+     "seat": 0,
+     "has": [
+      "Lock and Load"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Lock and Load after casting Quick Thought this turn: draw two cards",
+   "setup": {
+    "seats": [
+     {
+      "hand": [
+       "Quick Thought",
+       "Lock and Load"
+      ],
+      "battlefield": [
+       "Island",
+       "Island",
+       "Island",
+       "Island"
+      ]
+     },
+     {}
+    ]
+   },
+   "do": [
+    {
+     "cast": "Quick Thought"
+    },
+    {
+     "resolve": true
+    },
+    {
+     "cast": "Lock and Load"
+    },
+    {
+     "resolve": true
+    }
+   ],
+   "expect": [
+    {
+     "handSize": 2
+    },
+    {
+     "librarySize": 8
+    }
+   ]
+  },
+  {
+   "name": "Lock and Load plotted for {3}{U}, then cast free on your next turn: draw one",
+   "setup": {
+    "seats": [
+     {
+      "hand": [
+       "Lock and Load"
+      ],
+      "battlefield": [
+       "Island",
+       "Island",
+       "Island",
+       "Island"
+      ]
+     },
+     {}
+    ]
+   },
+   "do": [
+    {
+     "special": "plot",
+     "card": "Lock and Load"
+    },
+    {
+     "check": [
+      {
+       "zone": "exile",
+       "has": [
+        "Lock and Load"
+       ]
+      },
+      {
+       "tapped": "Island"
+      }
+     ]
+    },
+    {
+     "passTo": {
+      "seat": 1,
+      "step": "main1"
+     }
+    },
+    {
+     "passTo": {
+      "seat": 0,
+      "step": "main1"
+     }
+    },
+    {
+     "check": [
+      {
+       "handSize": 1
+      }
+     ]
+    },
+    {
+     "cast": "Lock and Load",
+     "via": "free"
+    },
+    {
+     "resolve": true
+    }
+   ],
+   "expect": [
+    {
+     "handSize": 2
+    },
+    {
+     "librarySize": 8
+    },
+    {
+     "tapped": "Island",
+     "is": false
+    },
+    {
+     "zone": "exile",
+     "count": 0
+    },
+    {
+     "zone": "graveyard",
+     "seat": 0,
+     "has": [
+      "Lock and Load"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Lock and Load can't be plotted on seat 1's turn",
+   "setup": {
+    "seats": [
+     {
+      "hand": [
+       "Lock and Load"
+      ],
+      "battlefield": [
+       "Island",
+       "Island",
+       "Island",
+       "Island"
+      ]
+     },
+     {}
+    ],
+    "active": 1
+   },
+   "do": [
+    {
+     "pass": true
+    },
+    {
+     "refused": {
+      "special": "plot",
+      "card": "Lock and Load"
+     }
+    }
+   ],
+   "expect": [
+    {
+     "zone": "hand",
+     "seat": 0,
+     "has": [
+      "Lock and Load"
+     ]
+    },
+    {
+     "zone": "exile",
+     "count": 0
+    }
+   ]
+  }
+ ]
+}

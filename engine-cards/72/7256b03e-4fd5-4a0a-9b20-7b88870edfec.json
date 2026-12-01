@@ -1,0 +1,171 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "7256b03e-4fd5-4a0a-9b20-7b88870edfec",
+  "name": "Vivien, Monsters' Advocate",
+  "oracleHash": "6db5b91206c59a86",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "piece",
+          "piece": "lookAtTopAnyTime"
+        },
+        {
+          "kind": "static",
+          "effects": [
+            {
+              "permission": {
+                "from": "library",
+                "what": "spells",
+                "select": {
+                  "type": "creature"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": 1,
+          "effect": [
+            {
+              "createToken": {
+                "token": "beast",
+                "as": "tok"
+              }
+            },
+            {
+              "choose": {
+                "option": [
+                  "reach",
+                  "vigilance",
+                  "trample"
+                ],
+                "prompt": "Choose a reach, vigilance, or trample counter",
+                "as": "k"
+              }
+            },
+            {
+              "if": {
+                "equals": [
+                  "$k",
+                  "reach"
+                ]
+              },
+              "then": [
+                {
+                  "addCounters": {
+                    "kind": "reach",
+                    "amount": 1,
+                    "on": "$tok"
+                  }
+                }
+              ]
+            },
+            {
+              "if": {
+                "equals": [
+                  "$k",
+                  "vigilance"
+                ]
+              },
+              "then": [
+                {
+                  "addCounters": {
+                    "kind": "vigilance",
+                    "amount": 1,
+                    "on": "$tok"
+                  }
+                }
+              ]
+            },
+            {
+              "if": {
+                "equals": [
+                  "$k",
+                  "trample"
+                ]
+              },
+              "then": [
+                {
+                  "addCounters": {
+                    "kind": "trample",
+                    "amount": 1,
+                    "on": "$tok"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": -2,
+          "effect": [
+            {
+              "delayed": {
+                "thisTurn": true,
+                "once": true,
+                "when": {
+                  "event": "cast",
+                  "by": "you",
+                  "object": {
+                    "type": "creature"
+                  },
+                  "as": {
+                    "spell": "sp"
+                  }
+                },
+                "effect": [
+                  {
+                    "search": {
+                      "select": {
+                        "type": "creature",
+                        "manaValue": {
+                          "<": {
+                            "manaValue": "$sp",
+                            "lki": true
+                          }
+                        }
+                      },
+                      "max": 1,
+                      "as": "found"
+                    }
+                  },
+                  {
+                    "move": {
+                      "objects": "$found",
+                      "to": "battlefield"
+                    }
+                  },
+                  {
+                    "shuffle": "you"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "id": "beast",
+      "name": "Beast",
+      "types": [
+        "creature"
+      ],
+      "subtypes": [
+        "Beast"
+      ],
+      "colors": [
+        "G"
+      ],
+      "pt": [
+        3,
+        3
+      ]
+    }
+  ]
+}

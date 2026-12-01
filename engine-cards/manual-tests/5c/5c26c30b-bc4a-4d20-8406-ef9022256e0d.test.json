@@ -1,0 +1,293 @@
+{
+  "card": "5c26c30b-bc4a-4d20-8406-ef9022256e0d",
+  "name": "Crabomination",
+  "tests": [
+    {
+      "name": "Crabomination enters: seat 1 exiles its top library card, its graveyard card and its hand card (all lands, nothing to cast)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "hand": [
+              "Crabomination"
+            ]
+          },
+          {
+            "library": [
+              "Forest",
+              "Island"
+            ],
+            "graveyard": [
+              "Plains"
+            ],
+            "hand": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Crabomination"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Forest",
+            "Plains",
+            "Mountain"
+          ],
+          "count": 3
+        },
+        {
+          "handSize": 0,
+          "seat": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "librarySize": 1,
+          "seat": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Crabomination: seat 0 casts the exiled Hill Giant without paying its mana cost",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "hand": [
+              "Crabomination"
+            ]
+          },
+          {
+            "library": [
+              "Hill Giant",
+              "Island"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ],
+            "hand": [
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Crabomination"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Crabomination",
+            "Hill Giant"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "controller": 0
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears",
+            "Forest"
+          ],
+          "lacks": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Crabomination emerge: sacrifice Ruby Golem (MV 3) and pay {2}{B}{B} with four Swamps",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Ruby Golem",
+              "Grizzly Bears"
+            ],
+            "hand": [
+              "Crabomination"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Crabomination",
+          "via": "emerge"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Ruby Golem"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Crabomination",
+            "Grizzly Bears"
+          ],
+          "lacks": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Island"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Crabomination emerge sacrificing Trinket (MV 1) costs {4}{B}{B}: four Swamps aren't enough, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Trinket"
+            ],
+            "hand": [
+              "Crabomination"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Crabomination",
+          "via": "emerge"
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Crabomination"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    }
+  ]
+}

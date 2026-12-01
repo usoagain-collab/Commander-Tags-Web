@@ -1,0 +1,186 @@
+{
+ "card": "6edf5767-10d3-40b0-bfce-daa8633888f6",
+ "name": "Spirit Loop",
+ "tests": [
+  {
+   "name": "Spirit Loop enchants a creature you control: Grizzly Bears is a choice, seat 1's Hill Giant isn't",
+   "setup": {
+    "seats": [
+     {
+      "hand": [
+       "Spirit Loop"
+      ],
+      "battlefield": [
+       "Plains",
+       "Plains",
+       "Grizzly Bears"
+      ]
+     },
+     {
+      "battlefield": [
+       "Hill Giant"
+      ]
+     }
+    ]
+   },
+   "do": [
+    {
+     "cast": "Spirit Loop"
+    },
+    {
+     "check": [
+      {
+       "choices": [
+        "Grizzly Bears"
+       ],
+       "notChoices": [
+        "Hill Giant"
+       ]
+      }
+     ]
+    },
+    {
+     "targets": [
+      "Grizzly Bears"
+     ]
+    },
+    {
+     "resolve": true
+    }
+   ],
+   "expect": [
+    {
+     "attached": "Spirit Loop",
+     "to": "Grizzly Bears"
+    }
+   ]
+  },
+  {
+   "name": "Spirit Loop: enchanted Grizzly Bears deals 2 combat damage to seat 1, you gain 2",
+   "setup": {
+    "seats": [
+     {
+      "battlefield": [
+       "Grizzly Bears",
+       {
+        "card": "Spirit Loop",
+        "attachedTo": "Grizzly Bears"
+       }
+      ]
+     },
+     {}
+    ]
+   },
+   "do": [
+    {
+     "passTo": {
+      "seat": 0,
+      "step": "declareAttackers",
+      "decision": "declareAttackers"
+     }
+    },
+    {
+     "attack": {
+      "Grizzly Bears": "player:1"
+     }
+    },
+    {
+     "passTo": {
+      "seat": 0,
+      "step": "combatDamage"
+     }
+    },
+    {
+     "check": [
+      {
+       "stack": 1
+      }
+     ]
+    },
+    {
+     "resolve": true
+    }
+   ],
+   "expect": [
+    {
+     "life": [
+      42,
+      38
+     ]
+    },
+    {
+     "stack": 0
+    }
+   ]
+  },
+  {
+   "name": "Spirit Loop: Lightning Bolt kills enchanted Grizzly Bears, Spirit Loop goes to the graveyard and returns to your hand (no life gained)",
+   "setup": {
+    "seats": [
+     {
+      "hand": [
+       "Lightning Bolt"
+      ],
+      "battlefield": [
+       "Mountain",
+       "Grizzly Bears",
+       {
+        "card": "Spirit Loop",
+        "attachedTo": "Grizzly Bears"
+       }
+      ]
+     },
+     {}
+    ]
+   },
+   "do": [
+    {
+     "cast": "Lightning Bolt"
+    },
+    {
+     "targets": [
+      "Grizzly Bears"
+     ]
+    },
+    {
+     "resolve": true
+    },
+    {
+     "check": [
+      {
+       "stack": 1
+      }
+     ]
+    },
+    {
+     "resolve": true
+    }
+   ],
+   "expect": [
+    {
+     "zone": "hand",
+     "seat": 0,
+     "has": [
+      "Spirit Loop"
+     ],
+     "count": 1
+    },
+    {
+     "zone": "graveyard",
+     "seat": 0,
+     "has": [
+      "Grizzly Bears",
+      "Lightning Bolt"
+     ],
+     "count": 2
+    },
+    {
+     "life": [
+      40,
+      40
+     ]
+    }
+   ]
+  }
+ ]
+}

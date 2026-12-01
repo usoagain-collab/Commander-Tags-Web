@@ -1,0 +1,214 @@
+{
+  "card": "2ca85872-9436-4515-af50-c13e59605627",
+  "name": "Spider-Man, Brooklyn Visionary",
+  "tests": [
+    {
+      "name": "Spider-Man enters: search for a basic land (Mountain) onto the battlefield tapped, then shuffle",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Spider-Man, Brooklyn Visionary"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Hill Giant",
+              "Mountain",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Spider-Man, Brooklyn Visionary"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Mountain",
+                "Plains"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Mountain"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Spider-Man, Brooklyn Visionary",
+            "Mountain"
+          ],
+          "count": 7
+        },
+        {
+          "tapped": "Mountain"
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Spider-Man web-slinging {2}{G}: return tapped Grizzly Bears to hand, three Forests pay",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Spider-Man, Brooklyn Visionary"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ],
+            "library": [
+              "Plains",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Spider-Man, Brooklyn Visionary",
+          "via": "webSlinging"
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "hand",
+              "seat": 0,
+              "has": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Spider-Man, Brooklyn Visionary",
+            "Plains"
+          ],
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Plains"
+        }
+      ]
+    },
+    {
+      "name": "Spider-Man web-slinging needs a tapped creature: with an untapped Grizzly Bears it's rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Spider-Man, Brooklyn Visionary"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Spider-Man, Brooklyn Visionary",
+          "via": "webSlinging"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Spider-Man, Brooklyn Visionary"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

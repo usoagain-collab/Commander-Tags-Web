@@ -1,0 +1,276 @@
+{
+ "card": "b9ac4856-5cdb-479f-b0f5-7fa0b232a5ff",
+ "name": "Bottomless Pool // Locker Room",
+ "tests": [
+  {
+   "name": "Bottomless Pool cast for {U}: its door unlocks and returns seat 1's Hill Giant to its owner's hand",
+   "setup": {
+    "seats": [
+     {
+      "hand": [
+       "Bottomless Pool // Locker Room"
+      ],
+      "battlefield": [
+       "Island"
+      ]
+     },
+     {
+      "battlefield": [
+       "Hill Giant"
+      ]
+     }
+    ]
+   },
+   "do": [
+    {
+     "cast": "Bottomless Pool"
+    },
+    {
+     "resolve": true
+    },
+    {
+     "check": [
+      {
+       "decision": "chooseTargets"
+      }
+     ]
+    },
+    {
+     "targets": [
+      "Hill Giant"
+     ]
+    },
+    {
+     "resolve": true
+    }
+   ],
+   "expect": [
+    {
+     "zone": "hand",
+     "seat": 1,
+     "has": [
+      "Hill Giant"
+     ]
+    },
+    {
+     "zone": "battlefield",
+     "seat": 0,
+     "has": [
+      "Bottomless Pool"
+     ]
+    },
+    {
+     "stack": 0
+    }
+   ]
+  },
+  {
+   "name": "Bottomless Pool unlock trigger can return your own Grizzly Bears to your hand",
+   "setup": {
+    "seats": [
+     {
+      "hand": [
+       "Bottomless Pool // Locker Room"
+      ],
+      "battlefield": [
+       "Island",
+       "Grizzly Bears"
+      ]
+     },
+     {}
+    ]
+   },
+   "do": [
+    {
+     "cast": "Bottomless Pool"
+    },
+    {
+     "resolve": true
+    },
+    {
+     "targets": [
+      "Grizzly Bears"
+     ]
+    },
+    {
+     "resolve": true
+    }
+   ],
+   "expect": [
+    {
+     "zone": "hand",
+     "seat": 0,
+     "has": [
+      "Grizzly Bears"
+     ],
+     "count": 1
+    },
+    {
+     "zone": "battlefield",
+     "seat": 0,
+     "lacks": [
+      "Grizzly Bears"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Locker Room cast for {4}{U}: no Bottomless Pool trigger; Grizzly Bears deals combat damage to seat 1, you draw a card",
+   "setup": {
+    "seats": [
+     {
+      "hand": [
+       "Bottomless Pool // Locker Room"
+      ],
+      "battlefield": [
+       "Island",
+       "Island",
+       "Island",
+       "Island",
+       "Island",
+       "Grizzly Bears"
+      ]
+     },
+     {
+      "battlefield": [
+       "Hill Giant"
+      ]
+     }
+    ]
+   },
+   "do": [
+    {
+     "cast": "Locker Room"
+    },
+    {
+     "resolve": true
+    },
+    {
+     "check": [
+      {
+       "stack": 0
+      },
+      {
+       "zone": "battlefield",
+       "seat": 1,
+       "has": [
+        "Hill Giant"
+       ]
+      }
+     ]
+    },
+    {
+     "passTo": {
+      "seat": 0,
+      "step": "declareAttackers",
+      "decision": "declareAttackers"
+     }
+    },
+    {
+     "attack": {
+      "Grizzly Bears": "player:1"
+     }
+    },
+    {
+     "passTo": {
+      "seat": 0,
+      "step": "combatDamage"
+     }
+    },
+    {
+     "check": [
+      {
+       "stack": 1
+      }
+     ]
+    },
+    {
+     "resolve": true
+    }
+   ],
+   "expect": [
+    {
+     "life": [
+      40,
+      38
+     ]
+    },
+    {
+     "handSize": 1
+    },
+    {
+     "librarySize": 9
+    }
+   ]
+  },
+  {
+   "name": "Locker Room first, then Bottomless Pool's door unlocked for {U}: its trigger returns seat 1's Hill Giant",
+   "setup": {
+    "seats": [
+     {
+      "hand": [
+       "Bottomless Pool // Locker Room"
+      ],
+      "battlefield": [
+       "Island",
+       "Island",
+       "Island",
+       "Island",
+       "Island",
+       "Island"
+      ]
+     },
+     {
+      "battlefield": [
+       "Hill Giant"
+      ]
+     }
+    ]
+   },
+   "do": [
+    {
+     "cast": "Locker Room"
+    },
+    {
+     "resolve": true
+    },
+    {
+     "special": "unlockRoom",
+     "card": "Locker Room",
+     "door": 0
+    },
+    {
+     "check": [
+      {
+       "decision": "chooseTargets"
+      }
+     ]
+    },
+    {
+     "targets": [
+      "Hill Giant"
+     ]
+    },
+    {
+     "resolve": true
+    }
+   ],
+   "expect": [
+    {
+     "zone": "hand",
+     "seat": 1,
+     "has": [
+      "Hill Giant"
+     ]
+    },
+    {
+     "zone": "battlefield",
+     "seat": 0,
+     "has": [
+      "Locker Room"
+     ]
+    }
+   ]
+  }
+ ]
+}

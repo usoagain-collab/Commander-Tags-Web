@@ -1,0 +1,110 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "cb53bd72-dee8-46fa-b0f9-1eee3a99379a",
+  "name": "Knowledge Pool",
+  "oracleHash": "8321f4b0025d9706",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "piece",
+          "piece": "whenThisEnters",
+          "effect": [
+            {
+              "forEach": {
+                "player": "each",
+                "as": "p",
+                "do": [
+                  {
+                    "move": {
+                      "objects": {
+                        "topOf": {
+                          "library": "$p",
+                          "count": 3
+                        }
+                      },
+                      "to": "exile",
+                      "link": "pool"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "cast",
+            "from": "hand",
+            "as": {
+              "spell": "sp",
+              "player": "p"
+            }
+          },
+          "effect": [
+            {
+              "move": {
+                "object": "$sp",
+                "to": "exile"
+              }
+            },
+            {
+              "link": {
+                "name": "pool",
+                "objects": {
+                  "union": [
+                    {
+                      "select": {
+                        "linked": "pool",
+                        "zone": "exile"
+                      }
+                    },
+                    {
+                      "follow": "$sp",
+                      "to": "exile"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "exists": {
+                  "is": {
+                    "follow": "$sp",
+                    "to": "exile"
+                  },
+                  "zone": "exile"
+                }
+              },
+              "then": [
+                {
+                  "castSpell": {
+                    "objects": {
+                      "minus": [
+                        {
+                          "select": {
+                            "linked": "pool",
+                            "zone": "exile"
+                          }
+                        },
+                        {
+                          "follow": "$sp",
+                          "to": "exile"
+                        }
+                      ]
+                    },
+                    "player": "$p",
+                    "free": true,
+                    "prompt": "Cast a spell from among the other cards exiled with Knowledge Pool without paying its mana cost?"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

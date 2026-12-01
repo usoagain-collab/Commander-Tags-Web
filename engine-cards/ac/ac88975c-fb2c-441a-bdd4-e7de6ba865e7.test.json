@@ -1,0 +1,309 @@
+{
+  "card": "ac88975c-fb2c-441a-bdd4-e7de6ba865e7",
+  "name": "Wharf Infiltrator",
+  "tests": [
+    {
+      "name": "Wharf Infiltrator hits: seat 0 draws, discards Grizzly Bears, pays {2}: a 3/2 Eldrazi Horror",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wharf Infiltrator",
+              "Island",
+              "Island"
+            ],
+            "hand": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Wharf Infiltrator": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "yesNo"
+          }
+        },
+        {
+          "yes": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Eldrazi Horror"
+          ]
+        },
+        {
+          "chars": "Eldrazi Horror",
+          "power": 3,
+          "toughness": 2,
+          "colors": []
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Wharf Infiltrator: discarding a land (Forest) makes no Eldrazi",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wharf Infiltrator",
+              "Island",
+              "Island"
+            ],
+            "hand": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Wharf Infiltrator": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "yesNo"
+          }
+        },
+        {
+          "yes": true
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Eldrazi Horror"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Wharf Infiltrator discard trigger: declining to pay {2} makes no token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wharf Infiltrator",
+              "Island",
+              "Island"
+            ],
+            "hand": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Wharf Infiltrator": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "yesNo"
+          }
+        },
+        {
+          "yes": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Eldrazi Horror"
+          ]
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Wharf Infiltrator has skulk: Hill Giant (power 3) can't block it, Ornithopter (power 0) can",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wharf Infiltrator"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Ornithopter"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Wharf Infiltrator": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Hill Giant",
+                "Wharf Infiltrator"
+              ]
+            ]
+          }
+        },
+        {
+          "block": [
+            [
+              "Ornithopter",
+              "Wharf Infiltrator"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant",
+            "Ornithopter"
+          ]
+        }
+      ]
+    }
+  ]
+}

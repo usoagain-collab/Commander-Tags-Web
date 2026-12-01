@@ -1,0 +1,239 @@
+{
+  "card": "c2550f1a-b662-43e7-a0b2-843025739a8f",
+  "name": "Dreamscape Artist",
+  "tests": [
+    {
+      "name": "Dreamscape Artist: discard Grizzly Bears, sacrifice an Island: Forest and Plains from the library onto the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dreamscape Artist",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Forest",
+              "Hill Giant",
+              "Plains",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Dreamscape Artist",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "choose": [
+            "Island"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest",
+                "Plains",
+                "Island"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest",
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Plains"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Island"
+          ]
+        },
+        {
+          "tapped": "Dreamscape Artist"
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Dreamscape Artist: up to two, so one Forest is fine",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dreamscape Artist",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Forest",
+              "Hill Giant",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Dreamscape Artist",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "choose": [
+            "Island"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "lacks": [
+            "Plains"
+          ]
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Dreamscape Artist: a tapped Artist can't activate (refused)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Dreamscape Artist",
+                "tapped": true
+              },
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "hand": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Dreamscape Artist",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Dreamscape Artist: with no card to discard the activation is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dreamscape Artist",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Dreamscape Artist",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Dreamscape Artist",
+          "is": false
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        }
+      ]
+    }
+  ]
+}

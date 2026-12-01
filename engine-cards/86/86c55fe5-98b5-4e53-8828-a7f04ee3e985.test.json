@@ -1,0 +1,260 @@
+{
+  "card": "86c55fe5-98b5-4e53-8828-a7f04ee3e985",
+  "name": "Ribtruss Roaster",
+  "tests": [
+    {
+      "name": "Ribtruss Roaster devours Grizzly Bears and Savannah Lions: two +1/+1 counters, a 5/5",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ribtruss Roaster"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ribtruss Roaster"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Ribtruss Roaster",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Ribtruss Roaster",
+          "power": 5,
+          "toughness": 5
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Ribtruss Roaster with two counters: at your end step two 1/1 black and green Pests; Shock on one gains 1 life",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Shock"
+            ],
+            "battlefield": [
+              {
+                "card": "Ribtruss Roaster",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Pest"
+              ],
+              "count": 4
+            },
+            {
+              "chars": "Pest",
+              "power": 1,
+              "toughness": 1,
+              "colors": [
+                "B",
+                "G"
+              ],
+              "subtypes": [
+                "Pest"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Shock"
+        },
+        {
+          "targets": [
+            "Pest"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            41,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Ribtruss Roaster devouring nothing: no counters, no Pests at your end step",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ribtruss Roaster"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ribtruss Roaster"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": []
+        },
+        {
+          "check": [
+            {
+              "chars": "Ribtruss Roaster",
+              "power": 3,
+              "toughness": 3
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Pest"
+          ],
+          "count": 7
+        },
+        {
+          "counters": "Ribtruss Roaster",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Ribtruss Roaster's Pests come only at your end step, not seat 1's",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Ribtruss Roaster",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

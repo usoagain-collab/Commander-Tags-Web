@@ -1,0 +1,273 @@
+{
+  "card": "2b80faaf-92fd-4fa0-a3f6-8bb263e7ff1d",
+  "name": "Akroma, Angel of Fury",
+  "tests": [
+    {
+      "name": "Akroma has flying and trample; {R} (ability 0) makes her 7/6 until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Akroma, Angel of Fury",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Akroma, Angel of Fury",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Akroma, Angel of Fury",
+              "power": 7,
+              "toughness": 6
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Akroma, Angel of Fury",
+          "has": [
+            "flying",
+            "trample"
+          ]
+        },
+        {
+          "chars": "Akroma, Angel of Fury",
+          "power": 6,
+          "toughness": 6
+        }
+      ]
+    },
+    {
+      "name": "Akroma cast face down (morph) for {3} is a 2/2; turned face up for {3}{R}{R}{R} she is a 6/6",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Akroma, Angel of Fury"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Akroma, Angel of Fury",
+          "via": "morph"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "faceDown": "Akroma, Angel of Fury",
+              "is": true
+            },
+            {
+              "chars": "Akroma, Angel of Fury",
+              "power": 2,
+              "toughness": 2
+            }
+          ]
+        },
+        {
+          "special": "turnFaceUp",
+          "card": "Akroma, Angel of Fury",
+          "via": "morph"
+        }
+      ],
+      "expect": [
+        {
+          "faceDown": "Akroma, Angel of Fury",
+          "is": false
+        },
+        {
+          "chars": "Akroma, Angel of Fury",
+          "power": 6,
+          "toughness": 6,
+          "name": "Akroma, Angel of Fury"
+        },
+        {
+          "keywords": "Akroma, Angel of Fury",
+          "has": [
+            "flying",
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Akroma has protection from white and blue: Swords to Plowshares and Unsummon can't target her (Grizzly Bears, Hill Giant can be)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Swords to Plowshares",
+              "Unsummon"
+            ],
+            "battlefield": [
+              "Akroma, Angel of Fury",
+              "Plains",
+              "Island",
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Swords to Plowshares"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Akroma, Angel of Fury"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Unsummon"
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Hill Giant"
+          ],
+          "notChoices": [
+            "Akroma, Angel of Fury"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Akroma can't be countered: seat 1's Counterspell resolves but Akroma still enters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Akroma, Angel of Fury"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "hand": [
+              "Counterspell"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Akroma, Angel of Fury"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Counterspell"
+        },
+        {
+          "targets": [
+            "Akroma, Angel of Fury"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Akroma, Angel of Fury"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Counterspell"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}
