@@ -59,12 +59,12 @@ export function AvatarSetting({ userId, name, initial }: { userId: string; name:
       return false;
     }
     setUrl(next);
-    setMessage("Saved.");
     const { data: files } = await supabase.storage.from(BUCKET).list(userId);
     const old = (files ?? []).filter((f) => f.name !== keep).map((f) => `${userId}/${f.name}`);
     if (old.length) await supabase.storage.from(BUCKET).remove(old);
     // The header reads its look from cookies (src/lib/look/look.ts), so rewrite them now.
     await refreshLook();
+    setMessage("Saved.");
     router.refresh();
     return true;
   }

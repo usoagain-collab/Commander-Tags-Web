@@ -34,9 +34,13 @@ export function BrowseView({ initial }: { initial: Result | null }) {
       return;
     }
     let live = true;
-    fetch(`/api/browse?${search}`)
-      .then((r) => (r.ok ? (r.json() as Promise<Result>) : null))
-      .catch(() => null)
+    const get = () =>
+      fetch(`/api/browse?${search}`)
+        .then((r) => (r.ok ? (r.json() as Promise<Result>) : null))
+        .catch(() => null);
+    // One retry: the first search after a quiet spell can time out while the database warms up.
+    get()
+      .then((result) => result ?? get())
       .then((result) => live && setLoaded({ search, result }));
     return () => {
       live = false;

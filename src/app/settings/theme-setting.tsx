@@ -32,9 +32,9 @@ export function ThemeSetting({ userId, initial }: { userId: string; initial: The
       setMessage(`Couldn't save that: ${error.message}`);
       return;
     }
-    setMessage("Saved.");
-    // The header reads its look from cookies (src/lib/look/look.ts), so rewrite them now.
+    // The header reads its look from cookies (src/lib/look/look.ts), so rewrite them before saying Saved.
     await refreshLook();
+    setMessage("Saved.");
     router.refresh();
   }
 

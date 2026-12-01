@@ -29,9 +29,9 @@ export function NameSetting({ userId, initial }: { userId: string; initial: stri
     }
     setSaved(trimmed);
     setText(trimmed);
-    setMessage("Saved.");
-    // The header reads its look from cookies (src/lib/look/look.ts), so rewrite them now.
+    // The header reads its look from cookies (src/lib/look/look.ts), so rewrite them before saying Saved.
     await refreshLook();
+    setMessage("Saved.");
     router.refresh();
   }
 
