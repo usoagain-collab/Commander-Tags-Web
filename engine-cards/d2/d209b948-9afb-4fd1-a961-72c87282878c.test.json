@@ -1,0 +1,268 @@
+{
+  "card": "d209b948-9afb-4fd1-a961-72c87282878c",
+  "name": "Kenrith, the Returned King",
+  "tests": [
+    {
+      "name": "Kenrith {R}: all creatures (the opponent's too) gain trample and haste; {1}{G}: +1/+1 counter on the opponent's Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kenrith, the Returned King",
+              "Mountain",
+              "Forest",
+              "Forest",
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Kenrith, the Returned King",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Kenrith, the Returned King",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "trample",
+            "haste"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "has": [
+            "trample",
+            "haste"
+          ]
+        },
+        {
+          "keywords": "Kenrith, the Returned King",
+          "has": [
+            "trample",
+            "haste"
+          ]
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 4,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "Kenrith {2}{W}: target opponent gains 5 life; {3}{U}: you draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kenrith, the Returned King",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Plains"
+        },
+        {
+          "mana": "Plains"
+        },
+        {
+          "mana": "Plains"
+        },
+        {
+          "activate": "Kenrith, the Returned King",
+          "ability": 2
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Kenrith, the Returned King",
+          "ability": 3
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            45
+          ]
+        },
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "handSize": 0,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Kenrith {4}{B}: the opponent's Grizzly Bears from their graveyard enters under its owner's control",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kenrith, the Returned King",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Kenrith, the Returned King",
+          "ability": 4
+        },
+        {
+          "check": [
+            {
+              "notChoices": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears@1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Kenrith {4}{B} can't be paid with four Swamps: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kenrith, the Returned King",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Kenrith, the Returned King",
+          "ability": 4
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

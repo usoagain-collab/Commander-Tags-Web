@@ -1,0 +1,219 @@
+{
+  "card": "0761a0e7-d443-4bab-bb15-307c83d4a6a1",
+  "name": "Lunarch Veteran // Luminous Phantom",
+  "tests": [
+    {
+      "name": "Lunarch Veteran: another creature (Grizzly Bears) entering gains 1 life; Lunarch Veteran entering itself doesn't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lunarch Veteran",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Plains",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lunarch Veteran"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            },
+            {
+              "life": [
+                40,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            41,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lunarch Veteran's disturb: cast from the graveyard for {1}{W}, it enters transformed as Luminous Phantom with flying",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Lunarch Veteran"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lunarch Veteran",
+          "via": "disturb"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "face": "Luminous Phantom",
+          "is": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Luminous Phantom"
+          ]
+        },
+        {
+          "keywords": "Luminous Phantom",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Lunarch Veteran's disturb {1}{W} can't be paid with one Plains: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Lunarch Veteran"
+            ],
+            "battlefield": [
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lunarch Veteran",
+          "via": "disturb"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Lunarch Veteran"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Luminous Phantom: Wrath of God destroys it and Grizzly Bears: the Bears leaving gains 1 life, and the Phantom is exiled instead of going to the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Wrath of God"
+            ],
+            "battlefield": [
+              {
+                "card": "Lunarch Veteran",
+                "face": 1
+              },
+              "Grizzly Bears",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Wrath of God"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            41,
+            40
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Luminous Phantom"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Wrath of God"
+          ],
+          "count": 2
+        }
+      ]
+    }
+  ]
+}

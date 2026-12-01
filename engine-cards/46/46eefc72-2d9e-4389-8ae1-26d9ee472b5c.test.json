@@ -1,0 +1,223 @@
+{
+  "card": "46eefc72-2d9e-4389-8ae1-26d9ee472b5c",
+  "name": "Tolaria West",
+  "tests": [
+    {
+      "name": "Tolaria West enters tapped; next turn taps for {U}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tolaria West"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Tolaria West"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Tolaria West"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Tolaria West",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tolaria West transmute {1}{U}{U}: discard it, find a card with mana value 0 (Ornithopter or a land, not Grizzly Bears)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tolaria West"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Ornithopter",
+              "Forest",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tolaria West",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Tolaria West"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Ornithopter",
+                "Forest"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Ornithopter"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Ornithopter"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Tolaria West transmute can't be paid with two Islands: rolled back, it stays in hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tolaria West"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Ornithopter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tolaria West",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Tolaria West"
+          ]
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Tolaria West transmute only as a sorcery: refused while Quick Thought is on the stack",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tolaria West",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Ornithopter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "refused": {
+            "activate": "Tolaria West",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Tolaria West"
+          ]
+        },
+        {
+          "stack": 1
+        }
+      ]
+    }
+  ]
+}

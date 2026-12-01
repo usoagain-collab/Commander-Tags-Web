@@ -1,0 +1,232 @@
+{
+  "card": "7522f7fd-6fda-4ed3-9131-21bf91616a73",
+  "name": "Chocobo Racetrack",
+  "tests": [
+    {
+      "name": "Chocobo Racetrack: playing a Forest makes a 2/2 green Bird",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              "Chocobo Racetrack"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Bird"
+          ],
+          "count": 3
+        },
+        {
+          "chars": "Bird",
+          "power": 2,
+          "toughness": 2,
+          "colors": [
+            "G"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Bird"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chocobo Racetrack: a second land (Rampant Growth) makes a second Bird and the first Bird gets +1/+0",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest",
+              "Rampant Growth"
+            ],
+            "battlefield": [
+              "Chocobo Racetrack",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Rampant Growth"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "orderTriggers"
+            }
+          ]
+        },
+        {
+          "default": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Bird"
+          ],
+          "count": 7
+        },
+        {
+          "chars": "Bird",
+          "power": 3,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Chocobo Racetrack: an opponent's land doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chocobo Racetrack"
+            ]
+          },
+          {
+            "hand": [
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "play": "Forest"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Chocobo Racetrack: the Bird's +1/+0 lasts until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest",
+              "Rampant Growth"
+            ],
+            "battlefield": [
+              "Chocobo Racetrack",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Rampant Growth"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "default": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Bird",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    }
+  ]
+}

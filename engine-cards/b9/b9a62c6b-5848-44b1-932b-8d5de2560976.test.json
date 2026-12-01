@@ -1,0 +1,247 @@
+{
+  "card": "b9a62c6b-5848-44b1-932b-8d5de2560976",
+  "name": "Surge of Salvation",
+  "tests": [
+    {
+      "name": "Surge of Salvation: you and your Grizzly Bears gain hexproof; the opponent's Lightning Bolt can target neither",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Surge of Salvation"
+            ],
+            "battlefield": [
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Surge of Salvation"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "hexproof"
+              ]
+            },
+            {
+              "keywords": "Hill Giant",
+              "lacks": [
+                "hexproof"
+              ]
+            }
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt",
+          "seat": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "player:1",
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "player:0"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": []
+    },
+    {
+      "name": "Surge of Salvation: red Goblin Raider's combat damage to your blocking Grizzly Bears is prevented",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Surge of Salvation"
+            ],
+            "battlefield": [
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Goblin Raider"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Surge of Salvation",
+          "seat": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Goblin Raider": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Grizzly Bears",
+              "Goblin Raider@1"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "damage": "Grizzly Bears",
+          "is": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Goblin Raider"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Surge of Salvation: damage from green Grizzly Bears to your blocking Savannah Lions isn't prevented",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Surge of Salvation"
+            ],
+            "battlefield": [
+              "Plains",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Surge of Salvation",
+          "seat": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Savannah Lions",
+              "Grizzly Bears@1"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

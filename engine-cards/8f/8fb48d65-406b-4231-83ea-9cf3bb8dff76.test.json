@@ -1,0 +1,260 @@
+{
+  "card": "8fb48d65-406b-4231-83ea-9cf3bb8dff76",
+  "name": "Ravenous Squirrel",
+  "tests": [
+    {
+      "name": "Ravenous Squirrel: {1}{B}{G}, sacrifice Grizzly Bears: gain 1 life, draw a card, and the sacrifice puts a +1/+1 counter on the Squirrel",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ravenous Squirrel",
+              "Grizzly Bears",
+              "Swamp",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ravenous Squirrel",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Ravenous Squirrel"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Ravenous Squirrel",
+              "kind": "+1/+1",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            41,
+            40
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "chars": "Ravenous Squirrel",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Ravenous Squirrel's ability can sacrifice an artifact (Trinket) but not an enchantment (Charm Bauble)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ravenous Squirrel",
+              "Trinket",
+              "Charm Bauble",
+              "Swamp",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ravenous Squirrel",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket"
+              ],
+              "notChoices": [
+                "Charm Bauble"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "counters": "Ravenous Squirrel",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Ravenous Squirrel: sacrificing Blood Pet for its own mana ability also puts a +1/+1 counter on the Squirrel",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ravenous Squirrel",
+              "Blood Pet"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Blood Pet"
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "B": 1
+              }
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Ravenous Squirrel",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Blood Pet"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ravenous Squirrel's ability with only two lands can't be paid: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ravenous Squirrel",
+              "Grizzly Bears",
+              "Swamp",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ravenous Squirrel",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

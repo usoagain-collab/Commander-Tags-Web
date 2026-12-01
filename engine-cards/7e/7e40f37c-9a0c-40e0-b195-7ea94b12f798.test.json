@@ -1,0 +1,185 @@
+{
+  "card": "7e40f37c-9a0c-40e0-b195-7ea94b12f798",
+  "name": "Elvish Champion",
+  "tests": [
+    {
+      "name": "Elvish Champion: other Elves get +1/+1 (yours and an opponent's Elvish Scout), not the Champion itself or Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Elvish Champion",
+              "Elvish Scout",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Elvish Scout"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Elvish Scout@0",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "chars": "Elvish Scout@1",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "chars": "Elvish Champion",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Elvish Champion gives forestwalk: the defending player controls a Forest, so Tall Spider can't block Elvish Scout",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Elvish Champion",
+              "Elvish Scout"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest",
+              "Tall Spider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Elvish Scout": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Tall Spider",
+                "Elvish Scout@0"
+              ]
+            ]
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "damage": "Tall Spider",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Elvish Champion's forestwalk doesn't matter with no Forest: Tall Spider blocks the 2/2 Elvish Scout",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Elvish Champion",
+              "Elvish Scout"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island",
+              "Tall Spider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Elvish Scout": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Tall Spider",
+              "Elvish Scout@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "damage": "Tall Spider",
+          "is": 2
+        },
+        {
+          "damage": "Elvish Scout",
+          "is": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "0e5e46e3-f9af-47cc-a740-bf808d5cb4b1",
+  "name": "Tectonic Giant",
+  "oracleHash": "58e3282a44676b44",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "anyOf",
+            "of": [
+              {
+                "event": "attacks",
+                "object": "self"
+              },
+              {
+                "event": "becomesTarget",
+                "object": "self",
+                "by": "opponent",
+                "targetedBy": {
+                  "kind": "spell"
+                }
+              }
+            ]
+          },
+          "modes": {
+            "count": 1,
+            "options": [
+              {
+                "text": "This creature deals 3 damage to each opponent.",
+                "effect": [
+                  {
+                    "dealDamage": {
+                      "amount": 3,
+                      "to": {
+                        "select": {
+                          "kind": "player",
+                          "player": "opponent"
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "text": "Exile the top two cards of your library. Choose one of them. Until the end of your next turn, you may play that card.",
+                "effect": [
+                  {
+                    "look": {
+                      "top": 2,
+                      "as": "seen"
+                    }
+                  },
+                  {
+                    "exile": {
+                      "objects": "$seen",
+                      "as": "ex"
+                    }
+                  },
+                  {
+                    "choose": {
+                      "from": "$ex",
+                      "count": 1,
+                      "prompt": "Choose one of them. Until the end of your next turn, you may play that card.",
+                      "as": "pick"
+                    }
+                  },
+                  {
+                    "grantPermission": {
+                      "objects": "$pick",
+                      "duration": "untilEndOfYourNextTurn"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

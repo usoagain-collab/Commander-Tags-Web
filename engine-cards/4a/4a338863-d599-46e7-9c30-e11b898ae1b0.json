@@ -1,0 +1,129 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "4a338863-d599-46e7-9c30-e11b898ae1b0",
+  "name": "Chitterspitter",
+  "oracleHash": "ad34373084fc4770",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "upkeep",
+            "turnOf": "you"
+          },
+          "effect": [
+            {
+              "may": {
+                "prompt": "Sacrifice a token?",
+                "do": [
+                  {
+                    "choose": {
+                      "select": {
+                        "kind": "token",
+                        "controller": "you"
+                      },
+                      "count": 1,
+                      "prompt": "Choose a token to sacrifice",
+                      "as": "c"
+                    }
+                  },
+                  {
+                    "sacrifice": {
+                      "object": "$c",
+                      "as": "sac"
+                    }
+                  },
+                  {
+                    "if": {
+                      "compare": [
+                        {
+                          "count": "$sac"
+                        },
+                        ">=",
+                        1
+                      ]
+                    },
+                    "then": [
+                      {
+                        "addCounters": {
+                          "kind": "acorn",
+                          "amount": 1,
+                          "on": "self"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "static",
+          "effects": [
+            {
+              "continuous": {
+                "layer": "7c",
+                "affects": {
+                  "type": "creature",
+                  "subtype": "Squirrel",
+                  "controller": "you"
+                },
+                "do": {
+                  "modifyPT": [
+                    {
+                      "counters": {
+                        "on": "self",
+                        "kind": "acorn"
+                      }
+                    },
+                    {
+                      "counters": {
+                        "on": "self",
+                        "kind": "acorn"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "activated",
+          "cost": [
+            "{G}",
+            "tap"
+          ],
+          "effect": [
+            {
+              "createToken": "squirrel"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "id": "squirrel",
+      "name": "Squirrel",
+      "types": [
+        "creature"
+      ],
+      "subtypes": [
+        "Squirrel"
+      ],
+      "colors": [
+        "green"
+      ],
+      "pt": [
+        1,
+        1
+      ],
+      "abilities": []
+    }
+  ]
+}

@@ -1,0 +1,223 @@
+{
+  "card": "3966bd03-a98e-43b6-a0c0-10d4d81c173c",
+  "name": "Render Silent",
+  "tests": [
+    {
+      "name": "Render Silent counters Hasty Runner; its controller then can't cast Quick Thought this turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Render Silent"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Hasty Runner",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Hasty Runner"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Render Silent",
+          "seat": 0
+        },
+        {
+          "targets": [
+            "Hasty Runner"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 1,
+              "has": [
+                "Hasty Runner"
+              ]
+            },
+            {
+              "decision": "priority",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "refused": {
+            "cast": "Quick Thought"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Render Silent"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Render Silent: the restriction ends with the turn; in the next turn the opponent casts Quick Thought",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Render Silent"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Hasty Runner",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Hasty Runner"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Render Silent",
+          "seat": 0
+        },
+        {
+          "targets": [
+            "Hasty Runner"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Quick Thought",
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Render Silent: the caster of Render Silent can still cast spells",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Render Silent",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Hasty Runner"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Hasty Runner"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Render Silent",
+          "seat": 0
+        },
+        {
+          "targets": [
+            "Hasty Runner"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Quick Thought",
+          "seat": 0
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hasty Runner"
+          ]
+        }
+      ]
+    }
+  ]
+}

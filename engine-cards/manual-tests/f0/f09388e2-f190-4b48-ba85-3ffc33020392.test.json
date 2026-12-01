@@ -1,0 +1,188 @@
+{
+  "card": "f09388e2-f190-4b48-ba85-3ffc33020392",
+  "name": "Nuclear Fallout",
+  "tests": [
+    {
+      "name": "Nuclear Fallout X=1: each creature gets -2/-2; Grizzly Bears dies, Hill Giant is 1/1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Nuclear Fallout"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Nuclear Fallout"
+        },
+        {
+          "x": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Nuclear Fallout"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 1,
+          "toughness": 1
+        }
+      ]
+    },
+    {
+      "name": "Nuclear Fallout X=2: Big Colossus is 3/3 this turn and 7/7 again on the next",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Nuclear Fallout"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Nuclear Fallout"
+        },
+        {
+          "x": 2
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Big Colossus",
+              "power": 3,
+              "toughness": 3
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Big Colossus",
+          "power": 7,
+          "toughness": 7
+        }
+      ]
+    },
+    {
+      "name": "Nuclear Fallout X=1 gives seat 1 a rad counter: at its precombat main it mills one (Grizzly Bears, nonland) and loses 1 life",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Nuclear Fallout"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "library": [
+              "Island",
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Nuclear Fallout"
+        },
+        {
+          "x": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "librarySize": 8,
+          "seat": 1
+        }
+      ]
+    }
+  ]
+}

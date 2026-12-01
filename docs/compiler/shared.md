@@ -12,32 +12,34 @@ None.
 None.
 
 
-## Same ability written in 3+ scripts (52)
+## Same ability written in 3+ scripts (53)
 
 - **{"cost":["{1}","tap",{"sacrifice":{"object":"self"}}],"effect":[{"draw":1}],"kin** in 10 cards: Fiery Islet, Horizon Canopy, Horizon of Progress, Mind Stone, Nurturing Peatland, Silent Clearing, Soul-Guide Lantern, Sunbaked Canyon, Vexing Bauble, Waterlogged Grove
   - `{"cost":["{1}","tap",{"sacrifice":{"object":"self"}}],"effect":[{"draw":1}],"kind":"activated"}`
 - **{"effect":[{"draw":2}],"kind":"spell"}** in 8 cards: Corrupted Conviction, Demand Answers, Laughing Mad, Quick Study, Thoughtcast, Thrill of Possibility, Tormenting Voice, Village Rites
   - `{"effect":[{"draw":2}],"kind":"spell"}`
+- **{"add":{"anyColor":1},"cost":"{1}{T}","kind":"mana"}** in 7 cards: Abstergo Entertainment, Daily Bugle Building, Heap Gate, Hidden Grotto, Prismatic Lens, Rumble Arena, Talon Gates of Madara
+  - `{"add":{"anyColor":1},"cost":"{1}{T}","kind":"mana"}`
 - **{"do":{"setBasePT":[{"count":{"controller":"you","type":"land"}},{"count":{"cont** in 6 cards: Ashaya, Soul of the Wild, Beanstalk Giant // Fertile Footsteps, Cultivator Colossus, Greensleeves, Maro-Sorcerer, Lumra, Bellow of the Woods, Ulvenwald Hydra
   - `{"do":{"setBasePT":[{"count":{"controller":"you","type":"land"}},{"count":{"controller":"you","type":"land"}}]},"kind":"cda"}`
 - **{"effect":[{"gainLife":1}],"kind":"triggered","when":{"event":"enters","object":** in 6 cards: Daxos, Blessed by the Sun, Dazzling Angel, Elas il-Kor, Sadistic Pilgrim, Hinterland Sanctifier, Prosperous Innkeeper, Virulent Emissary
   - `{"effect":[{"gainLife":1}],"kind":"triggered","when":{"event":"enters","object":{"controller":"you","other":true,"type":"creature"}}}`
 - **{"add":"{C}","cost":"{T}","kind":"mana"}** in 5 cards: Field of the Dead, Muraganda Raceway, Secret Tunnel, Starting Town, Talon Gates of Madara
   - `{"add":"{C}","cost":"{T}","kind":"mana"}`
-- **{"add":{"anyColor":1},"cost":"{1}{T}","kind":"mana"}** in 5 cards: Abstergo Entertainment, Hidden Grotto, Prismatic Lens, Rumble Arena, Talon Gates of Madara
-  - `{"add":{"anyColor":1},"cost":"{1}{T}","kind":"mana"}`
 - **{"alternative":"{0}","if":{"exists":{"commander":true,"controller":"you","zone":** in 5 cards: Deadly Rollick, Deflecting Swat, Fierce Guardianship, Flawless Maneuver, Obscuring Haze
   - `{"alternative":"{0}","if":{"exists":{"commander":true,"controller":"you","zone":"battlefield"}},"kind":"cost","name":"free"}`
+- **{"effect":[{"counter":"$t"}],"kind":"spell","targets":[{"select":{"kind":"spell"** in 5 cards: Cancel, Counterspell, Flare of Denial, Force of Will, Saw It Coming
+  - `{"effect":[{"counter":"$t"}],"kind":"spell","targets":[{"select":{"kind":"spell"}}]}`
 - **{"effect":[{"returnToBattlefield":{"becomes":{"setTypes":["enchantment"]},"objec** in 5 cards: Enduring Courage, Enduring Curiosity, Enduring Innocence, Enduring Tenacity, Enduring Vitality
   - `{"effect":[{"returnToBattlefield":{"becomes":{"setTypes":["enchantment"]},"object":"self","underControlOf":{"ownerOf":"self"}}}],"kind":"triggered","when":{"event":"dies","object":{"self":true,"type":"creature"}}}`
 - **{"add":{"anyColor":1},"cost":["{1}","tap"],"kind":"mana"}** in 4 cards: Conduit Pylons, Crystal Grotto, Planar Nexus, The Mycosynth Gardens
   - `{"add":{"anyColor":1},"cost":["{1}","tap"],"kind":"mana"}`
 - **{"add":{"anyColor":1},"cost":["tap",{"tapUntapped":{"select":{"type":"creature"}** in 4 cards: Holdout Settlement, Scene of the Crime, Springleaf Drum, Survivors' Encampment
   - `{"add":{"anyColor":1},"cost":["tap",{"tapUntapped":{"select":{"type":"creature"}}}],"kind":"mana"}`
+- **{"add":{"commanderColors":true},"cost":"tap","kind":"mana"}** in 4 cards: Arcane Signet, Command Tower, Commander's Sphere, Hidden Hideout
+  - `{"add":{"commanderColors":true},"cost":"tap","kind":"mana"}`
 - **{"effect":[{"addCounters":{"amount":1,"kind":"+1/+1","on":"self"}}],"kind":"trig** in 4 cards: Aerith Gainsborough, Ajani's Pridemate, Elenda's Hierophant, Voice of the Blessed
   - `{"effect":[{"addCounters":{"amount":1,"kind":"+1/+1","on":"self"}}],"kind":"triggered","when":{"change":"gain","event":"lifeChange","player":"you"}}`
-- **{"effect":[{"counter":"$t"}],"kind":"spell","targets":[{"select":{"kind":"spell"** in 4 cards: Cancel, Counterspell, Flare of Denial, Force of Will
-  - `{"effect":[{"counter":"$t"}],"kind":"spell","targets":[{"select":{"kind":"spell"}}]}`
 - **{"effect":[{"destroy":"$t"}],"kind":"spell","targets":[{"select":{"type":["creat** in 4 cards: Bitter Triumph, Bone Shards, Fell the Profane // Fell Mire, Hero's Downfall
   - `{"effect":[{"destroy":"$t"}],"kind":"spell","targets":[{"select":{"type":["creature","planeswalker"]}}]}`
 - **{"effect":[{"draw":{"amount":1,"player":"$p"}}],"kind":"triggered","when":{"as":** in 4 cards: Dictate of Kruphix, Kami of the Crescent Moon, Rites of Flourishing, Spiteful Visions
@@ -60,8 +62,6 @@ None.
   - `{"add":{"anyColor":1},"cost":"tap","kind":"mana","spend":{"spells":{"type":"creature"}}}`
 - **{"add":{"anyColor":3},"cost":"tap","kind":"mana"}** in 3 cards: Coveted Jewel, Dowsing Dagger // Lost Vale, Lotus Field
   - `{"add":{"anyColor":3},"cost":"tap","kind":"mana"}`
-- **{"add":{"commanderColors":true},"cost":"tap","kind":"mana"}** in 3 cards: Arcane Signet, Command Tower, Commander's Sphere
-  - `{"add":{"commanderColors":true},"cost":"tap","kind":"mana"}`
 - **{"effect":[{"addMana":"{R}{R}{R}"}],"kind":"spell"}** in 3 cards: Desperate Ritual, Infernal Plunge, Pyretic Ritual
   - `{"effect":[{"addMana":"{R}{R}{R}"}],"kind":"spell"}`
 - **{"effect":[{"addMana":{"mana":{"produced":true}}}],"kind":"triggered","when":{"e** in 3 cards: Mirari's Wake, Vorinclex, Voice of Hunger, Zendikar Resurgent
@@ -100,6 +100,8 @@ None.
   - `{"effect":[{"unless":{"pay":"{1}","player":{"controllerOf":"$t"},"then":[{"counter":"$t"}]}}],"kind":"spell","targets":[{"select":{"kind":"spell"}}]}`
 - **{"effects":[{"continuous":{"affects":"self","do":{"addSubtypes":{"chosenType":tr** in 3 cards: Adaptive Automaton, Metallic Mimic, Roaming Throne
   - `{"effects":[{"continuous":{"affects":"self","do":{"addSubtypes":{"chosenType":true}},"layer":"4"}}],"kind":"static"}`
+- **{"effects":[{"continuous":{"affects":"self","do":{"addTypes":["artifact","creatu** in 3 cards: Exploration Broodship, Hearthhull, the Worldseed, Inspirit, Flagship Vessel
+  - `{"effects":[{"continuous":{"affects":"self","do":{"addTypes":["artifact","creature"]}}}],"kind":"static","station":8}`
 - **{"effects":[{"continuous":{"affects":{"attachedTo":"self"},"do":{"gainAbility":[** in 3 cards: Fireshrieker, Genji Glove, Lizard Blades
   - `{"effects":[{"continuous":{"affects":{"attachedTo":"self"},"do":{"gainAbility":[{"keyword":"double strike"}]},"layer":"6"}}],"kind":"static"}`
 - **{"effects":[{"continuous":{"affects":{"controller":"you","type":"creature"},"do"** in 3 cards: Cryptolith Rite, Elven Chorus, Enduring Vitality

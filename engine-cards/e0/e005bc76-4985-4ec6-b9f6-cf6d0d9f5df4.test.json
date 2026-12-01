@@ -1,0 +1,287 @@
+{
+  "card": "e005bc76-4985-4ec6-b9f6-cf6d0d9f5df4",
+  "name": "Stinkweed Imp",
+  "tests": [
+    {
+      "name": "Stinkweed Imp blocks Big Colossus: its combat damage destroys the Colossus even though the Imp dies too",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Stinkweed Imp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Big Colossus": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Stinkweed Imp",
+              "Big Colossus"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Stinkweed Imp"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Stinkweed Imp (flying) attacks, blocked by Tall Spider (reach): 1 damage destroys the 1/3 Spider; the Imp survives",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Stinkweed Imp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Tall Spider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Stinkweed Imp": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Tall Spider",
+              "Stinkweed Imp"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Tall Spider"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Stinkweed Imp"
+          ]
+        },
+        {
+          "damage": "Stinkweed Imp",
+          "is": 1
+        },
+        {
+          "keywords": "Stinkweed Imp",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Stinkweed Imp dredge 5: instead of the draw, mill five and return it to hand",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Stinkweed Imp"
+            ],
+            "library": [
+              "Forest",
+              "Plains",
+              "Swamp",
+              "Island",
+              "Mountain",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "yesNo"
+          }
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo",
+              "seat": 0
+            },
+            {
+              "turn": {
+                "seat": 0,
+                "number": 3
+              }
+            }
+          ]
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Stinkweed Imp"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Stinkweed Imp"
+          ],
+          "has": [
+            "Forest",
+            "Mountain"
+          ],
+          "count": 5
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "top": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Stinkweed Imp dredge 5 needs five cards in the library: with four the draw just happens",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Stinkweed Imp"
+            ],
+            "library": [
+              "Forest",
+              "Plains",
+              "Swamp",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Stinkweed Imp"
+          ]
+        },
+        {
+          "librarySize": 3
+        }
+      ]
+    }
+  ]
+}

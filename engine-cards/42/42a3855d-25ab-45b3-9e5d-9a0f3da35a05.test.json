@@ -1,0 +1,220 @@
+{
+  "card": "42a3855d-25ab-45b3-9e5d-9a0f3da35a05",
+  "name": "Reshape",
+  "tests": [
+    {
+      "name": "Reshape X=3, sacrificing Trinket: Ruby Golem (MV 3) from my library onto the battlefield; Big Colossus (MV 7) isn't offered",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reshape"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Trinket"
+            ],
+            "library": [
+              "Big Colossus",
+              "Ruby Golem",
+              "Ornithopter",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Reshape"
+        },
+        {
+          "x": 3
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Ruby Golem",
+                "Ornithopter"
+              ],
+              "notChoices": [
+                "Big Colossus",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Ruby Golem"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ruby Golem"
+          ],
+          "lacks": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket",
+            "Reshape"
+          ]
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Reshape X=0 finds Ornithopter (MV 0)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reshape"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Trinket"
+            ],
+            "library": [
+              "Hill Giant",
+              "Ornithopter",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Reshape"
+        },
+        {
+          "x": 0
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Ornithopter"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Reshape with no artifact to sacrifice: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reshape"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Ruby Golem"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Reshape"
+        },
+        {
+          "x": 3
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Reshape"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

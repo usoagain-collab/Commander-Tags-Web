@@ -1,0 +1,196 @@
+{
+  "card": "984e763c-5a83-4231-8ec4-1be76846479a",
+  "name": "Karametra, God of Harvests",
+  "tests": [
+    {
+      "name": "Karametra with devotion to green and white 6 (itself plus four Savannah Lions) isn't a creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Karametra, God of Harvests",
+              "Savannah Lions",
+              "Savannah Lions",
+              "Savannah Lions",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Karametra, God of Harvests",
+          "types": [
+            "Enchantment"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "keywords": "Karametra, God of Harvests",
+          "has": [
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Karametra with devotion 7 (itself plus five Savannah Lions) is a 6/7 creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Karametra, God of Harvests",
+              "Savannah Lions",
+              "Savannah Lions",
+              "Savannah Lions",
+              "Savannah Lions",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Karametra, God of Harvests",
+          "types": [
+            "Enchantment",
+            "Creature"
+          ],
+          "power": 6,
+          "toughness": 7
+        }
+      ]
+    },
+    {
+      "name": "Karametra: casting Grizzly Bears, search for a Forest (not an Island), put it onto the battlefield tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Karametra, God of Harvests",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Island",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest"
+              ],
+              "notChoices": [
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 4
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "zone": "library",
+          "seat": 0,
+          "lacks": [
+            "Forest"
+          ]
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Karametra: a noncreature spell (Quick Thought) doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Karametra, God of Harvests",
+              "Island"
+            ],
+            "library": [
+              "Forest",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        }
+      ]
+    }
+  ]
+}

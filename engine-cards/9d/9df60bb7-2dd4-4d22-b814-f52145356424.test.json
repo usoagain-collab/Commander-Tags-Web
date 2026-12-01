@@ -1,0 +1,253 @@
+{
+  "card": "9df60bb7-2dd4-4d22-b814-f52145356424",
+  "name": "Gríma, Saruman's Footman",
+  "tests": [
+    {
+      "name": "Gríma can't be blocked (Grizzly Bears blocks Savannah Lions instead); its combat damage makes seat 1 exile Island, Hill Giant, Quick Thought; cast Quick Thought free, the other two go to the bottom",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gríma, Saruman's Footman",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Island",
+              "Hill Giant",
+              "Quick Thought",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Gríma, Saruman's Footman": "player:1",
+            "Savannah Lions": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Grizzly Bears",
+                "Gríma, Saruman's Footman@0"
+              ]
+            ]
+          }
+        },
+        {
+          "block": [
+            [
+              "Grizzly Bears",
+              "Savannah Lions@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "decision": "yesNo"
+          }
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Quick Thought",
+                "Hill Giant",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "librarySize": 3,
+          "seat": 1
+        },
+        {
+          "top": [
+            "Forest"
+          ],
+          "seat": 1
+        },
+        {
+          "zone": "library",
+          "seat": 1,
+          "has": [
+            "Hill Giant",
+            "Island"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gríma: decline to cast, all three exiled cards go to the bottom of seat 1's library",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gríma, Saruman's Footman"
+            ]
+          },
+          {
+            "library": [
+              "Island",
+              "Hill Giant",
+              "Slow Thought",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Gríma, Saruman's Footman": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "yesNo"
+          }
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "librarySize": 4,
+          "seat": 1
+        },
+        {
+          "top": [
+            "Forest"
+          ],
+          "seat": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Gríma: a sorcery (Slow Thought) found this way can be cast free during combat",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gríma, Saruman's Footman"
+            ]
+          },
+          {
+            "library": [
+              "Slow Thought",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Gríma, Saruman's Footman": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "yesNo"
+          }
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Slow Thought"
+          ]
+        },
+        {
+          "librarySize": 1,
+          "seat": 1
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

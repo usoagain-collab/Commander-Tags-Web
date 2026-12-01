@@ -1,0 +1,272 @@
+{
+  "card": "027989e7-20c4-4773-b6b4-20337cc5fe8c",
+  "name": "Eluge, the Shoreless Sea",
+  "tests": [
+    {
+      "name": "Eluge cast with four Islands: enters trigger puts a flood counter on your Forest, which becomes an Island too, so Eluge is 5/5",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Eluge, the Shoreless Sea"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "cast": "Eluge, the Shoreless Sea"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Forest",
+          "kind": "flood",
+          "is": 1
+        },
+        {
+          "chars": "Forest",
+          "subtypes": [
+            "Island",
+            "Forest"
+          ]
+        },
+        {
+          "chars": "Eluge, the Shoreless Sea",
+          "power": 5,
+          "toughness": 5
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Eluge attacks: flood counter on the Forest makes 3 Islands, Eluge hits for 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Eluge, the Shoreless Sea",
+              "Island",
+              "Island",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Eluge, the Shoreless Sea": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Forest",
+          "kind": "flood",
+          "is": 1
+        },
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "chars": "Eluge, the Shoreless Sea",
+          "power": 3
+        }
+      ]
+    },
+    {
+      "name": "Eluge with one flooded land: the first instant or sorcery (Slow Thought {1}{B}) costs only {B}; the second costs {1}{B} again and one Swamp can't pay it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Slow Thought",
+              "Slow Thought"
+            ],
+            "battlefield": [
+              "Eluge, the Shoreless Sea",
+              {
+                "card": "Forest",
+                "tapped": true,
+                "counters": {
+                  "flood": 1
+                }
+              },
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Slow Thought"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Slow Thought"
+              ]
+            },
+            {
+              "zone": "hand",
+              "seat": 0,
+              "count": 1
+            },
+            {
+              "tapped": "Swamp",
+              "is": true
+            }
+          ]
+        },
+        {
+          "cast": "Slow Thought"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Slow Thought"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Eluge with one flooded land and no untapped lands: Quick Thought ({U}) costs nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Eluge, the Shoreless Sea",
+              "Island",
+              {
+                "card": "Forest",
+                "tapped": true,
+                "counters": {
+                  "flood": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

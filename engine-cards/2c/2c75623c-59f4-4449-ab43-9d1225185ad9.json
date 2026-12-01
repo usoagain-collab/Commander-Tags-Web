@@ -1,0 +1,107 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "2c75623c-59f4-4449-ab43-9d1225185ad9",
+  "name": "Rottenmouth Viper",
+  "oracleHash": "3152192c2b5c0cf7",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "cost",
+          "additional": [
+            {
+              "sacrifice": {
+                "select": {
+                  "kind": "permanent",
+                  "not": {
+                    "type": "land"
+                  },
+                  "controller": "you"
+                },
+                "count": "any",
+                "reduceEach": 1
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "anyOf",
+            "of": [
+              {
+                "event": "enters",
+                "object": "self"
+              },
+              {
+                "event": "attacks",
+                "object": "self"
+              }
+            ]
+          },
+          "effect": [
+            {
+              "addCounters": {
+                "kind": "blight",
+                "amount": 1,
+                "on": "self"
+              }
+            },
+            {
+              "repeat": {
+                "times": {
+                  "counters": {
+                    "on": "self",
+                    "kind": "blight"
+                  }
+                },
+                "do": [
+                  {
+                    "forEach": {
+                      "player": "opponents",
+                      "as": "p",
+                      "do": [
+                        {
+                          "unless": {
+                            "player": "$p",
+                            "payOptions": [
+                              {
+                                "sacrifice": {
+                                  "select": {
+                                    "kind": "permanent",
+                                    "not": {
+                                      "type": "land"
+                                    }
+                                  }
+                                }
+                              },
+                              {
+                                "discard": {
+                                  "select": {
+                                    "kind": "card"
+                                  }
+                                }
+                              }
+                            ],
+                            "then": [
+                              {
+                                "loseLife": {
+                                  "amount": 4,
+                                  "player": "$p"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,192 @@
+{
+  "card": "fbfef028-b10c-4ade-9503-d9af5b0c211b",
+  "name": "Toph, the First Metalbender",
+  "tests": [
+    {
+      "name": "Toph: your nontoken Trinket and Ornithopter are lands too; a Treasure token and the opponent's Trinket aren't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Toph, the First Metalbender",
+              "Trinket",
+              "Ornithopter",
+              {
+                "card": "Treasure",
+                "token": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Trinket@0",
+          "types": [
+            "Artifact",
+            "Land"
+          ]
+        },
+        {
+          "chars": "Ornithopter",
+          "types": [
+            "Artifact",
+            "Creature",
+            "Land"
+          ]
+        },
+        {
+          "chars": "Treasure",
+          "types": [
+            "Artifact"
+          ],
+          "notTypes": [
+            "Land"
+          ]
+        },
+        {
+          "chars": "Trinket@1",
+          "types": [
+            "Artifact"
+          ],
+          "notTypes": [
+            "Land"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Toph at your end step: earthbend 2 makes your Forest a 2/2 haste creature land (only your lands are offered)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Toph, the First Metalbender",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Plains"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end",
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest"
+              ],
+              "notChoices": [
+                "Plains",
+                "Toph, the First Metalbender"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Forest",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Forest",
+          "power": 2,
+          "toughness": 2,
+          "types": [
+            "Creature",
+            "Land"
+          ]
+        },
+        {
+          "keywords": "Forest",
+          "has": [
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Toph: earthbend can target your Trinket, which is a land under Toph; it becomes a 2/2 artifact land creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Toph, the First Metalbender",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end",
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Trinket",
+          "power": 2,
+          "toughness": 2,
+          "types": [
+            "Artifact",
+            "Creature",
+            "Land"
+          ]
+        },
+        {
+          "counters": "Trinket",
+          "kind": "+1/+1",
+          "is": 2
+        }
+      ]
+    }
+  ]
+}

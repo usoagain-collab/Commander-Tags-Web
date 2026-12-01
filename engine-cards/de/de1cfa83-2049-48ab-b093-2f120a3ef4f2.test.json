@@ -1,0 +1,163 @@
+{
+  "card": "de1cfa83-2049-48ab-b093-2f120a3ef4f2",
+  "name": "Loyal Guardian",
+  "tests": [
+    {
+      "name": "Loyal Guardian with your commander out: at beginning of combat each creature you control gets a +1/+1 counter, not the opponent's",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Loyal Guardian",
+              {
+                "card": "Ancient Dragon",
+                "commander": true
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Loyal Guardian",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Ancient Dragon",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "chars": "Loyal Guardian",
+          "power": 5,
+          "toughness": 5
+        }
+      ]
+    },
+    {
+      "name": "Loyal Guardian: a commander in the command zone isn't controlled, so no counters",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Loyal Guardian",
+              "Grizzly Bears"
+            ],
+            "command": [
+              "Ancient Dragon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Loyal Guardian",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Loyal Guardian has trample and doesn't trigger at the opponent's beginning of combat",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Loyal Guardian",
+              {
+                "card": "Ancient Dragon",
+                "commander": true
+              }
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Loyal Guardian",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "keywords": "Loyal Guardian",
+          "has": [
+            "trample"
+          ]
+        }
+      ]
+    }
+  ]
+}

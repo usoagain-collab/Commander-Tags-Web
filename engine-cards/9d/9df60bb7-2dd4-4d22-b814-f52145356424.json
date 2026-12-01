@@ -1,0 +1,92 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "9df60bb7-2dd4-4d22-b814-f52145356424",
+  "name": "Gríma, Saruman's Footman",
+  "oracleHash": "c878b3872538ea5f",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "piece",
+          "piece": "cantBeBlocked"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "damage",
+            "combat": true,
+            "source": "self",
+            "to": {
+              "kind": "player"
+            },
+            "as": {
+              "target": "p"
+            }
+          },
+          "effect": [
+            {
+              "revealUntil": {
+                "select": {
+                  "kind": "card",
+                  "type": [
+                    "instant",
+                    "sorcery"
+                  ]
+                },
+                "player": "$p",
+                "exile": true,
+                "as": "hit",
+                "rest": "others"
+              }
+            },
+            {
+              "if": {
+                "compare": [
+                  {
+                    "count": {
+                      "is": "$hit"
+                    }
+                  },
+                  ">",
+                  0
+                ]
+              },
+              "then": [
+                {
+                  "may": {
+                    "prompt": "Cast that card without paying its mana cost?",
+                    "do": [
+                      {
+                        "castSpell": {
+                          "objects": "$hit",
+                          "free": true,
+                          "optional": false
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "putOnBottom": {
+                "objects": {
+                  "union": [
+                    "$others",
+                    {
+                      "select": {
+                        "is": "$hit",
+                        "zone": "exile"
+                      }
+                    }
+                  ]
+                },
+                "random": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

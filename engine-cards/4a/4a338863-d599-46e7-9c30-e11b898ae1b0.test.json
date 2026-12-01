@@ -1,0 +1,202 @@
+{
+  "card": "4a338863-d599-46e7-9c30-e11b898ae1b0",
+  "name": "Chitterspitter",
+  "tests": [
+    {
+      "name": "Chitterspitter: {G}, {T}: a 1/1 green Squirrel",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chitterspitter",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Chitterspitter",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Squirrel"
+          ]
+        },
+        {
+          "chars": "Squirrel",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "G"
+          ],
+          "subtypes": [
+            "Squirrel"
+          ]
+        },
+        {
+          "tapped": "Chitterspitter"
+        }
+      ]
+    },
+    {
+      "name": "Chitterspitter with 2 acorn counters: its Squirrel is 3/3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Chitterspitter",
+                "counters": {
+                  "acorn": 2
+                }
+              },
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Chitterspitter",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Squirrel",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Chitterspitter: in your upkeep, sacrifice one of two Treasure tokens (not the nontoken Grizzly Bears) for an acorn counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chitterspitter",
+              {
+                "card": "Treasure",
+                "token": true
+              },
+              {
+                "card": "Treasure",
+                "token": true
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            },
+            {
+              "choices": [
+                "Treasure"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Chitterspitter"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Treasure"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Chitterspitter",
+          "kind": "acorn",
+          "is": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure",
+            "Grizzly Bears"
+          ],
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Chitterspitter: a tapped one is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Chitterspitter",
+                "tapped": true
+              },
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Chitterspitter",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Squirrel"
+          ]
+        }
+      ]
+    }
+  ]
+}

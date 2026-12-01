@@ -1,0 +1,295 @@
+{
+  "card": "1e9053b5-5cca-486c-9dd8-b198a7b666bf",
+  "name": "Flayer of Loyalties",
+  "tests": [
+    {
+      "name": "Flayer of Loyalties cast trigger: gain control of seat 1's tapped Grizzly Bears, untap it; it's a 10/10 with trample, annihilator and haste",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Flayer of Loyalties"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Sol Ring"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Flayer of Loyalties"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears@1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "controller": 0,
+          "power": 10,
+          "toughness": 10
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "trample",
+            "annihilator",
+            "haste"
+          ]
+        },
+        {
+          "zone": "stack",
+          "has": [
+            "Flayer of Loyalties"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Flayer of Loyalties' stolen Grizzly Bears goes back to seat 1 as a 2/2 at end of turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Flayer of Loyalties"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Sol Ring"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Flayer of Loyalties"
+        },
+        {
+          "targets": [
+            "Grizzly Bears@1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "controller": 1,
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Flayer of Loyalties"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Flayer of Loyalties needs {C}{C}: with ten Islands and no colorless source it can't be cast",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Flayer of Loyalties"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Flayer of Loyalties"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Flayer of Loyalties"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Flayer of Loyalties attacks: annihilator 2, seat 1 sacrifices Trinket and Plains, then takes 10",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Flayer of Loyalties"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Plains",
+              "Charm Bauble"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Flayer of Loyalties": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Trinket",
+            "Plains"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Charm Bauble"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket",
+            "Plains"
+          ]
+        },
+        {
+          "life": [
+            40,
+            30
+          ]
+        },
+        {
+          "keywords": "Flayer of Loyalties",
+          "has": [
+            "trample",
+            "annihilator"
+          ]
+        }
+      ]
+    }
+  ]
+}

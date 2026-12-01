@@ -1,0 +1,199 @@
+{
+  "card": "ed0fc294-de9b-4c64-b97d-e3a41fd2f46a",
+  "name": "O'aka, Traveling Merchant",
+  "tests": [
+    {
+      "name": "O'aka: {T}, remove a +1/+1 counter from Grizzly Bears: draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "O'aka, Traveling Merchant",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "O'aka, Traveling Merchant",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "tapped": "O'aka, Traveling Merchant"
+        }
+      ]
+    },
+    {
+      "name": "O'aka: only a land (Forest) and seat 1's Hill Giant have counters, so the cost can't be paid: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "O'aka, Traveling Merchant",
+              {
+                "card": "Forest",
+                "counters": {
+                  "charge": 1
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "O'aka, Traveling Merchant",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "tapped": "O'aka, Traveling Merchant",
+          "is": false
+        },
+        {
+          "counters": "Forest",
+          "kind": "charge",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "O'aka with counters on itself and on Trinket: you pick which counter (O'aka's own +1/+1 counter)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "O'aka, Traveling Merchant",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              {
+                "card": "Trinket",
+                "counters": {
+                  "charge": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "O'aka, Traveling Merchant",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseModes",
+              "purpose": "counters"
+            }
+          ]
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "counters": "O'aka, Traveling Merchant",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Trinket",
+          "kind": "charge",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "O'aka's ability is refused while it's tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "O'aka, Traveling Merchant",
+                "tapped": true
+              },
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "O'aka, Traveling Merchant",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        }
+      ]
+    }
+  ]
+}
