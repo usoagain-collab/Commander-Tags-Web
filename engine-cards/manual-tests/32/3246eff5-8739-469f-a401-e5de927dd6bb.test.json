@@ -1,0 +1,167 @@
+{
+  "card": "3246eff5-8739-469f-a401-e5de927dd6bb",
+  "name": "Khârn the Betrayer",
+  "tests": [
+    {
+      "name": "Khârn: your Lightning Bolt's damage to it is prevented, seat 1 gains control, and you draw two",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Khârn the Betrayer",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Khârn the Betrayer"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Khârn the Betrayer",
+              "controller": 1
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Khârn the Betrayer",
+          "controller": 1
+        },
+        {
+          "damage": "Khârn the Betrayer",
+          "is": 0
+        },
+        {
+          "handSize": 2,
+          "seat": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Khârn the Betrayer"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Khârn attacks each combat if able: declaring no attackers is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Khârn the Betrayer"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {}
+          }
+        },
+        {
+          "attack": {
+            "Khârn the Betrayer": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Khârn blocks each combat if able: declaring no blockers against seat 1's Grizzly Bears is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Khârn the Betrayer"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": []
+          }
+        }
+      ],
+      "expect": [
+        {
+          "decision": "declareBlockers",
+          "seat": 0
+        }
+      ]
+    }
+  ]
+}

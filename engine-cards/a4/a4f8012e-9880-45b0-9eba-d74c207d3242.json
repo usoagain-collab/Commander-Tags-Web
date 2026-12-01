@@ -1,0 +1,99 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "a4f8012e-9880-45b0-9eba-d74c207d3242",
+  "name": "Naga Fleshcrafter",
+  "oracleHash": "2844bd861d255679",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "replacement",
+          "self": true,
+          "replaces": {
+            "event": "enters",
+            "object": "self"
+          },
+          "with": [
+            {
+              "may": {
+                "prompt": "Enter as a copy of a creature?",
+                "do": [
+                  {
+                    "choose": {
+                      "select": {
+                        "type": "creature",
+                        "zone": "battlefield"
+                      },
+                      "prompt": "Choose a creature to copy",
+                      "as": "orig"
+                    }
+                  },
+                  {
+                    "continuous": {
+                      "affects": "self",
+                      "do": {
+                        "copyOf": "$orig"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "activated",
+          "zone": "graveyard",
+          "cost": [
+            "{2}{U}",
+            {
+              "exile": {
+                "object": "self"
+              }
+            }
+          ],
+          "timing": "sorcery",
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "creature",
+                "controller": "you",
+                "not": {
+                  "supertype": "legendary"
+                }
+              }
+            }
+          ],
+          "effect": [
+            {
+              "addCounters": {
+                "kind": "+1/+1",
+                "amount": 1,
+                "on": "$t"
+              }
+            },
+            {
+              "continuous": {
+                "layer": "1",
+                "affects": {
+                  "select": {
+                    "type": "creature",
+                    "controller": "you",
+                    "not": {
+                      "is": "$t"
+                    }
+                  }
+                },
+                "do": {
+                  "copyOf": "$t"
+                },
+                "duration": "endOfTurn"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

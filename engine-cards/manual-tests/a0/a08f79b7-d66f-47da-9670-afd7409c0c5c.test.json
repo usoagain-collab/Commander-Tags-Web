@@ -1,0 +1,229 @@
+{
+  "card": "a08f79b7-d66f-47da-9670-afd7409c0c5c",
+  "name": "Rydia, Summoner of Mist",
+  "tests": [
+    {
+      "name": "Rydia landfall: discard a card (Mountain) to draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest",
+              "Mountain",
+              "Plains"
+            ],
+            "battlefield": [
+              "Rydia, Summoner of Mist"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "choose": [
+            "Mountain"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Mountain"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Plains",
+            "Hill Giant"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Rydia landfall: declining discards and draws nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest",
+              "Mountain"
+            ],
+            "battlefield": [
+              "Rydia, Summoner of Mist"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "Rydia's Summon with X=5 returns The Eldest Reborn with a finality counter and haste",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rydia, Summoner of Mist",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "The Eldest Reborn"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Rydia, Summoner of Mist",
+          "ability": 0
+        },
+        {
+          "x": 5
+        },
+        {
+          "targets": [
+            "The Eldest Reborn"
+          ]
+        },
+        {
+          "check": [
+            {
+              "tapped": "Rydia, Summoner of Mist"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "The Eldest Reborn"
+          ]
+        },
+        {
+          "counters": "The Eldest Reborn",
+          "kind": "finality",
+          "is": 1
+        },
+        {
+          "counters": "The Eldest Reborn",
+          "kind": "lore",
+          "is": 1
+        },
+        {
+          "keywords": "The Eldest Reborn",
+          "has": [
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rydia's Summon with the wrong X (4) has no legal target and is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rydia, Summoner of Mist",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "The Eldest Reborn"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Rydia, Summoner of Mist",
+          "ability": 0
+        },
+        {
+          "x": 4
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "The Eldest Reborn"
+          ]
+        },
+        {
+          "tapped": "Rydia, Summoner of Mist",
+          "is": false
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

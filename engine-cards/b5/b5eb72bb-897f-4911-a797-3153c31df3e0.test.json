@@ -1,0 +1,224 @@
+{
+  "card": "b5eb72bb-897f-4911-a797-3153c31df3e0",
+  "name": "Goldhound",
+  "tests": [
+    {
+      "name": "Goldhound: {T}, sacrifice it: add one mana of any color (G)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Goldhound"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Goldhound",
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Goldhound"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [],
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "a tapped Goldhound can't use its mana ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Goldhound",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Goldhound",
+            "color": "R"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Goldhound"
+          ]
+        },
+        {
+          "pool": {
+            "R": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Goldhound has menace: seat 1 can't block it with Hill Giant alone, but can with two creatures",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Goldhound"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Goldhound": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Hill Giant",
+                "Goldhound"
+              ]
+            ]
+          }
+        },
+        {
+          "block": [
+            [
+              "Hill Giant",
+              "Goldhound"
+            ],
+            [
+              "Grizzly Bears",
+              "Goldhound"
+            ]
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Goldhound",
+          "has": [
+            "first strike",
+            "menace"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Goldhound's first strike: blocking seat 1's Savannah Lions, Goldhound kills it first and survives",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Goldhound"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Savannah Lions": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Goldhound",
+              "Savannah Lions"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Goldhound"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

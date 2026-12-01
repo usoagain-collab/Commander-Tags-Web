@@ -1,0 +1,208 @@
+{
+  "card": "71e28800-c42c-48c0-95e5-0296be54a4e8",
+  "name": "Naya Panorama",
+  "tests": [
+    {
+      "name": "Naya Panorama taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Naya Panorama"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Naya Panorama",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Naya Panorama"
+        }
+      ]
+    },
+    {
+      "name": "Naya Panorama: {1}, {T}, sacrifice finds a basic Mountain, Forest or Plains (not Island or Swamp) and puts it onto the battlefield tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Naya Panorama",
+              "Island"
+            ],
+            "library": [
+              "Island",
+              "Swamp",
+              "Mountain",
+              "Forest",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Naya Panorama",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Naya Panorama"
+              ]
+            },
+            {
+              "tapped": "Island"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "search"
+            },
+            {
+              "choices": [
+                "Mountain",
+                "Forest",
+                "Plains"
+              ],
+              "notChoices": [
+                "Island",
+                "Swamp"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Island"
+          ],
+          "lacks": [
+            "Naya Panorama"
+          ],
+          "count": 2
+        },
+        {
+          "tapped": "Forest"
+        },
+        {
+          "librarySize": 4
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Naya Panorama's search can't be activated without {1} (it can't pay for itself)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Naya Panorama"
+            ],
+            "library": [
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Naya Panorama",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Naya Panorama"
+          ]
+        },
+        {
+          "tapped": "Naya Panorama",
+          "is": false
+        },
+        {
+          "stack": 0
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "a tapped Naya Panorama can't activate its search ({T} in the cost)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Naya Panorama",
+                "tapped": true
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Naya Panorama",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Naya Panorama"
+          ]
+        }
+      ]
+    }
+  ]
+}

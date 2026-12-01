@@ -1,0 +1,232 @@
+{
+  "card": "a8c047fc-20a9-4c62-b8a6-9ead56d60ad0",
+  "name": "Shuri, Wakandan Inventor",
+  "tests": [
+    {
+      "name": "Shuri: artifact spells cost {1} less: Ruby Golem ({3}) is cast with two Islands",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ruby Golem"
+            ],
+            "battlefield": [
+              "Shuri, Wakandan Inventor",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ruby Golem"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Shuri: a nonartifact spell (Hill Giant, {3}{R}) isn't cheaper: three lands aren't enough (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Shuri, Wakandan Inventor",
+              "Mountain",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hill Giant"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Shuri {1}, {T}: Trinket becomes a copy of your tapped Sol Ring until end of turn and taps for {C}{C}; back to Trinket next turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shuri, Wakandan Inventor",
+              "Trinket",
+              {
+                "card": "Sol Ring",
+                "tapped": true
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Shuri, Wakandan Inventor",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "targets": [
+            "Sol Ring"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Trinket",
+              "name": "Sol Ring"
+            },
+            {
+              "tapped": "Shuri, Wakandan Inventor"
+            },
+            {
+              "tapped": "Island"
+            }
+          ]
+        },
+        {
+          "mana": "Trinket"
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "C": 2
+              }
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Trinket",
+          "name": "Trinket"
+        }
+      ]
+    },
+    {
+      "name": "Shuri: Trinket copying Lone Legend isn't legendary, so both stay (no legend rule); a tapped Shuri can't activate again",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shuri, Wakandan Inventor",
+              "Trinket",
+              "Lone Legend",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Shuri, Wakandan Inventor",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "targets": [
+            "Lone Legend"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "activate": "Shuri, Wakandan Inventor",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Trinket",
+          "name": "Lone Legend",
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "notSupertypes": [
+            "Legendary"
+          ]
+        },
+        {
+          "chars": "Lone Legend",
+          "supertypes": [
+            "Legendary"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket",
+            "Lone Legend"
+          ],
+          "count": 5
+        }
+      ]
+    }
+  ]
+}

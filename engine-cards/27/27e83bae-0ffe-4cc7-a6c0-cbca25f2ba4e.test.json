@@ -1,0 +1,260 @@
+{
+  "card": "27e83bae-0ffe-4cc7-a6c0-cbca25f2ba4e",
+  "name": "Gilraen, Dúnedain Protector",
+  "tests": [
+    {
+      "name": "Gilraen {2},{T}: targets another creature you control (not itself, not seat 1's Hill Giant); exile Grizzly Bears and return it at once, without its old counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gilraen, Dúnedain Protector",
+              "Plains",
+              "Plains",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Gilraen, Dúnedain Protector",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Gilraen, Dúnedain Protector",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo"
+            }
+          ]
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "vigilance",
+          "is": 0
+        },
+        {
+          "tapped": "Gilraen, Dúnedain Protector"
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Gilraen: don't return it; at the next end step Grizzly Bears returns with a vigilance and a lifelink counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gilraen, Dúnedain Protector",
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Gilraen, Dúnedain Protector",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "vigilance",
+          "is": 1
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "lifelink",
+          "is": 1
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "vigilance",
+            "lifelink"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gilraen with one Plains: the {2} can't be paid, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gilraen, Dúnedain Protector",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Gilraen, Dúnedain Protector",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Gilraen, Dúnedain Protector",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Gilraen: a tapped Gilraen can't activate ({T} in the cost): refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Gilraen, Dúnedain Protector",
+                "tapped": true
+              },
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Gilraen, Dúnedain Protector",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

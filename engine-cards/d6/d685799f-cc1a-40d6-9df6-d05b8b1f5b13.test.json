@@ -1,0 +1,174 @@
+{
+  "card": "d685799f-cc1a-40d6-9df6-d05b8b1f5b13",
+  "name": "Dreadbore",
+  "tests": [
+    {
+      "name": "Dreadbore destroys seat 1's Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dreadbore"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Dreadbore"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Dreadbore"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dreadbore destroys planeswalker Jace Beleren; it targets creatures and planeswalkers, not Trinket or Forest",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dreadbore"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Jace Beleren",
+              "Grizzly Bears",
+              "Trinket",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Dreadbore"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Jace Beleren",
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Trinket",
+                "Forest",
+                "player:1"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Jace Beleren"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Jace Beleren"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears",
+            "Trinket",
+            "Forest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dreadbore is a sorcery: seat 0 can't cast it during seat 1's turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dreadbore"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "cast": "Dreadbore"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Dreadbore"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,266 @@
+{
+  "card": "9fe1f3ef-2c30-4ccc-9a67-5349e98e2502",
+  "name": "Song of Freyalise",
+  "tests": [
+    {
+      "name": "Song of Freyalise chapter I: your Grizzly Bears gains '{T}: Add one mana of any color' (taps for blue)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Song of Freyalise"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Song of Freyalise"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "counters": "Song of Freyalise",
+              "kind": "lore",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "mana": "Grizzly Bears",
+          "ability": 0,
+          "color": "U"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1
+          }
+        },
+        {
+          "tapped": "Grizzly Bears"
+        }
+      ]
+    },
+    {
+      "name": "Song of Freyalise: the mana ability lasts through seat 1's turn, is gone in your upkeep, and chapter II gives it again",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Song of Freyalise"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Song of Freyalise"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "mana": "Grizzly Bears",
+          "ability": 0,
+          "color": "R"
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "R": 1
+              },
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "refused": {
+            "mana": "Grizzly Bears",
+            "ability": 0,
+            "color": "G"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "mana": "Grizzly Bears",
+          "ability": 0,
+          "color": "B"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1
+          }
+        },
+        {
+          "counters": "Song of Freyalise",
+          "kind": "lore",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "Song of Freyalise chapter III: +1/+1 counter on each creature you control, which gain vigilance, trample and indestructible; seat 1's Hill Giant doesn't; the Saga is sacrificed",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Song of Freyalise",
+                "counters": {
+                  "lore": 2
+                }
+              },
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Savannah Lions",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "vigilance",
+            "trample",
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "Savannah Lions",
+          "has": [
+            "vigilance",
+            "trample",
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "vigilance",
+            "trample",
+            "indestructible"
+          ]
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Song of Freyalise"
+          ]
+        }
+      ]
+    }
+  ]
+}

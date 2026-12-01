@@ -1,0 +1,94 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "e6f2ba06-2c92-48b7-a95f-ea6bf35aa0fe",
+  "name": "Olórin's Searing Light",
+  "oracleHash": "dda2f59e72a09228",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "spell",
+          "effect": [
+            {
+              "forEach": {
+                "player": "opponents",
+                "as": "p",
+                "collect": {
+                  "e": "all"
+                },
+                "do": [
+                  {
+                    "choose": {
+                      "select": {
+                        "type": "creature",
+                        "controller": "$p",
+                        "power": {
+                          "==": {
+                            "greatestPower": {
+                              "type": "creature",
+                              "controller": "$p"
+                            }
+                          }
+                        }
+                      },
+                      "count": 1,
+                      "player": "$p",
+                      "prompt": "Exile a creature with the greatest power among creatures you control",
+                      "as": "e"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "exile": {
+                "objects": "$all"
+              }
+            },
+            {
+              "if": {
+                "compare": [
+                  {
+                    "count": {
+                      "zone": "graveyard",
+                      "owner": "you",
+                      "kind": "card",
+                      "type": [
+                        "instant",
+                        "sorcery"
+                      ]
+                    }
+                  },
+                  ">=",
+                  2
+                ]
+              },
+              "then": [
+                {
+                  "forEach": {
+                    "player": "opponents",
+                    "as": "q",
+                    "do": [
+                      {
+                        "dealDamage": {
+                          "amount": {
+                            "totalPower": {
+                              "is": "$all",
+                              "lki": true,
+                              "controller": "$q"
+                            }
+                          },
+                          "to": "$q"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

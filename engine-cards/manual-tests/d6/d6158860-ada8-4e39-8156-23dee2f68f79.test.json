@@ -1,0 +1,252 @@
+{
+  "card": "d6158860-ada8-4e39-8156-23dee2f68f79",
+  "name": "Ugin's Mastery",
+  "tests": [
+    {
+      "name": "Ugin's Mastery: casting the colorless Ornithopter manifests the top card (Hill Giant) as a face-down 2/2",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ornithopter"
+            ],
+            "battlefield": [
+              "Ugin's Mastery"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ornithopter"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "faceDown": "Hill Giant",
+              "is": true
+            },
+            {
+              "chars": "Hill Giant",
+              "power": 2,
+              "toughness": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ornithopter",
+            "Hill Giant"
+          ],
+          "count": 3
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Ugin's Mastery: casting the green Grizzly Bears doesn't manifest",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Ugin's Mastery",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "Ugin's Mastery: attacking with Big Colossus (7 power) lets you turn the manifested Hill Giant face up",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ornithopter"
+            ],
+            "battlefield": [
+              "Ugin's Mastery",
+              "Big Colossus"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ornithopter"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "faceDown": "Hill Giant",
+              "is": true
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Big Colossus": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "faceDown": "Hill Giant",
+          "is": false
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 3,
+          "toughness": 3,
+          "name": "Hill Giant"
+        }
+      ]
+    },
+    {
+      "name": "Ugin's Mastery: attacking with total power 5 (Hill Giant + Grizzly Bears) doesn't trigger",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ornithopter"
+            ],
+            "battlefield": [
+              "Ugin's Mastery",
+              "Hill Giant",
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Ruby Golem",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ornithopter"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "faceDown": "Ruby Golem",
+          "is": true
+        }
+      ]
+    }
+  ]
+}

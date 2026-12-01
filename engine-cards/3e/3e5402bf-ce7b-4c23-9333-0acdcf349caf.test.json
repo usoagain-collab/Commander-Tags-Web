@@ -1,0 +1,202 @@
+{
+  "card": "3e5402bf-ce7b-4c23-9333-0acdcf349caf",
+  "name": "Fanatical Offering",
+  "tests": [
+    {
+      "name": "Fanatical Offering: sacrifice Trinket (an artifact) as the additional cost; draw two and create a Map token",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Fanatical Offering"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Trinket",
+              "Grizzly Bears",
+              "Charm Bauble"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Fanatical Offering"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Trinket",
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Charm Bauble",
+                "Swamp",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket",
+            "Fanatical Offering"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Charm Bauble",
+            "Map"
+          ]
+        },
+        {
+          "handSize": 2
+        },
+        {
+          "librarySize": 8
+        },
+        {
+          "chars": "Map",
+          "types": [
+            "Artifact"
+          ],
+          "notTypes": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Map"
+          ],
+          "controller": 0
+        },
+        {
+          "activations": "Map",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Fanatical Offering: sacrifice Grizzly Bears (a creature) instead",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Fanatical Offering"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Fanatical Offering"
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Fanatical Offering"
+          ]
+        },
+        {
+          "handSize": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Map"
+          ],
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Fanatical Offering with no artifact or creature to sacrifice (only Charm Bauble): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Fanatical Offering"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Charm Bauble"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Fanatical Offering"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Fanatical Offering"
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "tapped": "Swamp",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

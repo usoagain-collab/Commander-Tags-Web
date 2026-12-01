@@ -1,0 +1,193 @@
+{
+  "card": "8fc1e8b1-3afc-4e9d-a3ae-7bd9bcdcb465",
+  "name": "Kelpie Guide",
+  "tests": [
+    {
+      "name": "Kelpie Guide {T}: untap your tapped Forest",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kelpie Guide",
+              {
+                "card": "Forest",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Kelpie Guide",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Forest",
+          "is": false
+        },
+        {
+          "tapped": "Kelpie Guide"
+        }
+      ]
+    },
+    {
+      "name": "Kelpie Guide's untap targets another permanent you control: not itself, not seat 1's Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kelpie Guide",
+              {
+                "card": "Forest",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Kelpie Guide",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Forest"
+          ],
+          "notChoices": [
+            "Kelpie Guide",
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kelpie Guide's second {T}: with eight lands, tap seat 1's Hill Giant; with seven it's refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kelpie Guide",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Kelpie Guide",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant"
+        },
+        {
+          "tapped": "Kelpie Guide"
+        }
+      ]
+    },
+    {
+      "name": "Kelpie Guide's tap ability with seven lands is refused; a tapped Kelpie Guide can't untap either",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kelpie Guide",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Kelpie Guide",
+            "ability": 1
+          }
+        },
+        {
+          "activate": "Kelpie Guide",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "activate": "Kelpie Guide",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        },
+        {
+          "tapped": "Kelpie Guide"
+        }
+      ]
+    }
+  ]
+}

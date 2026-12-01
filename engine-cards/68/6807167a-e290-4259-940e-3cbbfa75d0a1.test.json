@@ -1,0 +1,226 @@
+{
+  "card": "6807167a-e290-4259-940e-3cbbfa75d0a1",
+  "name": "Stolen Strategy",
+  "tests": [
+    {
+      "name": "Stolen Strategy at your upkeep exiles the top card of each opponent's library; you cast seat 1's Grizzly Bears with red mana",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Stolen Strategy",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "library": [
+              "Island",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {
+            "library": [
+              "Island",
+              "Hill Giant",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ],
+              "count": 2
+            }
+          ]
+        },
+        {
+          "cast": "Grizzly Bears@1"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "controller": 0
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ],
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Mountain"
+        }
+      ]
+    },
+    {
+      "name": "Stolen Strategy only lets you cast spells: the exiled Forest can't be played",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Stolen Strategy"
+            ]
+          },
+          {
+            "library": [
+              "Island",
+              "Forest",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "refused": {
+            "play": "Forest@1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Stolen Strategy: the exiled Lightning Bolt is castable this turn but not on seat 1's next turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Stolen Strategy",
+              "Mountain"
+            ]
+          },
+          {
+            "library": [
+              "Island",
+              "Lightning Bolt",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Lightning Bolt"
+              }
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "cast": "Lightning Bolt@1"
+          },
+          "seat": 0
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}
