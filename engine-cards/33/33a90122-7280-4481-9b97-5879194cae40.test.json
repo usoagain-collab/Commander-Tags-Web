@@ -1,0 +1,243 @@
+{
+  "card": "33a90122-7280-4481-9b97-5879194cae40",
+  "name": "Dalkovan Encampment",
+  "tests": [
+    {
+      "name": "Dalkovan Encampment enters untapped with a Swamp and taps for {W}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dalkovan Encampment"
+            ],
+            "battlefield": [
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Dalkovan Encampment"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Dalkovan Encampment",
+              "is": false
+            }
+          ]
+        },
+        {
+          "mana": "Dalkovan Encampment"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "W": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dalkovan Encampment enters tapped with only a Plains; next turn it taps for {W}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dalkovan Encampment"
+            ],
+            "battlefield": [
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Dalkovan Encampment"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Dalkovan Encampment"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Dalkovan Encampment"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "W": 1
+          }
+        },
+        {
+          "tapped": "Dalkovan Encampment"
+        }
+      ]
+    },
+    {
+      "name": "Dalkovan Encampment {2}{W},{T}: attacking with Grizzly Bears adds two tapped attacking 1/1 Warriors, sacrificed at the end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dalkovan Encampment",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Dalkovan Encampment",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "count": 7,
+              "has": [
+                "Warrior"
+              ]
+            },
+            {
+              "tapped": "Warrior"
+            },
+            {
+              "chars": "Warrior",
+              "power": 1,
+              "toughness": 1,
+              "colors": [
+                "R"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                36
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5,
+          "lacks": [
+            "Warrior"
+          ]
+        },
+        {
+          "life": [
+            40,
+            36
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dalkovan Encampment's token ability is refused while Dalkovan Encampment is tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Dalkovan Encampment",
+                "tapped": true
+              },
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Dalkovan Encampment",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Plains",
+          "is": false
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,223 @@
+{
+  "card": "544acde0-850d-4c4f-8389-e22930d87345",
+  "name": "Mortality Spear",
+  "tests": [
+    {
+      "name": "Mortality Spear at full cost {2}{B}{G}: destroys seat 1's Trinket",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mortality Spear"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mortality Spear"
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Mortality Spear"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mortality Spear costs only {B}{G} after you gained 3 life (Swords on your Hill Giant): destroys seat 1's Charm Bauble",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Swords to Plowshares",
+              "Mortality Spear"
+            ],
+            "battlefield": [
+              "Plains",
+              "Swamp",
+              "Forest",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Charm Bauble"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Swords to Plowshares"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                43,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Mortality Spear"
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Mortality Spear"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mortality Spear without life gained this turn can't be paid with two lands: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mortality Spear"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Charm Bauble"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mortality Spear"
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Mortality Spear"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Charm Bauble"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mortality Spear targets nonland permanents only (Grizzly Bears, Trinket; not Forest)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mortality Spear"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Trinket",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mortality Spear"
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Grizzly Bears",
+            "Trinket"
+          ],
+          "notChoices": [
+            "Island"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,211 @@
+{
+  "card": "8656a32b-eb95-402b-9daf-0b6d876b4b13",
+  "name": "Titanoth Rex",
+  "tests": [
+    {
+      "name": "Titanoth Rex cycling {1}{G}: draw Hill Giant, and the cycle trigger puts a trample counter on your Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Titanoth Rex"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Titanoth Rex",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Titanoth Rex"
+              ]
+            }
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "trample",
+          "is": 1
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "trample"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Titanoth Rex cycling without {G} (two Islands) can't be paid: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Titanoth Rex"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Titanoth Rex",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Titanoth Rex"
+          ]
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "Titanoth Rex cycled with no creature you control: the trigger has no target, the draw still happens; the opponent's Grizzly Bears gets nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Titanoth Rex"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Titanoth Rex",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "trample",
+          "is": 0
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Titanoth Rex"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Titanoth Rex on the battlefield is an 11/11 with trample",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Titanoth Rex"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Titanoth Rex",
+          "power": 11,
+          "toughness": 11
+        },
+        {
+          "keywords": "Titanoth Rex",
+          "has": [
+            "trample"
+          ]
+        }
+      ]
+    }
+  ]
+}

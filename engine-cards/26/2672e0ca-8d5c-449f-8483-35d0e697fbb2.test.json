@@ -1,0 +1,171 @@
+{
+  "card": "2672e0ca-8d5c-449f-8483-35d0e697fbb2",
+  "name": "Desert of the True",
+  "tests": [
+    {
+      "name": "Desert of the True enters tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Desert of the True"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Desert of the True"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Desert of the True"
+        }
+      ]
+    },
+    {
+      "name": "Desert of the True entered tapped: next turn it taps for {W}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Desert of the True"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Desert of the True"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Desert of the True"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "W": 1,
+            "C": 0
+          }
+        },
+        {
+          "tapped": "Desert of the True"
+        }
+      ]
+    },
+    {
+      "name": "Desert of the True cycling {1}{W}: discard it, draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Desert of the True"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Desert of the True",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Desert of the True"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Desert of the True cycling can't be paid without {W} (two Islands): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Desert of the True"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Desert of the True",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Desert of the True"
+          ]
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    }
+  ]
+}

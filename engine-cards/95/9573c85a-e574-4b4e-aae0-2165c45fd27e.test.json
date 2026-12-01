@@ -1,0 +1,207 @@
+{
+  "card": "9573c85a-e574-4b4e-aae0-2165c45fd27e",
+  "name": "Worldwalker Helm",
+  "tests": [
+    {
+      "name": "Worldwalker Helm {1}{U}, {T}: copy your Treasure token; the Helm adds a Map token too",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Worldwalker Helm",
+              {
+                "card": "Treasure",
+                "token": true
+              },
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Worldwalker Helm",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Treasure"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Treasure"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure",
+            "Map"
+          ],
+          "count": 6
+        },
+        {
+          "event": "tokenCreated",
+          "times": 2
+        },
+        {
+          "chars": "Map",
+          "types": [
+            "Artifact"
+          ],
+          "subtypes": [
+            "Map"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Worldwalker Helm: creating a creature token (Secure the Wastes, X=1) adds no Map",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Secure the Wastes"
+            ],
+            "battlefield": [
+              "Worldwalker Helm",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Secure the Wastes"
+        },
+        {
+          "x": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Warrior"
+          ],
+          "lacks": [
+            "Map"
+          ],
+          "count": 4
+        }
+      ]
+    },
+    {
+      "name": "Worldwalker Helm can copy only an artifact token you control: not the nontoken Trinket or itself",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Worldwalker Helm",
+              "Trinket",
+              {
+                "card": "Treasure",
+                "token": true
+              },
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Worldwalker Helm",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "decision": "chooseTargets"
+        },
+        {
+          "choices": [
+            "Treasure"
+          ],
+          "notChoices": [
+            "Trinket",
+            "Worldwalker Helm"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Worldwalker Helm: seat 1 creating Map tokens (your Get Lost on its Hill Giant) gets no extra Map",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Get Lost"
+            ],
+            "battlefield": [
+              "Worldwalker Helm",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Get Lost"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Map"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Map"
+          ],
+          "count": 3
+        }
+      ]
+    }
+  ]
+}

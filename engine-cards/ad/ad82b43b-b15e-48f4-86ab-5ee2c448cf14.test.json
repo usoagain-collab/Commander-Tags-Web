@@ -1,0 +1,260 @@
+{
+  "card": "ad82b43b-b15e-48f4-86ab-5ee2c448cf14",
+  "name": "Court of Vantress",
+  "tests": [
+    {
+      "name": "Court of Vantress enters: you become the monarch (draw at your end step); at your next upkeep, as the monarch, you create a token copy of seat 1's Sol Ring",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Court of Vantress"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Sol Ring"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Court of Vantress"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "handSize": 1,
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep",
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Sol Ring"
+              ],
+              "notChoices": [
+                "Court of Vantress",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Sol Ring"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Sol Ring",
+            "Court of Vantress"
+          ],
+          "count": 6
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Sol Ring"
+          ],
+          "count": 1
+        },
+        {
+          "event": "tokenCreated"
+        }
+      ]
+    },
+    {
+      "name": "Court of Vantress, not the monarch: at your upkeep it becomes a copy of seat 1's Sol Ring (taps for {C}{C}) and keeps the upkeep ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Court of Vantress"
+            ]
+          },
+          {
+            "battlefield": [
+              "Sol Ring"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep",
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "Sol Ring"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Court of Vantress",
+              "name": "Sol Ring",
+              "types": [
+                "Artifact"
+              ],
+              "notTypes": [
+                "Enchantment"
+              ]
+            }
+          ]
+        },
+        {
+          "mana": "Court of Vantress"
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "C": 2
+              }
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep",
+            "decision": "chooseTargets"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "decision": "chooseTargets"
+        },
+        {
+          "chars": "Court of Vantress",
+          "name": "Sol Ring"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Court of Vantress, not the monarch: declining the copy leaves it a Court; no token is made",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Court of Vantress"
+            ]
+          },
+          {
+            "battlefield": [
+              "Sol Ring"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep",
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "Sol Ring"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Court of Vantress",
+          "name": "Court of Vantress",
+          "types": [
+            "Enchantment"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    }
+  ]
+}

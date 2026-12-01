@@ -1,0 +1,85 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "16090270-0ac5-404c-b0c8-a6c8a4b508a4",
+  "name": "Ensnared by the Mara",
+  "oracleHash": "e40416ab67e82a93",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "spell",
+          "effect": [
+            {
+              "forEach": {
+                "player": "opponents",
+                "as": "p",
+                "do": [
+                  {
+                    "choose": {
+                      "option": [
+                        "exile until nonland, you may cast it",
+                        "exile top four, take damage"
+                      ],
+                      "player": "$p",
+                      "prompt": "Villainous choice",
+                      "as": "v"
+                    }
+                  },
+                  {
+                    "if": {
+                      "equals": [
+                        "$v",
+                        "exile until nonland, you may cast it"
+                      ]
+                    },
+                    "then": [
+                      {
+                        "revealUntil": {
+                          "select": {
+                            "not": {
+                              "type": "land"
+                            }
+                          },
+                          "player": "$p",
+                          "exile": true,
+                          "as": "hit"
+                        }
+                      },
+                      {
+                        "castSpell": {
+                          "objects": "$hit",
+                          "free": true
+                        }
+                      }
+                    ],
+                    "else": [
+                      {
+                        "exile": {
+                          "objects": {
+                            "topOf": {
+                              "library": "$p",
+                              "count": 4
+                            }
+                          },
+                          "as": "ex"
+                        }
+                      },
+                      {
+                        "dealDamage": {
+                          "amount": {
+                            "totalManaValue": "$ex"
+                          },
+                          "to": "$p"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

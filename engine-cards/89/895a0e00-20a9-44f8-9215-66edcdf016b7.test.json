@@ -1,0 +1,186 @@
+{
+  "card": "895a0e00-20a9-44f8-9215-66edcdf016b7",
+  "name": "Eiganjo Castle",
+  "tests": [
+    {
+      "name": "Eiganjo Castle taps for {W}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Eiganjo Castle"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Eiganjo Castle"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "W": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Eiganjo Castle prevents the next 2 damage to legendary Ancient Dragon: two Lightning Bolts deal 1 then 3",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Eiganjo Castle",
+              "Plains",
+              "Mountain",
+              "Mountain",
+              "Ancient Dragon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Plains"
+        },
+        {
+          "activate": "Eiganjo Castle",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "damage": "Ancient Dragon",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Ancient Dragon",
+          "is": 4
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ancient Dragon"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Eiganjo Castle can target only a legendary creature (Ancient Dragon, not Grizzly Bears)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Eiganjo Castle",
+              "Plains",
+              "Ancient Dragon",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Eiganjo Castle",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "Ancient Dragon"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Eiganjo Castle"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": []
+    },
+    {
+      "name": "Eiganjo Castle's prevention ability is refused while Eiganjo Castle is tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Eiganjo Castle",
+                "tapped": true
+              },
+              "Plains",
+              "Ancient Dragon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Eiganjo Castle",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Plains",
+          "is": false
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

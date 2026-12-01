@@ -1,0 +1,228 @@
+{
+  "card": "f890d51a-dc90-4179-8423-4738a72a527c",
+  "name": "Godo, Bandit Warlord",
+  "tests": [
+    {
+      "name": "Godo enters: you may search for an Equipment (Lightning Greaves, not Grizzly Bears) and put it onto the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Godo, Bandit Warlord"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Lightning Greaves",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Godo, Bandit Warlord"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "search"
+            },
+            {
+              "choices": [
+                "Lightning Greaves"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Lightning Greaves"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Godo, Bandit Warlord",
+            "Lightning Greaves"
+          ]
+        },
+        {
+          "attached": "Lightning Greaves",
+          "to": null
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Godo attacks: it untaps and there is a second combat; it attacks again (no third trigger) for 6 in all",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Godo, Bandit Warlord"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Godo, Bandit Warlord": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Godo, Bandit Warlord",
+              "is": false
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Godo, Bandit Warlord": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Godo's attack untaps it and your Samurai (Goro-Goro), not Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Godo, Bandit Warlord",
+              "Goro-Goro, Disciple of Ryusei",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Godo, Bandit Warlord": "player:1",
+            "Goro-Goro, Disciple of Ryusei": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Godo, Bandit Warlord",
+          "is": false
+        },
+        {
+          "tapped": "Goro-Goro, Disciple of Ryusei",
+          "is": false
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,192 @@
+{
+  "card": "a66f8b44-0163-4456-b152-4acefab896a4",
+  "name": "Malcolm, Keen-Eyed Navigator",
+  "tests": [
+    {
+      "name": "Malcolm has flying",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Malcolm, Keen-Eyed Navigator"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Malcolm, Keen-Eyed Navigator",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Malcolm (a Pirate) deals combat damage to the opponent: you create one Treasure",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Malcolm, Keen-Eyed Navigator"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Malcolm, Keen-Eyed Navigator": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ],
+          "count": 2
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "Malcolm: a non-Pirate Grizzly Bears dealing damage makes no Treasure",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Malcolm, Keen-Eyed Navigator",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Treasure"
+          ]
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    },
+    {
+      "name": "Malcolm (3 players): only seat 1 is dealt damage by a Pirate, so one Treasure (Grizzly Bears hitting seat 2 doesn't count)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Malcolm, Keen-Eyed Navigator",
+              "Grizzly Bears"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Malcolm, Keen-Eyed Navigator": "player:1",
+            "Grizzly Bears": "player:2"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38,
+            38
+          ]
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,198 @@
+{
+  "card": "0c828f10-4775-492f-9224-1e2814ad2cad",
+  "name": "Gemstone Mine",
+  "tests": [
+    {
+      "name": "Gemstone Mine enters with three mining counters, untapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gemstone Mine"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Gemstone Mine"
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Gemstone Mine",
+          "kind": "mining",
+          "is": 3
+        },
+        {
+          "tapped": "Gemstone Mine",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Gemstone Mine taps for red and removes a mining counter (3 to 2), staying on the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Gemstone Mine",
+                "counters": {
+                  "mining": 3
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Gemstone Mine",
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "counters": "Gemstone Mine",
+          "kind": "mining",
+          "is": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Gemstone Mine"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gemstone Mine with its last mining counter: the mana is added and the land is sacrificed",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Gemstone Mine",
+                "counters": {
+                  "mining": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Gemstone Mine",
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Gemstone Mine"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Gemstone Mine played from hand gives blue three times, then is gone (three turns)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gemstone Mine"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Gemstone Mine"
+        },
+        {
+          "mana": "Gemstone Mine",
+          "color": "U"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Gemstone Mine",
+          "color": "U"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "counters": "Gemstone Mine",
+              "kind": "mining",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "mana": "Gemstone Mine",
+          "color": "U"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1
+          }
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Gemstone Mine"
+          ]
+        }
+      ]
+    }
+  ]
+}

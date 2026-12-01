@@ -1,0 +1,94 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "ad82b43b-b15e-48f4-86ab-5ee2c448cf14",
+  "name": "Court of Vantress",
+  "oracleHash": "6d6708dde363740f",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "piece",
+          "piece": "whenThisEnters",
+          "effect": [
+            {
+              "becomeMonarch": {
+                "player": "you"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "upkeep",
+            "player": "you"
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": [
+                  "enchantment",
+                  "artifact"
+                ],
+                "other": true
+              },
+              "count": {
+                "min": 0,
+                "max": 1
+              }
+            }
+          ],
+          "effect": [
+            {
+              "if": {
+                "monarch": "you"
+              },
+              "then": [
+                {
+                  "may": {
+                    "prompt": "Create a token that's a copy of it?",
+                    "do": [
+                      {
+                        "copy": {
+                          "object": "$t"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": [
+                {
+                  "may": {
+                    "prompt": "Have this enchantment become a copy of it, except it has this ability?",
+                    "do": [
+                      {
+                        "continuous": {
+                          "layer": "1",
+                          "affects": "self",
+                          "do": {
+                            "copyOf": {
+                              "of": "$t",
+                              "except": {
+                                "abilities": [
+                                  "thisAbility"
+                                ]
+                              }
+                            }
+                          },
+                          "duration": "forever"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

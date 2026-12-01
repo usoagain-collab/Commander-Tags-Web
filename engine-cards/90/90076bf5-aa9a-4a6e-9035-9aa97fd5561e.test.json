@@ -1,0 +1,203 @@
+{
+  "card": "90076bf5-aa9a-4a6e-9035-9aa97fd5561e",
+  "name": "Luminarch Ascension",
+  "tests": [
+    {
+      "name": "Luminarch Ascension: nothing at your own end step; at seat 1's end step, having lost no life, you may add a quest counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Luminarch Ascension"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Luminarch Ascension",
+          "kind": "quest",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Luminarch Ascension: seat 1's Grizzly Bears hits you, so no quest counter at its end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Luminarch Ascension"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Luminarch Ascension",
+          "kind": "quest",
+          "is": 0
+        },
+        {
+          "life": [
+            38,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Luminarch Ascension with four quest counters: {1}{W} makes a 4/4 white flying Angel",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Luminarch Ascension",
+                "counters": {
+                  "quest": 4
+                }
+              },
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Luminarch Ascension",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Angel",
+          "power": 4,
+          "toughness": 4,
+          "colors": [
+            "W"
+          ],
+          "types": [
+            "Creature"
+          ]
+        },
+        {
+          "keywords": "Angel",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Luminarch Ascension with three quest counters can't make an Angel",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Luminarch Ascension",
+                "counters": {
+                  "quest": 3
+                }
+              },
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Luminarch Ascension",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Angel"
+          ]
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        }
+      ]
+    }
+  ]
+}
