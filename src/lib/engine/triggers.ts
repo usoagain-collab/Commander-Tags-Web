@@ -88,7 +88,23 @@ function firstThisTurn(s: GameState, ctx: EvalCtx, when: JsonObject, e: GameEven
     return String(r.object ?? r.newId ?? r.target ?? (r.to && typeof r.to === "object" && "o" in (r.to as object) ? (r.to as { o: number }).o : ""));
   };
   const same = (x: GameEvent) => mode === true || subject(x) === subject(e);
-  return !before.some((x) => x.type === e.type && same(x) && matchEvent(s, s, ctx, when, x) !== null);
+  // an earlier event's objects may have left since (a spell that resolved): read them as they last were (608.2h)
+  const asThen = (x: GameEvent): GameState => {
+    const r = x as unknown as Record<string, unknown>;
+    let objects = s.objects;
+    for (const k of ["object", "target", "spell", "source"]) {
+      const id = r[k];
+      if (typeof id !== "number" || pmapGet(objects, id)) continue;
+      const lki = pmapGet(s.lastKnown, id) ?? (s.lastKnownSpells ? pmapGet(s.lastKnownSpells, id) : undefined);
+      if (lki) objects = pmapSet(objects, id, lki);
+    }
+    return objects === s.objects ? s : { ...s, objects };
+  };
+  return !before.some((x) => {
+    if (x.type !== e.type || !same(x)) return false;
+    const sx = asThen(x);
+    return matchEvent(sx, sx, ctx, when, x) !== null;
+  });
 }
 
 /** 603.10a: events that took something off the battlefield, whose triggers look back in time. */

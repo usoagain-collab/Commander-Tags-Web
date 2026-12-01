@@ -56,6 +56,7 @@ const TEST_CARDS: CardDef[] = [
   scripted("Test Last Turn", "Instant", "{0}", [spell([{ gainLife: { amount: { castLastTurn: true } } }])]),
   // for the first time each turn
   scripted("Test First Cast", "Enchantment", "{0}", [trig({ event: "cast", by: "you", firstTimeEachTurn: true }, [{ gainLife: 3 }])]),
+  scripted("Test First Creature", "Enchantment", "{0}", [trig({ event: "cast", by: "you", object: { type: "creature" }, firstTimeEachTurn: true }, [{ gainLife: 3 }])]),
   // manifest dread
   scripted("Test Dread", "Sorcery", "{0}", [spell([{ manifestDread: { player: "you" } }])]),
   scripted("Test Dread Watcher", "Enchantment", "{0}", [trig({ event: "manifestsDread", player: "you" }, [{ gainLife: 2 }])]),
@@ -189,6 +190,14 @@ describe("turn memory", () => {
     setup: { seats: [{ hand: ["Test Proud", "Test First Cast", "Test Proud"] }, {}] },
     do: [{ cast: "Test Proud" }, { resolve: true }, { cast: "Test First Cast" }, { resolve: true }, { cast: "Test Proud" }, { resolve: true }],
     expect: [{ life: [40, 40] }],
+  });
+});
+
+describe("first time each turn, after the first spell resolved", () => {
+  run("603.2: an earlier spell that already resolved still counts (as it last was on the stack)", {
+    setup: { seats: [{ hand: ["Test Proud", "Test Proud"], battlefield: ["Test First Creature"] }, {}] },
+    do: [{ cast: "Test Proud" }, { resolve: true }, { resolve: true }, { cast: "Test Proud" }, { check: [{ stack: 1 }] }, { resolve: true }],
+    expect: [{ life: [43, 40] }],
   });
 });
 

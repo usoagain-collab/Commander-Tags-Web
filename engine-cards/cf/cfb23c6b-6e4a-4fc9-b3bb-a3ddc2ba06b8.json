@@ -1,0 +1,56 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "cfb23c6b-6e4a-4fc9-b3bb-a3ddc2ba06b8",
+  "name": "Captain N'ghathrod",
+  "oracleHash": "7e2cb1cc2efe6cd2",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "static",
+          "effects": [
+            {
+              "continuous": {
+                "affects": { "select": { "subtype": "Horror", "controller": "you", "zone": "battlefield" } },
+                "do": { "gainAbility": [{ "keyword": "menace" }] },
+                "layer": "6"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "damage",
+            "combat": true,
+            "source": { "subtype": "Horror", "controller": "you" },
+            "to": { "kind": "player" },
+            "as": { "target": "p", "amount": "n" }
+          },
+          "effect": [
+            { "mill": { "amount": "$n", "player": "$p" } }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": { "event": "beginStep", "step": "end", "player": "you" },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "kind": "card",
+                "zone": "graveyard",
+                "owner": "opponent",
+                "type": ["artifact", "creature"],
+                "movedThisTurn": { "from": "library" }
+              }
+            }
+          ],
+          "effect": [
+            { "move": { "object": "$t", "to": "battlefield", "underControlOf": "you" } }
+          ]
+        }
+      ]
+    }
+  ]
+}

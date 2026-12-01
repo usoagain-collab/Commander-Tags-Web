@@ -1,0 +1,86 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "626a979f-bed7-4cb1-9ab7-c3f2bbe37781",
+  "name": "Lost Monarch of Ifnir",
+  "oracleHash": "3f6338493414209d",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "afflict",
+          "amount": 3
+        },
+        {
+          "kind": "static",
+          "effects": [
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": {
+                  "subtype": "Zombie",
+                  "controller": "you",
+                  "other": true
+                },
+                "do": {
+                  "gainAbility": [
+                    {
+                      "keyword": "afflict",
+                      "amount": 3
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "main2",
+            "nth": 2,
+            "turnOf": "you"
+          },
+          "if": {
+            "thisTurn": {
+              "of": "damage",
+              "combat": true,
+              "subtypes": [
+                "Zombie"
+              ],
+              "toPlayers": true
+            }
+          },
+          "effect": [
+            {
+              "mill": 3
+            },
+            {
+              "choose": {
+                "select": {
+                  "zone": "graveyard",
+                  "owner": "you",
+                  "kind": "card",
+                  "type": "creature"
+                },
+                "count": {
+                  "min": 0,
+                  "max": 1
+                },
+                "prompt": "You may return a creature card from your graveyard to your hand",
+                "as": "back"
+              }
+            },
+            {
+              "move": {
+                "objects": "$back",
+                "to": "hand"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
