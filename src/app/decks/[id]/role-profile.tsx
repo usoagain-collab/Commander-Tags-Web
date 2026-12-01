@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnchoredPopover, useAnchoredPopover } from "@/components/anchored-popover";
-import { createClient } from "@/lib/supabase/client";
+import { browserApi } from "@/api/browser";
 import { rankTags } from "@/lib/search/query";
 import { roleNameFromLabel, roleStatus, statusText, type CustomRole } from "@/lib/tags/role-settings";
 import type { ResolvedRole } from "@/lib/tags/roles";
@@ -395,7 +395,7 @@ type Tag = { slug: string; label: string; size: number; description: string | nu
 
 /** Pick any oracle tag, name the role, set a target: e.g. "Sac outlets: 6" (spec). */
 export function AddRole({ existing, onAdd, onCancel }: { existing: string[]; onAdd: (r: CustomRole) => void; onCancel: () => void }) {
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const [text, setText] = useState("");
   const [tags, setTags] = useState<Tag[]>([]);
   const [picked, setPicked] = useState<Tag | null>(null);
@@ -411,17 +411,11 @@ export function AddRole({ existing, onAdd, onCancel }: { existing: string[]; onA
     }
     const id = ++latest.current;
     const timer = setTimeout(async () => {
-      const { data } = await supabase
-        .from("tags")
-        .select("slug, label, size, description")
-        .eq("kind", "oracle")
-        .ilike("slug", `%${q.replace(/[^a-z0-9-]/g, "")}%`)
-        .order("size", { ascending: false })
-        .limit(40);
+      const { data } = await api.tags.search("oracle", q.replace(/[^a-z0-9-]/g, ""));
       if (id === latest.current) setTags(rankTags((data ?? []) as Tag[], q).slice(0, 8));
     }, 120);
     return () => clearTimeout(timer);
-  }, [text, picked, supabase]);
+  }, [text, picked, api]);
 
   const duplicate = picked ? existing.includes(`c:${picked.slug}`) : false;
 

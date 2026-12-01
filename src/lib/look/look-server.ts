@@ -1,10 +1,10 @@
 // Server side of the look cookies (see look.ts): read the profile's look and write it onto a response.
 import type { NextResponse } from "next/server";
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Api } from "@/api";
 import { encodeLook, LOOK_COOKIE, LOOK_MAX_AGE, readTheme, THEME_COOKIE, type Look } from "./look";
 
-export async function profileLook(supabase: SupabaseClient, userId: string): Promise<Look> {
-  const { data } = await supabase.from("profiles").select("theme, avatar_url, display_name").eq("id", userId).maybeSingle();
+export async function profileLook(api: Api, userId: string): Promise<Look> {
+  const { data } = await api.profiles.look(userId);
   return {
     theme: readTheme(data?.theme as string | null),
     name: (data?.display_name as string | null) ?? null,

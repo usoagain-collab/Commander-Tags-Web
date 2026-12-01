@@ -1,8 +1,8 @@
 "use client";
 
 import { priceCard, type PriceSource } from "@/lib/deck/store-prices";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { useEffect, useRef, useState } from "react";
+import { browserApi } from "@/api/browser";
 import { entryKey, type Board, type CardSummary, type Entries } from "@/lib/deck/model";
 import { importCard } from "@/lib/scryfall/import-card";
 import {
@@ -86,7 +86,7 @@ type Props = {
 };
 
 export function CardSearch({ entries, identity, commanderName, onAdd, onPreview, onOpen, hideInDeck, onHideInDeck, withBanned, onWithBanned, initialText, initialLabel, wording = [], wish, dismissed, ownedOf, priceSource = "tcgplayer" }: Props) {
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const inputRef = useRef<HTMLInputElement>(null);
   const [text, setText] = useState(initialText ?? "");
   const [inIdentity, setInIdentity] = useState(true);
@@ -173,7 +173,7 @@ export function CardSearch({ entries, identity, commanderName, onAdd, onPreview,
     const batches: string[][] = [];
     for (let i = 0; i < ids.length; i += 60) batches.push(ids.slice(i, i + 60));
     // A page has up to 175 cards: the batches go out together rather than one after another.
-    const results = await Promise.all(batches.map((b) => supabase.from("card_summaries").select("*").in("oracle_id", b)));
+    const results = await Promise.all(batches.map((b) => api.cards.summariesBatch(b)));
     for (const { data } of results) for (const c of (data ?? []) as CardSummary[]) found[c.oracle_id] = priceCard(c, priceSource);
     setSummaries((prev) => ({ ...prev, ...found }));
   }
@@ -247,15 +247,13 @@ export function CardSearch({ entries, identity, commanderName, onAdd, onPreview,
         setActiveTag(0);
         return;
       }
-      let query = supabase.from("tags").select("slug, label, size, description").eq("kind", token.kind);
-      if (token.partial) query = query.ilike("slug", `%${token.partial}%`);
-      const { data } = await query.order("size", { ascending: false }).limit(40);
+      const { data } = await api.tags.search(token.kind, token.partial || null);
       if (id !== tagRequest.current) return;
       setTags(rankTags((data ?? []) as Tag[], token.partial).slice(0, 8));
       setActiveTag(0);
     }, 100);
     return () => clearTimeout(timer);
-  }, [token, supabase]);
+  }, [token, api]);
 
   function pickTag(tag: Tag) {
     if (!token) return;

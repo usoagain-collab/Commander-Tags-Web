@@ -1,7 +1,7 @@
 "use client";
 
-import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
+import { browserApi } from "@/api/browser";
 import { ManaCost } from "@/components/mana-cost";
 import type { Board, CardSummary } from "@/lib/deck/model";
 import { StatusBadge } from "./result-card";
@@ -30,7 +30,7 @@ type Props = {
 
 /** Type a card name, pick with arrow keys. Enter = mainboard, Shift+Enter = maybeboard, Ctrl+Enter = commander. */
 export const QuickAdd = forwardRef<QuickAddHandle, Props>(function QuickAdd({ onAdd, onPreview, commanderOnly, identity, onSeeAll, withBanned = false, onWithBanned }, ref) {
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const inputRef = useRef<HTMLInputElement>(null);
   const [text, setText] = useState("");
   const [results, setResults] = useState<CardSummary[]>([]);
@@ -89,11 +89,11 @@ export const QuickAdd = forwardRef<QuickAddHandle, Props>(function QuickAdd({ on
     return () => clearTimeout(timer);
     // choose only touches this box and calls onAdd; re-running the search for a new onAdd would be wrong.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [text, supabase, commanderOnly, colors, withBanned]);
+  }, [text, api, commanderOnly, colors, withBanned]);
 
   /** One page of matches. The commander box asks the database for commanders only, so every row is usable. */
   async function fetchPage(q: string, offset: number) {
-    const { data } = await supabase.rpc("search_cards", {
+    const { data } = await api.cards.search({
       q,
       lim: commanderOnly ? COMMANDER_PAGE : 15,
       p_identity: colors === null ? null : colors.split(""),
@@ -106,7 +106,7 @@ export const QuickAdd = forwardRef<QuickAddHandle, Props>(function QuickAdd({ on
 
   /** Nothing contains the text: names spelled close to it (Supabase migration 0047; empty before it is applied). */
   async function fetchFuzzy(q: string) {
-    const { data, error } = await supabase.rpc("fuzzy_card_names", {
+    const { data, error } = await api.cards.fuzzyNames({
       q,
       lim: 8,
       p_identity: colors === null ? null : colors.split(""),

@@ -3,8 +3,7 @@
 // settings. React cache() lets a page and its generateMetadata share the request. Row-level security decides
 // what you can read; an unlisted deck opened from a share link comes through shared_deck (Phase 7a).
 import { cache } from "react";
-import { createClient } from "@/lib/supabase/server";
-import { getCurrentUser } from "@/lib/supabase/user";
+import { serverApi, getCurrentUser } from "@/api/server";
 import type { CardSummary } from "@/lib/deck/model";
 import type { ChosenPrinting } from "@/lib/deck/printing";
 import type { DeckToken } from "@/lib/deck/token-merge";
@@ -57,19 +56,19 @@ type Bundle = {
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const loadDeck = cache(async (id: string, kind: "editor" | "playtest") => {
-  const supabase = await createClient();
+  const api = await serverApi();
   const [user, res, builderRes, cobuildRes, treeRes] = await Promise.all([
     getCurrentUser(),
-    supabase.rpc("deck_bundle", { p_id: id, p_tags: kind === "editor", p_tokens: kind === "playtest" }),
+    api.decks.bundle(id, { tags: kind === "editor", tokens: kind === "playtest" }),
     // Who built it (migration 0035), asked alongside so it costs no extra wait. A failure only hides the name.
-    supabase.rpc("deck_builder", { p_id: id }),
+    api.decks.builder(id),
     // Co-build (V3, migration 0064): are you building this deck with its owner? Signed out, or before the
     // migration runs, this fails and the answer is no.
-    supabase.rpc("is_deck_cobuilder", { p_deck: id }),
+    api.cobuild.isCobuilder(id),
     // The tag tree's build time (refactor M1, migration 0069), so the editor fetches it under a versioned address
     // the browser keeps. Before the migration this fails and the tree loads unversioned, as before.
     kind === "editor"
-      ? supabase.from("prepared_json").select("built_at").eq("key", "oracle_tag_tree").maybeSingle()
+      ? api.tags.treeBuiltAt()
       : Promise.resolve({ data: null, error: null }),
   ]);
   if (res.error) throw new Error(`Couldn't load the deck: ${res.error.message}`);

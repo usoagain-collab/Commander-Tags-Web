@@ -1,7 +1,7 @@
 // Spin the wheel (v2): five random Commander-legal commanders to choose from when starting a deck.
 // Picking a random EDHREC rank and taking the first commander at or after it is one fast index walk (about 0.1 s),
 // so no new database function is needed. Each pick also shows its tags and the starter archetypes they point to.
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Api } from "@/api";
 import type { CardSummary } from "@/lib/deck/model";
 import { ARCHETYPES, GENERAL_KEY, type Archetype } from "@/lib/cutter/archetypes";
 import { oKey, themeOk } from "@/lib/tags/themes";
@@ -15,7 +15,7 @@ export const SPIN_COUNT = 5;
 export const leadsFromFront = (c: Pick<CardSummary, "type_line">) => /\bLegendary\b/.test(c.type_line.split(" // ")[0]);
 
 export async function spinCommanders(
-  supabase: SupabaseClient,
+  api: Api,
   opts: { count?: number; exclude?: Set<string>; random?: () => number } = {},
 ): Promise<CardSummary[]> {
   const count = opts.count ?? SPIN_COUNT;
@@ -26,17 +26,9 @@ export async function spinCommanders(
     const ranks = Array.from({ length: (count - out.length) * 2 }, () => 1 + Math.floor(random() * MAX_RANK));
     const found = await Promise.all(
       ranks.map(async (rank) => {
-        const { data, error } = await supabase
-          .from("card_summaries")
-          .select("*")
-          .eq("can_be_commander", true)
-          .eq("commander_legal", true)
-          .not("type_line", "ilike", "%Background%")
-          .gte("edhrec_rank", rank)
-          .order("edhrec_rank")
-          .limit(1);
+        const { data, error } = await api.cards.commanderAtRank(rank);
         if (error) throw new Error(error.message);
-        return (data?.[0] as CardSummary | undefined) ?? null;
+        return (data?.[0] as unknown as CardSummary | undefined) ?? null;
       }),
     );
     for (const c of found) {

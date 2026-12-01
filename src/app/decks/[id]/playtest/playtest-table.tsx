@@ -8,7 +8,7 @@ import { useRoom } from "@/lib/playtest/use-room";
 import { Multiplayer } from "./multiplayer";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { browserApi } from "@/api/browser";
 import { tokenImage, type DeckToken } from "@/lib/deck/tokens";
 import { CardSheet, PhoneTable } from "./phone-table";
 import { CardPicture, tableName } from "./card-picture";
@@ -100,7 +100,7 @@ export function PlaytestTable({ deck, cards, tokens, canFlag, playerName }: Prop
     async (inst: Instance) => {
       if (inst.token) return say("Tokens can't be flagged.");
       if (!canFlag) return say("Only the deck's owner can flag cards.");
-      const { data, error } = await createClient().rpc("flag_card", { p_deck: deck.id, p_oracle: inst.oracleId });
+      const { data, error } = await browserApi().decks.flag(deck.id, inst.oracleId);
       say(error ? `Couldn't flag: ${error.message}` : `⚑ Flagged ${inst.name} as an underperformer (${data}×). It shows in the editor.`);
     },
     [canFlag, deck.id, say],

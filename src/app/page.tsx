@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { anonClient } from "@/lib/supabase/anon";
+import { anonApi } from "@/api/anon";
 import { DeletedNotice } from "@/components/deleted-notice";
 import { ArtCredit } from "@/components/art-credit";
 import { GenomeStrip, type GenomeGroup } from "@/components/genome-strip";
@@ -63,26 +63,13 @@ const SAMPLE_PICKS = [
 export const revalidate = 300;
 
 export default async function Home() {
-  const supabase = anonClient();
+  const api = anonApi();
   // The two most-played commanders make the fanned cards, so the page changes as the format does.
   // Fresh public decks (Nov 21, 2026) sit right under the hero, so a visitor sees people building here. A failed
   // read only hides the row.
   const [{ data }, { data: picks }, recent] = await Promise.all([
-    supabase
-      .from("card_summaries")
-      .select("oracle_id, name, image_art_crop, artist")
-      .eq("can_be_commander", true)
-      .not("image_art_crop", "is", null)
-      .not("edhrec_rank", "is", null)
-      .order("edhrec_rank")
-      .limit(2),
-    supabase
-      .from("card_summaries")
-      .select("oracle_id, image_normal")
-      .in(
-        "oracle_id",
-        SAMPLE_PICKS.map((p) => p.id),
-      ),
+    api.cards.topCommanders(2),
+    api.cards.images(SAMPLE_PICKS.map((p) => p.id)),
     recentPublicDecks().catch((e): DeckTile[] => {
       console.error("home: public decks failed", e);
       return [];

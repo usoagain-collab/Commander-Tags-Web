@@ -1,5 +1,5 @@
 import { unstable_cache } from "next/cache";
-import { anonClient } from "@/lib/supabase/anon";
+import { anonApi } from "@/api/anon";
 import { PreconsView, type PreconTile } from "./precons-view";
 
 export const metadata = {
@@ -11,12 +11,12 @@ export const metadata = {
 // hour across visitors. A failed read throws, so it isn't cached and the next visit tries again.
 const loadPrecons = unstable_cache(
   async () => {
-    const supabase = anonClient();
+    const api = anonApi();
     let last: unknown = null;
     // One retry: the first call after a quiet spell can time out while the free database warms up.
     for (let attempt = 0; attempt < 2; attempt++) {
-      const { data, error } = await supabase.rpc("precon_list");
-      if (!error) return (data ?? []) as PreconTile[];
+      const { data, error } = await api.browse.precons();
+      if (!error) return (data ?? []) as unknown as PreconTile[];
       last = error;
     }
     throw last;

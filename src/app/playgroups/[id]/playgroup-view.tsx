@@ -5,7 +5,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { browserApi } from "@/api/browser";
 import { Avatar } from "@/components/avatar";
 import {
   cleanSeats,
@@ -26,7 +26,7 @@ import {
 const emptySeat = (user_id = ""): SeatDraft => ({ user_id, guest: false, guest_name: "", deck_id: "", deck_name: "", won: false });
 
 export function PlaygroupView({ initial, myDecks }: { initial: Playgroup; myDecks: { id: string; name: string }[] }) {
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const router = useRouter();
   const [group, setGroup] = useState(initial);
   const [busy, setBusy] = useState(false);
@@ -35,7 +35,7 @@ export function PlaygroupView({ initial, myDecks }: { initial: Playgroup; myDeck
   const me = group.members.find((m) => m.me);
 
   async function reload() {
-    const { data } = await supabase.rpc("playgroup_view", { p_id: group.id });
+    const { data } = await api.playgroups.view(group.id);
     const next = readPlaygroup(data);
     if (next) setGroup(next);
     else router.push("/playgroups");
@@ -55,7 +55,7 @@ export function PlaygroupView({ initial, myDecks }: { initial: Playgroup; myDeck
     return true;
   }
 
-  const manage = (action: string, value?: string) => supabase.rpc("manage_playgroup", { p_id: group.id, p_action: action, p_value: value ?? null });
+  const manage = (action: string, value?: string) => api.playgroups.manage(group.id, action, value);
 
   const players = useMemo(() => playerStandings(group.games), [group.games]);
   const decks = useMemo(() => deckStandings(group.games).slice(0, 15), [group.games]);
@@ -149,7 +149,7 @@ export function PlaygroupView({ initial, myDecks }: { initial: Playgroup; myDeck
       </section>
 
       <LogGame group={group} myDecks={myDecks} myId={me?.user_id ?? ""} busy={busy} onLog={(played_on, text, seats) =>
-        act(() => supabase.rpc("log_playgroup_game", { p_group: group.id, p_played_on: played_on, p_note: text || null, p_players: seats }), "Couldn't save the game.", "Game saved.")
+        act(() => api.playgroups.logGame(group.id, played_on, text || null, seats), "Couldn't save the game.", "Game saved.")
       } />
 
       {group.games.length > 0 && (
@@ -224,7 +224,7 @@ export function PlaygroupView({ initial, myDecks }: { initial: Playgroup; myDeck
                     <button
                       type="button"
                       disabled={busy}
-                      onClick={() => act(() => supabase.rpc("delete_playgroup_game", { p_id: g.id }).then((r) => ({ error: r.error ?? (r.data === true ? null : { message: "" }) })), "Couldn't delete that game.", "Game deleted.")}
+                      onClick={() => act(() => api.playgroups.deleteGame(g.id).then((r) => ({ error: r.error ?? (r.data === true ? null : { message: "" }) })), "Couldn't delete that game.", "Game deleted.")}
                       className="btn ml-auto min-h-9 px-3 text-xs"
                     >
                       Delete
@@ -301,7 +301,7 @@ export function PlaygroupView({ initial, myDecks }: { initial: Playgroup; myDeck
               disabled={busy}
               onClick={async () => {
                 setBusy(true);
-                const { data, error } = await supabase.rpc("leave_playgroup", { p_id: group.id });
+                const { data, error } = await api.playgroups.leave(group.id);
                 setBusy(false);
                 if (error || data !== true) return setError("Couldn't leave the playgroup.");
                 router.push("/playgroups");

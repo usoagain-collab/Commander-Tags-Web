@@ -3,9 +3,9 @@
 // Multiplayer playtesting (v2): one Supabase Realtime channel per room code. Presence says who is seated (and in
 // which order they joined); broadcast carries each player's view of their game and whose turn it is. Nothing is
 // stored. The room code and this tab's player id live in session storage, so a refresh rejoins the same seat.
-import type { RealtimeChannel } from "@supabase/supabase-js";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import type { RealtimeChannel } from "@/api/db";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { browserApi } from "@/api/browser";
 import type { GameState } from "./game";
 import { activeSeat, MAX_PLAYERS, nextSeat, turnOrder, viewOf, type PlayerView, type Seat } from "./room";
 
@@ -27,7 +27,7 @@ function tabId(): string {
 export type Room = ReturnType<typeof useRoom>;
 
 export function useRoom(game: GameState | null, me: { name: string; deck: string }) {
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const [id] = useState(() => (typeof window === "undefined" ? "server" : tabId()));
   const [code, setCode] = useState<string | null>(() => {
     try {
@@ -56,7 +56,7 @@ export function useRoom(game: GameState | null, me: { name: string; deck: string
     if (!code) return;
     setStatus("joining");
     joinedAt.current = Date.now();
-    const ch = supabase.channel(`playtest-room:${code}`, { config: { broadcast: { self: false }, presence: { key: id } } });
+    const ch = api.realtime.channel(`playtest-room:${code}`, { config: { broadcast: { self: false }, presence: { key: id } } });
     channel.current = ch;
     ch.on("presence", { event: "sync" }, () => {
       const state = ch.presenceState<{ name: string; joinedAt: number }>();
@@ -88,7 +88,7 @@ export function useRoom(game: GameState | null, me: { name: string; deck: string
         } else if (s === "CHANNEL_ERROR" || s === "TIMED_OUT") setStatus("error");
       });
     return () => {
-      void supabase.removeChannel(ch);
+      void api.realtime.remove(ch);
       channel.current = null;
       setSeats([]);
       setViews({});
@@ -96,7 +96,7 @@ export function useRoom(game: GameState | null, me: { name: string; deck: string
     };
     // The name is read once on joining; a rename shows after rejoining.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [code, id, supabase, send]);
+  }, [code, id, api, send]);
 
   // Share my game a moment after it changes (a burst of clicks sends once).
   const viewKey = myView ? JSON.stringify(myView) : "";

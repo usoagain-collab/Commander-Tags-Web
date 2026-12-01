@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { browserApi } from "@/api/browser";
 
 /** Monthly check-in email on or off (V3, migration 0063). Hidden until the migration adds profiles.checkin_emails. */
 export function CheckinSetting({ userId, initial }: { userId: string; initial: boolean | null }) {
@@ -13,7 +13,7 @@ export function CheckinSetting({ userId, initial }: { userId: string; initial: b
   async function toggle(next: boolean) {
     setOn(next);
     setMessage(null);
-    const { error } = await createClient().from("profiles").update({ checkin_emails: next }).eq("id", userId);
+    const { error } = await browserApi().profiles.update(userId, { checkin_emails: next });
     if (error) {
       setOn(!next);
       setMessage("Couldn't save that. Try again in a minute.");

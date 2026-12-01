@@ -4,9 +4,9 @@
 // binders, a new binder, or a new deck), then the shared camera view. A new deck is made on the server and opens
 // with its scanner already running (`?scan=collection`, which also turns on "Also add to my collection").
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { CardScanner, type ScannedPrinting, type ScanOutcome } from "@/components/card-scanner";
-import { createClient } from "@/lib/supabase/client";
+import { browserApi } from "@/api/browser";
 import { resolveDrop } from "@/lib/drop/resolve";
 import { finishFor, infoOf } from "@/lib/deck/collection-targets";
 import { foilFor, printingPrice } from "@/lib/deck/printing";
@@ -37,7 +37,7 @@ export function ScanCards({
   /** `into`: the binder the cards went to, once scanning began there. */
   onClose: (into?: string | null) => void;
 }) {
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const [step, setStep] = useState<Step>({ kind: "ask" });
   const [picked, setPicked] = useState<string | null>(startIn);
   const [mode, setMode] = useState<"place" | "binder" | "deck">("place");
@@ -49,7 +49,7 @@ export function ScanCards({
   if (step.kind === "scan") {
     const placeName = step.to ? (locations.find((l) => l.id === step.to)?.name ?? "your binder") : "Unsorted";
     const scanAdd = async (p: ScannedPrinting, foil: boolean): Promise<ScanOutcome> => {
-      const r = await resolveDrop({ scryfallId: p.id }, supabase);
+      const r = await resolveDrop({ scryfallId: p.id }, api);
       if (!r.ok) return { ok: false, reason: r.reason };
       onCard(r.card);
       const printing = r.printing ? { ...r.printing, foil: foilFor(r.printing.finishes, foil) } : null;

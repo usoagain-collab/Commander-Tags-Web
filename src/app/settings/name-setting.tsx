@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { browserApi } from "@/api/browser";
 import { refreshLook } from "@/lib/look/look-client";
 
 export const MAX_NAME = 40;
@@ -21,7 +21,7 @@ export function NameSetting({ userId, initial }: { userId: string; initial: stri
     if (!trimmed || trimmed === saved) return;
     setBusy(true);
     setMessage(null);
-    const { error } = await createClient().from("profiles").update({ display_name: trimmed }).eq("id", userId);
+    const { error } = await browserApi().profiles.update(userId, { display_name: trimmed });
     setBusy(false);
     if (error) {
       setMessage(`Couldn't save that: ${error.message}`);

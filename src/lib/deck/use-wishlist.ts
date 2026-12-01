@@ -2,11 +2,11 @@
 
 // Wish list (v2, migration 0037): which cards are on your list, for the marks and buttons in the editor.
 // The full list with card details lives on /wishlist. Adds and removes save directly.
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { useCallback, useEffect, useState } from "react";
+import { browserApi } from "@/api/browser";
 
 export function useWishlist(userId: string | null) {
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const [ids, setIds] = useState<Set<string>>(new Set());
   const [error, setError] = useState<string | null>(null);
 
@@ -14,7 +14,7 @@ export function useWishlist(userId: string | null) {
     if (!userId) return;
     let live = true;
     (async () => {
-      const { data, error } = await supabase.from("wishlist").select("oracle_id");
+      const { data, error } = await api.wishlist.ids();
       if (!live) return;
       // Before migration 0037 the table doesn't exist: the buttons just stay off.
       if (error) return setError(error.message);
@@ -23,7 +23,7 @@ export function useWishlist(userId: string | null) {
     return () => {
       live = false;
     };
-  }, [supabase, userId]);
+  }, [api, userId]);
 
   const toggle = useCallback(
     async (oracleId: string) => {
@@ -36,8 +36,8 @@ export function useWishlist(userId: string | null) {
         return next;
       });
       const res = on
-        ? await supabase.from("wishlist").upsert({ owner_id: userId, oracle_id: oracleId }, { onConflict: "owner_id,oracle_id", ignoreDuplicates: true })
-        : await supabase.from("wishlist").delete().eq("oracle_id", oracleId);
+        ? await api.wishlist.set(userId, oracleId, true)
+        : await api.wishlist.set(userId, oracleId, false);
       if (res.error) {
         setIds((s) => {
           const next = new Set(s);
@@ -49,7 +49,7 @@ export function useWishlist(userId: string | null) {
       }
       return on ? "Added to your wish list." : "Removed from your wish list.";
     },
-    [ids, supabase, userId],
+    [ids, api, userId],
   );
 
   return { ids, has: (id: string) => ids.has(id), toggle, ready: !error };

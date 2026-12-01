@@ -4,8 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isAdmin } from "@/lib/admin/access";
 import { coverageOf, loadGameDecks } from "@/lib/engine-table/load";
-import { createClient } from "@/lib/supabase/server";
-import { getCurrentUser } from "@/lib/supabase/user";
+import { serverApi, getCurrentUser } from "@/api/server";
 import { loadDeck, UUID } from "../load-deck";
 import { EngineTable } from "./engine-table";
 
@@ -18,8 +17,8 @@ export default async function TablePage({ params, searchParams }: { params: Prom
   if (!UUID.test(id) || !isAdmin(user?.id)) notFound();
   const { deck } = await loadDeck(id, "playtest");
   if (!deck) notFound();
-  const sb = await createClient();
-  const { data: mine } = await sb.from("decks").select("id, name").eq("owner_id", user!.id).order("name");
+  const api = await serverApi();
+  const { data: mine } = await api.decks.mineByName(user!.id);
   const decks = (mine ?? []) as { id: string; name: string }[];
   if (!decks.some((d) => d.id === id)) decks.unshift({ id, name: deck.name });
 
@@ -28,7 +27,7 @@ export default async function TablePage({ params, searchParams }: { params: Prom
 
   if (bots.length) {
     const nameOf = (x: string) => decks.find((d) => d.id === x)!.name;
-    const game = await loadGameDecks(sb, [{ id, name: deck.name }, ...bots.map((b) => ({ id: b, name: nameOf(b) }))]);
+    const game = await loadGameDecks(api, [{ id, name: deck.name }, ...bots.map((b) => ({ id: b, name: nameOf(b) }))]);
     return (
       <div data-theme="dark" className="h-full bg-background text-foreground">
         <EngineTable decks={game} />
@@ -36,7 +35,7 @@ export default async function TablePage({ params, searchParams }: { params: Prom
     );
   }
 
-  const coverage = await coverageOf(sb, decks.map((d) => d.id));
+  const coverage = await coverageOf(api, decks.map((d) => d.id));
   const mineCov = coverage.get(id)!;
   const ready = decks.filter((d) => coverage.get(d.id)?.pct === 100);
   const defaults = [ready.find((d) => d.id !== id) ?? ready[0] ?? decks[0]];

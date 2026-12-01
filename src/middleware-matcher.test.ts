@@ -6,7 +6,7 @@ import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const ROOT = join(__dirname, "app");
-const READS_USER = /getCurrentUser|getProfileLook|cookies\(\)|@\/lib\/supabase\/server/;
+const READS_USER = /getCurrentUser|getProfileLook|cookies\(\)|serverApi\(|@\/api\/supabase\/server/;
 
 /** Must stay cached for everyone: no middleware, no user reads. */
 const PUBLIC = ["/", "/guide", "/terms", "/privacy", "/login", "/try", "/precons", "/browse", "/commanders/[id]", "/api/browse", "/api/tag-tree"];

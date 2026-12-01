@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { browserApi } from "@/api/browser";
 
 export function NewPasswordForm() {
   const [password, setPassword] = useState("");
@@ -19,7 +19,7 @@ export function NewPasswordForm() {
     }
     setBusy(true);
     setError(null);
-    const { error } = await createClient().auth.updateUser({ password });
+    const { error } = await browserApi().auth.setPassword(password);
     setBusy(false);
     if (error) setError(error.message);
     else setDone(true);

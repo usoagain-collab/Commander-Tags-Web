@@ -2,7 +2,7 @@
 // owner applies them, sends the adds to the maybeboard, or dismisses them. Until the migration runs, loading fails
 // quietly and nothing about suggestions shows.
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { browserApi } from "@/api/browser";
 import { planAdd, planBulk, planRemove, type CardSummary, type Entries, type Plan } from "@/lib/deck/model";
 
 export const SUGGEST_CARDS_MAX = 30;
@@ -103,16 +103,16 @@ export type Suggestions = {
 };
 
 export function useSuggestions(deckId: string, enabled: boolean): Suggestions {
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const [available, setAvailable] = useState<boolean | null>(enabled ? null : false);
   const [list, setList] = useState<ChangeSuggestion[]>([]);
 
   const reload = useCallback(async () => {
-    const { data, error } = await supabase.rpc("deck_suggestions_for", { p_deck: deckId });
+    const { data, error } = await api.social.suggestions(deckId);
     if (error) return setAvailable(false);
     setList(readSuggestions(data));
     setAvailable(true);
-  }, [supabase, deckId]);
+  }, [api, deckId]);
 
   useEffect(() => {
     if (enabled) void reload();
@@ -122,32 +122,32 @@ export function useSuggestions(deckId: string, enabled: boolean): Suggestions {
     async (adds: string[], cuts: string[], note: string) => {
       const s = cleanSuggestion(adds, cuts, note);
       if (!s) return "Pick at least one card to add or cut.";
-      const { error } = await supabase.rpc("suggest_deck_changes", { p_deck: deckId, p_adds: s.adds, p_cuts: s.cuts, p_note: s.note });
+      const { error } = await api.social.suggest(deckId, s);
       if (error) return suggestionError(error.message, "Couldn't send your suggestion.");
       await reload();
       return null;
     },
-    [supabase, deckId, reload],
+    [api, deckId, reload],
   );
 
   const decide = useCallback(
     async (id: string, status: Exclude<SuggestionStatus, "open">) => {
-      const { data, error } = await supabase.rpc("decide_deck_suggestion", { p_id: id, p_status: status });
+      const { data, error } = await api.social.decideSuggestion(id, status);
       if (error || data !== true) return "Couldn't update that suggestion.";
       setList((l) => l.map((s) => (s.id === id ? { ...s, status } : s)));
       return null;
     },
-    [supabase],
+    [api],
   );
 
   const withdraw = useCallback(
     async (id: string) => {
-      const { data, error } = await supabase.rpc("withdraw_deck_suggestion", { p_id: id });
+      const { data, error } = await api.social.withdrawSuggestion(id);
       if (error || data !== true) return "Couldn't withdraw that suggestion.";
       setList((l) => l.filter((s) => s.id !== id));
       return null;
     },
-    [supabase],
+    [api],
   );
 
   const open = useMemo(() => list.filter((s) => s.status === "open"), [list]);

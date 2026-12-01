@@ -3,14 +3,14 @@
 // Drop a card from Scryfall onto a deck in the "My decks" list: it goes to that deck's mainboard
 // (same rules as the editor), without opening the deck.
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { useEffect, useRef, useState } from "react";
+import { browserApi } from "@/api/browser";
 import { addCardToDeck } from "@/lib/deck/add-to-deck";
 import { looksDroppable, readDrop } from "@/lib/drop/scryfall-drop";
 import { resolveDrop } from "@/lib/drop/resolve";
 
 export function useDeckDrop(deckId: string) {
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const router = useRouter();
   const [over, setOver] = useState(false);
   const [status, setStatus] = useState<{ text: string; tone: "busy" | "ok" | "warn" } | null>(null);
@@ -27,11 +27,11 @@ export function useDeckDrop(deckId: string) {
     if (!ref) return show("That doesn't look like a card.", "warn");
     show("Adding…", "busy");
 
-    const found = await resolveDrop(ref, supabase);
+    const found = await resolveDrop(ref, api);
     if (!found.ok) return show(found.reason, "warn");
     const card = found.card;
 
-    const added = await addCardToDeck(supabase, deckId, card, "main");
+    const added = await addCardToDeck(api, deckId, card, "main");
     if (!added.ok) return show(added.reason, "warn");
     show(`Added ${card.name}`, "ok");
     router.refresh(); // updates the card count and "edited" time

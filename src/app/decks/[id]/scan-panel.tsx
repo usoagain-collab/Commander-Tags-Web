@@ -4,9 +4,9 @@
 // board (Mainboard, Maybeboard, Commander while the deck has room for one) and can also put each scanned copy in the
 // collection's Unsorted pile. Each scanned card is its own edit, so Ctrl+Z and the list's Undo both take it back.
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { CardScanner, type ScannedPrinting, type ScanOutcome } from "@/components/card-scanner";
-import { createClient } from "@/lib/supabase/client";
+import { browserApi } from "@/api/browser";
 import { resolveDrop } from "@/lib/drop/resolve";
 import { foilFor, type ChosenPrinting } from "@/lib/deck/printing";
 import type { Board, CardSummary } from "@/lib/deck/model";
@@ -30,7 +30,7 @@ export function DeckScanPanel({
   onAddToCollection?: (card: CardSummary, printing: ChosenPrinting | undefined) => Promise<{ error: string } | { undo: () => Promise<string | null> }>;
   onClose: () => void;
 }) {
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const [board, setBoard] = useState<Board>("main");
   const [collection, setCollection] = useState(() => {
     if (startWithCollection) return true;
@@ -43,7 +43,7 @@ export function DeckScanPanel({
   const shownBoard: Board = board === "commander" && !canAddCommander ? "main" : board;
 
   const add = async (p: ScannedPrinting, foil: boolean): Promise<ScanOutcome> => {
-    const r = await resolveDrop({ scryfallId: p.id }, supabase);
+    const r = await resolveDrop({ scryfallId: p.id }, api);
     if (!r.ok) return { ok: false, reason: r.reason };
     const printing = r.printing ? { ...r.printing, foil: foilFor(r.printing.finishes, foil) } : undefined;
     const out = onAdd(r.card, shownBoard, printing);

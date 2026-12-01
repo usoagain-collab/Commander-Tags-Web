@@ -1,6 +1,6 @@
 // Moves the deck built before signing in into the account, then opens it. Signed out, sign in first.
 import { redirect } from "next/navigation";
-import { getCurrentUser } from "@/lib/supabase/user";
+import { getCurrentUser } from "@/api/server";
 import { SaveGuestDeck } from "./save-guest-deck";
 
 export const metadata = { title: "Saving your deck · Deck Genome" };

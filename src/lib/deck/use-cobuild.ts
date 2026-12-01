@@ -1,8 +1,8 @@
 "use client";
 
 // Co-build (V3, migration 0064): the editor's Build together panel calls the co-build functions through this hook.
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { useCallback, useEffect, useState } from "react";
+import { browserApi } from "@/api/browser";
 import { cobuildError, readCobuild, type CobuildInfo } from "./cobuild";
 
 export type Cobuild = {
@@ -18,16 +18,16 @@ export type Cobuild = {
 };
 
 export function useCobuild(deckId: string, enabled: boolean): Cobuild {
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const [available, setAvailable] = useState<boolean | null>(enabled ? null : false);
   const [info, setInfo] = useState<CobuildInfo | null>(null);
 
   const reload = useCallback(async () => {
-    const { data, error } = await supabase.rpc("deck_cobuild", { p_deck: deckId });
+    const { data, error } = await api.cobuild.load(deckId);
     const read = error ? null : readCobuild(data);
     setInfo(read);
     setAvailable(!!read);
-  }, [supabase, deckId]);
+  }, [api, deckId]);
 
   useEffect(() => {
     if (enabled) void reload();
@@ -35,19 +35,19 @@ export function useCobuild(deckId: string, enabled: boolean): Cobuild {
 
   const manage = useCallback(
     async (action: "new_link" | "stop_link" | "remove", user: string | null, fallback: string) => {
-      const { error } = await supabase.rpc("manage_cobuild", { p_deck: deckId, p_action: action, p_user: user });
+      const { error } = await api.cobuild.manage(deckId, action, user);
       if (error) return cobuildError(error.message, fallback);
       await reload();
       return null;
     },
-    [supabase, deckId, reload],
+    [api, deckId, reload],
   );
 
   const leave = useCallback(async () => {
-    const { data, error } = await supabase.rpc("leave_cobuild", { p_deck: deckId });
+    const { data, error } = await api.cobuild.leave(deckId);
     if (error || data !== true) return "Couldn't take you off this deck.";
     return null;
-  }, [supabase, deckId]);
+  }, [api, deckId]);
 
   return {
     available,

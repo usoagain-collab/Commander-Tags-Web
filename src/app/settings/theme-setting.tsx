@@ -2,9 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { browserApi } from "@/api/browser";
 import { refreshLook } from "@/lib/look/look-client";
-import type { Theme } from "@/lib/supabase/profile";
+import type { Theme } from "@/api/server";
 
 const OPTIONS: { value: Theme; name: string; about: string }[] = [
   { value: "dark", name: "Dark", about: "Near-black, so card art stands out." },
@@ -26,7 +26,7 @@ export function ThemeSetting({ userId, initial }: { userId: string; initial: The
     const before = theme;
     show(next);
     setMessage(null);
-    const { error } = await createClient().from("profiles").update({ theme: next }).eq("id", userId);
+    const { error } = await browserApi().profiles.update(userId, { theme: next });
     if (error) {
       show(before);
       setMessage(`Couldn't save that: ${error.message}`);

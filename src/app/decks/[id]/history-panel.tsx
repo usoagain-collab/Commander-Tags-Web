@@ -4,9 +4,8 @@
 // Version history (step 3h). Lists the deck's saved versions (automatic ones at the start of each editing
 // session, the latest 10 kept; named ones you save), shows what changed, and restores one as a single
 // undoable edit. Restoring saves the current deck as a version first (apply_deck_changes, migration 0010).
-import { useEffect, useMemo, useRef, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
-import { fetchSummaries } from "@/lib/deck/fetch-summaries";
+import { useEffect, useRef, useState } from "react";
+import { browserApi } from "@/api/browser";
 import { BOARD_LABELS, type CardSummary, type Plan } from "@/lib/deck/model";
 import {
   diffDecks,
@@ -38,7 +37,7 @@ type Props = {
 };
 
 export function HistoryPanel({ deckId, current, cards, savedTick, canSnapshot, onRestore, onClose }: Props) {
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const [versions, setVersions] = useState<Version[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -55,11 +54,7 @@ export function HistoryPanel({ deckId, current, cards, savedTick, canSnapshot, o
     if (savedTick === null) return;
     let live = true;
     (async () => {
-      const { data, error } = await supabase
-        .from("deck_versions")
-        .select("id, created_at, kind, name, card_count, cards")
-        .eq("deck_id", deckId)
-        .order("created_at", { ascending: false });
+      const { data, error } = await api.decks.versions(deckId);
       if (!live) return;
       if (error) return setError(`Couldn't load versions: ${error.message}`);
       setVersions(((data ?? []) as (VersionMeta & { cards: unknown })[]).map(({ cards: raw, ...v }) => ({ ...v, state: readSnapshot(raw) })));
@@ -67,7 +62,7 @@ export function HistoryPanel({ deckId, current, cards, savedTick, canSnapshot, o
     return () => {
       live = false;
     };
-  }, [supabase, deckId, savedTick, reload]);
+  }, [api, deckId, savedTick, reload]);
 
   // Names for cards that are in old versions but not in the deck any more.
   useEffect(() => {
@@ -77,10 +72,10 @@ export function HistoryPanel({ deckId, current, cards, savedTick, canSnapshot, o
       .filter((id) => !cards[id] && !asked.current.has(id));
     if (!missing.length) return;
     for (const id of missing) asked.current.add(id);
-    fetchSummaries(supabase, missing)
+    api.cards.summaries(missing)
       .then((found) => setExtraCards((x) => ({ ...x, ...Object.fromEntries(found.map((c) => [c.oracle_id, c])) })))
       .catch((e: Error) => setError(e.message));
-  }, [versions, cards, supabase]);
+  }, [versions, cards, api]);
 
   const allCards = { ...extraCards, ...cards };
   const selected = versions?.find((v) => v.id === selectedId) ?? null;
@@ -94,7 +89,7 @@ export function HistoryPanel({ deckId, current, cards, savedTick, canSnapshot, o
   async function saveVersion(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
-    const { error } = await supabase.rpc("snapshot_deck", { p_deck: deckId, p_kind: "manual", p_name: name.trim() || null });
+    const { error } = await api.decks.saveVersion(deckId, name.trim() || null);
     setBusy(false);
     if (error) return setError(`Couldn't save the version: ${error.message}`);
     setName("");
@@ -102,7 +97,7 @@ export function HistoryPanel({ deckId, current, cards, savedTick, canSnapshot, o
   }
 
   async function remove(v: Version) {
-    const { error } = await supabase.from("deck_versions").delete().eq("id", v.id);
+    const { error } = await api.decks.deleteVersion(v.id);
     if (error) return setError(`Couldn't delete: ${error.message}`);
     setSelectedId(null);
     setConfirm(null);

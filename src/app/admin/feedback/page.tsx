@@ -3,8 +3,8 @@
 import type { Metadata } from "next";
 import { isAdmin } from "@/lib/admin/access";
 import { requireAdmin } from "@/lib/admin/require-admin";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { getCurrentUser } from "@/lib/supabase/user";
+import { adminApi } from "@/api/admin";
+import { getCurrentUser } from "@/api/server";
 
 export const dynamic = "force-dynamic";
 
@@ -32,13 +32,13 @@ export default async function AdminFeedbackPage() {
   let names = new Map<string, string>();
   let problem: string | null = null;
   try {
-    const admin = createAdminClient();
-    const { data, error } = await admin.from("feedback").select("id, user_id, page, message, email, created_at").order("created_at", { ascending: false }).limit(SHOWN);
+    const admin = adminApi();
+    const { data, error } = await admin.siteAdmin.feedback(SHOWN);
     if (error) throw error;
     rows = (data ?? []) as Row[];
     const ids = [...new Set(rows.map((r) => r.user_id).filter((id): id is string => !!id))];
     if (ids.length) {
-      const people = await admin.from("profiles").select("id, display_name").in("id", ids);
+      const people = await admin.siteAdmin.names(ids);
       names = new Map((people.data ?? []).map((p) => [p.id as string, (p.display_name as string | null) ?? "Unnamed account"]));
     }
   } catch {

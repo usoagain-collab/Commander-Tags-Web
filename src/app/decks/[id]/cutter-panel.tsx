@@ -22,7 +22,7 @@ import { keepScores, roleCountsOf, suggestCuts, type CardScore, type CutterConte
 import { DISMISS_REASONS, H2H_LIMIT, type CutterPrefs, type CutterState } from "@/lib/cutter/state";
 import { pickSwap, pickTwoForOne, twoForOnePairs, type Pair, type SwapPick } from "@/lib/cutter/swaps";
 import type { CardSummary, DeckLine } from "@/lib/deck/model";
-import { createClient } from "@/lib/supabase/client";
+import { browserApi } from "@/api/browser";
 import type { PoolCard } from "@/lib/suggest/score";
 import { roleColor } from "@/lib/tags/pretty";
 import { isLand, type ResolvedRole } from "@/lib/tags/roles";
@@ -212,7 +212,7 @@ export function CutterPanel(props: {
   const close = () => (pending ? setClosing(true) : props.onClose());
 
   // ---------- swaps: one-for-one at exactly 100, and 2-for-1 for power users ----------
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const poolCache = useRef(new Map<string, Promise<{ pool: PoolCard[]; combos: ComboRow[] } | { error: string }>>());
   const [swaps, setSwaps] = useState<{ key: string; picks: Record<string, SwapPick | null>; pairs: { pair: Pair; pick: SwapPick | null }[]; error?: string } | null>(null);
   const exactCuts = plan.mode === "exact" ? plan.cuts.map((c) => c.score) : [];
@@ -236,12 +236,12 @@ export function CutterPanel(props: {
       if (!load) {
         load = (async () => {
           const call = () =>
-            supabase.rpc("suggestion_pool", { p_slugs: [...slugs], p_identity: props.identity ? [...props.identity] : ["W", "U", "B", "R", "G"], p_exclude: deckIds, p_lands: false, p_tail: 60 });
+            api.suggest.pool({ p_slugs: [...slugs], p_identity: props.identity ? [...props.identity] : ["W", "U", "B", "R", "G"], p_exclude: deckIds, p_lands: false, p_tail: 60 });
           let res = await call();
           if (res.error && /timeout/i.test(res.error.message)) res = await call();
           if (res.error) return { error: res.error.message };
           const pool = (res.data ?? []) as PoolCard[];
-          const c = await supabase.rpc("combos_within", { p_ids: [...deckIds, ...pool.map((p) => p.oracle_id)] });
+          const c = await api.combos.within([...deckIds, ...pool.map((p) => p.oracle_id)]);
           return { pool, combos: c.error ? [] : ((c.data ?? []) as ComboRow[]) };
         })();
         poolCache.current.set(cacheKey, load);
