@@ -1,0 +1,226 @@
+{
+  "card": "ea4c5b8f-a5ff-47dd-8e47-5ae7b21926b4",
+  "name": "Fountainport Bell",
+  "tests": [
+    {
+      "name": "Fountainport Bell enters: search a basic land (Swamp; not Grizzly Bears), shuffle, Swamp goes on top",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Fountainport Bell"
+            ],
+            "battlefield": [
+              "Plains"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Forest",
+              "Swamp",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Fountainport Bell"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest",
+                "Swamp"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Swamp"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "top": [
+            "Swamp"
+          ]
+        },
+        {
+          "librarySize": 4
+        },
+        {
+          "event": "shuffle"
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Fountainport Bell"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fountainport Bell: the search may be declined; library untouched",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Fountainport Bell"
+            ],
+            "battlefield": [
+              "Plains"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Fountainport Bell"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "top": [
+            "Grizzly Bears",
+            "Forest"
+          ]
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "noEvent": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Fountainport Bell {1}, sacrifice: draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fountainport Bell",
+              "Plains"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Fountainport Bell",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Fountainport Bell"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "tapped": "Plains"
+        }
+      ]
+    },
+    {
+      "name": "Fountainport Bell's {1} draw can't be paid without mana (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fountainport Bell"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Fountainport Bell",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Fountainport Bell"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,228 @@
+{
+  "card": "26445dc7-8363-4205-aee8-1cafeb4ba4c0",
+  "name": "Omnath, Locus of All",
+  "tests": [
+    {
+      "name": "Omnath cast with Plains, Island, Mountain, Forest and 2 life for {B/P}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Omnath, Locus of All"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island",
+              "Mountain",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Omnath, Locus of All",
+          "hold": true
+        },
+        {
+          "pay": "auto",
+          "life": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Omnath, Locus of All"
+          ]
+        },
+        {
+          "life": [
+            38,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Omnath first main phase: reveal Craterhoof Behemoth (three {G}), add {G}{G}{G} and take it; unspent, it becomes {B}{B}{B} instead of emptying",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Omnath, Locus of All"
+            ],
+            "library": [
+              "Island",
+              "Craterhoof Behemoth",
+              "Island"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "G": 3
+              }
+            },
+            {
+              "zone": "hand",
+              "seat": 0,
+              "has": [
+                "Craterhoof Behemoth"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 3,
+            "G": 0
+          }
+        },
+        {
+          "handSize": 2
+        }
+      ]
+    },
+    {
+      "name": "Omnath first main phase: Hill Giant (one colored symbol) can't be revealed, it just goes to hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Omnath, Locus of All"
+            ],
+            "library": [
+              "Island",
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Island"
+          ]
+        },
+        {
+          "pool": {
+            "R": 0,
+            "G": 0,
+            "B": 0
+          }
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Omnath: unspent {U} from an Island becomes {B} at the end of the phase",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Omnath, Locus of All",
+              "Island"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "U": 1
+              }
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1,
+            "U": 0
+          }
+        }
+      ]
+    }
+  ]
+}

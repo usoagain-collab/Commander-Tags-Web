@@ -1,0 +1,73 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "39b67a4d-6a87-41f0-a86f-b66671ccc20d",
+  "name": "The Reaper, King No More",
+  "oracleHash": "4e036796516e1f9e",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": "self"
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "creature"
+              },
+              "count": {
+                "min": 0,
+                "max": 2
+              }
+            }
+          ],
+          "effect": [
+            {
+              "addCounters": {
+                "kind": "-1/-1",
+                "amount": 1,
+                "on": "$t"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "dies",
+            "object": {
+              "type": "creature",
+              "controller": "opponent",
+              "withCounter": "-1/-1"
+            },
+            "as": {
+              "object": "o"
+            }
+          },
+          "effect": [
+            {
+              "may": {
+                "prompt": "Put that card onto the battlefield under your control?",
+                "onceEachTurn": true,
+                "do": [
+                  {
+                    "returnToBattlefield": {
+                      "object": {
+                        "follow": "$o",
+                        "to": "graveyard"
+                      },
+                      "underControlOf": "you"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "d92725de-ead0-4a6c-83db-55ec3acc7184",
+  "name": "Narset, Enlightened Exile",
+  "oracleHash": "090d4fb02e77b1f2",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "static",
+          "effects": [
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": {
+                  "select": {
+                    "type": "creature",
+                    "controller": "you"
+                  }
+                },
+                "do": {
+                  "gainAbility": [
+                    {
+                      "kind": "piece",
+                      "piece": "prowess"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "attacks",
+            "object": "self"
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "zone": "graveyard",
+                "kind": "card",
+                "not": {
+                  "type": [
+                    "creature",
+                    "land"
+                  ]
+                },
+                "manaValue": {
+                  "<": {
+                    "power": "self"
+                  }
+                }
+              }
+            }
+          ],
+          "effect": [
+            {
+              "exile": {
+                "object": "$t",
+                "as": "ex"
+              }
+            },
+            {
+              "may": {
+                "prompt": "Cast the copy without paying its mana cost?",
+                "do": [
+                  {
+                    "castSpell": {
+                      "objects": "$ex",
+                      "copy": true,
+                      "free": true,
+                      "optional": false
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

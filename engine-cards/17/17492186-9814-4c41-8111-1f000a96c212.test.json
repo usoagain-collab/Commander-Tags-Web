@@ -1,0 +1,246 @@
+{
+  "card": "17492186-9814-4c41-8111-1f000a96c212",
+  "name": "Hobbit Hole",
+  "tests": [
+    {
+      "name": "Hobbit Hole {T}, sacrifice: a basic land card onto the battlefield tapped (not Hill Giant)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hobbit Hole"
+            ],
+            "library": [
+              "Hill Giant",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hobbit Hole",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Hobbit Hole"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest",
+                "Island"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "lacks": [
+            "Hobbit Hole"
+          ]
+        },
+        {
+          "tapped": "Forest"
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "a tapped Hobbit Hole can't use its {T} ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Hobbit Hole",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Hobbit Hole",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hobbit Hole"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hobbit Hole halflingcycling {4}: discard it, find Archivist of Oghma (a Halfling), not Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hobbit Hole"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Archivist of Oghma",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hobbit Hole",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Hobbit Hole"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Archivist of Oghma"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Archivist of Oghma"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Archivist of Oghma"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Hobbit Hole halflingcycling can't be paid with three Islands (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hobbit Hole"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Archivist of Oghma"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hobbit Hole",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hobbit Hole"
+          ]
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

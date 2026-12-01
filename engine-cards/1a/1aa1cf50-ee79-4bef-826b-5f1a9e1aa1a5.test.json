@@ -1,0 +1,201 @@
+{
+  "card": "1aa1cf50-ee79-4bef-826b-5f1a9e1aa1a5",
+  "name": "Acrobatic Maneuver",
+  "tests": [
+    {
+      "name": "Acrobatic Maneuver: my tapped Grizzly Bears with two +1/+1 counters comes back untapped with none, and I draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Acrobatic Maneuver"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true,
+                "counters": {
+                  "+1/+1": 2
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Acrobatic Maneuver"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2,
+          "controller": 0
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Acrobatic Maneuver"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Acrobatic Maneuver on a Grizzly Bears token: the token is exiled and doesn't return, I still draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Acrobatic Maneuver"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              {
+                "card": "Grizzly Bears",
+                "token": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Acrobatic Maneuver"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Acrobatic Maneuver with no creature I control (only seat 1's Hill Giant): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Acrobatic Maneuver"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Acrobatic Maneuver"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Acrobatic Maneuver"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    }
+  ]
+}

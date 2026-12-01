@@ -1,0 +1,219 @@
+{
+  "card": "f60cd1d8-eeb6-41a3-af32-3e2a54937ca2",
+  "name": "Thieving Amalgam",
+  "tests": [
+    {
+      "name": "Thieving Amalgam: at seat 1's upkeep, you manifest seat 1's top card (Hill Giant) as your face-down 2/2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thieving Amalgam"
+            ]
+          },
+          {
+            "library": [
+              "Hill Giant",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "faceDown": "Hill Giant",
+          "is": true
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 2,
+          "toughness": 2,
+          "controller": 0
+        },
+        {
+          "librarySize": 2,
+          "seat": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Thieving Amalgam doesn't trigger on its controller's own upkeep",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thieving Amalgam"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Thieving Amalgam: the manifested card (owned by seat 1) dies to Lightning Bolt: seat 1 loses 2, you gain 2",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Thieving Amalgam",
+              "Mountain"
+            ]
+          },
+          {
+            "library": [
+              "Hill Giant",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt",
+          "seat": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 1,
+              "has": [
+                "Hill Giant"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Thieving Amalgam: your own Grizzly Bears dying doesn't trigger",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Thieving Amalgam",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

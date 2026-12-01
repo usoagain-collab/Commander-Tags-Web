@@ -1,0 +1,238 @@
+{
+  "card": "922c6e1b-abcf-40e0-847e-9ebb7d0b6fd4",
+  "name": "Grimoire of the Dead",
+  "tests": [
+    {
+      "name": "Grimoire of the Dead {1},{T}, discard Grizzly Bears: a study counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Grimoire of the Dead",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Grimoire of the Dead",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grimoire of the Dead",
+          "kind": "study",
+          "is": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "tapped": "Grimoire of the Dead"
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Grimoire of the Dead with an empty hand can't add a counter (no discard possible, rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grimoire of the Dead",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Grimoire of the Dead",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "counters": "Grimoire of the Dead",
+          "kind": "study",
+          "is": 0
+        },
+        {
+          "tapped": "Grimoire of the Dead",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Grimoire of the Dead with three counters: every creature card in every graveyard returns under your control as a black Zombie; Trinket stays",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Grimoire of the Dead",
+                "counters": {
+                  "study": 3
+                }
+              }
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Trinket"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Grimoire of the Dead",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Grimoire of the Dead"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ],
+          "count": 2
+        },
+        {
+          "chars": "Hill Giant",
+          "controller": 0,
+          "subtypes": [
+            "Giant",
+            "Zombie"
+          ],
+          "colors": [
+            "B",
+            "R"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "subtypes": [
+            "Bear",
+            "Zombie"
+          ],
+          "colors": [
+            "B",
+            "G"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket",
+            "Grimoire of the Dead"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Grimoire of the Dead with only two study counters can't use its second ability (refused)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Grimoire of the Dead",
+                "counters": {
+                  "study": 2
+                }
+              }
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Grimoire of the Dead",
+            "ability": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grimoire of the Dead"
+          ]
+        },
+        {
+          "counters": "Grimoire of the Dead",
+          "kind": "study",
+          "is": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

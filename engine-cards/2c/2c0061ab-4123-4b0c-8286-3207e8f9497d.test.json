@@ -1,0 +1,235 @@
+{
+  "card": "2c0061ab-4123-4b0c-8286-3207e8f9497d",
+  "name": "Djeru and Hazoret",
+  "tests": [
+    {
+      "name": "Djeru and Hazoret with an empty hand has vigilance and haste",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Djeru and Hazoret"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Djeru and Hazoret",
+          "has": [
+            "vigilance",
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Djeru and Hazoret with two cards in hand has neither",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Island",
+              "Island"
+            ],
+            "battlefield": [
+              "Djeru and Hazoret"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Djeru and Hazoret",
+          "lacks": [
+            "vigilance",
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Djeru and Hazoret attacks: from the top six exile Ancient Dragon (not Grizzly Bears, not Lone Legend 7th), cast it free this turn; rest to the bottom",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Djeru and Hazoret"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Ancient Dragon",
+              "Island",
+              "Island",
+              "Island",
+              "Lone Legend"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Djeru and Hazoret": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "tapped": "Djeru and Hazoret",
+              "is": false
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Ancient Dragon"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Hill Giant",
+                "Lone Legend"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Ancient Dragon"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "cast": "Ancient Dragon",
+          "via": "free"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "librarySize": 6
+        },
+        {
+          "top": [
+            "Lone Legend"
+          ]
+        },
+        {
+          "life": [
+            40,
+            35
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Djeru and Hazoret attacks: Lone Legend (a legendary artifact creature) in the top six can be exiled",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Djeru and Hazoret"
+            ],
+            "library": [
+              "Lone Legend",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Djeru and Hazoret": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Lone Legend"
+              ],
+              "notChoices": [
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Lone Legend"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Lone Legend"
+          ]
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    }
+  ]
+}

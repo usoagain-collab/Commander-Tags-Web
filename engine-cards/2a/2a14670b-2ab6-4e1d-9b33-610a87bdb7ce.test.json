@@ -1,0 +1,235 @@
+{
+  "card": "2a14670b-2ab6-4e1d-9b33-610a87bdb7ce",
+  "name": "Prosperous Bandit",
+  "tests": [
+    {
+      "name": "Prosperous Bandit deals 2 combat damage to seat 1: two tapped Treasures",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Prosperous Bandit"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Prosperous Bandit": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ],
+          "count": 3
+        },
+        {
+          "tapped": "Treasure"
+        },
+        {
+          "event": "tokenCreated",
+          "times": 2
+        }
+      ]
+    },
+    {
+      "name": "Prosperous Bandit's first strike kills the blocking Grizzly Bears before it strikes back; no damage to a player, no Treasure",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Prosperous Bandit"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Prosperous Bandit": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Grizzly Bears",
+              "Prosperous Bandit@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Prosperous Bandit"
+          ],
+          "lacks": [
+            "Treasure"
+          ]
+        },
+        {
+          "damage": "Prosperous Bandit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Prosperous Bandit with offspring {1} paid (four Mountains): a token copy enters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Prosperous Bandit"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Prosperous Bandit"
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 6
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Prosperous Bandit's offspring can't be paid with three Mountains: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Prosperous Bandit"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Prosperous Bandit"
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Prosperous Bandit"
+          ]
+        }
+      ]
+    }
+  ]
+}

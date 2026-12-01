@@ -1,0 +1,290 @@
+{
+  "card": "35c027cd-f754-4e41-9242-8a9d0481171c",
+  "name": "Dimir House Guard",
+  "tests": [
+    {
+      "name": "Dimir House Guard transmute {1}{B}{B}: discard it, find a mana value 4 card (Hill Giant)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dimir House Guard"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Big Colossus",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Dimir House Guard",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Dimir House Guard"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Big Colossus",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 3
+        }
+      ]
+    },
+    {
+      "name": "Dimir House Guard transmute can't be paid with two Swamps (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dimir House Guard"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ],
+            "library": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Dimir House Guard",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Dimir House Guard"
+          ]
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Dimir House Guard: sacrifice Grizzly Bears to regenerate it; Murder then only taps it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Dimir House Guard",
+              "Grizzly Bears",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Dimir House Guard",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Dimir House Guard"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Dimir House Guard"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Dimir House Guard"
+          ]
+        },
+        {
+          "tapped": "Dimir House Guard"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Murder"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dimir House Guard fear: green Grizzly Bears can't block it, black Dusk Imp can",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dimir House Guard"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Dusk Imp"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Dimir House Guard": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Grizzly Bears",
+                "Dimir House Guard@0"
+              ]
+            ]
+          }
+        },
+        {
+          "block": [
+            [
+              "Dusk Imp",
+              "Dimir House Guard@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Dusk Imp"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Dimir House Guard"
+          ]
+        }
+      ]
+    }
+  ]
+}

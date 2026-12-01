@@ -1,0 +1,253 @@
+{
+  "card": "84b08b55-0623-4202-98c6-1756d3c1bb8f",
+  "name": "Bandit's Haul",
+  "tests": [
+    {
+      "name": "Bandit's Haul: two crimes (Lightning Bolt at seat 1 twice) give only one loot counter that turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Bandit's Haul",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Mountain"
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Bandit's Haul",
+              "kind": "loot",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "mana": "Mountain"
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Bandit's Haul",
+          "kind": "loot",
+          "is": 1
+        },
+        {
+          "life": [
+            40,
+            34
+          ]
+        },
+        {
+          "tapped": "Bandit's Haul",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Bandit's Haul: Lightning Bolt at your own Grizzly Bears isn't a crime (no counter); the Haul taps for {B}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Bandit's Haul",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Mountain"
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "mana": "Bandit's Haul",
+          "color": "B"
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Bandit's Haul",
+          "kind": "loot",
+          "is": 0
+        },
+        {
+          "pool": {
+            "B": 1
+          }
+        },
+        {
+          "tapped": "Bandit's Haul"
+        }
+      ]
+    },
+    {
+      "name": "Bandit's Haul {2},{T}, remove two loot counters: draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Bandit's Haul",
+                "counters": {
+                  "loot": 2
+                }
+              },
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Bandit's Haul",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "counters": "Bandit's Haul",
+          "kind": "loot",
+          "is": 0
+        },
+        {
+          "tapped": "Bandit's Haul"
+        }
+      ]
+    },
+    {
+      "name": "Bandit's Haul with one loot counter can't draw (refused)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Bandit's Haul",
+                "counters": {
+                  "loot": 1
+                }
+              },
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Bandit's Haul",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Bandit's Haul",
+          "kind": "loot",
+          "is": 1
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "tapped": "Bandit's Haul",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

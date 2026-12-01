@@ -1,0 +1,296 @@
+{
+  "card": "bd5478df-3854-404b-8634-9debcef69b99",
+  "name": "Gaea's Blessing",
+  "tests": [
+    {
+      "name": "Gaea's Blessing: I shuffle three target cards from my graveyard into my library (Savannah Lions stays), then draw",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gaea's Blessing"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Forest",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Gaea's Blessing"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears",
+            "Hill Giant",
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 12
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Savannah Lions",
+            "Gaea's Blessing"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "library",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ]
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Gaea's Blessing on seat 1: only cards from seat 1's graveyard can be chosen (up to three, one chosen); I draw",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gaea's Blessing"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Gaea's Blessing"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Savannah Lions"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 11,
+          "seat": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Savannah Lions"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Gaea's Blessing"
+          ]
+        },
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "librarySize": 9,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Gaea's Blessing milled from my library (Thought Scour): its trigger shuffles my whole graveyard into my library",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Thought Scour"
+            ],
+            "battlefield": [
+              "Island"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ],
+            "library": [
+              "Gaea's Blessing",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Thought Scour"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Gaea's Blessing"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "librarySize": 12
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "library",
+          "seat": 0,
+          "has": [
+            "Gaea's Blessing",
+            "Grizzly Bears",
+            "Hill Giant",
+            "Thought Scour"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gaea's Blessing discarded from my hand (Faithless Looting) doesn't trigger",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Faithless Looting",
+              "Gaea's Blessing"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Faithless Looting"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Gaea's Blessing",
+            "Island"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Gaea's Blessing",
+            "Faithless Looting"
+          ],
+          "count": 3
+        },
+        {
+          "librarySize": 8
+        }
+      ]
+    }
+  ]
+}

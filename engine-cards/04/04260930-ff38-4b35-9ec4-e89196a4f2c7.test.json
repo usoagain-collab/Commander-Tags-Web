@@ -1,0 +1,221 @@
+{
+  "card": "04260930-ff38-4b35-9ec4-e89196a4f2c7",
+  "name": "Zegana, Utopian Speaker",
+  "tests": [
+    {
+      "name": "Zegana enters with your Grizzly Bears having a +1/+1 counter: draw a card; Bears has trample",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Zegana, Utopian Speaker"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Island",
+              "Island",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Zegana, Utopian Speaker"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "trample"
+          ]
+        },
+        {
+          "keywords": "Zegana, Utopian Speaker",
+          "lacks": [
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Zegana enters with no other creature with a counter (only the opponent's Hill Giant has one): no draw",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Zegana, Utopian Speaker"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Zegana, Utopian Speaker"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Zegana adapt 4: four +1/+1 counters, 8/8 with trample; adapting again adds none",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Zegana, Utopian Speaker",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Zegana, Utopian Speaker",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Zegana, Utopian Speaker",
+              "kind": "+1/+1",
+              "is": 4
+            },
+            {
+              "chars": "Zegana, Utopian Speaker",
+              "power": 8,
+              "toughness": 8
+            },
+            {
+              "keywords": "Zegana, Utopian Speaker",
+              "has": [
+                "trample"
+              ]
+            }
+          ]
+        },
+        {
+          "activate": "Zegana, Utopian Speaker",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Zegana, Utopian Speaker",
+          "kind": "+1/+1",
+          "is": 4
+        }
+      ]
+    },
+    {
+      "name": "Zegana adapt can't be paid with four lands: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Zegana, Utopian Speaker",
+              "Forest",
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Zegana, Utopian Speaker",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "counters": "Zegana, Utopian Speaker",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

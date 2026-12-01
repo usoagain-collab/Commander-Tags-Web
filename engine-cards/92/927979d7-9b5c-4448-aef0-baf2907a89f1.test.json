@@ -1,0 +1,264 @@
+{
+  "card": "927979d7-9b5c-4448-aef0-baf2907a89f1",
+  "name": "Hidden Cataract",
+  "tests": [
+    {
+      "name": "Hidden Cataract enters tapped; on the next turn it taps for {U}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hidden Cataract"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Hidden Cataract"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Hidden Cataract"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Hidden Cataract"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1
+          }
+        },
+        {
+          "tapped": "Hidden Cataract"
+        }
+      ]
+    },
+    {
+      "name": "Hidden Cataract {4}{U}, {T}, sacrifice: discover 4 skips Island, casts Grizzly Bears free; Island goes to the bottom",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hidden Cataract",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Island",
+              "Grizzly Bears",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "activate": "Hidden Cataract",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Hidden Cataract"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "lacks": [
+            "Hidden Cataract"
+          ]
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "top": [
+            "Forest"
+          ]
+        },
+        {
+          "bottom": "Island"
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Hidden Cataract discover 4: Big Colossus (MV 7) is passed over, Hill Giant (MV 4) qualifies and goes to hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hidden Cataract",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Big Colossus",
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "activate": "Hidden Cataract",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "top": [
+            "Forest"
+          ]
+        },
+        {
+          "bottom": "Big Colossus"
+        }
+      ]
+    },
+    {
+      "name": "Hidden Cataract's discover can't be paid with only four Islands (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hidden Cataract",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hidden Cataract",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hidden Cataract"
+          ]
+        },
+        {
+          "tapped": "Hidden Cataract",
+          "is": false
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

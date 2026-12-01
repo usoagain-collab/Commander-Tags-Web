@@ -1,0 +1,183 @@
+{
+  "card": "8e96c09f-c064-4dd8-85ee-0f48d86ab670",
+  "name": "Golem Foundry",
+  "tests": [
+    {
+      "name": "Golem Foundry: casting Trinket (an artifact spell) may put a charge counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              "Golem Foundry",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Golem Foundry",
+          "kind": "charge",
+          "is": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Golem Foundry: casting Grizzly Bears (not an artifact) doesn't trigger",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Golem Foundry",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Golem Foundry",
+          "kind": "charge",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Golem Foundry: remove three charge counters for a 3/3 colorless Golem artifact creature token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Golem Foundry",
+                "counters": {
+                  "charge": 3
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Golem Foundry",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Golem",
+          "power": 3,
+          "toughness": 3,
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "subtypes": [
+            "Golem"
+          ],
+          "colors": []
+        },
+        {
+          "counters": "Golem Foundry",
+          "kind": "charge",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Golem Foundry with two charge counters makes no Golem (refused)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Golem Foundry",
+                "counters": {
+                  "charge": 2
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Golem Foundry",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Golem Foundry",
+          "kind": "charge",
+          "is": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    }
+  ]
+}
