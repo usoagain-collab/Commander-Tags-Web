@@ -1,0 +1,226 @@
+{
+  "card": "0d3a4db2-df79-4946-8f87-b174cf9c293c",
+  "name": "Armored Scrapgorger",
+  "tests": [
+    {
+      "name": "Armored Scrapgorger taps for green; the tap trigger exiles Grizzly Bears from seat 1's graveyard and puts an oil counter on it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Armored Scrapgorger"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "mana": "Armored Scrapgorger",
+          "ability": 0,
+          "color": "G"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears@1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "counters": "Armored Scrapgorger",
+          "kind": "oil",
+          "is": 1
+        },
+        {
+          "chars": "Armored Scrapgorger",
+          "power": 0,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Armored Scrapgorger with two oil counters attacks (becomes tapped): third oil counter, it is 3/3 and deals 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Armored Scrapgorger",
+                "counters": {
+                  "oil": 2
+                }
+              }
+            ],
+            "graveyard": [
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Armored Scrapgorger": "player:1"
+          }
+        },
+        {
+          "targets": [
+            "Island"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Armored Scrapgorger",
+              "power": 3,
+              "toughness": 3
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "counters": "Armored Scrapgorger",
+          "kind": "oil",
+          "is": 3
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Island"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Armored Scrapgorger tapped with every graveyard empty: the trigger has no target, no oil counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Armored Scrapgorger"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Armored Scrapgorger",
+          "ability": 0,
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Armored Scrapgorger",
+          "kind": "oil",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Armored Scrapgorger: its {T} mana ability is refused while tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Armored Scrapgorger",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Armored Scrapgorger",
+            "ability": 0,
+            "color": "G"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 0
+          }
+        },
+        {
+          "counters": "Armored Scrapgorger",
+          "kind": "oil",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

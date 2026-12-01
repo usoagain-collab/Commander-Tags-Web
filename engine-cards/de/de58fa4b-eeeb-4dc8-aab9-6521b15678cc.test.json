@@ -1,0 +1,180 @@
+{
+  "card": "de58fa4b-eeeb-4dc8-aab9-6521b15678cc",
+  "name": "Mm'menon, the Right Hand",
+  "tests": [
+    {
+      "name": "Mm'menon: cast Ruby Golem, an artifact, from the top of your library",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mm'menon, the Right Hand",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Ruby Golem",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Ruby Golem"
+              }
+            }
+          ]
+        },
+        {
+          "cast": "Ruby Golem"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "keywords": "Mm'menon, the Right Hand",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mm'menon: a nonartifact on top (Grizzly Bears) can't be cast",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mm'menon, the Right Hand",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Grizzly Bears"
+          },
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Mm'menon: your Trinket taps for {U}, which pays for Sol Ring cast from the top of your library",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mm'menon, the Right Hand",
+              "Trinket"
+            ],
+            "library": [
+              "Sol Ring",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Trinket"
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "U": 1
+              }
+            }
+          ]
+        },
+        {
+          "cast": "Sol Ring"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Sol Ring"
+          ]
+        },
+        {
+          "tapped": "Trinket"
+        },
+        {
+          "pool": {
+            "U": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mm'menon: the {U} from Trinket can't pay for a spell cast from your hand (Quick Thought is rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Mm'menon, the Right Hand",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ]
+        }
+      ]
+    }
+  ]
+}

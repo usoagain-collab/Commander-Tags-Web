@@ -1,0 +1,249 @@
+{
+  "card": "4246b503-0da8-4de7-9343-9dfb3c3672df",
+  "name": "Vodalian Hexcatcher",
+  "tests": [
+    {
+      "name": "Vodalian Hexcatcher: your other Merfolk (Merfolk Looter) gets +1/+1; it doesn't pump itself or seat 1's Merfolk Looter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vodalian Hexcatcher",
+              "Merfolk Looter"
+            ]
+          },
+          {
+            "battlefield": [
+              "Merfolk Looter"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Merfolk Looter@0",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "chars": "Merfolk Looter@1",
+          "power": 1,
+          "toughness": 1
+        },
+        {
+          "chars": "Vodalian Hexcatcher",
+          "power": 1,
+          "toughness": 1
+        }
+      ]
+    },
+    {
+      "name": "Vodalian Hexcatcher: sacrifice Merfolk Looter to counter seat 1's Quick Thought; seat 1 declines to pay {1}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vodalian Hexcatcher",
+              "Merfolk Looter"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "pass": true
+        },
+        {
+          "activate": "Vodalian Hexcatcher",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Merfolk Looter"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "payOrNot",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "event": "countered"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Merfolk Looter"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Vodalian Hexcatcher: seat 1 pays {1}, so Quick Thought isn't countered",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vodalian Hexcatcher",
+              "Merfolk Looter"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "pass": true
+        },
+        {
+          "activate": "Vodalian Hexcatcher",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "choose": [
+            "Merfolk Looter"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        }
+      ],
+      "expect": [
+        {
+          "noEvent": "countered"
+        },
+        {
+          "zone": "stack",
+          "has": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Vodalian Hexcatcher can't target a creature spell (Grizzly Bears): rolled back, nothing sacrificed",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vodalian Hexcatcher",
+              "Merfolk Looter"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "pass": true
+        },
+        {
+          "activate": "Vodalian Hexcatcher",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Vodalian Hexcatcher",
+            "Merfolk Looter"
+          ]
+        },
+        {
+          "zone": "stack",
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

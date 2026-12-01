@@ -1,0 +1,317 @@
+{
+  "card": "42410e81-f4a6-4501-82e4-6e745934976c",
+  "name": "Death Kiss",
+  "tests": [
+    {
+      "name": "Death Kiss: seat 1's Hill Giant attacking seat 2 (an opponent of Death Kiss's controller) has its power doubled to 6",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Death Kiss"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:2"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Hill Giant",
+              "power": 6,
+              "toughness": 3
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40,
+            34
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Death Kiss: a creature attacking Death Kiss's controller (seat 0) isn't doubled",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Death Kiss"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            37,
+            40
+          ]
+        },
+        {
+          "noEvent": "trigger"
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 3
+        }
+      ]
+    },
+    {
+      "name": "Death Kiss monstrosity X=2 ({2}{2}{R}): two +1/+1 counters, then goad seat 1's Hill Giant and Grizzly Bears, which must attack next turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Death Kiss",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Death Kiss",
+          "ability": 0
+        },
+        {
+          "x": 2
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Death Kiss",
+              "kind": "+1/+1",
+              "is": 2
+            },
+            {
+              "decision": "chooseTargets"
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {}
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0",
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Death Kiss",
+          "power": 7,
+          "toughness": 7
+        },
+        {
+          "life": [
+            35,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Death Kiss: a second monstrosity does nothing (already monstrous, no counters, no goad trigger); then with no mana left it rolls back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Death Kiss",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Death Kiss",
+          "ability": 0
+        },
+        {
+          "x": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Death Kiss",
+          "ability": 0
+        },
+        {
+          "x": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            },
+            {
+              "counters": "Death Kiss",
+              "kind": "+1/+1",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "activate": "Death Kiss",
+          "ability": 0
+        },
+        {
+          "x": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "counters": "Death Kiss",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Death Kiss",
+          "power": 6,
+          "toughness": 6
+        },
+        {
+          "event": "trigger",
+          "times": 1
+        }
+      ]
+    }
+  ]
+}

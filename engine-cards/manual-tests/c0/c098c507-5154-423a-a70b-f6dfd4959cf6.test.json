@@ -1,0 +1,219 @@
+{
+  "card": "c098c507-5154-423a-a70b-f6dfd4959cf6",
+  "name": "Sunken Palace",
+  "tests": [
+    {
+      "name": "Sunken Palace enters tapped and is a Cave",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sunken Palace"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Sunken Palace"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Sunken Palace"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Sunken Palace"
+          ]
+        },
+        {
+          "chars": "Sunken Palace",
+          "types": [
+            "Land"
+          ],
+          "subtypes": [
+            "Cave"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sunken Palace entered tapped: next turn it taps for {U}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sunken Palace"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Sunken Palace"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Sunken Palace",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1
+          }
+        },
+        {
+          "tapped": "Sunken Palace"
+        }
+      ]
+    },
+    {
+      "name": "Sunken Palace: {1}{U}, {T}, exile seven graveyard cards adds {U}; spending it on Think Twice copies the spell (two cards drawn)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Think Twice"
+            ],
+            "battlefield": [
+              "Sunken Palace",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Sunken Palace",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "U": 1
+              }
+            },
+            {
+              "zone": "exile",
+              "count": 7
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "count": 0
+            },
+            {
+              "tapped": "Sunken Palace"
+            }
+          ]
+        },
+        {
+          "cast": "Think Twice"
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        },
+        {
+          "librarySize": 8
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Think Twice"
+          ],
+          "count": 1
+        },
+        {
+          "event": "copied"
+        }
+      ]
+    },
+    {
+      "name": "Sunken Palace's copy ability can't be activated with only six cards in the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sunken Palace",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Sunken Palace",
+            "ability": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 6
+        },
+        {
+          "tapped": "Sunken Palace",
+          "is": false
+        },
+        {
+          "pool": {
+            "U": 0
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -16,7 +16,7 @@ None.
 - **Inkling** in 2 cards: Fain, the Broker, Inkshield
   - `{"abilities":[{"keyword":"flying"}],"colors":["white","black"],"name":"Inkling","pt":[2,1],"subtypes":["Inkling"],"types":["creature"]}`
 
-## Same ability written in 3+ scripts (53)
+## Same ability written in 3+ scripts (55)
 
 - **{"add":"{C}","cost":"{T}","kind":"mana"}** in 5 cards: Field of the Dead, Muraganda Raceway, Secret Tunnel, Starting Town, Talon Gates of Madara
   - `{"add":"{C}","cost":"{T}","kind":"mana"}`
@@ -24,6 +24,8 @@ None.
   - `{"effect":[{"dealDamage":{"amount":1,"to":"$p"}}],"kind":"triggered","when":{"as":{"player":"p"},"event":"draw","player":"opponent"}}`
 - **{"effect":[{"draw":{"amount":1,"player":"$p"}}],"kind":"triggered","when":{"as":** in 5 cards: Dictate of Kruphix, Kami of the Crescent Moon, Nekusar, the Mindrazer, Rites of Flourishing, Spiteful Visions
   - `{"effect":[{"draw":{"amount":1,"player":"$p"}}],"kind":"triggered","when":{"as":{"player":"p"},"event":"beginStep","step":"draw"}}`
+- **{"effects":[{"continuous":{"affects":{"attachedTo":"self"},"do":{"gainAbility":[** in 5 cards: Battle Mastery, Fireshrieker, Genji Glove, Lizard Blades, Twinblade Blessing
+  - `{"effects":[{"continuous":{"affects":{"attachedTo":"self"},"do":{"gainAbility":[{"keyword":"double strike"}]},"layer":"6"}}],"kind":"static"}`
 - **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 5 cards: Coldsteel Heart, Crossroads Village, Mirage Mesa, Uncharted Haven, Valgavoth's Lair
   - `{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":[{"enterTapped":true},{"choose":{"as":"c","color":true}}]}`
 - **{"effect":[{"dealDamage":{"amount":1,"to":"$t"}}],"kind":"triggered","targets":[** in 4 cards: Bristling Backwoods, Creosote Heath, Eroded Canyon, Jagged Barrens
@@ -98,8 +100,8 @@ None.
   - `{"effects":[{"continuous":{"affects":"self","do":{"addTypes":["artifact","creature"]}}}],"kind":"static","station":8}`
 - **{"effects":[{"continuous":{"affects":"self","do":{"modifyPT":[{"count":{"owner":** in 3 cards: Fiend Artisan, Jarad, Golgari Lich Lord, Wight of the Reliquary
   - `{"effects":[{"continuous":{"affects":"self","do":{"modifyPT":[{"count":{"owner":"you","type":"creature","zone":"graveyard"}},{"count":{"owner":"you","type":"creature","zone":"graveyard"}}]},"layer":"7c"}}],"kind":"static"}`
-- **{"effects":[{"continuous":{"affects":{"attachedTo":"self"},"do":{"gainAbility":[** in 3 cards: Fireshrieker, Genji Glove, Lizard Blades
-  - `{"effects":[{"continuous":{"affects":{"attachedTo":"self"},"do":{"gainAbility":[{"keyword":"double strike"}]},"layer":"6"}}],"kind":"static"}`
+- **{"effects":[{"continuous":{"affects":{"controller":"you","other":true,"subtype":** in 3 cards: Merfolk Sovereign, Merrow Reejerey, Vodalian Hexcatcher
+  - `{"effects":[{"continuous":{"affects":{"controller":"you","other":true,"subtype":"Merfolk","type":"creature"},"do":{"modifyPT":[1,1]},"layer":"7c"}}],"kind":"static"}`
 - **{"effects":[{"continuous":{"affects":{"controller":"you","other":true,"subtype":** in 3 cards: Canopy Tactician, Dwynen, Gilt-Leaf Daen, Imperious Perfect
   - `{"effects":[{"continuous":{"affects":{"controller":"you","other":true,"subtype":"Elf","type":"creature"},"do":{"modifyPT":[1,1]},"layer":"7c"}}],"kind":"static"}`
 - **{"effects":[{"continuous":{"affects":{"controller":"you","type":"creature"},"do"** in 3 cards: Cryptolith Rite, Elven Chorus, Enduring Vitality
@@ -120,6 +122,8 @@ None.
   - `{"effects":[{"ruleEffect":{"mustAttack":"self"}}],"kind":"static"}`
 - **{"kind":"replacement","replaces":{"controller":"opponent","event":"enters","obje** in 3 cards: Authority of the Consuls, Kinjalli's Sunwing, Urabrask the Hidden
   - `{"kind":"replacement","replaces":{"controller":"opponent","event":"enters","object":{"type":"creature"}},"with":{"enterTapped":true}}`
+- **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 3 cards: Clone, Naga Fleshcrafter, Stunt Double
+  - `{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":[{"may":{"do":[{"choose":{"as":"orig","prompt":"Choose a creature to copy","select":{"type":"creature","zone":"battlefield"}}},{"continuous":{"affects":"self","do":{"copyOf":"$orig"}}}],"prompt":"Enter as a copy o`
 - **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 3 cards: Genesis Hydra, Hydroid Krasis, Mikaeus, the Lunarch
   - `{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":[{"enterWithCounters":{"amount":{"x":true},"kind":"+1/+1"}}]}`
 - **{"kind":"replacement","replaces":{"event":"putCounters","kind":"+1/+1","on":{"co** in 3 cards: Branching Evolution, Corpsejack Menace, The Earth Crystal

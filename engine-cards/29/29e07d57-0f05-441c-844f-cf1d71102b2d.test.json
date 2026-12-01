@@ -1,0 +1,208 @@
+{
+  "card": "29e07d57-0f05-441c-844f-cf1d71102b2d",
+  "name": "Angelic Skirmisher",
+  "tests": [
+    {
+      "name": "Angelic Skirmisher: at your beginning of combat choose lifelink; Grizzly Bears attacks, you gain 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Angelic Skirmisher",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "modes": [
+            2
+          ]
+        },
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "lifelink"
+              ],
+              "lacks": [
+                "first strike",
+                "vigilance"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Angelic Skirmisher: choose vigilance; Grizzly Bears attacks without tapping",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Angelic Skirmisher",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "keywords": "Angelic Skirmisher",
+          "has": [
+            "vigilance",
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Angelic Skirmisher triggers on seat 1's combat too: first strike for your creatures, not seat 1's Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Angelic Skirmisher",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "seat": 0,
+              "decision": "chooseModes"
+            }
+          ]
+        },
+        {
+          "modes": [
+            0
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "first strike"
+          ]
+        },
+        {
+          "keywords": "Angelic Skirmisher",
+          "has": [
+            "first strike"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "first strike"
+          ]
+        }
+      ]
+    }
+  ]
+}

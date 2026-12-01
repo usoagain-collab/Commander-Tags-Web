@@ -1,0 +1,226 @@
+{
+  "card": "c415bfdd-3d42-4f94-9f93-7e310becbc8b",
+  "name": "Restart Sequence",
+  "tests": [
+    {
+      "name": "Restart Sequence for {3}{B} returns Hill Giant from your graveyard to the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Restart Sequence"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Quick Thought"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Restart Sequence"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Quick Thought",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "controller": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Quick Thought",
+            "Restart Sequence"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Restart Sequence freerunning {1}{B} after your commander Grizzly Bears dealt combat damage: two Swamps return Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Restart Sequence"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              {
+                "card": "Grizzly Bears",
+                "commander": true
+              }
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "cast": "Restart Sequence",
+          "via": "freerunning"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Restart Sequence: freerunning refused when only a plain Grizzly Bears dealt combat damage; the full cost with two Swamps is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Restart Sequence"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Grizzly Bears"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "refused": {
+            "cast": "Restart Sequence",
+            "via": "freerunning"
+          }
+        },
+        {
+          "cast": "Restart Sequence"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Restart Sequence"
+          ]
+        }
+      ]
+    }
+  ]
+}

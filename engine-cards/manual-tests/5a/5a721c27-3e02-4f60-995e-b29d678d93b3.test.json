@@ -1,0 +1,230 @@
+{
+  "card": "5a721c27-3e02-4f60-995e-b29d678d93b3",
+  "name": "Rose, Cutthroat Raider",
+  "tests": [
+    {
+      "name": "Rose raid: you attacked two opponents (seat 1 with Rose, seat 2 with Grizzly Bears), so at end of combat you create two Junk",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rose, Cutthroat Raider",
+              "Grizzly Bears"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Rose, Cutthroat Raider": "player:1",
+            "Grizzly Bears": "player:2"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "endCombat"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "life": [
+                40,
+                37,
+                38
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Junk"
+          ],
+          "count": 4
+        },
+        {
+          "chars": "Junk",
+          "types": [
+            "Artifact"
+          ]
+        },
+        {
+          "keywords": "Rose, Cutthroat Raider",
+          "has": [
+            "first strike"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rose raid: no attack this turn, no Junk",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rose, Cutthroat Raider"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Rose, Cutthroat Raider"
+          ],
+          "count": 1
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    },
+    {
+      "name": "Rose: sacrificing the Junk adds {R}; the Junk exiles Grizzly Bears from the top, which you then cast with that {R} and a Forest",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rose, Cutthroat Raider",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Rose, Cutthroat Raider": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "endCombat"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "activate": "Junk",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "R": 1
+              }
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Rose, Cutthroat Raider"
+          ],
+          "count": 3
+        },
+        {
+          "tapped": "Forest"
+        },
+        {
+          "pool": {
+            "R": 0
+          }
+        },
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    }
+  ]
+}

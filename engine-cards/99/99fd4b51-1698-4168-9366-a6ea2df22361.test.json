@@ -1,0 +1,183 @@
+{
+  "card": "99fd4b51-1698-4168-9366-a6ea2df22361",
+  "name": "Electrickery",
+  "tests": [
+    {
+      "name": "Electrickery deals 1 damage to seat 1's Elvish Scout (dies); your Human Squire isn't a choice",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Electrickery"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Human Squire"
+            ]
+          },
+          {
+            "battlefield": [
+              "Elvish Scout",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Electrickery"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Elvish Scout",
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Human Squire",
+                "player:1"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "damage": "Grizzly Bears",
+          "is": 0
+        },
+        {
+          "damage": "Human Squire",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Electrickery overloaded for {1}{R}: 1 damage to each creature you don't control (Elvish Scout and Savannah Lions die, Grizzly Bears survives); your Human Squire is untouched",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Electrickery"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Human Squire"
+            ]
+          },
+          {
+            "battlefield": [
+              "Elvish Scout",
+              "Savannah Lions",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Electrickery",
+          "via": "overload"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Elvish Scout",
+            "Savannah Lions"
+          ],
+          "count": 2
+        },
+        {
+          "damage": "Grizzly Bears",
+          "is": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Human Squire"
+          ]
+        },
+        {
+          "damage": "Human Squire",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Electrickery's overload {1}{R} can't be paid with one Mountain: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Electrickery"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Elvish Scout"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Electrickery",
+          "via": "overload"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Electrickery"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Elvish Scout"
+          ]
+        }
+      ]
+    }
+  ]
+}

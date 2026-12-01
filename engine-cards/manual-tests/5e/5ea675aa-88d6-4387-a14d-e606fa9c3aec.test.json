@@ -1,0 +1,248 @@
+{
+  "card": "5ea675aa-88d6-4387-a14d-e606fa9c3aec",
+  "name": "Seasoned Dungeoneer",
+  "tests": [
+    {
+      "name": "Seasoned Dungeoneer enters: you take the initiative and venture into Undercity (Secret Entrance: a basic land to hand)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Seasoned Dungeoneer"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Seasoned Dungeoneer"
+        },
+        {
+          "passTo": {
+            "decision": "chooseObjects"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest",
+                "Island"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "shuffle"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Seasoned Dungeoneer"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Seasoned Dungeoneer attacks: it (a Warrior) gains protection from creatures and explores a nonland (counter, card to graveyard)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Seasoned Dungeoneer"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Seasoned Dungeoneer": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Seasoned Dungeoneer"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo"
+            }
+          ]
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Seasoned Dungeoneer",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "keywords": "Seasoned Dungeoneer",
+          "has": [
+            "protection"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Seasoned Dungeoneer: only an attacking Cleric, Rogue, Warrior or Wizard can be targeted; Goblin Raider explores a land into hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Seasoned Dungeoneer",
+              "Goblin Raider",
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Goblin Raider": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Goblin Raider"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Seasoned Dungeoneer"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Goblin Raider"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "counters": "Goblin Raider",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "keywords": "Goblin Raider",
+          "has": [
+            "protection"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "protection"
+          ]
+        }
+      ]
+    }
+  ]
+}

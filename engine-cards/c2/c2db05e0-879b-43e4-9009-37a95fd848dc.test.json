@@ -1,0 +1,262 @@
+{
+  "card": "c2db05e0-879b-43e4-9009-37a95fd848dc",
+  "name": "Overlord of the Boilerbilges",
+  "tests": [
+    {
+      "name": "Overlord of the Boilerbilges cast for {4}{R}{R}: a 5/5 enchantment creature; enters: 4 damage to seat 1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Overlord of the Boilerbilges"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Overlord of the Boilerbilges"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "chars": "Overlord of the Boilerbilges",
+          "power": 5,
+          "toughness": 5,
+          "types": [
+            "Enchantment",
+            "Creature"
+          ]
+        },
+        {
+          "counters": "Overlord of the Boilerbilges",
+          "kind": "time",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Overlord of the Boilerbilges impending {2}{R}{R}: four time counters, not a creature, still deals 4 to Hill Giant; one counter comes off at your end step",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Overlord of the Boilerbilges"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Overlord of the Boilerbilges",
+          "via": "impending"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Overlord of the Boilerbilges",
+              "kind": "time",
+              "is": 4
+            },
+            {
+              "chars": "Overlord of the Boilerbilges",
+              "types": [
+                "Enchantment"
+              ],
+              "notTypes": [
+                "Creature"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 1,
+              "has": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Overlord of the Boilerbilges",
+          "kind": "time",
+          "is": 3
+        },
+        {
+          "chars": "Overlord of the Boilerbilges",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Overlord of the Boilerbilges attacks: 4 damage to seat 1, then 5 combat damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Overlord of the Boilerbilges"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Overlord of the Boilerbilges": "player:1"
+          }
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                36
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            31
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Overlord of the Boilerbilges impending can't be cast with only three lands (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Overlord of the Boilerbilges"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Overlord of the Boilerbilges",
+          "via": "impending"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Overlord of the Boilerbilges"
+          ]
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

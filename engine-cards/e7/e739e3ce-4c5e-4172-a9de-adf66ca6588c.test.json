@@ -1,0 +1,231 @@
+{
+  "card": "e739e3ce-4c5e-4172-a9de-adf66ca6588c",
+  "name": "Théoden, King of Rohan",
+  "tests": [
+    {
+      "name": "Théoden enters: target Grizzly Bears gains double strike until end of turn (4 combat damage), gone by the next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Théoden, King of Rohan"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Théoden, King of Rohan"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Théoden, King of Rohan"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "double strike"
+              ]
+            },
+            {
+              "keywords": "Théoden, King of Rohan",
+              "lacks": [
+                "double strike"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                36
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "double strike"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Théoden: another Human you control (Human Squire) entering triggers; a non-Human (Grizzly Bears) doesn't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears",
+              "Human Squire"
+            ],
+            "battlefield": [
+              "Théoden, King of Rohan",
+              "Forest",
+              "Forest",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            },
+            {
+              "decision": "priority"
+            }
+          ]
+        },
+        {
+          "cast": "Human Squire"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Human Squire"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Human Squire",
+          "has": [
+            "double strike"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "double strike"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Théoden: an opponent's Human (seat 1's Human Squire) entering doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Théoden, King of Rohan"
+            ]
+          },
+          {
+            "hand": [
+              "Human Squire"
+            ],
+            "battlefield": [
+              "Plains"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Human Squire"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "decision": "priority"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Human Squire"
+          ]
+        },
+        {
+          "keywords": "Human Squire",
+          "lacks": [
+            "double strike"
+          ]
+        }
+      ]
+    }
+  ]
+}

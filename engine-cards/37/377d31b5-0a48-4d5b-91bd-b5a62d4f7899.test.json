@@ -1,0 +1,227 @@
+{
+  "card": "377d31b5-0a48-4d5b-91bd-b5a62d4f7899",
+  "name": "Condemn",
+  "tests": [
+    {
+      "name": "Condemn puts attacking Hill Giant (+1/+1 counter) on the bottom of seat 0's library; seat 0 gains 4 life (its toughness)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {
+            "hand": [
+              "Condemn"
+            ],
+            "battlefield": [
+              "Plains"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers"
+          }
+        },
+        {
+          "seat": 0,
+          "pass": true
+        },
+        {
+          "cast": "Condemn",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "bottom": "Hill Giant",
+          "seat": 0
+        },
+        {
+          "librarySize": 11,
+          "seat": 0
+        },
+        {
+          "life": [
+            44,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Condemn"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Condemn only targets attacking creatures: attacking Grizzly Bears, not seat 0's non-attacking Hill Giant or seat 1's Savannah Lions",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {
+            "hand": [
+              "Condemn"
+            ],
+            "battlefield": [
+              "Plains",
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers"
+          }
+        },
+        {
+          "seat": 0,
+          "pass": true
+        },
+        {
+          "cast": "Condemn",
+          "seat": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Savannah Lions"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "bottom": "Grizzly Bears",
+          "seat": 0
+        },
+        {
+          "life": [
+            42,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Condemn in a main phase with no attacking creature: no legal target, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Condemn"
+            ],
+            "battlefield": [
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Condemn"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Condemn"
+          ]
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

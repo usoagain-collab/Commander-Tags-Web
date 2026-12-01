@@ -1,0 +1,260 @@
+{
+  "card": "e41be9ad-3717-4f25-a8e0-c9947a2a0227",
+  "name": "Satsuki, the Living Lore",
+  "tests": [
+    {
+      "name": "Satsuki {T}: a lore counter on Maximum Carnage (lore 2), whose chapter II adds {R}{R}{R}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Satsuki, the Living Lore",
+              {
+                "card": "Maximum Carnage",
+                "counters": {
+                  "lore": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Satsuki, the Living Lore",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Maximum Carnage",
+              "kind": "lore",
+              "is": 2
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 3
+          }
+        },
+        {
+          "tapped": "Satsuki, the Living Lore"
+        }
+      ]
+    },
+    {
+      "name": "Satsuki's {T} is sorcery speed: refused with Quick Thought on the stack",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Satsuki, the Living Lore",
+              "Island",
+              {
+                "card": "Maximum Carnage",
+                "counters": {
+                  "lore": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "refused": {
+            "activate": "Satsuki, the Living Lore",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Satsuki, the Living Lore",
+          "is": false
+        },
+        {
+          "counters": "Maximum Carnage",
+          "kind": "lore",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Satsuki dies (Lightning Bolt): second mode returns Maximum Carnage from your graveyard to hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Satsuki, the Living Lore",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Maximum Carnage"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Satsuki, the Living Lore"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseModes"
+            }
+          ]
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "targets": [
+            "Maximum Carnage"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Maximum Carnage"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Satsuki, the Living Lore",
+            "Lightning Bolt"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Satsuki dies: first mode returns your Nyx-Fleece Ram (enchantment creature) to hand; seat 1's Ram and your Grizzly Bears aren't offered",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Satsuki, the Living Lore",
+              "Mountain",
+              "Nyx-Fleece Ram",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Nyx-Fleece Ram"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Satsuki, the Living Lore"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Nyx-Fleece Ram@0"
+              ],
+              "notChoices": [
+                "Nyx-Fleece Ram@1",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Nyx-Fleece Ram"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Nyx-Fleece Ram"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Nyx-Fleece Ram"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

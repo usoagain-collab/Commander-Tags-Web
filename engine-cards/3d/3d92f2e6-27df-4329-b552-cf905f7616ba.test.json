@@ -1,0 +1,227 @@
+{
+  "card": "3d92f2e6-27df-4329-b552-cf905f7616ba",
+  "name": "Flood of Tears",
+  "tests": [
+    {
+      "name": "Flood of Tears returns all nonland permanents to their owners' hands (lands stay); three of yours isn't enough for the bonus",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Flood of Tears"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears",
+              "Trinket",
+              "Charm Bauble"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Flood of Tears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Trinket",
+            "Charm Bauble"
+          ],
+          "count": 3
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 6
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "stack": 0
+        },
+        {
+          "decision": "priority"
+        }
+      ]
+    },
+    {
+      "name": "Flood of Tears returning four nontoken permanents you control: you may put Big Colossus from your hand onto the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Flood of Tears",
+              "Big Colossus"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears",
+              "Trinket",
+              "Charm Bauble",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Flood of Tears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Big Colossus",
+                "Grizzly Bears",
+                "Trinket"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Big Colossus"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Big Colossus"
+          ],
+          "count": 7
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Trinket",
+            "Charm Bauble",
+            "Savannah Lions"
+          ],
+          "count": 4
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Flood of Tears: tokens don't count toward four (three cards plus a Treasure token); the token is gone",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Flood of Tears",
+              "Big Colossus"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears",
+              "Trinket",
+              "Charm Bauble",
+              {
+                "card": "Treasure",
+                "token": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Flood of Tears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 6
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Big Colossus",
+            "Grizzly Bears",
+            "Trinket",
+            "Charm Bauble"
+          ],
+          "lacks": [
+            "Treasure"
+          ],
+          "count": 4
+        },
+        {
+          "decision": "priority"
+        }
+      ]
+    }
+  ]
+}
