@@ -1,0 +1,185 @@
+{
+  "card": "affced7f-797d-4e50-8a24-2da14de44e43",
+  "name": "Atzocan Seer",
+  "tests": [
+    {
+      "name": "Atzocan Seer {T}: add one mana of any color (red)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Atzocan Seer"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Atzocan Seer",
+          "ability": 0,
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "tapped": "Atzocan Seer"
+        }
+      ]
+    },
+    {
+      "name": "Atzocan Seer tapped: its mana ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Atzocan Seer",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Atzocan Seer",
+            "ability": 0,
+            "color": "G"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Atzocan Seer: sacrifice it to return Carnage Tyrant (a Dinosaur) from your graveyard to hand; Hill Giant isn't offered",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Atzocan Seer"
+            ],
+            "graveyard": [
+              "Carnage Tyrant",
+              "Hill Giant"
+            ]
+          },
+          {
+            "graveyard": [
+              "Carnage Tyrant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Atzocan Seer",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Carnage Tyrant@0"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Carnage Tyrant@1"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Carnage Tyrant@0"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Atzocan Seer"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Carnage Tyrant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Atzocan Seer"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Carnage Tyrant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Atzocan Seer with no Dinosaur card in your graveyard: no target, rolled back and it stays",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Atzocan Seer"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Atzocan Seer",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Atzocan Seer"
+          ]
+        }
+      ]
+    }
+  ]
+}

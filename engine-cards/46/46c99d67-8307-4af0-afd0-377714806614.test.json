@@ -1,0 +1,270 @@
+{
+  "card": "46c99d67-8307-4af0-afd0-377714806614",
+  "name": "Captain Howler, Sea Scourge",
+  "tests": [
+    {
+      "name": "Captain Howler: discarding two cards at once (Faithless Looting) gives Grizzly Bears +4/+0; its combat damage to a player draws a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Faithless Looting"
+            ],
+            "battlefield": [
+              "Captain Howler, Sea Scourge",
+              "Grizzly Bears",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Faithless Looting"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "handSize": 0
+            },
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Captain Howler, Sea Scourge"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 6,
+              "toughness": 2
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Captain Howler: discarding one card (Thrill of Possibility) gives Howler +2/+0; no combat, no extra draw",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Thrill of Possibility",
+              "Forest"
+            ],
+            "battlefield": [
+              "Captain Howler, Sea Scourge",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Thrill of Possibility"
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "targets": [
+            "Captain Howler, Sea Scourge"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Captain Howler, Sea Scourge",
+          "power": 7,
+          "toughness": 4
+        },
+        {
+          "handSize": 2
+        }
+      ]
+    },
+    {
+      "name": "Captain Howler's ward: the opponent doesn't pay {2} and 2 life, so Lightning Bolt is countered",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Captain Howler, Sea Scourge"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Captain Howler, Sea Scourge"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "damage": "Captain Howler, Sea Scourge",
+          "is": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Captain Howler's ward paid with {2} and 2 life: Lightning Bolt deals 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Captain Howler, Sea Scourge"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Captain Howler, Sea Scourge"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Captain Howler, Sea Scourge",
+          "is": 3
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Captain Howler, Sea Scourge"
+          ]
+        }
+      ]
+    }
+  ]
+}

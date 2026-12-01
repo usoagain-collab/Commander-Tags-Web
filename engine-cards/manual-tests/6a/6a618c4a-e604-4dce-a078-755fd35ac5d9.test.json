@@ -1,0 +1,199 @@
+{
+  "card": "6a618c4a-e604-4dce-a078-755fd35ac5d9",
+  "name": "Izzet Generatorium",
+  "tests": [
+    {
+      "name": "Izzet Generatorium: Aether Hub's {E} becomes {E}{E}, enough to make colored mana on two turns",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Aether Hub"
+            ],
+            "battlefield": [
+              "Izzet Generatorium"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Aether Hub"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "mana": "Aether Hub",
+          "ability": 1,
+          "color": "G"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Aether Hub",
+          "ability": 1,
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "tapped": "Aether Hub"
+        }
+      ]
+    },
+    {
+      "name": "Izzet Generatorium's draw ability is refused when no energy was paid this turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Izzet Generatorium"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Izzet Generatorium",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "tapped": "Izzet Generatorium",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Izzet Generatorium: three artifacts entering with Gonti's Aether Heart give 3 {E} each; pay eight, then {T}: draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ornithopter",
+              "Trinket",
+              "Sol Ring"
+            ],
+            "battlefield": [
+              "Izzet Generatorium",
+              "Gonti's Aether Heart",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ornithopter"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Trinket"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Sol Ring"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Gonti's Aether Heart",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Izzet Generatorium",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "tapped": "Izzet Generatorium"
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Gonti's Aether Heart"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Izzet Generatorium {T}: refused while tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Izzet Generatorium",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Izzet Generatorium",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,244 @@
+{
+  "card": "60c8a1d4-8d0a-4906-bcaf-d3a09d57c452",
+  "name": "Cryptolith Fragment // Aurora of Emrakul",
+  "tests": [
+    {
+      "name": "Cryptolith Fragment enters tapped; next turn it taps for {G} and each player loses 1 life",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Cryptolith Fragment"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Cryptolith Fragment"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Cryptolith Fragment"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Cryptolith Fragment",
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "life": [
+            39,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cryptolith Fragment taps for {U} too; each of three players loses 1 life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cryptolith Fragment"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Cryptolith Fragment",
+          "color": "U"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1
+          }
+        },
+        {
+          "life": [
+            39,
+            39,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cryptolith Fragment transforms at your upkeep when each player has 10 or less life: a 1/4 flying deathtouch Aurora of Emrakul",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cryptolith Fragment"
+            ],
+            "life": 10
+          },
+          {
+            "life": 10
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "face": "Cryptolith Fragment",
+          "is": 1
+        },
+        {
+          "chars": "Cryptolith Fragment",
+          "name": "Aurora of Emrakul",
+          "power": 1,
+          "toughness": 4
+        },
+        {
+          "keywords": "Cryptolith Fragment",
+          "has": [
+            "flying",
+            "deathtouch"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cryptolith Fragment doesn't transform when an opponent has 11 life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cryptolith Fragment"
+            ],
+            "life": 10
+          },
+          {
+            "life": 11
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "face": "Cryptolith Fragment",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Aurora of Emrakul attacks: each opponent loses 3 life, plus 1 combat damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Cryptolith Fragment",
+                "face": 1
+              }
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Cryptolith Fragment": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36,
+            37
+          ]
+        }
+      ]
+    }
+  ]
+}

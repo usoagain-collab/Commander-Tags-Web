@@ -1,0 +1,297 @@
+{
+  "card": "5398362d-c45e-4d56-a622-8be1124730b9",
+  "name": "Reflector Mage",
+  "tests": [
+    {
+      "name": "Reflector Mage returns the opponent's Grizzly Bears to hand; on their next turn they can't cast Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reflector Mage"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Forest",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Reflector Mage"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Reflector Mage"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "hand",
+              "seat": 1,
+              "has": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "refused": {
+            "cast": "Grizzly Bears",
+            "seat": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Reflector Mage: once your next turn begins, the opponent can cast Grizzly Bears again",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reflector Mage"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Forest",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Reflector Mage"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Grizzly Bears",
+          "seat": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Reflector Mage: only creatures an opponent controls are offered; another card (Hill Giant) is still castable",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reflector Mage"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island",
+              "Island",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Reflector Mage"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Savannah Lions",
+                "Reflector Mage"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Hill Giant",
+          "seat": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Reflector Mage with no creature an opponent controls: the trigger has no target and nothing happens",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reflector Mage"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island",
+              "Island",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Reflector Mage"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Savannah Lions",
+            "Reflector Mage"
+          ]
+        }
+      ]
+    }
+  ]
+}

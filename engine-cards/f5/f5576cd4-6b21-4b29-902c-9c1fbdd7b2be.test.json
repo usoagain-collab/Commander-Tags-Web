@@ -1,0 +1,310 @@
+{
+  "card": "f5576cd4-6b21-4b29-902c-9c1fbdd7b2be",
+  "name": "Sudden Breakthrough",
+  "tests": [
+    {
+      "name": "Sudden Breakthrough: Grizzly Bears gets +2/+0 and first strike, you create a Treasure that taps for {G}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sudden Breakthrough"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sudden Breakthrough"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 4,
+              "toughness": 2
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "first strike"
+              ]
+            },
+            {
+              "keywords": "Hill Giant",
+              "lacks": [
+                "first strike"
+              ]
+            },
+            {
+              "chars": "Treasure",
+              "types": [
+                "Artifact"
+              ],
+              "subtypes": [
+                "Treasure"
+              ]
+            },
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Treasure"
+              ],
+              "count": 4
+            }
+          ]
+        },
+        {
+          "mana": "Treasure",
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Treasure"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Sudden Breakthrough"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sudden Breakthrough after blocks: the 4/2 first-striking Grizzly Bears kills blocking Hill Giant and takes no damage",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sudden Breakthrough"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          ]
+        },
+        {
+          "cast": "Sudden Breakthrough"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "endCombat"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Treasure"
+          ]
+        },
+        {
+          "damage": "Grizzly Bears",
+          "is": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sudden Breakthrough's boost ends at end of turn; the Treasure stays",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sudden Breakthrough"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sudden Breakthrough"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "first strike"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sudden Breakthrough with no creature to target: rolled back, no Treasure",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sudden Breakthrough"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sudden Breakthrough"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Sudden Breakthrough"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Treasure"
+          ]
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

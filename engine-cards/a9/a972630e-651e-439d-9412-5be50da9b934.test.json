@@ -1,0 +1,245 @@
+{
+  "card": "a972630e-651e-439d-9412-5be50da9b934",
+  "name": "Invigorating Hot Spring",
+  "tests": [
+    {
+      "name": "Invigorating Hot Spring enters with four +1/+1 counters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Invigorating Hot Spring"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Invigorating Hot Spring"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Invigorating Hot Spring",
+          "kind": "+1/+1",
+          "is": 4
+        }
+      ]
+    },
+    {
+      "name": "Invigorating Hot Spring: move a counter to your new Grizzly Bears, which then has haste and attacks for 3; Savannah Lions (no counter) has no haste; Hill Giant isn't a target",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Invigorating Hot Spring",
+                "counters": {
+                  "+1/+1": 4
+                }
+              },
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              },
+              {
+                "card": "Savannah Lions",
+                "sick": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Invigorating Hot Spring",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Savannah Lions"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Invigorating Hot Spring",
+              "kind": "+1/+1",
+              "is": 3
+            },
+            {
+              "counters": "Grizzly Bears",
+              "kind": "+1/+1",
+              "is": 1
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "haste"
+              ]
+            },
+            {
+              "keywords": "Savannah Lions",
+              "lacks": [
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": []
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Invigorating Hot Spring: only once each turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Invigorating Hot Spring",
+                "counters": {
+                  "+1/+1": 4
+                }
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Invigorating Hot Spring",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "activate": "Invigorating Hot Spring",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Invigorating Hot Spring",
+          "kind": "+1/+1",
+          "is": 3
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Invigorating Hot Spring: only as a sorcery (refused on the opponent's turn)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Invigorating Hot Spring",
+                "counters": {
+                  "+1/+1": 4
+                }
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "Invigorating Hot Spring",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Invigorating Hot Spring",
+          "kind": "+1/+1",
+          "is": 4
+        }
+      ]
+    }
+  ]
+}

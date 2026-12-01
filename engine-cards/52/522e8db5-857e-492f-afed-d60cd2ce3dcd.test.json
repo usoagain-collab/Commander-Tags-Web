@@ -1,0 +1,329 @@
+{
+  "card": "522e8db5-857e-492f-afed-d60cd2ce3dcd",
+  "name": "Pinnacle Emissary",
+  "tests": [
+    {
+      "name": "Pinnacle Emissary: casting Trinket (an artifact spell) makes a 1/1 colorless flying Drone artifact creature",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              "Pinnacle Emissary",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Drone",
+          "power": 1,
+          "toughness": 1,
+          "colors": [],
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "subtypes": [
+            "Drone"
+          ]
+        },
+        {
+          "keywords": "Drone",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "zone": "stack",
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pinnacle Emissary: casting Grizzly Bears (not an artifact) makes no Drone; casting the Emissary itself doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears",
+              "Pinnacle Emissary"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Island",
+              "Mountain",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Pinnacle Emissary"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Drone"
+          ]
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    },
+    {
+      "name": "Pinnacle Emissary's Drone can block only creatures with flying: not Grizzly Bears, but Sky Drake",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              "Pinnacle Emissary",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Sky Drake"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0",
+            "Sky Drake": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Drone",
+                "Grizzly Bears@1"
+              ]
+            ]
+          }
+        },
+        {
+          "block": [
+            [
+              "Drone",
+              "Sky Drake@1"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            38,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Drone"
+          ]
+        },
+        {
+          "damage": "Sky Drake",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Pinnacle Emissary cast for warp {U/R}, exiled at the next end step, then cast from exile on a later turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Pinnacle Emissary"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Pinnacle Emissary",
+          "via": "warp"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Pinnacle Emissary"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Pinnacle Emissary"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Pinnacle Emissary"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Pinnacle Emissary"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pinnacle Emissary warp {U/R} with only a Forest is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Pinnacle Emissary"
+            ],
+            "battlefield": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Pinnacle Emissary",
+          "via": "warp"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Pinnacle Emissary"
+          ]
+        }
+      ]
+    }
+  ]
+}

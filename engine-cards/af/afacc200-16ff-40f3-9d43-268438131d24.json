@@ -1,0 +1,91 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "afacc200-16ff-40f3-9d43-268438131d24",
+  "name": "Kellan, the Kid",
+  "oracleHash": "8de68652244ebb39",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "flying"
+        },
+        {
+          "kind": "keyword",
+          "keyword": "lifelink"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "cast",
+            "by": "you",
+            "from": {
+              "not": "hand"
+            },
+            "as": {
+              "spell": "sp"
+            }
+          },
+          "effect": [
+            {
+              "let": {
+                "cast": 0
+              }
+            },
+            {
+              "castSpell": {
+                "from": "hand",
+                "select": {
+                  "type": [
+                    "artifact",
+                    "creature",
+                    "enchantment",
+                    "planeswalker",
+                    "battle"
+                  ],
+                  "manaValue": {
+                    "<=": {
+                      "manaValue": "$sp",
+                      "lki": true
+                    }
+                  }
+                },
+                "free": true,
+                "as": "cast"
+              }
+            },
+            {
+              "if": {
+                "not": "$cast"
+              },
+              "then": [
+                {
+                  "choose": {
+                    "select": {
+                      "zone": "hand",
+                      "owner": "you",
+                      "kind": "card",
+                      "type": "land"
+                    },
+                    "count": {
+                      "min": 0,
+                      "max": 1
+                    },
+                    "prompt": "You may put a land card from your hand onto the battlefield",
+                    "as": "land"
+                  }
+                },
+                {
+                  "move": {
+                    "objects": "$land",
+                    "to": "battlefield"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

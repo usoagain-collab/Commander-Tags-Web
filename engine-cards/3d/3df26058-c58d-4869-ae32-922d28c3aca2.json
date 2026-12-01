@@ -1,0 +1,173 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "3df26058-c58d-4869-ae32-922d28c3aca2",
+  "name": "Treasure Chest",
+  "oracleHash": "9e4f4cc4c4981671",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "activated",
+          "cost": [
+            "{4}",
+            {
+              "sacrifice": {
+                "object": "self"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "rollDie": {
+                "sides": 20,
+                "as": "r"
+              }
+            },
+            {
+              "if": {
+                "compare": [
+                  "$r",
+                  "==",
+                  1
+                ]
+              },
+              "then": [
+                {
+                  "loseLife": {
+                    "amount": 3,
+                    "player": "you"
+                  }
+                }
+              ]
+            },
+            {
+              "if": {
+                "and": [
+                  {
+                    "compare": [
+                      "$r",
+                      ">=",
+                      2
+                    ]
+                  },
+                  {
+                    "compare": [
+                      "$r",
+                      "<=",
+                      9
+                    ]
+                  }
+                ]
+              },
+              "then": [
+                {
+                  "createToken": {
+                    "token": "Treasure",
+                    "count": 5
+                  }
+                }
+              ]
+            },
+            {
+              "if": {
+                "and": [
+                  {
+                    "compare": [
+                      "$r",
+                      ">=",
+                      10
+                    ]
+                  },
+                  {
+                    "compare": [
+                      "$r",
+                      "<=",
+                      19
+                    ]
+                  }
+                ]
+              },
+              "then": [
+                {
+                  "gainLife": 3
+                },
+                {
+                  "draw": 3
+                }
+              ]
+            },
+            {
+              "if": {
+                "compare": [
+                  "$r",
+                  "==",
+                  20
+                ]
+              },
+              "then": [
+                {
+                  "search": {
+                    "select": {
+                      "kind": "card"
+                    },
+                    "as": "f"
+                  }
+                },
+                {
+                  "if": {
+                    "exists": {
+                      "is": "$f",
+                      "zone": "library",
+                      "type": "artifact"
+                    }
+                  },
+                  "then": [
+                    {
+                      "may": {
+                        "prompt": "Put the artifact card onto the battlefield? (Otherwise it goes into your hand.)",
+                        "as": "put",
+                        "do": [
+                          {
+                            "move": {
+                              "objects": "$f",
+                              "to": "battlefield"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "if": {
+                        "not": "$put"
+                      },
+                      "then": [
+                        {
+                          "move": {
+                            "objects": "$f",
+                            "to": "hand"
+                          }
+                        }
+                      ]
+                    }
+                  ],
+                  "else": [
+                    {
+                      "move": {
+                        "objects": "$f",
+                        "to": "hand"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "shuffle": "you"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": "Roll 20 with an artifact: you may put it onto the battlefield; if you don't, it goes into your hand (Treasure Chest ruling)."
+}

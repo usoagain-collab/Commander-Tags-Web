@@ -1,0 +1,471 @@
+{
+  "card": "31fc5d8b-94bc-4688-8a84-f15800e717a8",
+  "name": "Ashling, Rekindled // Ashling, Rimebound",
+  "tests": [
+    {
+      "name": "Ashling, Rekindled enters: you may discard Hill Giant; if you do, draw Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ashling, Rekindled",
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ashling, Rekindled"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Ashling, Rekindled enters: declining the discard draws nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ashling, Rekindled",
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ashling, Rekindled"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "Ashling, Rekindled at the beginning of your first main phase: pay {U}, it transforms into Ashling, Rimebound, whose transform trigger adds {G}{G}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ashling, Rekindled",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "payOrNot"
+            }
+          ]
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "check": [
+            {
+              "face": "Ashling, Rekindled",
+              "is": 1
+            },
+            {
+              "tapped": "Island"
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 2
+          }
+        },
+        {
+          "chars": "Ashling, Rekindled",
+          "name": "Ashling, Rimebound",
+          "colors": [
+            "U"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ashling, Rekindled: declining to pay {U} leaves it untransformed and adds no mana",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ashling, Rekindled",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "face": "Ashling, Rekindled",
+          "is": 0
+        },
+        {
+          "stack": 0
+        },
+        {
+          "pool": {
+            "G": 0,
+            "U": 0
+          }
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Ashling, Rimebound at your first main phase: decline {R}, add {G}{G} (choose green), which pays for Hill Giant (mana value 4) with two Mountains",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              {
+                "card": "Ashling, Rimebound",
+                "face": 1
+              },
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "orderTriggers"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "main1"
+              }
+            }
+          ]
+        },
+        {
+          "default": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "color": "G"
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "G": 2
+              }
+            },
+            {
+              "face": "Ashling, Rimebound",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "pool": {
+            "G": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ashling, Rimebound's {G}{G} can't be spent on Grizzly Bears (mana value 2): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              {
+                "card": "Ashling, Rimebound",
+                "face": 1
+              },
+              "Mountain"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "orderTriggers"
+          }
+        },
+        {
+          "default": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "color": "G"
+        },
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ashling, Rimebound pays {R}: transforms back into Ashling, Rekindled, whose transform trigger lets you discard Hill Giant to draw; the mana trigger still resolves",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              {
+                "card": "Ashling, Rimebound",
+                "face": 1
+              },
+              "Mountain"
+            ],
+            "library": [
+              "Island",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "orderTriggers"
+          }
+        },
+        {
+          "default": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "check": [
+            {
+              "face": "Ashling, Rekindled",
+              "is": 0
+            },
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Hill Giant"
+              ]
+            },
+            {
+              "zone": "hand",
+              "seat": 0,
+              "has": [
+                "Grizzly Bears",
+                "Island"
+              ],
+              "count": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "color": "B"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 2
+          }
+        },
+        {
+          "chars": "Ashling, Rekindled",
+          "name": "Ashling, Rekindled"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,204 @@
+{
+  "card": "20194297-f2a4-4473-95bc-7c6835e5b6b3",
+  "name": "Lilysplash Mentor",
+  "tests": [
+    {
+      "name": "Lilysplash Mentor flickers tapped Wall of Blossoms: it returns untapped with a +1/+1 counter and its enters trigger draws",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lilysplash Mentor",
+              {
+                "card": "Wall of Blossoms",
+                "tapped": true
+              },
+              "Forest",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Lilysplash Mentor",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Wall of Blossoms"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Wall of Blossoms"
+          ]
+        },
+        {
+          "counters": "Wall of Blossoms",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Wall of Blossoms",
+          "power": 1,
+          "toughness": 5
+        },
+        {
+          "tapped": "Wall of Blossoms",
+          "is": false
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lilysplash Mentor targets only another creature you control: not itself, not the opponent's Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lilysplash Mentor",
+              "Grizzly Bears",
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Lilysplash Mentor",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Grizzly Bears"
+          ],
+          "notChoices": [
+            "Lilysplash Mentor",
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lilysplash Mentor activates only as a sorcery: refused with Quick Thought on the stack",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Lilysplash Mentor",
+              "Grizzly Bears",
+              "Forest",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "refused": {
+            "activate": "Lilysplash Mentor",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Lilysplash Mentor {1}{G}{U} with only Forest and Island is rolled back; it has reach",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lilysplash Mentor",
+              "Grizzly Bears",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Lilysplash Mentor",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "keywords": "Lilysplash Mentor",
+          "has": [
+            "reach"
+          ]
+        }
+      ]
+    }
+  ]
+}

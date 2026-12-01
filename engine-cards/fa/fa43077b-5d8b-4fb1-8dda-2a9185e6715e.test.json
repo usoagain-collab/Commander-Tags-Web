@@ -1,0 +1,315 @@
+{
+  "card": "fa43077b-5d8b-4fb1-8dda-2a9185e6715e",
+  "name": "Kaito, Bane of Nightmares",
+  "tests": [
+    {
+      "name": "Kaito, Bane of Nightmares is a 3/4 hexproof Ninja creature on your turn; +1 emblem makes him 4/5; on the opponent's turn he is no creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kaito, Bane of Nightmares"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Kaito, Bane of Nightmares",
+              "power": 3,
+              "toughness": 4,
+              "types": [
+                "Creature",
+                "Planeswalker"
+              ],
+              "subtypes": [
+                "Ninja"
+              ]
+            },
+            {
+              "keywords": "Kaito, Bane of Nightmares",
+              "has": [
+                "hexproof"
+              ]
+            }
+          ]
+        },
+        {
+          "activate": "Kaito, Bane of Nightmares",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Kaito, Bane of Nightmares",
+              "power": 4,
+              "toughness": 5
+            },
+            {
+              "counters": "Kaito, Bane of Nightmares",
+              "kind": "loyalty",
+              "is": 5
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Kaito, Bane of Nightmares",
+          "types": [
+            "Planeswalker"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "keywords": "Kaito, Bane of Nightmares",
+          "lacks": [
+            "hexproof"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kaito, Bane of Nightmares -2: Hill Giant is tapped with two stun counters; it stays tapped through its untap step (one counter removed)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kaito, Bane of Nightmares"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Kaito, Bane of Nightmares",
+          "ability": 3
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Hill Giant"
+            },
+            {
+              "counters": "Hill Giant",
+              "kind": "stun",
+              "is": 2
+            },
+            {
+              "counters": "Kaito, Bane of Nightmares",
+              "kind": "loyalty",
+              "is": 2
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant"
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "stun",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Kaito, Bane of Nightmares 0: surveil 2 (Forest to the graveyard), then draw one card because the opponent lost life to Lightning Bolt",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Kaito, Bane of Nightmares",
+              "Mountain"
+            ],
+            "library": [
+              "Forest",
+              "Plains",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Kaito, Bane of Nightmares",
+          "ability": 2
+        },
+        {
+          "resolve": true
+        },
+        {
+          "arrange": {
+            "top": [
+              "Plains"
+            ],
+            "bottom": [
+              "Forest"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "top": [
+            "Island"
+          ]
+        },
+        {
+          "counters": "Kaito, Bane of Nightmares",
+          "kind": "loyalty",
+          "is": 4
+        }
+      ]
+    },
+    {
+      "name": "Kaito, Bane of Nightmares ninjutsu {1}{U}{B} for unblocked Grizzly Bears: enters tapped and attacking as a 3/4 and deals 3",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Kaito, Bane of Nightmares"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Island",
+              "Swamp",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers"
+          }
+        },
+        {
+          "activate": "Kaito, Bane of Nightmares",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Kaito, Bane of Nightmares"
+            },
+            {
+              "zone": "hand",
+              "seat": 0,
+              "has": [
+                "Grizzly Bears"
+              ]
+            },
+            {
+              "counters": "Kaito, Bane of Nightmares",
+              "kind": "loyalty",
+              "is": 4
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "endCombat"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    }
+  ]
+}

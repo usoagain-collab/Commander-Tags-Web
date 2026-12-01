@@ -1,0 +1,231 @@
+{
+  "card": "68865793-daeb-4c55-80cb-12853f9f96c4",
+  "name": "Amoeboid Changeling",
+  "tests": [
+    {
+      "name": "Amoeboid Changeling has changeling: it is every creature type",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Amoeboid Changeling"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Amoeboid Changeling",
+          "subtypes": [
+            "Shapeshifter",
+            "Elf",
+            "Goblin",
+            "Zombie",
+            "Human"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Amoeboid Changeling {T} (first): Grizzly Bears gains all creature types until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Amoeboid Changeling",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Amoeboid Changeling",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "subtypes": [
+                "Bear",
+                "Elf",
+                "Zombie",
+                "Human"
+              ]
+            },
+            {
+              "tapped": "Amoeboid Changeling"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "subtypes": [
+            "Bear"
+          ],
+          "notSubtypes": [
+            "Elf",
+            "Zombie"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Amoeboid Changeling {T} (second): the opponent's Hill Giant loses all creature types until end of turn, still a creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Amoeboid Changeling"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Amoeboid Changeling",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Hill Giant",
+              "notSubtypes": [
+                "Giant"
+              ],
+              "types": [
+                "Creature"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "subtypes": [
+            "Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Amoeboid Changeling targeting itself with the lose-types ability: the later effect wins over changeling, so it has no creature types",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Amoeboid Changeling"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Amoeboid Changeling",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Amoeboid Changeling"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Amoeboid Changeling",
+          "notSubtypes": [
+            "Shapeshifter",
+            "Elf",
+            "Goblin"
+          ],
+          "types": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Amoeboid Changeling tapped: its {T} abilities are refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Amoeboid Changeling",
+                "tapped": true
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Amoeboid Changeling",
+            "ability": 0
+          }
+        },
+        {
+          "refused": {
+            "activate": "Amoeboid Changeling",
+            "ability": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "notSubtypes": [
+            "Elf"
+          ]
+        }
+      ]
+    }
+  ]
+}

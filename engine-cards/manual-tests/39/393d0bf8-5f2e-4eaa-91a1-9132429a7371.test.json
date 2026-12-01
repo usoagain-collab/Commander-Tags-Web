@@ -1,0 +1,284 @@
+{
+  "card": "393d0bf8-5f2e-4eaa-91a1-9132429a7371",
+  "name": "Zurgo, Thunder's Decree",
+  "tests": [
+    {
+      "name": "Zurgo mobilize 2: two tapped attacking 1/1 red Warriors; 4 damage in all",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Zurgo, Thunder's Decree"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Zurgo, Thunder's Decree": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Warrior"
+              ],
+              "count": 3
+            },
+            {
+              "tapped": "Warrior"
+            },
+            {
+              "chars": "Warrior",
+              "power": 1,
+              "toughness": 1,
+              "colors": [
+                "R"
+              ],
+              "subtypes": [
+                "Warrior"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Zurgo: during your end step the Warrior tokens can't be sacrificed, so the mobilize sacrifice does nothing and they stay into the next turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Zurgo, Thunder's Decree"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Zurgo, Thunder's Decree": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Warrior"
+              ],
+              "count": 3
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Warrior",
+            "Zurgo, Thunder's Decree"
+          ],
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Zurgo: in your end step Ashnod's Altar can sacrifice Zurgo but not a Warrior token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Zurgo, Thunder's Decree",
+              "Ashnod's Altar"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Zurgo, Thunder's Decree": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "mana": "Ashnod's Altar",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "decision": "chooseObjects",
+          "purpose": "sacrifice"
+        },
+        {
+          "choices": [
+            "Zurgo, Thunder's Decree"
+          ],
+          "notChoices": [
+            "Warrior"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Zurgo: outside the end step (your second main phase) a Warrior token can be sacrificed to Ashnod's Altar",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Zurgo, Thunder's Decree",
+              "Ashnod's Altar"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Zurgo, Thunder's Decree": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "mana": "Ashnod's Altar",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Warrior",
+                "Zurgo, Thunder's Decree"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Warrior"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Warrior"
+          ],
+          "count": 3
+        },
+        {
+          "pool": {
+            "C": 2
+          }
+        }
+      ]
+    }
+  ]
+}
