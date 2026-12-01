@@ -1,0 +1,169 @@
+{
+  "card": "c387f46f-ad91-4964-8dc6-acefe537fe3c",
+  "name": "Unsubstantiate",
+  "tests": [
+    {
+      "name": "Unsubstantiate returns seat 1's Hill Giant (a creature) to its owner's hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Unsubstantiate"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Unsubstantiate"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "lacks": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Unsubstantiate"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Unsubstantiate returns Hill Giant while it's a spell on the stack to seat 1's hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Unsubstantiate"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Unsubstantiate",
+          "seat": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "lacks": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Unsubstantiate can't target a land or a noncreature artifact (Forest, Trinket)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Unsubstantiate"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest",
+              "Trinket",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Unsubstantiate"
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Grizzly Bears"
+          ],
+          "notChoices": [
+            "Forest",
+            "Trinket"
+          ]
+        }
+      ]
+    }
+  ]
+}

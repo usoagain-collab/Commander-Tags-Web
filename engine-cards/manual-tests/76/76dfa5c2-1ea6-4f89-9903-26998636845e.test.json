@@ -1,0 +1,210 @@
+{
+  "card": "76dfa5c2-1ea6-4f89-9903-26998636845e",
+  "name": "Hithlain Rope",
+  "tests": [
+    {
+      "name": "Hithlain Rope {2},{T}: draw a card, then the opponent gains control of it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hithlain Rope",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hithlain Rope",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "chars": "Hithlain Rope",
+          "controller": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hithlain Rope"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hithlain Rope {1},{T}: a basic land (Forest, not Grizzly Bears) onto the battlefield tapped, then the opponent gains control of it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hithlain Rope",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hithlain Rope",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest",
+                "Island"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "tapped": "Forest"
+        },
+        {
+          "chars": "Hithlain Rope",
+          "controller": 1
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Hithlain Rope in a 3-player game goes to the player on your right (seat 2, who plays before you)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hithlain Rope",
+              "Island",
+              "Island"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hithlain Rope",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hithlain Rope",
+          "controller": 2
+        }
+      ]
+    },
+    {
+      "name": "Hithlain Rope can't be sacrificed: Arcbound Ravager can sacrifice Trinket but isn't offered the Rope",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hithlain Rope",
+              "Trinket",
+              {
+                "card": "Arcbound Ravager",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Arcbound Ravager",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Trinket"
+          ],
+          "notChoices": [
+            "Hithlain Rope"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hithlain Rope's draw ability is refused while it is tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Hithlain Rope",
+                "tapped": true
+              },
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Hithlain Rope",
+            "ability": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hithlain Rope",
+          "controller": 0
+        }
+      ]
+    }
+  ]
+}

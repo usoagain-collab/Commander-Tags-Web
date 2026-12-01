@@ -1,0 +1,234 @@
+{
+  "card": "942a318e-90eb-4f10-bb30-2e10f5cc922a",
+  "name": "Xenagos, the Reveler",
+  "tests": [
+    {
+      "name": "Xenagos +1 with two creatures (Grizzly Bears, Elvish Scout): add {R}{G}; Xenagos goes to 4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Xenagos, the Reveler",
+              "Grizzly Bears",
+              "Elvish Scout"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Xenagos, the Reveler",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "color": "R"
+        },
+        {
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1,
+            "G": 1
+          }
+        },
+        {
+          "counters": "Xenagos, the Reveler",
+          "kind": "loyalty",
+          "is": 4
+        }
+      ]
+    },
+    {
+      "name": "Xenagos 0: a 2/2 red and green Satyr token with haste; loyalty stays 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Xenagos, the Reveler"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Xenagos, the Reveler",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Satyr",
+          "power": 2,
+          "toughness": 2,
+          "colors": [
+            "R",
+            "G"
+          ],
+          "subtypes": [
+            "Satyr"
+          ]
+        },
+        {
+          "keywords": "Satyr",
+          "has": [
+            "haste"
+          ]
+        },
+        {
+          "counters": "Xenagos, the Reveler",
+          "kind": "loyalty",
+          "is": 3
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "Xenagos -6: exile the top seven, put Grizzly Bears, Forest and Hill Giant onto the battlefield (not Quick Thought or Trinket)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Xenagos, the Reveler",
+                "counters": {
+                  "loyalty": 6
+                }
+              }
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Forest",
+              "Quick Thought",
+              "Hill Giant",
+              "Trinket",
+              "Island",
+              "Island",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Xenagos, the Reveler",
+          "ability": 2
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Forest",
+                "Hill Giant",
+                "Island"
+              ],
+              "notChoices": [
+                "Quick Thought",
+                "Trinket"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears",
+            "Forest",
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Forest",
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Quick Thought",
+            "Trinket",
+            "Island"
+          ]
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "top": [
+            "Plains"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Xenagos, the Reveler"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Xenagos -6 with 5 loyalty is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Xenagos, the Reveler",
+                "counters": {
+                  "loyalty": 5
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Xenagos, the Reveler",
+            "ability": 2
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Xenagos, the Reveler",
+          "kind": "loyalty",
+          "is": 5
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    }
+  ]
+}

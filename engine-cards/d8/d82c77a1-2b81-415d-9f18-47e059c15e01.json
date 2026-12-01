@@ -1,0 +1,107 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "d82c77a1-2b81-415d-9f18-47e059c15e01",
+  "name": "Doors of Durin",
+  "oracleHash": "5c5826ae38ad78f6",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "playerAttacks",
+            "player": "you"
+          },
+          "effect": [
+            {
+              "scry": 2
+            },
+            {
+              "may": {
+                "prompt": "Reveal the top card of your library?",
+                "do": [
+                  {
+                    "reveal": {
+                      "top": 1,
+                      "as": "r"
+                    }
+                  },
+                  {
+                    "if": {
+                      "exists": {
+                        "is": "$r",
+                        "type": "creature",
+                        "zone": "library"
+                      }
+                    },
+                    "then": [
+                      {
+                        "move": {
+                          "objects": "$r",
+                          "to": "battlefield",
+                          "tapped": true,
+                          "attacking": true,
+                          "as": "in"
+                        }
+                      },
+                      {
+                        "if": {
+                          "exists": {
+                            "subtype": "Dwarf",
+                            "controller": "you",
+                            "zone": "battlefield"
+                          }
+                        },
+                        "then": [
+                          {
+                            "continuous": {
+                              "layer": "6",
+                              "affects": "$in",
+                              "do": {
+                                "gainAbility": [
+                                  {
+                                    "keyword": "trample"
+                                  }
+                                ]
+                              },
+                              "duration": "untilYourNextTurn"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "if": {
+                          "exists": {
+                            "subtype": "Elf",
+                            "controller": "you",
+                            "zone": "battlefield"
+                          }
+                        },
+                        "then": [
+                          {
+                            "continuous": {
+                              "layer": "6",
+                              "affects": "$in",
+                              "do": {
+                                "gainAbility": [
+                                  {
+                                    "keyword": "hexproof"
+                                  }
+                                ]
+                              },
+                              "duration": "untilYourNextTurn"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

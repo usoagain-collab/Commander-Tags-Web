@@ -1,0 +1,172 @@
+{
+  "card": "3778e06c-62c7-4b8f-90ff-b2fc2d2e213c",
+  "name": "The Thirteenth Doctor",
+  "tests": [
+    {
+      "name": "The Thirteenth Doctor Paradox: casting your commander Grizzly Bears from the command zone puts a +1/+1 counter on target creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Thirteenth Doctor",
+              "Forest",
+              "Forest"
+            ],
+            "command": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "targets": [
+            "The Thirteenth Doctor"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "The Thirteenth Doctor",
+              "kind": "+1/+1",
+              "is": 1
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "The Thirteenth Doctor",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Thirteenth Doctor: casting Grizzly Bears from hand doesn't trigger Paradox",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "The Thirteenth Doctor",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "The Thirteenth Doctor",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "The Thirteenth Doctor Team TARDIS: at your end step your tapped creatures with counters untap; tapped Grizzly Bears without one and the opponent's Hill Giant stay tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "The Thirteenth Doctor",
+                "tapped": true,
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "tapped": true,
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "The Thirteenth Doctor",
+          "is": false
+        },
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "tapped": "Hill Giant"
+        }
+      ]
+    }
+  ]
+}

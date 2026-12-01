@@ -1,0 +1,93 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "9cc69ea5-42a2-4306-ac6d-cff5adb20bcb",
+  "name": "Ashcoat of the Shadow Swarm",
+  "oracleHash": "834e589c90297a38",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "attacksOrBlocks",
+            "object": "self"
+          },
+          "effect": [
+            {
+              "continuous": {
+                "affects": {
+                  "select": {
+                    "subtype": "Rat",
+                    "type": "creature",
+                    "controller": "you",
+                    "other": true
+                  }
+                },
+                "do": {
+                  "modifyPT": [
+                    {
+                      "count": {
+                        "subtype": "Rat",
+                        "controller": "you"
+                      }
+                    },
+                    {
+                      "count": {
+                        "subtype": "Rat",
+                        "controller": "you"
+                      }
+                    }
+                  ]
+                },
+                "duration": "endOfTurn"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "end",
+            "player": "you"
+          },
+          "effect": [
+            {
+              "may": {
+                "prompt": "Mill four cards?",
+                "do": [
+                  {
+                    "mill": 4
+                  },
+                  {
+                    "choose": {
+                      "select": {
+                        "zone": "graveyard",
+                        "owner": "you",
+                        "kind": "card",
+                        "type": "creature",
+                        "subtype": "Rat"
+                      },
+                      "count": {
+                        "min": 0,
+                        "max": 2
+                      },
+                      "prompt": "Return up to two Rat creature cards from your graveyard to your hand",
+                      "as": "r"
+                    }
+                  },
+                  {
+                    "move": {
+                      "objects": "$r",
+                      "to": "hand"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

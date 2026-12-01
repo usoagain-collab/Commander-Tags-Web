@@ -1,0 +1,208 @@
+{
+  "card": "a8a7a3b7-015c-4fbd-8b90-e0ddf71663e4",
+  "name": "Serah Farron // Crystallized Serah",
+  "tests": [
+    {
+      "name": "Serah Farron: Ancient Dragon, the first legendary creature spell, costs {2} less ({2}{R}{R} from four Mountains)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ancient Dragon"
+            ],
+            "battlefield": [
+              "Serah Farron",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ancient Dragon"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ancient Dragon"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Serah Farron: only the first legendary creature spell is cheaper: Lone Legend is free, then Ancient Dragon costs full and is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lone Legend",
+              "Ancient Dragon"
+            ],
+            "battlefield": [
+              "Serah Farron",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lone Legend"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Mountain",
+              "is": false
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Ancient Dragon"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Lone Legend"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Serah Farron with two other legendary creatures transforms at beginning of combat; Crystallized Serah gives legendary creatures +2/+2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Serah Farron",
+              "Lone Legend",
+              "Ancient Dragon",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "face": "Serah Farron",
+          "is": 1
+        },
+        {
+          "chars": "Crystallized Serah",
+          "types": [
+            "Artifact"
+          ],
+          "notTypes": [
+            "Creature"
+          ],
+          "supertypes": [
+            "Legendary"
+          ]
+        },
+        {
+          "chars": "Lone Legend",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "chars": "Ancient Dragon",
+          "power": 8,
+          "toughness": 8
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Serah Farron with only one other legendary creature: no transform trigger at beginning of combat",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Serah Farron",
+              "Lone Legend",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "face": "Serah Farron",
+          "is": 0
+        },
+        {
+          "chars": "Lone Legend",
+          "power": 1
+        }
+      ]
+    }
+  ]
+}

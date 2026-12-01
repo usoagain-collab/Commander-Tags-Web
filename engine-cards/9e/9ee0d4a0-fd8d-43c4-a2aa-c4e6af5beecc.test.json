@@ -1,0 +1,183 @@
+{
+  "card": "9ee0d4a0-fd8d-43c4-a2aa-c4e6af5beecc",
+  "name": "Generous Pup",
+  "tests": [
+    {
+      "name": "Generous Pup gets a +1/+1 counter: each other creature you control (Grizzly Bears) gets one, the opponent's Savannah Lions doesn't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Travel Preparations"
+            ],
+            "battlefield": [
+              "Generous Pup",
+              "Grizzly Bears",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Travel Preparations"
+        },
+        {
+          "targets": [
+            "Generous Pup"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Generous Pup",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Savannah Lions",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "chars": "Generous Pup",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Generous Pup triggers only once each turn: a second Travel Preparations on it adds nothing to Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Travel Preparations",
+              "Travel Preparations"
+            ],
+            "battlefield": [
+              "Generous Pup",
+              "Grizzly Bears",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Travel Preparations"
+        },
+        {
+          "targets": [
+            "Generous Pup"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Travel Preparations"
+        },
+        {
+          "targets": [
+            "Generous Pup"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Generous Pup",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Generous Pup has vigilance: it attacks without tapping",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Generous Pup"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Generous Pup": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Generous Pup",
+          "is": false
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    }
+  ]
+}

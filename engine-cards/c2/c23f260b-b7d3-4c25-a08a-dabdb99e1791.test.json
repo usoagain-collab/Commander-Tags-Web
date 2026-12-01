@@ -1,0 +1,161 @@
+{
+  "card": "c23f260b-b7d3-4c25-a08a-dabdb99e1791",
+  "name": "United Front",
+  "tests": [
+    {
+      "name": "United Front X=2: two 1/1 white Ally tokens, then a +1/+1 counter on each creature you control (not seat 1's Hill Giant)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "United Front"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "United Front"
+        },
+        {
+          "x": 2
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "tokenCreated",
+          "times": 2
+        },
+        {
+          "chars": "Ally",
+          "power": 2,
+          "toughness": 2,
+          "colors": [
+            "W"
+          ],
+          "subtypes": [
+            "Ally"
+          ]
+        },
+        {
+          "counters": "Ally",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 7
+        }
+      ]
+    },
+    {
+      "name": "United Front X=0: no tokens, Grizzly Bears still gets a counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "United Front"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "United Front"
+        },
+        {
+          "x": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "noEvent": "tokenCreated"
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "United Front X=3 can't be paid with four Plains (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "United Front"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "United Front"
+        },
+        {
+          "x": 3
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "United Front"
+          ]
+        }
+      ]
+    }
+  ]
+}

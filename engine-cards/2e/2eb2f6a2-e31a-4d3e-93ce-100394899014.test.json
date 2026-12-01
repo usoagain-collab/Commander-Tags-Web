@@ -1,0 +1,195 @@
+{
+  "card": "2eb2f6a2-e31a-4d3e-93ce-100394899014",
+  "name": "Kotis, the Fangkeeper",
+  "tests": [
+    {
+      "name": "Kotis deals 2 combat damage: exile the opponent's top 2 (Grizzly Bears, Hill Giant); cast Grizzly Bears (MV 2) free, Hill Giant (MV 4) can't be cast",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kotis, the Fangkeeper"
+            ]
+          },
+          {
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Kotis, the Fangkeeper": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                38
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ]
+            },
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Kotis, the Fangkeeper",
+            "Grizzly Bears"
+          ],
+          "count": 2
+        },
+        {
+          "chars": "Grizzly Bears",
+          "controller": 0
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ],
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "librarySize": 3,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Kotis is indestructible: blocked by Hill Giant it survives 3 damage, and with no damage to a player nothing is exiled",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kotis, the Fangkeeper"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Kotis, the Fangkeeper": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Hill Giant",
+              "Kotis, the Fangkeeper"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Kotis, the Fangkeeper"
+          ]
+        },
+        {
+          "damage": "Kotis, the Fangkeeper",
+          "is": 3
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "librarySize": 10,
+          "seat": 1
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

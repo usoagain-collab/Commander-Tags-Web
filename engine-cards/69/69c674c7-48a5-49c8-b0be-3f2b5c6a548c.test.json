@@ -1,0 +1,274 @@
+{
+  "card": "69c674c7-48a5-49c8-b0be-3f2b5c6a548c",
+  "name": "Sauron, Lord of the Rings",
+  "tests": [
+    {
+      "name": "Sauron cast: amass Orcs 5, mill five (Grizzly Bears among them), then return Hill Giant from the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sauron, Lord of the Rings"
+            ],
+            "battlefield": [
+              "Island",
+              "Swamp",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sauron, Lord of the Rings"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Sauron, Lord of the Rings",
+            "Orc Army",
+            "Hill Giant"
+          ]
+        },
+        {
+          "counters": "Orc Army",
+          "kind": "+1/+1",
+          "is": 5
+        },
+        {
+          "chars": "Orc Army",
+          "power": 5,
+          "toughness": 5,
+          "subtypes": [
+            "Orc",
+            "Army"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Forest"
+          ],
+          "lacks": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "keywords": "Sauron, Lord of the Rings",
+          "has": [
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sauron cast with no creature card in the graveyard: Army and mill only",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sauron, Lord of the Rings"
+            ],
+            "battlefield": [
+              "Island",
+              "Swamp",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sauron, Lord of the Rings"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Sauron, Lord of the Rings",
+            "Orc Army"
+          ],
+          "count": 10
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 5
+        },
+        {
+          "librarySize": 5
+        },
+        {
+          "counters": "Orc Army",
+          "kind": "+1/+1",
+          "is": 5
+        }
+      ]
+    },
+    {
+      "name": "Sauron: seat 1's commander Grizzly Bears dies, the Ring tempts you",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Sauron, Lord of the Rings",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Grizzly Bears",
+                "commander": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "event": "ringTempts"
+        }
+      ]
+    },
+    {
+      "name": "Sauron: a creature of seat 1 that isn't a commander dies, no tempting",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Sauron, Lord of the Rings",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "noEvent": "ringTempts"
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

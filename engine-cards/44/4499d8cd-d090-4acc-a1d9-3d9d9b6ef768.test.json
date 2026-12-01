@@ -1,0 +1,229 @@
+{
+  "card": "4499d8cd-d090-4acc-a1d9-3d9d9b6ef768",
+  "name": "Reverse the Polarity",
+  "tests": [
+    {
+      "name": "Reverse the Polarity mode 2: each creature's power and toughness switch (Tall Spider 3/1, opponent's Savannah Lions 1/2)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reverse the Polarity"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Tall Spider"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Reverse the Polarity"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Tall Spider",
+          "power": 3,
+          "toughness": 1
+        },
+        {
+          "chars": "Savannah Lions",
+          "power": 1,
+          "toughness": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Reverse the Polarity"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Reverse the Polarity mode 3: Grizzly Bears can't be blocked; Tall Spider gets no block",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reverse the Polarity"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Tall Spider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Reverse the Polarity"
+        },
+        {
+          "modes": [
+            2
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "step": "declareBlockers"
+              }
+            },
+            {
+              "decision": "priority"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "damage": "Tall Spider",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Reverse the Polarity mode 1: counters the opponent's Grizzly Bears spell",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reverse the Polarity"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "pass": true
+        },
+        {
+          "check": [
+            {
+              "decision": "priority",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "cast": "Reverse the Polarity"
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Reverse the Polarity"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,265 @@
+{
+  "card": "ca9f9017-c952-4e89-b284-02396e6be0af",
+  "name": "Sand Scout",
+  "tests": [
+    {
+      "name": "Sand Scout enters while seat 1 has more lands: Desert from the library onto the battlefield tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sand Scout"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ],
+            "library": [
+              "Island",
+              "Desert",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sand Scout"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "search"
+            },
+            {
+              "choices": [
+                "Desert"
+              ],
+              "notChoices": [
+                "Island",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Desert"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Sand Scout",
+            "Desert"
+          ]
+        },
+        {
+          "tapped": "Desert"
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Sand Scout: lands equal (2 and 2), no trigger and no search",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sand Scout"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ],
+            "library": [
+              "Island",
+              "Desert"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sand Scout"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Desert"
+          ],
+          "count": 3
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Sand Scout: Evolving Wilds sacrificed puts a land card in your graveyard: one 1/1 red, green and white Sand Warrior",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sand Scout",
+              "Evolving Wilds"
+            ],
+            "library": [
+              "Hill Giant",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Evolving Wilds",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Sand Warrior"
+          ]
+        },
+        {
+          "chars": "Sand Warrior",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "R",
+            "G",
+            "W"
+          ],
+          "types": [
+            "Creature"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Sand Scout: a second land card to the graveyard the same turn makes no second Sand Warrior (once each turn)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sand Scout",
+              "Evolving Wilds",
+              "Evolving Wilds"
+            ],
+            "library": [
+              "Hill Giant",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Evolving Wilds",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Evolving Wilds",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Sand Warrior"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 2
+        }
+      ]
+    }
+  ]
+}

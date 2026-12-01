@@ -1,0 +1,202 @@
+{
+  "card": "5aa76c5d-8046-42ce-b61d-cc9b4806c11a",
+  "name": "Saheeli, the Sun's Brilliance",
+  "tests": [
+    {
+      "name": "Saheeli {U}{R},{T}: a token copy of summoning-sick Grizzly Bears with haste attacks; it's sacrificed at the next end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Saheeli, the Sun's Brilliance",
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              },
+              "Island",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Saheeli, the Sun's Brilliance",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Saheeli, the Sun's Brilliance"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "count": 5
+            },
+            {
+              "tapped": "Saheeli, the Sun's Brilliance"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                38
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 4
+        }
+      ]
+    },
+    {
+      "name": "Saheeli copies an artifact you control (Trinket), not the opponent's Ruby Golem",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Saheeli, the Sun's Brilliance",
+              "Trinket",
+              "Island",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ruby Golem"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Saheeli, the Sun's Brilliance",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket"
+              ],
+              "notChoices": [
+                "Ruby Golem",
+                "Saheeli, the Sun's Brilliance"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ],
+          "count": 5
+        },
+        {
+          "chars": "Trinket",
+          "types": [
+            "Artifact"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Saheeli's {T} ability is refused while she is summoning sick",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Saheeli, the Sun's Brilliance",
+                "sick": true
+              },
+              "Grizzly Bears",
+              "Island",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Saheeli, the Sun's Brilliance",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}
