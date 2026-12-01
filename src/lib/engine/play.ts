@@ -13,8 +13,9 @@ import { energyOf, payEnergy } from "./monarch";
 import { castableForetold } from "./face-down";
 import { tapForManaTriggers } from "./triggers";
 import { chars, controllerOf, hasKeyword, playerAbilities, rulesInForce } from "./chars";
-import { activationForbidden, cantBeSacrificed, lifeLocked, ruleCovers, splitSecondOnStack } from "./restrictions";
+import { activationForbidden, cantBeSacrificed, crewPower, lifeLocked, ruleCovers, splitSecondOnStack } from "./restrictions";
 import { findPermission, grantedEscape, grantedFlashback, hasRetrace, hasFlashPermission, noteUse, permissionFor, permittedCandidates, spendsAnyColor } from "./permissions";
+import { becomeUnprepared } from "./prepare";
 import { addGeneric, anyColorCost, anyTypeCost, costWithX, isFreeCost, manaValue, parseCost, payFromPool, phyrexianCount, planAutoPay, poolTotal, withPhyrexianLife, type ManaSource } from "./mana";
 import { pmapGet, pmapSet } from "./pmap";
 import { activatableAt, activatedAbilitiesOf, costAbilities, costParts, faceKeyword, manaAbilitiesOf, manaPart, spellAbility, spendOf, triggerAt, type Activatable, type CostPart, type TriggerDef } from "./lang/abilities";
@@ -23,9 +24,9 @@ import { groupRefusal, protectedFrom, tapPlan } from "./lang/run";
 import type { Ability, Json, JsonObject, Step } from "./lang/script-types";
 import { castWords, freshStatus, maybeObj, nextDecisionId, obj, setObj, setSeat, setTapped } from "./state";
 import { attackedThisTurn } from "./turn-memory";
-import { moveObject, putCounters, sacrificeObject } from "./replace";
-import { freezeSpend, mayPayFor, poolFor, spendFor } from "./spend";
-import type { Action, CastInProgress, Choice, Decision, GameEvent, GameObject, GameState, ManaPool, ManaType, NextSpell, ObjectId, PendingTrigger, Ref, RiderCounters, Seat } from "./types";
+import { discardObject, moveObject, putCounters, sacrificeObject } from "./replace";
+import { freezeSpend, mayPayFor, poolFor, spendFor, trimOrigins } from "./spend";
+import type { Action, CardDef, ManaOrigin, CastInProgress, Choice, Decision, GameEvent, GameObject, GameState, ManaPool, ManaType, NextSpell, ObjectId, PendingTrigger, Ref, RiderCounters, Seat } from "./types";
 
 const isMain = (s: GameState) => s.turn.step === "main1" || s.turn.step === "main2";
 const sorceryTime = (s: GameState, seat: Seat) => s.turn.activeSeat === seat && isMain(s) && s.zones.stack.length === 0;
@@ -149,9 +150,9 @@ function manaCostRefusal(s: GameState, id: ObjectId, parts: CostPart[], cond?: J
     if ("energy" in p && energyOf(s, seat) < p.energy) return `you don't have ${p.energy} energy`;
     // 119.4: a player can pay life only up to their life total
     if ("payLife" in p && manaLifeCost(s, seat, id, p) > s.seats[seat].life) return `you can't pay ${manaLifeCost(s, seat, id, p)} life`;
-    if ("payLife" in p && manaLifeCost(s, seat, id, p) > 0 && lifeLocked(s, seat)) return "your life total can't change (119.10)";
+    if ("payLife" in p && manaLifeCost(s, seat, id, p) > 0 && lifeLocked(s, seat, "lose")) return "you can't pay life now (119.8, 119.10)";
     // engine 0.22.0: "Remove three +1/+1 counters from this creature" in a mana ability's cost (Runaway Steam-Kin)
-    if ("removeCounters" in p) {
+    if ("removeCounters" in p && (p.removeCounters as any).from === undefined) {
       const r = p.removeCounters as any;
       if ((o.counters[r.kind] ?? 0) < (typeof r.amount === "number" ? r.amount : 1)) return `not enough ${r.kind} counters`;
     }
@@ -166,6 +167,12 @@ const BARGAIN_COST = { sacrifice: { select: { anyOf: [{ type: "artifact" }, { ty
 function sacrificeCandidates(s: GameState, seat: Seat, self: ObjectId, spec: any): ObjectId[] {
   const ctx: EvalCtx = { controller: seat, self, vars: {}, x: 0, castWith: [] };
   return s.zones.battlefield.filter((id) => controllerOf(s, id) === seat && !cantBeSacrificed(s, id) && (spec.select === undefined || matches(s, ctx, { o: id }, spec.select)));
+}
+
+/** engine 0.33.0: what a mana ability's "Discard a card" can discard: cards in hand (not the source) that match. */
+function manaDiscardCandidates(s: GameState, seat: Seat, self: ObjectId, spec: any): ObjectId[] {
+  const ctx: EvalCtx = { controller: seat, self, vars: {}, x: 0, castWith: [] };
+  return (s.zones.hand[seat] ?? []).filter((id) => id !== self && (spec.select === undefined || matches(s, ctx, { o: id }, spec.select)));
 }
 
 /** 701.26a: what a mana ability's "Tap an untapped creature you control" can tap (Springleaf Drum). */
@@ -195,9 +202,7 @@ function payFixedParts(s0: GameState, ev: GameEvent[], seat: Seat, self: ObjectI
       // engine 0.19.0: "Discard your hand" as a cost (Lion's Eye Diamond)
       for (const id of [...(s.zones.hand[seat] ?? [])]) {
         if (id === self) continue;
-        let nid: ObjectId;
-        [s, nid] = moveObject(s, ev, id, "graveyard");
-        ev.push({ type: "discard", seat, object: nid });
+        [s] = discardObject(s, ev, seat, id);
       }
     }
     if ("energy" in p) s = payEnergy(s, ev, seat, p.energy); // 107.14 (engine 0.25.0)
@@ -258,26 +263,31 @@ export function activateManaAbility(
   }
   // 605.3a, 601.2h: "Sacrifice a creature" in a mana ability's cost: the player picks what to sacrifice.
   // 701.26a: "Tap an untapped creature you control" is chosen the same way (the answer's objects are tapped).
-  const sacParts = m.parts.filter((p) => ("sacrifice" in p && (p.sacrifice as any).object !== "self") || "tapUntapped" in p);
+  // engine 0.33.0: "Discard a card" (Skirge Familiar) is chosen the same way; the answer's cards are discarded.
+  const sacParts = m.parts.filter((p) => ("sacrifice" in p && (p.sacrifice as any).object !== "self") || "tapUntapped" in p || ("discard" in p && (p.discard as any)?.all !== true));
   const tapping = sacParts.length > 0 && "tapUntapped" in sacParts[0];
+  const discarding = sacParts.length > 0 && "discard" in sacParts[0];
   let sacrificed: ObjectId[] = [];
   let tapped: ObjectId[] = [];
+  let discarded: ObjectId[] = [];
   if (sacParts.length) {
-    const spec = tapping ? (sacParts[0] as any).tapUntapped : (sacParts[0] as any).sacrifice;
+    const spec = tapping ? (sacParts[0] as any).tapUntapped : discarding ? (sacParts[0] as any).discard : (sacParts[0] as any).sacrifice;
     const n = typeof spec.count === "number" ? spec.count : 1;
-    const candidates = tapping ? manaTapCandidates(s0, seat, id, m.parts) : sacrificeCandidates(s0, seat, id, spec);
-    if (tapping && candidates.length < n) {
+    const candidates = tapping ? manaTapCandidates(s0, seat, id, m.parts) : discarding ? manaDiscardCandidates(s0, seat, id, spec) : sacrificeCandidates(s0, seat, id, spec);
+    if ((tapping || discarding) && candidates.length < n) {
       // 601.2h, 734: the activation began and its cost can't be paid, so it is undone (nothing was tapped)
-      ev.push({ type: "castRolledBack", seat, reason: `nothing untapped to tap for it (${n} needed)` });
+      ev.push({ type: "castRolledBack", seat, reason: discarding ? `not enough cards to discard (${n} needed)` : `nothing untapped to tap for it (${n} needed)` });
       return s0;
     }
+    const verb = tapping ? "untapped to tap" : discarding ? "to discard" : "to sacrifice";
     if (!more.sacrifice) {
       const [s1, did] = nextDecisionId(s0);
-      const decision: Decision = { id: did, seat, kind: "chooseObjects", purpose: tapping ? "cost" : "sacrifice", prompt: tapping ? `Choose ${n} untapped to tap` : `Choose ${n} to sacrifice`, options: [], candidates, min: n, max: n, default: { objects: candidates.slice(0, n) }, hiddenFromOthers: false };
+      const decision: Decision = { id: did, seat, kind: "chooseObjects", purpose: tapping || discarding ? "cost" : "sacrifice", prompt: `Choose ${n} ${verb}`, options: [], candidates, min: n, max: n, default: { objects: candidates.slice(0, n) }, hiddenFromOthers: discarding };
       return { ...s1, pendingDecision: decision, manaPaying: { seat, object: id, ability, ...(color ? { color } : {}), mana: bundle, resume: s0.pendingDecision } };
     }
-    if (more.sacrifice.length !== n || new Set(more.sacrifice).size !== n || !more.sacrifice.every((x) => candidates.includes(x))) return tapping ? `choose ${n} untapped to tap` : `choose ${n} to sacrifice`;
+    if (more.sacrifice.length !== n || new Set(more.sacrifice).size !== n || !more.sacrifice.every((x) => candidates.includes(x))) return `choose ${n} ${verb}`;
     if (tapping) tapped = more.sacrifice;
+    else if (discarding) discarded = more.sacrifice;
     else sacrificed = more.sacrifice;
   }
   // 605.4a (engine 0.28.0): a triggered mana ability this sets off that adds "one mana of any color" (Fertile
@@ -290,6 +300,7 @@ export function activateManaAbility(
   if (more.triggerColor !== undefined && !["W", "U", "B", "R", "G"].includes(more.triggerColor)) return "choose one of W, U, B, R, G";
   let s = s0;
   for (const x of tapped) s = setTapped(s, ev, x, true);
+  for (const x of discarded) [s] = discardObject(s, ev, seat, x);
   for (const p of m.parts) {
     if ("tap" in p) s = setTapped(s, ev, id, true);
     if ("untap" in p) s = setTapped(s, ev, id, false);
@@ -338,7 +349,7 @@ export const commanderTax = (s: GameState, card: number): number => s.gameMemory
 /** 702.37c: a card with morph may be cast face down for {3}. */
 export const MORPH_CAST_COST = "{3}";
 
-export const ALT_KEYWORDS = ["evoke", "warp", "dash", "blitz", "impending"] as const;
+export const ALT_KEYWORDS = ["evoke", "warp", "dash", "blitz", "impending", "bestow"] as const; // bestow: engine 0.30.0
 
 /** The ways a card can be cast now (601.3), as actions. Payment isn't checked: an unpayable cast rolls back. */
 export function castActions(s: GameState, seat: Seat): Action[] {
@@ -505,6 +516,9 @@ export function castRefusal(s: GameState, seat: Seat, id: ObjectId, face?: numbe
   // 601.3b, 601.3d (engine 0.27.0): "as though it had flash if it targets a commander": it may begin at instant
   // timing, and then only targets that make the condition true are offered
   if (!instant && !sorceryTime(s, seat) && flashIf === undefined) return "that can only be cast in your main phase with an empty stack";
+  // 601.3 (engine 0.33.0): "Cast this spell only ..." (castOnlyIf on the face's spell ability)
+  const onlyIf = (o.def.script?.faces[fi]?.abilities ?? []).find((a) => a.kind === "spell" && (a as { castOnlyIf?: Json }).castOnlyIf !== undefined) as { castOnlyIf?: Json } | undefined;
+  if (onlyIf && !conditionHolds(s, seat, id, onlyIf.castOnlyIf)) return "its casting condition isn't met (601.3)";
   // 702.170d (engine 0.29.0): a plotted card is cast only as a sorcery
   if (instant && via === "free" && o.zone === "exile" && !sorceryTime(s, seat) && findPermission(s, seat, id, "spell", true)?.p.asSorcery) return "a plotted card is cast only as a sorcery (702.170d)";
   // engine 0.15.0, 101.2: "Each opponent can cast spells only any time they could cast a sorcery" (Teferi, Time Raveler)
@@ -536,7 +550,9 @@ export function castRefusal(s: GameState, seat: Seat, id: ObjectId, face?: numbe
 /** Activated abilities the seat could start activating, as actions (602.1). */
 export function activateActions(s: GameState, seat: Seat): Action[] {
   const out: Action[] = [];
-  const ids = [...s.zones.battlefield, ...(s.zones.hand[seat] ?? []), ...(s.zones.graveyard[seat] ?? [])];
+  // engine 0.33.0: abilities that work in the command zone (Derevi's "{2}: put Derevi onto the battlefield from the command zone")
+  const command = s.zones.command.filter((id) => maybeObj(s, id)?.owner === seat && maybeObj(s, id)?.def.layout !== "emblem");
+  const ids = [...s.zones.battlefield, ...(s.zones.hand[seat] ?? []), ...(s.zones.graveyard[seat] ?? []), ...command];
   for (const id of ids) {
     activatedAbilitiesOf(chars(s, id).abilities).forEach((_, ability) => {
       if (!activateRefusal(s, seat, id, ability)) out.push({ kind: "activate", object: id, ability });
@@ -587,7 +603,7 @@ export function activateRefusal(s: GameState, seat: Seat, id: ObjectId, ability:
   for (const p of a.parts) {
     if ("tap" in p && (o.status.tapped || !canTapForCost(s, id))) return o.status.tapped ? "it's already tapped" : "it arrived this turn (no haste)";
     if ("untap" in p && !o.status.tapped) return "it isn't tapped";
-    if ("removeCounters" in p) {
+    if ("removeCounters" in p && (p.removeCounters as any).from === undefined) {
       const r = p.removeCounters as any;
       if ((o.counters[r.kind] ?? 0) < (typeof r.amount === "number" ? r.amount : 1)) return `not enough ${r.kind} counters`;
     }
@@ -596,9 +612,16 @@ export function activateRefusal(s: GameState, seat: Seat, id: ObjectId, ability:
     // 107.14 (engine 0.25.0): {E} needs that many energy counters
     if ("energy" in p && energyOf(s, seat) < p.energy) return `you don't have ${p.energy} energy`;
     if ("returnToHand" in p && (p.returnToHand as any).object === "self" && o.zone !== "battlefield") return "it isn't on the battlefield";
+    // engine 0.33.0 (601.2h): "return an unblocked attacker you control to hand" (ninjutsu) needs one to return
+    if ("returnToHand" in p && (p.returnToHand as any).select !== undefined) {
+      const spec = p.returnToHand as any;
+      const ctx: EvalCtx = { controller: seat, self: id, vars: {}, x: 0, castWith: [] };
+      const need = typeof spec.count === "number" ? spec.count : 1;
+      if (s.zones.battlefield.filter((x) => controllerOf(s, x) === seat && matches(s, ctx, { o: x }, spec.select)).length < need) return "there's nothing to return to hand for its cost";
+    }
     if ("tapCreatures" in p) {
       const need = Number((p.tapCreatures as any).power ?? 0);
-      const total = crewCandidates(s, seat, id).reduce((n, c) => n + Math.max(0, chars(s, c).power ?? 0), 0);
+      const total = crewCandidates(s, seat, id).reduce((n, c) => n + crewPower(s, c), 0);
       if (total < need) return `crew needs untapped creatures with total power ${need}`;
     }
   }
@@ -621,7 +644,7 @@ const crewCandidates = (s: GameState, seat: Seat, self: ObjectId) =>
 export function beginCast(s1: GameState, ev: GameEvent[], seat: Seat, id: ObjectId, face: number, via?: string, preset: Partial<CastInProgress> = {}): GameState {
   const o = obj(s1, id);
   // A cast by a permission uses it up for the turn ("once each turn"; rolled back with the cast).
-  const byPermission = via === "free" || via === "lifeInstead" ? o.zone !== "stack" : o.zone !== "hand" && !(o.zone === "exile" && o.onAdventure) && !(o.zone === "command" && o.isCommander) && via !== "flashback" && via !== "escape" && via !== "retrace" && via !== "mayhem" && via !== "harmonize" && via !== "foretell";
+  const byPermission = via === "free" || via === "lifeInstead" ? o.zone !== "stack" : o.zone !== "hand" && !(o.zone === "exile" && o.onAdventure) && !(o.zone === "command" && o.isCommander) && via !== "flashback" && via !== "escape" && via !== "retrace" && via !== "mayhem" && via !== "harmonize" && via !== "foretell" && via !== "madness";
   const found = byPermission ? findPermission(s1, seat, id, "spell", via === "free", via === "lifeInstead" ? "payLife" : undefined) : null;
   // 107.3b (engine 0.22.0): an alternative cost without X (life equal to its mana value) makes X 0
   const pre: Partial<CastInProgress> = via === "lifeInstead" && preset.x === undefined ? { ...preset, x: 0 } : preset;
@@ -630,8 +653,9 @@ export function beginCast(s1: GameState, ev: GameEvent[], seat: Seat, id: Object
   const [s, spell] = moveObject({ ...s0, pendingDecision: null }, ev, id, "stack", {
     controller: seat,
     ...(via === "morph" ? { faceDown: "morph" as const } : {}), // 708.4: cast face down
-    upFace: o.def.layout === "modal_dfc" ? face : 0,
-    castInfo: { face, fromZone: o.zone, turn: s0.turn.number, ...(via ? { via } : {}), ...(found?.p.exileAfter ? { exileAfter: true } : {}), ...(s0.turn.activeSeat === seat && (s0.turn.step === "main1" || s0.turn.step === "main2") ? { mainPhase: true } : {}) },
+    // 712.8a (engine 0.32.0): a transforming card cast "transformed" goes on the stack back face up (712.6b)
+    upFace: o.def.layout === "modal_dfc" || o.def.layout === "transform" ? face : 0,
+    castInfo: { face, fromZone: o.zone, turn: s0.turn.number, ...(via ? { via } : {}), ...(found?.p.exileAfter || preset.exileAfter ? { exileAfter: true } : {}), ...(s0.turn.activeSeat === seat && (s0.turn.step === "main1" || s0.turn.step === "main2") ? { mainPhase: true } : {}), ...(sorceryTime(s0, seat) ? { sorceryTime: true } : {}) },
   });
   // 601.3b (engine 0.27.0): begun at instant timing only through "as though it had flash if it targets ...": the
   // targets offered are the ones that make that true
@@ -716,7 +740,7 @@ export { castWords };
 
 type Plan = {
   /** `used`: modes this ability can't choose now ("choose one that hasn't been chosen this turn", engine 0.16.0) and `key` where they're kept. */
-  modes?: { min: number; max: number; options: any[]; used?: number[]; key?: string; ever?: boolean; repeat?: boolean; pawprints?: number };
+  modes?: { min: number; max: number; options: any[]; used?: number[]; key?: string; ever?: boolean; repeat?: boolean; pawprints?: number; entwine?: number };
   kicker?: Json;
   /** 702.175a (engine 0.16.0): the offspring cost, asked like kicker. */
   offspring?: Json;
@@ -755,7 +779,7 @@ function modeParts(options: any[], chosen: number[]): { effect: Step[]; targets:
 }
 
 /** Everything the stack object will need chosen, given the choices made so far. */
-export function planFor(s: GameState, o: GameObject, c: { seat: Seat; face: number; via?: string; modes?: number[]; kicked?: boolean; kicks?: number; offspring?: boolean; gift?: Seat | null; x?: number; targets: Record<string, Ref[]> }): Plan {
+export function planFor(s: GameState, o: GameObject, c: { seat: Seat; face: number; via?: string; modes?: number[]; kicked?: boolean; kicks?: number; offspring?: boolean; gift?: Seat | null; x?: number; spliced?: ObjectId[]; targets: Record<string, Ref[]> }): Plan {
   const ctx: EvalCtx = { controller: c.seat, self: selfOf(o), vars: { ...(o.ability?.trigger?.vars ?? {}), ...c.targets }, x: c.x ?? 0, castWith: castingWords(s, o, c) };
   let effect: Step[] = [];
   let topTargets: Json | undefined;
@@ -824,7 +848,9 @@ export function planFor(s: GameState, o: GameObject, c: { seat: Seat; face: numb
       const max = typeof n === "object" ? numberOf(s, ctx, n.max ?? n.min ?? 1) : min;
       // 700.2i: "choose up to five {P} worth of modes": the count is the pawprint total, each mode costs its own
       const paw = typeof m.pawprints === "number" ? m.pawprints : undefined;
-      modes = { min: paw !== undefined ? 1 : min, max: paw ?? max, options: m.options, ...(m.repeat ? { repeat: true } : {}), ...(paw !== undefined ? { pawprints: paw } : {}) };
+      // 702.42a (engine 0.33.0): entwine: all the modes may be chosen, paying the entwine cost too
+      const entwine = !!faceKeyword(o, c.face, "entwine") && paw === undefined;
+      modes = { min: paw !== undefined ? 1 : min, max: paw ?? (entwine ? m.options.length : max), options: m.options, ...(m.repeat ? { repeat: true } : {}), ...(paw !== undefined ? { pawprints: paw } : {}), ...(entwine ? { entwine: max } : {}) };
       effect = modeParts(m.options, c.modes ?? []).effect;
     } else effect = (sp?.effect as Step[]) ?? [];
     topTargets = sp?.targets;
@@ -832,6 +858,16 @@ export function planFor(s: GameState, o: GameObject, c: { seat: Seat; face: numb
       // 303.4a: an Aura spell targets what it can enchant.
       const en = faceKeyword(o, c.face, "enchant");
       if (en) topTargets = [{ id: "enchant", select: en.select as Json }];
+      // 702.103b (engine 0.30.0): a bestowed spell is an Aura spell with enchant creature
+      else if (c.via === "bestow" && faceKeyword(o, c.face, "bestow")) topTargets = [{ id: "enchant", select: { type: "creature" } }];
+    }
+    // 702.47b-d (engine 0.30.0): spliced cards' rules text follows the main spell's, in the order chosen; their target
+    // ids are renamed ("t" becomes "s1_t") so each card's choices stay apart
+    const spliced = splicedDefs(s, o, c.spliced);
+    if (spliced.length) {
+      const more = spliced.map((d, i) => renameTargets(spellOfDef(d), `s${i + 1}_`));
+      effect = [...effect, ...more.flatMap((a) => (a?.effect as Step[]) ?? [])];
+      topTargets = [...((topTargets as Json[]) ?? []), ...more.flatMap((a) => (a?.targets as Json[]) ?? [])];
     }
   }
   const raw: any[] = [...((topTargets as any[]) ?? [])];
@@ -839,8 +875,10 @@ export function planFor(s: GameState, o: GameObject, c: { seat: Seat; face: numb
   collectTargets(s, ctx, effect, raw);
   const specs = raw.map((t): TargetSpec => {
     const n = t.count;
-    const min = n === undefined ? 1 : typeof n === "object" ? numberOf(s, ctx, n.min ?? 0) : numberOf(s, ctx, n);
-    const max = n === undefined ? 1 : typeof n === "object" ? numberOf(s, ctx, n.max ?? n.min ?? 1) : min;
+    // engine 0.34.0: a count that is a number expression ({ x: true }) is exact; only { min, max } is a range
+    const range = typeof n === "object" && n !== null && ("min" in n || "max" in n);
+    const min = n === undefined ? 1 : range ? numberOf(s, ctx, n.min ?? 0) : numberOf(s, ctx, n);
+    const max = n === undefined ? 1 : range ? numberOf(s, ctx, n.max ?? n.min ?? 1) : min;
     return { id: t.id, select: t.select, min, max, divide: t.divide === undefined ? undefined : numberOf(s, ctx, t.divide), differentFrom: t.differentFrom, prompt: t.prompt, ...(t.share ? { share: t.share } : {}), ...(t.group ? { group: t.group } : {}) };
   });
   return { modes, kicker, offspring, gift, costChoice, hasX, effect, specs };
@@ -851,8 +889,41 @@ function canFuse(o: GameObject): boolean {
   return o.def.layout === "split" && o.def.faces.length === 2 && !!faceKeyword(o, 0, "fuse") && !!faceKeyword(o, 1, "fuse");
 }
 
+/** 702.47 (engine 0.30.0): the rules text spliced onto a spell: chosen cards while it is cast, then what it keeps. */
+function splicedDefs(s: GameState, o: GameObject, ids: ObjectId[] | undefined): CardDef[] {
+  if (o.ability) return [];
+  if (ids) return ids.flatMap((id) => (maybeObj(s, id) ? [obj(s, id).def] : []));
+  return o.zone === "stack" ? o.castInfo?.spliced ?? [] : [];
+}
+
+const spellOfDef = (d: CardDef): Ability | undefined => d.script?.faces[0]?.abilities.find((a) => a.kind === "spell");
+const spliceOf = (d: CardDef) => d.script?.faces[0]?.abilities.find((a) => a.kind === "keyword" && a.keyword === "splice") as (Ability & { onto?: string; cost?: Json }) | undefined;
+
+/**
+ * 702.47a-b (engine 0.30.0): the cards in the caster's hand that may be spliced onto this spell: splice onto one of its
+ * subtypes, a plain (not modal) spell, and every target it needs can be chosen.
+ */
+function spliceCandidates(s: GameState, c: CastInProgress, o: GameObject): ObjectId[] {
+  if (o.ability || c.kind !== "spell") return [];
+  const hand = s.zones.hand[c.seat] ?? [];
+  if (!hand.length) return [];
+  const subtypes = chars(s, o.id).subtypes;
+  const ctx = castCtx(s, c);
+  return hand.filter((id) => {
+    const d = obj(s, id).def;
+    const k = spliceOf(d);
+    const sp = spellOfDef(d);
+    if (!k || !sp || sp.modes !== undefined || !subtypes.includes(String(k.onto))) return false;
+    return ((sp.targets as any[]) ?? []).every((t) => {
+      const n = t.count;
+      const min = n === undefined ? 1 : typeof n === "object" && n !== null && ("min" in n || "max" in n) ? numberOf(s, ctx, n.min ?? 0) : numberOf(s, ctx, n);
+      return legalTargets(s, ctx, c.object, { id: t.id, select: t.select, min, max: min }).length >= min;
+    });
+  });
+}
+
 /** engine 0.29.0: a fused right half's ability with its target ids (and every "$id" use of them) renamed "h2_<id>". */
-function renameTargets(a: Ability | undefined): Ability | undefined {
+function renameTargets(a: Ability | undefined, prefix = "h2_"): Ability | undefined {
   if (!a) return a;
   const ids = new Set<string>();
   const find = (v: unknown, inTargets: boolean): void => {
@@ -866,10 +937,10 @@ function renameTargets(a: Ability | undefined): Ability | undefined {
   const walk = (v: unknown, inTargets: boolean): unknown => {
     if (typeof v === "string") {
       const m = /^\$([A-Za-z_][\w]*)(.*)$/.exec(v);
-      return m && ids.has(m[1]) ? `$h2_${m[1]}${m[2]}` : v;
+      return m && ids.has(m[1]) ? `$${prefix}${m[1]}${m[2]}` : v;
     }
     if (Array.isArray(v)) return v.map((x) => walk(x, inTargets));
-    if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, inTargets && k === "id" && typeof x === "string" && ids.has(x) ? `h2_${x}` : walk(x, k === "targets")]));
+    if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, inTargets && k === "id" && typeof x === "string" && ids.has(x) ? `${prefix}${x}` : walk(x, k === "targets")]));
     return v;
   };
   return walk(a, false) as Ability;
@@ -954,7 +1025,9 @@ function ask(s0: GameState, d: Omit<Decision, "id" | "seat" | "hiddenFromOthers"
 function castCtx(s: GameState, c: CastInProgress): EvalCtx {
   const o = obj(s, c.object);
   // engine 0.17.0 (603.3d): a trigger's bindings (`as:`) are known while its targets are chosen (Kogla, Scrap Trawler)
-  return { controller: c.seat, self: selfOf(o), vars: { ...(o.ability?.trigger?.vars ?? {}), ...c.targets }, x: c.x ?? 0, castWith: castingWords(s, o, c) };
+  // engine 0.33.0 (107.3m): an enters trigger's targets can depend on the X its source was cast with (as on resolution)
+  const src = c.x === undefined ? triggerSourceCast(s, o) : undefined;
+  return { controller: c.seat, self: selfOf(o), vars: { ...(o.ability?.trigger?.vars ?? {}), ...c.targets }, x: c.x ?? src?.x ?? 0, castWith: src ? [...new Set([...castingWords(s, o, c), ...castWords(src)])] : castingWords(s, o, c) };
 }
 
 /**
@@ -994,6 +1067,8 @@ export function nextCastStep(s: GameState, ev: GameEvent[]): GameState {
     if (!sacrificeCandidates(s, c.seat, c.object, BARGAIN_COST.sacrifice).length) return nextCastStep({ ...s, casting: { ...c, bargained: false } }, ev);
     return ask(s, { kind: "yesNo", purpose: "bargain", prompt: `Bargain ${name} (sacrifice an artifact, enchantment, or token)?`, default: { yes: false } });
   }
+  // 702.27a (engine 0.33.0): buyback, an optional additional cost
+  if (!o.ability && faceKeyword(o, c.face, "buyback") && c.boughtBack === undefined) return ask(s, { kind: "yesNo", purpose: "buyback", prompt: `Pay the buyback cost of ${name}?`, default: { yes: false } });
   // 601.2b (engine 0.29.0): "As an additional cost to cast green permanent spells, you may pay 2 life" (Defiler of
   // Vigor): one yes/no for each such optional cost, in the order the permanents are found
   if (!o.ability && c.kind === "spell") {
@@ -1005,13 +1080,26 @@ export function nextCastStep(s: GameState, ev: GameEvent[]): GameState {
       return ask(s, { kind: "yesNo", purpose: "optionalCost", prompt: typeof next.r.prompt === "string" ? next.r.prompt : `Pay the optional additional cost from ${chars(s, next.src).name} for ${name}?`, default: { yes: false } });
     }
   }
+  // 702.47a-b (engine 0.30.0): splice: as an Arcane spell is cast, cards with splice onto Arcane may be revealed
+  // from the hand (601.2b), each at most once; their order is the order chosen
+  if (!o.ability && c.kind === "spell" && c.spliced === undefined) {
+    const can = spliceCandidates(s, c, o);
+    if (!can.length) return nextCastStep({ ...s, casting: { ...c, spliced: [] } }, ev);
+    return ask(s, { kind: "chooseObjects", purpose: "splice", prompt: `Splice cards onto ${name}? (choose them in the order their effects happen)`, candidates: can, min: 0, max: can.length, ordered: true, default: { objects: [] } });
+  }
   // 702.174a (engine 0.16.0): gift: "As an additional cost to cast this spell, you may choose an opponent"
   if (plan.gift && c.gift === undefined) {
     const opps = apnap(s).filter((p) => p !== c.seat);
     if (!opps.length) return nextCastStep({ ...s, casting: { ...c, gift: null } }, ev);
     return ask(s, { kind: "yesNo", purpose: "gift", prompt: `Promise a gift for ${name}?`, default: { yes: false } });
   }
-  if (plan.hasX && c.x === undefined) return ask(s, { kind: "chooseX", prompt: `Choose X for ${name}`, min: 0, max: xLimit(s, o, c.face), default: { number: 0 } });
+  if (plan.hasX && c.x === undefined) {
+    // engine 0.34.0 (107.3): "X can't be 0" (minX)
+    const lo = xMin(s, o, c.face);
+    const hi = xLimit(s, o, c.face);
+    if (lo > hi) return rollback(s, ev, `X can't be less than ${lo}`);
+    return ask(s, { kind: "chooseX", prompt: `Choose X for ${name}`, min: lo, max: hi, default: { number: lo } });
+  }
   const ctx = castCtx(s, c);
   for (const spec of plan.specs) {
     if (!(spec.id in c.targets)) {
@@ -1030,11 +1118,27 @@ export function nextCastStep(s: GameState, ev: GameEvent[]): GameState {
       if (chosen.length <= 1) {
         return nextCastStep({ ...s, casting: { ...c, divide: { ...c.divide, [spec.id]: chosen.length ? [spec.divide] : [] } } }, ev);
       }
+      // 601.2d (engine 0.33.0): each target gets at least 1, so dividing N among N targets has one answer: no question
+      if (spec.divide === chosen.length) return nextCastStep({ ...s, casting: { ...c, divide: { ...c.divide, [spec.id]: chosen.map(() => 1) } } }, ev);
       const even = chosen.map((_, i) => Math.floor(spec.divide! / chosen.length) + (i < spec.divide! % chosen.length ? 1 : 0));
       return ask(s, { kind: "divide", prompt: `Divide ${spec.divide} among the targets`, refs: chosen, total: spec.divide, default: { amounts: even } });
     }
   }
   const parts = costPartsOf(s, c, o);
+  // engine 0.30.0 (118.3, 601.2h): "Remove three counters from among other artifacts, creatures, and planeswalkers you
+  // control": which counters is chosen as the cost is paid; one possible way is taken without a question
+  const fromPart = parts.find((p) => "removeCounters" in p && (p.removeCounters as any).from !== undefined) as { removeCounters: any } | undefined;
+  if (fromPart && c.counterPicks === undefined) {
+    const r = fromPart.removeCounters;
+    const n = r.amount === undefined ? 1 : numberOf(s, castCtx(s, c), r.amount);
+    const choices = counterChoicesFor(s, c, r);
+    const total = choices.reduce((k, x) => k + x.max, 0);
+    if (total < n) return rollback(s, ev, `not enough counters to remove (${total} of ${n})`);
+    const greedy = greedyCounters(choices, n);
+    if (total === n || choices.length === 1) return nextCastStep({ ...s, casting: { ...c, counterPicks: greedy } }, ev);
+    const modes = greedy.flatMap((g) => Array<number>(g.n).fill(choices.findIndex((x) => x.object === g.object && x.kind === g.kind)));
+    return ask(s, { kind: "chooseModes", purpose: "counters", prompt: `Remove ${n} counters (${choices.map((x, i) => `${i}: ${x.kind} on ${chars(s, x.object).name}`).join(", ")})`, min: n, max: n, counterChoices: choices, default: { modes } });
+  }
   if (c.costObjects === undefined) {
     // engine 0.26.0 (601.2h): each cost part that needs objects is asked in turn; one object pays only one part
     const picks = c.costPicks ?? [];
@@ -1083,6 +1187,13 @@ function costOptionPayable(s: GameState, c: CastInProgress, cost: Json, i: numbe
   return true;
 }
 
+/** engine 0.34.0 (107.3): the least X can be ("X can't be 0" is minX 1). */
+function xMin(s: GameState, o: GameObject, face: number): number {
+  const a = o.ability ? stackActivatable(o) : null;
+  const min = o.ability ? (a?.def.script?.faces[a.face]?.abilities[a.index] as { minX?: Json } | undefined)?.minX : (spellAbility(o, face)?.minX as Json | undefined);
+  return min === undefined ? 0 : Math.max(0, numberOf(s, { controller: o.controller, self: o.id, vars: {}, x: 0, castWith: [] }, min));
+}
+
 /** 107.3: the most X can be: a "−X" loyalty ability removes at most the loyalty it has (606.6); otherwise 99. */
 function xLimit(s: GameState, o: GameObject, face: number): number {
   const a = o.ability ? stackActivatable(o) : null;
@@ -1117,7 +1228,7 @@ function costPartsOf(s: GameState, c: CastInProgress, o: GameObject): CostPart[]
   // 702.180a-b (engine 0.29.0): harmonize's cost, and "you may tap an untapped creature you control" to reduce it
   // by that creature's power
   else if (c.via === "harmonize") base = [...costParts(faceKeyword(o, f, "harmonize")?.cost as Json), { tapUntapped: { select: { type: "creature", controller: "you" }, count: 1, upTo: true, reducePower: true } }];
-  else if (c.via === "overload" || c.via === "miracle" || c.via === "mayhem" || (ALT_KEYWORDS as readonly string[]).includes(c.via ?? "")) base = costParts(faceKeyword(o, f, c.via!)?.cost as Json);
+  else if (c.via === "overload" || c.via === "miracle" || c.via === "madness" || c.via === "mayhem" || (ALT_KEYWORDS as readonly string[]).includes(c.via ?? "")) base = costParts(faceKeyword(o, f, c.via!)?.cost as Json);
   // 118.9 (engine 0.22.0): life equal to its mana value (202.3: X is 0 here, 107.3b), rather than its mana cost
   else if (c.via === "lifeInstead") base = manaValue(o.def.faces[f].manaCost) > 0 ? [{ payLife: manaValue(o.def.faces[f].manaCost) }] : [];
   else if (c.via) base = costParts(costAbilities(o, f).find((a) => a.name === c.via)?.alternative as Json);
@@ -1134,6 +1245,12 @@ function costPartsOf(s: GameState, c: CastInProgress, o: GameObject): CostPart[]
   for (let i = 0; i < (c.kicks ?? 0); i++) extra.push(...costParts(faceKeyword(o, f, "multikicker")?.cost as Json));
   if (c.offspring) extra.push(...costParts(faceKeyword(o, f, "offspring")?.cost as Json));
   if (c.bargained) extra.push(BARGAIN_COST); // 702.166a (engine 0.25.0)
+  if (c.boughtBack) extra.push(...costParts(faceKeyword(o, f, "buyback")?.cost as Json)); // 702.27a (engine 0.33.0)
+  // 702.42a (engine 0.33.0): all modes chosen beyond the usual count: the entwine cost is an additional cost
+  { const em = !o.ability ? planFor(s, o, c).modes : undefined;
+    if (em?.entwine !== undefined && (c.modes?.length ?? 0) > em.entwine) extra.push(...costParts(faceKeyword(o, f, "entwine")?.cost as Json)); }
+  // 702.47a (engine 0.30.0): each spliced card's splice cost is an additional cost
+  for (const d of splicedDefs(s, o, c.spliced)) extra.push(...costParts(spliceOf(d)?.cost as Json));
   if (c.permissionCost !== undefined) extra.push(...costParts(c.permissionCost)); // 118.8 (engine 0.29.0)
   // 601.2b (engine 0.29.0): optional additional costs offered by other permanents, where the answer was yes
   if (c.optionalCosts?.some(Boolean)) optionalCostsFor(s, c, o).forEach((x, i) => c.optionalCosts![i] && extra.push(...costParts(x.r.cost as Json)));
@@ -1378,6 +1495,30 @@ function isChoicePart(p: CostPart): boolean {
   });
 }
 
+/** engine 0.30.0: every kind of counter on every permanent a "remove counters from among" cost may take from. */
+function counterChoicesFor(s: GameState, c: CastInProgress, r: any): { object: ObjectId; kind: string; max: number }[] {
+  const ctx = castCtx(s, c);
+  const out: { object: ObjectId; kind: string; max: number }[] = [];
+  for (const id of s.zones.battlefield) {
+    if (!matches(s, ctx, { o: id }, r.from)) continue;
+    for (const [kind, n] of Object.entries(obj(s, id).counters)) if (n > 0 && (r.kind === "any" || r.kind === kind)) out.push({ object: id, kind, max: n });
+  }
+  return out;
+}
+
+/** The default answer: counters taken in order until there are enough. */
+function greedyCounters(choices: { object: ObjectId; kind: string; max: number }[], n: number): { object: ObjectId; kind: string; n: number }[] {
+  const out: { object: ObjectId; kind: string; n: number }[] = [];
+  let left = n;
+  for (const x of choices) {
+    if (left <= 0) break;
+    const k = Math.min(left, x.max);
+    out.push({ object: x.object, kind: x.kind, n: k });
+    left -= k;
+  }
+  return out;
+}
+
 /** A cost that needs objects chosen: sacrifice or discard something, or tap creatures to crew. */
 function costChoice(s: GameState, c: CastInProgress, parts: CostPart[], skip = 0, taken: ObjectId[] = []): Parameters<typeof ask>[1] | "none" | null {
   const self = selfOf(obj(s, c.object));
@@ -1390,7 +1531,8 @@ function costChoice(s: GameState, c: CastInProgress, parts: CostPart[], skip = 0
     if ("tapUntapped" in p) {
       const spec = p.tapUntapped as any;
       const tapsSelf = parts.some((q) => "tap" in q);
-      const candidates = untappedFor(s, c.seat, castCtx(s, c), spec.select).filter((id) => !tapsSelf || id !== self);
+      // engine 0.34.0: objects already chosen for an earlier part of this cost (escalate's second tap) can't pay again
+      const candidates = untappedFor(s, c.seat, castCtx(s, c), spec.select).filter((id) => (!tapsSelf || id !== self) && !taken.includes(id));
       const n = typeof spec.count === "number" ? spec.count : 1;
       // engine 0.29.0: upTo: "you may tap an untapped creature you control" (harmonize, 702.180b)
       if (spec.upTo) return candidates.length ? { kind: "chooseObjects", purpose: "cost", prompt: `Choose up to ${n} untapped to tap`, candidates, min: 0, max: Math.min(n, candidates.length), default: { objects: [] } } : "none";
@@ -1433,7 +1575,7 @@ function lifeOf(s: GameState, c: CastInProgress, p: CostPart): number {
 function nonManaRefusal(s: GameState, c: CastInProgress, parts: CostPart[]): string | null {
   const life = parts.reduce((n, p) => n + lifeOf(s, c, p), 0);
   if (life > s.seats[c.seat].life) return `you can't pay ${life} life`;
-  if (life > 0 && lifeLocked(s, c.seat)) return "your life total can't change, so you can't pay life (119.10)";
+  if (life > 0 && lifeLocked(s, c.seat, "lose")) return "you can't lose life now, so you can't pay life (119.8, 119.10)";
   const energy = parts.reduce((n, p) => n + ("energy" in p ? p.energy : 0), 0);
   if (energy > energyOf(s, c.seat)) return `you don't have ${energy} energy (107.14)`;
   for (const p of parts) if ("mill" in p && (s.zones.library[c.seat]?.length ?? 0) < Math.max(0, numberOf(s, castCtx(s, c), p.mill as Json))) return "not enough cards in your library to mill (701.17b)";
@@ -1465,6 +1607,19 @@ export function answerCast(s0: GameState, ev: GameEvent[], choice: Choice): Game
     case "chooseModes": {
       if (!("modes" in choice)) return "choose modes";
       const m = choice.modes;
+      if (d.purpose === "counters") {
+        // engine 0.30.0: each mode is one counter of one kind on one permanent, chosen up to the number there
+        const list = d.counterChoices ?? [];
+        if (m.length !== d.min || !m.every((i) => Number.isInteger(i) && i >= 0 && i < list.length)) return `choose ${d.min} counters (0 to ${list.length - 1}, repeats allowed)`;
+        const picks: { object: ObjectId; kind: string; n: number }[] = [];
+        for (const i of m) {
+          const at = picks.find((p) => p.object === list[i].object && p.kind === list[i].kind);
+          if (at) at.n++;
+          else picks.push({ object: list[i].object, kind: list[i].kind, n: 1 });
+        }
+        if (picks.some((p) => p.n > list.find((x) => x.object === p.object && x.kind === p.kind)!.max)) return "that permanent doesn't have that many of those counters";
+        return go({ counterPicks: picks });
+      }
       if (d.purpose === "cost") {
         const n = planFor(s, obj(s, c.object), c).costChoice?.length ?? 0;
         if (m.length !== 1 || !Number.isInteger(m[0]) || m[0] < 0 || m[0] >= n) return `choose one of the ${n} costs`;
@@ -1478,6 +1633,8 @@ export function answerCast(s0: GameState, ev: GameEvent[], choice: Choice): Game
         if (paws > plan.modes.pawprints) return `those modes are ${paws} {P}; the limit is ${plan.modes.pawprints}`;
       }
       if (m.length < (d.min ?? 1) || m.length > (d.max ?? 1)) return `choose ${d.min === d.max ? d.min : `${d.min} to ${d.max}`} modes`;
+      // 702.42a (engine 0.33.0): with entwine, either the usual number of modes or all of them
+      if (plan.modes?.entwine !== undefined && m.length > plan.modes.entwine && m.length < plan.modes.options.length) return `choose ${plan.modes.entwine} or all ${plan.modes.options.length} modes (entwine)`;
       if (!m.every((i) => Number.isInteger(i) && i >= 0 && i < (plan.modes?.options.length ?? 0))) return "no such mode";
       if (m.some((i) => plan.modes?.used?.includes(i))) return plan.modes?.ever ? "that mode was already chosen" : "that mode was already chosen this turn";
       // 603.3c: a modal triggered ability with no mode chosen is removed from the stack.
@@ -1501,6 +1658,7 @@ export function answerCast(s0: GameState, ev: GameEvent[], choice: Choice): Game
       if (!("yes" in choice)) return "answer yes or no";
       if (d.purpose === "offspring") return go({ offspring: choice.yes });
       if (d.purpose === "bargain") return go({ bargained: choice.yes });
+      if (d.purpose === "buyback") return go({ boughtBack: choice.yes });
       if (d.purpose === "optionalCost") return go({ optionalCosts: [...(c.optionalCosts ?? []), choice.yes] });
       if (d.purpose === "gift") {
         if (!choice.yes) return go({ gift: null });
@@ -1518,7 +1676,7 @@ export function answerCast(s0: GameState, ev: GameEvent[], choice: Choice): Game
       return go({ gift: choice.player });
     }
     case "chooseX":
-      if (!("number" in choice) || !Number.isInteger(choice.number) || choice.number < 0 || choice.number > (d.max ?? 99)) return `choose a whole number from 0 to ${d.max ?? 99}`;
+      if (!("number" in choice) || !Number.isInteger(choice.number) || choice.number < (d.min ?? 0) || choice.number > (d.max ?? 99)) return `choose a whole number from ${d.min ?? 0} to ${d.max ?? 99}`;
       return go(d.purpose === "multikicker" ? { kicks: choice.number } : { x: choice.number });
     case "chooseTargets": {
       if (!("targets" in choice)) return "choose targets";
@@ -1550,8 +1708,12 @@ export function answerCast(s0: GameState, ev: GameEvent[], choice: Choice): Game
       if (new Set(picked).size !== picked.length) return "an object was chosen twice";
       if (!picked.every((id) => d.candidates?.includes(id))) return "that can't be chosen";
       if (picked.length < (d.min ?? 0) || picked.length > (d.max ?? Infinity)) return `choose ${d.min === d.max ? d.min : `${d.min} to ${d.max}`}`;
+      if (d.purpose === "splice") {
+        if (picked.length) ev.push({ type: "reveal", seat: c.seat, objects: picked }); // 702.47a: revealed from the hand
+        return go({ spliced: picked });
+      }
       if (d.purpose === "crew") {
-        const total = picked.reduce((n, id) => n + Math.max(0, chars(s, id).power ?? 0), 0);
+        const total = picked.reduce((n, id) => n + crewPower(s, id), 0);
         if (total < (d.power ?? 0)) return `those have total power ${total}; crew needs ${d.power}`;
       }
       return go({ costPicks: [...(c.costPicks ?? []), picked] });
@@ -1653,7 +1815,13 @@ function payOrRollback(s0: GameState, ev: GameEvent[], choice: Choice): GameStat
   }
   for (const k of ways) {
     const s = paying(k);
-    const plan = planAutoPay(pool, payCost(s, s.casting!, s.casting!.cost), paySources(s, s.casting!));
+    const sources = paySources(s, s.casting!);
+    const cost = payCost(s, s.casting!, s.casting!.cost);
+    // engine 0.34.0: an ability's own permanent pays for it only when nothing else can (a creature land stays untapped
+    // to attack after paying its own animation cost from other lands)
+    const own = obj(s, s.casting!.object).ability?.source;
+    const others = own === undefined ? null : sources.filter((x) => x.object !== own);
+    const plan = (others && others.length < sources.length ? planAutoPay(pool, cost, others) : null) ?? planAutoPay(pool, cost, sources);
     if (plan) return completeCast(s, ev, plan);
   }
   return rollback(s0, ev, `can't pay ${c0.cost}`);
@@ -1677,6 +1845,7 @@ export function completeCast(s0: GameState, ev: GameEvent[], plan: ReturnType<ty
       s = setSeat(s, c.seat, { pool: { ...s.seats[c.seat].pool, [step.bundle[0]]: s.seats[c.seat].pool[step.bundle[0]] + 1 } });
     } else s = tapPlan(s, ev, c.seat, [step]);
   }
+  [s] = trimOrigins(s, c.seat); // engine 0.30.0: forget origins of mana already gone
   const before = poolFor(s, c.seat, c.object);
   const after = payFromPool(before, payCost(s, c, c.cost));
   if (!after) throw new Error("payment plan didn't cover the cost");
@@ -1685,6 +1854,10 @@ export function completeCast(s0: GameState, ev: GameEvent[], plan: ReturnType<ty
   // 106.6: restricted mana that may pay for it goes first; the rest comes out of the pool
   const paid = spendFor(s, c.seat, c.object, spent);
   s = paid.s;
+  // engine 0.30.0: the noted origins of the mana just spent (Rain of Riches: "mana from a Treasure was spent to cast")
+  const trimmed = trimOrigins(s, c.seat);
+  s = trimmed[0];
+  const manaFrom: ManaOrigin[] = trimmed[1];
   if (c.phyrexianLife) {
     // 107.4f: 2 life for each Phyrexian symbol paid that way
     s = setSeat(s, c.seat, { life: s.seats[c.seat].life - c.phyrexianLife });
@@ -1696,6 +1869,8 @@ export function completeCast(s0: GameState, ev: GameEvent[], plan: ReturnType<ty
   o = { ...o, targets: c.targets, divide: c.divide };
   // 702.21a (ward) and other "becomes the target" triggers watch for this.
   for (const refs of Object.values(c.targets)) for (const r of refs) if ("o" in r) ev.push({ type: "targeted", object: o.id, target: r.o, seat: c.seat });
+  // engine 0.34.0 (115.1): a player becoming a target ("whenever you become the target of a spell")
+  for (const refs of Object.values(c.targets)) for (const r of refs) if ("p" in r) ev.push({ type: "targetedPlayer", object: o.id, player: r.p, seat: c.seat });
   // 700.13 (engine 0.25.0): targeting an opponent, something an opponent controls, or a card in an opponent's graveyard is a crime
   if (Object.values(c.targets).some((refs) => refs.some((r) => isCrimeTarget(s, c.seat, r)))) ev.push({ type: "crime", seat: c.seat, object: o.id });
   if (c.kind === "trigger") {
@@ -1718,8 +1893,8 @@ export function completeCast(s0: GameState, ev: GameEvent[], plan: ReturnType<ty
   }
   // 106.6 (engine 0.23.0): "If any of that mana is spent on a creature spell, it gains haste until end of turn"
   const riderHaste = paid.riders.some((r) => (r.spend.rider as JsonObject | undefined)?.haste === true);
-  const spentInfo = { ...(riderHaste ? { riderHaste: true as const } : {}), ...(Object.keys(spent).length ? { spent } : {}), ...(paid.uncounterable || next?.uncounterable ? { uncounterable: true } : {}), ...(riderCounters.length ? { riderCounters } : {}) };
-  if (!o.ability) o = { ...o, castInfo: { ...o.castInfo!, ...(c.modes ? { modes: c.modes } : {}), ...(c.kicked ? { kicked: true } : {}), ...(c.phyrexianLife ? { phyrexianPaid: c.phyrexianLife / 2 } : {}), ...(c.kicks ? { kicks: c.kicks } : {}), ...(c.gainsHaste ? { gainsHaste: true } : {}), ...(c.offspring ? { offspring: true } : {}), ...(c.bargained ? { bargained: true } : {}), ...(c.gift !== undefined && c.gift !== null ? { gift: c.gift } : {}), ...(c.costChoice !== undefined ? { costChoice: c.costChoice } : {}), ...(c.x !== undefined ? { x: c.x } : {}), ...spentInfo } };
+  const spentInfo = { ...(manaFrom.length ? { manaFrom } : {}), ...(riderHaste ? { riderHaste: true as const } : {}), ...(Object.keys(spent).length ? { spent } : {}), ...(paid.uncounterable || next?.uncounterable ? { uncounterable: true } : {}), ...(riderCounters.length ? { riderCounters } : {}) };
+  if (!o.ability) o = { ...o, castInfo: { ...o.castInfo!, ...(c.modes ? { modes: c.modes } : {}), ...(c.kicked ? { kicked: true } : {}), ...(c.phyrexianLife ? { phyrexianPaid: c.phyrexianLife / 2 } : {}), ...(c.kicks ? { kicks: c.kicks } : {}), ...(c.gainsHaste ? { gainsHaste: true } : {}), ...(c.offspring ? { offspring: true } : {}), ...(c.bargained ? { bargained: true } : {}), ...(c.boughtBack ? { boughtBack: true } : {}), ...(c.gift !== undefined && c.gift !== null ? { gift: c.gift } : {}), ...(c.costChoice !== undefined ? { costChoice: c.costChoice } : {}), ...(c.x !== undefined ? { x: c.x } : {}), ...(c.spliced?.length ? { spliced: splicedDefs(s, o, c.spliced) } : {}), ...spentInfo } };
   s = { ...setObj(s, o), casting: null, pendingDecision: null };
   if (o.ability && (c.x !== undefined || c.modes)) {
     o = { ...o, ability: { ...o.ability, ...(c.x !== undefined ? { x: c.x } : {}), ...(c.modes ? { modes: c.modes } : {}) } };
@@ -1741,7 +1916,7 @@ export function completeCast(s0: GameState, ev: GameEvent[], plan: ReturnType<ty
     const nth = (s.turnMemory.spellsCast[c.seat] ?? 0) + 1;
     const spellsCast = { ...s.turnMemory.spellsCast, [c.seat]: nth };
     const ch = chars(s, o.id);
-    const cast = { seat: c.seat, object: o.id, types: ch.types, colors: ch.colors, manaValue: ch.manaValue, ...(o.castInfo?.fromZone ? { from: o.castInfo.fromZone } : {}) };
+    const cast = { seat: c.seat, object: o.id, types: ch.types, colors: ch.colors, manaValue: ch.manaValue, ...(o.castInfo?.fromZone ? { from: o.castInfo.fromZone } : {}), ...(manaFrom.length ? { manaFrom } : {}) };
     s = { ...s, turnMemory: { ...s.turnMemory, spellsCast, casts: [...(s.turnMemory.casts ?? []), cast] } };
     // engine 0.26.0: names cast this game ("you've cast another spell named Approach of the Second Sun this game")
     const names = s.gameMemory.castNames ?? {};
@@ -1751,6 +1926,8 @@ export function completeCast(s0: GameState, ev: GameEvent[], plan: ReturnType<ty
       s = { ...s, gameMemory: { ...gm, commanderCasts: { ...gm.commanderCasts, [o.cardId]: commanderTax(s, o.cardId) + 1 } } };
     }
     ev.push({ type: "cast", seat: c.seat, object: o.id, face: o.castInfo?.face ?? 0, nth, ...(o.castInfo?.fromZone ? { from: o.castInfo.fromZone } : {}) });
+    // 723.3c, 601.2i (engine 0.31.0): casting a prepare spell's copy unprepares its permanent as the spell becomes cast
+    if (o.preparedFrom !== undefined) s = becomeUnprepared(s, ev, o.preparedFrom);
     // 106.6, 603.7a (engine 0.22.0): "When that mana is spent to cast ...": one trigger for each such mana spent (106.6a),
     // controlled by the player who made the mana, waiting like any other triggered ability (603.3)
     for (const r of paid.riders) {
@@ -1805,6 +1982,17 @@ function payNonMana(s0: GameState, ev: GameEvent[], c: CastInProgress): GameStat
       // 602.2 (engine 0.22.0): the chosen tapped permanents untap as the cost is paid
       for (const id of chosen) s = setTapped(s, ev, id, false);
       chosen = [];
+    } else if ("removeCounters" in p && (p.removeCounters as any).from !== undefined) {
+      // engine 0.30.0 (118.3): the counters chosen from among other permanents
+      for (const pick of c.counterPicks ?? []) {
+        const now = maybeObj(s, pick.object);
+        if (!now) continue;
+        const left = (now.counters[pick.kind] ?? 0) - pick.n;
+        const counters: Record<string, number> = { ...now.counters, [pick.kind]: left };
+        if (left <= 0) delete counters[pick.kind];
+        s = setObj(s, { ...now, counters });
+        ev.push({ type: "counters", object: pick.object, kind: pick.kind, amount: -pick.n });
+      }
     } else if ("removeCounters" in p) {
       const r = p.removeCounters as any;
       const now = obj(s, self);
@@ -1823,12 +2011,14 @@ function payNonMana(s0: GameState, ev: GameEvent[], c: CastInProgress): GameStat
         for (const id of ids) {
           if (!maybeObj(s, id)) continue;
           if (k !== "exile") note(k === "sacrifice" ? "paidSacrificed" : k === "discard" ? "paidDiscarded" : "paidReturned", id);
+          // 702.49c (engine 0.33.0): what a returned attacker was attacking (ninjutsu)
+          const was = k === "returnToHand" ? s.combat?.attackers.find((x) => x.id === id)?.target : undefined;
+          if (was) paid.paidReturnedTarget = [...(paid.paidReturnedTarget ?? []), was];
           let nid: ObjectId;
-          [s, nid] = k === "sacrifice" ? sacrificeObject(s, ev, id) : moveObject(s, ev, id, k === "exile" ? "exile" : k === "returnToHand" ? "hand" : "graveyard");
+          [s, nid] = k === "sacrifice" ? sacrificeObject(s, ev, id) : k === "discard" ? discardObject(s, ev, c.seat, id) : moveObject(s, ev, id, k === "exile" ? "exile" : k === "returnToHand" ? "hand" : "graveyard");
           // engine 0.20.0: $paidExiled is the card in exile (a card that wasn't on the battlefield has no last
           // known object to copy, so "create a token that's a copy of it" copies the exiled card: eternalize)
           if (k === "exile") note("paidExiled", maybeObj(s, nid) ? nid : id);
-          if (k === "discard") ev.push({ type: "discard", seat: c.seat, object: nid });
           // 702.29c: discarding the card itself to pay a cycling cost is cycling it
           if (k === "discard" && id === self && o.ability && stackActivatable(o)?.from === "cycling") ev.push({ type: "cycled", seat: c.seat, object: nid, x: c.x ?? 0 });
         }
@@ -1865,7 +2055,9 @@ export function recheckTargets(s: GameState, o: GameObject): { vars: Record<stri
   const chosen = o.targets ?? {};
   const info = o.castInfo;
   const plan = planFor(s, o, { seat: o.controller, face: o.ability ? o.ability.face : info?.face ?? 0, via: info?.via, modes: modesOf(o), kicked: info?.kicked, kicks: info?.kicks, offspring: info?.offspring, gift: info?.gift, x: xOf(o), targets: chosen });
-  const ctx: EvalCtx = { controller: o.controller, self: selfOf(o), vars: { ...(o.ability?.trigger?.vars ?? {}), ...chosen }, x: xOf(o) ?? 0, castWith: castWords(info) };
+  // engine 0.33.0 (107.3m): a trigger's X-dependent targets are rechecked with the X its source was cast with
+  const src = o.ability && xOf(o) === undefined ? triggerSourceCast(s, o) : undefined;
+  const ctx: EvalCtx = { controller: o.controller, self: selfOf(o), vars: { ...(o.ability?.trigger?.vars ?? {}), ...chosen }, x: xOf(o) ?? src?.x ?? 0, castWith: src ? [...new Set([...castWords(info), ...castWords(src)])] : castWords(info) };
   const vars: Record<string, Ref[]> = {};
   let had = false;
   let anyLegal = false;

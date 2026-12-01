@@ -1,0 +1,209 @@
+{
+  "card": "1903200d-0350-48a9-ac7c-b851f7df647f",
+  "name": "Earthquake Dragon",
+  "tests": [
+    {
+      "name": "Earthquake Dragon costs 10 less with Ancient Dragon (6) and Decadent Dragon (4): five Forests cast it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Earthquake Dragon"
+            ],
+            "battlefield": [
+              "Ancient Dragon",
+              "Decadent Dragon",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Earthquake Dragon"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Earthquake Dragon"
+          ]
+        },
+        {
+          "keywords": "Earthquake Dragon",
+          "has": [
+            "flying",
+            "trample"
+          ]
+        },
+        {
+          "chars": "Earthquake Dragon",
+          "power": 10,
+          "toughness": 10
+        }
+      ]
+    },
+    {
+      "name": "Earthquake Dragon with only Ancient Dragon (6 less, {8}{G}) and five Forests: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Earthquake Dragon"
+            ],
+            "battlefield": [
+              "Ancient Dragon",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Earthquake Dragon"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Earthquake Dragon"
+          ]
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Earthquake Dragon {2}{G}, sacrifice a land (Island): returns from the graveyard to hand",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Earthquake Dragon"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Earthquake Dragon",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Island"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Earthquake Dragon"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Island"
+          ],
+          "lacks": [
+            "Earthquake Dragon"
+          ]
+        },
+        {
+          "tapped": "Forest"
+        }
+      ]
+    },
+    {
+      "name": "Earthquake Dragon's return ability without {G}: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Earthquake Dragon"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Earthquake Dragon",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Island"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Earthquake Dragon"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        }
+      ]
+    }
+  ]
+}

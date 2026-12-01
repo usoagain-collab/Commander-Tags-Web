@@ -1,0 +1,95 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "96381388-1e82-411c-8290-1f3e909d3b5f",
+  "name": "Reins of Power",
+  "oracleHash": "6726f8cd1d335b9d",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "spell",
+          "targets": [
+            {
+              "id": "o",
+              "select": {
+                "kind": "player",
+                "player": "opponent"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "forEach": {
+                "select": {
+                  "type": "creature",
+                  "controller": "you"
+                },
+                "as": "m",
+                "do": [],
+                "collect": {
+                  "m": "mine"
+                }
+              }
+            },
+            {
+              "forEach": {
+                "select": {
+                  "type": "creature",
+                  "controller": "$o"
+                },
+                "as": "h",
+                "do": [],
+                "collect": {
+                  "h": "theirs"
+                }
+              }
+            },
+            {
+              "untap": {
+                "objects": {
+                  "union": [
+                    "$mine",
+                    "$theirs"
+                  ]
+                }
+              }
+            },
+            {
+              "gainControl": {
+                "objects": "$theirs",
+                "player": "you",
+                "duration": "endOfTurn"
+              }
+            },
+            {
+              "gainControl": {
+                "objects": "$mine",
+                "player": "$o",
+                "duration": "endOfTurn"
+              }
+            },
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": {
+                  "union": [
+                    "$mine",
+                    "$theirs"
+                  ]
+                },
+                "do": {
+                  "gainAbility": [
+                    {
+                      "keyword": "haste"
+                    }
+                  ]
+                },
+                "duration": "endOfTurn"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,162 @@
+{
+  "card": "4893a301-29a8-4a0e-845c-8ddb5cb8db25",
+  "name": "Darksteel Juggernaut",
+  "tests": [
+    {
+      "name": "Darksteel Juggernaut counts your artifacts (itself, Trinket, Ornithopter): 3/3; the opponent's Trinket doesn't count",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Darksteel Juggernaut",
+              "Trinket",
+              "Ornithopter",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Darksteel Juggernaut",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "keywords": "Darksteel Juggernaut",
+          "has": [
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Darksteel Juggernaut is indestructible: Murder doesn't destroy it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Darksteel Juggernaut"
+            ]
+          },
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Murder",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Darksteel Juggernaut"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Darksteel Juggernaut"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Murder"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Darksteel Juggernaut attacks each combat: declaring no attackers is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Darksteel Juggernaut",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {}
+          }
+        },
+        {
+          "attack": {
+            "Darksteel Juggernaut": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Darksteel Juggernaut with no other artifact is 1/1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Darksteel Juggernaut",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Darksteel Juggernaut",
+          "power": 1,
+          "toughness": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,310 @@
+{
+  "card": "31895957-5fa8-46dc-a76e-37bbdc6072ad",
+  "name": "Orthion, Hero of Lavabrink",
+  "tests": [
+    {
+      "name": "Orthion {1}{R}, {T}: a hasty token copy of Hill Giant (that arrived this turn) attacks, then is sacrificed at the next end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Orthion, Hero of Lavabrink",
+              {
+                "card": "Hill Giant",
+                "sick": true
+              },
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Orthion, Hero of Lavabrink",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Orthion, Hero of Lavabrink"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Hill Giant"
+              ],
+              "count": 5
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                37
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Orthion, Hero of Lavabrink"
+          ],
+          "count": 4
+        },
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Orthion can't be activated on the opponent's turn (sorcery speed)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Orthion, Hero of Lavabrink",
+              "Hill Giant",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "Orthion, Hero of Lavabrink",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 4
+        }
+      ]
+    },
+    {
+      "name": "Orthion {6}{R}{R}{R}, {T}: five hasty copies of Grizzly Bears, all sacrificed at the next end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Orthion, Hero of Lavabrink",
+              "Grizzly Bears",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Orthion, Hero of Lavabrink",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Grizzly Bears"
+              ],
+              "count": 16
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Orthion, Hero of Lavabrink"
+          ],
+          "count": 11
+        }
+      ]
+    },
+    {
+      "name": "Orthion's five-copy ability can't be paid with eight Mountains (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Orthion, Hero of Lavabrink",
+              "Grizzly Bears",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Orthion, Hero of Lavabrink",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Orthion, Hero of Lavabrink",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 10
+        }
+      ]
+    },
+    {
+      "name": "Orthion: a tapped Orthion can't activate",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Orthion, Hero of Lavabrink",
+                "tapped": true
+              },
+              "Hill Giant",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Orthion, Hero of Lavabrink",
+            "ability": 0
+          }
+        }
+      ]
+    }
+  ]
+}

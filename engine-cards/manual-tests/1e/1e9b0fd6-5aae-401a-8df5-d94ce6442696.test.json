@@ -1,0 +1,278 @@
+{
+  "card": "1e9b0fd6-5aae-401a-8df5-d94ce6442696",
+  "name": "Prosper, Tome-Bound",
+  "tests": [
+    {
+      "name": "Prosper: at your end step exile the top card; cast it from exile next turn and make a Treasure",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Prosper, Tome-Bound",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Grizzly Bears"
+              ]
+            },
+            {
+              "librarySize": 9
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Treasure"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "keywords": "Prosper, Tome-Bound",
+          "has": [
+            "deathtouch"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Prosper: playing an exiled land (Forest) counts as playing a card from exile: a Treasure",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Prosper, Tome-Bound"
+            ],
+            "library": [
+              "Forest",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "play": "Forest"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Treasure"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Prosper: a card cast from hand makes no Treasure",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Prosper, Tome-Bound",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Treasure"
+          ]
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    },
+    {
+      "name": "Prosper: the exiled card can't be played after the end of your next turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Prosper, Tome-Bound",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "refused": {
+            "cast": "Grizzly Bears"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "turn": {
+            "seat": 0,
+            "number": 5
+          }
+        }
+      ]
+    }
+  ]
+}

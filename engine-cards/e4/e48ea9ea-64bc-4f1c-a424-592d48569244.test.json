@@ -1,0 +1,113 @@
+{
+  "card": "e48ea9ea-64bc-4f1c-a424-592d48569244",
+  "name": "Blighted Agent",
+  "tests": [
+    {
+      "name": "Blighted Agent (infect) attacks unblocked: no life loss, a poison counter instead",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Blighted Agent"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Blighted Agent": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "event": "counters"
+        },
+        {
+          "keywords": "Blighted Agent",
+          "has": [
+            "infect"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Blighted Agent can't be blocked (the opponent's Tall Spider tries)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Blighted Agent"
+            ]
+          },
+          {
+            "battlefield": [
+              "Tall Spider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Blighted Agent": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Tall Spider",
+                "Blighted Agent@0"
+              ]
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Tall Spider"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "697ac261-263b-4879-bf45-6d10d23312ae",
+  "name": "Ao, the Dawn Sky",
+  "oracleHash": "79e7c62b129195cb",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "flying"
+        },
+        {
+          "kind": "keyword",
+          "keyword": "vigilance"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "dies",
+            "object": "self"
+          },
+          "modes": {
+            "count": 1,
+            "options": [
+              {
+                "text": "Look at the top seven cards of your library. Put any number of nonland permanent cards with total mana value 4 or less from among them onto the battlefield. Put the rest on the bottom of your library in a random order.",
+                "effect": [
+                  {
+                    "look": {
+                      "top": 7,
+                      "as": "seen"
+                    }
+                  },
+                  {
+                    "choose": {
+                      "from": "$seen",
+                      "select": {
+                        "kind": "card",
+                        "type": [
+                          "artifact",
+                          "creature",
+                          "enchantment",
+                          "planeswalker",
+                          "battle"
+                        ],
+                        "not": {
+                          "type": "land"
+                        }
+                      },
+                      "count": {
+                        "min": 0,
+                        "max": 7
+                      },
+                      "group": {
+                        "totalManaValue": 4
+                      },
+                      "prompt": "Put any number of nonland permanent cards with total mana value 4 or less onto the battlefield",
+                      "as": "put"
+                    }
+                  },
+                  {
+                    "move": {
+                      "objects": "$put",
+                      "to": "battlefield"
+                    }
+                  },
+                  {
+                    "putOnBottom": {
+                      "objects": {
+                        "select": {
+                          "is": "$seen",
+                          "zone": "library"
+                        }
+                      },
+                      "random": true
+                    }
+                  }
+                ]
+              },
+              {
+                "text": "Put two +1/+1 counters on each permanent you control that's a creature or Vehicle.",
+                "effect": [
+                  {
+                    "addCounters": {
+                      "kind": "+1/+1",
+                      "amount": 2,
+                      "on": {
+                        "select": {
+                          "controller": "you",
+                          "anyOf": [
+                            {
+                              "type": "creature"
+                            },
+                            {
+                              "subtype": "Vehicle"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

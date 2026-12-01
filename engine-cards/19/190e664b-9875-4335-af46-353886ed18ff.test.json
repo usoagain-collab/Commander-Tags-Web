@@ -1,0 +1,165 @@
+{
+  "card": "190e664b-9875-4335-af46-353886ed18ff",
+  "name": "Desert of the Glorified",
+  "tests": [
+    {
+      "name": "Desert of the Glorified enters tapped; next turn it taps for {B}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Desert of the Glorified"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Desert of the Glorified"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Desert of the Glorified"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Desert of the Glorified",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1,
+            "C": 0
+          }
+        },
+        {
+          "tapped": "Desert of the Glorified"
+        },
+        {
+          "chars": "Desert of the Glorified",
+          "subtypes": [
+            "Desert"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Desert of the Glorified cycling {1}{B}: discard it, draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Desert of the Glorified"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Desert of the Glorified",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Desert of the Glorified"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Swamp"
+        },
+        {
+          "tapped": "Island"
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Desert of the Glorified cycling can't be paid without {B} (two Islands): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Desert of the Glorified"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Desert of the Glorified",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Desert of the Glorified"
+          ]
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    }
+  ]
+}

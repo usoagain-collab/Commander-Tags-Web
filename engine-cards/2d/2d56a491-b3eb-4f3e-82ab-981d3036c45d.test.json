@@ -1,0 +1,180 @@
+{
+  "card": "2d56a491-b3eb-4f3e-82ab-981d3036c45d",
+  "name": "Krang, Utrom Warlord",
+  "tests": [
+    {
+      "name": "Krang has flying, trample, indestructible and haste, and gives them to your other artifact creatures only",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Krang, Utrom Warlord",
+              "Ornithopter",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ruby Golem"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "keywords": "Krang, Utrom Warlord",
+          "has": [
+            "flying",
+            "trample",
+            "indestructible",
+            "haste"
+          ]
+        },
+        {
+          "keywords": "Ornithopter",
+          "has": [
+            "flying",
+            "trample",
+            "indestructible",
+            "haste"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "flying",
+            "trample",
+            "indestructible",
+            "haste"
+          ]
+        },
+        {
+          "keywords": "Ruby Golem",
+          "lacks": [
+            "flying",
+            "trample",
+            "indestructible",
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Krang cast this turn attacks at once (haste), and so does a summoning-sick Ruby Golem",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Krang, Utrom Warlord"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              {
+                "card": "Ruby Golem",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Krang, Utrom Warlord"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Krang, Utrom Warlord",
+                "Ruby Golem"
+              ]
+            }
+          ]
+        },
+        {
+          "attack": {
+            "Krang, Utrom Warlord": "player:1",
+            "Ruby Golem": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            28
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Krang: Ornithopter is indestructible, so 3 damage from Lightning Bolt doesn't destroy it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Krang, Utrom Warlord",
+              "Ornithopter",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "damage": "Ornithopter",
+          "is": 3
+        }
+      ]
+    }
+  ]
+}

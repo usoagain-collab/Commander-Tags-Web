@@ -1,0 +1,173 @@
+{
+  "card": "1f266fa4-6667-49db-9d24-dfbabf1449ca",
+  "name": "Uchuulon",
+  "tests": [
+    {
+      "name": "Uchuulon's power counts your Crabs, Oozes and Horrors: itself and Acidic Slime = 2, not the opponent's Acidic Slime",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Uchuulon",
+              "Acidic Slime",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Acidic Slime"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Uchuulon",
+          "power": 2,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "Uchuulon alone is a 1/4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Uchuulon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Uchuulon",
+          "power": 1,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "Uchuulon at your end step: exiles the opponent's Grizzly Bears (not your Hill Giant) and makes a token copy; each is now 2/4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Uchuulon"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears@1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        },
+        {
+          "chars": "Uchuulon",
+          "power": 2,
+          "toughness": 4
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Uchuulon: up to one target, none chosen: no token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Uchuulon"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": []
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,214 @@
+{
+  "card": "d7d2f701-77df-4169-bf98-0d51d6886e9b",
+  "name": "Behold the Multiverse",
+  "tests": [
+    {
+      "name": "Behold the Multiverse: scry 2 (Hill Giant to the bottom), then draw Grizzly Bears and Forest",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Behold the Multiverse"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Hill Giant",
+              "Grizzly Bears",
+              "Forest",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Behold the Multiverse"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "arrange",
+              "purpose": "scry"
+            }
+          ]
+        },
+        {
+          "arrange": {
+            "top": [
+              "Grizzly Bears"
+            ],
+            "bottom": [
+              "Hill Giant"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Forest"
+          ],
+          "count": 2
+        },
+        {
+          "bottom": "Hill Giant"
+        },
+        {
+          "top": [
+            "Plains"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Behold the Multiverse"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Behold the Multiverse foretold for {2}, cast next turn for {1}{U} with two Islands",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Behold the Multiverse"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Forest",
+              "Hill Giant",
+              "Grizzly Bears",
+              "Plains",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "special": "foretell",
+          "card": "Behold the Multiverse"
+        },
+        {
+          "check": [
+            {
+              "faceDown": "Behold the Multiverse",
+              "is": true
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Behold the Multiverse",
+          "via": "foretell"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "arrange": {
+            "top": [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Hill Giant",
+            "Grizzly Bears"
+          ],
+          "count": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Behold the Multiverse"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Behold the Multiverse: {3}{U} can't be paid with three Islands (rolled back); a foretold card can't be cast the same turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Behold the Multiverse"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Behold the Multiverse"
+        },
+        {
+          "check": [
+            {
+              "event": "castRolledBack"
+            }
+          ]
+        },
+        {
+          "special": "foretell",
+          "card": "Behold the Multiverse"
+        },
+        {
+          "refused": {
+            "cast": "Behold the Multiverse",
+            "via": "foretell"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

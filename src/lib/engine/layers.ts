@@ -81,10 +81,13 @@ export function printedChars(o: GameObject): Characteristics {
   // 712.8e: a transformed permanent's mana value is its front face's.
   const costForValue = o.def.layout === "transform" ? o.def.faces[0].manaCost : f.manaCost;
   const abilities: AbilityInstance[] = printedAbilities(o).map(({ ability, face, index }) => ({ ability, def: o.def, face, index, key: `p:${face}:${index}`, printed: true }));
+  // 310.12b (engine 0.32.0): a Siege has the intrinsic "When the last defense counter is removed from this permanent,
+  // exile it, then you may cast it transformed without paying its mana cost."
+  if (f.subtypes.includes("Siege") && f.types.includes("Battle") && !o.status.faceDown) abilities.push({ ability: SIEGE_TRIGGER, def: siegeDef(o.def, f.name), face: 0, index: 0, key: "i:siege", printed: false });
   return {
     name: f.name,
     manaCost: f.manaCost,
-    manaValue: o.status.faceDown ? 0 : manaValue(costForValue),
+    manaValue: o.status.faceDown ? 0 : manaValue(costForValue) + stackX(o, costForValue),
     colors: f.colors,
     supertypes: f.supertypes,
     types: f.types,
@@ -96,6 +99,35 @@ export function printedChars(o: GameObject): Characteristics {
     keywords: keywordsIn(abilities),
     abilities,
   };
+}
+
+/** 202.3e (engine 0.34.0): on the stack, X in a spell's mana cost counts as the value chosen for it (each {X} once). */
+function stackX(o: GameObject, cost: string | null): number {
+  if (o.zone !== "stack" || !cost || !o.castInfo?.x) return 0;
+  const xs = (cost.match(/\{X\}/g) ?? []).length;
+  return xs * o.castInfo.x;
+}
+
+/** 310.12b (engine 0.32.0): the Siege's intrinsic triggered ability. */
+export const SIEGE_TRIGGER: Ability = {
+  kind: "triggered",
+  when: { event: "countersRemoved", object: "self", kind: "defense", last: true },
+  effect: [{ move: { object: "self", to: "exile", as: "__siege" } }, { castSpell: { objects: "$__siege", free: true, transformed: true, prompt: "Cast it transformed without paying its mana cost? (310.12b)" } }],
+};
+
+const siegeDefs = new WeakMap<CardDef, CardDef>();
+/** The intrinsic ability lives on its own small card definition (like a granted ability), named after the battle. */
+function siegeDef(of: CardDef, name: string): CardDef {
+  const hit = siegeDefs.get(of);
+  if (hit) return hit;
+  const def: CardDef = {
+    oracleId: `siege:${of.oracleId}`,
+    layout: "normal",
+    faces: [{ name, manaCost: null, typeLine: "", supertypes: [], types: [], subtypes: [], oracleText: "", power: null, toughness: null, loyalty: null, defense: null, colors: [] }],
+    script: { schema: LANGUAGE_VERSION, oracleId: `siege:${of.oracleId}`, name, faces: [{ abilities: [SIEGE_TRIGGER] }] },
+  };
+  siegeDefs.set(of, def);
+  return def;
 }
 
 const PT_COUNTER = /^([+-]\d+)\/([+-]\d+)$/;
@@ -141,7 +173,7 @@ export function hasLayerAbilities(def: CardDef): boolean {
   const hit = defHasLayerAbilities.get(def);
   if (hit !== undefined) return hit;
   const yes = (def.script?.faces ?? []).some((f) =>
-    f.abilities.some((a) => a.kind === "cda" || (a.kind === "keyword" && (a.keyword === "changeling" || a.keyword === "reconfigure" || a.keyword === "impending")) || (a.kind === "static" && Array.isArray(a.effects) && (a.effects as JsonObject[]).some((e) => !!e && typeof e === "object" && "continuous" in e))),
+    f.abilities.some((a) => a.kind === "cda" || (a.kind === "keyword" && (a.keyword === "changeling" || a.keyword === "reconfigure" || a.keyword === "impending" || a.keyword === "bestow")) || (a.kind === "static" && Array.isArray(a.effects) && (a.effects as JsonObject[]).some((e) => !!e && typeof e === "object" && "continuous" in e))),
   );
   defHasLayerAbilities.set(def, yes);
   return yes;
@@ -235,6 +267,12 @@ type Part = {
 type Plan = { exists: boolean; ids: ObjectId[]; args: Json };
 
 const IMPENDING: Json = { exists: { is: "self", with: { counter: "time" } } };
+/** 702.103 (engine 0.30.0): a bestowed Aura spell, or a permanent with bestow that is attached to something. */
+export function isBestowed(o: GameObject): boolean {
+  if (o.zone === "stack") return o.castInfo?.via === "bestow" && !o.castInfo.bestowFailed;
+  return o.zone === "battlefield" && o.attachedTo !== null;
+}
+
 const RECONFIGURED: Json = { exists: { is: { attachedTo: "self" }, type: "creature" } };
 
 /** Every effect part that could apply, as of the table so far: static abilities and CDAs, then resolved effects. */
@@ -259,6 +297,13 @@ function gather(s: GameState, table: Table, domain: ObjectId[]): Part[] {
       } else if (a.kind === "keyword" && a.keyword === "reconfigure" && staticsWork) {
         // 702.151b (engine 0.18.0): attached to a creature, an Equipment with reconfigure stops being a creature
         out.push({ effectKey: `s${id}|${inst.key}`, order: order++, layer: "4", op: "removeTypes", arg: ["creature"], affects: "self", ctx, timestamp: o.timestamp, cda: false, source: id, abilityKey: inst.key, cond: RECONFIGURED, name: c.name });
+      } else if (a.kind === "keyword" && a.keyword === "bestow" && isBestowed(o)) {
+        // 702.103b, 702.103d (engine 0.30.0): a bestowed spell, or the permanent while it is attached, is an Aura
+        // enchantment with enchant creature and not a creature (it loses its creature types too, 205.1b)
+        const base = { effectKey: `s${id}|${inst.key}`, affects: "self" as Json, ctx, timestamp: o.timestamp, cda: false, source: id, abilityKey: inst.key, name: c.name };
+        out.push({ ...base, order: order++, layer: "4", op: "removeTypes", arg: ["creature"] });
+        out.push({ ...base, order: order++, layer: "4", op: "addSubtypes", arg: ["Aura"] });
+        out.push({ ...base, order: order++, layer: "6", op: "gainAbility", arg: [{ keyword: "enchant", select: { type: "creature" } }] });
       } else if (a.kind === "keyword" && a.keyword === "impending" && staticsWork && o.castInfo?.via === "impending") {
         // 702.176a (engine 0.25.0): "As long as this permanent's impending cost was paid and it has a time counter on it, it's not a creature"
         out.push({ effectKey: `s${id}|${inst.key}`, order: order++, layer: "4", op: "removeTypes", arg: ["creature"], affects: "self", ctx, timestamp: o.timestamp, cda: false, source: id, abilityKey: inst.key, cond: IMPENDING, name: c.name });
@@ -781,6 +826,9 @@ export function ruleChanges(s: GameState, readChars: (id: ObjectId) => Character
       for (const e of inst.ability.effects as JsonObject[]) if (e && typeof e === "object" && e.ruleEffect) out.push({ rule: e.ruleEffect as JsonObject, controller: c.controller, source: id });
     }
   }
-  for (const e of s.effects) for (const p of e.parts) if (p.layer === "rule") out.push({ rule: p.arg as JsonObject, controller: e.controller, source: e.source, effect: e });
+  for (const e of s.effects) {
+    if (e.whileExists !== undefined && !pmapGet(s.objects, e.whileExists)) continue; // 611.2b (engine 0.34.0): rule effects end with their source too
+    for (const p of e.parts) if (p.layer === "rule") out.push({ rule: p.arg as JsonObject, controller: e.controller, source: e.source, effect: e });
+  }
   return out;
 }

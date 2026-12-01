@@ -1,0 +1,227 @@
+{
+  "card": "ebf7ce9b-9e5e-4557-9e28-76556997f0ee",
+  "name": "Chulane, Teller of Tales",
+  "tests": [
+    {
+      "name": "Chulane: casting Grizzly Bears draws the Forest on top, then puts it onto the battlefield from hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Chulane, Teller of Tales",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Forest"
+          ],
+          "count": 5
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Chulane: a noncreature spell (Quick Thought) doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Chulane, Teller of Tales",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "Chulane: {3}, {T} returns your Grizzly Bears to hand (seat 1's Hill Giant isn't a choice); Chulane has vigilance",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chulane, Teller of Tales",
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Chulane, Teller of Tales",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Chulane, Teller of Tales"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "keywords": "Chulane, Teller of Tales",
+          "has": [
+            "vigilance"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chulane: a tapped Chulane can't use its {3}, {T} ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Chulane, Teller of Tales",
+                "tapped": true
+              },
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Chulane, Teller of Tales",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

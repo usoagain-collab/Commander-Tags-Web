@@ -1,0 +1,195 @@
+{
+  "card": "4245ee98-2d4c-49d1-8d07-80760cae2bf9",
+  "name": "Devastation Tide",
+  "tests": [
+    {
+      "name": "Devastation Tide returns every nonland permanent to its owner's hand; lands stay",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Devastation Tide"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears",
+              "Trinket"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Charm Bauble",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Devastation Tide"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Trinket"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Hill Giant",
+            "Charm Bauble"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Devastation Tide: a token returned to hand ceases to exist",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Devastation Tide"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Treasure",
+                "token": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Devastation Tide"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Devastation Tide miracle: drawn first in your turn, cast for {1}{U} with two Islands",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Devastation Tide",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "yesNo"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "draw"
+              }
+            }
+          ]
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Devastation Tide"
+          ]
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    }
+  ]
+}

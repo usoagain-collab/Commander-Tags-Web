@@ -1,0 +1,188 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "3a310554-3f69-4158-bb94-9d6965c7125a",
+  "name": "Minsc & Boo, Timeless Heroes",
+  "oracleHash": "e3601bdf06002d0d",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "anyOf",
+            "of": [
+              {
+                "event": "enters",
+                "object": "self"
+              },
+              {
+                "event": "beginStep",
+                "step": "upkeep",
+                "turnOf": "you"
+              }
+            ]
+          },
+          "optional": true,
+          "effect": [
+            {
+              "createToken": "boo"
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": 1,
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "anyOf": [
+                  {
+                    "type": "creature",
+                    "with": {
+                      "keyword": "trample"
+                    }
+                  },
+                  {
+                    "type": "creature",
+                    "with": {
+                      "keyword": "haste"
+                    }
+                  }
+                ]
+              },
+              "count": {
+                "min": 0,
+                "max": 1
+              }
+            }
+          ],
+          "effect": [
+            {
+              "addCounters": {
+                "kind": "+1/+1",
+                "amount": 3,
+                "on": "$t"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": -2,
+          "effect": [
+            {
+              "choose": {
+                "select": {
+                  "type": "creature",
+                  "controller": "you"
+                },
+                "count": 1,
+                "prompt": "Choose a creature to sacrifice",
+                "as": "c"
+              }
+            },
+            {
+              "let": {
+                "X": {
+                  "power": "$c"
+                },
+                "H": {
+                  "count": {
+                    "is": "$c",
+                    "subtype": "Hamster"
+                  }
+                }
+              }
+            },
+            {
+              "sacrifice": {
+                "objects": "$c",
+                "as": "sac"
+              }
+            },
+            {
+              "reflexive": {
+                "if": "$sac",
+                "targets": [
+                  {
+                    "id": "t",
+                    "select": {
+                      "anyOf": [
+                        {
+                          "type": [
+                            "creature",
+                            "planeswalker",
+                            "battle"
+                          ]
+                        },
+                        {
+                          "kind": "player"
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "effect": [
+                  {
+                    "dealDamage": {
+                      "amount": "$X",
+                      "to": "$t"
+                    }
+                  },
+                  {
+                    "if": {
+                      "compare": [
+                        "$H",
+                        ">",
+                        0
+                      ]
+                    },
+                    "then": [
+                      {
+                        "draw": "$X"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "id": "boo",
+      "name": "Boo",
+      "types": [
+        "creature"
+      ],
+      "subtypes": [
+        "Hamster"
+      ],
+      "supertypes": [
+        "legendary"
+      ],
+      "colors": [
+        "red"
+      ],
+      "pt": [
+        1,
+        1
+      ],
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "trample"
+        },
+        {
+          "kind": "keyword",
+          "keyword": "haste"
+        }
+      ]
+    }
+  ],
+  "notes": "\"Minsc & Boo, Timeless Heroes can be your commander\" is a deck-building rule (903.3d); nothing happens in a game, so there is no ability for it. The -2's creature is chosen, its power and types are read, then it is sacrificed (X is its power as it last existed)."
+}

@@ -1,0 +1,113 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "f74c4d96-bc4a-4d32-9519-a753d192144e",
+  "name": "Search for Azcanta // Azcanta, the Sunken Ruin",
+  "oracleHash": "b747f99be08ea53a",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "upkeep",
+            "turnOf": "you"
+          },
+          "effect": [
+            {
+              "surveil": 1
+            },
+            {
+              "if": {
+                "compare": [
+                  {
+                    "graveyardSize": "you"
+                  },
+                  ">=",
+                  7
+                ]
+              },
+              "then": [
+                {
+                  "may": {
+                    "prompt": "Transform Search for Azcanta?",
+                    "do": [
+                      {
+                        "transform": "self"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "abilities": [
+        {
+          "kind": "mana",
+          "cost": "tap",
+          "add": "{U}"
+        },
+        {
+          "kind": "activated",
+          "cost": [
+            "{2}{U}",
+            "tap"
+          ],
+          "effect": [
+            {
+              "look": {
+                "top": 4,
+                "as": "seen"
+              }
+            },
+            {
+              "choose": {
+                "from": "$seen",
+                "select": {
+                  "not": {
+                    "type": [
+                      "creature",
+                      "land"
+                    ]
+                  }
+                },
+                "count": {
+                  "min": 0,
+                  "max": 1
+                },
+                "prompt": "You may reveal a noncreature, nonland card and put it into your hand",
+                "as": "kept"
+              }
+            },
+            {
+              "reveal": {
+                "objects": "$kept"
+              }
+            },
+            {
+              "move": {
+                "objects": "$kept",
+                "to": "hand"
+              }
+            },
+            {
+              "putOnBottom": {
+                "objects": {
+                  "minus": [
+                    "$seen",
+                    "$kept"
+                  ]
+                },
+                "order": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

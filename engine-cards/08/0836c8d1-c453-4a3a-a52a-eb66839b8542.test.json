@@ -1,0 +1,367 @@
+{
+  "card": "0836c8d1-c453-4a3a-a52a-eb66839b8542",
+  "name": "Tifa, Martial Artist",
+  "tests": [
+    {
+      "name": "Tifa melee: attacking one opponent she gets +1/+1 (5/5) and deals 5; under power 7 so no untap, still tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tifa, Martial Artist"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Tifa, Martial Artist": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Tifa, Martial Artist",
+              "power": 5,
+              "toughness": 5
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        },
+        {
+          "tapped": "Tifa, Martial Artist"
+        },
+        {
+          "turn": {
+            "seat": 0,
+            "number": 1,
+            "step": "main2"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tifa: Big Colossus (power 7) deals combat damage, so Tifa's trigger untaps all your creatures (Tifa too) but not the opponent's, and an additional combat phase follows",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Tifa, Martial Artist",
+                "tapped": true
+              },
+              "Big Colossus"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Big Colossus": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "tapped": "Big Colossus"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Big Colossus",
+              "is": false
+            },
+            {
+              "tapped": "Tifa, Martial Artist",
+              "is": false
+            },
+            {
+              "tapped": "Grizzly Bears",
+              "is": true
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "turn": {
+            "seat": 0,
+            "number": 1,
+            "step": "declareAttackers"
+          }
+        },
+        {
+          "life": [
+            40,
+            33
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tifa: in the additional combat (not the first combat phase) a power-7 hit untaps again but adds no third combat",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tifa, Martial Artist",
+              "Big Colossus"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Big Colossus": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "number": 1,
+                "step": "declareAttackers"
+              }
+            }
+          ]
+        },
+        {
+          "attack": {
+            "Big Colossus": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Big Colossus",
+              "is": false
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "turn": {
+            "seat": 0,
+            "number": 3,
+            "step": "declareAttackers"
+          }
+        },
+        {
+          "life": [
+            40,
+            26
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tifa with two +1/+1 counters (6/6) attacks: melee makes her 7/7, so her own hit untaps her and adds a combat",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Tifa, Martial Artist",
+                "counters": {
+                  "+1/+1": 2
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Tifa, Martial Artist": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Tifa, Martial Artist",
+              "power": 7,
+              "toughness": 7
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Tifa, Martial Artist",
+              "is": false
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "turn": {
+            "seat": 0,
+            "number": 1,
+            "step": "declareAttackers"
+          }
+        },
+        {
+          "life": [
+            40,
+            33
+          ]
+        }
+      ]
+    }
+  ]
+}

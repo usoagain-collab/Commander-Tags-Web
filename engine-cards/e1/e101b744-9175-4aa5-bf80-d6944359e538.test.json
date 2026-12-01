@@ -1,0 +1,205 @@
+{
+  "card": "e101b744-9175-4aa5-bf80-d6944359e538",
+  "name": "Airbending Lesson",
+  "tests": [
+    {
+      "name": "Airbending Lesson: airbend the opponent's Hill Giant (exiled; lands can't be targeted), then draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Airbending Lesson"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Airbending Lesson"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Forest",
+                "Plains"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "lacks": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Airbending Lesson"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Airbending Lesson: the airbent Hill Giant's owner casts it from exile for {2} on their turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Airbending Lesson"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Airbending Lesson"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Hill Giant",
+          "seat": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "tapped": "Island@1"
+        }
+      ]
+    },
+    {
+      "name": "Airbending Lesson: one land isn't enough to cast the airbent Hill Giant for {2}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Airbending Lesson"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Airbending Lesson"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Hill Giant",
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

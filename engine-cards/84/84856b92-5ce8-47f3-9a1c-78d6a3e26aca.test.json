@@ -1,0 +1,270 @@
+{
+  "card": "84856b92-5ce8-47f3-9a1c-78d6a3e26aca",
+  "name": "Eden, Seat of the Sanctum",
+  "tests": [
+    {
+      "name": "Eden taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Eden, Seat of the Sanctum"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Eden, Seat of the Sanctum"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Eden, Seat of the Sanctum"
+        }
+      ]
+    },
+    {
+      "name": "Eden {5},{T}: mills Grizzly Bears and Lightning Bolt; sacrificing Eden returns Grizzly Bears (not the instant, not Eden itself)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Eden, Seat of the Sanctum",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Lightning Bolt",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "activate": "Eden, Seat of the Sanctum",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "tapped": "Eden, Seat of the Sanctum"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Grizzly Bears",
+                "Lightning Bolt"
+              ]
+            },
+            {
+              "decision": "yesNo"
+            }
+          ]
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Lightning Bolt",
+                "Eden, Seat of the Sanctum"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Eden, Seat of the Sanctum",
+            "Lightning Bolt"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Eden: declining the sacrifice keeps Eden (tapped) and returns nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Eden, Seat of the Sanctum",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "activate": "Eden, Seat of the Sanctum",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Eden, Seat of the Sanctum"
+          ]
+        },
+        {
+          "tapped": "Eden, Seat of the Sanctum"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ],
+          "count": 2
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Eden tapped: its {5},{T} ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Eden, Seat of the Sanctum",
+                "tapped": true
+              },
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Eden, Seat of the Sanctum",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 10
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

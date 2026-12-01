@@ -1,0 +1,286 @@
+{
+  "card": "68cc5065-0514-4adf-885f-da554e1db00a",
+  "name": "Abyssal Harvester",
+  "tests": [
+    {
+      "name": "Abyssal Harvester exiles seat 1's Grizzly Bears (Bolted this turn) and makes a token copy that is also a Nightmare",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Abyssal Harvester",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Abyssal Harvester",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears@0",
+          "controller": 0,
+          "power": 2,
+          "toughness": 2,
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Bear",
+            "Nightmare"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Abyssal Harvester"
+        }
+      ]
+    },
+    {
+      "name": "Abyssal Harvester then exiles your other Nightmare tokens only: not your nontoken Dread Presence, not seat 1's Nightmare token, not the new copy",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Abyssal Harvester",
+              "Mountain",
+              {
+                "card": "Doom Whisperer",
+                "token": true
+              },
+              "Dread Presence"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Doom Whisperer",
+                "token": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Abyssal Harvester",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Dread Presence",
+            "Abyssal Harvester"
+          ],
+          "lacks": [
+            "Doom Whisperer"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Doom Whisperer"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Abyssal Harvester: a creature card put into the graveyard on an earlier turn isn't a legal target (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Abyssal Harvester"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "check": [
+            {
+              "decision": "priority",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "activate": "Abyssal Harvester",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Abyssal Harvester",
+          "is": false
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Abyssal Harvester's {T} ability is refused while it is tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              {
+                "card": "Abyssal Harvester",
+                "tapped": true
+              },
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "activate": "Abyssal Harvester",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

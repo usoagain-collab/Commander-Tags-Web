@@ -1,0 +1,178 @@
+{
+  "card": "babeeaf6-0fe4-491f-bbf5-63a0568b3d6e",
+  "name": "Honor-Worn Shaku",
+  "tests": [
+    {
+      "name": "Honor-Worn Shaku: tap for {C}, tap Lone Legend to untap it, tap for {C} again",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Honor-Worn Shaku",
+              "Lone Legend"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Honor-Worn Shaku"
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "C": 1
+              }
+            }
+          ]
+        },
+        {
+          "activate": "Honor-Worn Shaku",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Lone Legend"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Honor-Worn Shaku",
+              "is": false
+            }
+          ]
+        },
+        {
+          "mana": "Honor-Worn Shaku"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 2
+          }
+        },
+        {
+          "tapped": "Lone Legend"
+        },
+        {
+          "tapped": "Honor-Worn Shaku"
+        }
+      ]
+    },
+    {
+      "name": "Honor-Worn Shaku: a nonlegendary Grizzly Bears can't pay the untap cost: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Honor-Worn Shaku",
+                "tapped": true
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Honor-Worn Shaku",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Honor-Worn Shaku"
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Honor-Worn Shaku: a summoning-sick legendary creature (Ancient Dragon) can still be tapped for the cost (no {T} symbol)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Honor-Worn Shaku",
+                "tapped": true
+              },
+              {
+                "card": "Ancient Dragon",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Honor-Worn Shaku",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Honor-Worn Shaku",
+          "is": false
+        },
+        {
+          "tapped": "Ancient Dragon"
+        }
+      ]
+    },
+    {
+      "name": "Honor-Worn Shaku: tapped, its mana ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Honor-Worn Shaku",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Honor-Worn Shaku"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 0
+          }
+        }
+      ]
+    }
+  ]
+}

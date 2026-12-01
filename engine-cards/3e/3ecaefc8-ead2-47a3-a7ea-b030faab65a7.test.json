@@ -1,0 +1,164 @@
+{
+  "card": "3ecaefc8-ead2-47a3-a7ea-b030faab65a7",
+  "name": "Quirion Ranger",
+  "tests": [
+    {
+      "name": "Quirion Ranger: return a Forest to hand, untap your tapped Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Quirion Ranger",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              },
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Quirion Ranger",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Forest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Quirion Ranger: only once each turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Quirion Ranger",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              },
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              },
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Quirion Ranger",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "activate": "Quirion Ranger",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Quirion Ranger: without a Forest (only Island) the cost can't be paid",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Quirion Ranger",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Quirion Ranger",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Island"
+          ]
+        }
+      ]
+    }
+  ]
+}

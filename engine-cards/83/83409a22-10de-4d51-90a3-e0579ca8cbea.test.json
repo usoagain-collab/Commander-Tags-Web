@@ -1,0 +1,156 @@
+{
+  "card": "83409a22-10de-4d51-90a3-e0579ca8cbea",
+  "name": "Insight Engine",
+  "tests": [
+    {
+      "name": "Insight Engine: first activation, one charge counter, draw one",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Insight Engine",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Insight Engine",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Insight Engine",
+          "kind": "charge",
+          "is": 1
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        },
+        {
+          "tapped": "Insight Engine"
+        }
+      ]
+    },
+    {
+      "name": "Insight Engine with 2 charge counters: the third makes it draw three",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Insight Engine",
+                "counters": {
+                  "charge": 2
+                }
+              },
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Insight Engine",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Insight Engine",
+          "kind": "charge",
+          "is": 3
+        },
+        {
+          "handSize": 3
+        },
+        {
+          "librarySize": 7
+        }
+      ]
+    },
+    {
+      "name": "Insight Engine: tapped, it can't activate",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Insight Engine",
+                "tapped": true
+              },
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Insight Engine",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Insight Engine: {2} can't be paid with one Island (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Insight Engine",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Insight Engine",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Insight Engine",
+          "is": false
+        },
+        {
+          "counters": "Insight Engine",
+          "kind": "charge",
+          "is": 0
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,181 @@
+{
+  "card": "dd8b6067-a97f-402f-bba1-70ebc6ee1599",
+  "name": "Midnight Banshee",
+  "tests": [
+    {
+      "name": "Midnight Banshee upkeep: a -1/-1 counter on each nonblack creature (both sides), not on black ones",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Midnight Banshee",
+              "Grizzly Bears",
+              "Zombie Thrall",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "-1/-1",
+          "is": 1
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 1,
+          "toughness": 1
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "-1/-1",
+          "is": 1
+        },
+        {
+          "counters": "Zombie Thrall",
+          "kind": "-1/-1",
+          "is": 0
+        },
+        {
+          "counters": "Midnight Banshee",
+          "kind": "-1/-1",
+          "is": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Savannah Lions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Midnight Banshee's wither: blocked by Big Colossus, it deals damage as five -1/-1 counters",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Midnight Banshee"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Midnight Banshee": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Big Colossus",
+              "Midnight Banshee@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Big Colossus",
+          "kind": "-1/-1",
+          "is": 5
+        },
+        {
+          "damage": "Big Colossus",
+          "is": 0
+        },
+        {
+          "chars": "Big Colossus",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Midnight Banshee"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Midnight Banshee has wither",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Midnight Banshee"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Midnight Banshee",
+          "has": [
+            "wither"
+          ]
+        },
+        {
+          "chars": "Midnight Banshee",
+          "power": 5,
+          "toughness": 5
+        }
+      ]
+    }
+  ]
+}

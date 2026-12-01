@@ -1,0 +1,256 @@
+{
+  "card": "72dfd729-ebba-4bb1-83eb-54c2051fea3b",
+  "name": "Infiltration Lens",
+  "tests": [
+    {
+      "name": "Infiltration Lens: equipped Grizzly Bears blocked by Hill Giant, you may draw two (yes)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Infiltration Lens",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        }
+      ]
+    },
+    {
+      "name": "Infiltration Lens triggers once per blocker: two blockers, draw four",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Infiltration Lens",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Hill Giant",
+              "Grizzly Bears"
+            ],
+            [
+              "Savannah Lions",
+              "Grizzly Bears"
+            ]
+          ]
+        },
+        {
+          "default": true
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 4
+        }
+      ]
+    },
+    {
+      "name": "Infiltration Lens: declining draws nothing; unblocked draws nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Infiltration Lens",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1",
+            "Savannah Lions": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Infiltration Lens equip {1}: rolled back with no land",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Infiltration Lens",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Infiltration Lens",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Infiltration Lens",
+          "to": null
+        }
+      ]
+    }
+  ]
+}

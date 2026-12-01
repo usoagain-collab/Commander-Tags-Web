@@ -1,0 +1,238 @@
+{
+  "card": "a7c69802-99c4-4778-934e-cc09ba58c267",
+  "name": "Basking Broodscale",
+  "tests": [
+    {
+      "name": "Basking Broodscale has devoid: it is colorless",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Basking Broodscale"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Basking Broodscale",
+          "colors": [],
+          "power": 2,
+          "toughness": 2,
+          "subtypes": [
+            "Eldrazi",
+            "Lizard"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Basking Broodscale adapt 1: a +1/+1 counter, then its trigger makes a 0/1 Eldrazi Spawn that sacrifices for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Basking Broodscale",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Basking Broodscale",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Basking Broodscale",
+              "kind": "+1/+1",
+              "is": 1
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Eldrazi Spawn",
+              "power": 0,
+              "toughness": 1,
+              "colors": [],
+              "types": [
+                "Creature"
+              ]
+            }
+          ]
+        },
+        {
+          "mana": "Eldrazi Spawn",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Eldrazi Spawn"
+          ]
+        },
+        {
+          "chars": "Basking Broodscale",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Basking Broodscale: the Eldrazi Spawn is optional (no)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Basking Broodscale",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Basking Broodscale",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Eldrazi Spawn"
+          ]
+        },
+        {
+          "counters": "Basking Broodscale",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Basking Broodscale adapt with a +1/+1 counter already on it adds nothing, so no Spawn trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Basking Broodscale",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Basking Broodscale",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Basking Broodscale",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Eldrazi Spawn"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Basking Broodscale adapt can't be paid without {G} (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Basking Broodscale",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Basking Broodscale",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "counters": "Basking Broodscale",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

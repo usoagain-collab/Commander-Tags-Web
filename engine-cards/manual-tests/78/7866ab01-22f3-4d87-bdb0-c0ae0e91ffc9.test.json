@@ -1,0 +1,208 @@
+{
+  "card": "7866ab01-22f3-4d87-bdb0-c0ae0e91ffc9",
+  "name": "Soulless Jailer",
+  "tests": [
+    {
+      "name": "Soulless Jailer: Reanimate can't put Hill Giant onto the battlefield from the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reanimate"
+            ],
+            "battlefield": [
+              "Soulless Jailer",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Reanimate"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Reanimate"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Soulless Jailer: Faithless Looting can't be cast with flashback from the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Soulless Jailer",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Faithless Looting"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "cast": "Faithless Looting",
+            "via": "flashback"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Faithless Looting"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Soulless Jailer doesn't stop a card going from graveyard to hand (Eternal Witness returns Grizzly Bears)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Eternal Witness"
+            ],
+            "battlefield": [
+              "Soulless Jailer",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Eternal Witness"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Eternal Witness"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Soulless Jailer: Faithless Looting from hand still works (only graveyard and exile casting is stopped)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Faithless Looting",
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Soulless Jailer",
+              "Mountain"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Faithless Looting"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Hill Giant",
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Faithless Looting",
+            "Hill Giant",
+            "Forest"
+          ]
+        }
+      ]
+    }
+  ]
+}

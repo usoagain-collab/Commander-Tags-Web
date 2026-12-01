@@ -1,0 +1,184 @@
+{
+  "card": "ef4c478c-7019-4ec0-8edf-2a3078a8e97a",
+  "name": "Drag to the Roots",
+  "tests": [
+    {
+      "name": "Drag to the Roots destroys Hill Giant; Forest (a land) isn't a target",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Drag to the Roots"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Forest",
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Drag to the Roots"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Trinket"
+              ],
+              "notChoices": [
+                "Forest@1"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Forest",
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Drag to the Roots with delirium (artifact, creature, land, instant in the graveyard) costs {B}{G}: destroys Trinket with two lands",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Drag to the Roots"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Forest"
+            ],
+            "graveyard": [
+              "Ornithopter",
+              "Island",
+              "Quick Thought"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Drag to the Roots"
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Drag to the Roots"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Drag to the Roots with only three card types in the graveyard costs full: two lands aren't enough (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Drag to the Roots"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Forest"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Island",
+              "Quick Thought"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Drag to the Roots"
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Drag to the Roots"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    }
+  ]
+}

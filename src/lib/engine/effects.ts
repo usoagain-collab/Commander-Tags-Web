@@ -19,6 +19,8 @@ export function addEffect(s: GameState, ev: GameEvent[], e: NewEffect): GameStat
 
 export function durationOf(d: Json | undefined): ContinuousEffect["until"] {
   if (d === "endOfTurn" || d === "thisTurn") return "endOfTurn";
+  // 511.3 (engine 0.33.0): "until end of combat" ends as the end of combat step ends
+  if (d === "endOfCombat" || d === "untilEndOfCombat") return "endOfCombat";
   if (d === "untilYourNextTurn" || d === "yourNextTurn") return "yourNextTurn";
   if (d === "untilEndOfYourNextTurn" || d === "endOfYourNextTurn") return "endOfYourNextTurn";
   // 502.3 (engine 0.17.0): "it doesn't untap during its controller's next untap step"
@@ -83,7 +85,8 @@ function fixChosenColors(ctx: EvalCtx, arg: Json): Json {
 
 /** 611.2b: "for as long as": `whileSource` (the source stays where it is) or `{ untilLeaves: $x }`. */
 function whileExistsOf(s: GameState, ctx: EvalCtx, d: Json | undefined): ObjectId | undefined {
-  if (d === "whileSource") return ctx.self;
+  if (d === "whileSource" || d === "whileYouControl") return ctx.self;
+  if (d && typeof d === "object" && !Array.isArray(d) && "whileYouControl" in d) return objIds(refsOf(s, ctx, d.whileYouControl))[0] ?? -1;
   if (d && typeof d === "object" && !Array.isArray(d) && "untilLeaves" in d) return objIds(refsOf(s, ctx, d.untilLeaves))[0] ?? -1;
   return undefined;
 }
@@ -96,7 +99,8 @@ function whileExistsOf(s: GameState, ctx: EvalCtx, d: Json | undefined): ObjectI
 export function continuousFrom(s: GameState, ctx: EvalCtx, step: JsonObject, name: string): NewEffect {
   const parts = frozenParts(s, ctx, step);
   const whileExists = whileExistsOf(s, ctx, step.duration);
-  const base: NewEffect = { controller: ctx.controller, source: ctx.self, sourceCard: sourceCardOf(s, ctx.self), name, parts, vars: { ...ctx.vars }, until: durationOf(step.duration), ...(whileExists !== undefined ? { whileExists } : {}) };
+  const whileControl = step.duration === "whileYouControl" || (!!step.duration && typeof step.duration === "object" && !Array.isArray(step.duration) && "whileYouControl" in step.duration);
+  const base: NewEffect = { controller: ctx.controller, source: ctx.self, sourceCard: sourceCardOf(s, ctx.self), name, parts, vars: { ...ctx.vars }, until: durationOf(step.duration), ...(whileExists !== undefined ? { whileExists } : {}), ...(whileControl ? { whileControl: true as const } : {}) };
   if (step.player !== undefined) return { ...base, players: seatsOf(s, ctx, step.player) };
   if (step.lockSet === false) return { ...base, affects: step.affects };
   return { ...base, objects: affectedNow(s, ctx, step.affects) };
@@ -110,6 +114,14 @@ function endWhere(s: GameState, ev: GameEvent[], ends: (e: ContinuousEffect) => 
   if (!s.effects.some(ends)) return s;
   for (const e of s.effects) if (ends(e)) ev.push({ type: "effectEnded", effect: e.id });
   return { ...s, effects: s.effects.filter((e) => !ends(e)) };
+}
+
+/**
+ * 611.2b (engine 0.34.0): "for as long as you control [it]" effects end once their controller no longer controls that
+ * permanent (or it has left the battlefield). Checked as state settles, like state-based actions.
+ */
+export function controlEffects(s: GameState, ev: GameEvent[], controllerOf: (id: ObjectId) => Seat | null): GameState {
+  return endWhere(s, ev, (e) => !!e.whileControl && e.whileExists !== undefined && controllerOf(e.whileExists) !== e.controller);
 }
 
 /** 514.2: "until end of turn" and "this turn" effects end in the cleanup step. */
@@ -128,6 +140,7 @@ export function untapStepEffects(s: GameState, ev: GameEvent[], seat: Seat, cont
 }
 
 /** engine 0.20.0: "until your next end step" effects end as that player's end step begins (one made during it lasts to the next). */
+export const endCombatEffects = (s: GameState, ev: GameEvent[]) => endWhere(s, ev, (e) => e.until === "endOfCombat");
 export const endStepEffects = (s: GameState, ev: GameEvent[], seat: Seat) => endWhere(s, ev, (e) => e.until === "yourNextEndStep" && e.controller === seat);
 
 /** "Until your next turn" effects end as that player's next turn begins. */

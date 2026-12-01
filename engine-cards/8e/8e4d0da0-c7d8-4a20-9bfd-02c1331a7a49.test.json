@@ -1,0 +1,379 @@
+{
+  "card": "8e4d0da0-c7d8-4a20-9bfd-02c1331a7a49",
+  "name": "Primal Amulet // Primal Wellspring",
+  "tests": [
+    {
+      "name": "Primal Amulet: Night's Whisper ({1}{B}) costs {1} less, cast with one Swamp; a charge counter goes on the Amulet",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Night's Whisper"
+            ],
+            "battlefield": [
+              "Primal Amulet",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Night's Whisper"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Primal Amulet",
+              "kind": "charge",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        },
+        {
+          "life": [
+            38,
+            40
+          ]
+        },
+        {
+          "counters": "Primal Amulet",
+          "kind": "charge",
+          "is": 1
+        },
+        {
+          "face": "Primal Amulet",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Primal Amulet doesn't reduce creature spells: Grizzly Bears with one Forest is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Primal Amulet",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "counters": "Primal Amulet",
+          "kind": "charge",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Primal Amulet with 2 charge counters: a third doesn't offer to transform",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              {
+                "card": "Primal Amulet",
+                "counters": {
+                  "charge": 2
+                }
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Primal Amulet",
+          "kind": "charge",
+          "is": 3
+        },
+        {
+          "decision": "priority"
+        },
+        {
+          "stack": 1
+        },
+        {
+          "face": "Primal Amulet",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Primal Amulet's fourth charge counter: remove them and transform into Primal Wellspring (a land)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              {
+                "card": "Primal Amulet",
+                "counters": {
+                  "charge": 3
+                }
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo"
+            }
+          ]
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "face": "Primal Amulet",
+          "is": 1
+        },
+        {
+          "chars": "Primal Amulet",
+          "name": "Primal Wellspring",
+          "types": [
+            "Land"
+          ],
+          "notTypes": [
+            "Artifact"
+          ]
+        },
+        {
+          "counters": "Primal Amulet",
+          "kind": "charge",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Primal Amulet: declining keeps the four counters and the artifact face",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              {
+                "card": "Primal Amulet",
+                "counters": {
+                  "charge": 3
+                }
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "face": "Primal Amulet",
+          "is": 0
+        },
+        {
+          "counters": "Primal Amulet",
+          "kind": "charge",
+          "is": 4
+        }
+      ]
+    },
+    {
+      "name": "Primal Wellspring: its mana spent on Night's Whisper copies the spell (draw 4, lose 4)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Night's Whisper"
+            ],
+            "battlefield": [
+              {
+                "card": "Primal Amulet",
+                "face": 1
+              },
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Primal Amulet",
+          "color": "B"
+        },
+        {
+          "cast": "Night's Whisper"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 4
+        },
+        {
+          "life": [
+            36,
+            40
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "tapped": "Primal Amulet"
+        }
+      ]
+    },
+    {
+      "name": "Primal Wellspring: its mana spent on a creature spell copies nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              {
+                "card": "Primal Amulet",
+                "face": 1
+              },
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Primal Amulet",
+          "color": "G"
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 3
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,358 @@
+{
+  "card": "ca02cb31-9850-48bf-bc8d-ed86a4d4d4f7",
+  "name": "Giggling Skitterspike",
+  "tests": [
+    {
+      "name": "Giggling Skitterspike attacks: 1 damage to each opponent, then 1 combat damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Giggling Skitterspike"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Giggling Skitterspike": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                39
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Giggling Skitterspike targeted by Murder: it's indestructible, and the trigger deals 1 to each opponent",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Giggling Skitterspike",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": []
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Giggling Skitterspike"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                39,
+                39
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Giggling Skitterspike"
+          ]
+        },
+        {
+          "life": [
+            40,
+            39,
+            39
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Murder"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Giggling Skitterspike monstrosity 5 for {5}: five +1/+1 counters, then attacking deals 6 to each opponent",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Giggling Skitterspike",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Giggling Skitterspike",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Giggling Skitterspike",
+              "kind": "+1/+1",
+              "is": 5
+            },
+            {
+              "chars": "Giggling Skitterspike",
+              "power": 6,
+              "toughness": 6
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Giggling Skitterspike": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Giggling Skitterspike monstrosity a second time does nothing (already monstrous)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Giggling Skitterspike",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Giggling Skitterspike",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Giggling Skitterspike",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Giggling Skitterspike",
+          "kind": "+1/+1",
+          "is": 5
+        },
+        {
+          "chars": "Giggling Skitterspike",
+          "power": 6,
+          "toughness": 6
+        }
+      ]
+    },
+    {
+      "name": "Giggling Skitterspike monstrosity {5} can't be paid with four Islands",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Giggling Skitterspike",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Giggling Skitterspike",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "counters": "Giggling Skitterspike",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Giggling Skitterspike blocks: 1 damage to the attacking opponent",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Giggling Skitterspike"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Giggling Skitterspike",
+              "Grizzly Bears@1"
+            ]
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        }
+      ]
+    }
+  ]
+}

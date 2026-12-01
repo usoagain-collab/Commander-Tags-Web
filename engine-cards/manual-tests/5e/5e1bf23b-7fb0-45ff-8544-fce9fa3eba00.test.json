@@ -1,0 +1,203 @@
+{
+  "card": "5e1bf23b-7fb0-45ff-8544-fce9fa3eba00",
+  "name": "Blossoming Tortoise",
+  "tests": [
+    {
+      "name": "Blossoming Tortoise enters: mill three, return Plains (your pick over Island) to the battlefield tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Blossoming Tortoise"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Plains",
+              "Island",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Blossoming Tortoise"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Plains",
+                "Island"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ]
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Island"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Blossoming Tortoise attacks: mill three nonlands, the Swamp already in the graveyard returns tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Blossoming Tortoise"
+            ],
+            "graveyard": [
+              "Swamp"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Savannah Lions",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Blossoming Tortoise": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Swamp"
+          ]
+        },
+        {
+          "tapped": "Swamp"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant",
+            "Savannah Lions"
+          ],
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Blossoming Tortoise: Mutavault's {1} costs {0}, and the animated Mutavault (a land creature) is 3/3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Blossoming Tortoise",
+              "Mutavault"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mutavault",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Mutavault",
+          "power": 3,
+          "toughness": 3,
+          "types": [
+            "Creature",
+            "Land"
+          ]
+        },
+        {
+          "tapped": "Mutavault",
+          "is": false
+        },
+        {
+          "chars": "Blossoming Tortoise",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,260 @@
+{
+  "card": "5b932be0-4dac-41b9-9c59-f79e4cecc31a",
+  "name": "Sheltering Landscape",
+  "tests": [
+    {
+      "name": "Sheltering Landscape taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sheltering Landscape"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Sheltering Landscape"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1,
+            "G": 0
+          }
+        },
+        {
+          "tapped": "Sheltering Landscape"
+        }
+      ]
+    },
+    {
+      "name": "Sheltering Landscape: tap, sacrifice: a basic Mountain, Forest or Plains onto the battlefield tapped, then shuffle",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sheltering Landscape"
+            ],
+            "library": [
+              "Island",
+              "Swamp",
+              "Grizzly Bears",
+              "Forest",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sheltering Landscape",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Sheltering Landscape"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "search"
+            },
+            {
+              "choices": [
+                "Forest",
+                "Mountain"
+              ],
+              "notChoices": [
+                "Island",
+                "Swamp",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Mountain"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mountain"
+          ],
+          "lacks": [
+            "Sheltering Landscape"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Mountain"
+        },
+        {
+          "librarySize": 4
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Sheltering Landscape: tapped, the sacrifice ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Sheltering Landscape",
+                "tapped": true
+              }
+            ],
+            "library": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Sheltering Landscape",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Sheltering Landscape"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sheltering Landscape: cycling {R}{G}{W} draws a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sheltering Landscape"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Forest",
+              "Plains"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sheltering Landscape",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Sheltering Landscape"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Mountain"
+        },
+        {
+          "tapped": "Forest"
+        },
+        {
+          "tapped": "Plains"
+        }
+      ]
+    },
+    {
+      "name": "Sheltering Landscape: cycling without {W} available rolls back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sheltering Landscape"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sheltering Landscape",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Sheltering Landscape"
+          ]
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,159 @@
+{
+  "card": "f75ed312-3a23-4624-80c5-03980aa22d0b",
+  "name": "Llanowar Visionary",
+  "tests": [
+    {
+      "name": "Llanowar Visionary enters: draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Llanowar Visionary"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Llanowar Visionary"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "handSize": 0
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "chars": "Llanowar Visionary",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Llanowar Visionary taps for {G}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Llanowar Visionary"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Llanowar Visionary"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "tapped": "Llanowar Visionary"
+        }
+      ]
+    },
+    {
+      "name": "a tapped Llanowar Visionary can't tap for mana",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Llanowar Visionary",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Llanowar Visionary"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Llanowar Visionary can't be cast with two Forests (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Llanowar Visionary"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Llanowar Visionary"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Llanowar Visionary"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,255 @@
+{
+  "card": "c4851768-e210-4aaf-935e-715942e198f9",
+  "name": "Voidslime",
+  "tests": [
+    {
+      "name": "Voidslime counters seat 1's Grizzly Bears spell",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Voidslime"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Voidslime",
+          "seat": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Voidslime"
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "event": "countered"
+        }
+      ]
+    },
+    {
+      "name": "Voidslime counters seat 1's Krenko, Mob Boss activated ability: no Goblin tokens",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Voidslime"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Krenko, Mob Boss"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "activate": "Krenko, Mob Boss",
+          "ability": 0
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Voidslime",
+          "seat": 0
+        },
+        {
+          "targets": [
+            "Krenko, Mob Boss"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "noEvent": "tokenCreated"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 1
+        },
+        {
+          "tapped": "Krenko, Mob Boss"
+        }
+      ]
+    },
+    {
+      "name": "Voidslime counters seat 1's Elvish Visionary enters trigger: no card drawn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Voidslime"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Elvish Visionary"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Elvish Visionary"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Voidslime",
+          "seat": 0
+        },
+        {
+          "targets": [
+            "Elvish Visionary"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Elvish Visionary"
+          ]
+        },
+        {
+          "handSize": 0,
+          "seat": 1
+        },
+        {
+          "librarySize": 10,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Voidslime with nothing on the stack has no target: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Voidslime"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Voidslime"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Voidslime"
+          ]
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

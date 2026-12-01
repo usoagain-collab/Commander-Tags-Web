@@ -1,0 +1,216 @@
+{
+  "card": "6f498ff7-38c9-44ea-9cb5-994a003825ee",
+  "name": "Ingenious Prodigy",
+  "tests": [
+    {
+      "name": "Ingenious Prodigy cast with X=3: enters with three +1/+1 counters (3/4)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ingenious Prodigy"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ingenious Prodigy"
+        },
+        {
+          "x": 3
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Ingenious Prodigy",
+          "kind": "+1/+1",
+          "is": 3
+        },
+        {
+          "chars": "Ingenious Prodigy",
+          "power": 3,
+          "toughness": 4
+        },
+        {
+          "keywords": "Ingenious Prodigy",
+          "has": [
+            "skulk"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ingenious Prodigy at your upkeep with two counters: remove one and draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Ingenious Prodigy",
+                "counters": {
+                  "+1/+1": 2
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Ingenious Prodigy",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "turn": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ingenious Prodigy cast with X=0 has no counters, so nothing triggers at your next upkeep",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ingenious Prodigy"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ingenious Prodigy"
+        },
+        {
+          "x": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Ingenious Prodigy",
+              "power": 0,
+              "toughness": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "counters": "Ingenious Prodigy",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Ingenious Prodigy skulk (power 1): Human Squire (power 1) may block it, Hill Giant (power 3) may not",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Ingenious Prodigy",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Human Squire",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Ingenious Prodigy": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Human Squire"
+          ],
+          "notChoices": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

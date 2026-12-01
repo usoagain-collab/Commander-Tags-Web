@@ -1,0 +1,297 @@
+{
+  "card": "f4350c4e-7e53-4401-b889-14bed27bee9c",
+  "name": "Grafted Exoskeleton",
+  "tests": [
+    {
+      "name": "Grafted Exoskeleton: equipped Grizzly Bears is 4/4 with infect; blocked by Big Colossus it deals damage as four -1/-1 counters",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Grafted Exoskeleton",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 4,
+              "toughness": 4
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "infect"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Big Colossus",
+              "Grizzly Bears@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Big Colossus",
+          "kind": "-1/-1",
+          "is": 4
+        },
+        {
+          "chars": "Big Colossus",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "damage": "Big Colossus",
+          "is": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Grafted Exoskeleton: unblocked infect damage to a player isn't life loss",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Grafted Exoskeleton",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Grafted Exoskeleton moved to Savannah Lions by equip: it became unattached from Grizzly Bears, so Bears is sacrificed",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Grafted Exoskeleton",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Savannah Lions",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Grafted Exoskeleton",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "attached": "Grafted Exoskeleton",
+          "to": "Savannah Lions"
+        },
+        {
+          "chars": "Savannah Lions",
+          "power": 4,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Grafted Exoskeleton destroyed by Disenchant: the creature it was attached to is sacrificed",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Disenchant"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Grafted Exoskeleton",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Disenchant"
+        },
+        {
+          "targets": [
+            "Grafted Exoskeleton"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grafted Exoskeleton",
+            "Grizzly Bears",
+            "Disenchant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Grafted Exoskeleton equip {2} with one Island is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grafted Exoskeleton",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Grafted Exoskeleton",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Grafted Exoskeleton",
+          "to": null
+        }
+      ]
+    }
+  ]
+}

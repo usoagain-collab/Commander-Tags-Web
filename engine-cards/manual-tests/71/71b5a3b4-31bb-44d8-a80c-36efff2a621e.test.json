@@ -1,0 +1,266 @@
+{
+  "card": "71b5a3b4-31bb-44d8-a80c-36efff2a621e",
+  "name": "Tato Farmer",
+  "tests": [
+    {
+      "name": "Tato Farmer landfall: playing a Forest, you may get two rad counters (yes)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              "Tato Farmer"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "counters"
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Tato Farmer landfall declined: no rad counters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              "Tato Farmer"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "noEvent": "counters"
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Tato Farmer {T}: the opponent's Forest milled by Thought Scour this turn enters tapped under your control",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Thought Scour"
+            ],
+            "battlefield": [
+              "Tato Farmer",
+              "Island"
+            ]
+          },
+          {
+            "library": [
+              "Forest",
+              "Hill Giant",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Thought Scour"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Tato Farmer",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Forest@1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "chars": "Forest",
+          "controller": 0
+        },
+        {
+          "tapped": "Forest"
+        },
+        {
+          "tapped": "Tato Farmer"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Tato Farmer: a land already in the graveyard (not milled this turn) can't be targeted, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tato Farmer"
+            ],
+            "graveyard": [
+              "Forest"
+            ]
+          },
+          {
+            "graveyard": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tato Farmer",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Tato Farmer",
+          "is": false
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tato Farmer's {T} ability is refused while it is tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Thought Scour"
+            ],
+            "battlefield": [
+              {
+                "card": "Tato Farmer",
+                "tapped": true
+              },
+              "Island"
+            ]
+          },
+          {
+            "library": [
+              "Forest",
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Thought Scour"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "activate": "Tato Farmer",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Forest"
+          ],
+          "count": 2
+        }
+      ]
+    }
+  ]
+}

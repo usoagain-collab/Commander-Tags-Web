@@ -1,0 +1,264 @@
+{
+  "card": "2c75623c-59f4-4449-ab43-9d1225185ad9",
+  "name": "Rottenmouth Viper",
+  "tests": [
+    {
+      "name": "Rottenmouth Viper cast for {5}{B}: enters with a blight counter; the opponent with nothing to sacrifice or discard loses 4",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rottenmouth Viper"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Rottenmouth Viper"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Rottenmouth Viper",
+          "kind": "blight",
+          "is": 1
+        },
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Forest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rottenmouth Viper: sacrificing Trinket and Grizzly Bears as it's cast makes it cost {2} less (four Swamps pay)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rottenmouth Viper"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Trinket",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Rottenmouth Viper"
+        },
+        {
+          "choose": [
+            "Trinket",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Rottenmouth Viper"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "counters": "Rottenmouth Viper",
+          "kind": "blight",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Rottenmouth Viper: the opponent may discard Grizzly Bears instead of losing 4 (no nonland permanent to sacrifice)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rottenmouth Viper"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Rottenmouth Viper"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseModes",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "modes": [
+            1
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "handSize": 0,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Rottenmouth Viper attacks with one blight counter: a second counter, so the opponent loses 4 twice, then 6 combat damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Rottenmouth Viper",
+                "counters": {
+                  "blight": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Rottenmouth Viper": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Rottenmouth Viper",
+          "kind": "blight",
+          "is": 2
+        },
+        {
+          "life": [
+            40,
+            26
+          ]
+        }
+      ]
+    }
+  ]
+}

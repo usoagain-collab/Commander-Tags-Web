@@ -1,0 +1,282 @@
+{
+  "card": "a4630da0-fe9b-4ead-9621-eac4b7825c35",
+  "name": "Wash Away",
+  "tests": [
+    {
+      "name": "Wash Away for {U} can't target Lightning Bolt cast from its owner's hand: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Wash Away"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Wash Away"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Wash Away"
+          ]
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Wash Away for {U} counters Think Twice cast with flashback from the graveyard (it is exiled)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Wash Away"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {
+            "graveyard": [
+              "Think Twice"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Think Twice",
+          "via": "flashback"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Wash Away"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Think Twice"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Think Twice"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Think Twice"
+          ]
+        },
+        {
+          "handSize": 0,
+          "seat": 1
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Wash Away"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wash Away cleaved for {1}{U}{U} counters Lightning Bolt cast from the hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Wash Away"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Wash Away",
+          "via": "cleave"
+        },
+        {
+          "targets": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "tapped": "Island"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Wash Away"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wash Away's cleave {1}{U}{U} can't be paid with one Island: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Wash Away"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Wash Away",
+          "via": "cleave"
+        },
+        {
+          "targets": [
+            "Lightning Bolt"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Wash Away"
+          ]
+        },
+        {
+          "stack": 1
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,272 @@
+{
+  "card": "5f4d0c87-7d59-41d5-9910-86765a0c144b",
+  "name": "Song of Totentanz",
+  "tests": [
+    {
+      "name": "Song of Totentanz X=3: three 1/1 black Rat tokens",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Song of Totentanz"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Song of Totentanz"
+        },
+        {
+          "x": 3
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Rat"
+          ],
+          "count": 7
+        },
+        {
+          "event": "tokenCreated",
+          "times": 3
+        },
+        {
+          "chars": "Rat",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "B"
+          ],
+          "subtypes": [
+            "Rat"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Song of Totentanz"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Song of Totentanz X=1: the Rat and a summoning-sick Grizzly Bears have haste and attack (3 damage)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Song of Totentanz"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Song of Totentanz"
+        },
+        {
+          "x": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "haste"
+              ]
+            },
+            {
+              "keywords": "Rat",
+              "has": [
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1",
+            "Rat": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Song of Totentanz: the Rat token can't block seat 1's Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Song of Totentanz"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Song of Totentanz"
+        },
+        {
+          "x": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Rat",
+                "Hill Giant@1"
+              ]
+            ]
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            37,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Rat"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Song of Totentanz X=0: no tokens, but your summoning-sick Grizzly Bears still gains haste",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Song of Totentanz"
+            ],
+            "battlefield": [
+              "Mountain",
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Song of Totentanz"
+        },
+        {
+          "x": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "haste"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,266 @@
+{
+  "card": "7e64b1dc-a238-4bff-98ff-2bea44340568",
+  "name": "Overlord of the Mistmoors",
+  "tests": [
+    {
+      "name": "Overlord of the Mistmoors cast for {5}{W}{W}: a 6/6 enchantment creature; enters: two 2/1 white flying Insect tokens",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Overlord of the Mistmoors"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Overlord of the Mistmoors"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Overlord of the Mistmoors",
+          "power": 6,
+          "toughness": 6,
+          "types": [
+            "Enchantment",
+            "Creature"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Insect"
+          ],
+          "count": 10
+        },
+        {
+          "chars": "Insect",
+          "power": 2,
+          "toughness": 1,
+          "colors": [
+            "W"
+          ],
+          "types": [
+            "Creature"
+          ]
+        },
+        {
+          "keywords": "Insect",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "event": "tokenCreated",
+          "times": 2
+        }
+      ]
+    },
+    {
+      "name": "Overlord of the Mistmoors impending {2}{W}{W}: four time counters, not a creature, still makes two Insects; one counter comes off at your end step",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Overlord of the Mistmoors"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Overlord of the Mistmoors",
+          "via": "impending"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Overlord of the Mistmoors",
+              "kind": "time",
+              "is": 4
+            },
+            {
+              "chars": "Overlord of the Mistmoors",
+              "types": [
+                "Enchantment"
+              ],
+              "notTypes": [
+                "Creature"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Insect"
+              ],
+              "count": 7
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Overlord of the Mistmoors",
+          "kind": "time",
+          "is": 3
+        },
+        {
+          "chars": "Overlord of the Mistmoors",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Overlord of the Mistmoors impending can't be paid with three Plains: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Overlord of the Mistmoors"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Overlord of the Mistmoors",
+          "via": "impending"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Overlord of the Mistmoors"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Overlord of the Mistmoors attacks: two more 2/1 flying Insects",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Overlord of the Mistmoors"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Overlord of the Mistmoors": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Insect"
+          ],
+          "count": 3
+        },
+        {
+          "event": "tokenCreated",
+          "times": 2
+        }
+      ]
+    }
+  ]
+}

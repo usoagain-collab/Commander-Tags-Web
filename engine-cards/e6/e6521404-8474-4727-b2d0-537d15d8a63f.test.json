@@ -1,0 +1,248 @@
+{
+  "card": "e6521404-8474-4727-b2d0-537d15d8a63f",
+  "name": "Andúril, Flame of the West",
+  "tests": [
+    {
+      "name": "Andúril equip {2}: Grizzly Bears becomes 5/3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Andúril, Flame of the West",
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Andúril, Flame of the West",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Andúril, Flame of the West",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 5,
+          "toughness": 3
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Andúril equip {2} with one Island is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Andúril, Flame of the West",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Andúril, Flame of the West",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Andúril, Flame of the West",
+          "to": null
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Andúril: equipped nonlegendary Grizzly Bears attacks; two tapped 1/1 white flying Spirits are created but don't attack (5 damage)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Andúril, Flame of the West",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Spirit"
+              ],
+              "count": 4
+            },
+            {
+              "tapped": "Spirit"
+            },
+            {
+              "chars": "Spirit",
+              "power": 1,
+              "toughness": 1,
+              "colors": [
+                "W"
+              ],
+              "types": [
+                "Creature"
+              ]
+            },
+            {
+              "keywords": "Spirit",
+              "has": [
+                "flying"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Andúril: equipped legendary Lone Legend (4/2) attacks; the two Spirits enter tapped and attacking (6 damage)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lone Legend",
+              {
+                "card": "Andúril, Flame of the West",
+                "attachedTo": "Lone Legend"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Lone Legend": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Spirit"
+          ],
+          "count": 4
+        }
+      ]
+    }
+  ]
+}

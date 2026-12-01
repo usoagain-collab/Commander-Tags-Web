@@ -1,0 +1,169 @@
+{
+  "card": "1d95ad32-768f-40a1-a461-e0562326b2b7",
+  "name": "Bonescythe Sliver",
+  "tests": [
+    {
+      "name": "Bonescythe Sliver gives double strike to your Slivers (itself, Galerider Sliver), not Grizzly Bears or the opponent's Sliver",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bonescythe Sliver",
+              "Galerider Sliver",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Galerider Sliver"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Bonescythe Sliver",
+          "has": [
+            "double strike"
+          ]
+        },
+        {
+          "keywords": "Galerider Sliver@0",
+          "has": [
+            "double strike"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "double strike"
+          ]
+        },
+        {
+          "keywords": "Galerider Sliver@1",
+          "lacks": [
+            "double strike"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bonescythe Sliver unblocked deals 2 twice: 4 damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bonescythe Sliver"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Bonescythe Sliver": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bonescythe Sliver blocked by Grizzly Bears: its first-strike damage kills the Bears, so Bonescythe takes none",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bonescythe Sliver"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Bonescythe Sliver": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Grizzly Bears",
+              "Bonescythe Sliver"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Bonescythe Sliver"
+          ]
+        },
+        {
+          "damage": "Bonescythe Sliver",
+          "is": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

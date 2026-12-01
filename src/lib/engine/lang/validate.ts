@@ -11,6 +11,7 @@
 import { ABILITY_COMMON, ABILITY_KINDS, BLOCK_BY_NAME, KEYWORDS, LAYER_OF_DO, ZONE_NAMES, type Field } from "./blocks";
 import { SUPPORTED_LANGUAGES, type CardScript, type Json, type JsonObject } from "./script-types";
 import { BUILT_IN_TOKENS } from "./tokens";
+import { expandPieces, hasPieces } from "./pieces";
 
 export type ScriptError = { path: string; message: string };
 export type ValidateResult = { ok: true; script: CardScript; errors: [] } | { ok: false; errors: ScriptError[] };
@@ -26,12 +27,12 @@ const NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 // 107.4f: Phyrexian {W/P} and hybrid Phyrexian {W/U/P} are mana symbols too
 const MANA_STRING = /^(\{([WUBRGCSX]|\d+|[WUBRG]\/[WUBRGP]|[WUBRG]\/[WUBRG]\/P|T|Q)\})+$/;
 /** Rule-change fields that name objects (restrictions.ts). */
-const RULE_OBJECT_KEYS = ["cantBeSacrificed", "cantAttack", "cantBlock", "cantAttackOrBlock", "cantBeBlocked", "doesntUntap", "blocking", "mustAttack", "goaded", "cantActivate", "untapDuringOthers", "blockAdditional", "cantBeAttacked"];
+const RULE_OBJECT_KEYS = ["cantBeSacrificed", "cantAttack", "cantBlock", "cantAttackOrBlock", "cantBeBlocked", "doesntUntap", "blocking", "mustAttack", "goaded", "cantActivate", "untapDuringOthers", "blockAdditional", "cantBeAttacked", "assignAsUnblocked", "attackDespiteDefender", "damageByToughness"];
 const COLORS_WORDS = ["white", "blue", "black", "red", "green", "W", "U", "B", "R", "G", "colorless", "multicolored", "monocolored"];
 const KIND_WORDS = ["permanent", "card", "spell", "ability", "token", "player", "nontoken"];
 const PLAYER_REL = ["you", "opponent", "notYou", "any"];
 /** Bound in every spell, activated and loyalty ability: the objects its costs used (118.3). */
-export const PAID_VARS = ["paidTapped", "paidSacrificed", "paidDiscarded", "paidExiled", "paidConvoked"];
+export const PAID_VARS = ["paidTapped", "paidSacrificed", "paidDiscarded", "paidExiled", "paidConvoked", "paidReturned", "paidReturnedTarget"];
 
 const EVENTS = [
   "zoneChange",
@@ -48,6 +49,7 @@ const EVENTS = [
   "putCounters",
   "lifeChange",
   "mill", // engine 0.27.0 (701.17a): replacement effects only ("if an opponent would mill one or more cards")
+  "proliferate", // engine 0.30.0 (701.34): replacement effects only ("If you would proliferate, proliferate twice instead")
   "copySpell", // engine 0.29.0 (707.10): replacement effects only ("if you would copy a spell one or more times")
   "transforms", // engine 0.29.0 (614.1c): replacement effects only, on the face it becomes ("As this creature transforms into ...")
   "damage",
@@ -59,6 +61,7 @@ const EVENTS = [
   "chapter",
   "levelUp",
   "cycled", // 702.29c (engine 0.14.0): "when you cycle this card"
+  "exploits", // 702.110b (engine 0.33.0): "when this creature exploits a creature" (object; as: { object } = the sacrificed one)
   "becomesTapped", // 701.26a (engine 0.14.0): "whenever [a permanent] becomes tapped", for any reason
   "becomesUntapped", // 701.26a (engine 0.15.0): "whenever [a permanent] becomes untapped"
   "countersRemoved", // 122.1 (engine 0.18.0): counters removed from an object (kind, last: the last one)
@@ -73,7 +76,15 @@ const EVENTS = [
   "unblocked", // 509.3g (engine 0.24.0): "whenever [a creature] attacks and isn't blocked" (object, player, defender)
   "commitsCrime", // 700.13 (engine 0.25.0): "whenever [a player] commits a crime" (player)
   "becomesMonarch", // 726 (engine 0.25.0): "whenever [a player] becomes the monarch" (player)
+  "unlocksDoor", // 709.5h (engine 0.31.0): "When you unlock this door" (object: the Room, door: the half's index)
   "state", // 603.8 (engine 0.26.0): a state trigger, { event: "state", if: <condition> } ("when this has no ice counters on it")
+  // engine 0.34.0: keyword actions (player; mills: cards = a selector for the milled cards; flipsCoin: won)
+  "scries",
+  "surveils",
+  "mills",
+  "proliferates",
+  "flipsCoin",
+  "rollsDie", // 706 (engine 0.34.0): "whenever you roll a die" (player; as: { amount } = the result)
 ];
 
 /** engine 0.16.0: a token filter { type, subtype, name }, each a word or a list of words. */
@@ -83,10 +94,17 @@ function tokenFilterOk(t: Json): boolean {
 }
 
 export function validateScript(input: unknown, printed?: PrintedFacts): ValidateResult {
+  // engine 0.33.0: shared pieces (pieces.ts) are expanded first, so the check and the engine see plain abilities
+  let script = input as Json;
+  if (hasPieces(script)) {
+    const pieceErrors: ScriptError[] = [];
+    script = expandPieces(script, pieceErrors);
+    if (pieceErrors.length) return { ok: false, errors: pieceErrors };
+  }
   const v = new Checker();
-  v.script(input, printed);
+  v.script(script, printed);
   if (v.errors.length) return { ok: false, errors: v.errors };
-  return { ok: true, script: input as CardScript, errors: [] };
+  return { ok: true, script: script as unknown as CardScript, errors: [] };
 }
 
 /** One readable line per error, for test output and the compiler's retry prompt. */
@@ -229,7 +247,7 @@ class Checker {
     for (const k of Object.keys(a)) if (!(k in allowed)) this.err(`${path}.${k}`, `unknown field "${k}" in a ${kind} ability (allowed: ${Object.keys(allowed).join(", ")})`);
     for (const [k, spec] of Object.entries(allowed)) if (spec.required && !(k in a)) this.err(path, `a ${kind} ability needs "${k}"`);
     if (kind === "triggered" && a.when !== undefined) this.eventPattern(`${path}.when`, a.when, scope);
-    if (kind === "triggered" && isObj(a.when) && (a.when.event === "mill" || a.when.event === "copySpell" || a.when.event === "transforms")) this.err(`${path}.when.event`, `"${a.when.event}" is a replacement event only (no trigger watches it yet)`);
+    if (kind === "triggered" && isObj(a.when) && (a.when.event === "mill" || a.when.event === "copySpell" || a.when.event === "transforms" || a.when.event === "proliferate")) this.err(`${path}.when.event`, `"${a.when.event}" is a replacement event only (no trigger watches it yet)`);
     if (kind === "replacement" && a.replaces !== undefined) this.eventPattern(`${path}.replaces`, a.replaces, scope);
     if (a.targets !== undefined) this.targets(`${path}.targets`, a.targets, scope);
     if (a.cost !== undefined) this.cost(`${path}.cost`, a.cost, scope);
@@ -256,7 +274,7 @@ class Checker {
       else {
         this.selector(`${path}.rider.spells`, r.spells, scope);
         if (a.spend !== undefined) this.err(`${path}.rider`, "a rider's mana may be spent on anything, so it doesn't go with spend");
-        if (r.effect !== undefined) this.steps(`${path}.rider.effect`, r.effect, new Set(scope));
+        if (r.effect !== undefined) this.steps(`${path}.rider.effect`, r.effect, new Set([...scope, "spell"])); // engine 0.33.0: $spell is the spell the mana paid for
         if (r.counters !== undefined) {
           const c = r.counters;
           if (!isObj(c) || typeof c.kind !== "string" || c.amount === undefined || Object.keys(c).length !== 2) this.err(`${path}.rider.counters`, "counters is { kind, amount }");
@@ -447,7 +465,13 @@ class Checker {
     if (v.boastTwice !== undefined && v.boastTwice !== "you") this.err(`${path}.boastTwice`, 'boastTwice is "you"');
     if (v.sorceryTimingOnly !== undefined && !["you", "opponents", "each"].includes(v.sorceryTimingOnly as string)) this.err(`${path}.sorceryTimingOnly`, 'sorceryTimingOnly is "you", "opponents" or "each"');
     if (v.additionalLandsFor !== undefined && (v.additionalLands === undefined || !["you", "opponents", "each"].includes(v.additionalLandsFor as string))) this.err(`${path}.additionalLandsFor`, 'additionalLandsFor ("you", "opponents" or "each") goes with additionalLands');
-    for (const k of ["cantLose", "cantWin", "lifeCantChange", "lifeFloor", "skipExtraTurns"]) if (v[k] !== undefined && !["you", "opponents", "each"].includes(v[k] as string)) this.err(`${path}.${k}`, `${k} is "you", "opponents" or "each"`);
+    for (const k of ["cantLose", "cantWin", "lifeCantChange", "lifeFloor", "skipExtraTurns", "cantGainLife", "cantLoseLife"]) if (v[k] !== undefined && !["you", "opponents", "each"].includes(v[k] as string)) this.err(`${path}.${k}`, `${k} is "you", "opponents" or "each"`);
+    // 615.12 (engine 0.33.0): damageCantBePrevented: true, or { sources?: <objects>, combat?: true }
+    if (v.damageCantBePrevented !== undefined && v.damageCantBePrevented !== true) {
+      const d = v.damageCantBePrevented;
+      if (!isObj(d) || Object.keys(d).some((k) => !["sources", "combat"].includes(k)) || (d.combat !== undefined && d.combat !== true)) this.err(`${path}.damageCantBePrevented`, "damageCantBePrevented is true or { sources?, combat?: true }");
+      else if (d.sources !== undefined) this.objects(`${path}.damageCantBePrevented.sources`, d.sources, scope);
+    }
     // 402.2 (engine 0.15.0): { players, set?, add? }
     if (v.maxHandSize !== undefined) {
       const m = v.maxHandSize;
@@ -462,6 +486,21 @@ class Checker {
     // 614.1a (engine 0.27.0): searchTop { players?, count }: those players search only the top N cards of a library
     if (v.searchTop !== undefined && (!isObj(v.searchTop) || !Number.isInteger(v.searchTop.count) || (v.searchTop.players !== undefined && !["you", "opponents", "each"].includes(v.searchTop.players as string)) || Object.keys(v.searchTop).some((k) => !["players", "count"].includes(k))))
       this.err(`${path}.searchTop`, 'searchTop is { players?: "you" | "opponents" | "each" (default opponents), count: N }');
+    // 724.2 (engine 0.31.0): controlSearches "opponents": you control your opponents while they search their libraries
+    // (Opposition Agent); exileFound "opponents": they exile each card they find, noted on the source as "found" (607.2a)
+    for (const k of ["controlSearches", "exileFound"]) if (v[k] !== undefined && v[k] !== "opponents") this.err(`${path}.${k}`, `${k} is "opponents"`);
+    // engine 0.34.0 (702.122): crewBonus: { objects, amount }
+    if (v.crewBonus !== undefined) {
+      const b = v.crewBonus;
+      if (!isObj(b) || b.objects === undefined || !Number.isInteger(b.amount)) this.err(`${path}.crewBonus`, "crewBonus is { objects, amount: N }");
+      else this.objects(`${path}.crewBonus.objects`, b.objects, scope);
+    }
+    // engine 0.34.0 (509.1b): blockLimit: { objects, max?, min? }
+    if (v.blockLimit !== undefined) {
+      const b = v.blockLimit;
+      if (!isObj(b) || b.objects === undefined || (b.max === undefined && b.min === undefined) || Object.keys(b).some((k) => !["objects", "max", "min"].includes(k))) this.err(`${path}.blockLimit`, "blockLimit is { objects, max?: N, min?: N }");
+      else this.objects(`${path}.blockLimit.objects`, b.objects, scope);
+    }
     if (v.maxBlockers !== undefined && (!isObj(v.maxBlockers) || !Number.isInteger(v.maxBlockers.count) || Object.keys(v.maxBlockers).length !== 1)) this.err(`${path}.maxBlockers`, "maxBlockers is { count: N }");
     if (v.keepMana !== undefined && (!isObj(v.keepMana) || (v.keepMana.players !== undefined && !["you", "opponents", "each"].includes(v.keepMana.players as string)) || (v.keepMana.mana !== undefined && (!Array.isArray(v.keepMana.mana) || v.keepMana.mana.some((m) => !["W", "U", "B", "R", "G", "C"].includes(m as string))))))
       this.err(`${path}.keepMana`, 'keepMana is { players?: "you" | "opponents" | "each", mana?: ["R", ...] } (no mana list: every type)');
@@ -587,6 +626,10 @@ class Checker {
     const allowed = ["layer", "affects", "player", "do", "duration", "lockSet"];
     for (const k of Object.keys(v)) if (!allowed.includes(k)) this.err(`${path}.${k}`, `unknown field "${k}" in a continuous effect (allowed: ${allowed.join(", ")})`);
     if (!isObj(v.do)) return this.err(`${path}.do`, "a continuous effect needs do: { ... }");
+    // engine 0.33.0: an unknown duration used to be read as "forever"
+    const DURATIONS = ["endOfTurn", "thisTurn", "endOfCombat", "untilYourNextTurn", "yourNextTurn", "untilEndOfYourNextTurn", "endOfYourNextTurn", "nextUntapStep", "untilYourNextEndStep", "yourNextEndStep", "forever", "whileSource", "whileYouControl"];
+    if (v.duration !== undefined && !(typeof v.duration === "string" && DURATIONS.includes(v.duration)) && !(isObj(v.duration) && ("untilLeaves" in v.duration || "whileYouControl" in v.duration) && Object.keys(v.duration).length === 1))
+      this.err(`${path}.duration`, `duration is one of ${DURATIONS.join(", ")}, { untilLeaves: <object> } or { whileYouControl: <object> }`);
     const layer = v.layer === undefined ? undefined : String(v.layer);
     for (const k of Object.keys(v.do)) {
       const layers = LAYER_OF_DO[k];
@@ -652,7 +695,7 @@ class Checker {
     if (typeof v.event !== "string" || !EVENTS.includes(v.event)) this.err(`${path}.event`, `"${String(v.event)}" is not an event (${EVENTS.join(", ")})`);
     // 106.12a: "whenever you tap a permanent for {C}": the mana type it must have made
     if (v.mana !== undefined && (v.event !== "tapForMana" || typeof v.mana !== "string" || !/^([WUBRGC]|chosen)$/.test(v.mana))) this.err(`${path}.mana`, 'mana is one mana letter, like "C", or "chosen" (the source\'s chosen color), on a tapForMana pattern');
-    if (v.nth !== undefined && ((v.event !== "draw" && v.event !== "cast") || typeof v.nth !== "number" || !Number.isInteger(v.nth) || v.nth < 1)) this.err(`${path}.nth`, 'nth is a whole number 1 or more, on a draw or cast pattern ("their second card each turn" = 2)');
+    if (v.nth !== undefined && ((v.event !== "draw" && v.event !== "cast" && v.event !== "beginStep") || typeof v.nth !== "number" || !Number.isInteger(v.nth) || v.nth < 1)) this.err(`${path}.nth`, 'nth is a whole number 1 or more, on a draw, cast or beginStep pattern ("their second card each turn" = 2; "your second main phase" = beginStep main2 with nth 2)');
     // engine 0.20.0 (504.1): "except the first one [you] draw in each of [your] draw steps", on a draw pattern
     if (v.exceptFirstInDrawStep !== undefined && (v.event !== "draw" || v.exceptFirstInDrawStep !== true)) this.err(`${path}.exceptFirstInDrawStep`, "exceptFirstInDrawStep is true, on a draw pattern");
     // 702.104a: "whenever you cast or copy ...": orCopy on a cast pattern also matches a spell being copied (707.10)
@@ -717,6 +760,11 @@ class Checker {
           else scope.add(name);
         }
     }
+    if (v.cards !== undefined) {
+      if (v.event !== "mills") this.err(`${path}.cards`, "cards goes on a mills pattern (the milled cards it counts)");
+      else this.selector(`${path}.cards`, v.cards, scope);
+    }
+    if (v.won !== undefined && (v.event !== "flipsCoin" || typeof v.won !== "boolean")) this.err(`${path}.won`, "won: true or false goes on a flipsCoin pattern");
     // engine 0.26.0 (603.4): onlyIf: a condition of the trigger event itself, checked only as it triggers
     if (v.onlyIf !== undefined) this.condition(`${path}.onlyIf`, v.onlyIf, scope);
   }
@@ -956,6 +1004,7 @@ class Checker {
         if (arg !== true) this.err(`${path}.timesKicked`, "use { timesKicked: true }");
         return;
       case "totalPower":
+      case "totalToughness": // engine 0.34.0
       case "totalManaValue":
       case "greatestPower":
       case "greatestToughness": // engine 0.15.0
@@ -1008,6 +1057,7 @@ class Checker {
       }
       case "resolvedThisTurn": // engine 0.17.0: times this ability resolved this turn, this time included
       case "playersInGame": // engine 0.24.0 (102.1): how many players are still in the game
+      case "opponentsAttacked": // engine 0.34.0 (702.121a): opponents you attacked with a creature this combat
       case "startingLife": // engine 0.17.0, 103.4: the game's starting life total
       case "chosenNumber": // engine 0.20.0, 607.2d: the number its source chose with choose { number }
         if (arg !== true) this.err(`${path}.${k}`, `${k}: true`);
@@ -1062,6 +1112,9 @@ class Checker {
         return this.player(`${path}.${k}`, arg, scope);
       case "attackersThisTurn":
         return this.player(`${path}.${k}`, arg, scope);
+      case "enteredThisTurn": // engine 0.34.0: permanents that entered this turn and fit this selector, ones that left included
+        if (!isObj(arg)) return this.err(`${path}.${k}`, "enteredThisTurn (as a number) is a selector, like { type: \"creature\", controller: \"you\" }");
+        return this.selector(`${path}.${k}`, arg, scope);
       case "damageDealtThisTurn": // 120.1 (engine 0.29.0): { by?, color?, combat? }
         if (!isObj(arg)) return this.err(`${path}.${k}`, "damageDealtThisTurn is { by?, color?, combat? }");
         for (const x of Object.keys(arg)) if (!["by", "color", "combat"].includes(x)) this.err(`${path}.${k}.${x}`, `unknown field "${x}" (allowed: by, color, combat)`);
@@ -1084,7 +1137,7 @@ class Checker {
       case "greatestManaValue": // 202.3
         return this.selectorOrObjects(`${path}.${k}`, arg, scope);
       default:
-        this.err(path, `"${k}" isn't a number operation (lifeGained, lifeLost, damageTaken, tokensCreated, attackersThisTurn, timesAttacked, creaturesDied, greatestManaValue, count, devotion, x, power, toughness, manaValue, add, times, minus, min, max, halfUp, halfDown, manaSpent, cardTypes, librarySize, handSize, life, counters, spellsCast, cardsDrawn, castThisTurn, stormCount, commanderColors, distinct, greatest, startingLife, playersInGame, turnsTaken, resolvedThisTurn, castThisGame, damageDealtThisTurn)`);
+        this.err(path, `"${k}" isn't a number operation (lifeGained, lifeLost, damageTaken, tokensCreated, attackersThisTurn, timesAttacked, creaturesDied, greatestManaValue, count, devotion, x, power, toughness, manaValue, add, times, minus, min, max, halfUp, halfDown, manaSpent, cardTypes, librarySize, handSize, life, counters, spellsCast, cardsDrawn, castThisTurn, stormCount, commanderColors, distinct, greatest, startingLife, playersInGame, opponentsAttacked, turnsTaken, resolvedThisTurn, castThisGame, damageDealtThisTurn)`);
     }
   }
 
@@ -1150,7 +1203,8 @@ class Checker {
       case "cityBlessing": // 702.131: "if you have the city's blessing"
       case "monarch": // 726.1 (engine 0.25.0): "if you're the monarch"
       case "attacked": // 508.1: "if you attacked this turn" (raid)
-        return this.player(`${path}.attacked`, arg, scope);
+      case "descended": // 700.11 (engine 0.30.0): "if you descended this turn"
+        return this.player(`${path}.${Object.keys(v)[0]}`, arg, scope);
       case "controlSinceUpkeep": // 702.30a (engine 0.21.0): echo's "came under your control since your last upkeep"
         return this.objects(`${path}.controlSinceUpkeep`, arg, scope);
       case "exertedThisTurn": // 701.43 (engine 0.23.0): "if this creature has been exerted this turn"
@@ -1191,7 +1245,11 @@ class Checker {
       } else if (k === "distinct") {
         if (!["manaValue", "name", "controller"].includes(x as string)) this.err(`${path}.distinct`, 'distinct is "manaValue", "name" or "controller"');
       } else if (k === "totalManaValue") this.number(`${path}.totalManaValue`, x, scope);
-      else this.err(`${path}.${k}`, `unknown field "${k}" (allowed: share, distinct, totalManaValue)`);
+      else if (k === "eachOf") {
+        // engine 0.34.0: one card for each of these selectors ("a Forest card and a Plains card", one search)
+        if (!Array.isArray(x) || x.length < 2) this.err(`${path}.eachOf`, "eachOf is a list of 2 or more selectors");
+        else x.forEach((sel, i) => this.selector(`${path}.eachOf[${i}]`, sel as Json, scope));
+      } else this.err(`${path}.${k}`, `unknown field "${k}" (allowed: share, distinct, totalManaValue, eachOf)`);
     }
   }
 
@@ -1235,6 +1293,26 @@ class Checker {
             if (!zoneListOk(x)) this.err(p, `${k} is a zone or a list of zones`);
           } else this.value(p, x, { kind: "zone" }, scope);
           break;
+        case "paired": // 702.95 (engine 0.30.0): a soulbond pair member (true) or unpaired (false)
+          if (typeof x !== "boolean") this.err(p, "paired is true or false");
+          break;
+        case "pairedWith": // 702.95 (engine 0.30.0): the creature paired with these
+          this.objects(p, x, scope);
+          break;
+        case "manaFrom":
+        case "firstManaFrom": {
+          // engine 0.30.0 (106.3, 601.2h): a spell paid with mana from a source of that subtype, or from this object
+          // ("if mana from a Treasure was spent to cast it"); firstManaFrom: the first such spell its controller cast this turn
+          const m = x as Record<string, Json> | null;
+          if (typeof m !== "object" || m === null || Array.isArray(m)) this.err(p, `${k} is { subtype } or { source: "self" }`);
+          else {
+            for (const y of Object.keys(m)) if (!["subtype", "source"].includes(y)) this.err(`${p}.${y}`, `unknown field "${y}" (allowed: subtype, source)`);
+            if (m.subtype !== undefined && typeof m.subtype !== "string") this.err(`${p}.subtype`, "subtype is a string");
+            if (m.source !== undefined && m.source !== "self") this.err(`${p}.source`, 'source is "self"');
+            if (m.subtype === undefined && m.source === undefined) this.err(p, `${k} needs subtype or source`);
+          }
+          break;
+        }
         case "zone":
           // engine 0.22.0: "anywhere" ("your commander", wherever it is)
           if (x !== "anywhere") this.value(p, x, { kind: "zone" }, scope);
@@ -1285,9 +1363,13 @@ class Checker {
         case "abilityKind": // engine 0.19.0 (113.3): an ability on the stack that is triggered or activated
           if (x !== "triggered" && x !== "activated") this.err(p, 'abilityKind is "triggered" or "activated"');
           break;
-        case "attacking": // 508.1k: is attacking (true / false), or is attacking a player (you, opponent, $p) or their planeswalker
-          if (!(typeof x === "boolean" || (typeof x === "string" && (PLAYER_REL.includes(x) || this.ref(p, x, scope))))) this.err(p, "attacking is true, false, or the player attacked (you, opponent, $p)");
+        case "attacking": { // 508.1k: is attacking (true / false), or is attacking a player directly (you, opponent, $p); engine 0.34.0: { player, orPermanents: true } adds their planeswalkers and battles
+          const okRel = (r: unknown) => typeof r === "string" && (PLAYER_REL.includes(r) || this.ref(p, r, scope));
+          const obj = x && typeof x === "object" && !Array.isArray(x) ? (x as Record<string, unknown>) : null;
+          if (!(typeof x === "boolean" || okRel(x) || (obj && okRel(obj.player) && Object.keys(obj).every((k) => k === "player" || k === "orPermanents"))))
+            this.err(p, "attacking is true, false, the player attacked directly (you, opponent, $p), or { player, orPermanents: true }");
           break;
+        }
         case "sharesCreatureType": // engine 0.15.0: shares a creature type with one of these objects
         case "sameName": // engine 0.15.0: has the same name as one of these objects
         case "sharesCardType": // engine 0.17.0: shares a card type with one of these objects
@@ -1307,7 +1389,7 @@ class Checker {
           else x.forEach((s, i) => this.selector(`${p}[${i}]`, s, scope));
           break;
         case "with":
-          if (!isObj(x) || !(typeof x.keyword === "string" || typeof x.counter === "string")) this.err(p, "with is { keyword } or { counter }");
+          if (!isObj(x) || !(typeof x.keyword === "string" || typeof x.counter === "string")) this.err(p, "with is { keyword, ...its parameters } or { counter }");
           else if (typeof x.keyword === "string" && !(x.keyword in KEYWORDS)) this.err(`${p}.keyword`, `"${x.keyword}" is not a keyword`);
           break;
         case "attachedTo":
@@ -1436,6 +1518,9 @@ class Checker {
       case "removeCounters":
         if (!isObj(arg) || typeof arg.kind !== "string") return this.err(`${path}.removeCounters`, "removeCounters is { kind, amount }");
         if (arg.amount !== undefined) this.number(`${path}.removeCounters.amount`, arg.amount, scope);
+        // engine 0.30.0 (118.3, 122.8): from: "Remove three counters from among other artifacts ... you control" (kind any or one kind)
+        if (arg.from !== undefined) this.selector(`${path}.removeCounters.from`, arg.from, scope);
+        for (const x of Object.keys(arg)) if (!["kind", "amount", "from"].includes(x)) this.err(`${path}.removeCounters.${x}`, `unknown field "${x}" (allowed: kind, amount, from)`);
         return;
       case "tapUntapped":
         // 701.26a: "Tap an untapped creature you control"

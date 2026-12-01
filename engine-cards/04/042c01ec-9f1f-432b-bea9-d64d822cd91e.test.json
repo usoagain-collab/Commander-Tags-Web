@@ -1,0 +1,289 @@
+{
+  "card": "042c01ec-9f1f-432b-bea9-d64d822cd91e",
+  "name": "The Emperor of Palamecia // The Lord Master of Hell",
+  "tests": [
+    {
+      "name": "The Emperor of Palamecia taps for {U}; that mana can't help cast the creature Blue Drake: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Blue Drake"
+            ],
+            "battlefield": [
+              "The Emperor of Palamecia // The Lord Master of Hell",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "The Emperor of Palamecia",
+          "ability": 0,
+          "color": "U"
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "U": 1
+              }
+            }
+          ]
+        },
+        {
+          "cast": "Blue Drake"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Blue Drake"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Emperor: its {R} plus three Islands cast Hedron Archive (4 mana spent): a +1/+1 counter, not transformed yet",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hedron Archive"
+            ],
+            "battlefield": [
+              "The Emperor of Palamecia // The Lord Master of Hell",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "The Emperor of Palamecia",
+          "ability": 0,
+          "color": "R"
+        },
+        {
+          "cast": "Hedron Archive"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "The Emperor of Palamecia",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "face": "The Emperor of Palamecia // The Lord Master of Hell",
+          "is": 0
+        },
+        {
+          "chars": "The Emperor of Palamecia",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "The Emperor with two counters: a 4-mana noncreature spell makes three, and it transforms into The Lord Master of Hell (6/6)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hedron Archive"
+            ],
+            "battlefield": [
+              {
+                "card": "The Emperor of Palamecia // The Lord Master of Hell",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hedron Archive"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "The Emperor of Palamecia // The Lord Master of Hell",
+          "kind": "+1/+1",
+          "is": 3
+        },
+        {
+          "face": "The Emperor of Palamecia // The Lord Master of Hell",
+          "is": 1
+        },
+        {
+          "chars": "The Lord Master of Hell",
+          "power": 6,
+          "toughness": 6
+        }
+      ]
+    },
+    {
+      "name": "The Emperor: Trinket (1 mana) and Hill Giant (a creature) don't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket",
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "The Emperor of Palamecia // The Lord Master of Hell",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "The Emperor of Palamecia",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "The Lord Master of Hell attacks: 3 damage to each opponent (Quick Thought, Slow Thought, Trinket in your graveyard; not Grizzly Bears or Island), plus 3 combat",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "The Emperor of Palamecia // The Lord Master of Hell",
+                "face": 1
+              }
+            ],
+            "graveyard": [
+              "Quick Thought",
+              "Slow Thought",
+              "Trinket",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "The Lord Master of Hell": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                37
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,239 @@
+{
+  "card": "112f2b3f-32e7-40b1-b80e-0b99184a840c",
+  "name": "Electroduplicate",
+  "tests": [
+    {
+      "name": "Electroduplicate copies seat 0's summoning-sick Hill Giant: the hasty token attacks for 3, and it is sacrificed at the end step",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Electroduplicate"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              {
+                "card": "Hill Giant",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Electroduplicate"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "count": 5
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                37
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Electroduplicate"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Electroduplicate targets only a creature you control: seat 1's Savannah Lions isn't offered",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Electroduplicate"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Electroduplicate"
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Grizzly Bears"
+          ],
+          "notChoices": [
+            "Savannah Lions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Electroduplicate flashback {2}{R}{R} from the graveyard makes a copy of Grizzly Bears, then Electroduplicate is exiled",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ],
+            "graveyard": [
+              "Electroduplicate"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Electroduplicate",
+          "via": "flashback"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 6
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Electroduplicate"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Electroduplicate flashback can't be paid with three Mountains: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ],
+            "graveyard": [
+              "Electroduplicate"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Electroduplicate",
+          "via": "flashback"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Electroduplicate"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        }
+      ]
+    }
+  ]
+}

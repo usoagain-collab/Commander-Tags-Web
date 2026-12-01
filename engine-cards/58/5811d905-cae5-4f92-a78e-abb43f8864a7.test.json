@@ -1,0 +1,252 @@
+{
+  "card": "5811d905-cae5-4f92-a78e-abb43f8864a7",
+  "name": "Cauldron of Souls",
+  "tests": [
+    {
+      "name": "Cauldron of Souls gives Grizzly Bears and the opponent's Hill Giant persist; Grizzly Bears, bolted, returns with a -1/-1 counter (1/1)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Cauldron of Souls",
+              "Grizzly Bears",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Cauldron of Souls",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "persist"
+              ]
+            },
+            {
+              "keywords": "Hill Giant",
+              "has": [
+                "persist"
+              ]
+            },
+            {
+              "tapped": "Cauldron of Souls"
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "-1/-1",
+          "is": 1
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 1,
+          "toughness": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cauldron of Souls: a Hill Giant that already has a -1/-1 counter doesn't come back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Cauldron of Souls",
+              {
+                "card": "Hill Giant",
+                "counters": {
+                  "-1/-1": 1
+                }
+              },
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Cauldron of Souls",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Cauldron of Souls: persist lasts until end of turn only",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cauldron of Souls",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Cauldron of Souls",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "persist"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cauldron of Souls: a tapped Cauldron is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Cauldron of Souls",
+                "tapped": true
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Cauldron of Souls",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "persist"
+          ]
+        }
+      ]
+    }
+  ]
+}

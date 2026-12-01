@@ -1,0 +1,343 @@
+{
+  "card": "e49b902f-a556-4dab-8928-93caf0a3f609",
+  "name": "Spiked Corridor // Torture Pit",
+  "tests": [
+    {
+      "name": "Spiked Corridor cast: its door unlocks and creates three 1/1 red Devil tokens",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Spiked Corridor // Torture Pit"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Spiked Corridor"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Devil"
+          ],
+          "count": 8
+        },
+        {
+          "chars": "Devil",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "R"
+          ],
+          "types": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Spiked Corridor's Devil token dies to Shock and deals 1 damage to seat 1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Spiked Corridor // Torture Pit",
+              "Shock"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Spiked Corridor"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Shock"
+        },
+        {
+          "targets": [
+            "Devil"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Devil"
+          ],
+          "count": 8
+        }
+      ]
+    },
+    {
+      "name": "Torture Pit: Lightning Bolt to seat 1 deals 3 plus 2 = 5",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Spiked Corridor // Torture Pit",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Torture Pit"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Devil"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Torture Pit: no extra damage to a creature (Wall of Blossoms takes 3 from Lightning Bolt) or in combat (Grizzly Bears deals 2)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Spiked Corridor // Torture Pit",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Wall of Blossoms"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Torture Pit"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Wall of Blossoms"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "damage": "Wall of Blossoms",
+              "is": 3
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": []
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Wall of Blossoms"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Spiked Corridor // Torture Pit: Torture Pit cast, then paying {3}{R} to unlock Spiked Corridor creates three Devils",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Spiked Corridor // Torture Pit"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Torture Pit"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "special": "unlockRoom",
+          "card": "Spiked Corridor // Torture Pit",
+          "door": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Devil"
+          ],
+          "count": 12
+        }
+      ]
+    }
+  ]
+}

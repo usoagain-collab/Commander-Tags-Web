@@ -1,0 +1,206 @@
+{
+  "card": "1372dd15-cdb9-470c-b3e8-3423697e46e8",
+  "name": "Tree of Redemption",
+  "tests": [
+    {
+      "name": "Tree of Redemption {T}: at 40 life, exchange: life becomes 13 and the Tree is 0/40; it has defender",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tree of Redemption"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tree of Redemption",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            13,
+            40
+          ]
+        },
+        {
+          "chars": "Tree of Redemption",
+          "power": 0,
+          "toughness": 40
+        },
+        {
+          "tapped": "Tree of Redemption"
+        },
+        {
+          "keywords": "Tree of Redemption",
+          "has": [
+            "defender"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tree of Redemption at 5 life: exchange makes life 13 and the Tree 0/5",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tree of Redemption"
+            ],
+            "life": 5
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tree of Redemption",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            13,
+            40
+          ]
+        },
+        {
+          "chars": "Tree of Redemption",
+          "power": 0,
+          "toughness": 5
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Tree of Redemption"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tree of Redemption with 3 damage (Lightning Bolt) at 2 life: you get 13 life (toughness, not toughness minus damage), the Tree becomes 0/2 and dies",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tree of Redemption",
+              "Mountain"
+            ],
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "life": 2
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Tree of Redemption"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "damage": "Tree of Redemption",
+              "is": 3
+            }
+          ]
+        },
+        {
+          "activate": "Tree of Redemption",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            13,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Tree of Redemption"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tree of Redemption: a tapped Tree can't exchange; defender keeps it out of the attackers (Grizzly Bears can attack)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Tree of Redemption",
+                "tapped": true
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Tree of Redemption",
+            "ability": 0
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Tree of Redemption"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

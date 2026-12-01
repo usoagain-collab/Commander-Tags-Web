@@ -1,0 +1,259 @@
+{
+  "card": "01f29158-2dc9-4b9d-b726-add5d3fd5782",
+  "name": "Comeuppance",
+  "tests": [
+    {
+      "name": "Comeuppance: seat 1's attacking Hill Giant deals me no damage, and Comeuppance deals 3 to Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Comeuppance"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Comeuppance"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Comeuppance"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Comeuppance: seat 1's Lightning Bolt at me is prevented and Comeuppance deals 3 to seat 1 (noncreature source)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Comeuppance"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Comeuppance"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Comeuppance protects my planeswalker: seat 1's Bolt at Garruk is prevented, seat 1 takes 3",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Comeuppance"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              {
+                "card": "Garruk, Primal Hunter",
+                "counters": {
+                  "loyalty": 3
+                }
+              }
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Comeuppance"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Garruk, Primal Hunter"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Garruk, Primal Hunter",
+          "kind": "loyalty",
+          "is": 3
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Garruk, Primal Hunter"
+          ]
+        },
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Comeuppance doesn't prevent damage from my own source: my Lightning Bolt at myself still deals 3",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Comeuppance",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Comeuppance"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            37,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,257 @@
+{
+  "card": "4ef583ab-e0a0-4e4b-bd65-af766038b1fd",
+  "name": "Ghost Vacuum",
+  "tests": [
+    {
+      "name": "Ghost Vacuum {T}: exile target card from a graveyard (Hill Giant or Lightning Bolt in seat 1's graveyard)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ghost Vacuum"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant",
+              "Lightning Bolt"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ghost Vacuum",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Lightning Bolt"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ],
+          "lacks": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Ghost Vacuum"
+        }
+      ]
+    },
+    {
+      "name": "Ghost Vacuum: exile Hill Giant, next turn {6}, {T}, sacrifice: Hill Giant returns as your 1/1 Spirit Giant with a flying counter; Grizzly Bears exiled otherwise stays",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ghost Vacuum",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ],
+            "exile": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ghost Vacuum",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "activate": "Ghost Vacuum",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 1,
+          "toughness": 1,
+          "controller": 0,
+          "subtypes": [
+            "Spirit",
+            "Giant"
+          ],
+          "types": [
+            "Creature"
+          ]
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "flying",
+          "is": 1
+        },
+        {
+          "keywords": "Hill Giant",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Ghost Vacuum"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ghost Vacuum's sacrifice ability is sorcery-speed: refused in the beginning of combat step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ghost Vacuum",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "refused": {
+            "activate": "Ghost Vacuum",
+            "ability": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ghost Vacuum"
+          ]
+        },
+        {
+          "tapped": "Swamp",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Ghost Vacuum, tapped, can't exile a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Ghost Vacuum",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Ghost Vacuum",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

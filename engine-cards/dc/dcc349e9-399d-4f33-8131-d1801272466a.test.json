@@ -1,0 +1,267 @@
+{
+  "card": "dcc349e9-399d-4f33-8131-d1801272466a",
+  "name": "Éowyn, Fearless Knight",
+  "tests": [
+    {
+      "name": "Éowyn enters: exiles the opponent's greater-power Ancient Dragon; your legendary creatures get protection from red, Grizzly Bears doesn't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Éowyn, Fearless Knight"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Plains",
+              "Plains",
+              "Grizzly Bears",
+              "Lone Legend"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Ancient Dragon",
+              "Hill Giant",
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Éowyn, Fearless Knight"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "Ancient Dragon"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Grizzly Bears",
+                "Lone Legend"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Ancient Dragon"
+              ]
+            }
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt",
+          "seat": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "player:0",
+                "Grizzly Bears",
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Éowyn, Fearless Knight",
+                "Lone Legend"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "keywords": "Éowyn, Fearless Knight",
+          "has": [
+            "protection",
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Éowyn: no opposing creature with greater power, so the trigger does nothing; haste lets her attack at once for 3",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Éowyn, Fearless Knight"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Éowyn, Fearless Knight"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            },
+            {
+              "zone": "battlefield",
+              "seat": 1,
+              "has": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Éowyn, Fearless Knight": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Éowyn's protection from the exiled creature's colors ends at end of turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Éowyn, Fearless Knight"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Ancient Dragon",
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Éowyn, Fearless Knight"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Éowyn, Fearless Knight"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Éowyn, Fearless Knight",
+          "is": 3
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Éowyn, Fearless Knight"
+          ]
+        }
+      ]
+    }
+  ]
+}

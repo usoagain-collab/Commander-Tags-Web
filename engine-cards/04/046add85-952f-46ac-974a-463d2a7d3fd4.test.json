@@ -1,0 +1,270 @@
+{
+  "card": "046add85-952f-46ac-974a-463d2a7d3fd4",
+  "name": "The Book of Exalted Deeds",
+  "tests": [
+    {
+      "name": "The Book of Exalted Deeds: gaining 3 life (Swords to Plowshares on your Hill Giant) makes a 3/3 white flying Angel at your end step",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Swords to Plowshares"
+            ],
+            "battlefield": [
+              "The Book of Exalted Deeds",
+              "Plains",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Swords to Plowshares"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                43,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Angel"
+          ]
+        },
+        {
+          "chars": "Angel",
+          "power": 3,
+          "toughness": 3,
+          "colors": [
+            "W"
+          ]
+        },
+        {
+          "keywords": "Angel",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Book of Exalted Deeds: gaining only 2 life (Savannah Lions) makes no Angel",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Swords to Plowshares"
+            ],
+            "battlefield": [
+              "The Book of Exalted Deeds",
+              "Plains",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Swords to Plowshares"
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "life": [
+            42,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Angel"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Book of Exalted Deeds: exile it to give Dazzling Angel (not Grizzly Bears) an enlightened counter; then going to 0 life doesn't lose",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sign in Blood"
+            ],
+            "battlefield": [
+              "The Book of Exalted Deeds",
+              "Dazzling Angel",
+              "Grizzly Bears",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Swamp",
+              "Swamp"
+            ],
+            "life": 2
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Book of Exalted Deeds",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Dazzling Angel"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Dazzling Angel"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Dazzling Angel",
+              "kind": "enlightened",
+              "is": 1
+            },
+            {
+              "zone": "exile",
+              "has": [
+                "The Book of Exalted Deeds"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Sign in Blood"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            0,
+            40
+          ]
+        },
+        {
+          "lost": []
+        },
+        {
+          "decision": "priority"
+        }
+      ]
+    },
+    {
+      "name": "The Book of Exalted Deeds' ability can't be activated on an opponent's turn (sorcery speed)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Book of Exalted Deeds",
+              "Dazzling Angel",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "The Book of Exalted Deeds",
+            "ability": 0
+          },
+          "seat": 0
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "The Book of Exalted Deeds"
+          ]
+        }
+      ]
+    }
+  ]
+}

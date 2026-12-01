@@ -1,0 +1,490 @@
+{
+  "card": "acfc3e07-757f-4ccf-a65e-bee07ce87f40",
+  "name": "Halvar, God of Battle // Sword of the Realms",
+  "tests": [
+    {
+      "name": "Halvar: your equipped creature has double strike; your unequipped Hill Giant and the opponent's don't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Halvar, God of Battle",
+              "Grizzly Bears",
+              {
+                "card": "Basilisk Collar",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "double strike",
+            "deathtouch",
+            "lifelink"
+          ]
+        },
+        {
+          "keywords": "Hill Giant@0",
+          "lacks": [
+            "double strike"
+          ]
+        },
+        {
+          "keywords": "Hill Giant@1",
+          "lacks": [
+            "double strike"
+          ]
+        },
+        {
+          "keywords": "Halvar, God of Battle",
+          "lacks": [
+            "double strike"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Halvar: an enchanted creature (Aqueous Form) has double strike too",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Halvar, God of Battle",
+              "Hill Giant",
+              {
+                "card": "Aqueous Form",
+                "attachedTo": "Hill Giant"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "keywords": "Hill Giant",
+          "has": [
+            "double strike"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Halvar, beginning of combat: moves Basilisk Collar from Grizzly Bears to Hill Giant, which now has double strike",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Halvar, God of Battle",
+              "Grizzly Bears",
+              {
+                "card": "Basilisk Collar",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat",
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "Basilisk Collar"
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Basilisk Collar",
+          "to": "Hill Giant"
+        },
+        {
+          "keywords": "Hill Giant",
+          "has": [
+            "double strike",
+            "lifelink"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "double strike",
+            "lifelink"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Halvar: triggers at the beginning of each combat, the opponent's too",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Halvar, God of Battle",
+              "Grizzly Bears",
+              {
+                "card": "Basilisk Collar",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Hill Giant"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "beginCombat",
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 1
+              }
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Basilisk Collar"
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Basilisk Collar",
+          "to": "Hill Giant"
+        }
+      ]
+    },
+    {
+      "name": "Halvar: an equipped Grizzly Bears (Basilisk Collar) attacks with double strike: 4 damage and 4 life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Halvar, God of Battle",
+              "Grizzly Bears",
+              {
+                "card": "Basilisk Collar",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat",
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "Basilisk Collar"
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            44,
+            36
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sword of the Realms (back face) cast for {1}{W}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Halvar, God of Battle // Sword of the Realms"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sword of the Realms",
+          "face": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Sword of the Realms"
+          ]
+        },
+        {
+          "face": "Sword of the Realms",
+          "is": 1
+        },
+        {
+          "chars": "Sword of the Realms",
+          "types": [
+            "Artifact"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sword of the Realms: equipped Grizzly Bears gets +2/+0 and vigilance, and returns to hand when it dies",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Grizzly Bears",
+              {
+                "card": "Halvar, God of Battle // Sword of the Realms",
+                "face": 1,
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 4,
+              "toughness": 2
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "vigilance"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "attached": "Sword of the Realms",
+          "to": null
+        }
+      ]
+    },
+    {
+      "name": "Sword of the Realms: equip {1}{W} attaches it to Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Hill Giant",
+              {
+                "card": "Halvar, God of Battle // Sword of the Realms",
+                "face": 1
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sword of the Realms",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Sword of the Realms",
+          "to": "Hill Giant"
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 5,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Sword of the Realms: equip can't be paid with one Plains (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Plains",
+              "Hill Giant",
+              {
+                "card": "Halvar, God of Battle // Sword of the Realms",
+                "face": 1
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sword of the Realms",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Sword of the Realms",
+          "to": null
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

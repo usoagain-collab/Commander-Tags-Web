@@ -1,0 +1,178 @@
+{
+  "card": "c15cad77-e70f-42cc-a9f5-50e1fd8c9c96",
+  "name": "Shoreline Looter",
+  "tests": [
+    {
+      "name": "Shoreline Looter deals combat damage: draw, then discard (fewer than seven cards in graveyard)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Shoreline Looter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Shoreline Looter": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseObjects"
+          }
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Island"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shoreline Looter with seven cards in your graveyard: draw without discarding; Tall Spider can't block it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Shoreline Looter"
+            ],
+            "graveyard": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Tall Spider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Shoreline Looter": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "handSize": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 7
+        }
+      ]
+    },
+    {
+      "name": "Shoreline Looter not attacking: no draw",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shoreline Looter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {}
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

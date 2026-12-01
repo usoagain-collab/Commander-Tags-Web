@@ -1,0 +1,213 @@
+{
+  "card": "cb68d1e4-36aa-4a00-b671-8959e7d526d4",
+  "name": "Lunar Convocation",
+  "tests": [
+    {
+      "name": "Lunar Convocation: you gained life (Vampire Nighthawk's lifelink), so at your end step seat 1 loses 1; no Bat",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lunar Convocation",
+              "Vampire Nighthawk"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Vampire Nighthawk": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            37
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Bat"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lunar Convocation: you lost life (its own draw ability) and gained life: seat 1 loses 1 and you get a 1/1 black flying Bat",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lunar Convocation",
+              "Vampire Nighthawk",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Lunar Convocation",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "handSize": 1
+            },
+            {
+              "life": [
+                38,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Vampire Nighthawk": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end",
+            "decision": "orderTriggers"
+          }
+        },
+        {
+          "default": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "chars": "Bat",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "B"
+          ],
+          "types": [
+            "Creature"
+          ]
+        },
+        {
+          "keywords": "Bat",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Lunar Convocation {1}{B}, pay 2 life: draw; having only lost life, nothing triggers at your end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lunar Convocation",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Lunar Convocation",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "life": [
+            38,
+            40
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Bat"
+          ]
+        },
+        {
+          "tapped": "Swamp"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,282 @@
+{
+  "card": "bcbe879a-4609-4493-bd7d-47c26d27e83c",
+  "name": "Bandit's Talent",
+  "tests": [
+    {
+      "name": "Bandit's Talent enters: seat 1 with only lands discards two (Forest, Island)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bandit's Talent"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "hand": [
+              "Forest",
+              "Island",
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bandit's Talent"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest",
+            "Island"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Forest",
+            "Island"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Mountain"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bandit's Talent enters: seat 1 discards one nonland card (Grizzly Bears) instead of two",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bandit's Talent"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears",
+              "Forest",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bandit's Talent"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "payOrNot",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "pay": "auto"
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2,
+          "seat": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Bandit's Talent level 2: seat 1 (one card) loses 2 at its upkeep; seat 2 (two cards) doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bandit's Talent",
+              "Swamp"
+            ]
+          },
+          {
+            "hand": [
+              "Forest"
+            ]
+          },
+          {
+            "hand": [
+              "Forest",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Bandit's Talent",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                38,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 2,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38,
+            40
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Bandit's Talent level 3: seat 1 has one card at my draw step, so I draw one extra",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bandit's Talent",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Bandit's Talent",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Bandit's Talent",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2,
+          "seat": 0
+        },
+        {
+          "librarySize": 8,
+          "seat": 0
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    }
+  ]
+}

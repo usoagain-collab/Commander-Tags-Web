@@ -1,0 +1,155 @@
+{
+  "card": "24aebda0-315f-4d2f-8bd9-00bbaf5bd76a",
+  "name": "Remote Isle",
+  "tests": [
+    {
+      "name": "Remote Isle enters tapped; next turn it taps for {U}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Remote Isle"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Remote Isle"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Remote Isle"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Remote Isle",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1
+          }
+        },
+        {
+          "tapped": "Remote Isle"
+        }
+      ]
+    },
+    {
+      "name": "Remote Isle cycling {2}: discard it, draw Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Remote Isle"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Remote Isle",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Remote Isle"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Remote Isle cycling with only one Island is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Remote Isle"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Remote Isle",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Remote Isle"
+          ]
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,249 @@
+{
+  "card": "697ac261-263b-4879-bf45-6d10d23312ae",
+  "name": "Ao, the Dawn Sky",
+  "tests": [
+    {
+      "name": "Ao dies (Murder), second mode: two +1/+1 counters on each of your creatures, not the opponent's",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Ao, the Dawn Sky",
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Ao, the Dawn Sky"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseModes"
+            }
+          ]
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "counters": "Savannah Lions",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Ao, the Dawn Sky"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ao dies, first mode: from the top seven, Grizzly Bears, Trinket and Ornithopter (total mana value 3) go onto the battlefield; Island isn't offered",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Ao, the Dawn Sky",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Trinket",
+              "Hill Giant",
+              "Island",
+              "Ornithopter",
+              "Island",
+              "Island",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Ao, the Dawn Sky"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Trinket",
+                "Hill Giant",
+                "Ornithopter"
+              ],
+              "notChoices": [
+                "Island",
+                "Savannah Lions"
+              ]
+            }
+          ]
+        },
+        {
+          "refused": {
+            "choose": [
+              "Hill Giant",
+              "Trinket"
+            ]
+          }
+        },
+        {
+          "choose": [
+            "Grizzly Bears",
+            "Trinket",
+            "Ornithopter"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Trinket",
+            "Ornithopter"
+          ],
+          "count": 6
+        },
+        {
+          "librarySize": 5
+        },
+        {
+          "zone": "library",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Savannah Lions"
+          ]
+        },
+        {
+          "top": [
+            "Savannah Lions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ao has flying and vigilance: it attacks for 5 without tapping",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ao, the Dawn Sky"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Ao, the Dawn Sky": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        },
+        {
+          "tapped": "Ao, the Dawn Sky",
+          "is": false
+        },
+        {
+          "keywords": "Ao, the Dawn Sky",
+          "has": [
+            "flying",
+            "vigilance"
+          ]
+        }
+      ]
+    }
+  ]
+}

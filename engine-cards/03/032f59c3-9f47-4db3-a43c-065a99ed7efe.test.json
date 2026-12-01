@@ -1,0 +1,283 @@
+{
+  "card": "032f59c3-9f47-4db3-a43c-065a99ed7efe",
+  "name": "Summon: Primal Odin",
+  "tests": [
+    {
+      "name": "Summon: Primal Odin chapter I destroys target creature an opponent controls (Hill Giant; your Grizzly Bears isn't a choice)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Summon: Primal Odin"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Summon: Primal Odin"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Summon: Primal Odin",
+              "kind": "lore",
+              "is": 1
+            },
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Summon: Primal Odin"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Summon: Primal Odin"
+          ]
+        },
+        {
+          "chars": "Summon: Primal Odin",
+          "power": 5,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Summon: Primal Odin chapter II: Odin then deals combat damage to the opponent, who loses the game",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Summon: Primal Odin",
+                "counters": {
+                  "lore": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "counters": "Summon: Primal Odin",
+              "kind": "lore",
+              "is": 2
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Summon: Primal Odin": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "lost": [
+            1
+          ]
+        },
+        {
+          "life": [
+            40,
+            35
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Summon: Primal Odin chapter III: you draw two, each player loses 2 life, then Odin is sacrificed",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Summon: Primal Odin",
+                "counters": {
+                  "lore": 2
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "handSize": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 3
+        },
+        {
+          "librarySize": 7
+        },
+        {
+          "life": [
+            38,
+            38
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Summon: Primal Odin"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Summon: Primal Odin chapter I with no opposing creature: nothing is destroyed, Odin stays",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Summon: Primal Odin"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Summon: Primal Odin"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Summon: Primal Odin"
+          ]
+        }
+      ]
+    }
+  ]
+}

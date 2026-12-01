@@ -1,0 +1,96 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "d73f02e0-53fa-4437-ab3a-89a9a1db27c5",
+  "name": "Rose Room Treasurer",
+  "oracleHash": "4daa5a8df8615617",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": {
+              "type": "creature",
+              "controller": "you",
+              "other": true
+            }
+          },
+          "effect": [
+            {
+              "if": {
+                "compare": [
+                  {
+                    "resolvedThisTurn": true
+                  },
+                  "<=",
+                  2
+                ]
+              },
+              "then": [
+                {
+                  "createToken": {
+                    "token": "Treasure"
+                  }
+                }
+              ],
+              "else": [
+                {
+                  "choose": {
+                    "number": {
+                      "min": 0,
+                      "max": 99
+                    },
+                    "prompt": "Choose X",
+                    "as": "x"
+                  }
+                },
+                {
+                  "unless": {
+                    "player": "you",
+                    "payGeneric": "$x",
+                    "then": [],
+                    "as": "paid"
+                  }
+                },
+                {
+                  "reflexive": {
+                    "if": "$paid",
+                    "targets": [
+                      {
+                        "id": "t",
+                        "select": {
+                          "anyOf": [
+                            {
+                              "type": [
+                                "creature",
+                                "planeswalker",
+                                "battle"
+                              ]
+                            },
+                            {
+                              "kind": "player"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "effect": [
+                      {
+                        "dealDamage": {
+                          "amount": "$x",
+                          "to": "$t",
+                          "source": "self"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

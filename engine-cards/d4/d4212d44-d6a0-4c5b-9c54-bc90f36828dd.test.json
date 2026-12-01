@@ -1,0 +1,218 @@
+{
+  "card": "d4212d44-d6a0-4c5b-9c54-bc90f36828dd",
+  "name": "Minn, Wily Illusionist",
+  "tests": [
+    {
+      "name": "Minn, Wily Illusionist: Quick Study draws two; the second card makes a 1/1 blue Illusion",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Study"
+            ],
+            "battlefield": [
+              "Minn, Wily Illusionist",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Study"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "handSize": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Illusion",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "U"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Illusion"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "name": "Minn, Wily Illusionist: the one card drawn in your draw step makes no Illusion",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Minn, Wily Illusionist"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Minn, Wily Illusionist: the 1/1 Illusion dies (Lightning Bolt): put Lone Legend (mana value 1) from hand onto the battlefield; Grizzly Bears (2) isn't offered",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Study",
+              "Lightning Bolt",
+              "Lone Legend",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Minn, Wily Illusionist",
+              "Island",
+              "Island",
+              "Island",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "cast": "Quick Study"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Illusion"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Illusion"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Lone Legend"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Lone Legend"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Lone Legend"
+          ],
+          "lacks": [
+            "Illusion"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

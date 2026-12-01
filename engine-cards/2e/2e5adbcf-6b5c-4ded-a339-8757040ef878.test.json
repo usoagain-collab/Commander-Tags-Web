@@ -1,0 +1,440 @@
+{
+  "card": "2e5adbcf-6b5c-4ded-a339-8757040ef878",
+  "name": "Venat, Heart of Hydaelyn // Hydaelyn, the Mothercrystal",
+  "tests": [
+    {
+      "name": "Venat: casting a legendary spell (Lone Legend) draws a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Venat, Heart of Hydaelyn",
+              "Island"
+            ],
+            "hand": [
+              "Lone Legend"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lone Legend"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        }
+      ]
+    },
+    {
+      "name": "Venat: the draw triggers only once each turn (Ancient Dragon after Lone Legend draws nothing)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Venat, Heart of Hydaelyn",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "hand": [
+              "Lone Legend",
+              "Ancient Dragon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lone Legend"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Ancient Dragon"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Lone Legend",
+            "Ancient Dragon"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Venat: a nonlegendary spell (Grizzly Bears) doesn't trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Venat, Heart of Hydaelyn",
+              "Forest",
+              "Forest"
+            ],
+            "hand": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "Venat's Hero's Sundering {7},{T}: exile target nonland permanent (Hill Giant), then Venat transforms into Hydaelyn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Venat, Heart of Hydaelyn",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Venat, Heart of Hydaelyn",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "chars": "Venat, Heart of Hydaelyn",
+          "name": "Hydaelyn, the Mothercrystal",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "keywords": "Venat, Heart of Hydaelyn",
+          "has": [
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Venat's Hero's Sundering: only as a sorcery (refused in the beginning of combat step)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Venat, Heart of Hydaelyn",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "refused": {
+            "activate": "Venat, Heart of Hydaelyn",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Venat's Hero's Sundering: a tapped Venat can't activate it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Venat, Heart of Hydaelyn",
+                "tapped": true
+              },
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Venat, Heart of Hydaelyn",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hydaelyn at the beginning of combat: +1/+1 counter on legendary Lone Legend, indestructible, and draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Venat, Heart of Hydaelyn",
+                "face": 1
+              },
+              "Lone Legend"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat",
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "notChoices": [
+                "Venat, Heart of Hydaelyn"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Lone Legend"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Lone Legend",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Lone Legend",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "keywords": "Lone Legend",
+          "has": [
+            "indestructible"
+          ]
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Hydaelyn on nonlegendary Grizzly Bears: counter and indestructible until your next turn, no draw",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Venat, Heart of Hydaelyn",
+                "face": 1
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat",
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "handSize": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "indestructible"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

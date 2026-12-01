@@ -1,0 +1,192 @@
+{
+  "card": "ada82f93-dc93-4a95-a13f-42b5942b3413",
+  "name": "Magic Damper",
+  "tests": [
+    {
+      "name": "Magic Damper: tapped Grizzly Bears untaps, becomes 3/3 with hexproof; opponent's Hill Giant can't be targeted",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Magic Damper"
+            ],
+            "battlefield": [
+              "Island",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Magic Damper"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "hexproof"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "hexproof"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Magic Damper"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Magic Damper's hexproof stops the opponent's Lightning Bolt from targeting Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Magic Damper"
+            ],
+            "battlefield": [
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Magic Damper"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "check": [
+            {
+              "notChoices": [
+                "Grizzly Bears"
+              ],
+              "choices": [
+                "player:0",
+                "Hill Giant"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": []
+    },
+    {
+      "name": "Magic Damper lasts until end of turn: on the next turn Grizzly Bears is 2/2 without hexproof",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Magic Damper"
+            ],
+            "battlefield": [
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Magic Damper"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "hexproof"
+          ]
+        }
+      ]
+    }
+  ]
+}

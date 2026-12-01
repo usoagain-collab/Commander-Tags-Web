@@ -1,0 +1,208 @@
+{
+  "card": "15f1fe23-5af4-4fc4-8cde-2e0bf9f9be0c",
+  "name": "Citadel Gate",
+  "tests": [
+    {
+      "name": "Citadel Gate enters tapped, asks for a color, and is a Gate",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Citadel Gate"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Citadel Gate"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseColor"
+            }
+          ]
+        },
+        {
+          "color": "U"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Citadel Gate"
+        },
+        {
+          "chars": "Citadel Gate",
+          "types": [
+            "Land"
+          ],
+          "subtypes": [
+            "Gate"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Citadel Gate (U chosen) taps for {W} on the next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Citadel Gate"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Citadel Gate"
+        },
+        {
+          "color": "U"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Citadel Gate",
+          "ability": 0,
+          "color": "W"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "W": 1,
+            "U": 0
+          }
+        },
+        {
+          "tapped": "Citadel Gate"
+        }
+      ]
+    },
+    {
+      "name": "Citadel Gate (U chosen) taps for {U} on the next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Citadel Gate"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Citadel Gate"
+        },
+        {
+          "color": "U"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Citadel Gate",
+          "ability": 0,
+          "color": "U"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1,
+            "W": 0
+          }
+        },
+        {
+          "tapped": "Citadel Gate"
+        }
+      ]
+    },
+    {
+      "name": "Citadel Gate: W can't be the chosen color",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Citadel Gate"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Citadel Gate"
+        },
+        {
+          "refused": {
+            "color": "W"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "decision": "chooseColor"
+        }
+      ]
+    },
+    {
+      "name": "Citadel Gate with U chosen can't add {B}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Citadel Gate",
+                "chosenColor": "U"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Citadel Gate",
+            "ability": 0,
+            "color": "B"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Citadel Gate",
+          "is": false
+        },
+        {
+          "noEvent": "manaAdded"
+        }
+      ]
+    }
+  ]
+}

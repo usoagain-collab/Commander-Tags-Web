@@ -1,0 +1,302 @@
+{
+  "card": "3dee768a-612c-4960-bad2-2fe5b83a70c3",
+  "name": "Yuna, Hope of Spira",
+  "tests": [
+    {
+      "name": "Yuna on your turn: Yuna and your enchantment creature (Eidolon of Rhetoric) have trample, lifelink and ward; Grizzly Bears doesn't; Yuna's lifelink gains 3 in combat",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Yuna, Hope of Spira",
+              "Eidolon of Rhetoric",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Yuna, Hope of Spira",
+              "has": [
+                "trample",
+                "lifelink",
+                "ward"
+              ]
+            },
+            {
+              "keywords": "Eidolon of Rhetoric",
+              "has": [
+                "trample",
+                "lifelink",
+                "ward"
+              ]
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "lacks": [
+                "trample",
+                "lifelink",
+                "ward"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Yuna, Hope of Spira": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            43,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Yuna ward {2} on your turn: seat 1's Lightning Bolt is countered when seat 1 doesn't pay",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Yuna, Hope of Spira"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Yuna, Hope of Spira"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "damage": "Yuna, Hope of Spira",
+          "is": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Yuna at your end step returns Charm Bauble (an enchantment card; Grizzly Bears isn't offered) with a finality counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Yuna, Hope of Spira"
+            ],
+            "graveyard": [
+              "Charm Bauble",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "end"
+              }
+            },
+            {
+              "choices": [
+                "Charm Bauble"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "counters": "Charm Bauble",
+          "kind": "finality",
+          "is": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Yuna: Dockside Chef returned with a finality counter is exiled when it dies on seat 1's turn (when Yuna's abilities are off)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Yuna, Hope of Spira"
+            ],
+            "graveyard": [
+              "Dockside Chef"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "Dockside Chef"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "keywords": "Yuna, Hope of Spira",
+              "lacks": [
+                "trample",
+                "lifelink",
+                "ward"
+              ]
+            },
+            {
+              "keywords": "Dockside Chef",
+              "lacks": [
+                "ward"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Dockside Chef"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Dockside Chef"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Dockside Chef"
+          ]
+        }
+      ]
+    }
+  ]
+}

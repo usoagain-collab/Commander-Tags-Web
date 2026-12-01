@@ -1,0 +1,94 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "0f5f6f3e-1b3c-43e2-b11d-bd454366845c",
+  "name": "Bronzebeak Foragers",
+  "oracleHash": "9951d569fa69d0f8",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": "self"
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "kind": "permanent",
+                "not": {
+                  "type": "land"
+                },
+                "controller": "opponent"
+              },
+              "count": {
+                "min": 0,
+                "max": {
+                  "minus": [
+                    {
+                      "playersInGame": true
+                    },
+                    1
+                  ]
+                }
+              },
+              "group": {
+                "distinct": "controller"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "exile": {
+                "objects": "$t",
+                "untilLeaves": true,
+                "as": "ex"
+              }
+            },
+            {
+              "link": {
+                "name": "foragers",
+                "objects": "$ex"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "activated",
+          "cost": "{X}{W}",
+          "targets": [
+            {
+              "id": "c",
+              "select": {
+                "zone": "exile",
+                "kind": "card",
+                "linked": "foragers",
+                "manaValue": {
+                  "==": {
+                    "x": true
+                  }
+                }
+              }
+            }
+          ],
+          "effect": [
+            {
+              "move": {
+                "objects": "$c",
+                "to": "graveyard"
+              }
+            },
+            {
+              "gainLife": {
+                "amount": {
+                  "x": true
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

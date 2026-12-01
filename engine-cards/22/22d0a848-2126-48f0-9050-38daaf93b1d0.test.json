@@ -1,0 +1,242 @@
+{
+  "card": "22d0a848-2126-48f0-9050-38daaf93b1d0",
+  "name": "Agna Qel'a",
+  "tests": [
+    {
+      "name": "Agna Qel'a enters untapped when you control a basic land (Island)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Agna Qel'a"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Agna Qel'a"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Agna Qel'a",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Agna Qel'a enters tapped with only a nonbasic land (Strip Mine); the opponent's basic Forest doesn't count",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Agna Qel'a"
+            ],
+            "battlefield": [
+              "Strip Mine"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Agna Qel'a"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Agna Qel'a"
+        }
+      ]
+    },
+    {
+      "name": "Agna Qel'a entered tapped; on the next turn it taps for {U}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Agna Qel'a"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Agna Qel'a"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Agna Qel'a",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1
+          }
+        },
+        {
+          "tapped": "Agna Qel'a"
+        }
+      ]
+    },
+    {
+      "name": "Agna Qel'a: {2}{U},{T}: draw Grizzly Bears, then discard Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Agna Qel'a",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Agna Qel'a",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "tapped": "Agna Qel'a"
+        }
+      ]
+    },
+    {
+      "name": "Agna Qel'a: the loot can't be paid with three Mountains (its own {U} isn't available, {T} is in the cost; rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Agna Qel'a",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Agna Qel'a",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Agna Qel'a",
+          "is": false
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "Agna Qel'a: the loot ability of a tapped Agna Qel'a is refused",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              {
+                "card": "Agna Qel'a",
+                "tapped": true
+              },
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Agna Qel'a",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        }
+      ]
+    }
+  ]
+}

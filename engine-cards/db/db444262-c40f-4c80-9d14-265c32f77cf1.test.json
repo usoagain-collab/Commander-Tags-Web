@@ -1,0 +1,228 @@
+{
+  "card": "db444262-c40f-4c80-9d14-265c32f77cf1",
+  "name": "Mage Slayer",
+  "tests": [
+    {
+      "name": "Mage Slayer on attacking Hill Giant: the attack trigger deals 3 to seat 1, then combat damage 3 more",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hill Giant",
+              {
+                "card": "Mage Slayer",
+                "attachedTo": "Hill Giant"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                37
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mage Slayer equip {3} onto Grizzly Bears, then Grizzly Bears attacks: trigger deals 2, combat 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mage Slayer",
+              "Grizzly Bears",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mage Slayer",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "attached": "Mage Slayer",
+              "to": "Grizzly Bears"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mage Slayer equip {3} can't be paid with two lands (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mage Slayer",
+              "Grizzly Bears",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mage Slayer",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Mage Slayer",
+          "to": null
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Mage Slayer unattached: Hill Giant attacking alone gets no trigger, only 3 combat damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Mage Slayer"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,254 @@
+{
+  "card": "853c6cc0-ed2b-4d65-add1-2449ade8cf68",
+  "name": "Planar Bridge",
+  "tests": [
+    {
+      "name": "Planar Bridge {8}, {T}: search for a permanent card (Trinket; not the instant Quick Thought) onto the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Planar Bridge",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Quick Thought",
+              "Grizzly Bears",
+              "Trinket",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Planar Bridge",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Trinket",
+                "Forest"
+              ],
+              "notChoices": [
+                "Quick Thought"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "tapped": "Planar Bridge"
+        }
+      ]
+    },
+    {
+      "name": "Planar Bridge can fetch a land card (Forest), which enters untapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Planar Bridge",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Quick Thought",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Planar Bridge",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Planar Bridge with no permanent card in the library finds nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Planar Bridge",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Quick Thought",
+              "Slow Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Planar Bridge",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 9
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Planar Bridge with seven lands ({8} unpaid) is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Planar Bridge",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Planar Bridge",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Planar Bridge",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Planar Bridge's ability is refused while it is tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Planar Bridge",
+                "tapped": true
+              },
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Planar Bridge",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

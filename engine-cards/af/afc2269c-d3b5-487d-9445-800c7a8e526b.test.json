@@ -1,0 +1,298 @@
+{
+  "card": "afc2269c-d3b5-487d-9445-800c7a8e526b",
+  "name": "Domri, Anarch of Bolas",
+  "tests": [
+    {
+      "name": "Domri enters with 3 loyalty; my creatures get +1/+0 (Grizzly Bears 3/2), seat 1's Hill Giant doesn't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Domri, Anarch of Bolas"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Domri, Anarch of Bolas"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Domri, Anarch of Bolas",
+          "kind": "loyalty",
+          "is": 3
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 2
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Domri +1: add {G}; the Grizzly Bears I cast this turn can't be countered by seat 1's Counterspell",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              {
+                "card": "Domri, Anarch of Bolas",
+                "counters": {
+                  "loyalty": 3
+                }
+              },
+              "Forest"
+            ]
+          },
+          {
+            "hand": [
+              "Counterspell"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Domri, Anarch of Bolas",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "color": "G"
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "G": 1
+              }
+            },
+            {
+              "counters": "Domri, Anarch of Bolas",
+              "kind": "loyalty",
+              "is": 4
+            }
+          ]
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Counterspell"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 1,
+              "has": [
+                "Counterspell"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Domri −2: my Hill Giant (4/3 with Domri) fights seat 1's Grizzly Bears; the Bears die, Hill Giant has 2 damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Domri, Anarch of Bolas",
+                "counters": {
+                  "loyalty": 3
+                }
+              },
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Domri, Anarch of Bolas",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Domri, Anarch of Bolas",
+          "kind": "loyalty",
+          "is": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "Domri: only one loyalty ability a turn; after +1 the −2 is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Domri, Anarch of Bolas",
+                "counters": {
+                  "loyalty": 3
+                }
+              },
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Domri, Anarch of Bolas",
+          "ability": 0
+        },
+        {
+          "refused": {
+            "activate": "Domri, Anarch of Bolas",
+            "ability": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Domri, Anarch of Bolas",
+          "kind": "loyalty",
+          "is": 4
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

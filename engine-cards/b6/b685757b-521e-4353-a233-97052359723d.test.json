@@ -1,0 +1,279 @@
+{
+  "card": "b685757b-521e-4353-a233-97052359723d",
+  "name": "Questing Beast",
+  "tests": [
+    {
+      "name": "Questing Beast attacks the turn it arrives (haste) and stays untapped (vigilance): 4 to seat 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Questing Beast",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Questing Beast": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "tapped": "Questing Beast",
+          "is": false
+        },
+        {
+          "keywords": "Questing Beast",
+          "has": [
+            "vigilance",
+            "deathtouch",
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Questing Beast can't be blocked by Grizzly Bears (power 2); Hill Giant blocks and dies to deathtouch",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Questing Beast"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Questing Beast": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Grizzly Bears",
+                "Questing Beast@0"
+              ]
+            ]
+          }
+        },
+        {
+          "block": [
+            [
+              "Hill Giant",
+              "Questing Beast@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "damage": "Questing Beast",
+          "is": 3
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Questing Beast: seat 1's Fog can't prevent the combat damage of Questing Beast or Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Questing Beast",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Fog"
+            ],
+            "battlefield": [
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Questing Beast": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Fog"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Fog"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Questing Beast deals 4 to seat 1, then 4 to seat 1's Garruk, Primal Hunter (5 loyalty -> 1)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Questing Beast"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Garruk, Primal Hunter",
+                "counters": {
+                  "loyalty": 5
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Questing Beast": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "Garruk, Primal Hunter"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "counters": "Garruk, Primal Hunter",
+          "kind": "loyalty",
+          "is": 1
+        }
+      ]
+    }
+  ]
+}

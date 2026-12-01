@@ -1,0 +1,218 @@
+{
+  "card": "0adede77-5181-4190-8066-4797cefe0189",
+  "name": "Yenna, Redtooth Regent",
+  "tests": [
+    {
+      "name": "Yenna {2},{T}: a token copy of Charm Bauble; not an Aura, so Yenna stays tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Yenna, Redtooth Regent",
+              "Charm Bauble",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Yenna, Redtooth Regent",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Charm Bauble"
+          ],
+          "count": 5
+        },
+        {
+          "tapped": "Yenna, Redtooth Regent"
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "Yenna can't target an enchantment sharing a name with another permanent you control (two Charm Baubles), nor artifacts or the opponent's enchantments",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Yenna, Redtooth Regent",
+              "Charm Bauble",
+              "Charm Bauble",
+              {
+                "card": "Rancor",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Grizzly Bears",
+              "Trinket",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Charm Bauble"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Yenna, Redtooth Regent",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Rancor"
+          ],
+          "notChoices": [
+            "Charm Bauble",
+            "Trinket",
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Yenna copies Rancor: the token is an Aura, so Yenna untaps and you scry 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Yenna, Redtooth Regent",
+              {
+                "card": "Rancor",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Yenna, Redtooth Regent",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Rancor"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "arrange",
+              "purpose": "scry"
+            }
+          ]
+        },
+        {
+          "arrange": {
+            "top": [
+              "Hill Giant"
+            ],
+            "bottom": [
+              "Grizzly Bears"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Yenna, Redtooth Regent",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Rancor"
+          ],
+          "count": 6
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        },
+        {
+          "top": [
+            "Hill Giant",
+            "Forest"
+          ]
+        },
+        {
+          "bottom": "Grizzly Bears"
+        }
+      ]
+    },
+    {
+      "name": "Yenna: activate only as a sorcery (refused on the opponent's turn)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Yenna, Redtooth Regent",
+              "Charm Bauble",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "Yenna, Redtooth Regent",
+            "ability": 0,
+            "seat": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        }
+      ]
+    }
+  ]
+}

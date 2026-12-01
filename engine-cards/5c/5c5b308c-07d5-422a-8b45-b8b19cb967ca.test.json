@@ -1,0 +1,255 @@
+{
+  "card": "5c5b308c-07d5-422a-8b45-b8b19cb967ca",
+  "name": "Blacksmith's Skill",
+  "tests": [
+    {
+      "name": "Blacksmith's Skill on Ruby Golem (artifact creature): hexproof, indestructible and +2/+2",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Blacksmith's Skill"
+            ],
+            "battlefield": [
+              "Plains",
+              "Ruby Golem"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Blacksmith's Skill"
+        },
+        {
+          "targets": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Ruby Golem",
+          "power": 5,
+          "toughness": 5
+        },
+        {
+          "keywords": "Ruby Golem",
+          "has": [
+            "hexproof",
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Blacksmith's Skill on Grizzly Bears (not an artifact): no +2/+2, but it survives Wrath of God",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Blacksmith's Skill",
+              "Wrath of God"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Blacksmith's Skill"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 2,
+              "toughness": 2
+            }
+          ]
+        },
+        {
+          "cast": "Wrath of God"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "lacks": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Savannah Lions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Blacksmith's Skill: the opponent's Lightning Bolt can't target the hexproof Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Blacksmith's Skill"
+            ],
+            "battlefield": [
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Blacksmith's Skill"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt",
+          "seat": 1
+        },
+        {
+          "check": [
+            {
+              "notChoices": [
+                "Grizzly Bears"
+              ],
+              "choices": [
+                "player:0"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            37,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Blacksmith's Skill can target a noncreature permanent (Trinket); it ends at end of turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Blacksmith's Skill"
+            ],
+            "battlefield": [
+              "Plains",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Blacksmith's Skill"
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Trinket",
+              "has": [
+                "hexproof",
+                "indestructible"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Trinket",
+          "lacks": [
+            "hexproof",
+            "indestructible"
+          ]
+        }
+      ]
+    }
+  ]
+}

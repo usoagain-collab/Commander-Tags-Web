@@ -1,0 +1,242 @@
+{
+  "card": "d18a014e-16a0-4641-9546-ff3729437eed",
+  "name": "Cayth, Famed Mechanist",
+  "tests": [
+    {
+      "name": "Cayth fabricate 1: a +1/+1 counter, a 4/4",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Cayth, Famed Mechanist"
+            ],
+            "battlefield": [
+              "Island",
+              "Mountain",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Cayth, Famed Mechanist"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Cayth, Famed Mechanist",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Cayth, Famed Mechanist",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "name": "Cayth gives your Grizzly Bears fabricate 1: a 1/1 colorless Servo artifact creature token; then {2},{T} populate makes a second Servo",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Cayth, Famed Mechanist",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Servo"
+              ],
+              "count": 7
+            },
+            {
+              "chars": "Servo",
+              "power": 1,
+              "toughness": 1,
+              "types": [
+                "Artifact",
+                "Creature"
+              ],
+              "colors": []
+            }
+          ]
+        },
+        {
+          "activate": "Cayth, Famed Mechanist",
+          "ability": 0
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Servo"
+          ],
+          "count": 8
+        },
+        {
+          "event": "tokenCreated",
+          "times": 2
+        },
+        {
+          "tapped": "Cayth, Famed Mechanist"
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Cayth {2},{T} proliferate: Grizzly Bears goes from 1 to 2 +1/+1 counters",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cayth, Famed Mechanist",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Cayth, Famed Mechanist",
+          "ability": 0
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "tapped": "Cayth, Famed Mechanist"
+        }
+      ]
+    },
+    {
+      "name": "Cayth: a tapped Cayth can't use its {2},{T} ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Cayth, Famed Mechanist",
+                "tapped": true
+              },
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Cayth, Famed Mechanist",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

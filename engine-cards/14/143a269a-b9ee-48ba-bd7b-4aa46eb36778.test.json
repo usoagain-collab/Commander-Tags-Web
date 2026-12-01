@@ -1,0 +1,204 @@
+{
+  "card": "143a269a-b9ee-48ba-bd7b-4aa46eb36778",
+  "name": "Rakdos, Lord of Riots",
+  "tests": [
+    {
+      "name": "Rakdos can't be cast when no opponent lost life this turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rakdos, Lord of Riots"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "cast": "Rakdos, Lord of Riots"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Rakdos, Lord of Riots"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rakdos can be cast after Lightning Bolt made seat 1 lose 3; it has flying and trample",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt",
+              "Rakdos, Lord of Riots"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Rakdos, Lord of Riots"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Rakdos, Lord of Riots"
+          ]
+        },
+        {
+          "keywords": "Rakdos, Lord of Riots",
+          "has": [
+            "flying",
+            "trample"
+          ]
+        },
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rakdos: you losing life (Lightning Bolt at yourself) doesn't let you cast it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt",
+              "Rakdos, Lord of Riots"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "cast": "Rakdos, Lord of Riots"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            37,
+            40
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Rakdos, Lord of Riots"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rakdos on the battlefield: after seat 1 lost 3, Hill Giant ({3}{R}) costs {R}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt",
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Rakdos, Lord of Riots",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,203 @@
+{
+  "card": "ef7b11ab-24e7-4e7c-91a7-920bade6e60b",
+  "name": "Codex Shredder",
+  "tests": [
+    {
+      "name": "Codex Shredder: {T}: target player (seat 1) mills a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Codex Shredder"
+            ]
+          },
+          {
+            "library": [
+              "Hill Giant",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Codex Shredder",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "librarySize": 1,
+          "seat": 1
+        },
+        {
+          "tapped": "Codex Shredder"
+        }
+      ]
+    },
+    {
+      "name": "Codex Shredder: {5}, {T}, sacrifice: return Hill Giant from your graveyard to your hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Codex Shredder",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Codex Shredder",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ]
+            },
+            {
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Codex Shredder"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Codex Shredder: the return ability needs {5}; four Islands aren't enough",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Codex Shredder",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Codex Shredder",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Codex Shredder"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Codex Shredder: a tapped one can't mill",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Codex Shredder",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Codex Shredder",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 10,
+          "seat": 0
+        }
+      ]
+    }
+  ]
+}

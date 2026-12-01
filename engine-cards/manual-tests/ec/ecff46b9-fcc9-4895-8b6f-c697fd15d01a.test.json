@@ -1,0 +1,300 @@
+{
+  "card": "ecff46b9-fcc9-4895-8b6f-c697fd15d01a",
+  "name": "Rivaz of the Claw",
+  "tests": [
+    {
+      "name": "Rivaz of the Claw: {T} for {R}{R} that casts Ancient Dragon (a Dragon creature spell) with four Mountains",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ancient Dragon"
+            ],
+            "battlefield": [
+              "Rivaz of the Claw",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Rivaz of the Claw",
+          "ability": 0,
+          "bundle": "{R}{R}"
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "R": 2
+              }
+            },
+            {
+              "keywords": "Rivaz of the Claw",
+              "has": [
+                "menace"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Ancient Dragon"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "tapped": "Rivaz of the Claw"
+        }
+      ]
+    },
+    {
+      "name": "Rivaz of the Claw's mana can't pay for Hill Giant (not a Dragon): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Rivaz of the Claw",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Rivaz of the Claw",
+          "ability": 0,
+          "bundle": "{R}{R}"
+        },
+        {
+          "cast": "Hill Giant"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rivaz of the Claw: cast Ancient Dragon from your graveyard; when it dies it's exiled",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "graveyard": [
+              "Ancient Dragon"
+            ],
+            "battlefield": [
+              "Rivaz of the Claw",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Mountain"
+        },
+        {
+          "mana": "Mountain"
+        },
+        {
+          "mana": "Mountain"
+        },
+        {
+          "mana": "Mountain"
+        },
+        {
+          "mana": "Mountain"
+        },
+        {
+          "mana": "Mountain"
+        },
+        {
+          "cast": "Ancient Dragon"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Ancient Dragon"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Ancient Dragon"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rivaz of the Claw: only one Dragon from the graveyard each turn; the second Thunderbreak Regent is refused",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Thunderbreak Regent",
+              "Thunderbreak Regent"
+            ],
+            "battlefield": [
+              "Rivaz of the Claw",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Thunderbreak Regent"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Thunderbreak Regent"
+              ]
+            }
+          ]
+        },
+        {
+          "refused": {
+            "cast": "Thunderbreak Regent"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Thunderbreak Regent"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Rivaz of the Claw: Grizzly Bears (not a Dragon) can't be cast from the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Rivaz of the Claw",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "cast": "Grizzly Bears"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

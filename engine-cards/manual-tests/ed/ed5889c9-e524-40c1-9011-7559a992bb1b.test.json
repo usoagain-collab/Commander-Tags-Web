@@ -1,0 +1,363 @@
+{
+  "card": "ed5889c9-e524-40c1-9011-7559a992bb1b",
+  "name": "Screeching Scorchbeast",
+  "tests": [
+    {
+      "name": "Screeching Scorchbeast is a 5/5 with flying and menace",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Screeching Scorchbeast"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Screeching Scorchbeast",
+          "power": 5,
+          "toughness": 5
+        },
+        {
+          "keywords": "Screeching Scorchbeast",
+          "has": [
+            "flying",
+            "menace"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Screeching Scorchbeast: Thought Scour mills Grizzly Bears and Hill Giant from the opponent: you may create two 2/2 black Zombie Mutants",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Thought Scour"
+            ],
+            "battlefield": [
+              "Screeching Scorchbeast",
+              "Island"
+            ]
+          },
+          {
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Thought Scour"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 1,
+              "has": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Zombie Mutant"
+          ],
+          "count": 4
+        },
+        {
+          "chars": "Zombie Mutant",
+          "power": 2,
+          "toughness": 2,
+          "colors": [
+            "B"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Zombie",
+            "Mutant"
+          ]
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Screeching Scorchbeast: milling only Islands (lands) doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Thought Scour"
+            ],
+            "battlefield": [
+              "Screeching Scorchbeast",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Thought Scour"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Screeching Scorchbeast: tokens only once each turn; a second Thought Scour milling nonland cards makes none",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Thought Scour",
+              "Thought Scour"
+            ],
+            "battlefield": [
+              "Screeching Scorchbeast",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Savannah Lions",
+              "Elvish Scout",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Thought Scour"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "count": 5
+            }
+          ]
+        },
+        {
+          "cast": "Thought Scour"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 1,
+              "count": 4
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Screeching Scorchbeast attacks: each player gets two rad counters; at seat 1's first main phase it mills two Grizzly Bears, loses 2 life, and Scorchbeast makes two Zombie Mutants",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Screeching Scorchbeast"
+            ]
+          },
+          {
+            "library": [
+              "Island",
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Screeching Scorchbeast": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                35
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 1,
+              "has": [
+                "Grizzly Bears"
+              ],
+              "count": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            33
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Zombie Mutant"
+          ],
+          "count": 3
+        }
+      ]
+    }
+  ]
+}

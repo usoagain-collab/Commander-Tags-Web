@@ -1,0 +1,308 @@
+{
+  "card": "eab70fff-6a9f-4f9f-89a2-b6910c199e46",
+  "name": "Hashep Oasis",
+  "tests": [
+    {
+      "name": "Hashep Oasis taps for {C} with no life paid",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hashep Oasis"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Hashep Oasis",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1,
+            "G": 0
+          }
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hashep Oasis: {T}, pay 1 life: add {G}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hashep Oasis"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Hashep Oasis",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1,
+            "C": 0
+          }
+        },
+        {
+          "life": [
+            39,
+            40
+          ]
+        },
+        {
+          "tapped": "Hashep Oasis"
+        }
+      ]
+    },
+    {
+      "name": "Hashep Oasis: {1}{G}{G}, {T}, sacrifice another Desert (Scavenger Grounds, not a Forest): Grizzly Bears gets +3/+3 until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hashep Oasis",
+              "Scavenger Grounds",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hashep Oasis",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Scavenger Grounds",
+                "Hashep Oasis"
+              ],
+              "notChoices": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Scavenger Grounds"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 5,
+              "toughness": 5
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Scavenger Grounds"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hashep Oasis"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hashep Oasis can sacrifice itself as the Desert",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hashep Oasis",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hashep Oasis",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "choose": [
+            "Hashep Oasis"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 5,
+          "toughness": 5
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hashep Oasis"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hashep Oasis's pump only as a sorcery: refused with a spell on the stack",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hashep Oasis",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Island",
+              "Grizzly Bears"
+            ],
+            "hand": [
+              "Quick Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "refused": {
+            "activate": "Hashep Oasis",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "tapped": "Hashep Oasis",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Hashep Oasis's pump can't be paid with two Forests: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hashep Oasis",
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hashep Oasis",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "choose": [
+            "Hashep Oasis"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hashep Oasis"
+          ]
+        },
+        {
+          "tapped": "Hashep Oasis",
+          "is": false
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2
+        }
+      ]
+    }
+  ]
+}

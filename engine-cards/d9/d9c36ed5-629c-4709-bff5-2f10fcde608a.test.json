@@ -1,0 +1,232 @@
+{
+  "card": "d9c36ed5-629c-4709-bff5-2f10fcde608a",
+  "name": "Orb of Dragonkind",
+  "tests": [
+    {
+      "name": "Orb of Dragonkind: {1},{T} makes {R}{R} that helps cast Ancient Dragon with four Mountains",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ancient Dragon"
+            ],
+            "battlefield": [
+              "Orb of Dragonkind",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Orb of Dragonkind",
+          "ability": 0,
+          "bundle": "{R}{R}"
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "R": 2
+              }
+            },
+            {
+              "tapped": "Orb of Dragonkind"
+            }
+          ]
+        },
+        {
+          "cast": "Ancient Dragon"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "pool": {
+            "R": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Orb of Dragonkind: its mana can't be spent on Hill Giant (not a Dragon), so the cast is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Orb of Dragonkind",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Orb of Dragonkind",
+          "ability": 0,
+          "bundle": "{R}{R}"
+        },
+        {
+          "cast": "Hill Giant"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Orb of Dragonkind: {R},{T}, sacrifice: Ancient Dragon from the top seven goes to the hand, the other six to the bottom",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Orb of Dragonkind",
+              "Mountain"
+            ],
+            "library": [
+              "Island",
+              "Island",
+              "Ancient Dragon",
+              "Forest",
+              "Island",
+              "Island",
+              "Island",
+              "Swamp",
+              "Plains",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Orb of Dragonkind",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Ancient Dragon"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        },
+        {
+          "top": [
+            "Swamp",
+            "Plains",
+            "Mountain"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Orb of Dragonkind"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Orb of Dragonkind: no Dragon in the top seven (the Dragon is eighth): nothing to the hand, the seven go under it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Orb of Dragonkind",
+              "Mountain"
+            ],
+            "library": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Ancient Dragon",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Orb of Dragonkind",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "top": [
+            "Ancient Dragon",
+            "Forest",
+            "Forest"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Orb of Dragonkind"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,211 @@
+{
+  "card": "3cb91696-242f-4e91-806b-61b1bb45a20c",
+  "name": "Oltec Matterweaver",
+  "tests": [
+    {
+      "name": "Oltec Matterweaver: casting Grizzly Bears, first mode: a 1/1 colorless Gnome artifact creature token",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Oltec Matterweaver",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseModes"
+            }
+          ]
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Gnome",
+          "power": 1,
+          "toughness": 1,
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "subtypes": [
+            "Gnome"
+          ],
+          "colors": []
+        },
+        {
+          "zone": "stack",
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "Oltec Matterweaver: second mode copies your Treasure token",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Oltec Matterweaver",
+              "Forest",
+              "Forest",
+              {
+                "card": "Treasure",
+                "token": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "targets": [
+            "Treasure"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ],
+          "count": 5
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "Oltec Matterweaver: second mode can't target a nontoken artifact (Trinket) or seat 1's Treasure token",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Oltec Matterweaver",
+              "Forest",
+              "Forest",
+              "Trinket",
+              {
+                "card": "Treasure",
+                "token": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Treasure",
+                "token": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Treasure"
+              ],
+              "notChoices": [
+                "Trinket"
+              ],
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "decision": "chooseTargets"
+        }
+      ]
+    },
+    {
+      "name": "Oltec Matterweaver: a noncreature spell (Quick Thought) doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Oltec Matterweaver",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "decision": "priority"
+        }
+      ]
+    }
+  ]
+}

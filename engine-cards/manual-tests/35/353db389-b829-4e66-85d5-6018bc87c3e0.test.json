@@ -1,0 +1,220 @@
+{
+  "card": "353db389-b829-4e66-85d5-6018bc87c3e0",
+  "name": "Mirrormind Crown",
+  "tests": [
+    {
+      "name": "Mirrormind Crown on Hill Giant: Krenko's Command makes two Hill Giant tokens instead of Goblins",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Krenko's Command"
+            ],
+            "battlefield": [
+              {
+                "card": "Mirrormind Crown",
+                "attachedTo": "Hill Giant"
+              },
+              "Hill Giant",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Krenko's Command"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "lacks": [
+            "Goblin"
+          ],
+          "count": 6
+        },
+        {
+          "event": "tokenCreated",
+          "times": 2
+        }
+      ]
+    },
+    {
+      "name": "Mirrormind Crown: declining makes the Goblins",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Krenko's Command"
+            ],
+            "battlefield": [
+              {
+                "card": "Mirrormind Crown",
+                "attachedTo": "Hill Giant"
+              },
+              "Hill Giant",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Krenko's Command"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Goblin",
+            "Hill Giant"
+          ],
+          "count": 6
+        },
+        {
+          "chars": "Goblin",
+          "power": 1,
+          "toughness": 1
+        }
+      ]
+    },
+    {
+      "name": "Mirrormind Crown works only the first time each turn: the second Krenko's Command makes Goblins",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Krenko's Command",
+              "Krenko's Command"
+            ],
+            "battlefield": [
+              {
+                "card": "Mirrormind Crown",
+                "attachedTo": "Hill Giant"
+              },
+              "Hill Giant",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Krenko's Command"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "cast": "Krenko's Command"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Goblin",
+            "Hill Giant"
+          ],
+          "count": 10
+        },
+        {
+          "event": "tokenCreated",
+          "times": 4
+        }
+      ]
+    },
+    {
+      "name": "Mirrormind Crown equip {2} onto Grizzly Bears; a second equip with one Island left is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mirrormind Crown",
+              "Grizzly Bears",
+              "Hill Giant",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mirrormind Crown",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "attached": "Mirrormind Crown",
+              "to": "Grizzly Bears"
+            }
+          ]
+        },
+        {
+          "activate": "Mirrormind Crown",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Mirrormind Crown",
+          "to": "Grizzly Bears"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,256 @@
+{
+  "card": "2d8635bd-ed96-4bb1-8718-6962a0eee3d5",
+  "name": "Seething Landscape",
+  "tests": [
+    {
+      "name": "Seething Landscape taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Seething Landscape"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Seething Landscape"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1,
+            "W": 0,
+            "U": 0,
+            "B": 0,
+            "R": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Seething Landscape: {T}, sacrifice: search for a basic Swamp or Mountain (not a Forest or Plains), put it onto the battlefield tapped, shuffle",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Seething Landscape"
+            ],
+            "library": [
+              "Forest",
+              "Plains",
+              "Swamp",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Seething Landscape",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Seething Landscape"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "search"
+            },
+            {
+              "choices": [
+                "Swamp",
+                "Mountain"
+              ],
+              "notChoices": [
+                "Forest",
+                "Plains"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Mountain"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mountain"
+          ],
+          "lacks": [
+            "Seething Landscape"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Mountain"
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Seething Landscape: the search ability can't be activated while Seething Landscape is tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Seething Landscape",
+                "tapped": true
+              }
+            ],
+            "library": [
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Seething Landscape",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Seething Landscape"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Seething Landscape: cycling {U}{B}{R} from hand discards it and draws a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Seething Landscape"
+            ],
+            "battlefield": [
+              "Island",
+              "Swamp",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Seething Landscape",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Seething Landscape"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Island"
+          ],
+          "lacks": [
+            "Seething Landscape"
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        }
+      ]
+    },
+    {
+      "name": "Seething Landscape: cycling needs {U}{B}{R}; with three Forests it can't be paid (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Seething Landscape"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Seething Landscape",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Seething Landscape"
+          ]
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,180 @@
+{
+  "card": "9fa66e03-7b20-43f6-8c53-1ce18169c382",
+  "name": "Cleaver Skaab",
+  "tests": [
+    {
+      "name": "Cleaver Skaab: {3}, {T}, sacrifice another Zombie (Zombie Thrall with two +1/+1 counters): two token copies, 2/2 without the counters",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cleaver Skaab",
+              {
+                "card": "Zombie Thrall",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Cleaver Skaab",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Zombie Thrall"
+              ],
+              "notChoices": [
+                "Cleaver Skaab",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Zombie Thrall"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Zombie Thrall"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Zombie Thrall",
+            "Cleaver Skaab",
+            "Grizzly Bears"
+          ],
+          "count": 7
+        },
+        {
+          "chars": "Zombie Thrall@0",
+          "power": 2,
+          "toughness": 2,
+          "subtypes": [
+            "Zombie"
+          ]
+        },
+        {
+          "counters": "Zombie Thrall@0",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "tapped": "Cleaver Skaab"
+        },
+        {
+          "event": "tokenCreated"
+        }
+      ]
+    },
+    {
+      "name": "Cleaver Skaab with no other Zombie (only Grizzly Bears): the activation is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cleaver Skaab",
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Cleaver Skaab",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Cleaver Skaab",
+          "is": false
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 5
+        }
+      ]
+    },
+    {
+      "name": "a tapped Cleaver Skaab can't activate ({T} in the cost)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Cleaver Skaab",
+                "tapped": true
+              },
+              "Zombie Thrall",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Cleaver Skaab",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Zombie Thrall"
+          ],
+          "count": 5
+        }
+      ]
+    }
+  ]
+}

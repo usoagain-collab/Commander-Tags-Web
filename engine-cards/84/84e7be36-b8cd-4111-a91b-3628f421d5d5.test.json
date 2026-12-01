@@ -1,0 +1,173 @@
+{
+  "card": "84e7be36-b8cd-4111-a91b-3628f421d5d5",
+  "name": "Murmuration",
+  "tests": [
+    {
+      "name": "Murmuration: my Birds of Paradise is 1/2 with vigilance; Grizzly Bears and seat 1's Birds aren't changed",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Murmuration",
+              "Birds of Paradise",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Birds of Paradise"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Birds of Paradise@0",
+          "power": 1,
+          "toughness": 2
+        },
+        {
+          "keywords": "Birds of Paradise@0",
+          "has": [
+            "vigilance",
+            "flying"
+          ]
+        },
+        {
+          "chars": "Birds of Paradise@1",
+          "power": 0,
+          "toughness": 1
+        },
+        {
+          "keywords": "Birds of Paradise@1",
+          "lacks": [
+            "vigilance"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "vigilance"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Murmuration: two spells this turn (Quick Thought and Murmuration itself) make two Storm Crows at my end step, each 2/3 flying vigilance",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought",
+              "Murmuration"
+            ],
+            "battlefield": [
+              "Island",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Murmuration"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Storm Crow"
+          ],
+          "count": 9
+        },
+        {
+          "chars": "Storm Crow",
+          "power": 2,
+          "toughness": 3,
+          "colors": [
+            "U"
+          ],
+          "subtypes": [
+            "Bird"
+          ]
+        },
+        {
+          "keywords": "Storm Crow",
+          "has": [
+            "flying",
+            "vigilance"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Murmuration: no spells cast this turn, no Storm Crow",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Murmuration"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1,
+          "lacks": [
+            "Storm Crow"
+          ]
+        }
+      ]
+    }
+  ]
+}

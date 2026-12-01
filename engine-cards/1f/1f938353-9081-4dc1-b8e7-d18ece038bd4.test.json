@@ -1,0 +1,185 @@
+{
+  "card": "1f938353-9081-4dc1-b8e7-d18ece038bd4",
+  "name": "Valorous Stance",
+  "tests": [
+    {
+      "name": "Valorous Stance mode 1: Grizzly Bears gains indestructible and survives Wrath of God; the opponent's Hill Giant doesn't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Valorous Stance",
+              "Wrath of God"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Valorous Stance"
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Wrath of God"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Valorous Stance mode 2: destroy Big Colossus (toughness 7); Hill Giant (toughness 3) isn't a legal target",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Valorous Stance"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Valorous Stance"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Big Colossus"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Valorous Stance mode 2 with only toughness-3 creatures around: no legal target, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Valorous Stance"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Valorous Stance"
+        },
+        {
+          "modes": [
+            1
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Valorous Stance"
+          ]
+        }
+      ]
+    }
+  ]
+}

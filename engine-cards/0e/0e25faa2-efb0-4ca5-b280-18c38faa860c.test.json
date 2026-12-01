@@ -1,0 +1,224 @@
+{
+  "card": "0e25faa2-efb0-4ca5-b280-18c38faa860c",
+  "name": "Coastal Peak",
+  "tests": [
+    {
+      "name": "Coastal Peak enters tapped and is an Island Mountain",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Coastal Peak"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Coastal Peak"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Coastal Peak"
+        },
+        {
+          "chars": "Coastal Peak",
+          "types": [
+            "Land"
+          ],
+          "subtypes": [
+            "Island",
+            "Mountain"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Coastal Peak entered tapped; next turn ability 0 adds {U}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Coastal Peak"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Coastal Peak"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Coastal Peak",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1,
+            "R": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Coastal Peak entered tapped; next turn ability 1 adds {R}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Coastal Peak"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Coastal Peak"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Coastal Peak",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1,
+            "U": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Coastal Peak: cycling {2} discards it and draws a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Coastal Peak"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ],
+            "library": [
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Coastal Peak",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Coastal Peak"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "tapped": "Swamp"
+        }
+      ]
+    },
+    {
+      "name": "Coastal Peak: cycling can't be paid with one land: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Coastal Peak"
+            ],
+            "battlefield": [
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Coastal Peak",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Coastal Peak"
+          ]
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "tapped": "Swamp",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

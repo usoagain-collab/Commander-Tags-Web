@@ -1,0 +1,248 @@
+{
+  "card": "aef4ab0e-c81f-428c-ab23-64504a9fb989",
+  "name": "Kheru Goldkeeper",
+  "tests": [
+    {
+      "name": "Kheru Goldkeeper: on your turn Bojuka Bog exiles your two-card graveyard, one Treasure (one or more cards left)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bojuka Bog"
+            ],
+            "battlefield": [
+              "Kheru Goldkeeper"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Lightning Bolt"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Bojuka Bog"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears",
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ]
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        },
+        {
+          "keywords": "Kheru Goldkeeper",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kheru Goldkeeper: on the opponent's turn their Bojuka Bog exiles your graveyard, no Treasure",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kheru Goldkeeper"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Bojuka Bog"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "play": "Bojuka Bog"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Treasure"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kheru Goldkeeper renew from the graveyard: exiled, Grizzly Bears gets two +1/+1 counters and a flying counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Swamp",
+              "Forest",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ],
+            "graveyard": [
+              "Kheru Goldkeeper"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Kheru Goldkeeper",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Kheru Goldkeeper"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "flying",
+          "is": 1
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Kheru Goldkeeper renew costs {2}{B}{G}{U}: four lands can't pay, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Swamp",
+              "Forest",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ],
+            "graveyard": [
+              "Kheru Goldkeeper"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Kheru Goldkeeper",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Kheru Goldkeeper"
+          ]
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

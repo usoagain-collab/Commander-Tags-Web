@@ -1,0 +1,337 @@
+{
+  "card": "3998a60d-9521-4100-8d41-3e612972a3de",
+  "name": "Kuja, Genome Sorcerer // Trance Kuja, Fate Defied",
+  "tests": [
+    {
+      "name": "Kuja: at your end step, create a tapped 0/1 black Wizard token; with only 2 Wizards Kuja doesn't transform",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kuja, Genome Sorcerer"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Wizard"
+          ],
+          "count": 2
+        },
+        {
+          "tapped": "Wizard"
+        },
+        {
+          "chars": "Wizard",
+          "power": 0,
+          "toughness": 1,
+          "colors": [
+            "B"
+          ],
+          "subtypes": [
+            "Wizard"
+          ]
+        },
+        {
+          "face": "Kuja, Genome Sorcerer",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Kuja: with two Laboratory Maniacs (Wizards), the new token makes four Wizards, so Kuja transforms into Trance Kuja (4/6)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kuja, Genome Sorcerer",
+              "Laboratory Maniac",
+              "Laboratory Maniac"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "face": "Kuja, Genome Sorcerer",
+          "is": 1
+        },
+        {
+          "chars": "Trance Kuja, Fate Defied",
+          "power": 4,
+          "toughness": 6,
+          "subtypes": [
+            "Avatar",
+            "Wizard"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Wizard"
+          ],
+          "count": 4
+        }
+      ]
+    },
+    {
+      "name": "Kuja: with one Laboratory Maniac there are only three Wizards, Kuja stays front face up",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kuja, Genome Sorcerer",
+              "Laboratory Maniac"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "face": "Kuja, Genome Sorcerer",
+          "is": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Kuja's Wizard token: next turn, casting Trinket (noncreature) deals 1 to the opponent; Grizzly Bears (creature) doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kuja, Genome Sorcerer",
+              "Forest",
+              "Island",
+              "Island"
+            ],
+            "hand": [
+              "Grizzly Bears",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Trinket"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Trance Kuja: Wizards you control deal double damage (Trance Kuja 4 -> 8, Laboratory Maniac 2 -> 4), Grizzly Bears deals 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Kuja, Genome Sorcerer",
+                "face": 1
+              },
+              "Laboratory Maniac",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Trance Kuja, Fate Defied": "player:1",
+            "Laboratory Maniac": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            26
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Trance Kuja doubles a Wizard's damage to a permanent: Laboratory Maniac blocked by Big Colossus deals 4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Kuja, Genome Sorcerer",
+                "face": 1
+              },
+              "Laboratory Maniac"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Laboratory Maniac": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Big Colossus",
+              "Laboratory Maniac"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Big Colossus",
+          "is": 4
+        }
+      ]
+    }
+  ]
+}

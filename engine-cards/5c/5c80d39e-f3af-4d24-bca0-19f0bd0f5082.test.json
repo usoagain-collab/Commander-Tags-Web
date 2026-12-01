@@ -1,0 +1,218 @@
+{
+  "card": "5c80d39e-f3af-4d24-bca0-19f0bd0f5082",
+  "name": "Heat Shimmer",
+  "tests": [
+    {
+      "name": "Heat Shimmer copies seat 1's Hill Giant: your token has haste, attacks for 3, and is exiled at the end step",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Heat Shimmer"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Heat Shimmer"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Hill Giant@0",
+              "has": [
+                "haste"
+              ]
+            },
+            {
+              "keywords": "Hill Giant@1",
+              "lacks": [
+                "haste"
+              ]
+            },
+            {
+              "chars": "Hill Giant@0",
+              "power": 3,
+              "toughness": 3,
+              "controller": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Hill Giant"
+          ],
+          "count": 3
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Heat Shimmer can copy your own Grizzly Bears; the token is exiled at the end step, the original stays",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Heat Shimmer"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Heat Shimmer"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Grizzly Bears"
+              ],
+              "count": 5
+            },
+            {
+              "event": "tokenCreated",
+              "times": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 4
+        }
+      ]
+    },
+    {
+      "name": "Heat Shimmer targets only creatures (not Trinket): with none, it's rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Heat Shimmer"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Heat Shimmer"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Heat Shimmer"
+          ]
+        }
+      ]
+    }
+  ]
+}

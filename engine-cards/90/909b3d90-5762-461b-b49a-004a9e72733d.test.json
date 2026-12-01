@@ -1,0 +1,242 @@
+{
+  "card": "909b3d90-5762-461b-b49a-004a9e72733d",
+  "name": "Black Mage's Rod",
+  "tests": [
+    {
+      "name": "Black Mage's Rod enters: job select makes a 1/1 Hero token and attaches to it (2/1, a Wizard)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Black Mage's Rod"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Black Mage's Rod"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hero"
+          ]
+        },
+        {
+          "attached": "Black Mage's Rod",
+          "to": "Hero"
+        },
+        {
+          "chars": "Hero",
+          "power": 2,
+          "toughness": 1,
+          "colors": [],
+          "subtypes": [
+            "Hero",
+            "Wizard"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Black Mage's Rod: equipped Grizzly Bears (3/2 Wizard) deals 1 damage to each opponent when you cast Quick Thought",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Black Mage's Rod",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 3,
+              "toughness": 2,
+              "subtypes": [
+                "Wizard",
+                "Bear"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Black Mage's Rod: casting a creature spell deals no damage",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Hill Giant",
+              {
+                "card": "Black Mage's Rod",
+                "attachedTo": "Hill Giant"
+              },
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Black Mage's Rod: equip {3} with two Swamps is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Black Mage's Rod",
+              "Grizzly Bears",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Black Mage's Rod",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Black Mage's Rod",
+          "to": null
+        }
+      ]
+    },
+    {
+      "name": "Black Mage's Rod: equip {3} moves it onto Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Black Mage's Rod",
+              "Grizzly Bears",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Black Mage's Rod",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Black Mage's Rod",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "subtypes": [
+            "Wizard"
+          ]
+        }
+      ]
+    }
+  ]
+}

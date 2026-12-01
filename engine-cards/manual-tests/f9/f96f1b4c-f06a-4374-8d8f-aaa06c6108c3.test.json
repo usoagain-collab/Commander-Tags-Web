@@ -1,0 +1,231 @@
+{
+  "card": "f96f1b4c-f06a-4374-8d8f-aaa06c6108c3",
+  "name": "Eagle Vision",
+  "tests": [
+    {
+      "name": "Eagle Vision for {4}{U} draws three cards",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Eagle Vision"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Eagle Vision"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 3
+        },
+        {
+          "librarySize": 7
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Eagle Vision"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Eagle Vision freerunning {1}{U} after your commander Grizzly Bears dealt combat damage: two Islands, draw three",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Eagle Vision"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              {
+                "card": "Grizzly Bears",
+                "commander": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "cast": "Eagle Vision",
+          "via": "freerunning"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 3
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Eagle Vision"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Eagle Vision freerunning after an Assassin (Royal Assassin) dealt combat damage",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Eagle Vision"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Royal Assassin"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Royal Assassin": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "cast": "Eagle Vision",
+          "via": "freerunning"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 3
+        },
+        {
+          "life": [
+            40,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Eagle Vision: no freerunning after a plain Grizzly Bears hit; full cost with two Islands is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Eagle Vision"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "refused": {
+            "cast": "Eagle Vision",
+            "via": "freerunning"
+          }
+        },
+        {
+          "cast": "Eagle Vision"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Eagle Vision"
+          ],
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

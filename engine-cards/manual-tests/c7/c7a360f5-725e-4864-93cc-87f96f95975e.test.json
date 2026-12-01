@@ -1,0 +1,238 @@
+{
+  "card": "c7a360f5-725e-4864-93cc-87f96f95975e",
+  "name": "Chthonian Nightmare",
+  "tests": [
+    {
+      "name": "Chthonian Nightmare: three energy, then pay 2 energy, sacrifice Savannah Lions, return it to hand: Grizzly Bears (mana value 2) comes back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Chthonian Nightmare"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Savannah Lions"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Chthonian Nightmare"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Chthonian Nightmare",
+          "ability": 0
+        },
+        {
+          "x": 2
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "lacks": [
+            "Savannah Lions",
+            "Chthonian Nightmare"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Chthonian Nightmare"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Savannah Lions",
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chthonian Nightmare with energy but no creature to sacrifice: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Chthonian Nightmare"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Chthonian Nightmare"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Chthonian Nightmare",
+          "ability": 0
+        },
+        {
+          "x": 2
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Chthonian Nightmare"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chthonian Nightmare: only as a sorcery (refused while Quick Thought is on the stack)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Chthonian Nightmare",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Island",
+              "Savannah Lions"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Swamp"
+        },
+        {
+          "mana": "Swamp"
+        },
+        {
+          "cast": "Chthonian Nightmare"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "refused": {
+            "activate": "Chthonian Nightmare",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Chthonian Nightmare",
+            "Savannah Lions"
+          ]
+        }
+      ]
+    }
+  ]
+}

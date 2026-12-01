@@ -1,0 +1,302 @@
+{
+  "card": "42fa99ab-d35f-4439-ab00-fe99bad626ac",
+  "name": "Starfield Shepherd",
+  "tests": [
+    {
+      "name": "Starfield Shepherd enters: finds a basic Plains or a creature with mana value 1 or less (Savannah Lions), not Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Starfield Shepherd"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Plains",
+              "Savannah Lions",
+              "Ornithopter",
+              "Island",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Starfield Shepherd"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Plains",
+                "Savannah Lions",
+                "Ornithopter"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Island",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Savannah Lions"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "librarySize": 5
+        },
+        {
+          "event": "shuffle"
+        },
+        {
+          "keywords": "Starfield Shepherd",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "chars": "Starfield Shepherd",
+          "power": 3,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Starfield Shepherd cast for warp {1}{W}: the enters trigger finds Plains, then it's exiled at the beginning of the end step",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Starfield Shepherd"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ],
+            "library": [
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Starfield Shepherd",
+          "via": "warp"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "hand",
+              "seat": 0,
+              "has": [
+                "Plains"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Starfield Shepherd"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Starfield Shepherd"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Starfield Shepherd: warp {1}{W} can't be paid with one Plains (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Starfield Shepherd"
+            ],
+            "battlefield": [
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Starfield Shepherd",
+          "via": "warp"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Starfield Shepherd"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Starfield Shepherd warped and exiled can be cast from exile on a later turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Starfield Shepherd"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "library": [
+              "Plains",
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Starfield Shepherd",
+          "via": "warp"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Starfield Shepherd"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Starfield Shepherd"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "stack",
+          "has": [
+            "Starfield Shepherd"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

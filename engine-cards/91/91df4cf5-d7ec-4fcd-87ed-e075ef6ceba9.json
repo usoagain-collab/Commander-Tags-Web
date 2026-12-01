@@ -1,0 +1,144 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "91df4cf5-d7ec-4fcd-87ed-e075ef6ceba9",
+  "name": "The Deck of Many Things",
+  "oracleHash": "497e99de393542ee",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "activated",
+          "cost": [
+            "{2}",
+            "tap"
+          ],
+          "effect": [
+            {
+              "rollDie": {
+                "sides": 20,
+                "as": "r"
+              }
+            },
+            {
+              "let": {
+                "v": {
+                  "minus": [
+                    "$r",
+                    {
+                      "handSize": "you"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "compare": [
+                  "$v",
+                  "<=",
+                  0
+                ]
+              },
+              "then": [
+                {
+                  "discard": {
+                    "all": true,
+                    "player": "you"
+                  }
+                }
+              ],
+              "else": [
+                {
+                  "if": {
+                    "compare": [
+                      "$v",
+                      "<=",
+                      9
+                    ]
+                  },
+                  "then": [
+                    {
+                      "chooseRandom": {
+                        "select": {
+                          "zone": "graveyard",
+                          "owner": "you",
+                          "kind": "card"
+                        },
+                        "count": 1,
+                        "as": "rc"
+                      }
+                    },
+                    {
+                      "move": {
+                        "objects": "$rc",
+                        "to": "hand"
+                      }
+                    }
+                  ],
+                  "else": [
+                    {
+                      "if": {
+                        "compare": [
+                          "$v",
+                          "<=",
+                          19
+                        ]
+                      },
+                      "then": [
+                        {
+                          "draw": 2
+                        }
+                      ],
+                      "else": [
+                        {
+                          "choose": {
+                            "select": {
+                              "zone": "graveyard",
+                              "kind": "card",
+                              "type": "creature"
+                            },
+                            "count": 1,
+                            "prompt": "Put a creature card from any graveyard onto the battlefield under your control",
+                            "as": "c"
+                          }
+                        },
+                        {
+                          "move": {
+                            "objects": "$c",
+                            "to": "battlefield",
+                            "underControlOf": "you",
+                            "as": "m"
+                          }
+                        },
+                        {
+                          "delayed": {
+                            "when": {
+                              "event": "dies",
+                              "object": {
+                                "is": "$m"
+                              }
+                            },
+                            "effect": [
+                              {
+                                "loseGame": {
+                                  "player": {
+                                    "ownerOf": "$m"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": "The result is the d20 roll minus your hand size, worked out once; 20 can only come with an empty hand."
+}

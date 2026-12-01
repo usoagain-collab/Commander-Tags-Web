@@ -1,0 +1,249 @@
+{
+  "card": "db1ea6e0-4076-49dd-92f7-7e6d7eb65a27",
+  "name": "Endbringer",
+  "tests": [
+    {
+      "name": "Endbringer: {T}: 1 damage to any target",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Endbringer"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Endbringer",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": 39,
+          "seat": 1
+        },
+        {
+          "tapped": "Endbringer"
+        }
+      ]
+    },
+    {
+      "name": "Endbringer untaps during another player's untap step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Endbringer",
+                "tapped": true
+              },
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Endbringer",
+          "is": false
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": true
+        }
+      ]
+    },
+    {
+      "name": "Endbringer: {C}{C}, {T}: draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Endbringer",
+              "Sol Ring"
+            ],
+            "library": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Endbringer",
+          "ability": 2
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Sol Ring"
+        }
+      ]
+    },
+    {
+      "name": "Endbringer: {C} ability can't be paid with {G}: rolls back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Endbringer",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Endbringer",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears@1"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Endbringer",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Endbringer: {C}, {T}: target creature can't block this turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Endbringer",
+              "Sol Ring",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Tall Spider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Endbringer",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears@1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Tall Spider"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Endbringer: tapped, its {T} abilities are refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Endbringer",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Endbringer",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": 40,
+          "seat": 1
+        }
+      ]
+    }
+  ]
+}

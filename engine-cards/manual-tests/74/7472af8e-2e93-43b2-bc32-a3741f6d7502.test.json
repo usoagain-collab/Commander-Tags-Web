@@ -1,0 +1,210 @@
+{
+  "card": "7472af8e-2e93-43b2-bc32-a3741f6d7502",
+  "name": "Ozai, the Phoenix King",
+  "tests": [
+    {
+      "name": "Ozai has trample and haste, and no flying or indestructible with no mana",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ozai, the Phoenix King"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Ozai, the Phoenix King",
+          "has": [
+            "trample",
+            "haste"
+          ],
+          "lacks": [
+            "flying",
+            "indestructible"
+          ]
+        },
+        {
+          "chars": "Ozai, the Phoenix King",
+          "power": 7,
+          "toughness": 7
+        }
+      ]
+    },
+    {
+      "name": "Ozai with six unspent mana (six Islands tapped) has flying and indestructible; with five he doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ozai, the Phoenix King",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "check": [
+            {
+              "keywords": "Ozai, the Phoenix King",
+              "lacks": [
+                "flying",
+                "indestructible"
+              ]
+            }
+          ]
+        },
+        {
+          "mana": "Island"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 6
+          }
+        },
+        {
+          "keywords": "Ozai, the Phoenix King",
+          "has": [
+            "flying",
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ozai: unspent blue mana becomes red instead of emptying when the main phase ends",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ozai, the Phoenix King",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 0,
+            "R": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ozai firebending 4: attacking adds {R}{R}{R}{R}, still there (red) in main phase 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ozai, the Phoenix King"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Ozai, the Phoenix King": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "R": 4
+              }
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 4
+          }
+        },
+        {
+          "life": [
+            40,
+            33
+          ]
+        }
+      ]
+    }
+  ]
+}

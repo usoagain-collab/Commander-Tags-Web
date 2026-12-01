@@ -1,0 +1,204 @@
+{
+  "card": "62f6baba-da3b-45b8-a3c1-efb75763cca8",
+  "name": "Tiller Engine",
+  "tests": [
+    {
+      "name": "Tiller Engine: Savai Triome enters tapped, choose untap that land; then it taps for {W}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tiller Engine"
+            ],
+            "hand": [
+              "Savai Triome"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Savai Triome"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseModes"
+            }
+          ]
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Savai Triome",
+              "is": false
+            }
+          ]
+        },
+        {
+          "mana": "Savai Triome",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "W": 1
+          }
+        },
+        {
+          "tapped": "Savai Triome"
+        }
+      ]
+    },
+    {
+      "name": "Tiller Engine: Savai Triome enters tapped, choose tap target opponent's Grizzly Bears (not their Forest, not your Tiller Engine); the Triome stays tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tiller Engine"
+            ],
+            "hand": [
+              "Savai Triome"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Savai Triome"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Forest",
+                "Tiller Engine"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        },
+        {
+          "tapped": "Savai Triome"
+        }
+      ]
+    },
+    {
+      "name": "Tiller Engine: a Forest entering untapped doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tiller Engine"
+            ],
+            "hand": [
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "decision": "priority",
+          "seat": 0
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Tiller Engine: the opponent's Savai Triome entering tapped doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tiller Engine"
+            ]
+          },
+          {
+            "hand": [
+              "Savai Triome"
+            ],
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "play": "Savai Triome"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "tapped": "Savai Triome"
+        },
+        {
+          "decision": "priority",
+          "seat": 1
+        }
+      ]
+    }
+  ]
+}

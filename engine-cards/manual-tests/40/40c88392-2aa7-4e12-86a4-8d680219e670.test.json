@@ -1,0 +1,311 @@
+{
+  "card": "40c88392-2aa7-4e12-86a4-8d680219e670",
+  "name": "Elspeth Conquers Death",
+  "tests": [
+    {
+      "name": "Elspeth Conquers Death I: exile the opponent's Hill Giant (mana value 4); Goblin Raider (2) and your Ruby Golem aren't offered",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Elspeth Conquers Death"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Ruby Golem"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Goblin Raider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Elspeth Conquers Death"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Elspeth Conquers Death",
+              "kind": "lore",
+              "is": 1
+            },
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Goblin Raider",
+                "Ruby Golem"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Goblin Raider"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Elspeth Conquers Death I with no permanent of mana value 3+ to exile does nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Elspeth Conquers Death"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Goblin Raider",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Elspeth Conquers Death"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Goblin Raider",
+            "Forest"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Elspeth Conquers Death II: the opponent's Quick Thought costs {2} more in their next turn; Grizzly Bears doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Elspeth Conquers Death",
+                "counters": {
+                  "lore": 1
+                }
+              }
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Island",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "counters": "Elspeth Conquers Death",
+              "kind": "lore",
+              "is": 2
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "event": "castRolledBack"
+            }
+          ]
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Elspeth Conquers Death III: Hill Giant returns from your graveyard with a +1/+1 counter (Trinket isn't offered); the Saga is sacrificed",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Elspeth Conquers Death",
+                "counters": {
+                  "lore": 2
+                }
+              }
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1",
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Trinket"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Elspeth Conquers Death"
+          ]
+        }
+      ]
+    }
+  ]
+}

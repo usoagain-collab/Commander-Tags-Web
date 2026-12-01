@@ -1,0 +1,202 @@
+{
+  "card": "32fe7ac4-86f5-44af-9f73-ee8f6a9ce2ba",
+  "name": "Hall of the Bandit Lord",
+  "tests": [
+    {
+      "name": "Hall of the Bandit Lord enters tapped; next turn {T}, pay 3 life adds {C}; tapped again it's refused",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hall of the Bandit Lord"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Hall of the Bandit Lord"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Hall of the Bandit Lord"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Hall of the Bandit Lord",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "C": 1
+              }
+            },
+            {
+              "life": [
+                37,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "refused": {
+            "mana": "Hall of the Bandit Lord",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            37,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hall of the Bandit Lord's mana spent on Hill Giant gives it haste: it attacks the turn it's cast",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Hall of the Bandit Lord",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Hall of the Bandit Lord",
+          "ability": 0
+        },
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Hill Giant",
+              "has": [
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            37,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hall of the Bandit Lord's mana spent on Trinket gives no haste; Grizzly Bears cast afterwards with Forests lacks haste",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Hall of the Bandit Lord",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Hall of the Bandit Lord",
+          "ability": 0
+        },
+        {
+          "cast": "Trinket"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "haste"
+          ]
+        },
+        {
+          "life": [
+            37,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -24,11 +24,12 @@ import { chars, rulesInForce } from "./chars";
 import { addEffect } from "./effects";
 import { printedAbilities } from "./lang/abilities";
 import { tokenFits } from "./lang/tokens";
-import { matches, test, type EvalCtx } from "./lang/eval";
+import { matches, test, zoneIn, type EvalCtx } from "./lang/eval";
 import { execute } from "./lang/run";
 import type { Ability, Json, JsonObject, Step } from "./lang/script-types";
-import { castWords, createObject, freshStatus, maybeObj, obj, placeObject, setObj, setSeat } from "./state";
+import { castWords, createObject, freshStatus, maybeObj, obj, placeObject, setObj, setSeat, spendShield } from "./state";
 import { sagaChapters } from "./saga";
+import { printedFace } from "./cards";
 import { cantBeSacrificed, lifeLocked, ruleCovers } from "./restrictions";
 import type {
   CardDef,
@@ -54,6 +55,14 @@ import type {
 /** Thrown when a replacement effect needs an answer the tape doesn't have yet. `step` catches it and asks. */
 export class NeedChoice {
   constructor(readonly decision: Omit<Decision, "id">) {}
+}
+
+/**
+ * engine 0.32.0: a question asked in the middle of an action that isn't a replacement effect (a battle's protector
+ * chosen as it enters, 310.9a; or by a state-based action, 704.5x-y). Same tape: the default outside `step`.
+ */
+export function askOnTape(d: Omit<Decision, "id">, check: (c: Choice) => string | null): Choice {
+  return takeAnswer(d, check);
 }
 
 /** Thrown when the newest answer on the tape isn't a legal answer. `step` refuses the action. */
@@ -154,6 +163,8 @@ function affected(s: GameState, p: ProposedEvent): Seat {
     case "tokens":
     case "copySpell":
       return p.controller;
+    case "proliferate":
+      return p.seat;
     case "damage":
       return "p" in p.to ? p.to.p : maybeObj(s, p.to.o) ? holder(p.to.o) : p.source;
     case "counters":
@@ -204,8 +215,11 @@ function matchEvent(s: GameState, ctx: EvalCtx, w: Record<string, any>, p: Propo
     case "zoneChange": {
       if (p.kind !== "move" || p.created) return null;
       const o = obj(s, p.object);
-      if (w.from !== undefined && w.from !== o.zone) return null;
+      // engine 0.33.0: from may be a list, owner (whose card it is) and notTo are read, as on triggers
+      if (w.from !== undefined && !zoneIn(o.zone, w.from)) return null;
       if (w.to !== undefined && w.to !== p.to) return null;
+      if (w.notTo !== undefined && w.notTo === p.to) return null;
+      if (w.owner !== undefined && !playerIs(ctx, o.owner, w.owner)) return null;
       if (!objectIs(s, ctx, p.object, w.object)) return null;
       return { object: [{ o: p.object }], player: [{ p: o.owner }] };
     }
@@ -270,6 +284,11 @@ function matchEvent(s: GameState, ctx: EvalCtx, w: Record<string, any>, p: Propo
       if (p.kind !== "copySpell" || p.count <= 0 || !playerIs(ctx, p.controller, w.controller)) return null;
       if (w.object !== undefined && !objectIs(s, ctx, p.object, w.object)) return null;
       return { object: [{ o: p.object }], player: [{ p: p.controller }], amount: p.count };
+    }
+    case "proliferate": {
+      // engine 0.30.0 (701.34, 614.1a): "If you would proliferate, proliferate twice instead" (Tekuthal)
+      if (p.kind !== "proliferate" || p.count <= 0 || !playerIs(ctx, p.seat, w.player)) return null;
+      return { player: [{ p: p.seat }], amount: p.count };
     }
     case "createTokens": {
       if (p.kind !== "tokens" || !playerIs(ctx, p.controller, w.controller)) return null;
@@ -383,6 +402,19 @@ function grantsReplacementAbility(def: CardDef): boolean {
   return v;
 }
 
+/** engine 0.33.0: the state before the batch of simultaneous events being applied now (innermost last). */
+const simultaneous: GameState[] = [];
+
+/** Runs `f` as one batch of simultaneous events starting from `s0` (see candidates). */
+export function simultaneously<T>(s0: GameState, f: () => T): T {
+  simultaneous.push(s0);
+  try {
+    return f();
+  } finally {
+    simultaneous.pop();
+  }
+}
+
 function candidates(s: GameState, p: ProposedEvent): Candidate[] {
   const out: Candidate[] = [];
   const subject = subjectOf(p);
@@ -393,14 +425,14 @@ function candidates(s: GameState, p: ProposedEvent): Candidate[] {
   // engine 0.28.0 (613.1f): a replacement ability granted by a layer 6 effect works like a printed one
   let grantedAbility: boolean | undefined;
   const anyGranted = () => (grantedAbility ??= s.zones.battlefield.some((id) => grantsReplacementAbility(obj(s, id).def)));
-  const consider = (o: GameObject, zone: ZoneName, asItEnters: boolean) => {
+  const consider = (o: GameObject, zone: ZoneName, asItEnters: boolean, cs: GameState = s) => {
     if (!mayReplace(o.def) && !(asItEnters && granted) && !((asItEnters || zone === "battlefield") && anyGranted())) return;
     // On the battlefield, the abilities it has after layers (Humility can take a replacement away); elsewhere, printed.
     // As it enters (614.12), the abilities it will have there, after other permanents' effects (Blood Moon, Humility).
     const list = asItEnters
       ? chars(onBattlefield(s, o), o.id).abilities
-      : zone === "battlefield" && maybeObj(s, o.id)
-        ? chars(s, o.id).abilities
+      : zone === "battlefield" && maybeObj(cs, o.id)
+        ? chars(cs, o.id).abilities
         : printedAbilities(o);
     for (const inst of list) {
       const { ability: printed, face, index } = inst;
@@ -417,7 +449,7 @@ function candidates(s: GameState, p: ProposedEvent): Candidate[] {
         if (entering && o.id === subject && o.zone !== "battlefield") continue;
         if (zone !== az && !(selfPattern && o.id === subject)) continue;
       }
-      const controller = zone === "battlefield" || zone === "stack" ? (asItEnters ? o.controller : chars(s, o.id).controller) : o.owner;
+      const controller = zone === "battlefield" || zone === "stack" ? (asItEnters ? o.controller : chars(cs, o.id).controller) : o.owner;
       // engine 0.25.0: a spell entering from the stack reads how it was cast ("if its impending cost was paid", 702.176a)
       const ctx: EvalCtx = { controller, self: o.id, vars: {}, x: 0, castWith: asItEnters && maybeObj(s, o.id)?.zone === "stack" ? castWords(o.castInfo, !!o.isCopy) : [], moved: {} };
       const hit = matchEvent(s, ctx, w, p);
@@ -441,6 +473,10 @@ function candidates(s: GameState, p: ProposedEvent): Candidate[] {
   };
 
   for (const id of s.zones.battlefield) consider(obj(s, id), "battlefield", false);
+  // engine 0.33.0 (614.12-style look-back, Kalitas and Liesa rulings): in a batch of simultaneous events (destroy all,
+  // state-based deaths, sacrifices), a permanent that already left in the same batch still replaces the others
+  const look = simultaneous[simultaneous.length - 1];
+  if (look && look !== s) for (const id of look.zones.battlefield) if (!maybeObj(s, id) && maybeObj(look, id)) consider(obj(look, id), "battlefield", false, look);
   const z = s.zones;
   const other: [ZoneName, ObjectId[]][] = [
     ["stack", z.stack],
@@ -645,6 +681,9 @@ function runWith(s0: GameState, ev: GameEvent[], c: Candidate, p: ProposedEvent)
  */
 export function moveObject(s0: GameState, ev: GameEvent[], id: ObjectId, to: ZoneName, opts: MoveOptions = {}): [GameState, ObjectId] {
   if (to === "stack") return placeObject(s0, ev, id, to, opts);
+  // 111.8 (engine 0.33.0): a token that has left the battlefield can't move to another zone or come back
+  const tok = maybeObj(s0, id);
+  if (tok?.isToken && tok.zone !== "battlefield" && tok.zone !== "stack") return [s0, id];
   const { counters: withCounters, ...rest } = opts;
   const [s, p] = replaceEvent(s0, ev, { kind: "move", object: id, to, opts: rest, counters: { ...(withCounters ?? {}) } });
   if (!p || p.kind !== "move" || !maybeObj(s, id)) return [s, id];
@@ -663,6 +702,8 @@ export function moveObject(s0: GameState, ev: GameEvent[], id: ObjectId, to: Zon
   }
   // 614.1c: effects it enters with ("as a copy of"), fixed to the new object.
   for (const e of p.opts.effects ?? []) s1 = addEffect(s1, ev, { ...e, objects: [nid] });
+  // 310.9a, 310.12a (engine 0.32.0): as a battle enters, its controller chooses its protector
+  if (maybeObj(s1, nid) && chars(s1, nid).types.includes("Battle")) s1 = chooseProtector(s1, ev, nid);
   return [enterWithCounters(s1, ev, nid, p.counters), nid];
 }
 
@@ -675,16 +716,70 @@ function enterWithCounters(s0: GameState, ev: GameEvent[], id: ObjectId, counter
   // 702.150a (engine 0.26.0): compleated: two fewer loyalty counters for each Phyrexian symbol its caster paid with life
   const paidLife = obj(s, id).castInfo?.phyrexianPaid ?? 0;
   if (paidLife && (all.loyalty ?? 0) > 0 && c.keywords.some((k) => k.keyword === "compleated")) all.loyalty = Math.max(0, all.loyalty - 2 * paidLife);
+  // 310.4b (engine 0.32.0): a battle enters with defense counters equal to its printed defense (a replacement effect, 614.1c)
+  if (c.types.includes("Battle")) {
+    const d = printedFace(obj(s, id)).defense;
+    const n = d === null ? 0 : parseInt(d, 10);
+    if (Number.isFinite(n) && n > 0) all.defense = (all.defense ?? 0) + n;
+  }
   // 715.3a (714.3a): as a Saga with chapter abilities enters, its controller puts a lore counter on it.
   if (sagaChapters(s, id).length) all.lore = (all.lore ?? 0) + 1;
   for (const [kind, n] of Object.entries(all)) s = putCounters(s, ev, { o: id }, kind, n);
   return s;
 }
 
+/**
+ * 310.9a, 310.12a (engine 0.32.0): the players who may protect this battle: for a Siege, its controller's opponents
+ * still in the game; for a battle with no battle type, only its controller.
+ */
+export function protectorChoices(s: GameState, id: ObjectId): Seat[] {
+  const c = chars(s, id);
+  if (c.subtypes.includes("Siege")) return s.seatOrder.filter((p) => p !== c.controller && !s.seats[p].lost);
+  return s.seats[c.controller].lost ? [] : [c.controller];
+}
+
+/**
+ * Its controller chooses a protector among the players allowed (asked only when there is more than one). With none,
+ * it has no protector, and the state-based action 704.5x puts it into its owner's graveyard.
+ */
+export function chooseProtector(s: GameState, ev: GameEvent[], id: ObjectId): GameState {
+  const choices = protectorChoices(s, id);
+  const o = obj(s, id);
+  const controller = chars(s, id).controller;
+  let p: Seat | undefined = choices[0];
+  if (choices.length > 1) {
+    const answer = takeAnswer(
+      { seat: controller, kind: "chooseOpponent", purpose: "protector", prompt: `Choose the player who protects ${chars(s, id).name} (310.9a)`, options: [], source: id, refs: choices.map((x) => ({ p: x })), default: { player: choices[0] }, hiddenFromOthers: false },
+      (ch) => ("player" in ch && choices.includes(ch.player) ? null : `choose one of players ${choices.join(", ")} to protect it (310.12a: an opponent for a Siege)`),
+    ) as { player: Seat };
+    p = answer.player;
+  }
+  if (p === undefined) {
+    const { protector: _gone, ...rest } = o;
+    void _gone;
+    return setObj(s, rest);
+  }
+  ev.push({ type: "protector", object: id, seat: p });
+  return setObj(s, { ...o, protector: p });
+}
+
 /** 701.8: destroys a permanent (after replacement effects such as regeneration, 614.8). Returns its new id, or null. */
+/**
+ * 701.9 (engine 0.34.0): a player discards a card. 702.35a: a card with madness is discarded by exiling it instead,
+ * and its own triggered ability (zone exile) then lets its owner cast it for its madness cost.
+ */
+export function discardObject(s: GameState, ev: GameEvent[], seat: Seat, id: ObjectId): [GameState, ObjectId] {
+  const mad = chars(s, id).keywords.some((k) => k.keyword === "madness");
+  const [s1, nid] = moveObject(s, ev, id, mad ? "exile" : "graveyard");
+  ev.push({ type: "discard", seat, object: nid });
+  return [s1, nid];
+}
+
 export function destroyObject(s0: GameState, ev: GameEvent[], id: ObjectId, noRegenerate = false): [GameState, ObjectId | null] {
   const [s, p] = replaceEvent(s0, ev, noRegenerate ? { kind: "destroy", object: id, noRegenerate } : { kind: "destroy", object: id });
   if (!p || !maybeObj(s, id) || obj(s, id).zone !== "battlefield") return [s, null];
+  const shielded = spendShield(s, ev, id); // 122.1c (engine 0.34.0)
+  if (shielded) return [shielded, null];
   return moveObject(s, ev, id, "graveyard");
 }
 
@@ -735,7 +830,7 @@ export function drawCard(s0: GameState, ev: GameEvent[], seat: Seat): GameState 
 
 /** 119.3: a player gains life (after replacement effects). */
 export function gainLife(s0: GameState, ev: GameEvent[], seat: Seat, amount: number): GameState {
-  if (amount <= 0 || s0.seats[seat]?.lost || lifeLocked(s0, seat)) return s0;
+  if (amount <= 0 || s0.seats[seat]?.lost || lifeLocked(s0, seat, "gain")) return s0;
   const [s, p] = replaceEvent(s0, ev, { kind: "gainLife", seat, amount });
   if (!p || p.kind !== "gainLife" || p.amount <= 0 || s.seats[p.seat]?.lost) return s;
   ev.push({ type: "lifeGain", seat: p.seat, amount: p.amount });

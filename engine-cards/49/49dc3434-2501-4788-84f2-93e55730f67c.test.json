@@ -1,0 +1,206 @@
+{
+  "card": "49dc3434-2501-4788-84f2-93e55730f67c",
+  "name": "Selfless Savior",
+  "tests": [
+    {
+      "name": "Selfless Savior: sacrifice it, Grizzly Bears gains indestructible; Doom Blade doesn't destroy it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Doom Blade"
+            ],
+            "battlefield": [
+              "Selfless Savior",
+              "Grizzly Bears",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Selfless Savior",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Selfless Savior"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "indestructible"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Doom Blade"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Selfless Savior",
+            "Doom Blade"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Selfless Savior targets only another creature you control: not itself, not seat 1's Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Selfless Savior",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Selfless Savior",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "decision": "chooseTargets"
+        },
+        {
+          "choices": [
+            "Grizzly Bears"
+          ],
+          "notChoices": [
+            "Selfless Savior",
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Selfless Savior with no other creature you control: no legal target, rolled back (not sacrificed)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Selfless Savior"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Selfless Savior",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Selfless Savior"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Selfless Savior's indestructible lasts until end of turn only",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Selfless Savior",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Selfless Savior",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "indestructible"
+          ]
+        }
+      ]
+    }
+  ]
+}

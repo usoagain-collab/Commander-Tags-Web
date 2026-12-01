@@ -1,0 +1,178 @@
+{
+  "card": "cba4ab80-09e8-4868-a082-a9a3bade9571",
+  "name": "Quest for Renewal",
+  "tests": [
+    {
+      "name": "Quest for Renewal: Grizzly Bears attacks (becomes tapped), you put a quest counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Quest for Renewal",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Quest for Renewal",
+          "kind": "quest",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Quest for Renewal: declining the may leaves no counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Quest for Renewal",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Quest for Renewal",
+          "kind": "quest",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Quest for Renewal with four quest counters: your tapped Grizzly Bears untaps in seat 1's untap step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Quest for Renewal",
+                "counters": {
+                  "quest": 4
+                }
+              },
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Quest for Renewal with three quest counters: Grizzly Bears stays tapped in seat 1's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Quest for Renewal",
+                "counters": {
+                  "quest": 3
+                }
+              },
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears",
+          "is": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,229 @@
+{
+  "card": "5eef3d70-ef16-4722-8c3d-21a0311597bd",
+  "name": "Jade Orb of Dragonkind",
+  "tests": [
+    {
+      "name": "Jade Orb of Dragonkind {T}: adds {G}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Jade Orb of Dragonkind"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Jade Orb of Dragonkind",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "tapped": "Jade Orb of Dragonkind"
+        }
+      ]
+    },
+    {
+      "name": "Jade Orb of Dragonkind's {G} spent on Ancient Dragon: it enters with a +1/+1 counter (7/7) and hexproof",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ancient Dragon"
+            ],
+            "battlefield": [
+              "Jade Orb of Dragonkind",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ancient Dragon"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Jade Orb of Dragonkind"
+        },
+        {
+          "counters": "Ancient Dragon",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Ancient Dragon",
+          "power": 7,
+          "toughness": 7
+        },
+        {
+          "keywords": "Ancient Dragon",
+          "has": [
+            "hexproof"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Jade Orb of Dragonkind's {G} spent on Hill Giant (not a Dragon): no counter, no hexproof",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Jade Orb of Dragonkind",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Jade Orb of Dragonkind"
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "hexproof"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Jade Orb of Dragonkind: Ancient Dragon's hexproof lasts through seat 1's turn (Swords can't target it) and ends on seat 0's next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ancient Dragon"
+            ],
+            "battlefield": [
+              "Jade Orb of Dragonkind",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "hand": [
+              "Swords to Plowshares"
+            ],
+            "battlefield": [
+              "Plains",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ancient Dragon"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "keywords": "Ancient Dragon",
+              "has": [
+                "hexproof"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Swords to Plowshares"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Ancient Dragon"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Ancient Dragon",
+          "lacks": [
+            "hexproof"
+          ]
+        },
+        {
+          "counters": "Ancient Dragon",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

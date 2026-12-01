@@ -1,0 +1,269 @@
+{
+  "card": "7060f2c8-fca0-4b7a-bddf-37682f434596",
+  "name": "Whirler Rogue",
+  "tests": [
+    {
+      "name": "Whirler Rogue enters with two 1/1 flying Thopter artifact tokens",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Whirler Rogue"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Whirler Rogue"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Whirler Rogue",
+            "Thopter"
+          ],
+          "count": 7
+        },
+        {
+          "keywords": "Thopter",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "chars": "Thopter",
+          "power": 1,
+          "toughness": 1,
+          "types": [
+            "Artifact",
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Whirler Rogue: tap Ornithopter and Trinket, Whirler Rogue can't be blocked (Hill Giant can still block Grizzly Bears)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Whirler Rogue",
+              "Grizzly Bears",
+              "Ornithopter",
+              "Trinket"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Whirler Rogue",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Whirler Rogue"
+          ]
+        },
+        {
+          "choose": [
+            "Ornithopter",
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Ornithopter"
+            },
+            {
+              "tapped": "Trinket"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Whirler Rogue": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Hill Giant",
+                "Whirler Rogue"
+              ]
+            ]
+          }
+        },
+        {
+          "block": [
+            [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Whirler Rogue: the two Thopters that just entered (summoning sick) can pay the tap cost",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Whirler Rogue"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Whirler Rogue"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Whirler Rogue",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Whirler Rogue"
+          ]
+        },
+        {
+          "choose": [
+            "Thopter",
+            "Thopter"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Thopter"
+        },
+        {
+          "stack": 0
+        },
+        {
+          "event": "castRolledBack",
+          "times": 0
+        }
+      ]
+    },
+    {
+      "name": "Whirler Rogue: one untapped artifact isn't enough to pay",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Whirler Rogue",
+              "Trinket",
+              {
+                "card": "Ornithopter",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Whirler Rogue",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Whirler Rogue"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Trinket",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

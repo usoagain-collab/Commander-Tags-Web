@@ -1,0 +1,257 @@
+{
+  "card": "d06a8026-1657-4404-8dff-64e44f1a14f8",
+  "name": "Abstergo Entertainment",
+  "tests": [
+    {
+      "name": "Abstergo Entertainment taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Abstergo Entertainment"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Abstergo Entertainment",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Abstergo Entertainment: {1}, {T}: one mana of any color (pays {1} from an Island's mana, adds {R})",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Abstergo Entertainment",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Abstergo Entertainment",
+          "ability": 1,
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1,
+            "U": 0,
+            "C": 0
+          }
+        },
+        {
+          "tapped": "Abstergo Entertainment"
+        }
+      ]
+    },
+    {
+      "name": "Abstergo Entertainment: {3}, {T}, exile it: return target historic card (Trinket) from your graveyard to hand, then exile all graveyards",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Abstergo Entertainment",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Trinket",
+              "Grizzly Bears",
+              "Lone Legend"
+            ]
+          },
+          {
+            "graveyard": [
+              "Sol Ring",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Abstergo Entertainment",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket",
+                "Lone Legend"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Sol Ring",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Abstergo Entertainment"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "count": 0
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Abstergo Entertainment",
+            "Grizzly Bears",
+            "Lone Legend",
+            "Sol Ring",
+            "Hill Giant"
+          ],
+          "count": 5
+        }
+      ]
+    },
+    {
+      "name": "Abstergo Entertainment: up to one target, choosing none still exiles all graveyards",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Abstergo Entertainment",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Trinket"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Abstergo Entertainment",
+          "ability": 0
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "zone": "graveyard",
+          "count": 0
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Trinket",
+            "Hill Giant",
+            "Abstergo Entertainment"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Abstergo Entertainment's exile ability needs {3}: with two Islands it is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Abstergo Entertainment",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Abstergo Entertainment",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Abstergo Entertainment"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,307 @@
+{
+  "card": "c52fc8a1-43c6-41f8-b010-03be7c89ef1d",
+  "name": "Bloodsoaked Insight // Sanguine Morass",
+  "tests": [
+    {
+      "name": "Bloodsoaked Insight costs {3} less after seat 1 lost 3 life to Lightning Bolt; exiles seat 1's top three, and you play the Forest among them",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt",
+              "Bloodsoaked Insight"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "library": [
+              "Grizzly Bears",
+              "Forest",
+              "Hill Giant",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Bloodsoaked Insight"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Grizzly Bears",
+                "Forest",
+                "Hill Giant"
+              ],
+              "count": 3
+            },
+            {
+              "librarySize": 1,
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "play": "Forest@1"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 2
+        },
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Bloodsoaked Insight"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bloodsoaked Insight with no life lost this turn costs 7: six Swamps can't pay, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bloodsoaked Insight"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bloodsoaked Insight"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Bloodsoaked Insight"
+          ]
+        },
+        {
+          "librarySize": 10,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Bloodsoaked Insight: you cast seat 1's exiled Grizzly Bears with Swamp mana (mana of any type)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bloodsoaked Insight"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bloodsoaked Insight"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Grizzly Bears@1"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant",
+            "Island"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Sanguine Morass (back face) enters tapped, then taps for {B} on your next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bloodsoaked Insight"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Sanguine Morass",
+          "face": 1
+        },
+        {
+          "check": [
+            {
+              "tapped": "Sanguine Morass"
+            },
+            {
+              "chars": "Sanguine Morass",
+              "types": [
+                "Land"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Sanguine Morass",
+          "ability": 0,
+          "color": "B"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1
+          }
+        },
+        {
+          "tapped": "Sanguine Morass"
+        }
+      ]
+    },
+    {
+      "name": "Sanguine Morass (back face) on the battlefield taps for {R}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Bloodsoaked Insight",
+                "face": 1
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Sanguine Morass",
+          "ability": 0,
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        }
+      ]
+    }
+  ]
+}

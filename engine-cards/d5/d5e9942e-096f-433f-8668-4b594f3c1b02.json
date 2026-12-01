@@ -1,0 +1,75 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "d5e9942e-096f-433f-8668-4b594f3c1b02",
+  "name": "Orzhov Advokist",
+  "oracleHash": "6932f7d7159f0fa8",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "upkeep",
+            "player": "you"
+          },
+          "effect": [
+            {
+              "forEach": {
+                "player": "each",
+                "as": "p",
+                "do": [
+                  {
+                    "choose": {
+                      "select": {
+                        "type": "creature",
+                        "controller": "$p"
+                      },
+                      "count": {
+                        "min": 0,
+                        "max": 1
+                      },
+                      "player": "$p",
+                      "prompt": "You may put two +1/+1 counters on a creature you control",
+                      "as": "c"
+                    }
+                  },
+                  {
+                    "if": {
+                      "exists": {
+                        "is": "$c"
+                      }
+                    },
+                    "then": [
+                      {
+                        "addCounters": {
+                          "kind": "+1/+1",
+                          "amount": 2,
+                          "on": "$c"
+                        }
+                      },
+                      {
+                        "ruleEffect": {
+                          "cantAttack": {
+                            "select": {
+                              "type": "creature",
+                              "controller": "$p"
+                            }
+                          },
+                          "defender": "you",
+                          "planeswalkers": true,
+                          "live": true,
+                          "duration": "untilYourNextTurn"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

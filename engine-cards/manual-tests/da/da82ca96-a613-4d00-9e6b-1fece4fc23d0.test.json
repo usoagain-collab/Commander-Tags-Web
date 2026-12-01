@@ -1,0 +1,270 @@
+{
+  "card": "da82ca96-a613-4d00-9e6b-1fece4fc23d0",
+  "name": "Nowhere to Run",
+  "tests": [
+    {
+      "name": "Nowhere to Run with flash on the opponent's turn: its trigger gives their Hill Giant -3/-3",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Nowhere to Run"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Nowhere to Run",
+          "seat": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Nowhere to Run",
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Nowhere to Run: -3/-3 lasts until end of turn only (Big Colossus 4/4, then 7/7)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Nowhere to Run"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Nowhere to Run"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Big Colossus",
+              "power": 4,
+              "toughness": 4
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Big Colossus",
+          "power": 7,
+          "toughness": 7
+        }
+      ]
+    },
+    {
+      "name": "Nowhere to Run: its trigger and Lightning Bolt can target the opponent's hexproof Invisible Stalker",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Nowhere to Run",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Invisible Stalker",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Nowhere to Run"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Invisible Stalker",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Invisible Stalker"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Invisible Stalker"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Invisible Stalker",
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Nowhere to Run: the opponent's Bronze Guardian's ward doesn't trigger on your Lightning Bolt",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Nowhere to Run",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Bronze Guardian"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Bronze Guardian"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Bronze Guardian",
+          "is": 3
+        },
+        {
+          "noEvent": "countered"
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

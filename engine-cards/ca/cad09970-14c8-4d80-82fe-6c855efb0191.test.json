@@ -1,0 +1,231 @@
+{
+  "card": "cad09970-14c8-4d80-82fe-6c855efb0191",
+  "name": "Bloodsoaked Champion",
+  "tests": [
+    {
+      "name": "Bloodsoaked Champion can't block seat 1's Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bloodsoaked Champion"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Bloodsoaked Champion",
+                "Grizzly Bears"
+              ]
+            ]
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            38,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Bloodsoaked Champion"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bloodsoaked Champion raid: without attacking this turn, the return is refused",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Bloodsoaked Champion"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Bloodsoaked Champion",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Bloodsoaked Champion"
+          ]
+        },
+        {
+          "tapped": "Swamp",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Bloodsoaked Champion raid: after Grizzly Bears attacked, {1}{B} returns it from the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Bloodsoaked Champion"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "activate": "Bloodsoaked Champion",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Bloodsoaked Champion"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bloodsoaked Champion raid with only one Swamp: can't pay {1}{B}, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Bloodsoaked Champion"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "activate": "Bloodsoaked Champion",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Bloodsoaked Champion"
+          ]
+        }
+      ]
+    }
+  ]
+}

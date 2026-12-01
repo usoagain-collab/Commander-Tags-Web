@@ -1,0 +1,88 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "8ea414c1-88cf-46d4-9a54-6dee9847c537",
+  "name": "Surge to Victory",
+  "oracleHash": "9034eaca2ae851f0",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "spell",
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "zone": "graveyard",
+                "owner": "you",
+                "kind": "card",
+                "type": [
+                  "instant",
+                  "sorcery"
+                ]
+              }
+            }
+          ],
+          "effect": [
+            {
+              "exile": {
+                "object": "$t",
+                "as": "ex"
+              }
+            },
+            {
+              "continuous": {
+                "layer": "7c",
+                "affects": {
+                  "select": {
+                    "type": "creature",
+                    "controller": "you"
+                  }
+                },
+                "do": {
+                  "modifyPT": [
+                    {
+                      "manaValue": "$ex"
+                    },
+                    0
+                  ]
+                },
+                "duration": "endOfTurn"
+              }
+            },
+            {
+              "delayed": {
+                "thisTurn": true,
+                "when": {
+                  "event": "damage",
+                  "combat": true,
+                  "source": {
+                    "type": "creature",
+                    "controller": "you"
+                  },
+                  "to": {
+                    "kind": "player"
+                  }
+                },
+                "effect": [
+                  {
+                    "castSpell": {
+                      "objects": {
+                        "select": {
+                          "is": "$ex",
+                          "zone": "exile"
+                        }
+                      },
+                      "copy": true,
+                      "free": true,
+                      "prompt": "Cast the copy without paying its mana cost? (or none)"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

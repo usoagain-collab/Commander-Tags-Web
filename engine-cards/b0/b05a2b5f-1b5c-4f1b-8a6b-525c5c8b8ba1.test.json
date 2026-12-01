@@ -1,0 +1,327 @@
+{
+  "card": "b05a2b5f-1b5c-4f1b-8a6b-525c5c8b8ba1",
+  "name": "Ovika, Enigma Goliath",
+  "tests": [
+    {
+      "name": "Ovika: casting Night's Whisper (mana value 2) makes two 1/1 red Phyrexian Goblins with haste, before the spell resolves",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Night's Whisper"
+            ],
+            "battlefield": [
+              "Ovika, Enigma Goliath",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Night's Whisper"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Phyrexian Goblin"
+              ],
+              "count": 5
+            },
+            {
+              "handSize": 0
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Phyrexian Goblin",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "R"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Phyrexian",
+            "Goblin"
+          ]
+        },
+        {
+          "keywords": "Phyrexian Goblin",
+          "has": [
+            "haste"
+          ]
+        },
+        {
+          "keywords": "Ovika, Enigma Goliath",
+          "has": [
+            "flying",
+            "ward"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        },
+        {
+          "handSize": 2
+        },
+        {
+          "life": [
+            38,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ovika: casting a creature spell (Hill Giant) makes no tokens; Sol Ring (mana value 1) makes one",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant",
+              "Sol Ring"
+            ],
+            "battlefield": [
+              "Ovika, Enigma Goliath",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "lacks": [
+                "Phyrexian Goblin"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Sol Ring"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Sol Ring",
+            "Phyrexian Goblin"
+          ],
+          "count": 9
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "Ovika ward: the opponent pays {3} and 3 life, and Swords to Plowshares resolves",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ovika, Enigma Goliath"
+            ]
+          },
+          {
+            "hand": [
+              "Swords to Plowshares"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Swords to Plowshares",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Ovika, Enigma Goliath"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "payOrNot",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Ovika, Enigma Goliath"
+          ]
+        },
+        {
+          "life": [
+            46,
+            37
+          ]
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Ovika ward: an opponent who won't pay has Swords to Plowshares countered",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ovika, Enigma Goliath"
+            ]
+          },
+          {
+            "hand": [
+              "Swords to Plowshares"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Swords to Plowshares",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Ovika, Enigma Goliath"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "event": "countered"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ovika, Enigma Goliath"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Swords to Plowshares"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

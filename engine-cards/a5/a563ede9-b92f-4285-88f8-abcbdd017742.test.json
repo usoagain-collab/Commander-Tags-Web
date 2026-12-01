@@ -1,0 +1,269 @@
+{
+  "card": "a563ede9-b92f-4285-88f8-abcbdd017742",
+  "name": "Explorer's Scope",
+  "tests": [
+    {
+      "name": "Explorer's Scope: equipped Grizzly Bears attacks, top card Forest is put onto the battlefield tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Explorer's Scope",
+                "attachedTo": "Grizzly Bears"
+              }
+            ],
+            "library": [
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "tapped": "Forest"
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "top": [
+            "Island"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Explorer's Scope: top card Hill Giant isn't a land, it stays on top",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Explorer's Scope",
+                "attachedTo": "Grizzly Bears"
+              }
+            ],
+            "library": [
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "top": [
+            "Hill Giant",
+            "Forest"
+          ]
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Forest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Explorer's Scope: declining leaves Forest on top",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Explorer's Scope",
+                "attachedTo": "Grizzly Bears"
+              }
+            ],
+            "library": [
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "top": [
+            "Forest",
+            "Island"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Forest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Explorer's Scope equip {1} attaches it to Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Explorer's Scope",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Explorer's Scope",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Explorer's Scope",
+          "to": "Grizzly Bears"
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Explorer's Scope equip {1} with no mana is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Explorer's Scope",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Explorer's Scope",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Explorer's Scope",
+          "to": null
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "74c0164c-130f-4572-9066-626c77f6e2ff",
+  "name": "Barrowgoyf",
+  "oracleHash": "7adc04f7b4a9b6c2",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "deathtouch"
+        },
+        {
+          "kind": "keyword",
+          "keyword": "lifelink"
+        },
+        {
+          "kind": "cda",
+          "do": {
+            "setBasePT": [
+              {
+                "cardTypes": {
+                  "zone": "graveyard",
+                  "kind": "card"
+                }
+              },
+              {
+                "add": [
+                  {
+                    "cardTypes": {
+                      "zone": "graveyard",
+                      "kind": "card"
+                    }
+                  },
+                  1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "damage",
+            "combat": true,
+            "source": "self",
+            "to": {
+              "kind": "player"
+            },
+            "as": {
+              "amount": "n"
+            }
+          },
+          "effect": [
+            {
+              "may": {
+                "prompt": "Mill that many cards?",
+                "do": [
+                  {
+                    "mill": {
+                      "amount": "$n",
+                      "as": "m"
+                    }
+                  },
+                  {
+                    "choose": {
+                      "from": "$m",
+                      "select": {
+                        "type": "creature",
+                        "zone": "graveyard"
+                      },
+                      "count": {
+                        "min": 0,
+                        "max": 1
+                      },
+                      "prompt": "You may put a creature card from among them into your hand",
+                      "as": "c"
+                    }
+                  },
+                  {
+                    "move": {
+                      "objects": "$c",
+                      "to": "hand"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

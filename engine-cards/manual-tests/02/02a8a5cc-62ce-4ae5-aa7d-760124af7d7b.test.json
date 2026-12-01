@@ -1,0 +1,253 @@
+{
+  "card": "02a8a5cc-62ce-4ae5-aa7d-760124af7d7b",
+  "name": "World at War",
+  "tests": [
+    {
+      "name": "World at War: Grizzly Bears attacks, then in the additional combat it is untapped and attacks again (4 damage); tapped Savannah Lions didn't attack and stays tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "World at War"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears",
+              {
+                "card": "Savannah Lions",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "World at War"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "World at War"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "number": 1
+              }
+            },
+            {
+              "tapped": "Grizzly Bears",
+              "is": false
+            },
+            {
+              "tapped": "Savannah Lions",
+              "is": true
+            }
+          ]
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        }
+      ]
+    },
+    {
+      "name": "World at War rebound: cast free at my next upkeep, giving that turn an additional combat too",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "World at War"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "World at War"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "World at War"
+              ]
+            },
+            {
+              "zone": "exile",
+              "lacks": [
+                "World at War"
+              ]
+            },
+            {
+              "tapped": "Mountain",
+              "is": false
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "turn": {
+            "seat": 1,
+            "number": 4
+          }
+        }
+      ]
+    },
+    {
+      "name": "World at War {3}{R}{R} with four Mountains: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "World at War"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "World at War"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "World at War"
+          ]
+        }
+      ]
+    }
+  ]
+}

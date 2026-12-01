@@ -1,0 +1,174 @@
+{
+  "card": "837182db-1bf3-4a2c-bd01-1af9d9873561",
+  "name": "Unsummon",
+  "tests": [
+    {
+      "name": "Unsummon returns seat 1's Hill Giant to its owner's hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Unsummon"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Unsummon"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Unsummon"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Unsummon can target your own creature, but not an artifact or a land",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Unsummon"
+            ],
+            "battlefield": [
+              "Island",
+              "Grizzly Bears",
+              "Trinket"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Unsummon"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Trinket",
+                "Island",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Unsummon on a creature token: it goes to the hand and ceases to exist",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Unsummon"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Grizzly Bears",
+                "token": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Unsummon"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

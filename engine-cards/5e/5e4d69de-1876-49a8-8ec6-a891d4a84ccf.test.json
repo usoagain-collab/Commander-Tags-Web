@@ -1,0 +1,287 @@
+{
+  "card": "5e4d69de-1876-49a8-8ec6-a891d4a84ccf",
+  "name": "Komainu Battle Armor",
+  "tests": [
+    {
+      "name": "Komainu Battle Armor has menace (Hill Giant can't block it alone); its combat damage goads Hill Giant, which must attack on seat 1's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Komainu Battle Armor"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Komainu Battle Armor": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Hill Giant",
+                "Komainu Battle Armor@0"
+              ]
+            ]
+          }
+        },
+        {
+          "block": []
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                38
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {}
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            37,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Komainu Battle Armor reconfigure {4}: attached to Grizzly Bears, which is 4/4 with menace; the Armor isn't a creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Komainu Battle Armor",
+              "Grizzly Bears",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Komainu Battle Armor",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Komainu Battle Armor",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "menace"
+          ]
+        },
+        {
+          "chars": "Komainu Battle Armor",
+          "notTypes": [
+            "Creature"
+          ],
+          "types": [
+            "Artifact"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Komainu Battle Armor reconfigure with three Mountains can't pay {4}: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Komainu Battle Armor",
+              "Grizzly Bears",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Komainu Battle Armor",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Komainu Battle Armor",
+          "to": null
+        },
+        {
+          "chars": "Komainu Battle Armor",
+          "types": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Komainu Battle Armor: equipped Grizzly Bears deals 4 combat damage, goading the opponent's Hill Giant, which then attacks seat 0",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Komainu Battle Armor",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                36
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {}
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            37,
+            36
+          ]
+        }
+      ]
+    }
+  ]
+}

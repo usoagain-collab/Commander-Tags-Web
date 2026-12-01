@@ -1,0 +1,235 @@
+{
+  "card": "1bcc8ca6-5fd0-4fc9-8f0c-f81d8abf9249",
+  "name": "Calix, Guided by Fate",
+  "tests": [
+    {
+      "name": "Calix entering triggers its own constellation: a +1/+1 counter on Calix (3/3)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Calix, Guided by Fate"
+            ],
+            "battlefield": [
+              "Forest",
+              "Plains",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Calix, Guided by Fate"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Calix, Guided by Fate"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Calix, Guided by Fate",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Calix, Guided by Fate",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Calix constellation: another enchantment you control (Charm Bauble) enters, +1/+1 counter on Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Charm Bauble"
+            ],
+            "battlefield": [
+              "Calix, Guided by Fate",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Charm Bauble"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Calix: seat 1's enchantment (Charm Bauble) entering doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Calix, Guided by Fate",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Charm Bauble"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Charm Bauble"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "counters": "Calix, Guided by Fate",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Calix deals combat damage: create a token copy of Charm Bauble, whose entering triggers constellation",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Calix, Guided by Fate",
+              "Charm Bauble"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Calix, Guided by Fate": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "yesNo"
+          }
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "event": "tokenCreated",
+              "times": 1
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Calix, Guided by Fate"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Charm Bauble"
+          ],
+          "count": 3
+        },
+        {
+          "counters": "Calix, Guided by Fate",
+          "kind": "+1/+1",
+          "is": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,198 @@
+{
+  "card": "d81285b7-a718-411a-8be3-ecc0cfe0bcb0",
+  "name": "Goblin Sharpshooter",
+  "tests": [
+    {
+      "name": "Goblin Sharpshooter {T}: 1 damage to the opponent",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Goblin Sharpshooter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Goblin Sharpshooter",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "tapped": "Goblin Sharpshooter"
+        }
+      ]
+    },
+    {
+      "name": "Goblin Sharpshooter kills Savannah Lions, untaps from the death trigger, then pings again",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Goblin Sharpshooter"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Goblin Sharpshooter",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Savannah Lions@1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 1,
+              "has": [
+                "Savannah Lions"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Goblin Sharpshooter",
+              "is": false
+            }
+          ]
+        },
+        {
+          "activate": "Goblin Sharpshooter",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "tapped": "Goblin Sharpshooter"
+        }
+      ]
+    },
+    {
+      "name": "Goblin Sharpshooter doesn't untap during your untap step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Goblin Sharpshooter",
+                "tapped": true
+              },
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Goblin Sharpshooter"
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "a tapped Goblin Sharpshooter's {T} ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Goblin Sharpshooter",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Goblin Sharpshooter",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

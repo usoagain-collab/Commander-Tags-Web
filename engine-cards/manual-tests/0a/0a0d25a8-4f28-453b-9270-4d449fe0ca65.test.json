@@ -1,0 +1,196 @@
+{
+  "card": "0a0d25a8-4f28-453b-9270-4d449fe0ca65",
+  "name": "Helga, Skittish Seer",
+  "tests": [
+    {
+      "name": "Helga with power 3: {T} adds three mana of one color",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Helga, Skittish Seer",
+                "counters": {
+                  "+1/+1": 2
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Helga, Skittish Seer",
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 3
+          }
+        },
+        {
+          "tapped": "Helga, Skittish Seer"
+        }
+      ]
+    },
+    {
+      "name": "Helga's mana casts Hill Giant (mana value 4): draw, gain 1, +1/+1 counter on Helga",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              {
+                "card": "Helga, Skittish Seer",
+                "counters": {
+                  "+1/+1": 3
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Helga, Skittish Seer",
+          "color": "R"
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "R": 4
+              }
+            }
+          ]
+        },
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "life": [
+            41,
+            40
+          ]
+        },
+        {
+          "counters": "Helga, Skittish Seer",
+          "kind": "+1/+1",
+          "is": 4
+        }
+      ]
+    },
+    {
+      "name": "Helga's mana can't cast Grizzly Bears (mana value 2): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              {
+                "card": "Helga, Skittish Seer",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Helga, Skittish Seer",
+          "color": "G"
+        },
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Helga: casting Grizzly Bears (mana value 2) from lands doesn't trigger",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Helga, Skittish Seer",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "counters": "Helga, Skittish Seer",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

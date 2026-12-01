@@ -1,0 +1,173 @@
+{
+  "card": "ab66f8a8-eb3d-4c2d-95e9-26a53c66b237",
+  "name": "Mask of Avacyn",
+  "tests": [
+    {
+      "name": "Mask of Avacyn: equip {3} on Grizzly Bears: 3/4 with hexproof",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mask of Avacyn",
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mask of Avacyn",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Mask of Avacyn",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 4
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "hexproof"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mask of Avacyn: hexproof stops seat 1's Lightning Bolt from targeting the equipped Bears (Savannah Lions still can be)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Mask of Avacyn",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Savannah Lions"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt",
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Savannah Lions",
+            "player:0"
+          ],
+          "notChoices": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mask of Avacyn: seat 0's own Lightning Bolt can still target its equipped Bears (hexproof only stops opponents)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Mask of Avacyn",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Grizzly Bears",
+            "player:1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mask of Avacyn: equip {3} with two Islands is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mask of Avacyn",
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mask of Avacyn",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Mask of Avacyn",
+          "to": null
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

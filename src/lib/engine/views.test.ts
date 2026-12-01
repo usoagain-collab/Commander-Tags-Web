@@ -86,7 +86,7 @@ function playAndScan(seed: number): Result {
       const sv = view(s, v);
       out.views++;
       const { decision, ...rest } = sv;
-      const own = decision && "options" in decision && decision.seat === v;
+      const own = decision && "options" in decision && (decision.by ?? decision.seat) === v;
       scan(own ? rest : sv, (id, path) => after.has(id) && out.leaks.push(`${tag}: view${path} shows hidden card ${id}`), out.problems);
       // Library contents only as an unordered set.
       for (const info of sv.seats) if (info.knownLibrary.some((o, i, xs) => i > 0 && xs[i - 1].id > o.id)) out.leaks.push(`${tag}: seat ${info.seat}'s known library cards are in library order`);

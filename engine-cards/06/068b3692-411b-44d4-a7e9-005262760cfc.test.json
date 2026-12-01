@@ -1,0 +1,217 @@
+{
+  "card": "068b3692-411b-44d4-a7e9-005262760cfc",
+  "name": "Sacrifice",
+  "tests": [
+    {
+      "name": "Sacrifice: sacrificing Hill Giant (mana value 4) adds {B}{B}{B}{B}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sacrifice"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sacrifice"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 4
+          }
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Sacrifice"
+          ]
+        },
+        {
+          "tapped": "Swamp"
+        }
+      ]
+    },
+    {
+      "name": "Sacrifice: choosing Grizzly Bears (mana value 2) over Ornithopter adds {B}{B}; Ornithopter stays",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sacrifice"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Grizzly Bears",
+              "Ornithopter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sacrifice"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Ornithopter"
+              ],
+              "notChoices": [
+                "Swamp"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 2
+          }
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sacrifice: sacrificing Ornithopter (mana value 0) adds no mana",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sacrifice"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Ornithopter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sacrifice"
+        },
+        {
+          "choose": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 0
+          }
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Ornithopter",
+            "Sacrifice"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sacrifice with no creature to sacrifice (only Trinket): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sacrifice"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sacrifice"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Sacrifice"
+          ]
+        },
+        {
+          "tapped": "Swamp",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    }
+  ]
+}

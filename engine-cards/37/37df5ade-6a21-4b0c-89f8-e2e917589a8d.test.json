@@ -1,0 +1,234 @@
+{
+  "card": "37df5ade-6a21-4b0c-89f8-e2e917589a8d",
+  "name": "Dawn of a New Age",
+  "tests": [
+    {
+      "name": "Dawn of a New Age enters with two hope counters (two creatures); at your end step remove one and draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dawn of a New Age"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Dawn of a New Age"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Dawn of a New Age",
+              "kind": "hope",
+              "is": 2
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Dawn of a New Age",
+          "kind": "hope",
+          "is": 1
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Dawn of a New Age"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dawn of a New Age with one hope counter: end step removes it, draws, then it's sacrificed and you gain 4 life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Dawn of a New Age",
+                "counters": {
+                  "hope": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "life": [
+            44,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Dawn of a New Age"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dawn of a New Age cast with no creatures enters with no hope counters: at your end step no card, but it's sacrificed and you gain 4 life",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dawn of a New Age"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Dawn of a New Age"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Dawn of a New Age",
+              "kind": "hope",
+              "is": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "life": [
+            44,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Dawn of a New Age"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dawn of a New Age doesn't trigger at an opponent's end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Dawn of a New Age",
+                "counters": {
+                  "hope": 2
+                }
+              }
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Dawn of a New Age",
+          "kind": "hope",
+          "is": 2
+        },
+        {
+          "handSize": 0,
+          "seat": 0
+        }
+      ]
+    }
+  ]
+}

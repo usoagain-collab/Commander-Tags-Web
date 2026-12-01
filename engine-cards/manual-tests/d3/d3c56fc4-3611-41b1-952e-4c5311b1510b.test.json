@@ -1,0 +1,216 @@
+{
+  "card": "d3c56fc4-3611-41b1-952e-4c5311b1510b",
+  "name": "Lathiel, the Bounteous Dawn",
+  "tests": [
+    {
+      "name": "Lathiel attacks (lifelink, +2 life); at your end step it puts 2 +1/+1 counters on one other target creature (Grizzly Bears); seat 1's Hill Giant is also a choice, Lathiel isn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lathiel, the Bounteous Dawn",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Lathiel, the Bounteous Dawn": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "end"
+              }
+            },
+            {
+              "life": [
+                42,
+                38
+              ]
+            },
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Lathiel, the Bounteous Dawn"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "counters": "Lathiel, the Bounteous Dawn",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Lathiel: no life gained this turn, so nothing happens at the end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lathiel, the Bounteous Dawn",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Lathiel triggers at each end step: on seat 1's turn you gain 2 from Vampire Nighthawk's lifelink block, then 2 counters go on Vampire Nighthawk",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lathiel, the Bounteous Dawn",
+              "Vampire Nighthawk"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Vampire Nighthawk",
+              "Grizzly Bears@1"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 1,
+                "step": "end"
+              }
+            },
+            {
+              "life": [
+                42,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Vampire Nighthawk"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Vampire Nighthawk",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,268 @@
+{
+  "card": "18290c4b-cff6-4ee5-a487-fe0d5706d3de",
+  "name": "Urban Retreat",
+  "tests": [
+    {
+      "name": "Urban Retreat enters tapped; next turn it taps for {W}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Urban Retreat"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Urban Retreat"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Urban Retreat"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Urban Retreat",
+          "ability": 0,
+          "color": "W"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "W": 1,
+            "G": 0,
+            "U": 0
+          }
+        },
+        {
+          "tapped": "Urban Retreat"
+        }
+      ]
+    },
+    {
+      "name": "Urban Retreat entered tapped: next turn it taps for {U}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Urban Retreat"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Urban Retreat"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Urban Retreat",
+          "ability": 0,
+          "color": "U"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1,
+            "G": 0,
+            "W": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Urban Retreat from hand: {2} and return the tapped Grizzly Bears (not the untapped Hill Giant): it enters tapped, next turn taps for {G}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Urban Retreat"
+            ],
+            "battlefield": [
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              },
+              "Hill Giant",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Urban Retreat",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Urban Retreat"
+              ]
+            },
+            {
+              "tapped": "Urban Retreat"
+            },
+            {
+              "zone": "hand",
+              "seat": 0,
+              "has": [
+                "Grizzly Bears"
+              ]
+            },
+            {
+              "tapped": "Island"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Urban Retreat",
+          "ability": 0,
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1,
+            "W": 0,
+            "U": 0
+          }
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Urban Retreat's hand ability is sorcery-speed only: refused in the beginning of combat step",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Urban Retreat"
+            ],
+            "battlefield": [
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              },
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "refused": {
+            "activate": "Urban Retreat",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Urban Retreat"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,195 @@
+{
+  "card": "16156274-8dc0-439c-94c4-e8c89bbb5687",
+  "name": "Loading Zone",
+  "tests": [
+    {
+      "name": "Loading Zone: Travel Preparations puts two +1/+1 counters on your Grizzly Bears, one on the opponent's Savannah Lions",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Travel Preparations"
+            ],
+            "battlefield": [
+              "Loading Zone",
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Travel Preparations"
+        },
+        {
+          "targets": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "counters": "Savannah Lions",
+          "kind": "+1/+1",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Loading Zone cast for its warp cost {G}: on the battlefield, then exiled at the beginning of the end step",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Loading Zone"
+            ],
+            "battlefield": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Loading Zone",
+          "via": "warp"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Loading Zone"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Loading Zone"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Loading Zone"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Loading Zone: warp {G} can't be paid with no lands (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Loading Zone"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Loading Zone",
+          "via": "warp"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Loading Zone"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Loading Zone: cast normally for {3}{G} it stays past the end step",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Loading Zone"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Loading Zone"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Loading Zone"
+          ]
+        }
+      ]
+    }
+  ]
+}

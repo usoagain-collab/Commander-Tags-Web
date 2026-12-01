@@ -1,0 +1,284 @@
+{
+  "card": "2afefaab-c614-4fca-afba-d8d206d9a8b9",
+  "name": "Ulamog's Dreadsire",
+  "tests": [
+    {
+      "name": "Ulamog's Dreadsire {T}: create a 10/10 colorless Eldrazi token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ulamog's Dreadsire"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ulamog's Dreadsire",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        },
+        {
+          "chars": "Eldrazi",
+          "power": 10,
+          "toughness": 10,
+          "colors": [],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Eldrazi"
+          ]
+        },
+        {
+          "tapped": "Ulamog's Dreadsire"
+        }
+      ]
+    },
+    {
+      "name": "Ulamog's Dreadsire tapped: its {T} ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Ulamog's Dreadsire",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Ulamog's Dreadsire",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Ulamog's Dreadsire ward paid: the opponent sacrifices Trinket (mana value 1; Mountain isn't offered), Bolt deals 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ulamog's Dreadsire"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Trinket",
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Ulamog's Dreadsire"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 1
+            },
+            {
+              "choices": [
+                "Trinket",
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Mountain"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket",
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears",
+            "Mountain"
+          ]
+        },
+        {
+          "damage": "Ulamog's Dreadsire",
+          "is": 3
+        }
+      ]
+    },
+    {
+      "name": "Ulamog's Dreadsire ward declined: Lightning Bolt is countered",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ulamog's Dreadsire"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Ulamog's Dreadsire"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Ulamog's Dreadsire",
+          "is": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Ulamog's Dreadsire attacks with vigilance: stays untapped, deals 10",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ulamog's Dreadsire"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Ulamog's Dreadsire": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "tapped": "Ulamog's Dreadsire",
+              "is": false
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            30
+          ]
+        }
+      ]
+    }
+  ]
+}

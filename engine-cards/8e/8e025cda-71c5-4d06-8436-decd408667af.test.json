@@ -1,0 +1,220 @@
+{
+  "card": "8e025cda-71c5-4d06-8436-decd408667af",
+  "name": "Mightform Harmonizer",
+  "tests": [
+    {
+      "name": "Mightform Harmonizer landfall doubles Grizzly Bears' power (with a counter: 3 -> 6) until end of turn; Hill Giant isn't a choice",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              "Mightform Harmonizer",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Mightform Harmonizer"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 6,
+              "toughness": 3
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Mightform Harmonizer doubles its own power: 8/4",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              "Mightform Harmonizer"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "targets": [
+            "Mightform Harmonizer"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Mightform Harmonizer",
+          "power": 8,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "Mightform Harmonizer cast for warp {2}{G}: exiled at the beginning of the end step",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mightform Harmonizer"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mightform Harmonizer",
+          "via": "warp"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Mightform Harmonizer"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Mightform Harmonizer"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Mightform Harmonizer"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mightform Harmonizer: warp {2}{G} can't be paid with two Forests (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mightform Harmonizer"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mightform Harmonizer",
+          "via": "warp"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Mightform Harmonizer"
+          ]
+        }
+      ]
+    }
+  ]
+}

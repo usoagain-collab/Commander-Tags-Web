@@ -1,0 +1,282 @@
+{
+  "card": "87b22b09-4f6d-4bc5-9cfc-663e4c7c6981",
+  "name": "The Ur-Dragon",
+  "tests": [
+    {
+      "name": "The Ur-Dragon's eminence from the command zone: Ancient Dragon costs {1} less (five lands cast it)",
+      "setup": {
+        "seats": [
+          {
+            "command": [
+              "The Ur-Dragon"
+            ],
+            "hand": [
+              "Ancient Dragon"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ancient Dragon"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "zone": "command",
+          "has": [
+            "The Ur-Dragon"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "without The Ur-Dragon, five lands can't cast Ancient Dragon: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ancient Dragon"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ancient Dragon"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Ancient Dragon"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Ur-Dragon's eminence doesn't reduce a non-Dragon: Hill Giant with three lands is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "command": [
+              "The Ur-Dragon"
+            ],
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hill Giant"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Ur-Dragon and Ancient Dragon attack: draw 2, then put Hill Giant (a permanent card, not an instant or sorcery) onto the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Ur-Dragon",
+              "Ancient Dragon"
+            ],
+            "hand": [
+              "Hill Giant"
+            ],
+            "library": [
+              "Quick Thought",
+              "Slow Thought",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "The Ur-Dragon": "player:1",
+            "Ancient Dragon": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "handSize": 3
+            },
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Quick Thought",
+                "Slow Thought"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Quick Thought",
+            "Slow Thought"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "The Ur-Dragon attacks with Grizzly Bears: only one Dragon, draw 1; you may keep Hill Giant in hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Ur-Dragon",
+              "Grizzly Bears"
+            ],
+            "hand": [
+              "Hill Giant"
+            ],
+            "library": [
+              "Quick Thought",
+              "Slow Thought",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "The Ur-Dragon": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": []
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Quick Thought"
+          ]
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,251 @@
+{
+  "card": "eafd7ba5-691d-4f8d-94bb-70a5612245a1",
+  "name": "Venerated Rotpriest",
+  "tests": [
+    {
+      "name": "Venerated Rotpriest: your Giant Growth targeting Rotpriest itself gives seat 1 a poison counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Giant Growth"
+            ],
+            "battlefield": [
+              "Venerated Rotpriest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Giant Growth"
+        },
+        {
+          "targets": [
+            "Venerated Rotpriest"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "event": "counters",
+              "times": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Venerated Rotpriest",
+          "power": 4,
+          "toughness": 5
+        },
+        {
+          "event": "counters",
+          "times": 1
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Venerated Rotpriest: seat 1's Lightning Bolt targeting your Grizzly Bears also triggers it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Venerated Rotpriest",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears@0"
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "counters",
+          "times": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Venerated Rotpriest: a spell targeting an opponent's creature doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Giant Growth"
+            ],
+            "battlefield": [
+              "Venerated Rotpriest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Giant Growth"
+        },
+        {
+          "targets": [
+            "Grizzly Bears@1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "noEvent": "counters"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 5
+        }
+      ]
+    },
+    {
+      "name": "Venerated Rotpriest (toxic 1) unblocked: 1 damage and a poison counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Venerated Rotpriest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Venerated Rotpriest": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "event": "counters",
+          "times": 1
+        },
+        {
+          "keywords": "Venerated Rotpriest",
+          "has": [
+            "toxic"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,277 @@
+{
+  "card": "eda11077-b2ce-408b-b982-def2da8fe599",
+  "name": "Ojer Kaslem, Deepest Growth // Temple of Cultivation",
+  "tests": [
+    {
+      "name": "Ojer Kaslem deals 6 combat damage: reveal six, put Grizzly Bears and Forest onto the battlefield, the rest on the bottom",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ojer Kaslem, Deepest Growth"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island",
+              "Forest",
+              "Trinket",
+              "Hill Giant",
+              "Island",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Ojer Kaslem, Deepest Growth": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseObjects"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Trinket",
+                "Plains",
+                "Forest",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest",
+                "Island"
+              ],
+              "notChoices": [
+                "Trinket",
+                "Plains",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Forest"
+          ]
+        },
+        {
+          "librarySize": 5
+        },
+        {
+          "top": [
+            "Plains"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Hill Giant",
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ojer Kaslem dies: it returns tapped and transformed as Temple of Cultivation",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Ojer Kaslem, Deepest Growth",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Ojer Kaslem, Deepest Growth"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ojer Kaslem, Deepest Growth"
+          ]
+        },
+        {
+          "face": "Ojer Kaslem, Deepest Growth",
+          "is": 1
+        },
+        {
+          "tapped": "Ojer Kaslem, Deepest Growth"
+        },
+        {
+          "chars": "Ojer Kaslem, Deepest Growth",
+          "types": [
+            "Land"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Temple of Cultivation: {T}: Add {G}; the transform ability is refused with fewer than ten permanents",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Ojer Kaslem, Deepest Growth // Temple of Cultivation",
+                "face": 1
+              },
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Ojer Kaslem, Deepest Growth",
+            "ability": 0
+          }
+        },
+        {
+          "mana": "Ojer Kaslem, Deepest Growth",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "face": "Ojer Kaslem, Deepest Growth",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Temple of Cultivation: with ten permanents, {2}{G}, {T} transforms it back into Ojer Kaslem",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Ojer Kaslem, Deepest Growth // Temple of Cultivation",
+                "face": 1
+              },
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ojer Kaslem, Deepest Growth",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "face": "Ojer Kaslem, Deepest Growth",
+          "is": 0
+        },
+        {
+          "chars": "Ojer Kaslem, Deepest Growth",
+          "power": 6,
+          "toughness": 5,
+          "types": [
+            "Creature"
+          ]
+        }
+      ]
+    }
+  ]
+}

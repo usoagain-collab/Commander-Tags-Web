@@ -1,0 +1,148 @@
+{
+  "card": "acd881eb-f3b4-4174-9fc2-e3c7c213886b",
+  "name": "Boomerang Basics",
+  "tests": [
+    {
+      "name": "Boomerang Basics returns seat 1's Hill Giant to seat 1's hand; you didn't control it, so no draw",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Boomerang Basics"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Boomerang Basics"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "handSize": 0,
+          "seat": 0
+        },
+        {
+          "librarySize": 10,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Boomerang Basics on your own Trinket: back to your hand and you draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Boomerang Basics"
+            ],
+            "battlefield": [
+              "Island",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Boomerang Basics"
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 9
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Boomerang Basics can't target a land (only lands on the battlefield): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Boomerang Basics"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Boomerang Basics"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Boomerang Basics"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,246 @@
+{
+  "card": "3db40361-5f55-417e-a7cd-7e360cc91b4d",
+  "name": "Chainsaw",
+  "tests": [
+    {
+      "name": "Chainsaw enters: 3 damage kills seat 1's Hill Giant, then a creature died so it gets a rev counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Chainsaw"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Chainsaw"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 1,
+              "has": [
+                "Hill Giant"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Chainsaw",
+          "kind": "rev",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Chainsaw's enter trigger is up to one target: choosing none, nothing is damaged and no rev counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Chainsaw"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Chainsaw"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": []
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Hill Giant",
+          "is": 0
+        },
+        {
+          "counters": "Chainsaw",
+          "kind": "rev",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Chainsaw: two Grizzly Bears die at once in combat, one rev counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chainsaw",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Grizzly Bears@1",
+              "Grizzly Bears@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "counters": "Chainsaw",
+          "kind": "rev",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Chainsaw with two rev counters: equipped Grizzly Bears is 4/2; equip {3} is rolled back with two Mountains",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Chainsaw",
+                "counters": {
+                  "rev": 2
+                },
+                "attachedTo": "Grizzly Bears"
+              },
+              "Grizzly Bears",
+              "Hill Giant",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 4,
+              "toughness": 2
+            }
+          ]
+        },
+        {
+          "activate": "Chainsaw",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Chainsaw",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 3
+        }
+      ]
+    }
+  ]
+}

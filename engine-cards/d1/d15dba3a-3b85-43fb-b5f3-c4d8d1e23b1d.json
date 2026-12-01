@@ -1,0 +1,89 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "d15dba3a-3b85-43fb-b5f3-c4d8d1e23b1d",
+  "name": "Echoing Assault",
+  "oracleHash": "2b84982c889c11fa",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "static",
+          "effects": [
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": {
+                  "select": {
+                    "type": "creature",
+                    "kind": "token",
+                    "controller": "you"
+                  }
+                },
+                "do": {
+                  "gainAbility": [
+                    {
+                      "keyword": "menace"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "playerAttacks",
+            "player": "you",
+            "defender": "any",
+            "as": {
+              "defender": "d",
+              "object": "atk"
+            }
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "is": "$atk",
+                "type": "creature",
+                "kind": "nontoken",
+                "attacking": true
+              }
+            }
+          ],
+          "effect": [
+            {
+              "copy": {
+                "object": "$t",
+                "except": {
+                  "power": 1,
+                  "toughness": 1
+                },
+                "tapped": true,
+                "attacking": "$d",
+                "as": "tok"
+              }
+            },
+            {
+              "delayed": {
+                "when": {
+                  "event": "beginStep",
+                  "step": "end"
+                },
+                "effect": [
+                  {
+                    "sacrifice": {
+                      "objects": "$tok"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": "'Attacking that player' is read from the playerAttacks event's own attackers ($atk), which are only the creatures attacking that player directly (not their planeswalkers or battles)."
+}

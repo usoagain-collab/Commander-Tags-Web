@@ -1,0 +1,241 @@
+{
+  "card": "69aa6809-5468-413a-94c9-562e6de93957",
+  "name": "Baird, Steward of Argive",
+  "tests": [
+    {
+      "name": "Baird: attacking its controller costs {1} per creature; seat 1 pays with a Forest and Grizzly Bears hits for 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Baird, Steward of Argive"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "check": [
+            {
+              "tapped": "Forest@1"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            38,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Baird: one Forest pays for one attacker, not two (Grizzly Bears and Savannah Lions)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Baird, Steward of Argive"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {
+              "Grizzly Bears": "player:0",
+              "Savannah Lions": "player:0"
+            }
+          }
+        },
+        {
+          "attack": {
+            "Savannah Lions": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            38,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Baird: with no mana, Grizzly Bears can't attack Baird's controller",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Baird, Steward of Argive"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {
+              "Grizzly Bears": "player:0"
+            }
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears@1",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Baird only taxes attacks on its controller (attacking seat 2 is free); Baird has vigilance and attacks without tapping",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Baird, Steward of Argive"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Forest"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:2"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Baird, Steward of Argive": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "tapped": "Baird, Steward of Argive",
+              "is": false
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38,
+            38
+          ]
+        },
+        {
+          "tapped": "Forest@1",
+          "is": false
+        },
+        {
+          "keywords": "Baird, Steward of Argive",
+          "has": [
+            "vigilance"
+          ]
+        }
+      ]
+    }
+  ]
+}

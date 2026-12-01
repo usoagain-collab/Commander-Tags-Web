@@ -1,0 +1,196 @@
+{
+  "card": "4d0760fb-4e04-4f29-a268-14c13c30232d",
+  "name": "Mindsplice Apparatus",
+  "tests": [
+    {
+      "name": "Mindsplice Apparatus has flash: cast it during the opponent's main phase",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mindsplice Apparatus"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Mindsplice Apparatus",
+          "seat": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mindsplice Apparatus"
+          ]
+        },
+        {
+          "turn": {
+            "seat": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mindsplice Apparatus: one oil counter at your upkeep, none at the opponent's",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mindsplice Apparatus"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "counters": "Mindsplice Apparatus",
+              "kind": "oil",
+              "is": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Mindsplice Apparatus",
+          "kind": "oil",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Mindsplice Apparatus with one oil counter: Doom Blade ({1}{B}) costs {B}, paid with one Swamp",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Doom Blade"
+            ],
+            "battlefield": [
+              {
+                "card": "Mindsplice Apparatus",
+                "counters": {
+                  "oil": 1
+                }
+              },
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Doom Blade"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Doom Blade"
+          ]
+        },
+        {
+          "tapped": "Swamp"
+        }
+      ]
+    },
+    {
+      "name": "Mindsplice Apparatus doesn't reduce creature spells: Grizzly Bears with one Forest and two oil counters is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              {
+                "card": "Mindsplice Apparatus",
+                "counters": {
+                  "oil": 2
+                }
+              },
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

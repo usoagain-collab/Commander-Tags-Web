@@ -1,0 +1,173 @@
+{
+  "card": "ba7a46f1-c2a5-42d3-93eb-4dcea7186e5e",
+  "name": "Navigation Orb",
+  "tests": [
+    {
+      "name": "Navigation Orb: finds Forest and Simic Guildgate (not Command Tower or Grizzly Bears); the Gate enters tapped, Forest to hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Navigation Orb",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Forest",
+              "Simic Guildgate",
+              "Command Tower",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Navigation Orb",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Navigation Orb"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest",
+                "Simic Guildgate"
+              ],
+              "notChoices": [
+                "Command Tower",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest",
+            "Simic Guildgate"
+          ]
+        },
+        {
+          "choose": [
+            "Simic Guildgate"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Simic Guildgate"
+          ],
+          "lacks": [
+            "Navigation Orb",
+            "Forest"
+          ]
+        },
+        {
+          "tapped": "Simic Guildgate"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "reveal"
+        }
+      ]
+    },
+    {
+      "name": "Navigation Orb: a tapped Orb can't be activated",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Navigation Orb",
+                "tapped": true
+              },
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Navigation Orb",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Navigation Orb"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Navigation Orb: {2} with one Island is rolled back, the Orb stays",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Navigation Orb",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Navigation Orb",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Navigation Orb"
+          ]
+        },
+        {
+          "tapped": "Navigation Orb",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

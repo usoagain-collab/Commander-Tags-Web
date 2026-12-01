@@ -1,0 +1,251 @@
+{
+  "card": "ac141679-6ada-49a8-b225-d1a20c3838db",
+  "name": "Skittering Cicada",
+  "tests": [
+    {
+      "name": "Skittering Cicada: casting Trinket (colorless, mana value 1) gives it +1/+1 and trample until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Skittering Cicada",
+              "Island"
+            ],
+            "hand": [
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Skittering Cicada",
+              "power": 3,
+              "toughness": 3
+            },
+            {
+              "keywords": "Skittering Cicada",
+              "has": [
+                "trample"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Skittering Cicada",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "keywords": "Skittering Cicada",
+          "lacks": [
+            "trample"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Skittering Cicada: you cast Trinket on the opponent's turn as though it had flash",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Skittering Cicada",
+              "Island"
+            ],
+            "hand": [
+              "Trinket"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "check": [
+            {
+              "decision": "priority",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "cast": "Trinket",
+          "seat": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "chars": "Skittering Cicada",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Skittering Cicada: Grizzly Bears (green) can't be cast on the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Skittering Cicada",
+              "Forest",
+              "Forest"
+            ],
+            "hand": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "cast": "Grizzly Bears",
+            "seat": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Skittering Cicada: casting green Grizzly Bears doesn't trigger; then Big Colossus (colorless, mana value 7) makes it 9/9",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Skittering Cicada",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Forest",
+              "Forest"
+            ],
+            "hand": [
+              "Big Colossus",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Big Colossus"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Skittering Cicada",
+          "power": 9,
+          "toughness": 9
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Big Colossus"
+          ]
+        }
+      ]
+    }
+  ]
+}

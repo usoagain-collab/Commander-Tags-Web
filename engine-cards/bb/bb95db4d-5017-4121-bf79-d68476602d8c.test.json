@@ -1,0 +1,144 @@
+{
+  "card": "bb95db4d-5017-4121-bf79-d68476602d8c",
+  "name": "Zombify",
+  "tests": [
+    {
+      "name": "Zombify returns Hill Giant from my graveyard to the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Zombify"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Zombify"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Zombify"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Zombify targets only creature cards in my graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Zombify"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Forest"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Zombify"
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Grizzly Bears"
+          ],
+          "notChoices": [
+            "Forest",
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Zombify with only an opponent's creature card in a graveyard: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Zombify"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Forest"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Zombify"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Zombify"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,295 @@
+{
+  "card": "485dea0d-2123-4e5c-91a1-25ba73f4f3cf",
+  "name": "Hordewing Skaab",
+  "tests": [
+    {
+      "name": "Hordewing Skaab has flying and gives your other Zombie (Zombie Thrall) flying, not Grizzly Bears or the opponent's Zombie Thrall",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hordewing Skaab",
+              "Zombie Thrall",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Zombie Thrall"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Hordewing Skaab",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "keywords": "Zombie Thrall@0",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "flying"
+          ]
+        },
+        {
+          "keywords": "Zombie Thrall@1",
+          "lacks": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hordewing Skaab: Zombie Thrall hits one opponent, draw 1 (Grizzly Bears) then discard 1 (Hill Giant)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Hordewing Skaab",
+              "Zombie Thrall"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Zombie Thrall": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Hordewing Skaab: Zombies hit two opponents at once, one trigger draws 2 and discards 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hordewing Skaab",
+              "Zombie Thrall"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Zombie Thrall": "player:1",
+            "Hordewing Skaab": "player:2"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "handSize": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "handSize": 3
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Island",
+            "Island"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 2
+        },
+        {
+          "librarySize": 7
+        },
+        {
+          "life": [
+            40,
+            38,
+            37
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Hordewing Skaab: a non-Zombie (Grizzly Bears) dealing combat damage doesn't trigger; declining the draw also draws nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hordewing Skaab",
+              "Grizzly Bears",
+              "Zombie Thrall"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                38
+              ]
+            },
+            {
+              "handSize": 0
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    }
+  ]
+}

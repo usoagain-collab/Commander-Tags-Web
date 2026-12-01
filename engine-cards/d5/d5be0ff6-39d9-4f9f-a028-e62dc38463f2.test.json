@@ -1,0 +1,307 @@
+{
+  "card": "d5be0ff6-39d9-4f9f-a028-e62dc38463f2",
+  "name": "Gonti, Lord of Luxury",
+  "tests": [
+    {
+      "name": "Gonti, Lord of Luxury has deathtouch",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gonti, Lord of Luxury"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Gonti, Lord of Luxury",
+          "has": [
+            "deathtouch"
+          ]
+        },
+        {
+          "chars": "Gonti, Lord of Luxury",
+          "power": 2,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Gonti entering: look at the opponent's top four, exile Hill Giant face down, the other three go to the bottom; then cast it with Swamps",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gonti, Lord of Luxury"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Sky Drake",
+              "Forest",
+              "Plains",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Gonti, Lord of Luxury"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "player:1"
+              ],
+              "notChoices": [
+                "player:0"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Hill Giant",
+                "Sky Drake",
+                "Forest"
+              ],
+              "notChoices": [
+                "Plains"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Hill Giant"
+              ],
+              "count": 1
+            },
+            {
+              "faceDown": "Hill Giant",
+              "is": true
+            },
+            {
+              "top": [
+                "Plains"
+              ],
+              "seat": 1
+            },
+            {
+              "librarySize": 5,
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "cast": "Hill Giant@1"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "controller": 0
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Gonti: the exiled card can still be cast on a later turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gonti, Lord of Luxury"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Sky Drake",
+              "Forest",
+              "Plains",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Gonti, Lord of Luxury"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Grizzly Bears@1"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "controller": 0
+        }
+      ]
+    },
+    {
+      "name": "Gonti: an exiled land (Forest) can't be played, only cast spells are allowed",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gonti, Lord of Luxury"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Sky Drake",
+              "Forest",
+              "Plains",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Gonti, Lord of Luxury"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "refused": {
+            "play": "Forest@1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

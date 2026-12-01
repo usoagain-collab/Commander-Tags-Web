@@ -1,0 +1,361 @@
+{
+  "card": "f0bbcabf-29e7-4c7e-893f-86b64d3620a9",
+  "name": "Virtue of Knowledge // Vantress Visions",
+  "tests": [
+    {
+      "name": "Virtue of Knowledge: Mulldrifter entering triggers its draw ability twice (four cards)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mulldrifter"
+            ],
+            "battlefield": [
+              "Virtue of Knowledge",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mulldrifter"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "orderTriggers"
+            }
+          ]
+        },
+        {
+          "default": true
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 4
+        },
+        {
+          "librarySize": 6
+        }
+      ]
+    },
+    {
+      "name": "Virtue of Knowledge: a dies trigger (Blood Artist) isn't doubled",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Virtue of Knowledge",
+              "Blood Artist",
+              "Grizzly Bears",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            41,
+            39
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Virtue of Knowledge doesn't double the opponent's Mulldrifter (two cards)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Virtue of Knowledge"
+            ]
+          },
+          {
+            "hand": [
+              "Mulldrifter"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Mulldrifter"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Vantress Visions copies Mulldrifter's enters trigger (four cards), then Virtue of Knowledge waits in exile",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mulldrifter",
+              "Virtue of Knowledge // Vantress Visions"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mulldrifter"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "cast": "Virtue of Knowledge",
+          "face": 1
+        },
+        {
+          "targets": [
+            "Mulldrifter"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 4
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Virtue of Knowledge"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Vantress Visions can't copy the opponent's trigger: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Virtue of Knowledge // Vantress Visions"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Mulldrifter"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Mulldrifter"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Virtue of Knowledge",
+          "face": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Virtue of Knowledge"
+          ]
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Virtue of Knowledge cast from exile after its adventure",
+      "setup": {
+        "seats": [
+          {
+            "exile": [
+              {
+                "card": "Virtue of Knowledge // Vantress Visions",
+                "onAdventure": true
+              }
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Virtue of Knowledge",
+          "face": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Virtue of Knowledge"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

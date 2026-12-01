@@ -1,0 +1,229 @@
+{
+  "card": "aa6dbdf2-2379-4ff5-8a6c-70258784dc35",
+  "name": "Desolate Lighthouse",
+  "tests": [
+    {
+      "name": "Desolate Lighthouse taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Desolate Lighthouse"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Desolate Lighthouse",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Desolate Lighthouse: {1}{U}{R},{T}: draw Grizzly Bears, then discard Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Desolate Lighthouse",
+              "Island",
+              "Mountain",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Desolate Lighthouse",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            },
+            {
+              "choices": [
+                "Hill Giant",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "tapped": "Desolate Lighthouse"
+        }
+      ]
+    },
+    {
+      "name": "Desolate Lighthouse with an empty hand: the drawn card is the one discarded",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Desolate Lighthouse",
+              "Island",
+              "Mountain",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Desolate Lighthouse",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Desolate Lighthouse: the loot ability can't be paid without {R} (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Desolate Lighthouse",
+              "Island",
+              "Island",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Desolate Lighthouse",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Desolate Lighthouse",
+          "is": false
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "Desolate Lighthouse: the loot ability of a tapped Desolate Lighthouse is refused",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              {
+                "card": "Desolate Lighthouse",
+                "tapped": true
+              },
+              "Island",
+              "Mountain",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Desolate Lighthouse",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    }
+  ]
+}

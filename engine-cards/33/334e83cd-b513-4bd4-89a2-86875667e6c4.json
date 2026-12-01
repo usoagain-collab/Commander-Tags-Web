@@ -1,0 +1,92 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "334e83cd-b513-4bd4-89a2-86875667e6c4",
+  "name": "Papalymo Totolymo",
+  "oracleHash": "4bf884af4f4ebcff",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "cast",
+            "by": "you",
+            "object": {
+              "not": {
+                "type": "creature"
+              }
+            }
+          },
+          "effect": [
+            {
+              "dealDamage": {
+                "amount": 1,
+                "to": {
+                  "select": {
+                    "kind": "player",
+                    "player": "opponent"
+                  }
+                }
+              }
+            },
+            {
+              "gainLife": 1
+            }
+          ]
+        },
+        {
+          "kind": "activated",
+          "cost": [
+            "{4}",
+            "tap",
+            {
+              "sacrifice": {
+                "object": "self"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "forEach": {
+                "player": "opponents",
+                "as": "p",
+                "do": [
+                  {
+                    "if": {
+                      "compare": [
+                        {
+                          "lifeLost": "$p"
+                        },
+                        ">",
+                        0
+                      ]
+                    },
+                    "then": [
+                      {
+                        "sacrifice": {
+                          "player": "$p",
+                          "select": {
+                            "type": "creature",
+                            "controller": "$p",
+                            "power": {
+                              "==": {
+                                "greatestPower": {
+                                  "type": "creature",
+                                  "controller": "$p"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

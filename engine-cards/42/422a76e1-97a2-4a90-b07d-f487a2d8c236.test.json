@@ -1,0 +1,302 @@
+{
+  "card": "422a76e1-97a2-4a90-b07d-f487a2d8c236",
+  "name": "Thalia and The Gitrog Monster",
+  "tests": [
+    {
+      "name": "Thalia and The Gitrog Monster: you may play two lands a turn, not three; your own Grizzly Bears enters untapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thalia and The Gitrog Monster"
+            ],
+            "hand": [
+              "Forest",
+              "Forest",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "play": "Forest"
+        },
+        {
+          "refused": {
+            "play": "Plains"
+          }
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Thalia and The Gitrog Monster: seat 1's basic Forest enters untapped, its Grizzly Bears tapped, and next turn its nonbasic Strip Mine tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thalia and The Gitrog Monster"
+            ]
+          },
+          {
+            "hand": [
+              "Forest",
+              "Grizzly Bears",
+              "Strip Mine"
+            ],
+            "battlefield": [
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Forest",
+              "is": false
+            }
+          ]
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Grizzly Bears"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "play": "Strip Mine"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Strip Mine"
+        }
+      ]
+    },
+    {
+      "name": "Thalia and The Gitrog Monster attacks: sacrifice a creature or land (Forest; Thalia offered, Trinket not), then draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thalia and The Gitrog Monster",
+              "Forest",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Thalia and The Gitrog Monster": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Thalia and The Gitrog Monster",
+                "Forest"
+              ],
+              "notChoices": [
+                "Trinket"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket",
+            "Thalia and The Gitrog Monster"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Thalia and The Gitrog Monster blocked by Big Colossus: first strike and deathtouch kill it before it deals damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thalia and The Gitrog Monster",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Thalia and The Gitrog Monster": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Big Colossus",
+              "Thalia and The Gitrog Monster"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "damage": "Thalia and The Gitrog Monster",
+          "is": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Thalia and The Gitrog Monster"
+          ]
+        },
+        {
+          "keywords": "Thalia and The Gitrog Monster",
+          "has": [
+            "first strike",
+            "deathtouch"
+          ]
+        }
+      ]
+    }
+  ]
+}

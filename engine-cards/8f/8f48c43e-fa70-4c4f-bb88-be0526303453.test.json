@@ -1,0 +1,353 @@
+{
+  "card": "8f48c43e-fa70-4c4f-bb88-be0526303453",
+  "name": "Hideous Taskmaster",
+  "tests": [
+    {
+      "name": "Hideous Taskmaster cast trigger: gain control of seat 1's tapped Hill Giant, untapped, with trample, haste and annihilator 1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hideous Taskmaster"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hideous Taskmaster"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "controller": 0
+        },
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        },
+        {
+          "keywords": "Hill Giant",
+          "has": [
+            "trample",
+            "haste",
+            "annihilator"
+          ]
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Hideous Taskmaster: control of the stolen Hill Giant returns at end of turn; Taskmaster itself is colorless (devoid) 7/2",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hideous Taskmaster"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hideous Taskmaster"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Hideous Taskmaster",
+              "power": 7,
+              "toughness": 2,
+              "colors": []
+            },
+            {
+              "keywords": "Hideous Taskmaster",
+              "has": [
+                "trample",
+                "haste",
+                "annihilator"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "controller": 1
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "haste",
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hideous Taskmaster's annihilator 1: attacking, the defending player sacrifices a permanent of their choice",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hideous Taskmaster"
+            ]
+          },
+          {
+            "battlefield": [
+              "Plains",
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hideous Taskmaster": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Plains"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "life": [
+            40,
+            33
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hideous Taskmaster with two opponents: steals one creature from each (Hill Giant from seat 1, Grizzly Bears from seat 2)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hideous Taskmaster"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hideous Taskmaster"
+        },
+        {
+          "targets": [
+            "Hill Giant",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "controller": 0
+        },
+        {
+          "chars": "Grizzly Bears",
+          "controller": 0
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hideous Taskmaster: up to one target, none chosen: the spell still resolves",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hideous Taskmaster"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hideous Taskmaster"
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "controller": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hideous Taskmaster"
+          ]
+        }
+      ]
+    }
+  ]
+}

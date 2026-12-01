@@ -1,0 +1,300 @@
+{
+  "card": "824abca7-b5e2-4ddb-ac7d-b7d04758a3c9",
+  "name": "Gimli's Reckless Might",
+  "tests": [
+    {
+      "name": "Gimli's Reckless Might gives your summoning-sick Hill Giant haste (not seat 1's Bears); attacking with 3 power doesn't trigger formidable",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gimli's Reckless Might",
+              {
+                "card": "Hill Giant",
+                "sick": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Hill Giant",
+              "has": [
+                "haste"
+              ]
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "lacks": [
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gimli's Reckless Might formidable: Ancient Dragon and Grizzly Bears attack (8 power), Dragon fights seat 1's Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gimli's Reckless Might",
+              "Ancient Dragon",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Ancient Dragon": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 1,
+              "has": [
+                "Hill Giant"
+              ]
+            },
+            {
+              "damage": "Ancient Dragon",
+              "is": 3
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            32
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gimli's Reckless Might: attacking with total power 7 (Ancient Dragon + Elvish Scout) doesn't trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gimli's Reckless Might",
+              "Ancient Dragon",
+              "Elvish Scout"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Ancient Dragon": "player:1",
+            "Elvish Scout": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Gimli's Reckless Might counts non-attacking creatures: Dragon stays home, the attacking Grizzly Bears fights seat 1's Savannah Lions and both die",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gimli's Reckless Might",
+              "Ancient Dragon",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "damage": "Ancient Dragon",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

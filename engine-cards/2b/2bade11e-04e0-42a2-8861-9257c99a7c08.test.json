@@ -1,0 +1,249 @@
+{
+  "card": "2bade11e-04e0-42a2-8861-9257c99a7c08",
+  "name": "Saruman, the White Hand",
+  "tests": [
+    {
+      "name": "Saruman: casting Quick Thought (mana value 1) amasses Orcs 1: a 0/0 Orc Army with one +1/+1 counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Saruman, the White Hand",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Orc Army",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Orc Army",
+          "power": 1,
+          "toughness": 1,
+          "subtypes": [
+            "Orc",
+            "Army"
+          ],
+          "controller": 0
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Saruman: Quick Thought then Slow Thought (mana value 2) put 3 counters on the same Orc Army",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought",
+              "Slow Thought"
+            ],
+            "battlefield": [
+              "Saruman, the White Hand",
+              "Island",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Slow Thought"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Orc Army",
+          "kind": "+1/+1",
+          "is": 3
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "name": "Saruman: casting Grizzly Bears (a creature spell) doesn't amass",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Saruman, the White Hand",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Orc Army"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Saruman gives your Goblin Raider ward {2} (not your Grizzly Bears or the opponent's Goblin Raider); unpaid, Lightning Bolt is countered",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Saruman, the White Hand",
+              "Goblin Raider",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Goblin Raider"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Goblin Raider@0",
+              "has": [
+                "ward"
+              ]
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "lacks": [
+                "ward"
+              ]
+            },
+            {
+              "keywords": "Goblin Raider@1",
+              "lacks": [
+                "ward"
+              ]
+            },
+            {
+              "keywords": "Saruman, the White Hand",
+              "lacks": [
+                "ward"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Goblin Raider@0"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Goblin Raider"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

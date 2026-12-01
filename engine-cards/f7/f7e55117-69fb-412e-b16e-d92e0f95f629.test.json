@@ -1,0 +1,241 @@
+{
+  "card": "f7e55117-69fb-412e-b16e-d92e0f95f629",
+  "name": "Cathartic Pyre",
+  "tests": [
+    {
+      "name": "Cathartic Pyre mode 1: 3 damage to seat 1's Hill Giant kills it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Cathartic Pyre"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Cathartic Pyre"
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "check": [
+            {
+              "notChoices": [
+                "player:1",
+                "player:0"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Cathartic Pyre"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cathartic Pyre mode 1 can hit a planeswalker: Gideon at 4 loyalty goes to 1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Cathartic Pyre"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Gideon, Ally of Zendikar",
+                "counters": {
+                  "loyalty": 4
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Cathartic Pyre"
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "targets": [
+            "Gideon, Ally of Zendikar"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Gideon, Ally of Zendikar",
+          "kind": "loyalty",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Cathartic Pyre mode 2: discard Grizzly Bears and Forest, then draw two",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Cathartic Pyre",
+              "Grizzly Bears",
+              "Forest",
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Plains",
+              "Swamp",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Cathartic Pyre"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears",
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Forest",
+            "Cathartic Pyre"
+          ],
+          "count": 3
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Plains",
+            "Swamp"
+          ],
+          "count": 3
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Cathartic Pyre mode 2: up to two, discarding nothing draws nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Cathartic Pyre",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Cathartic Pyre"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": []
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

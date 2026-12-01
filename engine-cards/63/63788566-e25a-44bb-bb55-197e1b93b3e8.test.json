@@ -1,0 +1,266 @@
+{
+  "card": "63788566-e25a-44bb-bb55-197e1b93b3e8",
+  "name": "Trading Post",
+  "tests": [
+    {
+      "name": "Trading Post ability 0: {1}, {T}, discard Grizzly Bears: gain 4 life",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Trading Post",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Trading Post",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            44,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Trading Post"
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Trading Post ability 1: {1}, {T}, pay 1 life: a 0/1 white Goat token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Trading Post",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Trading Post",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            39,
+            40
+          ]
+        },
+        {
+          "chars": "Goat",
+          "power": 0,
+          "toughness": 1,
+          "colors": [
+            "W"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Goat"
+          ],
+          "controller": 0
+        }
+      ]
+    },
+    {
+      "name": "Trading Post ability 2: sacrifice Grizzly Bears, return Trinket (artifact card) from your graveyard to hand; Hill Giant isn't a legal target",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Trading Post",
+              "Island",
+              "Grizzly Bears"
+            ],
+            "graveyard": [
+              "Trinket",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Trading Post",
+          "ability": 2
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ],
+          "lacks": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Trading Post ability 3: sacrifice Trinket (an artifact): draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Trading Post",
+              "Island",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Trading Post",
+          "ability": 3
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trading Post"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Trading Post: a tapped Trading Post can't activate ({T} in the cost)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Trading Post",
+                "tapped": true
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Trading Post",
+            "ability": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

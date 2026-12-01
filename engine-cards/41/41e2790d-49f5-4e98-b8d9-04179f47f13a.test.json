@@ -1,0 +1,230 @@
+{
+  "card": "41e2790d-49f5-4e98-b8d9-04179f47f13a",
+  "name": "Edgar Markov",
+  "tests": [
+    {
+      "name": "Edgar Markov's eminence from the command zone: casting Blood Artist (a Vampire) creates a 1/1 black Vampire token",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Blood Artist"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ],
+            "command": [
+              "Edgar Markov"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Blood Artist"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Vampire",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "B"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Vampire"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Blood Artist",
+            "Vampire"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Edgar Markov attacks the turn it arrives (haste): +1/+1 counter on each Vampire you control (Edgar, Blood Artist), not Grizzly Bears; 5 first-strike damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Edgar Markov",
+                "sick": true
+              },
+              "Blood Artist",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Edgar Markov": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Edgar Markov",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Blood Artist",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "life": [
+            40,
+            35
+          ]
+        },
+        {
+          "keywords": "Edgar Markov",
+          "has": [
+            "first strike",
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Edgar Markov in the graveyard: casting Blood Artist makes no token",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Blood Artist"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Edgar Markov"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Blood Artist"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Vampire"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Edgar Markov on the battlefield: casting Grizzly Bears (not a Vampire) makes no token",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Edgar Markov",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Vampire"
+          ],
+          "count": 4
+        }
+      ]
+    }
+  ]
+}

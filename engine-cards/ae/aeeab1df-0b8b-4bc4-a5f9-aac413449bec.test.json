@@ -1,0 +1,210 @@
+{
+  "card": "aeeab1df-0b8b-4bc4-a5f9-aac413449bec",
+  "name": "Mudflat Village",
+  "tests": [
+    {
+      "name": "Mudflat Village: {1}{B}, {T}, sacrifice: return Burglar Rat (a Rat) to hand; Grizzly Bears isn't a legal target",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mudflat Village",
+              "Swamp",
+              "Island"
+            ],
+            "graveyard": [
+              "Burglar Rat",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mudflat Village",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Burglar Rat"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Burglar Rat"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Burglar Rat"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Mudflat Village",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Mudflat Village"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mudflat Village: its restricted {B} pays for Zombie Thrall (a creature spell)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Zombie Thrall"
+            ],
+            "battlefield": [
+              "Mudflat Village",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Mudflat Village",
+          "ability": 1
+        },
+        {
+          "cast": "Zombie Thrall"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Zombie Thrall"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mudflat Village: its restricted {B} can't pay for Slow Thought (a sorcery): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Slow Thought"
+            ],
+            "battlefield": [
+              "Mudflat Village",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Mudflat Village",
+          "ability": 1
+        },
+        {
+          "cast": "Slow Thought"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Slow Thought"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mudflat Village: with only Grizzly Bears in the graveyard the return ability has no target (rolled back); it still taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mudflat Village",
+              "Swamp",
+              "Island"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mudflat Village",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "event": "castRolledBack"
+            },
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Mudflat Village"
+              ]
+            }
+          ]
+        },
+        {
+          "mana": "Mudflat Village",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1,
+            "B": 0
+          }
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

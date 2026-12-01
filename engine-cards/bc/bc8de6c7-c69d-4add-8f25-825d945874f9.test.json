@@ -1,0 +1,149 @@
+{
+  "card": "bc8de6c7-c69d-4add-8f25-825d945874f9",
+  "name": "Kaya's Wrath",
+  "tests": [
+    {
+      "name": "Kaya's Wrath destroys all creatures; you gain 2 for your Grizzly Bears and Savannah Lions (not seat 1's Hill Giant)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Kaya's Wrath"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Swamp",
+              "Swamp",
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Sol Ring"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Kaya's Wrath"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Sol Ring"
+          ],
+          "lacks": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Kaya's Wrath with only opponents' creatures: no life gained",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Kaya's Wrath"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Kaya's Wrath"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Kaya's Wrath needs {W}{W}{B}{B}: three Plains and a Swamp aren't enough (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Kaya's Wrath"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Kaya's Wrath"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

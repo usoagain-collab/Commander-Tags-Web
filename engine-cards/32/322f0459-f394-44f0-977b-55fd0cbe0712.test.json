@@ -1,0 +1,277 @@
+{
+  "card": "322f0459-f394-44f0-977b-55fd0cbe0712",
+  "name": "Yawgmoth's Will",
+  "tests": [
+    {
+      "name": "Yawgmoth's Will: play Mountain from your graveyard, cast Lightning Bolt from it; the Bolt is exiled instead of going to the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Yawgmoth's Will"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Mountain",
+              "Lightning Bolt"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Yawgmoth's Will"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "play": "Mountain"
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mountain"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Lightning Bolt",
+            "Mountain"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Yawgmoth's Will: your Grizzly Bears that dies this turn is exiled instead",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Yawgmoth's Will"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Grizzly Bears"
+            ],
+            "graveyard": [
+              "Mountain",
+              "Lightning Bolt"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Yawgmoth's Will"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "play": "Mountain"
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears",
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Grizzly Bears",
+            "Lightning Bolt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Yawgmoth's Will affects only your graveyard: seat 1's Savannah Lions goes to seat 1's graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Yawgmoth's Will"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Mountain",
+              "Lightning Bolt"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Yawgmoth's Will"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "play": "Mountain"
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Lightning Bolt"
+          ],
+          "lacks": [
+            "Savannah Lions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Yawgmoth's Will lasts until end of turn: on your next turn the Mountain in the graveyard can't be played",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Yawgmoth's Will"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Mountain",
+              "Lightning Bolt"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Yawgmoth's Will"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "legal": {
+                "kind": "playLand",
+                "card": "Mountain"
+              },
+              "is": true
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "legal": {
+            "kind": "playLand",
+            "card": "Mountain"
+          },
+          "is": false
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Mountain",
+            "Lightning Bolt"
+          ]
+        }
+      ]
+    }
+  ]
+}

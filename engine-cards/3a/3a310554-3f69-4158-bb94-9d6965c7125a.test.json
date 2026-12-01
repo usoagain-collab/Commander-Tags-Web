@@ -1,0 +1,335 @@
+{
+  "card": "3a310554-3f69-4158-bb94-9d6965c7125a",
+  "name": "Minsc & Boo, Timeless Heroes",
+  "tests": [
+    {
+      "name": "Minsc & Boo enters: you may create Boo, a legendary 1/1 red Hamster token with trample and haste; Minsc starts at 3 loyalty",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Minsc & Boo, Timeless Heroes"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Forest",
+              "Mountain",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Minsc & Boo, Timeless Heroes"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo"
+            }
+          ]
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Boo",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "R"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Hamster"
+          ],
+          "supertypes": [
+            "Legendary"
+          ]
+        },
+        {
+          "keywords": "Boo",
+          "has": [
+            "trample",
+            "haste"
+          ]
+        },
+        {
+          "counters": "Minsc & Boo, Timeless Heroes",
+          "kind": "loyalty",
+          "is": 3
+        }
+      ]
+    },
+    {
+      "name": "Minsc & Boo +1: three +1/+1 counters on Hasty Runner (haste), Grizzly Bears isn't a legal target; loyalty 4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Minsc & Boo, Timeless Heroes",
+              "Hasty Runner",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Minsc & Boo, Timeless Heroes",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hasty Runner"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hasty Runner"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Hasty Runner",
+          "kind": "+1/+1",
+          "is": 3
+        },
+        {
+          "chars": "Hasty Runner",
+          "power": 5,
+          "toughness": 4
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "counters": "Minsc & Boo, Timeless Heroes",
+          "kind": "loyalty",
+          "is": 4
+        }
+      ]
+    },
+    {
+      "name": "Minsc & Boo −2: sacrifice Hill Giant (not a Hamster), 3 damage to seat 1, no cards drawn; loyalty 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Minsc & Boo, Timeless Heroes",
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Minsc & Boo, Timeless Heroes",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "counters": "Minsc & Boo, Timeless Heroes",
+          "kind": "loyalty",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Minsc & Boo: Boo made at your upkeep, then −2 sacrifices Boo (a Hamster, power 1): 1 damage to seat 1 and you draw 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Minsc & Boo, Timeless Heroes",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "yesNo"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "upkeep"
+              }
+            }
+          ]
+        },
+        {
+          "yes": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "handSize": 1
+            },
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Boo"
+              ]
+            }
+          ]
+        },
+        {
+          "activate": "Minsc & Boo, Timeless Heroes",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Boo"
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "handSize": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Boo"
+          ],
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "counters": "Minsc & Boo, Timeless Heroes",
+          "kind": "loyalty",
+          "is": 1
+        }
+      ]
+    }
+  ]
+}

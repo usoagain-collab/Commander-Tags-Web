@@ -1,0 +1,226 @@
+{
+  "card": "09ecb8df-2a17-4e5a-814c-474bce54794d",
+  "name": "Bloodroot Apothecary",
+  "tests": [
+    {
+      "name": "Bloodroot Apothecary enters: you and seat 1 each create a Treasure",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bloodroot Apothecary"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bloodroot Apothecary"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure",
+            "Bloodroot Apothecary"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Treasure"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Bloodroot Apothecary: seat 1 sacrifices five Treasure tokens for mana, two poison counters each: 10 poison, seat 1 loses",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bloodroot Apothecary"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Treasure",
+                "token": true
+              },
+              {
+                "card": "Treasure",
+                "token": true
+              },
+              {
+                "card": "Treasure",
+                "token": true
+              },
+              {
+                "card": "Treasure",
+                "token": true
+              },
+              {
+                "card": "Treasure",
+                "token": true
+              }
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "mana": "Treasure",
+          "color": "G"
+        },
+        {
+          "mana": "Treasure",
+          "color": "G"
+        },
+        {
+          "mana": "Treasure",
+          "color": "G"
+        },
+        {
+          "mana": "Treasure",
+          "color": "G"
+        },
+        {
+          "mana": "Treasure",
+          "color": "G"
+        },
+        {
+          "check": [
+            {
+              "stack": 5
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "lost": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bloodroot Apothecary: you sacrificing your own Treasure doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bloodroot Apothecary",
+              {
+                "card": "Treasure",
+                "token": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Treasure",
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "noEvent": "counters"
+        }
+      ]
+    },
+    {
+      "name": "Bloodroot Apothecary toxic 2: unblocked, 3 damage to seat 1 plus poison counters",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bloodroot Apothecary"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Bloodroot Apothecary": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "event": "counters"
+        }
+      ]
+    }
+  ]
+}

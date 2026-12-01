@@ -1,0 +1,215 @@
+{
+  "card": "60bc63dc-ac9f-4a2f-aef5-c90d0aa31553",
+  "name": "Thrashing Brontodon",
+  "tests": [
+    {
+      "name": "Thrashing Brontodon: {1}, sacrifice it: destroy target artifact (seat 1's Trinket)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thrashing Brontodon",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Thrashing Brontodon",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Thrashing Brontodon"
+              ]
+            },
+            {
+              "stack": 1
+            },
+            {
+              "tapped": "Forest"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Thrashing Brontodon destroys target enchantment, even while summoning sick (no {T} in the cost)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Thrashing Brontodon",
+                "sick": true
+              },
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Charm Bauble"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Thrashing Brontodon",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Thrashing Brontodon"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Thrashing Brontodon targets only artifacts or enchantments (Ornithopter yes; Grizzly Bears and Island no)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thrashing Brontodon",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Charm Bauble",
+              "Ornithopter",
+              "Grizzly Bears",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Thrashing Brontodon",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Trinket",
+            "Charm Bauble",
+            "Ornithopter"
+          ],
+          "notChoices": [
+            "Grizzly Bears",
+            "Island",
+            "Thrashing Brontodon"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Thrashing Brontodon can't be activated without {1} (rolled back, stays on the battlefield)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thrashing Brontodon"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Thrashing Brontodon",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Thrashing Brontodon"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

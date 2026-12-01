@@ -1,0 +1,196 @@
+{
+  "card": "68979160-b5ce-4787-8a1e-1f40e614c3b0",
+  "name": "Spirit Water Revival",
+  "tests": [
+    {
+      "name": "Spirit Water Revival without waterbending: draw two, the spell is exiled, and the cleanup step discards down to seven",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Spirit Water Revival",
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Spirit Water Revival"
+        },
+        {
+          "yes": false
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "handSize": 8
+            },
+            {
+              "librarySize": 8
+            },
+            {
+              "zone": "exile",
+              "has": [
+                "Spirit Water Revival"
+              ]
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Hill Giant"
+              ],
+              "count": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 7,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Spirit Water Revival with waterbend {6} paid: graveyard shuffled into the library, draw seven, no maximum hand size",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Spirit Water Revival",
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Spirit Water Revival"
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "handSize": 13
+            },
+            {
+              "librarySize": 5
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "count": 0
+            },
+            {
+              "zone": "exile",
+              "has": [
+                "Spirit Water Revival"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 13,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Spirit Water Revival with waterbend {6} can't be paid with only three Islands: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Spirit Water Revival"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Spirit Water Revival"
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Spirit Water Revival"
+          ]
+        }
+      ]
+    }
+  ]
+}

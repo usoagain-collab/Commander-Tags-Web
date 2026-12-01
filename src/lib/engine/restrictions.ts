@@ -60,6 +60,9 @@ export function ruleCovers(who: unknown, controller: Seat, seat: Seat): boolean 
   return who === "each" || who === "any" || who === true;
 }
 
+/** engine 0.32.0: is this permanent a battle (an attack target that isn't a player's own or their planeswalker)? */
+const isBattle = (s: GameState, id: ObjectId) => !!maybeObj(s, id) && chars(s, id).types.includes("Battle");
+
 const anyRule = (s: GameState, key: string) => rulesInForce(s).some((r) => r.rule[key] !== undefined);
 
 /** Is this object under a restriction (cantAttack also counts cantAttackOrBlock; cantBlock without `blocking` only). */
@@ -83,6 +86,7 @@ export function attackTargetForbidden(s: GameState, attacker: ObjectId, target: 
   for (const r of rulesInForce(s)) {
     if (r.rule.cantAttack === undefined || r.rule.defender === undefined) continue;
     if (!("p" in target) && r.rule.planeswalkers !== true && r.rule.defender !== "attackedThisTurn") continue;
+    if (!("p" in target) && isBattle(s, target.o)) continue; // engine 0.32.0: a battle isn't "you or a planeswalker you control"
     if (!ruleObjects(s, r, r.rule.cantAttack).includes(attacker)) continue;
     const who = r.rule.defender;
     if (who === "you" && seat === r.controller) return "it can't attack that player (508.1c)";
@@ -157,9 +161,32 @@ export function noMaxHandSize(s: GameState, seat: Seat): boolean {
 export function cantLose(s: GameState, seat: Seat): boolean {
   return rulesInForce(s).some((r) => r.rule.cantLose !== undefined && ruleCovers(r.rule.cantLose, r.controller, seat));
 }
-/** 119.10 (engine 0.17.0): "your life total can't change" (Flare of Fortitude): no gain, no loss, no paying life. */
-export function lifeLocked(s: GameState, seat: Seat): boolean {
-  return rulesInForce(s).some((r) => r.rule.lifeCantChange !== undefined && ruleCovers(r.rule.lifeCantChange, r.controller, seat));
+/**
+ * 119.10 (engine 0.17.0): "your life total can't change" (Flare of Fortitude): no gain, no loss, no paying life.
+ * engine 0.33.0: with `dir`, also 119.7 "players can't gain life" (`cantGainLife`, Erebos) for "gain", and 119.8
+ * "players can't lose life" (`cantLoseLife`, Everybody Lives!; no paying life either) for "lose".
+ */
+export function lifeLocked(s: GameState, seat: Seat, dir?: "gain" | "lose"): boolean {
+  return rulesInForce(s).some((r) => {
+    if (r.rule.lifeCantChange !== undefined && ruleCovers(r.rule.lifeCantChange, r.controller, seat)) return true;
+    if (dir === "gain" && r.rule.cantGainLife !== undefined && ruleCovers(r.rule.cantGainLife, r.controller, seat)) return true;
+    return dir === "lose" && r.rule.cantLoseLife !== undefined && ruleCovers(r.rule.cantLoseLife, r.controller, seat);
+  });
+}
+
+/**
+ * 615.12 (engine 0.33.0): "damage can't be prevented" (Sunspine Lynx: `damageCantBePrevented: true`), or only some
+ * of it: `{ sources?: <objects>, combat?: true }` ("combat damage that would be dealt by creatures you control can't
+ * be prevented", Questing Beast).
+ */
+export function damageUnpreventable(s: GameState, source: ObjectId, combat: boolean): boolean {
+  return rulesInForce(s).some((r) => {
+    const v = r.rule.damageCantBePrevented;
+    if (v === undefined || v === false) return false;
+    if (!isObj(v)) return true;
+    if (v.combat === true && !combat) return false;
+    return v.sources === undefined || ruleObjects(s, r, v.sources as Json).includes(source);
+  });
 }
 /** 614.1a (engine 0.21.0): "damage that would reduce your life total to less than 1 reduces it to 1 instead" (Angel's Grace). */
 export function lifeFloor(s: GameState, seat: Seat): boolean {
@@ -220,7 +247,7 @@ export function attackTax(s: GameState, attacks: { attacker: ObjectId; target: R
 /** Is this attack target the rule's controller (or, with `planeswalkers`, a planeswalker they control)? */
 function taxCovers(s: GameState, controller: Seat, t: JsonObject, target: Ref): boolean {
   if ("p" in target) return target.p === controller;
-  if (!t.planeswalkers) return false;
+  if (!t.planeswalkers || isBattle(s, target.o)) return false; // engine 0.32.0: "you or planeswalkers you control" isn't a battle
   return controllerOf(s, target.o) === controller;
 }
 
@@ -299,6 +326,63 @@ export function blocksAllowed(s: GameState, id: ObjectId): number {
   let n = 1;
   for (const r of rulesInForce(s)) if (r.rule.blockAdditional !== undefined && ruleObjects(s, r, r.rule.blockAdditional).includes(id)) n++;
   return n;
+}
+
+/**
+ * engine 0.32.0: rule `assignAsUnblocked: <objects>` ("For each non-Human creature you control, you may have that
+ * creature assign its combat damage as though it weren't blocked", Zilortha). Read as combat damage is assigned (510.1).
+ */
+export function assignsAsUnblocked(s: GameState, id: ObjectId): boolean {
+  if (!anyRule(s, "assignAsUnblocked")) return false;
+  return rulesInForce(s).some((r) => r.rule.assignAsUnblocked !== undefined && ruleObjects(s, r, r.rule.assignAsUnblocked).includes(id));
+}
+
+/**
+ * 702.3b, 508.1c (engine 0.34.0): rule `attackDespiteDefender: <objects>` ("can attack as though it didn't have
+ * defender", Arcades, Assault Formation).
+ */
+export function attacksDespiteDefender(s: GameState, id: ObjectId): boolean {
+  if (!anyRule(s, "attackDespiteDefender")) return false;
+  return rulesInForce(s).some((r) => r.rule.attackDespiteDefender !== undefined && ruleObjects(s, r, r.rule.attackDespiteDefender).includes(id));
+}
+
+/**
+ * 509.1b (engine 0.34.0): rule `blockLimit: { objects, max?, min? }`: "can't be blocked by more than one creature"
+ * (max 1) and "can't be blocked except by three or more creatures" (min 3). The tightest limits win.
+ */
+export function blockLimitOf(s: GameState, attacker: ObjectId): { max: number; min: number } {
+  const out = { max: Infinity, min: 1 };
+  if (!anyRule(s, "blockLimit")) return out;
+  for (const r of rulesInForce(s)) {
+    const b = r.rule.blockLimit as { objects?: Json; max?: number; min?: number } | undefined;
+    if (!b || b.objects === undefined || !ruleObjects(s, r, b.objects).includes(attacker)) continue;
+    if (typeof b.max === "number") out.max = Math.min(out.max, b.max);
+    if (typeof b.min === "number") out.min = Math.max(out.min, b.min);
+  }
+  return out;
+}
+
+/**
+ * 510.1a (engine 0.34.0): rule `damageByToughness: <objects>` ("Each creature you control assigns combat damage equal
+ * to its toughness rather than its power", Doran).
+ */
+export function damageByToughness(s: GameState, id: ObjectId): boolean {
+  if (!anyRule(s, "damageByToughness")) return false;
+  return rulesInForce(s).some((r) => r.rule.damageByToughness !== undefined && ruleObjects(s, r, r.rule.damageByToughness).includes(id));
+}
+
+/**
+ * 702.122 (engine 0.34.0): rule `crewBonus: { objects, amount }` ("crews Vehicles as though its power were 2
+ * greater"). The power this creature counts for while crewing.
+ */
+export function crewPower(s: GameState, id: ObjectId): number {
+  let p = Math.max(0, chars(s, id).power ?? 0);
+  if (!anyRule(s, "crewBonus")) return p;
+  for (const r of rulesInForce(s)) {
+    const b = r.rule.crewBonus as { objects?: Json; amount?: number } | undefined;
+    if (b?.objects !== undefined && typeof b.amount === "number" && ruleObjects(s, r, b.objects).includes(id)) p += b.amount;
+  }
+  return p;
 }
 
 /** 509.1b (engine 0.18.0): how many more creatures can block this combat, given those already blocking. */

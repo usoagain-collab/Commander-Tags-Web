@@ -1,0 +1,199 @@
+{
+  "card": "b3d99ea0-d61f-4394-8913-b4057c38ff3e",
+  "name": "Stonehewer Giant",
+  "tests": [
+    {
+      "name": "Stonehewer Giant's {1}{W}, {T}: search for Skullclamp (not Hill Giant or Trinket), put it onto the battlefield attached to Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Stonehewer Giant",
+              "Grizzly Bears",
+              "Plains",
+              "Plains"
+            ],
+            "library": [
+              "Hill Giant",
+              "Skullclamp",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Stonehewer Giant",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Skullclamp"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Trinket"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Skullclamp"
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Skullclamp",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 1
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "tapped": "Stonehewer Giant"
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Stonehewer Giant: no Equipment in the library, nothing enters",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Stonehewer Giant",
+              "Plains",
+              "Plains"
+            ],
+            "library": [
+              "Hill Giant",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Stonehewer Giant",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Stonehewer Giant: tapped, its {T} ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Stonehewer Giant",
+                "tapped": true
+              },
+              "Plains",
+              "Plains"
+            ],
+            "library": [
+              "Skullclamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Stonehewer Giant",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Stonehewer Giant has vigilance: attacking doesn't tap it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Stonehewer Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Stonehewer Giant": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Stonehewer Giant",
+          "is": false
+        },
+        {
+          "life": [
+            40,
+            36
+          ]
+        }
+      ]
+    }
+  ]
+}

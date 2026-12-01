@@ -1,0 +1,233 @@
+{
+  "card": "1766f1f4-0924-4436-8379-94030adcccc5",
+  "name": "Flare of Cultivation",
+  "tests": [
+    {
+      "name": "Flare of Cultivation for {1}{G}{G}: Plains onto the battlefield tapped, Swamp to hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Flare of Cultivation"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Plains",
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Flare of Cultivation"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Plains",
+                "Swamp"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains",
+            "Swamp"
+          ]
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ]
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Swamp"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "event": "shuffle"
+        },
+        {
+          "event": "reveal"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Flare of Cultivation"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Flare of Cultivation's alternative cost: sacrifice Elvish Scout (nontoken green); a green token Grizzly Bears and black Dusk Imp aren't offered",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Flare of Cultivation"
+            ],
+            "battlefield": [
+              "Elvish Scout",
+              {
+                "card": "Grizzly Bears",
+                "token": true
+              },
+              "Dusk Imp"
+            ],
+            "library": [
+              "Forest",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Flare of Cultivation",
+          "via": "sacrifice"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Elvish Scout"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Dusk Imp"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Elvish Scout",
+            "Flare of Cultivation"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Grizzly Bears",
+            "Dusk Imp"
+          ]
+        },
+        {
+          "tapped": "Forest"
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Flare of Cultivation may find nothing (no basic lands in the library)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Flare of Cultivation"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Flare of Cultivation"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Flare of Cultivation"
+          ]
+        }
+      ]
+    }
+  ]
+}

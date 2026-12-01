@@ -1,0 +1,208 @@
+{
+  "card": "1999b5ac-21fb-4d99-ad72-58bf507f9a59",
+  "name": "Cliffgate",
+  "tests": [
+    {
+      "name": "Cliffgate enters tapped, asks for a color, and is a Gate",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Cliffgate"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Cliffgate"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseColor"
+            }
+          ]
+        },
+        {
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Cliffgate"
+        },
+        {
+          "chars": "Cliffgate",
+          "types": [
+            "Land"
+          ],
+          "subtypes": [
+            "Gate"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cliffgate (G chosen) taps for {R} on the next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Cliffgate"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Cliffgate"
+        },
+        {
+          "color": "G"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Cliffgate",
+          "ability": 0,
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1,
+            "G": 0
+          }
+        },
+        {
+          "tapped": "Cliffgate"
+        }
+      ]
+    },
+    {
+      "name": "Cliffgate (G chosen) taps for {G} on the next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Cliffgate"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Cliffgate"
+        },
+        {
+          "color": "G"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Cliffgate",
+          "ability": 0,
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1,
+            "R": 0
+          }
+        },
+        {
+          "tapped": "Cliffgate"
+        }
+      ]
+    },
+    {
+      "name": "Cliffgate: R can't be the chosen color",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Cliffgate"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Cliffgate"
+        },
+        {
+          "refused": {
+            "color": "R"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "decision": "chooseColor"
+        }
+      ]
+    },
+    {
+      "name": "Cliffgate with G chosen can't add {U}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Cliffgate",
+                "chosenColor": "G"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Cliffgate",
+            "ability": 0,
+            "color": "U"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Cliffgate",
+          "is": false
+        },
+        {
+          "noEvent": "manaAdded"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,319 @@
+{
+  "card": "5446c92f-ff22-4e9b-a2f6-e64c8560c1e0",
+  "name": "Zombie Master",
+  "tests": [
+    {
+      "name": "Zombie Master: Zombie Thrall has swampwalk, so Hill Giant can't block it while seat 1 controls a Swamp",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Zombie Master",
+              "Zombie Thrall"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Swamp"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Zombie Thrall": "player:1"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "check": [
+            {
+              "decision": "priority"
+            },
+            {
+              "turn": {
+                "step": "declareBlockers"
+              }
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Zombie Master: with no Swamp, seat 1 can block Zombie Thrall",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Zombie Master",
+              "Zombie Thrall"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Zombie Thrall": "player:1"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "check": [
+            {
+              "decision": "declareBlockers",
+              "seat": 1
+            },
+            {
+              "choices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": []
+    },
+    {
+      "name": "Zombie Master itself (not 'other') has no swampwalk: Hill Giant may block it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Zombie Master"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Swamp"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Zombie Master": "player:1"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "check": [
+            {
+              "decision": "declareBlockers",
+              "seat": 1
+            },
+            {
+              "choices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "activations": "Zombie Master",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Zombie Master: Zombie Thrall gains {B}: Regenerate and survives Lightning Bolt",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Zombie Master",
+              "Zombie Thrall",
+              "Swamp",
+              "Mountain"
+            ],
+            "hand": [
+              "Lightning Bolt"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "activations": "Zombie Thrall",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "activate": "Zombie Thrall",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "tapped": "Swamp"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Zombie Thrall"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Zombie Thrall"
+          ]
+        },
+        {
+          "tapped": "Zombie Thrall"
+        },
+        {
+          "damage": "Zombie Thrall",
+          "is": 0
+        },
+        {
+          "event": "regenerated"
+        }
+      ]
+    },
+    {
+      "name": "Zombie Master: an opponent's Zombie Thrall has swampwalk too",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Zombie Master",
+              "Grizzly Bears",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Zombie Thrall"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Zombie Thrall": "player:0"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "check": [
+            {
+              "decision": "priority"
+            },
+            {
+              "turn": {
+                "step": "declareBlockers"
+              }
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            38,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

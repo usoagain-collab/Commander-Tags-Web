@@ -1,0 +1,192 @@
+{
+  "card": "19d8937e-23fb-4758-a306-0e7af9bb44c4",
+  "name": "Aettir and Priwen",
+  "tests": [
+    {
+      "name": "Aettir and Priwen: equipped Grizzly Bears is 40/40 at 40 life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Aettir and Priwen",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 40,
+          "toughness": 40
+        },
+        {
+          "chars": "Savannah Lions",
+          "power": 2,
+          "toughness": 1
+        }
+      ]
+    },
+    {
+      "name": "Aettir and Priwen: at 25 life the equipped creature is 25/25, and a +1/+1 counter still adds on top (26/26)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              {
+                "card": "Aettir and Priwen",
+                "attachedTo": "Grizzly Bears"
+              }
+            ],
+            "life": 25
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 26,
+          "toughness": 26
+        }
+      ]
+    },
+    {
+      "name": "Aettir and Priwen: equip {5} attaches it to Grizzly Bears; base P/T follows the life total after a change",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Aettir and Priwen",
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Aettir and Priwen",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "attached": "Aettir and Priwen",
+              "to": "Grizzly Bears"
+            },
+            {
+              "chars": "Grizzly Bears",
+              "power": 40,
+              "toughness": 40
+            }
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            37,
+            40
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 37,
+          "toughness": 37
+        }
+      ]
+    },
+    {
+      "name": "Aettir and Priwen: equip {5} can't be paid with four lands (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Aettir and Priwen",
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Aettir and Priwen",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Aettir and Priwen",
+          "to": null
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    }
+  ]
+}

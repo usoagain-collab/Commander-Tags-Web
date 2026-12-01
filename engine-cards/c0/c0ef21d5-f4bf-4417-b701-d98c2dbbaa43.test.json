@@ -1,0 +1,186 @@
+{
+  "card": "c0ef21d5-f4bf-4417-b701-d98c2dbbaa43",
+  "name": "Thirsting Roots",
+  "tests": [
+    {
+      "name": "Thirsting Roots first mode: search for a basic land, reveal it, put it into your hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Thirsting Roots"
+            ],
+            "battlefield": [
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Plains",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Thirsting Roots"
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Plains"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Trinket"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "reveal"
+        }
+      ]
+    },
+    {
+      "name": "Thirsting Roots second mode: proliferate the chosen Grizzly Bears, not seat 1's Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Thirsting Roots"
+            ],
+            "battlefield": [
+              "Forest",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Thirsting Roots"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Thirsting Roots first mode with no basic land in the library finds nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Thirsting Roots"
+            ],
+            "battlefield": [
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Thirsting Roots"
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Thirsting Roots"
+          ]
+        }
+      ]
+    }
+  ]
+}

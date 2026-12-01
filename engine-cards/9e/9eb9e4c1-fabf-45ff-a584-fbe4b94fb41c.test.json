@@ -1,0 +1,257 @@
+{
+  "card": "9eb9e4c1-fabf-45ff-a584-fbe4b94fb41c",
+  "name": "Avatar Roku, Firebender",
+  "tests": [
+    {
+      "name": "Avatar Roku: you attack with two creatures, add six {R} once; the mana lasts through combat damage and empties after combat",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Avatar Roku, Firebender",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Avatar Roku, Firebender": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "R": 6
+              }
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "R": 6
+              }
+            },
+            {
+              "life": [
+                40,
+                32
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Avatar Roku: an opponent attacks, Roku's controller gets six {R} and pumps Roku with {R}{R}{R}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Avatar Roku, Firebender"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "R": 6
+              },
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "activate": "Avatar Roku, Firebender",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Avatar Roku, Firebender"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Avatar Roku, Firebender",
+          "power": 9,
+          "toughness": 6
+        },
+        {
+          "pool": {
+            "R": 3
+          },
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Avatar Roku: {R}{R}{R} gives target creature +3/+0 until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Avatar Roku, Firebender",
+              "Grizzly Bears",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Avatar Roku, Firebender",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 5,
+              "toughness": 2
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Avatar Roku's pump can't be activated without {R}{R}{R}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Avatar Roku, Firebender",
+              "Grizzly Bears",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Avatar Roku, Firebender",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "stack": 0
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2
+        }
+      ]
+    }
+  ]
+}

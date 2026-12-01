@@ -1,0 +1,180 @@
+{
+  "card": "e699d140-eb13-4f15-aecb-85c76e8b1b14",
+  "name": "Crimson Wisps",
+  "tests": [
+    {
+      "name": "Crimson Wisps: summoning-sick Grizzly Bears becomes red, gains haste, attacks; you draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Crimson Wisps"
+            ],
+            "battlefield": [
+              "Mountain",
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Crimson Wisps"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "colors": [
+                "R"
+              ]
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "haste"
+              ]
+            },
+            {
+              "handSize": 1
+            },
+            {
+              "librarySize": 9
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Crimson Wisps"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Crimson Wisps wears off at end of turn: Grizzly Bears is green again and loses haste",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Crimson Wisps"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Crimson Wisps"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "colors": [
+            "G"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Crimson Wisps with no creature on the battlefield: the cast is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Crimson Wisps"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Crimson Wisps"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Crimson Wisps"
+          ]
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    }
+  ]
+}

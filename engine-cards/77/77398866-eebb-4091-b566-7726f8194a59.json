@@ -1,0 +1,113 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "77398866-eebb-4091-b566-7726f8194a59",
+  "name": "Realmbreaker, the Invasion Tree",
+  "oracleHash": "878d40c2a83f4b73",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "activated",
+          "cost": [
+            "{2}",
+            "tap"
+          ],
+          "targets": [
+            {
+              "id": "p",
+              "select": {
+                "kind": "player",
+                "player": "opponent"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "mill": {
+                "amount": 3,
+                "player": "$p"
+              }
+            },
+            {
+              "choose": {
+                "select": {
+                  "zone": "graveyard",
+                  "owner": "$p",
+                  "kind": "card",
+                  "type": "land"
+                },
+                "count": 1,
+                "prompt": "Choose a land card from their graveyard",
+                "as": "l"
+              }
+            },
+            {
+              "returnToBattlefield": {
+                "object": "$l",
+                "tapped": true,
+                "underControlOf": "you",
+                "as": "r"
+              }
+            },
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": "$r",
+                "do": {
+                  "gainAbility": [
+                    {
+                      "kind": "replacement",
+                      "replaces": {
+                        "event": "zoneChange",
+                        "from": "battlefield",
+                        "object": "self"
+                      },
+                      "with": {
+                        "moveTo": "exile"
+                      }
+                    }
+                  ]
+                },
+                "duration": "forever"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "activated",
+          "cost": [
+            "{10}",
+            "tap",
+            {
+              "sacrifice": {
+                "object": "self"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "search": {
+                "select": {
+                  "subtype": "Praetor"
+                },
+                "max": {
+                  "librarySize": "you"
+                },
+                "as": "found"
+              }
+            },
+            {
+              "move": {
+                "objects": "$found",
+                "to": "battlefield"
+              }
+            },
+            {
+              "shuffle": "you"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,279 @@
+{
+  "card": "334c284e-7bc3-4c18-9f8d-4d846f80008e",
+  "name": "Haunting Voyage",
+  "tests": [
+    {
+      "name": "Haunting Voyage naming Zombie: return up to two Zombie creature cards (not Grizzly Bears)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Haunting Voyage"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Zombie Thrall",
+              "Zombie Thrall",
+              "Zombie Thrall",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Haunting Voyage"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "creatureType": "Zombie"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Zombie Thrall"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Zombie Thrall",
+            "Zombie Thrall"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 8
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Zombie Thrall",
+            "Grizzly Bears",
+            "Haunting Voyage"
+          ],
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Haunting Voyage foretold for {2}, cast next turn for {5}{B}{B}: all three Zombie cards return",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Haunting Voyage"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Zombie Thrall",
+              "Zombie Thrall",
+              "Zombie Thrall",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "special": "foretell",
+          "card": "Haunting Voyage"
+        },
+        {
+          "check": [
+            {
+              "faceDown": "Haunting Voyage",
+              "is": true
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Haunting Voyage",
+          "via": "foretell"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "creatureType": "Zombie"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 10
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Haunting Voyage"
+          ],
+          "lacks": [
+            "Zombie Thrall"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Haunting Voyage naming Bear returns only Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Haunting Voyage"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Zombie Thrall",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Haunting Voyage"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "creatureType": "Bear"
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "lacks": [
+            "Zombie Thrall"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Zombie Thrall"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Haunting Voyage foretell cost {5}{B}{B} can't be paid with six Swamps",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Haunting Voyage"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Zombie Thrall"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "special": "foretell",
+          "card": "Haunting Voyage"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Haunting Voyage",
+          "via": "foretell"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Haunting Voyage"
+          ]
+        }
+      ]
+    }
+  ]
+}

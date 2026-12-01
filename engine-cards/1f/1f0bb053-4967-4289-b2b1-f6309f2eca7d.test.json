@@ -1,0 +1,204 @@
+{
+  "card": "1f0bb053-4967-4289-b2b1-f6309f2eca7d",
+  "name": "Encroaching Mycosynth",
+  "tests": [
+    {
+      "name": "Encroaching Mycosynth: your Grizzly Bears and Charm Bauble are artifacts too; your Forest and seat 1's Hill Giant aren't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Encroaching Mycosynth",
+              "Grizzly Bears",
+              "Charm Bauble",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "types": [
+            "Artifact",
+            "Creature"
+          ]
+        },
+        {
+          "chars": "Charm Bauble",
+          "types": [
+            "Artifact",
+            "Enchantment"
+          ]
+        },
+        {
+          "chars": "Forest",
+          "notTypes": [
+            "Artifact"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "notTypes": [
+            "Artifact"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Encroaching Mycosynth off the battlefield: Hill Giant in your graveyard and Grizzly Bears on the stack are artifacts; Lightning Bolt, Forest and seat 1's Savannah Lions aren't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears",
+              "Lightning Bolt",
+              "Forest"
+            ],
+            "battlefield": [
+              "Encroaching Mycosynth",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {
+            "hand": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Hill Giant",
+              "types": [
+                "Artifact",
+                "Creature"
+              ]
+            },
+            {
+              "chars": "Lightning Bolt",
+              "notTypes": [
+                "Artifact"
+              ]
+            },
+            {
+              "chars": "Savannah Lions",
+              "notTypes": [
+                "Artifact"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "chars": "Grizzly Bears",
+              "types": [
+                "Artifact",
+                "Creature"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "chars": "Forest",
+          "notTypes": [
+            "Artifact"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Encroaching Mycosynth: Disenchant can destroy your Grizzly Bears (an artifact now), not seat 1's Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Disenchant"
+            ],
+            "battlefield": [
+              "Encroaching Mycosynth",
+              "Grizzly Bears",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Disenchant"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Encroaching Mycosynth"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Plains"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 // Small copy-on-write helpers. Each returns a new state that shares every unchanged part with the old one.
 // Events are pushed onto the `ev` list the caller passes in (the list is the caller's, the state is not).
 
+import { isRoom } from "./cards";
 import { chars, rulesInForce } from "./chars";
 import { emptyPool } from "./mana";
 import { pmapDelete, pmapEmpty, pmapGet, pmapSet } from "./pmap";
@@ -16,6 +17,18 @@ export function obj(s: GameState, id: ObjectId): GameObject {
 
 export function maybeObj(s: GameState, id: ObjectId): GameObject | undefined {
   return pmapGet(s.objects, id);
+}
+
+/**
+ * 702.95 (engine 0.30.0): the creature a soulbond creature is paired with: both on the battlefield and each naming the
+ * other (a new object after a zone change names nothing, 400.7). Control and creature-ness are kept in step by
+ * `rulesCleanup` in the engine's state checks (702.95e).
+ */
+export function pairedOf(s: GameState, id: ObjectId): ObjectId | null {
+  const o = pmapGet(s.objects, id);
+  if (o?.pairedWith === undefined || o.zone !== "battlefield") return null;
+  const m = pmapGet(s.objects, o.pairedWith);
+  return m && m.zone === "battlefield" && m.pairedWith === id ? m.id : null;
 }
 
 export function setObj(s: GameState, o: GameObject): GameState {
@@ -87,19 +100,22 @@ function zoneSeat(o: GameObject): Seat {
  * The words a script's `castWith` condition can check (601.2b-f): how it was cast and what was paid. Kicker,
  * and (engine 0.16.0) offspring (702.175a) and gift ("the gift was promised", 702.174k).
  */
-export function castWords(info: { via?: string; kicked?: boolean; kicks?: number; offspring?: boolean; bargained?: boolean; gift?: Seat | null; fromZone?: string; mainPhase?: boolean } | undefined, copy = false): string[] {
+export function castWords(info: { via?: string; kicked?: boolean; kicks?: number; offspring?: boolean; bargained?: boolean; boughtBack?: boolean; gift?: Seat | null; fromZone?: string; mainPhase?: boolean; sorceryTime?: boolean } | undefined, copy = false): string[] {
   const out: string[] = [];
   if (info?.via) out.push(info.via);
   // engine 0.17.0: where the spell was cast from, read by the castFrom condition (a copy wasn't cast, 707.10)
   if (info?.fromZone && !copy) out.push(`from:${info.fromZone}`);
   // 505.1 (engine 0.17.0): castWith "mainPhase": cast during its caster's main phase (a copy wasn't cast)
   if (info?.mainPhase && !copy) out.push("mainPhase");
+  // engine 0.30.0: castWith "sorceryTime": cast when a sorcery could have been cast (307.5, Necromancy)
+  if (info?.sorceryTime && !copy) out.push("sorceryTime");
   if (info?.kicked || (info?.kicks ?? 0) > 0) out.push("kicker", "kicked");
   // 702.33c (engine 0.18.0): multikicker: kicked that many times
   if (info?.kicks) out.push(`kicks:${info.kicks}`);
   if (info?.offspring) out.push("offspring");
   // 702.166b (engine 0.25.0): "if this spell was bargained"
   if (info?.bargained) out.push("bargained");
+  if (info?.boughtBack) out.push("buyback"); // 702.27 (engine 0.33.0)
   if (info?.gift !== undefined && info.gift !== null) out.push("gift");
   return out;
 }
@@ -153,6 +169,10 @@ export function placeObject(s0: GameState, ev: GameEvent[], id: ObjectId, to: Zo
     ...(o.isCopy && to === "stack" ? { isCopy: true } : {}),
     ...(opts.onAdventure ? { onAdventure: true } : {}),
     ...(opts.chosen && to === "battlefield" ? { chosen: opts.chosen } : {}),
+    // 709.5d (engine 0.31.0): the half of a Room that was cast is unlocked as the permanent enters
+    ...(to === "battlefield" && o.zone === "stack" && o.castInfo && isRoom(o.def) ? { unlocked: [o.castInfo.face] } : {}),
+    // 723.3c (engine 0.31.0): a prepare spell's copy being cast stays tied to its permanent until it becomes cast
+    ...(o.preparedFrom !== undefined && to === "stack" ? { preparedFrom: o.preparedFrom } : {}),
     ...(opts.keep ?? {}),
   };
   s = { ...s, nextObjectId: newId + 1, nextTimestamp: s.nextTimestamp + 1, objects: pmapSet(s.objects, newId, moved) };
@@ -169,7 +189,22 @@ export function placeObject(s0: GameState, ev: GameEvent[], id: ObjectId, to: Zo
   const at = opts.fromTop !== undefined && to === "library" ? Math.max(0, list.length - (opts.fromTop - 1)) : opts.bottom ? 0 : list.length;
   s = withZoneList(s, to, toSeat, [...list.slice(0, at), newId, ...list.slice(at)]);
   ev.push({ type: "zoneChange", card: o.cardId, oldId: id, newId, from: o.zone, to, owner: o.owner });
+  // 709.5h (engine 0.31.0): entering with a door unlocked is unlocking it ("When you unlock this door" triggers)
+  if (moved.unlocked?.length) for (const door of moved.unlocked) ev.push({ type: "unlocked", object: newId, door, seat: moved.controller });
   return [s, newId];
+}
+
+/**
+ * 122.1c (engine 0.34.0): "If a permanent with a shield counter on it would be dealt damage or destroyed, instead
+ * remove a shield counter from it." Returns the state with one shield counter removed, or null when it has none.
+ */
+export function spendShield(s: GameState, ev: GameEvent[], id: ObjectId): GameState | null {
+  const o = maybeObj(s, id);
+  const n = o?.zone === "battlefield" ? o.counters.shield ?? 0 : 0;
+  if (!o || n <= 0) return null;
+  const counters = Object.fromEntries(Object.entries({ ...o.counters, shield: n - 1 }).filter(([k, x]) => k !== "shield" || x > 0)) as typeof o.counters;
+  ev.push({ type: "counters", object: id, kind: "shield", amount: -1, total: n - 1 });
+  return setObj(s, { ...o, counters });
 }
 
 export function setTapped(s: GameState, ev: GameEvent[], id: ObjectId, tapped: boolean): GameState {
@@ -209,6 +244,7 @@ export function emptyPools(s0: GameState, ev: GameEvent[], ending?: { turn: bool
       }
       const changed = (Object.keys(pool) as ManaType[]).some((t) => kept[t] !== pool[t]) || !!s.seats[seat].restrictedMana?.length;
       s = setSeat(s, seat, { pool: kept, ...(s.seats[seat].restrictedMana ? { restrictedMana: [] } : {}), ...(s.seats[seat].lastingMana ? { lastingMana: left } : {}) });
+      if (s.seats[seat].manaOrigins?.length) s = setSeat(s, seat, { manaOrigins: [] }); // engine 0.30.0
       if (changed) ev.push({ type: "manaEmptied", seat });
     } else if (s.seats[seat].lastingMana?.length) s = setSeat(s, seat, { lastingMana: [] });
   }

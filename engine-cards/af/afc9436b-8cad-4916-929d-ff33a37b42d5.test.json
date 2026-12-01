@@ -1,0 +1,313 @@
+{
+  "card": "afc9436b-8cad-4916-929d-ff33a37b42d5",
+  "name": "Dawnsire, Sunstar Dreadnought",
+  "tests": [
+    {
+      "name": "Dawnsire with 10 charge counters: you attack with Grizzly Bears, it deals 100 damage to the opponent's Big Colossus (players aren't targets)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Dawnsire, Sunstar Dreadnought",
+                "counters": {
+                  "charge": 10
+                }
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Big Colossus"
+              ],
+              "notChoices": [
+                "player:1"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "chars": "Dawnsire, Sunstar Dreadnought",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dawnsire with 10 charge counters: up to one target, choosing none does nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Dawnsire, Sunstar Dreadnought",
+                "counters": {
+                  "charge": 10
+                }
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "damage": "Big Colossus",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Dawnsire with 9 charge counters: attacking doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Dawnsire, Sunstar Dreadnought",
+                "counters": {
+                  "charge": 9
+                }
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "damage": "Big Colossus",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Dawnsire: 19 counters it isn't a creature; 20 counters it's a 20/20 flying artifact creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Dawnsire, Sunstar Dreadnought",
+                "counters": {
+                  "charge": 19
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Dawnsire, Sunstar Dreadnought",
+                "counters": {
+                  "charge": 20
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Dawnsire, Sunstar Dreadnought@0",
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "keywords": "Dawnsire, Sunstar Dreadnought@0",
+          "lacks": [
+            "flying"
+          ]
+        },
+        {
+          "chars": "Dawnsire, Sunstar Dreadnought@1",
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "power": 20,
+          "toughness": 20
+        },
+        {
+          "keywords": "Dawnsire, Sunstar Dreadnought@1",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dawnsire station: tap Big Colossus (power 7) for 7 charge counters",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dawnsire, Sunstar Dreadnought",
+              "Big Colossus"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Dawnsire, Sunstar Dreadnought",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Dawnsire, Sunstar Dreadnought",
+          "kind": "charge",
+          "is": 7
+        },
+        {
+          "tapped": "Big Colossus"
+        },
+        {
+          "tapped": "Dawnsire, Sunstar Dreadnought",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

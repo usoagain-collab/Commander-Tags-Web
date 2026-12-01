@@ -1,0 +1,244 @@
+{
+  "card": "7bbc5f3a-f8fb-47e8-837e-ce319bc489de",
+  "name": "Whispering Madness",
+  "tests": [
+    {
+      "name": "Whispering Madness: I discard 2, seat 1 discards 4, then each player draws 4",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Whispering Madness",
+              "Forest",
+              "Plains"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Whispering Madness"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 4,
+          "seat": 0
+        },
+        {
+          "handSize": 4,
+          "seat": 1
+        },
+        {
+          "librarySize": 6,
+          "seat": 0
+        },
+        {
+          "librarySize": 6,
+          "seat": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 4
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Plains",
+            "Whispering Madness"
+          ],
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Whispering Madness with every hand empty: nobody draws",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Whispering Madness"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Whispering Madness"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0,
+          "seat": 0
+        },
+        {
+          "handSize": 0,
+          "seat": 1
+        },
+        {
+          "librarySize": 10,
+          "seat": 0
+        },
+        {
+          "librarySize": 10,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Whispering Madness cipher: encoded on Grizzly Bears, its combat damage lets me cast a copy",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Whispering Madness"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Swamp",
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Whispering Madness"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Whispering Madness"
+              ]
+            },
+            {
+              "handSize": 1,
+              "seat": 0
+            },
+            {
+              "handSize": 1,
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "handSize": 1,
+          "seat": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 1
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Whispering Madness"
+          ]
+        }
+      ]
+    }
+  ]
+}

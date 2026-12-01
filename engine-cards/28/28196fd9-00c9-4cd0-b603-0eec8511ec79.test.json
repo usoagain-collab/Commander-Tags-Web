@@ -1,0 +1,256 @@
+{
+  "card": "28196fd9-00c9-4cd0-b603-0eec8511ec79",
+  "name": "Contaminated Landscape",
+  "tests": [
+    {
+      "name": "Contaminated Landscape taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Contaminated Landscape"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Contaminated Landscape"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1,
+            "W": 0,
+            "U": 0,
+            "B": 0,
+            "R": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Contaminated Landscape: {T}, sacrifice: search for a basic Plains or Swamp (not a Forest or Mountain), put it onto the battlefield tapped, shuffle",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Contaminated Landscape"
+            ],
+            "library": [
+              "Forest",
+              "Mountain",
+              "Plains",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Contaminated Landscape",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Contaminated Landscape"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "search"
+            },
+            {
+              "choices": [
+                "Plains",
+                "Swamp"
+              ],
+              "notChoices": [
+                "Forest",
+                "Mountain"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Swamp"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Swamp"
+          ],
+          "lacks": [
+            "Contaminated Landscape"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Swamp"
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Contaminated Landscape: the search ability can't be activated while Contaminated Landscape is tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Contaminated Landscape",
+                "tapped": true
+              }
+            ],
+            "library": [
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Contaminated Landscape",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Contaminated Landscape"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Contaminated Landscape: cycling {W}{U}{B} from hand discards it and draws a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Contaminated Landscape"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Contaminated Landscape",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Contaminated Landscape"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Island"
+          ],
+          "lacks": [
+            "Contaminated Landscape"
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        }
+      ]
+    },
+    {
+      "name": "Contaminated Landscape: cycling needs {W}{U}{B}; with three Forests it can't be paid (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Contaminated Landscape"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Contaminated Landscape",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Contaminated Landscape"
+          ]
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    }
+  ]
+}

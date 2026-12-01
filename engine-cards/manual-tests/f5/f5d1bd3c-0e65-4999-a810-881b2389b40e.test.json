@@ -1,0 +1,159 @@
+{
+  "card": "f5d1bd3c-0e65-4999-a810-881b2389b40e",
+  "name": "Conspicuous Snoop",
+  "tests": [
+    {
+      "name": "Conspicuous Snoop: cast Goblin Raider from the top of the library",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Conspicuous Snoop",
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Goblin Raider",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Goblin Raider"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Goblin Raider"
+          ]
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Conspicuous Snoop: Grizzly Bears (not a Goblin) on top can't be cast, nor Goblin Raider second from the top",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Conspicuous Snoop",
+              "Forest",
+              "Mountain"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Goblin Raider"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Grizzly Bears"
+          },
+          "is": false
+        },
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Goblin Raider"
+          },
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Conspicuous Snoop with Krenko, Mob Boss on top has Krenko's {T} ability: one Goblin (itself), one Goblin token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Conspicuous Snoop"
+            ],
+            "library": [
+              "Krenko, Mob Boss",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "activations": "Conspicuous Snoop",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "activate": "Conspicuous Snoop",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Goblin"
+          ],
+          "count": 2
+        },
+        {
+          "tapped": "Conspicuous Snoop"
+        },
+        {
+          "zone": "library",
+          "seat": 0,
+          "has": [
+            "Krenko, Mob Boss"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Conspicuous Snoop with an Island on top has no activated abilities",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Conspicuous Snoop"
+            ],
+            "library": [
+              "Island",
+              "Krenko, Mob Boss"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "activations": "Conspicuous Snoop",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

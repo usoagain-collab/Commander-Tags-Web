@@ -1,0 +1,256 @@
+{
+  "card": "be6155de-c5b2-415c-ad83-142f9926462a",
+  "name": "Khalni Heart Expedition",
+  "tests": [
+    {
+      "name": "Khalni Heart Expedition: landfall, you may put a quest counter on it (yes)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              "Khalni Heart Expedition"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Khalni Heart Expedition",
+          "kind": "quest",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Khalni Heart Expedition: the quest counter is optional (no)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              "Khalni Heart Expedition"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Khalni Heart Expedition",
+          "kind": "quest",
+          "is": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Khalni Heart Expedition: remove three quest counters and sacrifice it: two basic lands (Forest, Mountain) onto the battlefield tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Khalni Heart Expedition",
+                "counters": {
+                  "quest": 3
+                }
+              }
+            ],
+            "library": [
+              "Forest",
+              "Grizzly Bears",
+              "Mountain",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Khalni Heart Expedition",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Khalni Heart Expedition"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest",
+                "Mountain",
+                "Plains"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest",
+            "Mountain"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Mountain"
+          ],
+          "count": 2
+        },
+        {
+          "tapped": "Forest"
+        },
+        {
+          "tapped": "Mountain"
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "zone": "library",
+          "seat": 0,
+          "has": [
+            "Plains",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Khalni Heart Expedition: with only two quest counters the ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Khalni Heart Expedition",
+                "counters": {
+                  "quest": 2
+                }
+              }
+            ],
+            "library": [
+              "Forest",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Khalni Heart Expedition",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Khalni Heart Expedition"
+          ]
+        },
+        {
+          "counters": "Khalni Heart Expedition",
+          "kind": "quest",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "Khalni Heart Expedition: the opponent's land doesn't add a counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Khalni Heart Expedition"
+            ]
+          },
+          {
+            "hand": [
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "play": "Forest"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Khalni Heart Expedition",
+          "kind": "quest",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

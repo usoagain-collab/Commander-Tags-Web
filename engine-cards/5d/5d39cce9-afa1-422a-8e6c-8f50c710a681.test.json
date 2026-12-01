@@ -1,0 +1,207 @@
+{
+  "card": "5d39cce9-afa1-422a-8e6c-8f50c710a681",
+  "name": "Take the Bait",
+  "tests": [
+    {
+      "name": "Take the Bait during seat 1's combat: its Grizzly Bears untaps, no combat damage reaches you, and the goaded Bears must attack again in the extra combat",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Take the Bait"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Take the Bait"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Grizzly Bears",
+              "is": false
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                40
+              ]
+            },
+            {
+              "turn": {
+                "seat": 1,
+                "number": 1
+              }
+            }
+          ]
+        },
+        {
+          "refused": {
+            "attack": {}
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Take the Bait"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Take the Bait can't be cast on your own turn, even in combat",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Take the Bait"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "refused": {
+            "cast": "Take the Bait"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Take the Bait"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Take the Bait can't be cast in seat 1's main phase (only during combat)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Take the Bait"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "cast": "Take the Bait"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Take the Bait"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

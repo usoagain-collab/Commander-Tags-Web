@@ -1,0 +1,213 @@
+{
+  "card": "45d5cd4c-7285-4507-8cbf-eace7a734f41",
+  "name": "Price of Fame",
+  "tests": [
+    {
+      "name": "Price of Fame destroys Hill Giant for {3}{B}, then surveil 2: Forest to the graveyard, Mountain stays on top",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Price of Fame"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "library": [
+              "Forest",
+              "Mountain",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Price of Fame"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "arrange",
+              "purpose": "surveil"
+            }
+          ]
+        },
+        {
+          "arrange": {
+            "top": [
+              "Mountain"
+            ],
+            "bottom": [
+              "Forest"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Price of Fame"
+          ],
+          "count": 2
+        },
+        {
+          "top": [
+            "Mountain",
+            "Plains"
+          ]
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Price of Fame costs {1}{B} when it targets a legendary creature (Ancient Dragon): two Swamps are enough",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Price of Fame"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ],
+            "library": [
+              "Forest",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ancient Dragon"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Price of Fame"
+        },
+        {
+          "targets": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "arrange": {
+            "top": [
+              "Mountain",
+              "Forest"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "top": [
+            "Mountain",
+            "Forest"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Price of Fame on a nonlegendary Hill Giant with only two Swamps: full cost, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Price of Fame"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Ancient Dragon"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Price of Fame"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Price of Fame"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Swamp",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

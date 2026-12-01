@@ -1,0 +1,324 @@
+{
+  "card": "53231b31-fb3c-4b30-bfe9-0ee8e754247b",
+  "name": "Chandra, Hope's Beacon",
+  "tests": [
+    {
+      "name": "Chandra, Hope's Beacon copies your Lightning Bolt (6 to seat 1), but not a second Bolt that turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Chandra, Hope's Beacon",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                34
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            31
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Chandra, Hope's Beacon: the copy can take a new target (seat 1's Grizzly Bears)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Chandra, Hope's Beacon",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chandra, Hope's Beacon +2: adds {R}{G}; loyalty 7",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chandra, Hope's Beacon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Chandra, Hope's Beacon",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "color": "R"
+        },
+        {
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1,
+            "G": 1
+          }
+        },
+        {
+          "counters": "Chandra, Hope's Beacon",
+          "kind": "loyalty",
+          "is": 7
+        }
+      ]
+    },
+    {
+      "name": "Chandra, Hope's Beacon +1: exiles the top five; Lightning Bolt among them can be cast, Grizzly Bears can't; loyalty 6",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chandra, Hope's Beacon",
+              "Mountain",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Lightning Bolt",
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Chandra, Hope's Beacon",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Lightning Bolt",
+            "Grizzly Bears"
+          ],
+          "count": 5
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Lightning Bolt"
+          },
+          "is": true
+        },
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Grizzly Bears"
+          },
+          "is": false
+        },
+        {
+          "counters": "Chandra, Hope's Beacon",
+          "kind": "loyalty",
+          "is": 6
+        }
+      ]
+    },
+    {
+      "name": "Chandra, Hope's Beacon −X with X=2: 2 damage each to seat 1's Grizzly Bears and seat 1; loyalty 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chandra, Hope's Beacon"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Chandra, Hope's Beacon",
+          "ability": 2
+        },
+        {
+          "x": 2
+        },
+        {
+          "targets": [
+            "Grizzly Bears",
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "counters": "Chandra, Hope's Beacon",
+          "kind": "loyalty",
+          "is": 3
+        }
+      ]
+    }
+  ]
+}

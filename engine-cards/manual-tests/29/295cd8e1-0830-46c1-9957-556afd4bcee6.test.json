@@ -1,0 +1,270 @@
+{
+  "card": "295cd8e1-0830-46c1-9957-556afd4bcee6",
+  "name": "Aetheric Amplifier",
+  "tests": [
+    {
+      "name": "Aetheric Amplifier: {T} adds one mana of any color (green)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Aetheric Amplifier"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Aetheric Amplifier",
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "tapped": "Aetheric Amplifier"
+        }
+      ]
+    },
+    {
+      "name": "Aetheric Amplifier mode 1: doubles the +1/+1 counters on Grizzly Bears (2 to 4)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Aetheric Amplifier",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 2
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Aetheric Amplifier",
+          "ability": 0
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 4
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 6,
+          "toughness": 6
+        },
+        {
+          "tapped": "Aetheric Amplifier"
+        }
+      ]
+    },
+    {
+      "name": "Aetheric Amplifier mode 1 on a noncreature permanent: Trinket's 3 charge counters become 6",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Aetheric Amplifier",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Trinket",
+                "counters": {
+                  "charge": 3
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Aetheric Amplifier",
+          "ability": 0
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Trinket",
+          "kind": "charge",
+          "is": 6
+        }
+      ]
+    },
+    {
+      "name": "Aetheric Amplifier's {4},{T} ability only as a sorcery: refused on the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Aetheric Amplifier",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 2
+                }
+              }
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "Aetheric Amplifier",
+            "ability": 0,
+            "seat": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "Aetheric Amplifier: the {4} can't be paid with three Islands (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Aetheric Amplifier",
+              "Island",
+              "Island",
+              "Island",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 2
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Aetheric Amplifier",
+          "ability": 0
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "tapped": "Aetheric Amplifier",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Aetheric Amplifier: a tapped one can't make mana",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Aetheric Amplifier",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Aetheric Amplifier",
+            "color": "G"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 0
+          }
+        }
+      ]
+    }
+  ]
+}

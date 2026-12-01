@@ -1,0 +1,236 @@
+{
+  "card": "7129bdec-83e0-4c1e-a87b-ac0da1a714b3",
+  "name": "Dauntless Dismantler",
+  "tests": [
+    {
+      "name": "Dauntless Dismantler: the opponent's Mind Stone enters tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dauntless Dismantler"
+            ]
+          },
+          {
+            "hand": [
+              "Mind Stone"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Mind Stone"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Mind Stone"
+        }
+      ]
+    },
+    {
+      "name": "Dauntless Dismantler: your own Mind Stone enters untapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mind Stone"
+            ],
+            "battlefield": [
+              "Dauntless Dismantler",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mind Stone"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Mind Stone",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Dauntless Dismantler X=2: destroys each artifact with mana value 2 (Mind Stone, the opponent's Manakin), not Trinket or Ornithopter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dauntless Dismantler",
+              "Mind Stone",
+              "Trinket",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Manakin",
+              "Ornithopter"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Dauntless Dismantler",
+          "ability": 0
+        },
+        {
+          "x": 2
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Dauntless Dismantler"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Mind Stone",
+            "Dauntless Dismantler"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Manakin"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Ornithopter"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dauntless Dismantler X=0 for {W}: destroys the mana value 0 Ornithopter only",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dauntless Dismantler",
+              "Trinket",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ornithopter"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Dauntless Dismantler",
+          "ability": 0
+        },
+        {
+          "x": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dauntless Dismantler X=2 with only one Plains is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dauntless Dismantler",
+              "Mind Stone",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Dauntless Dismantler",
+          "ability": 0
+        },
+        {
+          "x": 2
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Dauntless Dismantler",
+            "Mind Stone"
+          ]
+        }
+      ]
+    }
+  ]
+}

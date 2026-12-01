@@ -1,0 +1,207 @@
+{
+  "card": "4e552be1-0702-4e18-822f-98611f8a8e70",
+  "name": "Enter the Avatar State",
+  "tests": [
+    {
+      "name": "Enter the Avatar State: Grizzly Bears becomes an Avatar Bear with flying, first strike, lifelink and hexproof (seat 1's Hill Giant isn't offered)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Enter the Avatar State"
+            ],
+            "battlefield": [
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Enter the Avatar State"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "subtypes": [
+            "Avatar",
+            "Bear"
+          ],
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "flying",
+            "first strike",
+            "lifelink",
+            "hexproof"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Enter the Avatar State: the lifelinking Bears attacks for 2 (seat 0 gains 2), and everything ends at end of turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Enter the Avatar State"
+            ],
+            "battlefield": [
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Enter the Avatar State"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                42,
+                38
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "notSubtypes": [
+            "Avatar"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "flying",
+            "first strike",
+            "lifelink",
+            "hexproof"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Enter the Avatar State: hexproof; seat 1's Lightning Bolt can't target the Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Enter the Avatar State"
+            ],
+            "battlefield": [
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Enter the Avatar State"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt",
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "player:0"
+          ],
+          "notChoices": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

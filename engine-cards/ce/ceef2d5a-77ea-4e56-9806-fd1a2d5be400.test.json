@@ -1,0 +1,231 @@
+{
+  "card": "ceef2d5a-77ea-4e56-9806-fd1a2d5be400",
+  "name": "Archon of Emeria",
+  "tests": [
+    {
+      "name": "Archon of Emeria is a 2/3 flier",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Archon of Emeria"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Archon of Emeria",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "chars": "Archon of Emeria",
+          "power": 2,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Archon of Emeria: you can't cast a second spell (Quick Thought) in a turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Archon of Emeria",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "cast": "Quick Thought"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Archon of Emeria: the opponent can't cast a second spell either, but can again on the next turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Archon of Emeria"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "cast": "Quick Thought"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "check": [
+            {
+              "decision": "priority",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Quick Thought"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Archon of Emeria: the opponent's nonbasic land (Strip Mine) enters tapped, their basic Forest untapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Archon of Emeria"
+            ]
+          },
+          {
+            "hand": [
+              "Strip Mine",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "play": "Strip Mine"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Strip Mine"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "play": "Forest"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Archon of Emeria: your own nonbasic land (Strip Mine) enters untapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Strip Mine"
+            ],
+            "battlefield": [
+              "Archon of Emeria"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Strip Mine"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Strip Mine",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

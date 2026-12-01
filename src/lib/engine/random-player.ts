@@ -14,6 +14,13 @@ export type RandomPick = { seat: Seat; action: Action; rng: RngState };
  * hand instead. Left out, the player never does, so earlier PRs' random games stay exactly as they were.
  */
 export function randomAction(s: GameState, rng0: RngState, opts: { concedeChance?: number; manualChance?: number } = {}): RandomPick | null {
+  const r = randomFor(s, rng0, opts);
+  // 724.5 (engine 0.31.0): a controlled player's choices are sent by the player controlling them (a concession stays the player's own, 724.6)
+  const by = s.pendingDecision?.by;
+  return r && by !== undefined && r.action.kind !== "concede" ? { ...r, seat: by } : r;
+}
+
+function randomFor(s: GameState, rng0: RngState, opts: { concedeChance?: number; manualChance?: number }): RandomPick | null {
   const d = s.pendingDecision;
   if (!d) return null;
   let rng = rng0;
@@ -121,6 +128,12 @@ export function randomAction(s: GameState, rng0: RngState, opts: { concedeChance
     const order: number[] = [];
     while (pool.length) order.push(pool.splice(pool.indexOf(pick(pool)), 1)[0]);
     return answer({ order });
+  }
+
+  // engine 0.32.0: a battle's protector (310.9a), any of the players offered
+  if (d.kind === "chooseOpponent" && d.purpose === "protector" && d.refs?.length) {
+    const r = pick(d.refs);
+    return answer({ player: "p" in r ? r.p : (d.default as { player: Seat }).player });
   }
 
   if (d.kind === "orderReplacements") {

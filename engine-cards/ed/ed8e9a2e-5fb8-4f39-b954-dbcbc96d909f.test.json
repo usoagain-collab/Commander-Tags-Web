@@ -1,0 +1,252 @@
+{
+  "card": "ed8e9a2e-5fb8-4f39-b954-dbcbc96d909f",
+  "name": "Neheb, Dreadhorde Champion",
+  "tests": [
+    {
+      "name": "Neheb deals combat damage: discard Grizzly Bears and Hill Giant, draw two, add {R}{R} that lasts into main phase 2",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Neheb, Dreadhorde Champion"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Neheb, Dreadhorde Champion": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "handSize": 2
+            },
+            {
+              "librarySize": 8
+            },
+            {
+              "pool": {
+                "R": 2
+              }
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 2
+          }
+        },
+        {
+          "life": [
+            40,
+            35
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Island"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Neheb: discarding nothing draws nothing and adds no mana",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Neheb, Dreadhorde Champion"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Neheb, Dreadhorde Champion": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": []
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "pool": {
+            "R": 0
+          }
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Neheb tramples over Grizzly Bears: 2 to the Bears, 3 to the player, and its trigger goes on the stack",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Neheb, Dreadhorde Champion"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Neheb, Dreadhorde Champion": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Grizzly Bears",
+              "Neheb, Dreadhorde Champion"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "decision": "assignCombatDamage"
+          }
+        },
+        {
+          "assign": [
+            2,
+            3
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "stack": 1
+        },
+        {
+          "keywords": "Neheb, Dreadhorde Champion",
+          "has": [
+            "trample"
+          ]
+        }
+      ]
+    }
+  ]
+}

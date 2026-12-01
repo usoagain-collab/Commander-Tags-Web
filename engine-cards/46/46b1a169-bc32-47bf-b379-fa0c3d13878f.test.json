@@ -1,0 +1,270 @@
+{
+  "card": "46b1a169-bc32-47bf-b379-fa0c3d13878f",
+  "name": "Cori-Steel Cutter",
+  "tests": [
+    {
+      "name": "Cori-Steel Cutter equip {1}{R}: summoning-sick Grizzly Bears becomes 3/3 with trample and haste",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cori-Steel Cutter",
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              },
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Cori-Steel Cutter",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Cori-Steel Cutter",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "trample",
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cori-Steel Cutter flurry: the second spell of the turn makes a 1/1 white Monk with prowess; attaching the Cutter makes it 2/2 with trample and haste",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Cori-Steel Cutter",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "attached": "Cori-Steel Cutter",
+              "to": "Monk"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Monk",
+          "power": 2,
+          "toughness": 2,
+          "colors": [
+            "W"
+          ],
+          "types": [
+            "Creature"
+          ]
+        },
+        {
+          "keywords": "Monk",
+          "has": [
+            "trample",
+            "haste"
+          ]
+        },
+        {
+          "attached": "Cori-Steel Cutter",
+          "to": "Monk"
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Cori-Steel Cutter flurry: declining to attach leaves a 1/1 Monk; the third spell only triggers the Monk's prowess (no second Monk)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought",
+              "Quick Thought",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Cori-Steel Cutter",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Monk",
+              "power": 1,
+              "toughness": 1
+            },
+            {
+              "attached": "Cori-Steel Cutter",
+              "to": null
+            }
+          ]
+        },
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Monk",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Monk"
+          ],
+          "count": 5
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "Cori-Steel Cutter equip {1}{R} with only one Mountain is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cori-Steel Cutter",
+              "Grizzly Bears",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Cori-Steel Cutter",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Cori-Steel Cutter",
+          "to": null
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2
+        }
+      ]
+    }
+  ]
+}

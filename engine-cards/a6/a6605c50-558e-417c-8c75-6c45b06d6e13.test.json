@@ -1,0 +1,170 @@
+{
+  "card": "a6605c50-558e-417c-8c75-6c45b06d6e13",
+  "name": "Cerulean Wisps",
+  "tests": [
+    {
+      "name": "Cerulean Wisps untaps seat 1's tapped Hill Giant, makes it blue until end of turn, and you draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Cerulean Wisps"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Cerulean Wisps"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        },
+        {
+          "chars": "Hill Giant",
+          "colors": [
+            "U"
+          ]
+        },
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "librarySize": 9,
+          "seat": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Cerulean Wisps"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cerulean Wisps: the blue color ends at end of turn (Grizzly Bears is green again)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Cerulean Wisps"
+            ],
+            "battlefield": [
+              "Island",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Cerulean Wisps"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "colors": [
+                "U"
+              ]
+            },
+            {
+              "tapped": "Grizzly Bears",
+              "is": false
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "colors": [
+            "G"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cerulean Wisps targets creatures only: Trinket and Island aren't offered",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Cerulean Wisps"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Cerulean Wisps"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Trinket",
+                "Island"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": []
+    }
+  ]
+}

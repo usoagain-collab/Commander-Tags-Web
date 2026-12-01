@@ -1,0 +1,206 @@
+{
+  "card": "699fc7cf-1ad3-4c32-b3e4-49f9a2da4b26",
+  "name": "Vizier of Tumbling Sands",
+  "tests": [
+    {
+      "name": "Vizier of Tumbling Sands {T}: untap another target permanent (a tapped Trinket); Vizier can't target itself",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vizier of Tumbling Sands",
+              {
+                "card": "Trinket",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Vizier of Tumbling Sands",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket"
+              ],
+              "notChoices": [
+                "Vizier of Tumbling Sands"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Trinket",
+          "is": false
+        },
+        {
+          "tapped": "Vizier of Tumbling Sands"
+        }
+      ]
+    },
+    {
+      "name": "Vizier of Tumbling Sands: its {T} ability is refused while it's tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Vizier of Tumbling Sands",
+                "tapped": true
+              },
+              {
+                "card": "Trinket",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Vizier of Tumbling Sands",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Trinket"
+        }
+      ]
+    },
+    {
+      "name": "Vizier of Tumbling Sands cycling {1}{U}: draw a card, and the cycle trigger untaps target permanent (Trinket)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Vizier of Tumbling Sands"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              {
+                "card": "Trinket",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Vizier of Tumbling Sands",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Vizier of Tumbling Sands"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Trinket",
+          "is": false
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Vizier of Tumbling Sands"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Vizier of Tumbling Sands cycling can't be paid with one Island: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Vizier of Tumbling Sands"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Vizier of Tumbling Sands",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Vizier of Tumbling Sands"
+          ]
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    }
+  ]
+}

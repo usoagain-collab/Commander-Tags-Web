@@ -1,0 +1,208 @@
+{
+  "card": "bafc2e11-5f1c-46f1-a852-2330e099b8e2",
+  "name": "Markov Baron",
+  "tests": [
+    {
+      "name": "Markov Baron: other Vampires (Bloodghast) get +1/+1; Grizzly Bears and Markov Baron itself don't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Markov Baron",
+              "Bloodghast",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Bloodghast",
+          "power": 3,
+          "toughness": 2
+        },
+        {
+          "chars": "Markov Baron",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "keywords": "Markov Baron",
+          "has": [
+            "lifelink"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Markov Baron lifelink: attacking unblocked deals 2 and you gain 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Markov Baron"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Markov Baron": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Markov Baron convoke: a Swamp pays {B} and tapping Grizzly Bears and Hill Giant pays {2}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Markov Baron"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Markov Baron"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Markov Baron"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "tapped": "Hill Giant"
+        },
+        {
+          "tapped": "Swamp"
+        }
+      ]
+    },
+    {
+      "name": "Markov Baron madness {2}{B}: discarded to Faithless Looting, it's exiled and cast for its madness cost",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Faithless Looting",
+              "Markov Baron"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "library": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Faithless Looting"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Markov Baron",
+            "Island"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Markov Baron"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Markov Baron"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Island",
+            "Faithless Looting"
+          ],
+          "lacks": [
+            "Markov Baron"
+          ]
+        }
+      ]
+    }
+  ]
+}

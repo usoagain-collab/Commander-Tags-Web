@@ -1,0 +1,182 @@
+{
+  "card": "483e0c6c-8131-486c-b482-cc3396c9786b",
+  "name": "Daily Bugle Building",
+  "tests": [
+    {
+      "name": "Daily Bugle Building {T}: adds {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Daily Bugle Building"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Daily Bugle Building",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Daily Bugle Building"
+        }
+      ]
+    },
+    {
+      "name": "Daily Bugle Building {1}, {T}: one mana of any color (red), the {1} paid by an Island",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Daily Bugle Building",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Daily Bugle Building",
+          "ability": 1,
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1,
+            "U": 0,
+            "C": 0
+          }
+        },
+        {
+          "tapped": "Daily Bugle Building"
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Daily Bugle Building Smear Campaign: target legendary creature (Lone Legend) gains menace; Grizzly Bears isn't a legal target",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Daily Bugle Building",
+              "Island",
+              "Lone Legend",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "activate": "Daily Bugle Building",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Lone Legend"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Lone Legend"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Lone Legend",
+          "has": [
+            "menace"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "menace"
+          ]
+        },
+        {
+          "tapped": "Daily Bugle Building"
+        }
+      ]
+    },
+    {
+      "name": "Daily Bugle Building Smear Campaign is sorcery speed: refused while Quick Thought is on the stack",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Daily Bugle Building",
+              "Island",
+              "Island",
+              "Lone Legend"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "refused": {
+            "activate": "Daily Bugle Building",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Daily Bugle Building",
+          "is": false
+        },
+        {
+          "keywords": "Lone Legend",
+          "lacks": [
+            "menace"
+          ]
+        }
+      ]
+    }
+  ]
+}

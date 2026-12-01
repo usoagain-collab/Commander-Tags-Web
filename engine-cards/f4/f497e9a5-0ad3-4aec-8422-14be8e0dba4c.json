@@ -1,0 +1,97 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "f497e9a5-0ad3-4aec-8422-14be8e0dba4c",
+  "name": "Mjölnir, Storm Hammer",
+  "oracleHash": "0a74cbf115a1690b",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": "self"
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "creature",
+                "supertype": "legendary",
+                "controller": "you"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "attach": {
+                "object": "self",
+                "to": "$t"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "attacks",
+            "object": {
+              "is": {
+                "attachedTo": "self"
+              }
+            },
+            "as": {
+              "target": "d"
+            }
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "creature",
+                "controller": "$d"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "tap": "$t"
+            },
+            {
+              "addCounters": {
+                "kind": "stun",
+                "amount": 1,
+                "on": "$t"
+              }
+            },
+            {
+              "forEach": {
+                "player": "opponents",
+                "as": "p",
+                "do": [
+                  {
+                    "dealDamage": {
+                      "amount": {
+                        "count": {
+                          "type": "creature",
+                          "tapped": true,
+                          "controller": "$p"
+                        }
+                      },
+                      "to": "$p"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "keyword",
+          "keyword": "equip",
+          "cost": "{4}"
+        }
+      ]
+    }
+  ]
+}

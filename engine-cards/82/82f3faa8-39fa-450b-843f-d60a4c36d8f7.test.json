@@ -1,0 +1,218 @@
+{
+  "card": "82f3faa8-39fa-450b-843f-d60a4c36d8f7",
+  "name": "Mikaeus, the Lunarch",
+  "tests": [
+    {
+      "name": "Mikaeus cast with X=2 enters with two +1/+1 counters (a 2/2)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mikaeus, the Lunarch"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mikaeus, the Lunarch"
+        },
+        {
+          "x": 2
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Mikaeus, the Lunarch",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Mikaeus, the Lunarch",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Mikaeus cast with X=0 is a 0/0 and dies",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mikaeus, the Lunarch"
+            ],
+            "battlefield": [
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mikaeus, the Lunarch"
+        },
+        {
+          "x": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Mikaeus, the Lunarch"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mikaeus: {T}: put a +1/+1 counter on Mikaeus (1 -> 2)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Mikaeus, the Lunarch",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mikaeus, the Lunarch",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Mikaeus, the Lunarch",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "tapped": "Mikaeus, the Lunarch"
+        }
+      ]
+    },
+    {
+      "name": "Mikaeus: {T}, remove a counter: a +1/+1 counter on each other creature you control, not the opponent's",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Mikaeus, the Lunarch",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mikaeus, the Lunarch",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "counters": "Mikaeus, the Lunarch",
+              "kind": "+1/+1",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Mikaeus, the Lunarch",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Savannah Lions",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Mikaeus: a tapped Mikaeus can't use its {T} ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Mikaeus, the Lunarch",
+                "counters": {
+                  "+1/+1": 1
+                },
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Mikaeus, the Lunarch",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Mikaeus, the Lunarch",
+          "kind": "+1/+1",
+          "is": 1
+        }
+      ]
+    }
+  ]
+}

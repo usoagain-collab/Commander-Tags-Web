@@ -1,0 +1,174 @@
+{
+  "card": "9ae13026-960a-4d31-b775-d47209a1e313",
+  "name": "Ardyn, the Usurper",
+  "tests": [
+    {
+      "name": "Ardyn Starscourge: exiles Grizzly Bears from the opponent's graveyard; the token copy is a 5/5 black Demon with menace, lifelink and haste",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ardyn, the Usurper"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears@1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 5,
+          "toughness": 5,
+          "colors": [
+            "B"
+          ],
+          "subtypes": [
+            "Demon"
+          ],
+          "notSubtypes": [
+            "Bear"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "menace",
+            "lifelink",
+            "haste"
+          ]
+        },
+        {
+          "keywords": "Ardyn, the Usurper",
+          "lacks": [
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ardyn Starscourge is up to one target: choosing none exiles nothing and makes no token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ardyn, the Usurper"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "noEvent": "tokenCreated"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Ardyn Starscourge doesn't trigger on the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ardyn, the Usurper"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,234 @@
+{
+  "card": "3431ee42-c34a-4972-9488-41b83ba5f943",
+  "name": "Inga and Esika",
+  "tests": [
+    {
+      "name": "Inga and Esika: creatures you control have vigilance; Grizzly Bears taps for one mana of any color (G)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Inga and Esika",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "vigilance"
+              ]
+            },
+            {
+              "keywords": "Inga and Esika",
+              "has": [
+                "vigilance"
+              ]
+            }
+          ]
+        },
+        {
+          "mana": "Grizzly Bears",
+          "ability": 0,
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "tapped": "Grizzly Bears"
+        }
+      ]
+    },
+    {
+      "name": "Inga and Esika: Hill Giant cast with four mana from creatures draws a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Inga and Esika",
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Elvish Scout"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Grizzly Bears",
+          "ability": 0,
+          "color": "R"
+        },
+        {
+          "mana": "Savannah Lions",
+          "ability": 0,
+          "color": "G"
+        },
+        {
+          "mana": "Elvish Scout",
+          "ability": 0,
+          "color": "G"
+        },
+        {
+          "mana": "Inga and Esika",
+          "ability": 0,
+          "color": "G"
+        },
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "handSize": 1
+            },
+            {
+              "librarySize": 9
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Inga and Esika: only two mana from creatures (the rest from Forests): no card drawn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              {
+                "card": "Inga and Esika",
+                "tapped": true
+              },
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Grizzly Bears",
+          "ability": 0,
+          "color": "R"
+        },
+        {
+          "mana": "Savannah Lions",
+          "ability": 0,
+          "color": "G"
+        },
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "Inga and Esika: creature mana can't pay for a noncreature spell (Quick Thought rolls back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Inga and Esika",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Grizzly Bears",
+          "ability": 0,
+          "color": "U"
+        },
+        {
+          "cast": "Quick Thought"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ]
+        }
+      ]
+    }
+  ]
+}

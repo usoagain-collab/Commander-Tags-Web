@@ -1,0 +1,124 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "37a5ab64-12e4-4aad-9a09-46a26fe9953b",
+  "name": "Birthing Ritual",
+  "oracleHash": "7bf4434b39d72595",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "end",
+            "turnOf": "you"
+          },
+          "if": {
+            "exists": {
+              "type": "creature",
+              "controller": "you",
+              "zone": "battlefield"
+            }
+          },
+          "effect": [
+            {
+              "look": {
+                "top": 7,
+                "as": "seen"
+              }
+            },
+            {
+              "choose": {
+                "select": {
+                  "type": "creature",
+                  "controller": "you",
+                  "zone": "battlefield"
+                },
+                "count": {
+                  "min": 0,
+                  "max": 1
+                },
+                "prompt": "You may sacrifice a creature",
+                "as": "c"
+              }
+            },
+            {
+              "let": {
+                "x": {
+                  "add": [
+                    1,
+                    {
+                      "manaValue": "$c"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "compare": [
+                  {
+                    "count": "$c"
+                  },
+                  ">",
+                  0
+                ]
+              },
+              "then": [
+                {
+                  "sacrifice": {
+                    "objects": "$c",
+                    "as": "sac"
+                  }
+                },
+                {
+                  "if": {
+                    "compare": [
+                      {
+                        "count": "$sac"
+                      },
+                      ">",
+                      0
+                    ]
+                  },
+                  "then": [
+                    {
+                      "choose": {
+                        "from": "$seen",
+                        "select": {
+                          "type": "creature",
+                          "manaValue": {
+                            "<=": "$x"
+                          }
+                        },
+                        "count": {
+                          "min": 0,
+                          "max": 1
+                        },
+                        "prompt": "You may put a creature card with mana value X or less onto the battlefield",
+                        "as": "p"
+                      }
+                    },
+                    {
+                      "move": {
+                        "objects": "$p",
+                        "to": "battlefield"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "putOnBottom": {
+                "objects": "$seen",
+                "random": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": "The creature is chosen first so its mana value is read as it last was on the battlefield, then sacrificed."
+}

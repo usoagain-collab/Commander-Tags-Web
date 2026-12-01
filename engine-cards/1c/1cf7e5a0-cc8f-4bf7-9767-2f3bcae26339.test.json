@@ -1,0 +1,260 @@
+{
+  "card": "1cf7e5a0-cc8f-4bf7-9767-2f3bcae26339",
+  "name": "Octomancer",
+  "tests": [
+    {
+      "name": "Octomancer with the gift: seat 1 gets an 8/8 blue Octopus; at your end step you copy that Octopus (a creature token that entered this turn)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Octomancer"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Octomancer"
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 1,
+              "has": [
+                "Octopus"
+              ],
+              "count": 1
+            },
+            {
+              "chars": "Octopus@1",
+              "power": 8,
+              "toughness": 8,
+              "colors": [
+                "U"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end",
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Octopus"
+              ],
+              "notChoices": [
+                "Octomancer"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Octopus"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Octopus",
+            "Octomancer"
+          ],
+          "count": 7
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Octopus"
+          ],
+          "count": 1
+        },
+        {
+          "chars": "Octopus@0",
+          "power": 8,
+          "toughness": 8,
+          "controller": 0
+        }
+      ]
+    },
+    {
+      "name": "Octomancer without the gift: no Octopus, and with no token entering this turn the end step makes nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Octomancer"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Octomancer"
+        },
+        {
+          "yes": false
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [],
+          "count": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Octomancer"
+          ],
+          "count": 6
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    },
+    {
+      "name": "Octomancer triggers at each end step: Soldier tokens made on seat 1's turn (Raise the Alarm) are copied at seat 1's end step",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Raise the Alarm"
+            ],
+            "battlefield": [
+              "Octomancer",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Raise the Alarm",
+          "seat": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Soldier"
+              ],
+              "count": 5
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end",
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "Soldier"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Soldier"
+          ],
+          "count": 6
+        },
+        {
+          "chars": "Soldier",
+          "power": 1,
+          "toughness": 1
+        }
+      ]
+    }
+  ]
+}

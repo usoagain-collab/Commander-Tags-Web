@@ -1,0 +1,179 @@
+{
+  "card": "0cde6a29-d597-4feb-8b2b-528d2d57a1f3",
+  "name": "Hamza, Guardian of Arashin",
+  "tests": [
+    {
+      "name": "Hamza costs {2} less with two creatures with +1/+1 counters: cast with four lands",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hamza, Guardian of Arashin"
+            ],
+            "battlefield": [
+              "Forest",
+              "Plains",
+              "Forest",
+              "Plains",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              {
+                "card": "Savannah Lions",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hamza, Guardian of Arashin"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hamza, Guardian of Arashin"
+          ]
+        },
+        {
+          "noEvent": "castRolledBack"
+        }
+      ]
+    },
+    {
+      "name": "Hamza without countered creatures needs all six mana: four lands are rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hamza, Guardian of Arashin"
+            ],
+            "battlefield": [
+              "Forest",
+              "Plains",
+              "Forest",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hamza, Guardian of Arashin"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hamza, Guardian of Arashin"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hamza on the battlefield: Hill Giant costs {1} less with one countered creature, cast with three Mountains",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Hamza, Guardian of Arashin",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "noEvent": "castRolledBack"
+        }
+      ]
+    },
+    {
+      "name": "Hamza doesn't reduce noncreature spells: Explore with one Forest is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Explore"
+            ],
+            "battlefield": [
+              "Hamza, Guardian of Arashin",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Explore"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Explore"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,188 @@
+{
+  "card": "2f328e05-5edf-4b21-9c2a-50dcf1e7b3ec",
+  "name": "Plague Myr",
+  "tests": [
+    {
+      "name": "Plague Myr taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Plague Myr"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Plague Myr",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Plague Myr"
+        }
+      ]
+    },
+    {
+      "name": "Plague Myr: a summoning-sick Plague Myr's mana ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Plague Myr",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Plague Myr",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Plague Myr (infect) attacking unblocked deals no life loss: it gives poison instead",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Plague Myr"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Plague Myr": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "keywords": "Plague Myr",
+          "has": [
+            "infect"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Plague Myr (infect) blocked by Grizzly Bears puts a -1/-1 counter on it instead of damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Plague Myr"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Plague Myr": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Grizzly Bears",
+              "Plague Myr@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "-1/-1",
+          "is": 1
+        },
+        {
+          "damage": "Grizzly Bears",
+          "is": 0
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 1,
+          "toughness": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Plague Myr"
+          ]
+        }
+      ]
+    }
+  ]
+}

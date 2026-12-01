@@ -1,0 +1,269 @@
+{
+  "card": "5502741a-e3b9-454e-8121-4360a6db6750",
+  "name": "Mirrex",
+  "tests": [
+    {
+      "name": "Mirrex: first ability adds {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mirrex"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Mirrex",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Mirrex"
+        }
+      ]
+    },
+    {
+      "name": "Mirrex the turn it entered: second ability adds one mana of any color (B)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mirrex"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Mirrex"
+        },
+        {
+          "mana": "Mirrex",
+          "ability": 1,
+          "color": "B"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1,
+            "C": 0
+          }
+        },
+        {
+          "tapped": "Mirrex"
+        }
+      ]
+    },
+    {
+      "name": "Mirrex on a later turn: the any-color ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mirrex"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Mirrex"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "refused": {
+            "mana": "Mirrex",
+            "ability": 1,
+            "color": "B"
+          }
+        },
+        {
+          "mana": "Mirrex",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1,
+            "B": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mirrex {3},{T}: a 1/1 colorless Phyrexian Mite artifact creature token with toxic 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mirrex",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mirrex",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Phyrexian Mite"
+          ],
+          "count": 5
+        },
+        {
+          "chars": "Phyrexian Mite",
+          "power": 1,
+          "toughness": 1,
+          "colors": [],
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "subtypes": [
+            "Phyrexian",
+            "Mite"
+          ]
+        },
+        {
+          "keywords": "Phyrexian Mite",
+          "has": [
+            "toxic"
+          ]
+        },
+        {
+          "tapped": "Mirrex"
+        }
+      ]
+    },
+    {
+      "name": "Mirrex's Phyrexian Mite can't block (Ornithopter can)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mirrex",
+              "Island",
+              "Island",
+              "Island",
+              "Ornithopter"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mirrex",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "decision": "declareBlockers",
+          "seat": 0
+        },
+        {
+          "choices": [
+            "Ornithopter"
+          ],
+          "notChoices": [
+            "Phyrexian Mite"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mirrex tapped: the token ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Mirrex",
+                "tapped": true
+              },
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Mirrex",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,169 @@
+{
+  "card": "b2eb7a64-a307-4a78-a25d-63fb3ae1e237",
+  "name": "Cryptic Caves",
+  "tests": [
+    {
+      "name": "Cryptic Caves taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cryptic Caves"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Cryptic Caves",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cryptic Caves with five lands: {1}, {T}, sacrifice it: draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cryptic Caves",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Cryptic Caves",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Cryptic Caves"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Cryptic Caves with only four lands: the draw ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cryptic Caves",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Cryptic Caves",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Cryptic Caves"
+          ]
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "tapped": "Cryptic Caves",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Cryptic Caves tapped: the draw ability is refused even with five lands",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Cryptic Caves",
+                "tapped": true
+              },
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Cryptic Caves",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Cryptic Caves"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,247 @@
+{
+  "card": "106e9c0d-67a2-4db7-97d9-03e1ea1b40b5",
+  "name": "Cryogen Relic",
+  "tests": [
+    {
+      "name": "Cryogen Relic entering draws a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Cryogen Relic"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Cryogen Relic"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Cryogen Relic"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cryogen Relic: {1}{U}, sacrifice: a stun counter on the opponent's tapped Hill Giant, and leaving draws a card; the Giant stays tapped through its untap step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cryogen Relic",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Cryogen Relic",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Cryogen Relic"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Hill Giant",
+              "kind": "stun",
+              "is": 1
+            },
+            {
+              "handSize": 1
+            },
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant"
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "stun",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Cryogen Relic: an untapped Hill Giant isn't a legal target; with up to one, choose none and still draw from leaving",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cryogen Relic",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Cryogen Relic",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Hill Giant",
+          "kind": "stun",
+          "is": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Cryogen Relic"
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Cryogen Relic: the sacrifice ability can't be paid with one Island (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cryogen Relic",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Cryogen Relic",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Cryogen Relic"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

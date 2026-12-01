@@ -1,0 +1,256 @@
+{
+  "card": "ced5fe9a-4237-4c89-9dd6-b133b966ebcc",
+  "name": "Kastral, the Windcrested",
+  "tests": [
+    {
+      "name": "Kastral deals 4 combat damage to the opponent: choose draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kastral, the Windcrested"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Kastral, the Windcrested": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseModes"
+          }
+        },
+        {
+          "modes": [
+            2
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        }
+      ]
+    },
+    {
+      "name": "Kastral and Universal Automaton (changeling, a Bird) both deal combat damage: one trigger; +1/+1 counter on each Bird you control (Birds of Paradise at home too), not the opponent's Birds of Paradise",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kastral, the Windcrested",
+              "Universal Automaton",
+              "Birds of Paradise"
+            ]
+          },
+          {
+            "battlefield": [
+              "Birds of Paradise"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Kastral, the Windcrested": "player:1",
+            "Universal Automaton": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseModes"
+          }
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Kastral, the Windcrested",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Universal Automaton",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Birds of Paradise@0",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Birds of Paradise@1",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "life": [
+            40,
+            35
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kastral, first mode: Birds of Paradise from your graveyard onto the battlefield with a finality counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kastral, the Windcrested"
+            ],
+            "graveyard": [
+              "Birds of Paradise",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Kastral, the Windcrested": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseModes"
+          }
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Birds of Paradise"
+          ],
+          "count": 2
+        },
+        {
+          "counters": "Birds of Paradise",
+          "kind": "finality",
+          "is": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Kastral: Grizzly Bears (not a Bird) dealing combat damage doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kastral, the Windcrested",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

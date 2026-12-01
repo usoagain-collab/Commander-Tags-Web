@@ -1,0 +1,185 @@
+{
+  "card": "76b709ae-5765-4b7a-99c9-89eade7c8cb8",
+  "name": "Quasiduplicate",
+  "tests": [
+    {
+      "name": "Quasiduplicate makes a token copy of your Hill Giant (seat 1's Savannah Lions isn't a legal target)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quasiduplicate"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quasiduplicate"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Savannah Lions"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Quasiduplicate"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Quasiduplicate jump-start from the graveyard: discard Grizzly Bears, copy Hill Giant, then Quasiduplicate is exiled",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "graveyard": [
+              "Quasiduplicate"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quasiduplicate"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Quasiduplicate"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Quasiduplicate jump-start with an empty hand (nothing to discard) is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Quasiduplicate"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quasiduplicate"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Quasiduplicate"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,168 @@
+{
+  "card": "5a73d439-bd78-42e1-90ae-eedd30536881",
+  "name": "Nadir Kraken",
+  "tests": [
+    {
+      "name": "Nadir Kraken: drawing in your draw step, pay {1}: a +1/+1 counter and a 1/1 blue Tentacle",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nadir Kraken",
+              "Island"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "draw"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "payOrNot",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "pay": "auto"
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Nadir Kraken",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Nadir Kraken",
+          "power": 3,
+          "toughness": 4
+        },
+        {
+          "chars": "Tentacle",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "U"
+          ],
+          "types": [
+            "Creature"
+          ]
+        },
+        {
+          "tapped": "Island"
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Nadir Kraken: declining to pay gives no counter and no Tentacle",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nadir Kraken",
+              "Island"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "draw"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Nadir Kraken",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Tentacle"
+          ],
+          "count": 2
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Nadir Kraken: an opponent drawing doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nadir Kraken",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "draw"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 1,
+          "seat": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Tentacle"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "81036c9f-fe0a-45a7-bcd5-0d344f31055a",
+  "name": "Spikefield Hazard // Spikefield Cave",
+  "oracleHash": "cfc630b232d8ba94",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "spell",
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "anyOf": [
+                  {
+                    "kind": "player"
+                  },
+                  {
+                    "type": "creature"
+                  },
+                  {
+                    "type": "planeswalker"
+                  },
+                  {
+                    "type": "battle"
+                  }
+                ]
+              }
+            }
+          ],
+          "effect": [
+            {
+              "dealDamage": {
+                "amount": 1,
+                "to": "$t",
+                "as": "d"
+              }
+            },
+            {
+              "if": {
+                "and": [
+                  {
+                    "compare": [
+                      "$d",
+                      ">",
+                      0
+                    ]
+                  },
+                  {
+                    "exists": {
+                      "is": "$t",
+                      "zone": "battlefield"
+                    }
+                  }
+                ]
+              },
+              "then": [
+                {
+                  "addReplacement": {
+                    "replaces": {
+                      "event": "zoneChange",
+                      "from": "battlefield",
+                      "to": "graveyard",
+                      "object": {
+                        "is": "$t",
+                        "type": "creature"
+                      }
+                    },
+                    "with": {
+                      "moveTo": "exile"
+                    },
+                    "duration": "endOfTurn"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "abilities": [
+        {
+          "kind": "piece",
+          "piece": "entersTapped"
+        },
+        {
+          "kind": "mana",
+          "cost": "tap",
+          "add": "{R}"
+        }
+      ]
+    }
+  ]
+}

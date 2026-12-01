@@ -1,0 +1,223 @@
+{
+  "card": "3001f971-c4db-4176-89b5-e7f4a8890c0f",
+  "name": "Vorel of the Hull Clade",
+  "tests": [
+    {
+      "name": "Vorel: {G}{U}, {T}: Grizzly Bears with two +1/+1 counters gets four (a 6/6)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vorel of the Hull Clade",
+              "Forest",
+              "Island",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 2
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Vorel of the Hull Clade",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 4
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 6,
+          "toughness": 6
+        },
+        {
+          "tapped": "Vorel of the Hull Clade"
+        },
+        {
+          "tapped": "Forest"
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Vorel doubles each kind of counter on an opponent's artifact (Trinket: 3 charge and 1 oil become 6 and 2)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vorel of the Hull Clade",
+              "Forest",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Trinket",
+                "counters": {
+                  "charge": 3,
+                  "oil": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Vorel of the Hull Clade",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Trinket",
+          "kind": "charge",
+          "is": 6
+        },
+        {
+          "counters": "Trinket",
+          "kind": "oil",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "Vorel can target a land or creature but not an enchantment (Charm Bauble); a land's counters double",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vorel of the Hull Clade",
+              "Forest",
+              "Island",
+              {
+                "card": "Plains",
+                "counters": {
+                  "charge": 1
+                }
+              },
+              {
+                "card": "Charm Bauble",
+                "counters": {
+                  "charge": 2
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Vorel of the Hull Clade",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Plains",
+                "Hill Giant",
+                "Vorel of the Hull Clade"
+              ],
+              "notChoices": [
+                "Charm Bauble"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Plains"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Plains",
+          "kind": "charge",
+          "is": 2
+        },
+        {
+          "counters": "Charm Bauble",
+          "kind": "charge",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "Vorel's {T} ability can't be activated while Vorel is tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Vorel of the Hull Clade",
+                "tapped": true
+              },
+              "Forest",
+              "Island",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Vorel of the Hull Clade",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        }
+      ]
+    }
+  ]
+}

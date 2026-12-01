@@ -1,0 +1,234 @@
+{
+  "card": "ee00a42d-6ee4-4e46-92d6-62e8e5910880",
+  "name": "Oath of Teferi",
+  "tests": [
+    {
+      "name": "Oath of Teferi enters: exile another target permanent you control (Grizzly Bears); it returns at the beginning of the next end step",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Oath of Teferi"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Oath of Teferi"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Plains"
+              ],
+              "notChoices": [
+                "Oath of Teferi",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Oath of Teferi"
+          ]
+        },
+        {
+          "zone": "exile",
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "controller": 0
+        }
+      ]
+    },
+    {
+      "name": "Oath of Teferi: Gideon may activate loyalty abilities twice this turn, not three times",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Oath of Teferi",
+              {
+                "card": "Gideon, Ally of Zendikar",
+                "counters": {
+                  "loyalty": 4
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Gideon, Ally of Zendikar",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Gideon, Ally of Zendikar",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "activate": "Gideon, Ally of Zendikar",
+            "ability": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Knight Ally"
+          ],
+          "count": 4
+        }
+      ]
+    },
+    {
+      "name": "Oath of Teferi: any permanent you control, e.g. a tapped Sol Ring: exiled, and it returns untapped at the next end step",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Oath of Teferi"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Island",
+              "Island",
+              "Island",
+              {
+                "card": "Sol Ring",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Oath of Teferi"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Sol Ring"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Sol Ring"
+              ]
+            },
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "lacks": [
+                "Sol Ring"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Sol Ring"
+          ]
+        },
+        {
+          "tapped": "Sol Ring",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

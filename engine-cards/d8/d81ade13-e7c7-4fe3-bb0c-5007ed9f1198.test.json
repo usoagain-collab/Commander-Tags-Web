@@ -1,0 +1,158 @@
+{
+  "card": "d81ade13-e7c7-4fe3-bb0c-5007ed9f1198",
+  "name": "Sunset Strikemaster",
+  "tests": [
+    {
+      "name": "Sunset Strikemaster: {T}: add {R}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sunset Strikemaster"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Sunset Strikemaster"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "tapped": "Sunset Strikemaster"
+        }
+      ]
+    },
+    {
+      "name": "Sunset Strikemaster {2}{R}, {T}, sacrifice it: 6 damage to seat 1's Sky Drake (flying); Hill Giant isn't a target",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sunset Strikemaster",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Sky Drake",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sunset Strikemaster",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Sky Drake"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Sunset Strikemaster"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Sky Drake"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Sky Drake"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Sunset Strikemaster"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a tapped Sunset Strikemaster can't use either ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Sunset Strikemaster",
+                "tapped": true
+              },
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Sky Drake"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Sunset Strikemaster",
+            "ability": 0
+          }
+        },
+        {
+          "refused": {
+            "mana": "Sunset Strikemaster"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Sky Drake"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Sunset Strikemaster"
+          ]
+        }
+      ]
+    }
+  ]
+}

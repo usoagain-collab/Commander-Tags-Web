@@ -1,0 +1,192 @@
+{
+  "card": "63394e24-a456-4cc6-9885-8c62447b050a",
+  "name": "Tyrant's Familiar",
+  "tests": [
+    {
+      "name": "Tyrant's Familiar without your commander is a 5/5 flying haste; with your commander Ancient Dragon it's 7/7",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tyrant's Familiar"
+            ]
+          },
+          {
+            "battlefield": [
+              "Tyrant's Familiar",
+              {
+                "card": "Ancient Dragon",
+                "commander": true
+              }
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Tyrant's Familiar@0",
+          "power": 5,
+          "toughness": 5
+        },
+        {
+          "chars": "Tyrant's Familiar@1",
+          "power": 7,
+          "toughness": 7
+        },
+        {
+          "keywords": "Tyrant's Familiar@0",
+          "has": [
+            "flying",
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tyrant's Familiar with your commander attacks: 7 damage to the defending player's Big Colossus (not your Ancient Dragon), 7 to the player",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tyrant's Familiar",
+              {
+                "card": "Ancient Dragon",
+                "commander": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Tyrant's Familiar": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Big Colossus"
+              ],
+              "notChoices": [
+                "Ancient Dragon",
+                "Tyrant's Familiar"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "life": [
+            40,
+            33
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tyrant's Familiar without your commander attacks: no trigger, Big Colossus is fine",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tyrant's Familiar",
+              "Ancient Dragon"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Tyrant's Familiar": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "damage": "Big Colossus",
+          "is": 0
+        },
+        {
+          "life": [
+            40,
+            35
+          ]
+        }
+      ]
+    }
+  ]
+}

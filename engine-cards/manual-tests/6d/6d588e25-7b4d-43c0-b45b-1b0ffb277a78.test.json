@@ -1,0 +1,233 @@
+{
+  "card": "6d588e25-7b4d-43c0-b45b-1b0ffb277a78",
+  "name": "Elementalist's Palette",
+  "tests": [
+    {
+      "name": "Elementalist's Palette: casting Blue Sun's Zenith (an {X} spell) puts two charge counters on it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Blue Sun's Zenith"
+            ],
+            "battlefield": [
+              "Elementalist's Palette",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Blue Sun's Zenith"
+        },
+        {
+          "x": 0
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Elementalist's Palette",
+          "kind": "charge",
+          "is": 2
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Elementalist's Palette: a spell without {X} (Grizzly Bears) adds no counters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Elementalist's Palette",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "counters": "Elementalist's Palette",
+          "kind": "charge",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Elementalist's Palette taps for one mana of any color ({G})",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Elementalist's Palette"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Elementalist's Palette",
+          "ability": 0,
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "tapped": "Elementalist's Palette"
+        }
+      ]
+    },
+    {
+      "name": "Elementalist's Palette with two charge counters: {C}{C} pays for Blue Sun's Zenith's X=2",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Blue Sun's Zenith"
+            ],
+            "battlefield": [
+              {
+                "card": "Elementalist's Palette",
+                "counters": {
+                  "charge": 2
+                }
+              },
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Elementalist's Palette",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "C": 2
+              }
+            }
+          ]
+        },
+        {
+          "cast": "Blue Sun's Zenith"
+        },
+        {
+          "x": 2
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        },
+        {
+          "counters": "Elementalist's Palette",
+          "kind": "charge",
+          "is": 4
+        },
+        {
+          "noEvent": "castRolledBack"
+        }
+      ]
+    },
+    {
+      "name": "Elementalist's Palette: its {C} can't pay for Grizzly Bears (no {X}): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              {
+                "card": "Elementalist's Palette",
+                "counters": {
+                  "charge": 2
+                }
+              },
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Elementalist's Palette",
+          "ability": 1
+        },
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

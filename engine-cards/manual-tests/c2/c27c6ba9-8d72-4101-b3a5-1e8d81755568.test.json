@@ -1,0 +1,260 @@
+{
+  "card": "c27c6ba9-8d72-4101-b3a5-1e8d81755568",
+  "name": "Heliod, the Radiant Dawn // Heliod, the Warped Eclipse",
+  "tests": [
+    {
+      "name": "Heliod enters: returns Rancor (an enchantment card); Thassa (a God) and Grizzly Bears aren't offered",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Heliod, the Radiant Dawn"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "graveyard": [
+              "Rancor",
+              "Thassa, God of the Sea",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Heliod, the Radiant Dawn",
+          "face": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "choices": [
+                "Rancor"
+              ],
+              "notChoices": [
+                "Thassa, God of the Sea",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Rancor"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Rancor"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Thassa, God of the Sea",
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Heliod {3}{U/P} paying 2 life: transforms into Heliod, the Warped Eclipse (4/6)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Heliod, the Radiant Dawn",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Heliod, the Radiant Dawn",
+          "ability": 0,
+          "hold": true
+        },
+        {
+          "pay": "auto",
+          "life": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "face": "Heliod, the Radiant Dawn",
+          "is": 1
+        },
+        {
+          "chars": "Heliod, the Radiant Dawn",
+          "name": "Heliod, the Warped Eclipse",
+          "power": 4,
+          "toughness": 6
+        },
+        {
+          "life": [
+            38,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Heliod's transform is sorcery speed: refused on the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Heliod, the Radiant Dawn",
+              "Island",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "Heliod, the Radiant Dawn",
+            "ability": 0
+          },
+          "seat": 0
+        }
+      ],
+      "expect": [
+        {
+          "face": "Heliod, the Radiant Dawn",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Heliod, the Warped Eclipse: on the opponent's turn after they drew a card, cast Hill Giant at instant speed for {2}{R}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              {
+                "card": "Heliod, the Radiant Dawn",
+                "face": 1
+              },
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "handSize": 1,
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Hill Giant",
+          "seat": 0
+        }
+      ],
+      "expect": [
+        {
+          "zone": "stack",
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Mountain"
+        }
+      ]
+    },
+    {
+      "name": "Heliod, the Warped Eclipse: no opponent drew this turn, so Hill Giant still costs {3}{R}: three Mountains roll back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              {
+                "card": "Heliod, the Radiant Dawn",
+                "face": 1
+              },
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hill Giant"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

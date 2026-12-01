@@ -1,0 +1,230 @@
+{
+  "card": "fd0f8fdc-4065-41f4-b8fb-ecb8f185774d",
+  "name": "Royal Treatment",
+  "tests": [
+    {
+      "name": "Royal Treatment: my Grizzly Bears gains hexproof and a Royal Role (+1/+1, ward {1}) is attached",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Royal Treatment"
+            ],
+            "battlefield": [
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Royal Treatment"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Royal Role",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "hexproof",
+            "ward"
+          ]
+        },
+        {
+          "chars": "Royal Role",
+          "subtypes": [
+            "Role"
+          ],
+          "types": [
+            "Enchantment"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Royal Treatment"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Royal Treatment targets only a creature I control (seat 1's Hill Giant isn't a choice)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Royal Treatment"
+            ],
+            "battlefield": [
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Royal Treatment"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "cancel": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Royal Treatment"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Royal Treatment twice on Grizzly Bears: the new Role replaces the old one, so it's 3/3 with one Royal Role",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Royal Treatment",
+              "Royal Treatment"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Royal Treatment"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Royal Treatment"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Royal Role"
+          ],
+          "count": 4
+        }
+      ]
+    },
+    {
+      "name": "Royal Treatment: hexproof ends at end of turn, the Royal Role (+1/+1, ward) stays",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Royal Treatment"
+            ],
+            "battlefield": [
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Royal Treatment"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "ward"
+          ],
+          "lacks": [
+            "hexproof"
+          ]
+        }
+      ]
+    }
+  ]
+}

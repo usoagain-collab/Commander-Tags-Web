@@ -1,0 +1,222 @@
+{
+  "card": "48edc348-93f6-4dce-9cc4-7244d76b6f4a",
+  "name": "Accursed Duneyard",
+  "tests": [
+    {
+      "name": "Accursed Duneyard taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Accursed Duneyard"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Accursed Duneyard",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Accursed Duneyard can target a Zombie (Zombie Thrall) or an opponent's Zombie, but not a Bear or an Imp",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Accursed Duneyard",
+              "Island",
+              "Island",
+              "Zombie Thrall",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Zombie Thrall",
+              "Dusk Imp"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Accursed Duneyard",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "Zombie Thrall@0",
+                "Zombie Thrall@1"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Dusk Imp"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Accursed Duneyard regenerates Zombie Thrall: Lightning Bolt then taps it and heals it instead of destroying it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Accursed Duneyard",
+              "Island",
+              "Island",
+              "Mountain",
+              "Mountain",
+              "Zombie Thrall"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "activate": "Accursed Duneyard",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Zombie Thrall"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Zombie Thrall"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Zombie Thrall"
+          ]
+        },
+        {
+          "tapped": "Zombie Thrall"
+        },
+        {
+          "damage": "Zombie Thrall",
+          "is": 0
+        },
+        {
+          "event": "regenerated"
+        },
+        {
+          "tapped": "Accursed Duneyard"
+        }
+      ]
+    },
+    {
+      "name": "Accursed Duneyard's regenerate needs {2}: with one Island it is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Accursed Duneyard",
+              "Island",
+              "Zombie Thrall"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Accursed Duneyard",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Zombie Thrall"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Accursed Duneyard",
+          "is": false
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Accursed Duneyard tapped: its regenerate ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Accursed Duneyard",
+                "tapped": true
+              },
+              "Island",
+              "Island",
+              "Zombie Thrall"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Accursed Duneyard",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

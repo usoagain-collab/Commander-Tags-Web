@@ -1,0 +1,180 @@
+{
+  "card": "f5f0deb0-070a-45b6-9b81-0bc8143f3040",
+  "name": "Jaya's Immolating Inferno",
+  "tests": [
+    {
+      "name": "Jaya's Immolating Inferno X=2 with Lone Legend: 2 damage to Hill Giant, Grizzly Bears and seat 1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Jaya's Immolating Inferno"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Lone Legend"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Jaya's Immolating Inferno"
+        },
+        {
+          "x": 2
+        },
+        {
+          "targets": [
+            "Hill Giant",
+            "Grizzly Bears",
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Hill Giant",
+          "is": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Jaya's Immolating Inferno"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Jaya's Immolating Inferno can't be cast without a legendary creature or planeswalker (Ancient Dragon on seat 1's side doesn't count)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Jaya's Immolating Inferno"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ancient Dragon"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Jaya's Immolating Inferno"
+              },
+              "is": false
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Jaya's Immolating Inferno"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Jaya's Immolating Inferno: a legendary planeswalker (Gideon) is enough; up to three, so one target (seat 1) works",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Jaya's Immolating Inferno"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              {
+                "card": "Gideon, Ally of Zendikar",
+                "counters": {
+                  "loyalty": 4
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Jaya's Immolating Inferno"
+              },
+              "is": true
+            }
+          ]
+        },
+        {
+          "cast": "Jaya's Immolating Inferno"
+        },
+        {
+          "x": 1
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        }
+      ]
+    }
+  ]
+}

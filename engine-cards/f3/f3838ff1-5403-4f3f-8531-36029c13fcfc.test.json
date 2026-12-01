@@ -1,0 +1,280 @@
+{
+  "card": "f3838ff1-5403-4f3f-8531-36029c13fcfc",
+  "name": "Riptide Gearhulk",
+  "tests": [
+    {
+      "name": "Riptide Gearhulk enters: the opponent's Hill Giant goes third from the top of their library (lands and your own permanents aren't choices)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Riptide Gearhulk"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Island",
+              "Island",
+              "Island",
+              "Trinket"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Riptide Gearhulk"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Forest",
+                "Trinket",
+                "Riptide Gearhulk"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "top": [
+            "Island",
+            "Island",
+            "Hill Giant"
+          ],
+          "seat": 1
+        },
+        {
+          "librarySize": 11,
+          "seat": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "lacks": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Riptide Gearhulk with two opponents: one target each, Hill Giant and Charm Bauble both go third from the top",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Riptide Gearhulk"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Charm Bauble"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Riptide Gearhulk"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Hill Giant",
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "top": [
+            "Island",
+            "Island",
+            "Hill Giant"
+          ],
+          "seat": 1
+        },
+        {
+          "top": [
+            "Island",
+            "Island",
+            "Charm Bauble"
+          ],
+          "seat": 2
+        }
+      ]
+    },
+    {
+      "name": "Riptide Gearhulk: up to one target, choosing none leaves Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Riptide Gearhulk"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Riptide Gearhulk"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": []
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "librarySize": 10,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Riptide Gearhulk: prowess from Quick Thought makes it 3/6, double strike deals 6",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Riptide Gearhulk",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Riptide Gearhulk",
+              "power": 3,
+              "toughness": 6
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Riptide Gearhulk": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        },
+        {
+          "keywords": "Riptide Gearhulk",
+          "has": [
+            "double strike"
+          ]
+        }
+      ]
+    }
+  ]
+}

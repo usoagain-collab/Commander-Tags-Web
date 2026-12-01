@@ -1,0 +1,151 @@
+{
+  "card": "6835bf6d-7197-481b-ac26-276ce363b4ad",
+  "name": "Rooftop Storm",
+  "tests": [
+    {
+      "name": "Rooftop Storm: Zombie Thrall (a Zombie creature spell) cast for {0} with no lands",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Zombie Thrall"
+            ],
+            "battlefield": [
+              "Rooftop Storm"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Zombie Thrall",
+          "via": "free"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Zombie Thrall"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Rooftop Storm: Grizzly Bears isn't a Zombie, so it can't be cast for {0}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Rooftop Storm"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "cast": "Grizzly Bears",
+            "via": "free"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rooftop Storm: the opponent's Zombie Thrall still costs mana (no lands: rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rooftop Storm"
+            ]
+          },
+          {
+            "hand": [
+              "Zombie Thrall"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Zombie Thrall"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Zombie Thrall"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rooftop Storm: you may still pay Zombie Thrall's mana cost (two Swamps tapped)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Zombie Thrall"
+            ],
+            "battlefield": [
+              "Rooftop Storm",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Zombie Thrall"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Zombie Thrall"
+          ]
+        },
+        {
+          "tapped": "Swamp"
+        }
+      ]
+    }
+  ]
+}

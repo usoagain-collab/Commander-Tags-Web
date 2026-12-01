@@ -1,0 +1,243 @@
+{
+  "card": "a6c5c5ea-0bd0-4d5a-bd3f-6217f14c9939",
+  "name": "Piper of the Swarm",
+  "tests": [
+    {
+      "name": "Piper of the Swarm: {1}{B}, {T} creates a 1/1 black Rat; Rats (the token and Burglar Rat) have menace, Piper doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Piper of the Swarm",
+              "Burglar Rat",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Piper of the Swarm",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Rat",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "B"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Rat"
+          ]
+        },
+        {
+          "keywords": "Rat",
+          "has": [
+            "menace"
+          ]
+        },
+        {
+          "keywords": "Burglar Rat",
+          "has": [
+            "menace"
+          ]
+        },
+        {
+          "keywords": "Piper of the Swarm",
+          "lacks": [
+            "menace"
+          ]
+        },
+        {
+          "tapped": "Piper of the Swarm"
+        }
+      ]
+    },
+    {
+      "name": "Piper of the Swarm: a tapped Piper can't make a Rat",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Piper of the Swarm",
+                "tapped": true
+              },
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Piper of the Swarm",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Piper of the Swarm: {2}{B}{B}, {T}, sacrifice three Rats (Burglar Rats, not Grizzly Bears or Piper): gain control of the opponent's Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Piper of the Swarm",
+              "Burglar Rat",
+              "Burglar Rat",
+              "Burglar Rat",
+              "Grizzly Bears",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Piper of the Swarm",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Burglar Rat"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Piper of the Swarm"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Burglar Rat",
+            "Burglar Rat",
+            "Burglar Rat"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "controller": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Burglar Rat"
+          ],
+          "count": 3
+        },
+        {
+          "tapped": "Piper of the Swarm"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Piper of the Swarm: with only two Rats the steal can't be paid, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Piper of the Swarm",
+              "Burglar Rat",
+              "Burglar Rat",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Piper of the Swarm",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "chars": "Hill Giant",
+          "controller": 1
+        },
+        {
+          "tapped": "Piper of the Swarm",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Burglar Rat"
+          ]
+        }
+      ]
+    }
+  ]
+}

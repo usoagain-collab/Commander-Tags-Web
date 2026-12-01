@@ -1,0 +1,316 @@
+{
+  "card": "b20d74a4-0e08-4779-972a-499f1a2be15a",
+  "name": "Mendicant Core, Guidelight",
+  "tests": [
+    {
+      "name": "Mendicant Core's power counts your artifacts (itself, Trinket, Ornithopter = 3), not the opponent's Trinket",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mendicant Core, Guidelight",
+              "Trinket",
+              "Ornithopter",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Mendicant Core, Guidelight",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Mendicant Core below max speed: casting Trinket doesn't trigger the copy ability",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              "Mendicant Core, Guidelight",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "decision": "priority"
+        }
+      ]
+    },
+    {
+      "name": "Mendicant Core at max speed (turn 5 after hitting the opponent on turns 1, 3, 5): casting Trinket and paying {1} copies it; power becomes 3",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              "Mendicant Core, Guidelight",
+              "Hasty Runner",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hasty Runner": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hasty Runner": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hasty Runner": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                34
+              ]
+            },
+            {
+              "turn": {
+                "number": 5
+              }
+            }
+          ]
+        },
+        {
+          "cast": "Trinket"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "payOrNot",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 6
+        },
+        {
+          "chars": "Mendicant Core, Guidelight",
+          "power": 3
+        },
+        {
+          "stack": 0
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Mendicant Core at max speed: Grizzly Bears (not an artifact) doesn't trigger; declining to pay for Trinket makes no copy",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Mendicant Core, Guidelight",
+              "Hasty Runner",
+              "Forest",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hasty Runner": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hasty Runner": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hasty Runner": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                34
+              ]
+            },
+            {
+              "turn": {
+                "number": 5
+              }
+            }
+          ]
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Trinket"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 7
+        },
+        {
+          "chars": "Mendicant Core, Guidelight",
+          "power": 2
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

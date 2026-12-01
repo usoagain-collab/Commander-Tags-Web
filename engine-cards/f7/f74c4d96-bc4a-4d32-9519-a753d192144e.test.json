@@ -1,0 +1,305 @@
+{
+  "card": "f74c4d96-bc4a-4d32-9519-a753d192144e",
+  "name": "Search for Azcanta // Azcanta, the Sunken Ruin",
+  "tests": [
+    {
+      "name": "Search for Azcanta upkeep: surveil Hill Giant into a graveyard of 6, making 7; transform into Azcanta, the Sunken Ruin",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Search for Azcanta"
+            ],
+            "graveyard": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Hill Giant",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "arrange"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "upkeep"
+              }
+            }
+          ]
+        },
+        {
+          "arrange": {
+            "bottom": [
+              "Hill Giant"
+            ]
+          }
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "yes": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "face": "Search for Azcanta",
+          "is": 1
+        },
+        {
+          "chars": "Azcanta, the Sunken Ruin",
+          "types": [
+            "Land"
+          ],
+          "notTypes": [
+            "Enchantment"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 7
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Search for Azcanta: keeping the card on top leaves 6 in the graveyard, so no transform",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Search for Azcanta"
+            ],
+            "graveyard": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Hill Giant",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "arrange"
+          }
+        },
+        {
+          "arrange": {
+            "top": [
+              "Hill Giant"
+            ]
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "face": "Search for Azcanta",
+          "is": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 6
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Azcanta {2}{U},{T}: of the top four, Quick Thought or Trinket (noncreature nonland) are offered; Quick Thought to hand, the rest to the bottom",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Search for Azcanta",
+                "face": 1
+              },
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Hill Giant",
+              "Quick Thought",
+              "Island",
+              "Trinket",
+              "Forest",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Azcanta, the Sunken Ruin",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Quick Thought",
+                "Trinket"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant",
+            "Island",
+            "Trinket"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 5
+        },
+        {
+          "top": [
+            "Forest",
+            "Mountain"
+          ]
+        },
+        {
+          "tapped": "Azcanta, the Sunken Ruin"
+        }
+      ]
+    },
+    {
+      "name": "Azcanta taps for {U}; once tapped its {T} ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Search for Azcanta",
+                "face": 1
+              },
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Azcanta, the Sunken Ruin",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "U": 1
+              }
+            }
+          ]
+        },
+        {
+          "refused": {
+            "activate": "Azcanta, the Sunken Ruin",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Azcanta, the Sunken Ruin"
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    }
+  ]
+}

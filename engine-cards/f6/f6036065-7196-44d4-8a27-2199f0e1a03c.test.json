@@ -1,0 +1,238 @@
+{
+  "card": "f6036065-7196-44d4-8a27-2199f0e1a03c",
+  "name": "Harmonized Trio // Brainstorm",
+  "tests": [
+    {
+      "name": "Harmonized Trio: {T} plus tapping two summoning-sick creatures prepares it; cast the Brainstorm copy",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Harmonized Trio",
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              },
+              {
+                "card": "Hill Giant",
+                "sick": true
+              },
+              "Island"
+            ],
+            "library": [
+              "Savannah Lions",
+              "Ruby Golem",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Harmonized Trio",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Brainstorm"
+              ]
+            },
+            {
+              "tapped": "Harmonized Trio"
+            },
+            {
+              "tapped": "Grizzly Bears"
+            },
+            {
+              "tapped": "Hill Giant"
+            }
+          ]
+        },
+        {
+          "cast": "Brainstorm"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "handSize": 3
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Ruby Golem",
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "top": [
+            "Ruby Golem",
+            "Forest",
+            "Island"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Savannah Lions"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "exile",
+          "lacks": [
+            "Brainstorm"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Harmonized Trio"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Harmonized Trio with only one other untapped creature: the cost can't be paid (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Harmonized Trio",
+              "Grizzly Bears",
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Harmonized Trio",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Harmonized Trio",
+          "is": false
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "a tapped Harmonized Trio's ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Harmonized Trio",
+                "tapped": true
+              },
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Harmonized Trio",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Harmonized Trio is a 1/1 creature for {U}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Harmonized Trio"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Harmonized Trio"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Harmonized Trio"
+          ]
+        },
+        {
+          "chars": "Harmonized Trio",
+          "power": 1,
+          "toughness": 1,
+          "manaValue": 1
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

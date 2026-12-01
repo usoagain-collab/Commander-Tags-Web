@@ -1,0 +1,291 @@
+{
+  "card": "581eedc4-efe4-4ae4-baf2-88071e7e6f6d",
+  "name": "Nicol Bolas, Dragon-God",
+  "tests": [
+    {
+      "name": "Nicol Bolas +1: you draw; seat 1 exiles a card from hand (Hill Giant) or a permanent",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nicol Bolas, Dragon-God"
+            ]
+          },
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Nicol Bolas, Dragon-God",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 1
+            },
+            {
+              "choices": [
+                "Hill Giant",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Nicol Bolas, Dragon-God",
+          "kind": "loyalty",
+          "is": 5
+        },
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "handSize": 0,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Nicol Bolas +1: seat 1 may exile a permanent instead (Grizzly Bears)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nicol Bolas, Dragon-God"
+            ]
+          },
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Nicol Bolas, Dragon-God",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "handSize": 1,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Nicol Bolas -3: destroy seat 1's Hill Giant (creature or planeswalker only, not Trinket)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nicol Bolas, Dragon-God"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Nicol Bolas, Dragon-God",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Trinket"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "counters": "Nicol Bolas, Dragon-God",
+          "kind": "loyalty",
+          "is": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Nicol Bolas -8: seat 2 (no legendary creature or planeswalker) loses; seat 1 with Lone Legend doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Nicol Bolas, Dragon-God",
+                "counters": {
+                  "loyalty": 8
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Lone Legend"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Nicol Bolas, Dragon-God",
+          "ability": 2
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "lost": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Nicol Bolas -8 is refused with 4 loyalty",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nicol Bolas, Dragon-God"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Nicol Bolas, Dragon-God",
+            "ability": 2
+          },
+          "match": "loyalty"
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Nicol Bolas, Dragon-God",
+          "kind": "loyalty",
+          "is": 4
+        }
+      ]
+    },
+    {
+      "name": "Nicol Bolas has the loyalty abilities of seat 1's Jace, the Mind Sculptor (3 + 4 activated abilities)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nicol Bolas, Dragon-God"
+            ]
+          },
+          {
+            "battlefield": [
+              "Jace, the Mind Sculptor"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "activations": "Nicol Bolas, Dragon-God",
+          "is": 7
+        }
+      ]
+    }
+  ]
+}

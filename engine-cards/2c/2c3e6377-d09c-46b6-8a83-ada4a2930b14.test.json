@@ -1,0 +1,360 @@
+{
+  "card": "2c3e6377-d09c-46b6-8a83-ada4a2930b14",
+  "name": "Will of the Jeskai",
+  "tests": [
+    {
+      "name": "Will of the Jeskai mode 1: seat 0 discards Forest and Mountain and draws five; seat 1 declines and keeps its Forest",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Will of the Jeskai",
+              "Forest",
+              "Mountain"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "hand": [
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Will of the Jeskai"
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 5,
+          "seat": 0
+        },
+        {
+          "librarySize": 5,
+          "seat": 0
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "lacks": [
+            "Forest",
+            "Mountain"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Mountain",
+            "Will of the Jeskai"
+          ],
+          "count": 3
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 10,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Will of the Jeskai mode 2: Quick Thought in the graveyard gains flashback {U}; cast it from the graveyard and it is exiled",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Will of the Jeskai",
+              "Island"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Quick Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Will of the Jeskai"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "play": "Island"
+        },
+        {
+          "cast": "Quick Thought",
+          "via": "flashback"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Will of the Jeskai"
+          ],
+          "lacks": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Will of the Jeskai mode 2's flashback ends with the turn: on seat 0's next turn Quick Thought can't be cast from the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Will of the Jeskai"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Island"
+            ],
+            "graveyard": [
+              "Quick Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Will of the Jeskai"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "refused": {
+            "cast": "Quick Thought",
+            "via": "flashback"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Will of the Jeskai without a commander on the battlefield: choosing both modes is refused",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Will of the Jeskai"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Will of the Jeskai"
+        },
+        {
+          "refused": {
+            "modes": [
+              0,
+              1
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Will of the Jeskai with seat 0's commander Ancient Dragon on the battlefield: both modes; seat 0 draws five, then flashback Quick Thought",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Will of the Jeskai",
+              "Forest"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              {
+                "card": "Ancient Dragon",
+                "commander": true
+              }
+            ],
+            "graveyard": [
+              "Quick Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Will of the Jeskai"
+        },
+        {
+          "modes": [
+            0,
+            1
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "yes": false
+        },
+        {
+          "check": [
+            {
+              "handSize": 5,
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "play": "Island"
+        },
+        {
+          "cast": "Quick Thought",
+          "via": "flashback"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Will of the Jeskai"
+          ]
+        },
+        {
+          "handSize": 4,
+          "seat": 0
+        }
+      ]
+    }
+  ]
+}

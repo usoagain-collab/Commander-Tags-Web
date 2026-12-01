@@ -1,0 +1,212 @@
+{
+  "card": "d1421070-a3cc-4af3-bf91-0f97372f4161",
+  "name": "Sunforger",
+  "tests": [
+    {
+      "name": "Sunforger equip {3}: Grizzly Bears becomes 6/2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sunforger",
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sunforger",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Sunforger",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 6,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Sunforger equip {3} with two Islands is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sunforger",
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sunforger",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Sunforger",
+          "to": null
+        }
+      ]
+    },
+    {
+      "name": "Sunforger {R}{W}, unattach: find Lightning Bolt (not the blue or sorcery cards) and cast it free at Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Sunforger",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Mountain",
+              "Plains"
+            ],
+            "library": [
+              "Quick Thought",
+              "Lightning Bolt",
+              "Slow Thought",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sunforger",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Lightning Bolt"
+              ],
+              "notChoices": [
+                "Quick Thought",
+                "Slow Thought"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "attached": "Sunforger",
+          "to": null
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2
+        },
+        {
+          "librarySize": 3
+        }
+      ]
+    },
+    {
+      "name": "Sunforger's search ability can't be activated while it isn't attached (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sunforger",
+              "Grizzly Bears",
+              "Mountain",
+              "Plains"
+            ],
+            "library": [
+              "Lightning Bolt"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sunforger",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

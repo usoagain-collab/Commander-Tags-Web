@@ -1,0 +1,183 @@
+{
+  "card": "9b5cfbb7-21ed-491d-b77d-547e4d30a7da",
+  "name": "Phyrexian Vindicator",
+  "tests": [
+    {
+      "name": "Phyrexian Vindicator: Lightning Bolt's 3 damage to it is prevented, and it deals 3 to another target (the opponent); it isn't a target itself",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Phyrexian Vindicator",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Phyrexian Vindicator"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "player:1"
+              ],
+              "notChoices": [
+                "Phyrexian Vindicator"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Phyrexian Vindicator",
+          "is": 0
+        },
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Phyrexian Vindicator"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Phyrexian Vindicator blocks Hill Giant: takes no damage, kills it, and sends the 3 prevented damage at the opponent",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Phyrexian Vindicator"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Phyrexian Vindicator",
+              "Hill Giant@1"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Phyrexian Vindicator",
+          "is": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Phyrexian Vindicator has flying and is a 5/5",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Phyrexian Vindicator"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "keywords": "Phyrexian Vindicator",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "chars": "Phyrexian Vindicator",
+          "power": 5,
+          "toughness": 5
+        }
+      ]
+    }
+  ]
+}

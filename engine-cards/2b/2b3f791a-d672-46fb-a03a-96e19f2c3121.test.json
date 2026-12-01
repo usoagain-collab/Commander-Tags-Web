@@ -1,0 +1,202 @@
+{
+  "card": "2b3f791a-d672-46fb-a03a-96e19f2c3121",
+  "name": "Felothar the Steadfast",
+  "tests": [
+    {
+      "name": "Felothar: creatures assign combat damage by toughness, and Crashing Drawbridge (defender, 0/4) can attack: 4 + 5 damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Felothar the Steadfast",
+              "Crashing Drawbridge"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Felothar the Steadfast": "player:1",
+            "Crashing Drawbridge": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            31
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Felothar's {3}, {T}, sacrifice Tall Spider (1/3): draw three, then discard one",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Felothar the Steadfast",
+              "Tall Spider",
+              "Plains",
+              "Swamp",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Felothar the Steadfast",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "notChoices": [
+                "Felothar the Steadfast"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Tall Spider"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Island"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Tall Spider",
+            "Island"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 7
+        },
+        {
+          "tapped": "Felothar the Steadfast"
+        }
+      ]
+    },
+    {
+      "name": "Felothar: tapped, its {T} ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Felothar the Steadfast",
+                "tapped": true
+              },
+              "Tall Spider",
+              "Plains",
+              "Swamp",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Felothar the Steadfast",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Tall Spider"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Felothar: with no other creature to sacrifice the ability is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Felothar the Steadfast",
+              "Plains",
+              "Swamp",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Felothar the Steadfast",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Felothar the Steadfast",
+          "is": false
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

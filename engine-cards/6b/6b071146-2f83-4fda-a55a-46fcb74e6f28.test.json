@@ -1,0 +1,235 @@
+{
+  "card": "6b071146-2f83-4fda-a55a-46fcb74e6f28",
+  "name": "Deekah, Fractal Theorist",
+  "tests": [
+    {
+      "name": "Deekah magecraft: casting Lightning Bolt (mana value 1) makes a green and blue 0/0 Fractal with one +1/+1 counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Deekah, Fractal Theorist",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Fractal",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Fractal",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "G",
+            "U"
+          ],
+          "subtypes": [
+            "Fractal"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Deekah: Murder (mana value 3) makes a 3/3 Fractal; casting a creature (Grizzly Bears) makes none",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Deekah, Fractal Theorist",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Fractal",
+          "kind": "+1/+1",
+          "is": 3
+        },
+        {
+          "chars": "Fractal",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Fractal"
+          ],
+          "count": 8
+        }
+      ]
+    },
+    {
+      "name": "Deekah {3}{U}: target creature token (Grizzly Bears token) can't be blocked this turn; a nontoken creature isn't a target",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Deekah, Fractal Theorist",
+              {
+                "card": "Grizzly Bears",
+                "token": true
+              },
+              "Hill Giant",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Tall Spider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Deekah, Fractal Theorist",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Deekah, Fractal Theorist",
+                "Tall Spider"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "check": [
+            {
+              "decision": "priority"
+            },
+            {
+              "turn": {
+                "step": "declareBlockers"
+              }
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    }
+  ]
+}

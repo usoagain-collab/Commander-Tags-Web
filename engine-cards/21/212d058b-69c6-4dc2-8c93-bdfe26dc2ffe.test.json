@@ -1,0 +1,189 @@
+{
+  "card": "212d058b-69c6-4dc2-8c93-bdfe26dc2ffe",
+  "name": "Hammer of Purphoros",
+  "tests": [
+    {
+      "name": "Hammer of Purphoros: your creatures have haste (summoning-sick Grizzly Bears attacks for 2); seat 1's Hill Giant doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hammer of Purphoros",
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "haste"
+              ]
+            },
+            {
+              "keywords": "Hill Giant",
+              "lacks": [
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hammer of Purphoros {2}{R},{T}, sacrifice a land: a 3/3 colorless Golem enchantment artifact creature token (with haste)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hammer of Purphoros",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hammer of Purphoros",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Mountain"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Golem"
+          ],
+          "count": 5
+        },
+        {
+          "chars": "Golem",
+          "power": 3,
+          "toughness": 3,
+          "colors": [],
+          "types": [
+            "Enchantment",
+            "Artifact",
+            "Creature"
+          ],
+          "subtypes": [
+            "Golem"
+          ]
+        },
+        {
+          "keywords": "Golem",
+          "has": [
+            "haste"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Mountain"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Hammer of Purphoros"
+        }
+      ]
+    },
+    {
+      "name": "Hammer of Purphoros's {T} ability is refused while it is tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Hammer of Purphoros",
+                "tapped": true
+              },
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Hammer of Purphoros",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Golem"
+          ],
+          "count": 5
+        }
+      ]
+    }
+  ]
+}

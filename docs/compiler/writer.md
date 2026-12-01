@@ -30,6 +30,19 @@ Printed facts (cost, types, P/T, colors) are NOT part of a script; the engine re
 - **Manual:** an entry in `engine-cards/work/batch-NN.manual.json` (a JSON array):
   `{ "oracleId", "name", "missing": ["needs: ..."], "attempts": 1, "why": "one plain sentence" }`.
 
+## Shared pieces (engine 0.33.0)
+
+Standard abilities have a named piece in `src/lib/engine/lang/pieces.ts`: write `{ "kind": "piece", "piece": "entersTapped" }`
+or `{ "kind": "piece", "piece": "manaOneOf", "colors": ["B", "G"] }` instead of the full ability. Use a piece whenever one says
+exactly what the card says (its `says` line is the Oracle wording); write the ability out only when no piece fits.
+`attachedTo: X` beside other selector fields means "attached to X"; `{ attachedTo: "self" }` alone is what this is attached to.
+
+## Rerunning manual cards
+
+A packet made by `next --manual` carries `wasManual` (what the card was missing and why). Its tests are already beside the
+script path (`<oracleId>.test.json`); read them only after your script is written, to run `check --batch`. If the engine
+still can't say every sentence, record the card manual again with an up-to-date `missing` and `why`.
+
 ## Rules
 
 - **Abilities in printed order**, one per ability on the card. Tests activate abilities by their index among the

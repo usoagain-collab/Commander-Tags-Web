@@ -1,0 +1,299 @@
+{
+  "card": "2951671b-ac01-4e65-857f-0b7b7c7478ce",
+  "name": "Reaver Titan",
+  "tests": [
+    {
+      "name": "Reaver Titan crewed and attacking: Gatling Blaster deals 5 to each opponent, then 10 combat damage to the defender",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Reaver Titan",
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Reaver Titan",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Hill Giant",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Reaver Titan",
+              "types": [
+                "Artifact",
+                "Creature"
+              ],
+              "power": 10
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Reaver Titan": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                35,
+                35
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            25,
+            35
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Reaver Titan has protection from mana value 3 or less: Naturalize (mana value 2) can't target it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Naturalize"
+            ],
+            "battlefield": [
+              "Reaver Titan",
+              "Trinket",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Naturalize"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket"
+              ],
+              "notChoices": [
+                "Reaver Titan"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Reaver Titan"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket",
+            "Naturalize"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Reaver Titan can't be blocked by Grizzly Bears (mana value 2) but can be by Big Colossus (mana value 7)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Reaver Titan",
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Reaver Titan",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Hill Giant",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Reaver Titan": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Grizzly Bears@1",
+                "Reaver Titan"
+              ]
+            ]
+          }
+        },
+        {
+          "block": [
+            [
+              "Big Colossus",
+              "Reaver Titan"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Reaver Titan"
+          ]
+        },
+        {
+          "damage": "Reaver Titan",
+          "is": 7
+        }
+      ]
+    },
+    {
+      "name": "Reaver Titan crew 4: Hill Giant alone (power 3) can't crew it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Reaver Titan",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Reaver Titan",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        },
+        {
+          "chars": "Reaver Titan",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,231 @@
+{
+  "card": "fdd3482d-7bce-411b-80c4-956a12fc143d",
+  "name": "Darksteel Monolith",
+  "tests": [
+    {
+      "name": "Darksteel Monolith: pay {0} instead of Big Colossus's {7} (colorless, from hand)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Big Colossus"
+            ],
+            "battlefield": [
+              "Darksteel Monolith"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Big Colossus",
+          "via": "free"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Big Colossus"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Darksteel Monolith: only once each turn, the second colorless spell (Ruby Golem) can't use it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Big Colossus",
+              "Ruby Golem"
+            ],
+            "battlefield": [
+              "Darksteel Monolith"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Big Colossus",
+          "via": "free"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "cast": "Ruby Golem",
+            "via": "free"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Big Colossus"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Darksteel Monolith: usable again on your next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Big Colossus",
+              "Ruby Golem"
+            ],
+            "battlefield": [
+              "Darksteel Monolith"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Big Colossus",
+          "via": "free"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Ruby Golem",
+          "via": "free"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Big Colossus",
+            "Ruby Golem"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Darksteel Monolith: a colored spell (Grizzly Bears) can't be cast for {0}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Darksteel Monolith"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "cast": "Grizzly Bears",
+            "via": "free"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Darksteel Monolith is indestructible: Wrath of God leaves it, Grizzly Bears dies",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Wrath of God"
+            ],
+            "battlefield": [
+              "Darksteel Monolith",
+              "Grizzly Bears",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Darksteel Monolith",
+              "has": [
+                "indestructible"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Wrath of God"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Darksteel Monolith"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

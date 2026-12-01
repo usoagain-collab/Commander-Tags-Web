@@ -1,0 +1,175 @@
+{
+  "card": "21d700e8-0255-418e-96a0-6fe05b3f836d",
+  "name": "Coldsteel Heart",
+  "tests": [
+    {
+      "name": "Coldsteel Heart enters tapped and asks for a color",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Coldsteel Heart"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Coldsteel Heart"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseColor"
+            }
+          ]
+        },
+        {
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Coldsteel Heart"
+          ]
+        },
+        {
+          "tapped": "Coldsteel Heart"
+        }
+      ]
+    },
+    {
+      "name": "Coldsteel Heart (red chosen) taps for {R} on the next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Coldsteel Heart"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Coldsteel Heart"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "color": "R"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Coldsteel Heart"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1,
+            "U": 0,
+            "W": 0,
+            "B": 0,
+            "G": 0,
+            "C": 0
+          }
+        },
+        {
+          "tapped": "Coldsteel Heart"
+        }
+      ]
+    },
+    {
+      "name": "Coldsteel Heart with blue chosen taps for {U} only",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Coldsteel Heart",
+                "chosenColor": "U"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Coldsteel Heart"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1,
+            "G": 0,
+            "W": 0,
+            "B": 0,
+            "R": 0,
+            "C": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Coldsteel Heart: a tapped one can't be tapped for mana",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Coldsteel Heart",
+                "chosenColor": "U",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Coldsteel Heart"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 0
+          }
+        }
+      ]
+    }
+  ]
+}

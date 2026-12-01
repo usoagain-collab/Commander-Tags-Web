@@ -1,0 +1,147 @@
+{
+  "card": "eaffdf95-8e20-408d-99fa-3adc9e19523d",
+  "name": "Misleading Signpost",
+  "tests": [
+    {
+      "name": "Misleading Signpost has flash: cast in seat 1's main phase; outside a declare attackers step its enters ability doesn't trigger",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Misleading Signpost"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "check": [
+            {
+              "decision": "priority",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "cast": "Misleading Signpost"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Misleading Signpost"
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "turn": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Misleading Signpost cast during the declare attackers step: its enters ability targets an attacking creature (Grizzly Bears)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Misleading Signpost"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "cast": "Misleading Signpost"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "decision": "chooseTargets"
+        },
+        {
+          "choices": [
+            "Grizzly Bears"
+          ],
+          "notChoices": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Misleading Signpost {T}: add {U}; refused once tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Misleading Signpost"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Misleading Signpost",
+          "ability": 0
+        },
+        {
+          "refused": {
+            "mana": "Misleading Signpost",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1
+          }
+        }
+      ]
+    }
+  ]
+}

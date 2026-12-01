@@ -1,0 +1,296 @@
+{
+  "card": "6f931c1e-f1d2-4dc7-a653-c29adfc8fb2c",
+  "name": "Balor",
+  "tests": [
+    {
+      "name": "Balor attacks (two players): damage mode, 3 cards in the opponent's hand = 3 damage, plus 5 combat",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Balor"
+            ]
+          },
+          {
+            "hand": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Balor": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseModes"
+            }
+          ]
+        },
+        {
+          "modes": [
+            2
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                37
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            32
+          ]
+        },
+        {
+          "handSize": 3,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Balor attacks (three players): seat 2 sacrifices its Trinket, seat 1 takes 2 for its two cards; each mode targets a different player",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Balor"
+            ]
+          },
+          {
+            "hand": [
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Balor": "player:1"
+          }
+        },
+        {
+          "modes": [
+            1,
+            2
+          ]
+        },
+        {
+          "targets": [
+            "player:2"
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 2,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "life": [
+            40,
+            33,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Balor dies (Murder): the opponent draws three cards, then discards three at random",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Balor",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Balor"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Balor"
+          ]
+        },
+        {
+          "handSize": 0,
+          "seat": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 3
+        },
+        {
+          "librarySize": 7,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Balor's sacrifice mode: the opponent's Treasure token isn't nontoken, so Trinket is sacrificed",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Balor"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Treasure",
+                "token": true
+              },
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Balor": "player:1"
+          }
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Treasure"
+          ]
+        }
+      ]
+    }
+  ]
+}

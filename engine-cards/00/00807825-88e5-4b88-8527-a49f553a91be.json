@@ -1,0 +1,121 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "00807825-88e5-4b88-8527-a49f553a91be",
+  "name": "Witch's Mark",
+  "oracleHash": "a9216571cfc9f7b5",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "spell",
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "creature",
+                "controller": "you"
+              },
+              "count": {
+                "min": 0,
+                "max": 1
+              }
+            }
+          ],
+          "effect": [
+            {
+              "may": {
+                "prompt": "Discard a card to draw two cards?",
+                "do": [
+                  {
+                    "discard": {
+                      "amount": 1,
+                      "as": "d"
+                    }
+                  },
+                  {
+                    "if": {
+                      "compare": [
+                        {
+                          "count": "$d"
+                        },
+                        ">=",
+                        1
+                      ]
+                    },
+                    "then": [
+                      {
+                        "draw": 2
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "createToken": {
+                "token": "wickedRole",
+                "attachTo": "$t"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "id": "wickedRole",
+      "name": "Wicked Role",
+      "types": [
+        "enchantment"
+      ],
+      "subtypes": [
+        "Aura",
+        "Role"
+      ],
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "enchant",
+          "select": {
+            "type": "creature"
+          }
+        },
+        {
+          "kind": "static",
+          "effects": [
+            {
+              "continuous": {
+                "affects": {
+                  "attachedTo": "self"
+                },
+                "do": {
+                  "modifyPT": [
+                    1,
+                    1
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "zoneChange",
+            "object": "self",
+            "to": "graveyard"
+          },
+          "effect": [
+            {
+              "loseLife": {
+                "amount": 1,
+                "players": "opponents"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

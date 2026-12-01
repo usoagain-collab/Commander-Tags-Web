@@ -1,0 +1,264 @@
+{
+  "card": "7e16595f-bdeb-422e-b99a-bfc0ed52e9f8",
+  "name": "Restless Cottage",
+  "tests": [
+    {
+      "name": "Restless Cottage enters tapped, then taps for {B} on your next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Restless Cottage"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Restless Cottage"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Restless Cottage"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Restless Cottage",
+          "color": "B"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Restless Cottage enters tapped, then taps for {G} on your next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Restless Cottage"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Restless Cottage"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Restless Cottage",
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Restless Cottage {2}{B}{G}: a 4/4 black and green Horror creature that's still a land",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Restless Cottage",
+              "Swamp",
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Swamp"
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "activate": "Restless Cottage",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Restless Cottage",
+          "power": 4,
+          "toughness": 4,
+          "types": [
+            "Land",
+            "Creature"
+          ],
+          "subtypes": [
+            "Horror"
+          ],
+          "colors": [
+            "B",
+            "G"
+          ]
+        },
+        {
+          "tapped": "Restless Cottage",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Restless Cottage attacks: Food token and exiles the opponent's Grizzly Bears from the graveyard; deals 4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Restless Cottage",
+              "Swamp",
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "mana": "Swamp"
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "activate": "Restless Cottage",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Restless Cottage": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Food"
+              ]
+            },
+            {
+              "zone": "exile",
+              "has": [
+                "Grizzly Bears"
+              ],
+              "count": 1
+            },
+            {
+              "zone": "graveyard",
+              "seat": 1,
+              "has": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        }
+      ]
+    }
+  ]
+}

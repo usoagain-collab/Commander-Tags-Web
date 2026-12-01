@@ -1,0 +1,201 @@
+{
+  "card": "44f3241f-af82-4f2e-b15d-7f279bf6e816",
+  "name": "Umbral Mantle",
+  "tests": [
+    {
+      "name": "Umbral Mantle equip {0} with no mana; the equipped Grizzly Bears gains one activated ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Umbral Mantle",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "activations": "Grizzly Bears",
+              "is": 0
+            }
+          ]
+        },
+        {
+          "activate": "Umbral Mantle",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Umbral Mantle",
+          "to": "Grizzly Bears"
+        },
+        {
+          "activations": "Grizzly Bears",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Umbral Mantle: tapped equipped Grizzly Bears pays {3} and untaps ({Q}) to get +2/+2; untapped it can't again",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              },
+              {
+                "card": "Umbral Mantle",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Grizzly Bears",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "tapped": "Grizzly Bears",
+              "is": false
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "activate": "Grizzly Bears",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "Umbral Mantle: the +2/+2 lasts until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              },
+              {
+                "card": "Umbral Mantle",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Grizzly Bears",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 4,
+              "toughness": 4
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Umbral Mantle: an untapped equipped creature can't pay {Q}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Umbral Mantle",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Grizzly Bears",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Island",
+          "is": false
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    }
+  ]
+}

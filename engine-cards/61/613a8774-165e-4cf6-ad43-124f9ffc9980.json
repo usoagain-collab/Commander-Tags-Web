@@ -1,0 +1,84 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "613a8774-165e-4cf6-ad43-124f9ffc9980",
+  "name": "Nautiloid Ship",
+  "oracleHash": "199f370b454542d9",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "flying"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": "self"
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "kind": "player"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "move": {
+                "select": {
+                  "zone": "graveyard",
+                  "owner": "$t"
+                },
+                "to": "exile",
+                "link": "ship"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "damage",
+            "combat": true,
+            "source": "self",
+            "to": {
+              "kind": "player"
+            }
+          },
+          "effect": [
+            {
+              "choose": {
+                "select": {
+                  "linked": "ship",
+                  "zone": "exile",
+                  "type": "creature",
+                  "kind": "card"
+                },
+                "count": {
+                  "min": 0,
+                  "max": 1
+                },
+                "prompt": "Put a creature card exiled with Nautiloid Ship onto the battlefield?",
+                "as": "c"
+              }
+            },
+            {
+              "move": {
+                "objects": "$c",
+                "to": "battlefield",
+                "underControlOf": "you"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "keyword",
+          "keyword": "crew",
+          "amount": 3
+        }
+      ]
+    }
+  ]
+}

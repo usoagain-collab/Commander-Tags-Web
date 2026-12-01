@@ -1,0 +1,129 @@
+{
+  "card": "9584a8ae-2aba-42b8-8983-0467d6bd5698",
+  "name": "Brilliant Restoration",
+  "tests": [
+    {
+      "name": "Brilliant Restoration returns every artifact and enchantment card from your graveyard (Trinket, Charm Bauble, Ornithopter), not Grizzly Bears or Forest, not seat 1's Sol Ring",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Brilliant Restoration"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "graveyard": [
+              "Trinket",
+              "Charm Bauble",
+              "Ornithopter",
+              "Grizzly Bears",
+              "Forest"
+            ]
+          },
+          {
+            "graveyard": [
+              "Sol Ring"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Brilliant Restoration"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket",
+            "Charm Bauble",
+            "Ornithopter"
+          ],
+          "count": 10
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Forest",
+            "Brilliant Restoration"
+          ],
+          "count": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Sol Ring"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Brilliant Restoration with six Plains can't be paid ({3}{W}{W}{W}{W}): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Brilliant Restoration"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "graveyard": [
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Brilliant Restoration"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Brilliant Restoration"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    }
+  ]
+}

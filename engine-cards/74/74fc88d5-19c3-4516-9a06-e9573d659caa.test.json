@@ -1,0 +1,196 @@
+{
+  "card": "74fc88d5-19c3-4516-9a06-e9573d659caa",
+  "name": "Haunted Cloak",
+  "tests": [
+    {
+      "name": "Haunted Cloak equipped to a summoning-sick Grizzly Bears: vigilance, trample, haste; it attacks and stays untapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Haunted Cloak",
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Haunted Cloak",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "attached": "Haunted Cloak",
+              "to": "Grizzly Bears"
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "vigilance",
+                "trample",
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "tapped": "Grizzly Bears",
+              "is": false
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Haunted Cloak: equip {1} can't be paid without mana",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Haunted Cloak",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Haunted Cloak",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Haunted Cloak",
+          "to": null
+        }
+      ]
+    },
+    {
+      "name": "Haunted Cloak: equip targets only a creature you control",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Haunted Cloak",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Haunted Cloak",
+          "ability": 0,
+          "hold": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Haunted Cloak: equip only as a sorcery (refused while a spell is on the stack)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Haunted Cloak",
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "refused": {
+            "activate": "Haunted Cloak",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Haunted Cloak",
+          "to": null
+        }
+      ]
+    }
+  ]
+}

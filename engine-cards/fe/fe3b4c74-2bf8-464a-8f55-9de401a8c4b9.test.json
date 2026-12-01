@@ -1,0 +1,184 @@
+{
+  "card": "fe3b4c74-2bf8-464a-8f55-9de401a8c4b9",
+  "name": "Volcanic Vision",
+  "tests": [
+    {
+      "name": "Volcanic Vision returns Slow Thought (MV 2) to hand, deals 2 to each creature seat 1 controls (Grizzly Bears dies, Hill Giant survives); your Savannah Lions is spared; Volcanic Vision is exiled",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Volcanic Vision"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Savannah Lions"
+            ],
+            "graveyard": [
+              "Slow Thought"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Volcanic Vision"
+        },
+        {
+          "targets": [
+            "Slow Thought"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Slow Thought"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 2
+        },
+        {
+          "damage": "Savannah Lions",
+          "is": 0
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Volcanic Vision"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Volcanic Vision targets only instant or sorcery cards in your own graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Volcanic Vision"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Lightning Bolt",
+              "Grizzly Bears",
+              "Forest"
+            ]
+          },
+          {
+            "graveyard": [
+              "Shock"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Volcanic Vision"
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Lightning Bolt"
+          ],
+          "notChoices": [
+            "Grizzly Bears",
+            "Forest",
+            "Shock"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Volcanic Vision with no instant or sorcery card in your graveyard: no legal target, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Volcanic Vision"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Volcanic Vision"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Volcanic Vision"
+          ]
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

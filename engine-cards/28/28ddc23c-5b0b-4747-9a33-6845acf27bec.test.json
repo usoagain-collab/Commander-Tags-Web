@@ -1,0 +1,192 @@
+{
+  "card": "28ddc23c-5b0b-4747-9a33-6845acf27bec",
+  "name": "Elvish Harbinger",
+  "tests": [
+    {
+      "name": "Elvish Harbinger enters: search for Elvish Mystic and put it on top of the library",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Elvish Harbinger"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island",
+              "Elvish Mystic",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Elvish Harbinger"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Elvish Mystic"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Elvish Mystic"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "top": [
+            "Elvish Mystic"
+          ]
+        },
+        {
+          "librarySize": 4
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Elvish Harbinger: declining the search leaves Hill Giant on top",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Elvish Harbinger"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island",
+              "Elvish Mystic",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Elvish Harbinger"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "top": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "librarySize": 4
+        }
+      ]
+    },
+    {
+      "name": "Elvish Harbinger: {T} adds one mana of any color (blue)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Elvish Harbinger"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Elvish Harbinger",
+          "ability": 0,
+          "color": "U"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1
+          }
+        },
+        {
+          "tapped": "Elvish Harbinger"
+        }
+      ]
+    },
+    {
+      "name": "Elvish Harbinger: summoning sick, its mana ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Elvish Harbinger",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Elvish Harbinger",
+            "ability": 0,
+            "color": "R"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 0
+          }
+        }
+      ]
+    }
+  ]
+}

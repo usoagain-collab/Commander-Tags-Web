@@ -4,6 +4,7 @@
 //   npm run compiler -- export [N]        top N cards by EDHREC rank (default 500) from card_faces into
 //                                         engine-cards/queue.json and printed.json (needs SUPABASE_DB_URL)
 //   npm run compiler -- export --from F   the same from a JSON file of rows (see EXPORT_SQL), no database
+//   npm run compiler -- next --manual --split K   the cards in manual.json again (after an engine round), with what each was missing
 //   npm run compiler -- next [N] [--split K]  the next N queued cards as a work packet (engine-cards/work/next.json),
 //                                         or as packets of K (work/batch-01.json ...)
 //   npm run compiler -- check --batch F   checks only the cards in a work packet, with every problem in full
@@ -13,6 +14,8 @@
 //                                         tests to manual-tests/
 //   npm run compiler -- spot [N] [--seed S] [--keep]  N random passing cards (--keep: same cards as the sheet) for the hands-on spot check
 //                                         (docs/compiler/spot-check.md)
+//   npm run compiler -- shared            abilities still written out in 3+ scripts (docs/compiler/shared.md)
+//   npm run compiler -- pieces            rewrites scripts to call shared pieces (lang/pieces.ts) where they match
 //   npm run compiler -- api [N]           writer and tester passes through the Anthropic API (ANTHROPIC_API_KEY);
 //                                         not for use until David approves the API bill (docs/engine-terms.md)
 import { createHash } from "node:crypto";
@@ -21,6 +24,10 @@ import { join } from "node:path";
 import { buildPool, oracleSource, type ManualRecord, type Printed, type QueueEntry } from "../../src/lib/engine/compiler/catalog.ts";
 import { checkCard, formatReport, report, type CardResult } from "../../src/lib/engine/compiler/check.ts";
 import type { CardTests } from "../../src/lib/engine/lang/scenario.ts";
+import { formatShared, sharedReport, type ScriptFile } from "../../src/lib/engine/compiler/shared.ts";
+import { BUILT_IN_TOKENS } from "../../src/lib/engine/lang/tokens.ts";
+import { matchPiece } from "../../src/lib/engine/lang/pieces.ts";
+import type { JsonObject } from "../../src/lib/engine/lang/script-types.ts";
 import { LANGUAGE_VERSION } from "../../src/lib/engine/lang/script-types.ts";
 import { ENGINE_VERSION } from "../../src/lib/engine/version.ts";
 import type { Layout } from "../../src/lib/engine/types.ts";
@@ -89,7 +96,10 @@ function next(args: string[]) {
   const { printed, queue, manual, scripts } = readAll();
   const byId = new Map(printed.map((p) => [p.oracleId, p]));
   const done = new Set([...scripts.keys(), ...manual.map((m) => m.oracleId)]);
-  const cards = queue.filter((q) => !done.has(q.oracleId)).slice(0, n).map((q) => ({ ...byId.get(q.oracleId)!, rank: q.rank, oracleHash: hash(oracleSource(byId.get(q.oracleId)!)) }));
+  // --manual (engine 0.33.0): the manual cards again, after an engine round, each with what it was missing
+  const again = args.includes("--manual") ? new Map(manual.map((m) => [m.oracleId, m])) : null;
+  const pick = again ? queue.filter((q) => again.has(q.oracleId) && !scripts.has(q.oracleId)) : queue.filter((q) => !done.has(q.oracleId)).slice(0, n);
+  const cards = pick.map((q) => ({ ...byId.get(q.oracleId)!, rank: q.rank, oracleHash: hash(oracleSource(byId.get(q.oracleId)!)), ...(again ? { wasManual: { missing: again.get(q.oracleId)!.missing, why: again.get(q.oracleId)!.why } } : {}) }));
   mkdirSync(join(ROOT, "work"), { recursive: true });
   // --split K: packets of K cards (batch-01.json, batch-02.json ...), one per writer and tester session
   const k = args.indexOf("--split");
@@ -307,6 +317,59 @@ function spot(args: string[]) {
   console.log(`docs/compiler/spot-check.md: ${picks.length} cards`);
 }
 
+// Shared pieces (David, Nov 30, 2026): run after each batch; finds go into the next engine round.
+function shared() {
+  const scripts: ScriptFile[] = [];
+  for (const dir of readdirSync(ROOT)) {
+    if (!/^[0-9a-f]{2}$/.test(dir)) continue;
+    for (const f of readdirSync(join(ROOT, dir))) {
+      if (!f.endsWith(".json") || f.endsWith(".test.json")) continue;
+      scripts.push(JSON.parse(readFileSync(join(ROOT, dir, f), "utf8")) as ScriptFile);
+    }
+  }
+  const finds = sharedReport(scripts, Object.keys(BUILT_IN_TOKENS));
+  writeFileSync(join(ROOT, "../docs/compiler/shared.md"), formatShared(finds) + "\n");
+  const n = (k: string) => finds.filter((f) => f.kind === k).length;
+  console.log(`docs/compiler/shared.md: ${scripts.length} scripts; built-in tokens by hand ${n("builtInToken")}, repeated tokens ${n("repeatedToken")}, repeated abilities ${n("repeatedAbility")}`);
+}
+
+// engine 0.33.0: rewrite scripts to call shared pieces (src/lib/engine/lang/pieces.ts) wherever an ability says
+// exactly what a piece says. The expanded script is unchanged, so tests and hashes stay the same.
+function pieces() {
+  const counts = new Map<string, number>();
+  let files = 0;
+  const rewrite = (list: unknown): boolean => {
+    if (!Array.isArray(list)) return false;
+    let changed = false;
+    list.forEach((a, i) => {
+      if (!a || typeof a !== "object" || (a as { kind?: unknown }).kind === "piece") return;
+      const ref = matchPiece(a as JsonObject);
+      if (!ref) return;
+      list[i] = ref;
+      counts.set(String(ref.piece), (counts.get(String(ref.piece)) ?? 0) + 1);
+      changed = true;
+    });
+    return changed;
+  };
+  for (const dir of readdirSync(ROOT)) {
+    if (!/^[0-9a-f]{2}$/.test(dir)) continue;
+    for (const f of readdirSync(join(ROOT, dir))) {
+      if (!f.endsWith(".json") || f.endsWith(".test.json")) continue;
+      const file = join(ROOT, dir, f);
+      const s = JSON.parse(readFileSync(file, "utf8")) as { faces: { abilities?: unknown[] }[]; tokens?: { abilities?: unknown[] }[] };
+      let changed = false;
+      for (const face of s.faces) changed = rewrite(face.abilities) || changed;
+      for (const t of s.tokens ?? []) changed = rewrite(t.abilities) || changed;
+      if (changed) {
+        writeJson(file, s);
+        files++;
+      }
+    }
+  }
+  console.log(`${files} scripts now call shared pieces:`);
+  for (const [k, v] of [...counts].sort((a, b) => b[1] - a[1])) console.log(`  ${v} ${k}`);
+}
+
 const [cmd, ...rest] = process.argv.slice(2);
 const commands: Record<string, (a: string[]) => unknown> = {
   export: exportCards,
@@ -314,10 +377,12 @@ const commands: Record<string, (a: string[]) => unknown> = {
   check,
   tidy,
   spot,
+  shared,
+  pieces,
   api: async (a) => (await import("./api-runner.mts")).runApi(a),
 };
 if (!commands[cmd]) {
-  console.log("Usage: npm run compiler -- export [N] | export --from <file> | next [N] | check [--push] | tidy | spot [N] | api [N]");
+  console.log("Usage: npm run compiler -- export [N] | export --from <file> | next [N] | check [--push] | tidy | spot [N] | shared | pieces | api [N]");
   process.exit(1);
 }
 await commands[cmd](rest);

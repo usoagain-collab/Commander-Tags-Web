@@ -1,0 +1,309 @@
+{
+  "card": "af698bd5-5f56-4d2a-9f02-8c3e781210cd",
+  "name": "Ifnir Deadlands",
+  "tests": [
+    {
+      "name": "Ifnir Deadlands: ability 0 adds {C} with no life paid",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ifnir Deadlands"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Ifnir Deadlands",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1,
+            "B": 0
+          }
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "chars": "Ifnir Deadlands",
+          "subtypes": [
+            "Desert"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ifnir Deadlands: ability 1 pays 1 life and adds {B}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ifnir Deadlands"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Ifnir Deadlands",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1,
+            "C": 0
+          }
+        },
+        {
+          "life": [
+            39,
+            40
+          ]
+        },
+        {
+          "tapped": "Ifnir Deadlands"
+        }
+      ]
+    },
+    {
+      "name": "Ifnir Deadlands: {2}{B}{B}, {T}, sacrifice itself (a Desert): two -1/-1 counters on the opponent's Hill Giant; your own Grizzly Bears isn't a target",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ifnir Deadlands",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ifnir Deadlands",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Ifnir Deadlands"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Hill Giant",
+          "kind": "-1/-1",
+          "is": 2
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 1,
+          "toughness": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Ifnir Deadlands"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ifnir Deadlands can sacrifice another Desert (Desert of the True) and kills the opponent's Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ifnir Deadlands",
+              "Desert of the True",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ifnir Deadlands",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Ifnir Deadlands",
+                "Desert of the True"
+              ],
+              "notChoices": [
+                "Swamp"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Desert of the True"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Desert of the True"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ifnir Deadlands"
+          ]
+        },
+        {
+          "tapped": "Ifnir Deadlands"
+        }
+      ]
+    },
+    {
+      "name": "Ifnir Deadlands' counter ability is sorcery speed: refused while Lightning Bolt is on the stack",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Ifnir Deadlands",
+              "Mountain",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "refused": {
+            "activate": "Ifnir Deadlands",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ifnir Deadlands"
+          ]
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "-1/-1",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

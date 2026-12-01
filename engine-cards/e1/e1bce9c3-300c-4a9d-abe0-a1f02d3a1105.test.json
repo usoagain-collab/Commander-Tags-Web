@@ -1,0 +1,300 @@
+{
+  "card": "e1bce9c3-300c-4a9d-abe0-a1f02d3a1105",
+  "name": "Underrealm Lich",
+  "tests": [
+    {
+      "name": "Underrealm Lich: each draw from Night's Whisper looks at three, one to hand, the other two to the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Night's Whisper"
+            ],
+            "battlefield": [
+              "Underrealm Lich",
+              "Swamp",
+              "Swamp"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Forest",
+              "Island",
+              "Plains",
+              "Swamp",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Night's Whisper"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            },
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Hill Giant",
+                "Forest"
+              ],
+              "notChoices": [
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Island",
+                "Plains",
+                "Swamp"
+              ],
+              "notChoices": [
+                "Mountain"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Plains"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Forest",
+            "Island",
+            "Swamp",
+            "Night's Whisper"
+          ],
+          "count": 5
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "top": [
+            "Mountain"
+          ]
+        },
+        {
+          "life": [
+            38,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Underrealm Lich with two cards left in the library: Mind Stone's draw looks at both, one to hand, one to the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Underrealm Lich",
+              "Mind Stone",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mind Stone",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Mind Stone"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 0
+        },
+        {
+          "lost": []
+        }
+      ]
+    },
+    {
+      "name": "Underrealm Lich: pay 4 life, it gains indestructible and taps; Murder doesn't destroy it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Underrealm Lich"
+            ]
+          },
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Underrealm Lich",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "life": [
+                36,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Murder",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Underrealm Lich"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Underrealm Lich"
+          ]
+        },
+        {
+          "keywords": "Underrealm Lich",
+          "has": [
+            "indestructible"
+          ]
+        },
+        {
+          "tapped": "Underrealm Lich"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Murder"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Underrealm Lich: the indestructible ends at end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Underrealm Lich"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Underrealm Lich",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Underrealm Lich",
+          "lacks": [
+            "indestructible"
+          ]
+        },
+        {
+          "life": [
+            36,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

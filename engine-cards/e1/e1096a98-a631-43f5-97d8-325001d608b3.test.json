@@ -1,0 +1,205 @@
+{
+  "card": "e1096a98-a631-43f5-97d8-325001d608b3",
+  "name": "Quicksilver Amulet",
+  "tests": [
+    {
+      "name": "Quicksilver Amulet {4},{T}: put Big Colossus from hand onto the battlefield (the Plains isn't offered)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Big Colossus",
+              "Plains"
+            ],
+            "battlefield": [
+              "Quicksilver Amulet",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Quicksilver Amulet",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Big Colossus"
+              ],
+              "notChoices": [
+                "Plains"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Big Colossus"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "tapped": "Quicksilver Amulet"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Quicksilver Amulet: you may put nothing; Big Colossus stays in hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Big Colossus"
+            ],
+            "battlefield": [
+              "Quicksilver Amulet",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Quicksilver Amulet",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": []
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "tapped": "Quicksilver Amulet"
+        }
+      ]
+    },
+    {
+      "name": "Quicksilver Amulet's {T} ability is refused while it is tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Big Colossus"
+            ],
+            "battlefield": [
+              {
+                "card": "Quicksilver Amulet",
+                "tapped": true
+              },
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Quicksilver Amulet",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Big Colossus"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Quicksilver Amulet with three Islands: {4} can't be paid, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Big Colossus"
+            ],
+            "battlefield": [
+              "Quicksilver Amulet",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Quicksilver Amulet",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Quicksilver Amulet",
+          "is": false
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Big Colossus"
+          ]
+        }
+      ]
+    }
+  ]
+}

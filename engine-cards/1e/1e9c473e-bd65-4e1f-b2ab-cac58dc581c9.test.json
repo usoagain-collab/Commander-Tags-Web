@@ -1,0 +1,176 @@
+{
+  "card": "1e9c473e-bd65-4e1f-b2ab-cac58dc581c9",
+  "name": "Open the Vaults",
+  "tests": [
+    {
+      "name": "Open the Vaults returns every artifact and enchantment card from all graveyards to its owner's battlefield",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Open the Vaults"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "graveyard": [
+              "Trinket",
+              "Charm Bauble",
+              "Grizzly Bears",
+              "Slow Thought"
+            ]
+          },
+          {
+            "graveyard": [
+              "Ruby Golem",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Open the Vaults"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket",
+            "Charm Bauble"
+          ],
+          "count": 8
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Ruby Golem"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Slow Thought",
+            "Open the Vaults"
+          ],
+          "count": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Open the Vaults: Rancor with no creature to enchant stays in the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Open the Vaults"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "graveyard": [
+              "Rancor",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Open the Vaults"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ],
+          "lacks": [
+            "Rancor"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Rancor",
+            "Open the Vaults"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Open the Vaults with five Plains: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Open the Vaults"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "graveyard": [
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Open the Vaults"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    }
+  ]
+}

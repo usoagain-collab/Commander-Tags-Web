@@ -1,0 +1,201 @@
+{
+  "card": "b6f61b77-d571-4508-a5e8-435b4e097f3a",
+  "name": "Spectacular Showdown",
+  "tests": [
+    {
+      "name": "Spectacular Showdown on seat 1's Grizzly Bears: a double strike counter, and goaded it must attack you on seat 1's turn for 4",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Spectacular Showdown"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Spectacular Showdown"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Grizzly Bears",
+              "kind": "double strike",
+              "is": 1
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "double strike"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {}
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            36,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Spectacular Showdown overloaded: each creature (yours and seat 1's) gets a double strike counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Spectacular Showdown"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Spectacular Showdown",
+          "via": "overload"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Savannah Lions",
+          "kind": "double strike",
+          "is": 1
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "double strike",
+          "is": 1
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "double strike",
+          "is": 1
+        },
+        {
+          "keywords": "Hill Giant",
+          "has": [
+            "double strike"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Spectacular Showdown overload {4}{R}{R}{R} can't be paid with six Mountains: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Spectacular Showdown"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Spectacular Showdown",
+          "via": "overload"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Spectacular Showdown"
+          ]
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "double strike",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,226 @@
+{
+  "card": "c28211c6-a5ee-40c3-bb6a-da3e7e73fd95",
+  "name": "Unholy Grotto",
+  "tests": [
+    {
+      "name": "Unholy Grotto: {T}: add {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Unholy Grotto"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Unholy Grotto"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Unholy Grotto",
+          "is": true
+        }
+      ]
+    },
+    {
+      "name": "Unholy Grotto: {B}, {T}: Zombie Thrall from your graveyard to the top of your library (Grizzly Bears isn't a Zombie)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Unholy Grotto",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Zombie Thrall",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "graveyard": [
+              "Zombie Thrall"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Unholy Grotto",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Zombie Thrall@0"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ],
+              "count": 1
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Zombie Thrall"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "top": [
+            "Zombie Thrall",
+            "Island"
+          ]
+        },
+        {
+          "librarySize": 11
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "lacks": [
+            "Zombie Thrall"
+          ]
+        },
+        {
+          "tapped": "Unholy Grotto",
+          "is": true
+        },
+        {
+          "tapped": "Swamp",
+          "is": true
+        }
+      ]
+    },
+    {
+      "name": "Unholy Grotto: no Zombie card in your graveyard, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Unholy Grotto",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Unholy Grotto",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Unholy Grotto",
+          "is": false
+        },
+        {
+          "tapped": "Swamp",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Unholy Grotto: an Island can't pay {B}, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Unholy Grotto",
+              "Island"
+            ],
+            "graveyard": [
+              "Zombie Thrall"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Unholy Grotto",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Zombie Thrall"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Zombie Thrall"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Unholy Grotto tapped: refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Unholy Grotto",
+                "tapped": true
+              },
+              "Swamp"
+            ],
+            "graveyard": [
+              "Zombie Thrall"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Unholy Grotto",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Zombie Thrall"
+          ]
+        }
+      ]
+    }
+  ]
+}

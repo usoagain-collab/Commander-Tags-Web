@@ -52,6 +52,7 @@ const WATCHED = new Set<GameEvent["type"]>([
   "counters",
   "levelUp",
   "targeted",
+  "targetedPlayer",
   "searched",
   "sacrificed",
   "cycled",
@@ -65,10 +66,15 @@ const WATCHED = new Set<GameEvent["type"]>([
   "countered", // engine 0.24.0: countersSpell (701.6a)
   "crime", // engine 0.25.0: commitsCrime (700.13)
   "becameMonarch", // engine 0.25.0: becomesMonarch (726)
+  "exploited", // engine 0.33.0: exploits (702.110b)
+  "unlocked", // engine 0.31.0: unlocksDoor (709.5h)
+  "keywordAction", // engine 0.34.0: scries, surveils, mills, proliferates, flipsCoin
+  "dieRolled", // engine 0.34.0: rollsDie (706)
 ]);
 
 /** 603.10a: events that took something off the battlefield, whose triggers look back in time. */
-const leavesField = (e: GameEvent): boolean => (e.type === "zoneChange" && e.from === "battlefield") || e.type === "sacrificed";
+// engine 0.33.0: "exploits" looks back too, so a creature that exploited itself still triggers (702.110b)
+const leavesField = (e: GameEvent): boolean => (e.type === "zoneChange" && e.from === "battlefield") || e.type === "sacrificed" || e.type === "exploited";
 
 /** What one event showed a trigger: the values its `as:` can bind, and objects that moved (old id -> new id). */
 type Seen = { bind: Record<string, Val>; moved: Record<number, number>; key: string; ev?: GameEvent };
@@ -90,6 +96,8 @@ export function flushTriggers(sIn: GameState, ev: GameEvent[]): GameState {
 
   // 603.10a: the permanents that left in these events, put back as they were, for looking back in time.
   const left = fresh.filter((e): e is Extract<GameEvent, { type: "zoneChange" }> => e.type === "zoneChange" && e.from === "battlefield").map((e) => e.oldId);
+  // engine 0.33.0 (702.110b): an exploiter that sacrificed itself looks back as it last was
+  for (const e of fresh) if (e.type === "exploited" && !maybeObj(s0, e.source)) left.push(e.source);
   const look = left.length ? lookBack(s0, left) : s0;
 
   const found: Omit<PendingTrigger, "id">[] = [];
@@ -129,9 +137,10 @@ export function flushTriggers(sIn: GameState, ev: GameEvent[]): GameState {
   // Delayed triggered abilities (603.7): each triggers once, the first time its event happens (603.7c).
   // Engine 0.15.0: one made with `thisTurn` ("whenever a creature dies this turn") triggers each time until the
   // turn ends, and is then gone.
-  let delayed = s0.delayedTriggers.filter((d) => d.thisTurn === undefined || d.thisTurn === s0.turn.number);
+  const gone = (d: DelayedTrigger) => !!d.forever && maybeObj(s0, d.source)?.zone !== "exile"; // engine 0.34.0: paradigm
+  let delayed = s0.delayedTriggers.filter((d) => (d.thisTurn === undefined || d.thisTurn === s0.turn.number) && !gone(d));
   for (const d of s0.delayedTriggers) {
-    if (d.thisTurn !== undefined && d.thisTurn !== s0.turn.number) continue;
+    if ((d.thisTurn !== undefined && d.thisTurn !== s0.turn.number) || gone(d)) continue;
     const ctx: EvalCtx = { controller: d.controller, self: d.source, vars: d.vars, x: 0, castWith: [], moved: d.moved };
     const hits: Seen[] = [];
     for (const e of fresh) {
@@ -140,7 +149,8 @@ export function flushTriggers(sIn: GameState, ev: GameEvent[]): GameState {
     }
     const all = group(d.when, hits);
     if (!all.length) continue;
-    if (d.thisTurn !== undefined) {
+    // engine 0.33.0: `once` with thisTurn ("when you next cast an instant or sorcery spell this turn"): the first time only
+    if ((d.thisTurn !== undefined && !d.once) || d.forever) {
       for (const hit of all) found.push(fromDelayed(s0, d, hit));
       continue;
     }
@@ -428,20 +438,29 @@ function matchEvent(now: GameState, sx: GameState, ctx: EvalCtx, when: JsonObjec
       if (!playerIs(ctx, active, w.player ?? w.turnOf)) return null;
       // engine 0.25.0: "at the beginning of that turn's end step": only in the extra turn bound by extraTurn's `as`
       if (w.extraTurn !== undefined && now.turn.extraTag !== numberOf(now, ctx, w.extraTurn)) return null;
-      return seen({ player: [{ p: active }] }, `s${now.turn.number}${e.step}`);
+      // engine 0.34.0 (505.1): nth: 2 is "your second main phase" (or the second combat), not every one after it
+      if (typeof w.nth === "number" && ((e.step === "beginCombat" ? now.turn.combats : now.turn.mains) ?? 0) !== w.nth) return null;
+      return seen({ player: [{ p: active }] }, `s${now.turn.number}${e.step}${now.turn.mains ?? 0}`);
     }
     case "playerAttacks": {
       // 508.3d (engine 0.18.0): "whenever [a player] attacks" (no defender: once per declaration) or "attacks [a
       // player]" (defender: once for each player attacked directly by one or more creatures)
       if (e.type !== "attacksDeclared" || (w.defender === undefined) !== (e.defender === null)) return null;
       if (!playerIs(ctx, e.seat, w.player)) return null;
-      if (e.defender !== null && !playerIs(ctx, e.defender, w.defender)) return null;
+      // engine 0.30.0 (303.4): defender "enchanted": the player this Aura is attached to ("whenever enchanted player is attacked")
+      if (e.defender !== null && (w.defender === "enchanted" ? (maybeObj(now, ctx.self) ?? maybeObj(sx, ctx.self))?.attachedPlayer !== e.defender : !playerIs(ctx, e.defender, w.defender))) return null;
       return seen({ player: [{ p: e.seat }], ...(e.defender !== null ? { defender: [{ p: e.defender }] } : {}), object: e.objects.map((o) => ({ o })) }, `pa${e.seat}:${e.defender ?? "all"}`);
     }
     case "commitsCrime": {
       // 700.13 (engine 0.25.0): "whenever [a player] commits a crime"
       if (e.type !== "crime" || !playerIs(ctx, e.seat, w.player)) return null;
       return seen({ player: [{ p: e.seat }], spell: [{ o: e.object }] }, `cr${e.object}`);
+    }
+    case "exploits": {
+      // 702.110b (engine 0.33.0): "when this creature exploits a creature": its exploit ability's controller sacrificed
+      // a creature as it resolved; `as: { object }` is the sacrificed creature (as it last existed)
+      if (e.type !== "exploited" || !objectIs(now, ctx, e.source, w.object ?? "self")) return null;
+      return seen({ object: [{ o: e.object }], player: [{ p: e.seat }] }, `ex${e.object}`);
     }
     case "becomesMonarch": {
       // 726 (engine 0.25.0): "whenever [a player] becomes the monarch"
@@ -527,6 +546,12 @@ function matchEvent(now: GameState, sx: GameState, ctx: EvalCtx, when: JsonObjec
       if (hit === undefined) return null;
       return seen({ object: [{ o: e.object }], amount: hit }, `ch${e.object}:${hit}`);
     }
+    case "unlocksDoor": {
+      // 709.5h (engine 0.31.0): "When you unlock this door": `door` is the half (0 or 1) the ability is printed on
+      if (e.type !== "unlocked" || !objectIs(now, ctx, e.object, w.object ?? "self")) return null;
+      if (w.door !== undefined && w.door !== e.door) return null;
+      return seen({ object: [{ o: e.object }], player: [{ p: e.seat }] }, `ul${e.object}:${e.door}`);
+    }
     case "levelUp": {
       // 717.2a: "When this Class becomes level N"
       if (e.type !== "levelUp" || !objectIs(now, ctx, e.object, w.object ?? "self")) return null;
@@ -540,12 +565,40 @@ function matchEvent(now: GameState, sx: GameState, ctx: EvalCtx, when: JsonObjec
       return seen({ object: [{ o: e.object }] }, `t${e.object}`);
     }
     case "becomesTarget": {
+      // engine 0.34.0: player: a targeted player ("whenever you become the target"); with object too, either one counts
+      if (e.type === "targetedPlayer") {
+        if (w.player === undefined || !playerIs(ctx, e.player, w.player)) return null;
+        if (!playerIs(ctx, e.seat, w.by)) return null;
+        if (w.targetedBy !== undefined && !objectIs(now, ctx, e.object, w.targetedBy)) return null;
+        return seen({ spell: [{ o: e.object }], player: [{ p: e.player }], targeter: [{ p: e.seat }] }, `tgp${e.object}:${e.player}`);
+      }
       if (e.type !== "targeted") return null;
+      if (w.player !== undefined && w.object === undefined) return null;
       if (!playerIs(ctx, e.seat, w.by)) return null;
       if (!objectIs(now, ctx, e.target, w.object)) return null;
       // engine 0.17.0: targetedBy: what did the targeting ("becomes the target of a spell": { kind: "spell" })
       if (w.targetedBy !== undefined && !objectIs(now, ctx, e.object, w.targetedBy)) return null;
       return seen({ spell: [{ o: e.object }], object: [{ o: e.target }], player: [{ p: e.seat }] }, `tg${e.object}:${e.target}`);
+    }
+    case "scries":
+    case "surveils":
+    case "mills":
+    case "proliferates":
+    case "flipsCoin": {
+      // engine 0.34.0: "whenever you scry / surveil", "whenever one or more [creature] cards are milled" (cards: a
+      // selector the milled cards must fit, as they are in the graveyard), "whenever you proliferate", "whenever you
+      // win a coin flip" (won)
+      const action = { scries: "scry", surveils: "surveil", mills: "mill", proliferates: "proliferate", flipsCoin: "flipCoin" }[w.event as string];
+      if (e.type !== "keywordAction" || e.action !== action || !playerIs(ctx, e.seat, w.player)) return null;
+      if (w.won !== undefined && e.won !== w.won) return null;
+      const objs = (e.objects ?? []).filter((id) => w.cards === undefined || objectIs(now, ctx, id, w.cards));
+      if (w.event === "mills" && !objs.length) return null;
+      return seen({ player: [{ p: e.seat }], object: objs.map((o) => ({ o })), amount: w.event === "mills" ? objs.length : e.amount, count: objs.length }, `ka${action}${e.seat}:${(e.objects ?? []).join(",")}:${e.amount}`);
+    }
+    case "rollsDie": {
+      // engine 0.34.0 (706): "whenever you roll a die"; as: { amount } binds the result
+      if (e.type !== "dieRolled" || !playerIs(ctx, e.seat, w.player)) return null;
+      return seen({ player: [{ p: e.seat }], amount: e.result }, `die${e.seat}:${e.result}:${e.sides}`);
     }
     case "searched": {
       // "Whenever an opponent searches their library" (701.23): `player` is who searched
@@ -645,6 +698,19 @@ export function isManaTrigger(t: Pick<TriggerDef, "when" | "effect"> & { targets
 function group(when: JsonObject, hits: Seen[]): Seen[] {
   if (!hits.length) return [];
   const as = (when.as ?? {}) as Record<string, string>;
+  // engine 0.33.0 (120.2, 510.2): "whenever [it] is dealt damage" (a damage pattern with no source) triggers once for
+  // each recipient of damage dealt at the same time, however many sources dealt it; amount is the total, source all
+  if (!("count" in as) && when.event === "damage" && when.source === undefined) {
+    const byTo = new Map<string, Seen[]>();
+    for (const h of hits) {
+      const r = (h.bind.target as Ref[])[0];
+      const k = "p" in r ? `p${r.p}` : `o${r.o}`;
+      byTo.set(k, [...(byTo.get(k) ?? []), h]);
+    }
+    return [...byTo.values()].map((hs) =>
+      hs.length === 1 ? hs[0] : { ...hs[0], key: `dmgTo${hs[0].key}`, bind: { ...hs[0].bind, amount: hs.reduce((n, h) => n + (h.bind.amount as number), 0), source: hs.flatMap((h) => h.bind.source as Ref[]) } },
+    );
+  }
   if (!("count" in as)) return hits;
   // engine 0.17.0 (603.2c): "one or more ... deal combat damage to a player" triggers once for each player dealt
   // damage (`perPlayer: true`); each batch binds that player as `target` and the sources together as `source`
@@ -674,7 +740,10 @@ function nthAmong(s: GameState, seat: Seat, object: ObjectId, f: { types?: strin
 function batch(hits: Seen[], key: string): Seen {
   const objects = hits.flatMap((h) => (Array.isArray(h.bind.object) ? (h.bind.object as Ref[]) : []));
   const moved = Object.assign({}, ...hits.map((h) => h.moved)) as Record<number, number>;
-  return { bind: { ...hits[0].bind, object: objects, count: hits.length }, moved, key, ev: hits[0].ev };
+  // engine 0.34.0: a batch's amount is the total of its events (damage dealt by every creature in the batch, counters put)
+  const amounts = hits.map((h) => h.bind.amount).filter((n): n is number => typeof n === "number");
+  const amount: Record<string, Val> = amounts.length === hits.length && amounts.length ? { amount: amounts.reduce((n, x) => n + x, 0) } : {};
+  return { bind: { ...hits[0].bind, object: objects, count: hits.length, ...amount }, moved, key, ev: hits[0].ev };
 }
 
 /** The values a pattern's `as:` asks for, under the names it gives them. */

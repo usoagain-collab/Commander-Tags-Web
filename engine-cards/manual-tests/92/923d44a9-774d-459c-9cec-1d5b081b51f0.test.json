@@ -1,0 +1,215 @@
+{
+  "card": "923d44a9-774d-459c-9cec-1d5b081b51f0",
+  "name": "Biomancer's Familiar",
+  "tests": [
+    {
+      "name": "Biomancer's Familiar: Evolution Witness's {1}{G} adapt costs {G}; one Forest pays it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Biomancer's Familiar",
+              "Evolution Witness",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Evolution Witness",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Evolution Witness",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Evolution Witness",
+          "power": 4,
+          "toughness": 3
+        },
+        {
+          "tapped": "Forest"
+        }
+      ]
+    },
+    {
+      "name": "Biomancer's Familiar can't reduce Poison Dart Frog's {2} below one mana: one Island pays it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Biomancer's Familiar",
+              {
+                "card": "Poison Dart Frog",
+                "tapped": true
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Poison Dart Frog",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Poison Dart Frog",
+          "has": [
+            "deathtouch"
+          ]
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Biomancer's Familiar: Poison Dart Frog's {2} ability with no mana at all is rolled back (not free)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Biomancer's Familiar",
+              {
+                "card": "Poison Dart Frog",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Poison Dart Frog",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "stack": 0
+        },
+        {
+          "keywords": "Poison Dart Frog",
+          "lacks": [
+            "deathtouch"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Biomancer's Familiar {T}: Evolution Witness with 2 counters adapts as though it had none and gets 2 more",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Biomancer's Familiar",
+              {
+                "card": "Evolution Witness",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Biomancer's Familiar",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Evolution Witness"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Biomancer's Familiar"
+            }
+          ]
+        },
+        {
+          "activate": "Evolution Witness",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Evolution Witness",
+          "kind": "+1/+1",
+          "is": 4
+        },
+        {
+          "chars": "Evolution Witness",
+          "power": 6,
+          "toughness": 5
+        }
+      ]
+    },
+    {
+      "name": "Biomancer's Familiar doesn't help the opponent: their Evolution Witness still costs {1}{G}, one Forest can't pay (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Biomancer's Familiar"
+            ]
+          },
+          {
+            "battlefield": [
+              "Evolution Witness",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "activate": "Evolution Witness",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "counters": "Evolution Witness",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,209 @@
+{
+  "card": "9b1f552a-bddc-4fcb-ac67-b4a65b2f48ba",
+  "name": "Eldrazi Displacer",
+  "tests": [
+    {
+      "name": "Eldrazi Displacer {2}{C}: blinks seat 1's Hill Giant; it returns tapped under seat 1's control (Displacer itself isn't a choice)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Eldrazi Displacer",
+              "Reliquary Tower",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Eldrazi Displacer",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Eldrazi Displacer"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Hill Giant"
+        },
+        {
+          "chars": "Hill Giant",
+          "controller": 1
+        },
+        {
+          "zone": "exile",
+          "lacks": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Reliquary Tower"
+        }
+      ]
+    },
+    {
+      "name": "Eldrazi Displacer blinks your Grizzly Bears: it comes back tapped as a new object without its +1/+1 counters",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Eldrazi Displacer",
+              "Reliquary Tower",
+              "Plains",
+              "Plains",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 2
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Eldrazi Displacer",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "controller": 0
+        }
+      ]
+    },
+    {
+      "name": "Eldrazi Displacer's {C} can't be paid with three Plains: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Eldrazi Displacer",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Eldrazi Displacer",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "stack": 0
+        },
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Eldrazi Displacer has devoid: it is colorless",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Eldrazi Displacer"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Eldrazi Displacer",
+          "colors": [],
+          "power": 3,
+          "toughness": 3,
+          "subtypes": [
+            "Eldrazi"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+{
+  "card": "0673f4e0-66ff-458c-b4ba-eb067e560cce",
+  "name": "Regisaur Alpha",
+  "tests": [
+    {
+      "name": "Regisaur Alpha enters: creates a 3/3 green Dinosaur token with trample, which has haste from Regisaur",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Regisaur Alpha"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Regisaur Alpha"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Regisaur Alpha",
+            "Dinosaur"
+          ],
+          "count": 7
+        },
+        {
+          "chars": "Dinosaur",
+          "power": 3,
+          "toughness": 3,
+          "colors": [
+            "G"
+          ]
+        },
+        {
+          "keywords": "Dinosaur",
+          "has": [
+            "trample",
+            "haste"
+          ]
+        },
+        {
+          "chars": "Regisaur Alpha",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "keywords": "Regisaur Alpha",
+          "lacks": [
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Regisaur Alpha's Dinosaur token attacks the turn it is made; Regisaur itself (no haste for itself) can't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Regisaur Alpha"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Regisaur Alpha"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {
+              "Regisaur Alpha": "player:1"
+            }
+          }
+        },
+        {
+          "attack": {
+            "Dinosaur": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Regisaur Alpha: a summoning-sick non-Dinosaur (Grizzly Bears) doesn't get haste",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Regisaur Alpha",
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "haste"
+          ]
+        },
+        {
+          "keywords": "Regisaur Alpha",
+          "lacks": [
+            "haste"
+          ]
+        }
+      ]
+    }
+  ]
+}

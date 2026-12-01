@@ -1,0 +1,289 @@
+{
+  "card": "ab655810-f67e-4576-9174-35b16f5e3235",
+  "name": "Saheeli, Sublime Artificer",
+  "tests": [
+    {
+      "name": "Saheeli: casting Trinket (noncreature) makes a 1/1 colorless Servo artifact creature token",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              {
+                "card": "Saheeli, Sublime Artificer",
+                "counters": {
+                  "loyalty": 5
+                }
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Servo",
+            "Trinket"
+          ]
+        },
+        {
+          "chars": "Servo",
+          "power": 1,
+          "toughness": 1,
+          "colors": [],
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "subtypes": [
+            "Servo"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Saheeli: a creature spell (Grizzly Bears) makes no Servo; nor does an opponent's noncreature spell",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              {
+                "card": "Saheeli, Sublime Artificer",
+                "counters": {
+                  "loyalty": 5
+                }
+              },
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Quick Thought",
+          "seat": 1
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "lacks": [
+            "Servo"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Saheeli \u22122: Trinket becomes a copy of Hill Giant that is still an artifact, until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Saheeli, Sublime Artificer",
+                "counters": {
+                  "loyalty": 5
+                }
+              },
+              "Trinket",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ruby Golem"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Saheeli, Sublime Artificer",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Ruby Golem"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Ruby Golem"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Trinket",
+              "name": "Hill Giant",
+              "power": 3,
+              "toughness": 3,
+              "types": [
+                "Artifact",
+                "Creature"
+              ],
+              "subtypes": [
+                "Giant"
+              ]
+            },
+            {
+              "counters": "Saheeli, Sublime Artificer",
+              "kind": "loyalty",
+              "is": 3
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Trinket",
+          "name": "Trinket",
+          "types": [
+            "Artifact"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Saheeli \u22122 with no artifact you control can't be activated (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Saheeli, Sublime Artificer",
+                "counters": {
+                  "loyalty": 5
+                }
+              },
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Saheeli, Sublime Artificer",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "counters": "Saheeli, Sublime Artificer",
+          "kind": "loyalty",
+          "is": 5
+        }
+      ]
+    }
+  ]
+}

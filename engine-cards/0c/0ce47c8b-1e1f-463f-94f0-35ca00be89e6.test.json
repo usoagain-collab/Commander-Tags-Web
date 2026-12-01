@@ -1,0 +1,251 @@
+{
+  "card": "0ce47c8b-1e1f-463f-94f0-35ca00be89e6",
+  "name": "Inferno Titan",
+  "tests": [
+    {
+      "name": "Inferno Titan enters: 3 damage divided, 2 to seat 1's Grizzly Bears and 1 to seat 1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Inferno Titan"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Inferno Titan"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears@1",
+            "player:1"
+          ]
+        },
+        {
+          "divide": [
+            2,
+            1
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "chars": "Inferno Titan",
+          "power": 6,
+          "toughness": 6
+        }
+      ]
+    },
+    {
+      "name": "Inferno Titan enters with one target: all 3 damage to seat 1's Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Inferno Titan"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Inferno Titan"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Hill Giant@1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Inferno Titan attacks: 1 damage each to Savannah Lions, Grizzly Bears and seat 1, then 6 combat damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Inferno Titan"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Inferno Titan": "player:1"
+          }
+        },
+        {
+          "targets": [
+            "Savannah Lions@1",
+            "Grizzly Bears@1",
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "damage": "Grizzly Bears",
+          "is": 1
+        },
+        {
+          "life": [
+            40,
+            33
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Inferno Titan: {R}: +1/+0 until end of turn, twice makes it 8/6, back to 6/6 next turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Inferno Titan",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Inferno Titan",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Inferno Titan",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Inferno Titan",
+              "power": 8,
+              "toughness": 6
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Inferno Titan",
+          "power": 6,
+          "toughness": 6
+        }
+      ]
+    }
+  ]
+}

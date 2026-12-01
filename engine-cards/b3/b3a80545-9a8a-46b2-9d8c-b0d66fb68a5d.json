@@ -1,0 +1,49 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "b3a80545-9a8a-46b2-9d8c-b0d66fb68a5d",
+  "name": "Sword of Wealth and Power",
+  "oracleHash": "0bd323bd968ea746",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "static",
+          "effects": [
+            { "continuous": { "layer": "7c", "affects": { "attachedTo": "self" }, "do": { "modifyPT": [2, 2] } } },
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": { "attachedTo": "self" },
+                "do": {
+                  "gainAbility": [
+                    { "keyword": "protection", "from": { "type": "instant" } },
+                    { "keyword": "protection", "from": { "type": "sorcery" } }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": { "event": "damage", "combat": true, "source": { "is": { "attachedTo": "self" } }, "to": { "kind": "player" } },
+          "effect": [
+            { "createToken": "Treasure" },
+            {
+              "delayed": {
+                "when": { "event": "cast", "by": "you", "object": { "type": ["instant", "sorcery"] }, "as": { "spell": "sp" } },
+                "thisTurn": true,
+                "once": true,
+                "effect": [
+                  { "copy": { "object": "$sp", "as": "c" } },
+                  { "chooseNewTargets": { "object": "$c" } }
+                ]
+              }
+            }
+          ]
+        },
+        { "kind": "keyword", "keyword": "equip", "cost": "{2}" }
+      ]
+    }
+  ]
+}

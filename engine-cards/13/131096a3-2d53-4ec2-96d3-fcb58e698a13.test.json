@@ -1,0 +1,228 @@
+{
+  "card": "131096a3-2d53-4ec2-96d3-fcb58e698a13",
+  "name": "Vraska, Golgari Queen",
+  "tests": [
+    {
+      "name": "Vraska +2: sacrifice Trinket, gain 1 and draw a card; loyalty 6",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vraska, Golgari Queen",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Vraska, Golgari Queen",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "life": [
+            41,
+            40
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "counters": "Vraska, Golgari Queen",
+          "kind": "loyalty",
+          "is": 6
+        }
+      ]
+    },
+    {
+      "name": "Vraska +2: declining to sacrifice gives no life and no card; loyalty 6",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vraska, Golgari Queen",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Vraska, Golgari Queen",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "counters": "Vraska, Golgari Queen",
+          "kind": "loyalty",
+          "is": 6
+        }
+      ]
+    },
+    {
+      "name": "Vraska −3: destroys Grizzly Bears (mana value 2); Hill Giant (4) and lands can't be targeted; loyalty 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vraska, Golgari Queen"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Trinket",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Vraska, Golgari Queen",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Trinket"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant",
+            "Trinket",
+            "Forest"
+          ]
+        },
+        {
+          "counters": "Vraska, Golgari Queen",
+          "kind": "loyalty",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Vraska −9: the emblem makes seat 1 lose when Grizzly Bears deals combat damage to it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Vraska, Golgari Queen",
+                "counters": {
+                  "loyalty": 9
+                }
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Vraska, Golgari Queen",
+          "ability": 2
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "lost": [
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}

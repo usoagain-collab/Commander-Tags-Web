@@ -1,0 +1,181 @@
+{
+  "card": "852c6520-d148-4923-a312-05a9af821f24",
+  "name": "Eroded Canyon",
+  "tests": [
+    {
+      "name": "Eroded Canyon enters tapped and deals 1 damage to target opponent (not you)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Eroded Canyon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Eroded Canyon"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Eroded Canyon"
+            },
+            {
+              "choices": [
+                "player:1"
+              ],
+              "notChoices": [
+                "player:0"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Eroded Canyon"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Eroded Canyon after entering tapped: next turn taps for {U}, the turn after for {R}, never {B}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Eroded Canyon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Eroded Canyon"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "refused": {
+            "mana": "Eroded Canyon",
+            "color": "B"
+          }
+        },
+        {
+          "mana": "Eroded Canyon",
+          "color": "U"
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "U": 1
+              }
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Eroded Canyon",
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "tapped": "Eroded Canyon"
+        }
+      ]
+    },
+    {
+      "name": "Eroded Canyon: three players, the damage goes to the chosen opponent only",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Eroded Canyon"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Eroded Canyon"
+        },
+        {
+          "targets": [
+            "player:2"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40,
+            39
+          ]
+        }
+      ]
+    }
+  ]
+}

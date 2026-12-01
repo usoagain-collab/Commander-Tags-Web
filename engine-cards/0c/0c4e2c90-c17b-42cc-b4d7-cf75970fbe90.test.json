@@ -1,0 +1,201 @@
+{
+  "card": "0c4e2c90-c17b-42cc-b4d7-cf75970fbe90",
+  "name": "Staff of the Storyteller",
+  "tests": [
+    {
+      "name": "Staff of the Storyteller enters: a 1/1 white Spirit with flying, and creating it puts a story counter on the Staff",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Staff of the Storyteller"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Staff of the Storyteller"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Spirit",
+              "power": 1,
+              "toughness": 1,
+              "types": [
+                "Creature"
+              ],
+              "colors": [
+                "W"
+              ]
+            },
+            {
+              "keywords": "Spirit",
+              "has": [
+                "flying"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Staff of the Storyteller",
+          "kind": "story",
+          "is": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Staff of the Storyteller: {W}, {T}, remove a story counter: draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Staff of the Storyteller",
+                "counters": {
+                  "story": 2
+                }
+              },
+              "Plains"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Staff of the Storyteller",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Staff of the Storyteller",
+          "kind": "story",
+          "is": 1
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Staff of the Storyteller"
+        },
+        {
+          "tapped": "Plains"
+        }
+      ]
+    },
+    {
+      "name": "Staff of the Storyteller: the draw ability of a tapped Staff is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Staff of the Storyteller",
+                "counters": {
+                  "story": 1
+                },
+                "tapped": true
+              },
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Staff of the Storyteller",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Staff of the Storyteller",
+          "kind": "story",
+          "is": 1
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Staff of the Storyteller: with no story counter the draw ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Staff of the Storyteller",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Staff of the Storyteller",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "tapped": "Staff of the Storyteller",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

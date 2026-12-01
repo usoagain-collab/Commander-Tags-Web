@@ -1,0 +1,79 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "9e769a65-7aa5-484d-9493-badb485b5964",
+  "name": "Plargg and Nassari",
+  "oracleHash": "7cd40162222844a8",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "upkeep",
+            "turnOf": "you"
+          },
+          "effect": [
+            {
+              "forEach": {
+                "player": "each",
+                "as": "p",
+                "collect": {
+                  "hit": "nonlands",
+                  "rr": "others"
+                },
+                "do": [
+                  {
+                    "revealUntil": {
+                      "select": {
+                        "kind": "card",
+                        "not": {
+                          "type": "land"
+                        }
+                      },
+                      "player": "$p",
+                      "exile": true,
+                      "as": "hit",
+                      "rest": "rr"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "choose": {
+                "opponent": true,
+                "as": "o"
+              }
+            },
+            {
+              "choose": {
+                "from": "$nonlands",
+                "count": 1,
+                "player": "$o",
+                "as": "picked"
+              }
+            },
+            {
+              "castSpell": {
+                "objects": {
+                  "minus": [
+                    {
+                      "union": [
+                        "$nonlands",
+                        "$others"
+                      ]
+                    },
+                    "$picked"
+                  ]
+                },
+                "free": true,
+                "count": 2
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

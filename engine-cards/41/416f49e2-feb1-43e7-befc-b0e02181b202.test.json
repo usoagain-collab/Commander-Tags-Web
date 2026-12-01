@@ -1,0 +1,258 @@
+{
+  "card": "416f49e2-feb1-43e7-befc-b0e02181b202",
+  "name": "Robe of Stars",
+  "tests": [
+    {
+      "name": "Robe of Stars equip {1}: Grizzly Bears becomes 2/5",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Robe of Stars",
+              "Grizzly Bears",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Robe of Stars",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Robe of Stars",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 5
+        },
+        {
+          "tapped": "Plains"
+        }
+      ]
+    },
+    {
+      "name": "Robe of Stars equip {1} can't be paid with no mana (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Robe of Stars",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Robe of Stars",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Robe of Stars",
+          "to": null
+        },
+        {
+          "chars": "Grizzly Bears",
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Robe of Stars Astral Projection {1}{W}: equipped Grizzly Bears and the Robe phase out, then phase in on your next turn still equipped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Robe of Stars",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Robe of Stars",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "phasedOut": "Grizzly Bears"
+            },
+            {
+              "phasedOut": "Robe of Stars"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "phasedOut": "Grizzly Bears"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "phasedOut": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "phasedOut": "Robe of Stars",
+          "is": false
+        },
+        {
+          "attached": "Robe of Stars",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 5
+        }
+      ]
+    },
+    {
+      "name": "Robe of Stars Astral Projection in response to the opponent's Lightning Bolt: Grizzly Bears phases out and the Bolt does nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Robe of Stars",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears@0"
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "activate": "Robe of Stars",
+          "ability": 0,
+          "seat": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "phasedOut": "Grizzly Bears"
+        },
+        {
+          "damage": "Grizzly Bears",
+          "is": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

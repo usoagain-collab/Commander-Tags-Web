@@ -1,0 +1,227 @@
+{
+  "card": "d8df9813-0376-4d30-8cdc-30451fb67726",
+  "name": "Will of the Mardu",
+  "tests": [
+    {
+      "name": "Will of the Mardu mode 1: the opponent controls three creatures, so you create three 1/1 red Warriors",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Will of the Mardu"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Savannah Lions",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Will of the Mardu"
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Warrior"
+          ],
+          "count": 6
+        },
+        {
+          "chars": "Warrior",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "R"
+          ],
+          "types": [
+            "Creature"
+          ]
+        },
+        {
+          "event": "tokenCreated"
+        }
+      ]
+    },
+    {
+      "name": "Will of the Mardu mode 2: you control three creatures, so 3 damage kills the opponent's Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Will of the Mardu"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Elvish Scout"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Will of the Mardu"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Will of the Mardu: without a commander you can't choose both modes",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Will of the Mardu"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Will of the Mardu"
+        },
+        {
+          "refused": {
+            "modes": [
+              0,
+              1
+            ]
+          }
+        }
+      ],
+      "expect": []
+    },
+    {
+      "name": "Will of the Mardu: controlling your commander, both modes; two Warriors first, then 3 damage (Legend + 2 Warriors) to Big Colossus",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Will of the Mardu"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              {
+                "card": "Lone Legend",
+                "commander": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Will of the Mardu"
+        },
+        {
+          "modes": [
+            0,
+            1
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "targets": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Warrior"
+          ],
+          "count": 6
+        },
+        {
+          "damage": "Big Colossus",
+          "is": 3
+        }
+      ]
+    }
+  ]
+}

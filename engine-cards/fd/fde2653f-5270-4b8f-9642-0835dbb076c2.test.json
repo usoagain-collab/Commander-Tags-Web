@@ -1,0 +1,266 @@
+{
+  "card": "fde2653f-5270-4b8f-9642-0835dbb076c2",
+  "name": "Spiteful Banditry",
+  "tests": [
+    {
+      "name": "Spiteful Banditry X=2: 2 damage to each creature; the opponent's creatures die and you get one Treasure",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Spiteful Banditry"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Spiteful Banditry"
+        },
+        {
+          "x": 2
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Spiteful Banditry",
+            "Treasure"
+          ],
+          "count": 6
+        }
+      ]
+    },
+    {
+      "name": "Spiteful Banditry: the Treasure trigger works only once each turn (a second opponent's creature dying this turn gives none)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Spiteful Banditry",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Spiteful Banditry"
+        },
+        {
+          "x": 1
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Treasure"
+              ],
+              "count": 6
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Savannah Lions",
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 6
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Spiteful Banditry: only your own creature dies, no Treasure",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Spiteful Banditry"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Elvish Scout"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Spiteful Banditry"
+        },
+        {
+          "x": 1
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Treasure"
+          ],
+          "count": 4
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Spiteful Banditry X=2 ({X}{R}{R} = 4) can't be paid with three Mountains: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Spiteful Banditry"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Spiteful Banditry"
+        },
+        {
+          "x": 2
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Spiteful Banditry"
+          ]
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

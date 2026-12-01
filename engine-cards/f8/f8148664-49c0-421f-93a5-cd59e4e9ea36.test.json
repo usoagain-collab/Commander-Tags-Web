@@ -1,0 +1,183 @@
+{
+  "card": "f8148664-49c0-421f-93a5-cd59e4e9ea36",
+  "name": "Ichor Rats",
+  "tests": [
+    {
+      "name": "Ichor Rats enters: each of the 3 players gets a poison counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ichor Rats"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ichor Rats"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "counters",
+          "times": 3
+        },
+        {
+          "life": [
+            40,
+            40,
+            40
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Ichor Rats has infect: blocked by Hill Giant, it gives two -1/-1 counters instead of damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ichor Rats"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Ichor Rats": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Hill Giant",
+              "Ichor Rats"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Hill Giant",
+          "kind": "-1/-1",
+          "is": 2
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 1,
+          "toughness": 1
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Ichor Rats"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ichor Rats unblocked: the opponent gets poison counters, not life loss",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ichor Rats"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Ichor Rats": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "event": "counters",
+          "times": 1
+        },
+        {
+          "keywords": "Ichor Rats",
+          "has": [
+            "infect"
+          ]
+        }
+      ]
+    }
+  ]
+}

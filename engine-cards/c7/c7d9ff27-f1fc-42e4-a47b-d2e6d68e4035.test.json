@@ -1,0 +1,210 @@
+{
+  "card": "c7d9ff27-f1fc-42e4-a47b-d2e6d68e4035",
+  "name": "Sanctum of Eternity",
+  "tests": [
+    {
+      "name": "Sanctum of Eternity taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sanctum of Eternity"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Sanctum of Eternity"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sanctum of Eternity {2},{T}: your commander Hill Giant returns to your hand (declining the command zone)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sanctum of Eternity",
+              "Island",
+              "Island",
+              {
+                "card": "Hill Giant",
+                "commander": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "activate": "Sanctum of Eternity",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "commanderToCommandZone"
+            }
+          ]
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Sanctum of Eternity"
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Sanctum of Eternity targets only a commander you own: not your Grizzly Bears, not seat 1's commander Ancient Dragon",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sanctum of Eternity",
+              "Island",
+              "Island",
+              {
+                "card": "Hill Giant",
+                "commander": true
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Ancient Dragon",
+                "commander": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "activate": "Sanctum of Eternity",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Ancient Dragon"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sanctum of Eternity's return ability can't be activated during seat 1's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sanctum of Eternity",
+              "Island",
+              "Island",
+              {
+                "card": "Hill Giant",
+                "commander": true
+              }
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "Sanctum of Eternity",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Sanctum of Eternity",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

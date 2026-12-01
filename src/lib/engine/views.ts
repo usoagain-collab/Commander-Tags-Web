@@ -18,6 +18,7 @@
 import { chars, rulesInForce } from "./chars";
 import { topOfLibrary } from "./lang/eval";
 import { printedFace } from "./cards";
+import { controlledBy, decider } from "./player-control";
 import { pmapForEach, pmapGet, pmapSet } from "./pmap";
 import type { Combat, Decision, GameEvent, GameObject, GameState, ManaPool, ObjectId, Seat, Step, ZoneName } from "./types";
 
@@ -41,6 +42,10 @@ export type ObjectView = {
   counters: Record<string, number>;
   damage: number;
   attachedTo: ObjectId | Seat | null;
+  /** engine 0.30.0: the player an enchant-player Aura is attached to. */
+  attachedPlayer?: Seat;
+  /** 310.9 (engine 0.32.0): a battle's protector (its defense is its defense counters, 310.4c). */
+  protector?: Seat;
   summoningSick: boolean;
   token?: true;
   /** 702.26: phased out (treated as though it does not exist until it phases in). */
@@ -91,7 +96,9 @@ export type SeatView = {
 const HIDDEN_ZONES = new Set<ZoneName>(["hand", "library"]);
 
 /** Can this seat see this object's face? */
-export function canSee(o: GameObject, viewer: Viewer): boolean {
+export function canSee(o: GameObject, viewer: Viewer, also?: Seat[]): boolean {
+  // 724.4 (engine 0.31.0): a player controlling another sees everything that player could see
+  if (also?.length && also.some((x) => canSee(o, x))) return true;
   const known = viewer !== null && !!o.knownTo?.includes(viewer);
   if (o.zone === "hand") return known || o.owner === viewer;
   if (o.zone === "library") return known;
@@ -106,7 +113,7 @@ export function canRefer(s: GameState, viewer: Viewer, id: ObjectId): boolean {
   return HIDDEN_ZONES.has(o.zone) ? canSee(o, viewer) : true;
 }
 
-function objectView(s: GameState, o: GameObject, viewer: Viewer): ObjectView {
+function objectView(s: GameState, o: GameObject, viewer: Viewer, also?: Seat[]): ObjectView {
   const base = {
     id: o.id,
     zone: o.zone,
@@ -118,11 +125,13 @@ function objectView(s: GameState, o: GameObject, viewer: Viewer): ObjectView {
     counters: { ...o.counters },
     damage: o.damage,
     attachedTo: o.attachedTo,
+    ...(o.attachedPlayer !== undefined ? { attachedPlayer: o.attachedPlayer } : {}),
+    ...(o.protector !== undefined && o.zone === "battlefield" ? { protector: o.protector } : {}),
     summoningSick: o.summoningSick,
     ...(o.isToken ? { token: true as const } : {}),
     ...(o.status.phasedOut ? { phasedOut: true as const } : {}),
   };
-  if (o.status.faceDown && !canSee(o, viewer)) return { ...base, upFace: 0, name: null };
+  if (o.status.faceDown && !canSee(o, viewer, also)) return { ...base, upFace: 0, name: null };
   const c = chars(s, o.id);
   const f = o.ability ? null : printedFace(o);
   // 708.5, 406.3 (engine 0.23.0): a seat that may look at a face-down card sees its face; it is still a 2/2 with no
@@ -155,8 +164,10 @@ function commanderNames(s: GameState): Map<number, { name: string; owner: Seat }
 }
 
 export function view(s: GameState, viewer: Viewer): SeatView {
-  const ov = (id: ObjectId) => objectView(s, pmapGet(s.objects, id)!, viewer);
-  const visible = (ids: ObjectId[]) => ids.filter((id) => canSee(pmapGet(s.objects, id)!, viewer)).map(ov);
+  // 724.4: the players this seat controls right now (their hands, and their decisions, are this seat's to see)
+  const also = viewer === null || !s.playerControl?.length && s.pendingDecision?.by === undefined ? undefined : controlledBy(s, viewer);
+  const ov = (id: ObjectId) => objectView(s, pmapGet(s.objects, id)!, viewer, also);
+  const visible = (ids: ObjectId[]) => ids.filter((id) => canSee(pmapGet(s.objects, id)!, viewer, also)).map(ov);
   const needNames = s.seatOrder.some((x) => Object.keys(s.seats[x].commanderDamage).length) || Object.keys(s.gameMemory.commanderCasts).length;
   const names = needNames ? commanderNames(s) : new Map<number, { name: string; owner: Seat }>();
   const named = (card: string) => names.get(Number(card)) ?? { name: "a commander", owner: -1 };
@@ -190,7 +201,8 @@ export function view(s: GameState, viewer: Viewer): SeatView {
     exile: s.zones.exile.map(ov),
     command: s.zones.command.map(ov),
     combat: s.combat ? { attackers: s.combat.attackers.map((a) => ({ ...a })), blockers: s.combat.blockers.map((b) => ({ ...b })), blocked: s.combat.blocked.slice() } : null,
-    decision: !d ? null : d.seat === viewer ? d : { seat: d.seat, choosing: true },
+    // 724.5: a controlled player's decision goes to the player controlling them
+    decision: !d ? null : decider(d) === viewer ? d : { seat: d.seat, choosing: true },
     commanderCasts: Object.entries(s.gameMemory.commanderCasts).map(([card, casts]) => ({ commander: named(card).name, owner: named(card).owner, casts })),
     over: s.over,
     winner: s.winner,

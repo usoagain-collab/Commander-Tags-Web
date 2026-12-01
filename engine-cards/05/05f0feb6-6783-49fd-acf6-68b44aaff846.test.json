@@ -1,0 +1,302 @@
+{
+  "card": "05f0feb6-6783-49fd-acf6-68b44aaff846",
+  "name": "Feline Sovereign",
+  "tests": [
+    {
+      "name": "Feline Sovereign: your other Cat (Savannah Lions) is 3/2 with protection; the opponent's Lions and Sovereign itself aren't pumped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Feline Sovereign",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Savannah Lions@0",
+          "power": 3,
+          "toughness": 2
+        },
+        {
+          "chars": "Savannah Lions@1",
+          "power": 2,
+          "toughness": 1
+        },
+        {
+          "chars": "Feline Sovereign",
+          "power": 2,
+          "toughness": 3
+        },
+        {
+          "keywords": "Savannah Lions@0",
+          "has": [
+            "protection"
+          ]
+        },
+        {
+          "keywords": "Savannah Lions@1",
+          "lacks": [
+            "protection"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Feline Sovereign: Savannah Lions deals 3 combat damage; destroy the opponent's Trinket (not your Charm Bauble or their Hill Giant)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Feline Sovereign",
+              "Savannah Lions",
+              "Charm Bauble"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Savannah Lions": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket"
+              ],
+              "notChoices": [
+                "Charm Bauble",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Feline Sovereign: a Dog (Loyal Warhound) can't block the protected Lions (Hill Giant could); up to one target, so none is fine",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Feline Sovereign",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Loyal Warhound",
+              "Hill Giant",
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Savannah Lions": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Loyal Warhound",
+                "Savannah Lions@0"
+              ]
+            ]
+          }
+        },
+        {
+          "block": []
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket",
+            "Loyal Warhound",
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Feline Sovereign: two Cats dealing damage at once trigger it only once",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Feline Sovereign",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Charm Bauble"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Savannah Lions": "player:1",
+            "Feline Sovereign": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Charm Bauble"
+          ]
+        }
+      ]
+    }
+  ]
+}

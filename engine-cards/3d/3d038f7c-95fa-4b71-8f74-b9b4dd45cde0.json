@@ -1,0 +1,106 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "3d038f7c-95fa-4b71-8f74-b9b4dd45cde0",
+  "name": "Ertai Resurrected",
+  "oracleHash": "227112bbe746e510",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "flash"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": "self"
+          },
+          "modes": {
+            "count": {
+              "min": 0,
+              "max": 1
+            },
+            "options": [
+              {
+                "text": "Counter target spell, activated ability, or triggered ability. Its controller draws a card.",
+                "targets": [
+                  {
+                    "id": "s",
+                    "select": {
+                      "anyOf": [
+                        {
+                          "kind": "spell"
+                        },
+                        {
+                          "kind": "ability"
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "effect": [
+                  {
+                    "forEach": {
+                      "player": {
+                        "controllerOf": "$s"
+                      },
+                      "as": "p",
+                      "do": [
+                        {
+                          "counter": "$s"
+                        },
+                        {
+                          "draw": {
+                            "amount": 1,
+                            "player": "$p"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "text": "Destroy another target creature or planeswalker. Its controller draws a card.",
+                "targets": [
+                  {
+                    "id": "c",
+                    "select": {
+                      "type": [
+                        "creature",
+                        "planeswalker"
+                      ],
+                      "other": true
+                    }
+                  }
+                ],
+                "effect": [
+                  {
+                    "forEach": {
+                      "player": {
+                        "controllerOf": "$c"
+                      },
+                      "as": "p",
+                      "do": [
+                        {
+                          "destroy": "$c"
+                        },
+                        {
+                          "draw": {
+                            "amount": 1,
+                            "player": "$p"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,207 @@
+{
+  "card": "eca32dcd-6845-433e-a631-ed1f0ee78f25",
+  "name": "Imoti, Celebrant of Bounty",
+  "tests": [
+    {
+      "name": "Imoti: Big Colossus (mana value 7) you cast has cascade: Grizzly Bears is cast from the library",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Big Colossus"
+            ],
+            "battlefield": [
+              "Imoti, Celebrant of Bounty",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Big Colossus"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            },
+            {
+              "event": "trigger"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "stack",
+          "has": [
+            "Grizzly Bears",
+            "Big Colossus"
+          ]
+        },
+        {
+          "event": "cast",
+          "times": 2
+        }
+      ]
+    },
+    {
+      "name": "Imoti: Hill Giant (mana value 4) doesn't get cascade",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Imoti, Celebrant of Bounty",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hill Giant"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "noEvent": "trigger"
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Imoti has cascade itself: cast for {3}{G}{U}, it cascades into Hill Giant (mana value 4)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Imoti, Celebrant of Bounty"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Imoti, Celebrant of Bounty"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "stack",
+          "has": [
+            "Hill Giant",
+            "Imoti, Celebrant of Bounty"
+          ]
+        },
+        {
+          "event": "cast",
+          "times": 2
+        }
+      ]
+    },
+    {
+      "name": "Imoti only gives cascade to its controller's spells: the opponent's Big Colossus doesn't cascade",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Imoti, Celebrant of Bounty"
+            ]
+          },
+          {
+            "hand": [
+              "Big Colossus"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Big Colossus"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "noEvent": "trigger"
+        },
+        {
+          "librarySize": 1,
+          "seat": 1
+        }
+      ]
+    }
+  ]
+}

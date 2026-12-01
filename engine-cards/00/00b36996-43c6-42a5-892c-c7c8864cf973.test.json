@@ -1,0 +1,176 @@
+{
+  "card": "00b36996-43c6-42a5-892c-c7c8864cf973",
+  "name": "Blur",
+  "tests": [
+    {
+      "name": "Blur: your tapped Grizzly Bears with a +1/+1 counter comes back untapped without the counter, and you draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Blur"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true,
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Blur"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "controller": 0
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Blur"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Blur targets only a creature you control (not seat 1's Hill Giant, not your Trinket)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Blur"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears",
+              "Trinket"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Blur"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Trinket",
+                "Island"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": []
+    },
+    {
+      "name": "Blur on a creature token: the token is exiled and doesn't come back, you still draw",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Blur"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              {
+                "card": "Grizzly Bears",
+                "token": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Blur"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Grizzly Bears"
+          ],
+          "count": 3
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    }
+  ]
+}

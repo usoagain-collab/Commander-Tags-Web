@@ -1,0 +1,156 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "d326de4d-6157-4586-91b8-5668e1381ac3",
+  "name": "Dihada, Binder of Wills",
+  "oracleHash": "63c618865eedce92",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "loyalty",
+          "loyalty": 2,
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "creature",
+                "supertype": "legendary"
+              },
+              "count": {
+                "min": 0,
+                "max": 1
+              }
+            }
+          ],
+          "effect": [
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": "$t",
+                "do": {
+                  "gainAbility": [
+                    {
+                      "keyword": "vigilance"
+                    },
+                    {
+                      "keyword": "lifelink"
+                    },
+                    {
+                      "keyword": "indestructible"
+                    }
+                  ]
+                },
+                "duration": "untilYourNextTurn"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": -3,
+          "effect": [
+            {
+              "reveal": {
+                "top": 4,
+                "player": "you",
+                "as": "rev"
+              }
+            },
+            {
+              "choose": {
+                "from": "$rev",
+                "select": {
+                  "supertype": "legendary"
+                },
+                "count": {
+                  "min": 0
+                },
+                "prompt": "Put any number of legendary cards from among them into your hand",
+                "as": "h"
+              }
+            },
+            {
+              "move": {
+                "objects": "$h",
+                "to": "hand"
+              }
+            },
+            {
+              "move": {
+                "objects": {
+                  "select": {
+                    "is": "$rev",
+                    "zone": "library"
+                  }
+                },
+                "to": "graveyard",
+                "as": "g"
+              }
+            },
+            {
+              "createToken": {
+                "token": "Treasure",
+                "count": {
+                  "count": {
+                    "is": "$g",
+                    "zone": "graveyard"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": -11,
+          "effect": [
+            {
+              "choose": {
+                "select": {
+                  "kind": "permanent",
+                  "not": {
+                    "type": "land"
+                  }
+                },
+                "count": {
+                  "count": {
+                    "kind": "permanent",
+                    "not": {
+                      "type": "land"
+                    }
+                  }
+                },
+                "as": "g"
+              }
+            },
+            {
+              "gainControl": {
+                "objects": "$g",
+                "duration": "endOfTurn"
+              }
+            },
+            {
+              "untap": {
+                "objects": "$g"
+              }
+            },
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": "$g",
+                "do": {
+                  "gainAbility": [
+                    {
+                      "keyword": "haste"
+                    }
+                  ]
+                },
+                "duration": "endOfTurn"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

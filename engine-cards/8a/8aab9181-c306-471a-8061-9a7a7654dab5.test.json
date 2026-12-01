@@ -1,0 +1,215 @@
+{
+  "card": "8aab9181-c306-471a-8061-9a7a7654dab5",
+  "name": "Thopter Fabricator",
+  "tests": [
+    {
+      "name": "Thopter Fabricator: Night's Whisper draws two; the second draw makes a 1/1 flying Thopter artifact creature token",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Night's Whisper"
+            ],
+            "battlefield": [
+              "Thopter Fabricator",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Night's Whisper"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Thopter",
+          "power": 1,
+          "toughness": 1,
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "colors": []
+        },
+        {
+          "keywords": "Thopter",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "handSize": 2
+        },
+        {
+          "life": [
+            38,
+            40
+          ]
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "Thopter Fabricator: on your next turn the draw-step card is the first (no Thopter); Opt's draw is the second and makes a Thopter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Opt"
+            ],
+            "battlefield": [
+              "Thopter Fabricator",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            },
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "lacks": [
+                "Thopter"
+              ]
+            },
+            {
+              "handSize": 2
+            }
+          ]
+        },
+        {
+          "cast": "Opt"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "arrange": {
+            "top": [
+              "Island"
+            ]
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Thopter"
+          ]
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "Thopter Fabricator crew 2: tapping Grizzly Bears makes it a 4/4 flying artifact creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thopter Fabricator",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Thopter Fabricator",
+              "notTypes": [
+                "Creature"
+              ]
+            }
+          ]
+        },
+        {
+          "activate": "Thopter Fabricator",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Thopter Fabricator",
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "keywords": "Thopter Fabricator",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears"
+        }
+      ]
+    }
+  ]
+}

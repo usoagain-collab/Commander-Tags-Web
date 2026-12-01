@@ -1,0 +1,195 @@
+{
+  "card": "48e8ae59-a234-498e-9dae-bac8d1424ea5",
+  "name": "Runic Armasaur",
+  "tests": [
+    {
+      "name": "Runic Armasaur: seat 1 activates Humble Defector (a creature, not a mana ability) -> seat 0 may draw",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Runic Armasaur"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Humble Defector"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "activate": "Humble Defector",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Runic Armasaur: seat 1 activating Access Tunnel (a land, non-mana ability) triggers it; seat 0 may decline",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Runic Armasaur"
+            ],
+            "library": [
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Access Tunnel",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "activate": "Access Tunnel",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears@1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0,
+          "seat": 0
+        },
+        {
+          "librarySize": 1,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Runic Armasaur: an opponent's mana ability (tapping a Forest) doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Runic Armasaur"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "mana": "Forest"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "pool": {
+            "G": 1
+          },
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Runic Armasaur: its controller's own activation (Humble Defector) doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Runic Armasaur",
+              "Humble Defector"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Humble Defector",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "handSize": 0,
+          "seat": 0
+        }
+      ]
+    }
+  ]
+}

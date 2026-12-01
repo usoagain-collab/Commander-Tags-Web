@@ -1,0 +1,319 @@
+{
+  "card": "03cd7583-d054-4359-8c94-7776c54198ed",
+  "name": "Party Thrasher",
+  "tests": [
+    {
+      "name": "Party Thrasher trigger: discard Mountain, exile the top two, choose Grizzly Bears and cast it from exile this turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mountain"
+            ],
+            "battlefield": [
+              "Party Thrasher",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Island",
+              "Grizzly Bears",
+              "Hill Giant",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "handSize": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "choose": [
+            "Mountain"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ],
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Mountain"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Island"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Party Thrasher trigger: declining the discard exiles nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mountain"
+            ],
+            "battlefield": [
+              "Party Thrasher"
+            ],
+            "library": [
+              "Island",
+              "Grizzly Bears",
+              "Hill Giant",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "handSize": 2
+        },
+        {
+          "librarySize": 4
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Party Thrasher: a noncreature spell cast from exile (Trinket) has convoke, so tapping Party Thrasher pays its {1}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mountain"
+            ],
+            "battlefield": [
+              "Party Thrasher"
+            ],
+            "library": [
+              "Island",
+              "Trinket",
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "choose": [
+            "Mountain"
+          ]
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        },
+        {
+          "cast": "Trinket"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "tapped": "Party Thrasher"
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Party Thrasher: a creature spell cast from exile (Grizzly Bears) has no convoke; with no lands the cast rolls back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mountain"
+            ],
+            "battlefield": [
+              "Party Thrasher",
+              "Savannah Lions"
+            ],
+            "library": [
+              "Island",
+              "Grizzly Bears",
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "choose": [
+            "Mountain"
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Party Thrasher",
+          "is": false
+        },
+        {
+          "tapped": "Savannah Lions",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

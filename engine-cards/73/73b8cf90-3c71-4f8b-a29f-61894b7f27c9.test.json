@@ -1,0 +1,271 @@
+{
+  "card": "73b8cf90-3c71-4f8b-a29f-61894b7f27c9",
+  "name": "Volrath's Stronghold",
+  "tests": [
+    {
+      "name": "Volrath's Stronghold: {T}: add {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Volrath's Stronghold"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Volrath's Stronghold"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Volrath's Stronghold",
+          "is": true
+        }
+      ]
+    },
+    {
+      "name": "Volrath's Stronghold: {1}{B}, {T}: Grizzly Bears from your graveyard to the top of your library (Forest and the opponent's Hill Giant aren't choices)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Volrath's Stronghold",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Forest"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Volrath's Stronghold",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Forest",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "top": [
+            "Grizzly Bears",
+            "Island"
+          ]
+        },
+        {
+          "librarySize": 11
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Volrath's Stronghold",
+          "is": true
+        }
+      ]
+    },
+    {
+      "name": "Volrath's Stronghold: an artifact creature card (Ruby Golem) is a creature card too",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Volrath's Stronghold",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Ruby Golem"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Volrath's Stronghold",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "top": [
+            "Ruby Golem"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Volrath's Stronghold: no creature card in your graveyard, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Volrath's Stronghold",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Forest"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Volrath's Stronghold",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Volrath's Stronghold",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Volrath's Stronghold: one Swamp can't pay {1}{B}, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Volrath's Stronghold",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Volrath's Stronghold",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Volrath's Stronghold tapped: refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Volrath's Stronghold",
+                "tapped": true
+              },
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Volrath's Stronghold",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

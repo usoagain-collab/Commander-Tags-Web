@@ -1,0 +1,199 @@
+{
+  "card": "abc04775-171d-41f3-83ea-4b4eb72723d5",
+  "name": "Mech Hangar",
+  "tests": [
+    {
+      "name": "Mech Hangar's restricted mana pays for a Vehicle spell",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Cultivator's Caravan"
+            ],
+            "battlefield": [
+              "Mech Hangar",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Mech Hangar",
+          "ability": 1,
+          "color": "G"
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "G": 1
+              }
+            }
+          ]
+        },
+        {
+          "cast": "Cultivator's Caravan"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Cultivator's Caravan"
+          ]
+        },
+        {
+          "pool": {
+            "G": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mech Hangar's restricted mana can't pay for Grizzly Bears (not a Pilot or Vehicle)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Mech Hangar",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Mech Hangar",
+          "ability": 1,
+          "color": "G"
+        },
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mech Hangar: {3}, {T}: target Vehicle becomes an artifact creature until end of turn (Grizzly Bears isn't a Vehicle)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mech Hangar",
+              "Island",
+              "Island",
+              "Island",
+              "Cultivator's Caravan",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "activate": "Mech Hangar",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Cultivator's Caravan"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Mech Hangar"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Cultivator's Caravan"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Cultivator's Caravan",
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "power": 5,
+          "toughness": 5
+        },
+        {
+          "tapped": "Mech Hangar"
+        },
+        {
+          "tapped": "Cultivator's Caravan",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Mech Hangar: a tapped Mech Hangar can't use its {3}, {T} ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Mech Hangar",
+                "tapped": true
+              },
+              "Island",
+              "Island",
+              "Island",
+              "Cultivator's Caravan"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Mech Hangar",
+            "ability": 0
+          }
+        }
+      ]
+    }
+  ]
+}

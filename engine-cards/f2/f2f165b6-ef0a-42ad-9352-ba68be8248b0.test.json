@@ -1,0 +1,248 @@
+{
+  "card": "f2f165b6-ef0a-42ad-9352-ba68be8248b0",
+  "name": "Teferi, Hero of Dominaria",
+  "tests": [
+    {
+      "name": "Teferi, Hero of Dominaria +1: draw a card; at the next end step untap up to two lands (Island and Plains, not Forest)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Teferi, Hero of Dominaria",
+              {
+                "card": "Island",
+                "tapped": true
+              },
+              {
+                "card": "Plains",
+                "tapped": true
+              },
+              {
+                "card": "Forest",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Teferi, Hero of Dominaria",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "handSize": 1
+            },
+            {
+              "counters": "Teferi, Hero of Dominaria",
+              "kind": "loyalty",
+              "is": 5
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Island",
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Island",
+          "is": false
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        },
+        {
+          "tapped": "Forest",
+          "is": true
+        }
+      ]
+    },
+    {
+      "name": "Teferi, Hero of Dominaria -3: Hill Giant goes third from the top of its owner's library",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Teferi, Hero of Dominaria"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Teferi, Hero of Dominaria",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "top": [
+            "Island",
+            "Island",
+            "Hill Giant"
+          ],
+          "seat": 1
+        },
+        {
+          "librarySize": 11,
+          "seat": 1
+        },
+        {
+          "counters": "Teferi, Hero of Dominaria",
+          "kind": "loyalty",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Teferi, Hero of Dominaria -8: the emblem exiles Hill Giant when you draw in your next draw step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Teferi, Hero of Dominaria",
+                "counters": {
+                  "loyalty": 8
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Teferi, Hero of Dominaria",
+          "ability": 2
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Teferi, Hero of Dominaria"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "turn": {
+            "seat": 0,
+            "number": 3
+          }
+        }
+      ]
+    },
+    {
+      "name": "Teferi, Hero of Dominaria -8 is refused with 4 loyalty",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Teferi, Hero of Dominaria"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Teferi, Hero of Dominaria",
+            "ability": 2
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Teferi, Hero of Dominaria",
+          "kind": "loyalty",
+          "is": 4
+        }
+      ]
+    }
+  ]
+}

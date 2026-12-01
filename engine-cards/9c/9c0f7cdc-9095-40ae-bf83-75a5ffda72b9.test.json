@@ -1,0 +1,343 @@
+{
+  "card": "9c0f7cdc-9095-40ae-bf83-75a5ffda72b9",
+  "name": "Quandrix Command",
+  "tests": [
+    {
+      "name": "Quandrix Command modes 0+2: seat 1's Hill Giant returns to hand, your Grizzly Bears gets two +1/+1 counters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quandrix Command"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quandrix Command"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseModes"
+            }
+          ]
+        },
+        {
+          "modes": [
+            0,
+            2
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Quandrix Command"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Quandrix Command modes 1+3: counters seat 1's Trinket spell, seat 1 shuffles Grizzly Bears and Hill Giant from its graveyard into its library",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quandrix Command"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              "Island"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Quandrix Command",
+          "seat": 0
+        },
+        {
+          "modes": [
+            1,
+            3
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "lacks": [
+            "Trinket"
+          ]
+        },
+        {
+          "librarySize": 12,
+          "seat": 1
+        },
+        {
+          "zone": "library",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ]
+        },
+        {
+          "event": "countered"
+        },
+        {
+          "event": "shuffle"
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Quandrix Command's counter mode targets an artifact spell (Trinket), not an instant (Lightning Bolt)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quandrix Command",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island",
+              "Island",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt",
+          "seat": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "cast": "Quandrix Command",
+          "seat": 0
+        },
+        {
+          "modes": [
+            1,
+            2
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "Trinket"
+              ],
+              "notChoices": [
+                "Lightning Bolt"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": []
+    },
+    {
+      "name": "Quandrix Command modes 2+3: counters on Grizzly Bears; you shuffle up to three (three of four) cards from your graveyard into your library",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quandrix Command"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Savannah Lions",
+              "Forest",
+              "Ornithopter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quandrix Command"
+        },
+        {
+          "modes": [
+            2,
+            3
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant",
+            "Savannah Lions",
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 13
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Ornithopter",
+            "Quandrix Command"
+          ],
+          "count": 2
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 4
+        }
+      ]
+    }
+  ]
+}

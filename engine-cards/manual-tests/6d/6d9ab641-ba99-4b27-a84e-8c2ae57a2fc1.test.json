@@ -1,0 +1,318 @@
+{
+  "card": "6d9ab641-ba99-4b27-a84e-8c2ae57a2fc1",
+  "name": "Orochi Soul-Reaver",
+  "tests": [
+    {
+      "name": "Orochi Soul-Reaver and Grizzly Bears both deal combat damage to seat 1: one trigger, one Treasure, and you manifest seat 1's top card (Hill Giant)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Orochi Soul-Reaver",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "library": [
+              "Hill Giant",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Orochi Soul-Reaver": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            33
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Orochi Soul-Reaver",
+            "Grizzly Bears",
+            "Treasure",
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        },
+        {
+          "faceDown": "Hill Giant",
+          "is": true
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 2,
+          "toughness": 2,
+          "controller": 0
+        },
+        {
+          "librarySize": 2,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Orochi Soul-Reaver ninjutsu {3}{B}: return unblocked Grizzly Bears; Orochi enters tapped and attacking, deals 5, then the Treasure and manifest",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Orochi Soul-Reaver"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Swamp",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "library": [
+              "Hill Giant",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers"
+          }
+        },
+        {
+          "activate": "Orochi Soul-Reaver",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Orochi Soul-Reaver"
+            },
+            {
+              "zone": "hand",
+              "seat": 0,
+              "has": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure",
+            "Hill Giant"
+          ]
+        },
+        {
+          "faceDown": "Hill Giant",
+          "is": true
+        }
+      ]
+    },
+    {
+      "name": "Orochi Soul-Reaver ninjutsu can't be paid with three lands (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Orochi Soul-Reaver"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Swamp",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers"
+          }
+        },
+        {
+          "activate": "Orochi Soul-Reaver",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Orochi Soul-Reaver"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Orochi Soul-Reaver blocked by Tall Spider: no combat damage to a player, no Treasure, no manifest",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Orochi Soul-Reaver"
+            ]
+          },
+          {
+            "battlefield": [
+              "Tall Spider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Orochi Soul-Reaver": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Tall Spider",
+              "Orochi Soul-Reaver"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Treasure"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 10,
+          "seat": 1
+        }
+      ]
+    }
+  ]
+}

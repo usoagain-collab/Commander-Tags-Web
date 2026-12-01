@@ -1,0 +1,127 @@
+{
+  "card": "ffe05d4b-0ec9-4319-bb11-1366dc091224",
+  "name": "Venom Sliver",
+  "tests": [
+    {
+      "name": "Venom Sliver gives itself and your Universal Automaton (changeling) deathtouch; not Grizzly Bears or the opponent's Universal Automaton",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Venom Sliver",
+              "Universal Automaton",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Universal Automaton"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Venom Sliver",
+          "has": [
+            "deathtouch"
+          ]
+        },
+        {
+          "keywords": "Universal Automaton@0",
+          "has": [
+            "deathtouch"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "deathtouch"
+          ]
+        },
+        {
+          "keywords": "Universal Automaton@1",
+          "lacks": [
+            "deathtouch"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Venom Sliver (deathtouch) blocks the opponent's Hill Giant: both die",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Venom Sliver"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Venom Sliver",
+              "Hill Giant"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "combatDamage"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Venom Sliver"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

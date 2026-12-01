@@ -1,0 +1,160 @@
+{
+  "card": "f0587c55-06c1-4930-a62e-668f37464ce9",
+  "name": "Jegantha, the Wellspring",
+  "tests": [
+    {
+      "name": "Jegantha taps for {W}{U}{B}{R}{G}; it has companion",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Jegantha, the Wellspring"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Jegantha, the Wellspring"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "W": 1,
+            "U": 1,
+            "B": 1,
+            "R": 1,
+            "G": 1
+          }
+        },
+        {
+          "keywords": "Jegantha, the Wellspring",
+          "has": [
+            "companion"
+          ]
+        },
+        {
+          "chars": "Jegantha, the Wellspring",
+          "power": 5,
+          "toughness": 5
+        }
+      ]
+    },
+    {
+      "name": "Jegantha's mana can't pay generic costs: Hill Giant ({3}{R}) can't be cast with it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Jegantha, the Wellspring"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Jegantha, the Wellspring"
+        },
+        {
+          "cast": "Hill Giant"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Jegantha's {G} plus a Forest for the generic part casts Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Jegantha, the Wellspring",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Jegantha, the Wellspring"
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Forest"
+        },
+        {
+          "pool": {
+            "W": 1,
+            "U": 1,
+            "B": 1,
+            "R": 1,
+            "G": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Jegantha's {T} mana ability is refused while it is summoning sick",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Jegantha, the Wellspring",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Jegantha, the Wellspring"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Jegantha, the Wellspring",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

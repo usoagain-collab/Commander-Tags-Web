@@ -1,0 +1,299 @@
+{
+  "card": "f500a8a4-6135-448c-9116-bd2695a72229",
+  "name": "Port of Karfell",
+  "tests": [
+    {
+      "name": "Port of Karfell enters tapped; next turn it taps for {U}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Port of Karfell"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Port of Karfell"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Port of Karfell"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Port of Karfell",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Port of Karfell: mill four (Hill Giant among them), then return the milled Hill Giant to the battlefield tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Port of Karfell",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Swamp",
+              "Swamp"
+            ],
+            "library": [
+              "Island",
+              "Hill Giant",
+              "Forest",
+              "Island",
+              "Swamp",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Port of Karfell",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Port of Karfell"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Hill Giant"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Island",
+            "Forest",
+            "Port of Karfell"
+          ],
+          "lacks": [
+            "Hill Giant"
+          ],
+          "count": 4
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "top": [
+            "Swamp",
+            "Plains"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Port of Karfell: choose Grizzly Bears (already in the graveyard) over the milled Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Port of Karfell",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island",
+              "Island",
+              "Island",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Port of Karfell",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Island",
+                "Port of Karfell"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "lacks": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Port of Karfell with no creature card to return: mills four, nothing comes back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Port of Karfell",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Port of Karfell",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 5
+        },
+        {
+          "librarySize": 6
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 6
+        }
+      ]
+    },
+    {
+      "name": "Port of Karfell's ability with only five other lands is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Port of Karfell",
+              "Island",
+              "Island",
+              "Island",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Port of Karfell",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Port of Karfell"
+          ]
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    }
+  ]
+}

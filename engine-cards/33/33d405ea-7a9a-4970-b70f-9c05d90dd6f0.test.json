@@ -1,0 +1,200 @@
+{
+  "card": "33d405ea-7a9a-4970-b70f-9c05d90dd6f0",
+  "name": "Duress",
+  "tests": [
+    {
+      "name": "Duress: seat 1 reveals Grizzly Bears, Forest, Lightning Bolt, Counterspell; you pick Counterspell and they discard it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Duress"
+            ],
+            "battlefield": [
+              "Swamp"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears",
+              "Forest",
+              "Lightning Bolt",
+              "Counterspell"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Duress"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "player:1"
+              ],
+              "notChoices": [
+                "player:0"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Lightning Bolt",
+                "Counterspell"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Counterspell"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Counterspell"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears",
+            "Forest",
+            "Lightning Bolt"
+          ],
+          "count": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Duress"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Duress: seat 1 holds only a creature and a land, so nothing is discarded",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Duress"
+            ],
+            "battlefield": [
+              "Swamp"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Duress"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2,
+          "seat": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Duress: with one noncreature, nonland card (Lightning Bolt), that card is discarded",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Duress"
+            ],
+            "battlefield": [
+              "Swamp"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears",
+              "Lightning Bolt"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Duress"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

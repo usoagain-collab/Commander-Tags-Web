@@ -1,0 +1,146 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "18ed0c8a-db8f-4247-87c4-544b833f01bd",
+  "name": "Master of Ceremonies",
+  "oracleHash": "01e427c2f09c3427",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "upkeep",
+            "player": "you"
+          },
+          "effect": [
+            {
+              "forEach": {
+                "player": "opponent",
+                "as": "p",
+                "collect": {
+                  "isMoney": "moneyPlayers",
+                  "isFriends": "friendsPlayers",
+                  "isSecrets": "secretsPlayers"
+                },
+                "do": [
+                  {
+                    "choose": {
+                      "option": [
+                        "money",
+                        "friends",
+                        "secrets"
+                      ],
+                      "player": "$p",
+                      "prompt": "Choose money, friends, or secrets",
+                      "as": "c"
+                    }
+                  },
+                  {
+                    "let": {
+                      "isMoney": {
+                        "test": {
+                          "equals": [
+                            "$c",
+                            "money"
+                          ]
+                        }
+                      },
+                      "isFriends": {
+                        "test": {
+                          "equals": [
+                            "$c",
+                            "friends"
+                          ]
+                        }
+                      },
+                      "isSecrets": {
+                        "test": {
+                          "equals": [
+                            "$c",
+                            "secrets"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "forEach": {
+                "player": "$moneyPlayers",
+                "as": "q",
+                "do": [
+                  {
+                    "createToken": "Treasure"
+                  },
+                  {
+                    "createToken": {
+                      "token": "Treasure",
+                      "controller": "$q"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "forEach": {
+                "player": "$friendsPlayers",
+                "as": "q",
+                "do": [
+                  {
+                    "createToken": "citizen"
+                  },
+                  {
+                    "createToken": {
+                      "token": "citizen",
+                      "controller": "$q"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "forEach": {
+                "player": "$secretsPlayers",
+                "as": "q",
+                "do": [
+                  {
+                    "draw": 1
+                  },
+                  {
+                    "draw": {
+                      "amount": 1,
+                      "player": "$q"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "id": "citizen",
+      "name": "Citizen",
+      "types": [
+        "creature"
+      ],
+      "subtypes": [
+        "Citizen"
+      ],
+      "colors": [
+        "green",
+        "white"
+      ],
+      "pt": [
+        1,
+        1
+      ]
+    }
+  ]
+}

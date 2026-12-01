@@ -1,0 +1,288 @@
+{
+  "card": "a9d72f78-2ab5-4e2e-ab7b-ef875e0a0609",
+  "name": "Lost Jitte",
+  "tests": [
+    {
+      "name": "Lost Jitte: equipped Grizzly Bears deals combat damage to seat 1, Jitte gets a charge counter; remove it to put a +1/+1 counter on Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Lost Jitte",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                38
+              ]
+            },
+            {
+              "counters": "Lost Jitte",
+              "kind": "charge",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "activate": "Lost Jitte",
+          "ability": 0
+        },
+        {
+          "modes": [
+            2
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Lost Jitte",
+          "kind": "charge",
+          "is": 0
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Lost Jitte: blocked Grizzly Bears deals combat damage to Wall of Blossoms, which still gives Jitte a charge counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Lost Jitte",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Wall of Blossoms"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Wall of Blossoms",
+              "Grizzly Bears"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "damage": "Wall of Blossoms",
+          "is": 2
+        },
+        {
+          "counters": "Lost Jitte",
+          "kind": "charge",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Lost Jitte: remove a charge counter, untap target tapped Forest",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Lost Jitte",
+                "counters": {
+                  "charge": 1
+                }
+              },
+              {
+                "card": "Forest",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Lost Jitte",
+          "ability": 0
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Forest",
+          "is": false
+        },
+        {
+          "counters": "Lost Jitte",
+          "kind": "charge",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Lost Jitte: remove a charge counter so Wall of Blossoms can't block; Grizzly Bears gets through for 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Lost Jitte",
+                "attachedTo": "Grizzly Bears",
+                "counters": {
+                  "charge": 1
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Wall of Blossoms"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Lost Jitte",
+          "ability": 0
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "targets": [
+            "Wall of Blossoms"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "damage": "Wall of Blossoms",
+          "is": 0
+        },
+        {
+          "counters": "Lost Jitte",
+          "kind": "charge",
+          "is": 1
+        }
+      ]
+    }
+  ]
+}

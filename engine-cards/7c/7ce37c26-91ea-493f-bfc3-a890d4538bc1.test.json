@@ -1,0 +1,238 @@
+{
+  "card": "7ce37c26-91ea-493f-bfc3-a890d4538bc1",
+  "name": "Samwise Gamgee",
+  "tests": [
+    {
+      "name": "Samwise Gamgee: another nontoken creature you control enters, create a Food",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Samwise Gamgee",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "hand": [],
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Food",
+            "Grizzly Bears"
+          ],
+          "count": 5
+        },
+        {
+          "chars": "Food",
+          "types": [
+            "Artifact"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Samwise Gamgee entering itself makes no Food",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Samwise Gamgee"
+            ],
+            "battlefield": [
+              "Forest",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Samwise Gamgee"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Food"
+          ],
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Samwise Gamgee: sacrifice three Foods, return target historic card (legendary or artifact, not a plain creature)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Samwise Gamgee",
+              "Gingerbrute",
+              "Gingerbrute",
+              "Gingerbrute"
+            ],
+            "graveyard": [
+              "Lone Legend",
+              "Trinket",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Samwise Gamgee",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Lone Legend",
+                "Trinket"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Lone Legend"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Gingerbrute",
+            "Gingerbrute",
+            "Gingerbrute"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Lone Legend"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Gingerbrute"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Gingerbrute",
+            "Trinket",
+            "Grizzly Bears"
+          ],
+          "count": 5
+        }
+      ]
+    },
+    {
+      "name": "Samwise Gamgee: with only two Foods the ability rolls back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Samwise Gamgee",
+              "Gingerbrute",
+              "Gingerbrute"
+            ],
+            "graveyard": [
+              "Lone Legend"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Samwise Gamgee",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Lone Legend"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Lone Legend"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3
+        }
+      ]
+    }
+  ]
+}

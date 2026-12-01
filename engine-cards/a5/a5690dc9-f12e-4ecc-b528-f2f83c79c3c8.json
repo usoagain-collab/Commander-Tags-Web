@@ -1,0 +1,112 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "a5690dc9-f12e-4ecc-b528-f2f83c79c3c8",
+  "name": "Erebos, Bleak-Hearted",
+  "oracleHash": "cad9cd17d2b5ed76",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "indestructible"
+        },
+        {
+          "kind": "static",
+          "if": {
+            "compare": [
+              {
+                "devotion": "black"
+              },
+              "<",
+              5
+            ]
+          },
+          "effects": [
+            {
+              "continuous": {
+                "affects": "self",
+                "do": {
+                  "removeTypes": [
+                    "creature"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "dies",
+            "object": {
+              "type": "creature",
+              "controller": "you",
+              "other": true
+            }
+          },
+          "effect": [
+            {
+              "may": {
+                "prompt": "Pay 2 life to draw a card?",
+                "do": [
+                  {
+                    "payLife": {
+                      "amount": 2,
+                      "as": "paid"
+                    }
+                  },
+                  {
+                    "if": "$paid",
+                    "then": [
+                      {
+                        "draw": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "activated",
+          "cost": [
+            "{1}{B}",
+            {
+              "sacrifice": {
+                "select": {
+                  "type": "creature",
+                  "controller": "you",
+                  "other": true
+                }
+              }
+            }
+          ],
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "creature"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "continuous": {
+                "layer": "7c",
+                "affects": "$t",
+                "do": {
+                  "modifyPT": [
+                    -2,
+                    -1
+                  ]
+                },
+                "duration": "endOfTurn"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

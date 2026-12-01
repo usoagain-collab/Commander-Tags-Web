@@ -1,0 +1,165 @@
+{
+  "card": "16aba9af-7a12-4c3d-87eb-06278921cb7c",
+  "name": "Merfolk Sovereign",
+  "tests": [
+    {
+      "name": "Merfolk Sovereign: your other Merfolk (Kiora's Follower) gets +1/+1; not itself, not Grizzly Bears, not the opponent's Merfolk",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Merfolk Sovereign",
+              "Kiora's Follower",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Kiora's Follower"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Kiora's Follower@0",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "chars": "Kiora's Follower@1",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "chars": "Merfolk Sovereign",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Merfolk Sovereign {T}: target Merfolk (Kiora's Follower) can't be blocked; Grizzly Bears isn't a legal target",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Merfolk Sovereign",
+              "Kiora's Follower",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Merfolk Sovereign",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Kiora's Follower",
+                "Merfolk Sovereign"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Kiora's Follower"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Merfolk Sovereign"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Kiora's Follower": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Merfolk Sovereign's {T} ability is refused while it's tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Merfolk Sovereign",
+                "tapped": true
+              },
+              "Kiora's Follower"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Merfolk Sovereign",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

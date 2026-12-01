@@ -1,0 +1,220 @@
+{
+  "card": "dd6e67c0-66a1-49b7-8a86-3cf4b209fd07",
+  "name": "Manor Gate",
+  "tests": [
+    {
+      "name": "Manor Gate enters tapped, asks for a color, and is a Gate",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Manor Gate"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Manor Gate"
+        },
+        {
+          "replacement": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseColor"
+            }
+          ]
+        },
+        {
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Manor Gate"
+        },
+        {
+          "chars": "Manor Gate",
+          "types": [
+            "Land"
+          ],
+          "subtypes": [
+            "Gate"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Manor Gate (red chosen) taps for {G} on the next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Manor Gate"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Manor Gate"
+        },
+        {
+          "replacement": 0
+        },
+        {
+          "color": "R"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Manor Gate",
+          "ability": 0,
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1,
+            "R": 0
+          }
+        },
+        {
+          "tapped": "Manor Gate"
+        }
+      ]
+    },
+    {
+      "name": "Manor Gate (red chosen) taps for {R} on the next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Manor Gate"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Manor Gate"
+        },
+        {
+          "replacement": 0
+        },
+        {
+          "color": "R"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Manor Gate",
+          "ability": 0,
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1,
+            "G": 0
+          }
+        },
+        {
+          "tapped": "Manor Gate"
+        }
+      ]
+    },
+    {
+      "name": "Manor Gate with blue chosen can't add {B}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Manor Gate",
+                "chosenColor": "U"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Manor Gate",
+            "ability": 0,
+            "color": "B"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Manor Gate",
+          "is": false
+        },
+        {
+          "noEvent": "manaAdded"
+        }
+      ]
+    },
+    {
+      "name": "Manor Gate: green can't be the chosen color",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Manor Gate"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Manor Gate"
+        },
+        {
+          "replacement": 0
+        },
+        {
+          "refused": {
+            "color": "G"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "decision": "chooseColor"
+        }
+      ]
+    }
+  ]
+}

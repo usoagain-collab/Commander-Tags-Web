@@ -1,0 +1,249 @@
+{
+  "card": "e7f53928-a4cc-41ed-877d-b72d786e77d9",
+  "name": "Famished Worldsire",
+  "tests": [
+    {
+      "name": "Famished Worldsire devours two Forests: six counters, then the top six cards put Mountain, Plains and Swamp onto the battlefield tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Famished Worldsire"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Mountain",
+              "Grizzly Bears",
+              "Plains",
+              "Hill Giant",
+              "Swamp",
+              "Savannah Lions",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Famished Worldsire"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Forest",
+            "Forest"
+          ]
+        },
+        {
+          "check": [
+            {
+              "counters": "Famished Worldsire",
+              "kind": "+1/+1",
+              "is": 6
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Mountain",
+            "Plains",
+            "Swamp"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Famished Worldsire",
+          "power": 6,
+          "toughness": 6
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mountain",
+            "Plains",
+            "Swamp"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 10
+        },
+        {
+          "tapped": "Mountain"
+        },
+        {
+          "tapped": "Swamp"
+        },
+        {
+          "librarySize": 7
+        },
+        {
+          "zone": "library",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant",
+            "Savannah Lions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Famished Worldsire devouring nothing is 0/0 and dies; no lands come in",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Famished Worldsire"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Famished Worldsire"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": []
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Famished Worldsire"
+          ]
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 8
+        }
+      ]
+    },
+    {
+      "name": "Famished Worldsire ward {3}: the opponent's Shock is countered when they don't pay",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Famished Worldsire",
+                "counters": {
+                  "+1/+1": 6
+                }
+              }
+            ]
+          },
+          {
+            "hand": [
+              "Shock"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Shock",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Famished Worldsire@0"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "payOrNot",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "event": "countered"
+        },
+        {
+          "damage": "Famished Worldsire",
+          "is": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Shock"
+          ]
+        }
+      ]
+    }
+  ]
+}

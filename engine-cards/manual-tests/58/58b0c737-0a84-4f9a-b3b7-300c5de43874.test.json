@@ -1,0 +1,261 @@
+{
+  "card": "58b0c737-0a84-4f9a-b3b7-300c5de43874",
+  "name": "Studious First-Year // Rampant Growth",
+  "tests": [
+    {
+      "name": "Studious First-Year enters prepared; its Rampant Growth copy puts a basic land (Mountain) onto the battlefield tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Studious First-Year // Rampant Growth"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Mountain",
+              "Grizzly Bears",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Studious First-Year"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Studious First-Year"
+              ]
+            },
+            {
+              "zone": "exile",
+              "has": [
+                "Rampant Growth"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Rampant Growth"
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "count": 0
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Mountain",
+                "Plains"
+              ]
+            },
+            {
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Mountain"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mountain",
+            "Studious First-Year"
+          ]
+        },
+        {
+          "tapped": "Mountain"
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Studious First-Year: once the copy is cast, the creature is unprepared and the spell can't be cast again",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Studious First-Year // Rampant Growth"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Mountain",
+              "Plains",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Studious First-Year"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Rampant Growth"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Rampant Growth"
+          },
+          "is": false
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Studious First-Year",
+            "Plains"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Studious First-Year: Rampant Growth copy needs {1}{G}; one Forest left isn't enough (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Studious First-Year // Rampant Growth"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Studious First-Year"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Rampant Growth"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Rampant Growth"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Studious First-Year cast from the hand is a 1/1 Bear Wizard creature",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Studious First-Year // Rampant Growth"
+            ],
+            "battlefield": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Studious First-Year"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Studious First-Year",
+          "power": 1,
+          "toughness": 1,
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Bear",
+            "Wizard"
+          ]
+        },
+        {
+          "tapped": "Forest"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,240 @@
+{
+  "card": "89a6e876-0b00-4671-9652-766fd7ef9bf2",
+  "name": "The Theorist, Jace Beleren",
+  "tests": [
+    {
+      "name": "The Theorist, Jace Beleren +1: a 1/1 blue Illusion creature token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Theorist, Jace Beleren"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Theorist, Jace Beleren",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Illusion",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "U"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Illusion"
+          ]
+        },
+        {
+          "counters": "The Theorist, Jace Beleren",
+          "kind": "loyalty",
+          "is": 4
+        }
+      ]
+    },
+    {
+      "name": "The Theorist, Jace Beleren: you draw at the beginning of the opponent's draw step, not in your own",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Theorist, Jace Beleren"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "draw"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "handSize": 1,
+              "seat": 0
+            },
+            {
+              "handSize": 1,
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "draw"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2,
+          "seat": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "The Theorist, Jace Beleren -2 with two opponents: one artifact or creature from each returns to hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Theorist, Jace Beleren"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Theorist, Jace Beleren",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "notChoices": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears",
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 2,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "counters": "The Theorist, Jace Beleren",
+          "kind": "loyalty",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "The Theorist, Jace Beleren -6: draw three, then each creature you control gets X +1/+1 counters, X = cards in hand (5)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "The Theorist, Jace Beleren",
+                "counters": {
+                  "loyalty": 6
+                }
+              },
+              "Grizzly Bears"
+            ],
+            "hand": [
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Theorist, Jace Beleren",
+          "ability": 2
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 5
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 5
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "The Theorist, Jace Beleren"
+          ]
+        }
+      ]
+    }
+  ]
+}

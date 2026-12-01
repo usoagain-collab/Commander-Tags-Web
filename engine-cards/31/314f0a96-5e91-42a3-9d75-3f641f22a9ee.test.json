@@ -1,0 +1,191 @@
+{
+  "card": "314f0a96-5e91-42a3-9d75-3f641f22a9ee",
+  "name": "Blade Historian",
+  "tests": [
+    {
+      "name": "Blade Historian: attacking Grizzly Bears and Historian have double strike: 8 damage to seat 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Blade Historian",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Blade Historian": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "double strike"
+              ]
+            },
+            {
+              "keywords": "Blade Historian",
+              "has": [
+                "double strike"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            32
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Blade Historian: a creature that isn't attacking has no double strike",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Blade Historian",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "double strike"
+          ]
+        },
+        {
+          "keywords": "Blade Historian",
+          "lacks": [
+            "double strike"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Blade Historian doesn't help seat 1's attacking Hill Giant: 3 damage to seat 0",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Blade Historian"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "check": [
+            {
+              "keywords": "Hill Giant",
+              "lacks": [
+                "double strike"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            37,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Blade Historian is cast with hybrid {R/W}: two Plains and two Mountains",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Blade Historian"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Blade Historian"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Blade Historian"
+          ]
+        },
+        {
+          "chars": "Blade Historian",
+          "power": 2,
+          "toughness": 3
+        }
+      ]
+    }
+  ]
+}

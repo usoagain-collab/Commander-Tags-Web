@@ -1,0 +1,253 @@
+{
+  "card": "035e33ab-adfe-4831-bdbc-52f4ddc7ffe8",
+  "name": "Beamtown Beatstick",
+  "tests": [
+    {
+      "name": "Beamtown Beatstick: equip {2} to Grizzly Bears, which becomes 3/2 with menace",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Beamtown Beatstick",
+              "Grizzly Bears",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Beamtown Beatstick",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Beamtown Beatstick",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 2
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "menace"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Beamtown Beatstick: equip without {2} is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Beamtown Beatstick",
+              "Grizzly Bears",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Beamtown Beatstick",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Beamtown Beatstick",
+          "to": null
+        }
+      ]
+    },
+    {
+      "name": "Beamtown Beatstick: equip only as a sorcery (refused in the beginning of combat step)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Beamtown Beatstick",
+              "Grizzly Bears",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "refused": {
+            "activate": "Beamtown Beatstick",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Beamtown Beatstick",
+          "to": null
+        }
+      ]
+    },
+    {
+      "name": "Beamtown Beatstick: equipped Grizzly Bears deals combat damage to a player, create a Treasure",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Beamtown Beatstick",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ],
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Beamtown Beatstick: equipped Grizzly Bears blocked by two creatures, no Treasure",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Beamtown Beatstick",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Tall Spider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Hill Giant",
+              "Grizzly Bears@0"
+            ],
+            [
+              "Tall Spider",
+              "Grizzly Bears@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Treasure"
+          ]
+        }
+      ]
+    }
+  ]
+}

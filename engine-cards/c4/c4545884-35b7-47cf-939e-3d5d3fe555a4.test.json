@@ -1,0 +1,221 @@
+{
+  "card": "c4545884-35b7-47cf-939e-3d5d3fe555a4",
+  "name": "Gollum, Patient Plotter",
+  "tests": [
+    {
+      "name": "Gollum dies: the Ring tempts you and Grizzly Bears becomes your legendary Ring-bearer",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Gollum, Patient Plotter",
+              "Grizzly Bears",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Gollum, Patient Plotter"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "ringTempts"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "supertypes": [
+            "Legendary"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Gollum, Patient Plotter"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gollum {B}, sacrifice Grizzly Bears: returns from your graveyard to your hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Gollum, Patient Plotter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Gollum, Patient Plotter",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Gollum, Patient Plotter"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "lacks": [
+            "Gollum, Patient Plotter"
+          ]
+        },
+        {
+          "tapped": "Swamp"
+        }
+      ]
+    },
+    {
+      "name": "Gollum's return is sorcery speed: refused while Quick Thought is on the stack",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Swamp",
+              "Island"
+            ],
+            "graveyard": [
+              "Gollum, Patient Plotter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "refused": {
+            "activate": "Gollum, Patient Plotter",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Gollum, Patient Plotter"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gollum's return with no creature to sacrifice is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Swamp"
+            ],
+            "graveyard": [
+              "Gollum, Patient Plotter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Gollum, Patient Plotter",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Gollum, Patient Plotter"
+          ]
+        },
+        {
+          "tapped": "Swamp",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

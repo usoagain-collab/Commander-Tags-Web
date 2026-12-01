@@ -1,0 +1,219 @@
+{
+  "card": "88e29d50-1680-495d-be84-b92b4c9e636f",
+  "name": "Diamond City",
+  "tests": [
+    {
+      "name": "Diamond City enters with a shield counter and taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Diamond City"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Diamond City"
+        },
+        {
+          "check": [
+            {
+              "counters": "Diamond City",
+              "kind": "shield",
+              "is": 1
+            },
+            {
+              "tapped": "Diamond City",
+              "is": false
+            }
+          ]
+        },
+        {
+          "mana": "Diamond City",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Diamond City: after two Ornithopters entered this turn, {T} moves its shield counter onto target Ornithopter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ornithopter",
+              "Ornithopter"
+            ],
+            "battlefield": [
+              {
+                "card": "Diamond City",
+                "counters": {
+                  "shield": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ornithopter"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Ornithopter"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Diamond City",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Diamond City",
+          "kind": "shield",
+          "is": 0
+        },
+        {
+          "counters": "Ornithopter",
+          "kind": "shield",
+          "is": 1
+        },
+        {
+          "tapped": "Diamond City"
+        }
+      ]
+    },
+    {
+      "name": "Diamond City: only one creature entered this turn, the shield-moving ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ornithopter"
+            ],
+            "battlefield": [
+              {
+                "card": "Diamond City",
+                "counters": {
+                  "shield": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ornithopter"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "activate": "Diamond City",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Diamond City",
+          "kind": "shield",
+          "is": 1
+        },
+        {
+          "tapped": "Diamond City",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Diamond City's shield counter: the opponent's Vindicate removes the counter instead of destroying it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Diamond City",
+                "counters": {
+                  "shield": 1
+                }
+              }
+            ]
+          },
+          {
+            "hand": [
+              "Vindicate"
+            ],
+            "battlefield": [
+              "Plains",
+              "Swamp",
+              "Swamp"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Vindicate"
+        },
+        {
+          "targets": [
+            "Diamond City@0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Diamond City"
+          ]
+        },
+        {
+          "counters": "Diamond City",
+          "kind": "shield",
+          "is": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Vindicate"
+          ]
+        }
+      ]
+    }
+  ]
+}

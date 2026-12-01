@@ -1,0 +1,206 @@
+{
+  "card": "43b8456a-3333-4936-a09c-324327619c36",
+  "name": "Fiend Artisan",
+  "tests": [
+    {
+      "name": "Fiend Artisan gets +1/+1 per creature card in your graveyard (Grizzly Bears, Hill Giant: 3/3); Forest and the opponent's creatures don't count",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fiend Artisan"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {
+            "graveyard": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Fiend Artisan",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Fiend Artisan X=2, sacrificing Savannah Lions: Grizzly Bears from the library onto the battlefield; Hill Giant (4) isn't offered",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fiend Artisan",
+              "Savannah Lions",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Hill Giant",
+              "Grizzly Bears",
+              "Elvish Scout",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Fiend Artisan",
+          "ability": 0
+        },
+        {
+          "x": 2
+        },
+        {
+          "choose": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Elvish Scout"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "tapped": "Fiend Artisan"
+        },
+        {
+          "chars": "Fiend Artisan",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "librarySize": 4
+        }
+      ]
+    },
+    {
+      "name": "Fiend Artisan's search is sorcery speed: refused with Quick Thought on the stack",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Fiend Artisan",
+              "Savannah Lions",
+              "Island",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "refused": {
+            "activate": "Fiend Artisan",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Fiend Artisan",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Savannah Lions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fiend Artisan with no other creature to sacrifice: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fiend Artisan",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Fiend Artisan",
+          "ability": 0
+        },
+        {
+          "x": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Fiend Artisan",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Fiend Artisan"
+          ]
+        }
+      ]
+    }
+  ]
+}

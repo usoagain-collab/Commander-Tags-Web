@@ -8,6 +8,7 @@ import { pmapGet } from "./pmap";
 import { maybeObj } from "./state";
 import type { GameEvent, GameState, ObjectId, Seat, TurnMemory } from "./types";
 
+const PERMANENT_TYPES = ["Artifact", "Battle", "Creature", "Enchantment", "Land", "Planeswalker"];
 const add = (r: Record<Seat, number> | undefined, seat: Seat, n: number): Record<Seat, number> => ({ ...r, [seat]: (r?.[seat] ?? 0) + n });
 
 /** Notes these (fresh) events in the turn's memory. The same state when none of them is remembered. */
@@ -49,6 +50,11 @@ export function noteTurnEvents(s: GameState, fresh: GameEvent[]): GameState {
           m = { ...m, entered: [...(m.entered ?? []), e.newId] };
           const land = landController(s, e.newId);
           if (land !== null) m = { ...m, landsEntered: add(m.landsEntered, land, 1) };
+        }
+        // 700.11 (engine 0.30.0): a permanent card put into a graveyard from anywhere: its owner descended
+        if (e.to === "graveyard" && !m.descended?.includes(e.owner)) {
+          const now = maybeObj(s, e.newId);
+          if (now && !now.isToken && chars(s, e.newId).types.some((t) => PERMANENT_TYPES.includes(t))) m = { ...m, descended: [...(m.descended ?? []), e.owner] };
         }
         // 700.4: "dies" = put into a graveyard from the battlefield
         if (e.from === "battlefield" && e.to === "graveyard") {

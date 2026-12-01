@@ -1,0 +1,276 @@
+{
+  "card": "73b3682f-396a-4ebe-aaac-6ce3ee36283a",
+  "name": "Weatherlight",
+  "tests": [
+    {
+      "name": "Weatherlight: crew 3 with Hill Giant makes it a 4/5 flying artifact creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Weatherlight",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Weatherlight",
+              "notTypes": [
+                "Creature"
+              ]
+            }
+          ]
+        },
+        {
+          "activate": "Weatherlight",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "tapped": "Hill Giant"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Weatherlight",
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "power": 4,
+          "toughness": 5
+        },
+        {
+          "keywords": "Weatherlight",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Weatherlight: crew 3 can't be paid by Grizzly Bears alone (power 2)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Weatherlight",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Weatherlight",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "chars": "Weatherlight",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Weatherlight deals combat damage: look at the top five, take Trinket (historic; Lone Legend too, not Grizzly Bears or Island), rest to the bottom",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Weatherlight",
+              "Hill Giant"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Trinket",
+              "Island",
+              "Lone Legend",
+              "Forest",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Weatherlight",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Weatherlight": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseObjects"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket",
+                "Lone Legend"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Island",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 5
+        },
+        {
+          "top": [
+            "Mountain"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Weatherlight blocked by Sky Drake deals no damage to a player: no look",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Weatherlight",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Sky Drake"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Weatherlight",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Weatherlight": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Sky Drake",
+              "Weatherlight"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    }
+  ]
+}

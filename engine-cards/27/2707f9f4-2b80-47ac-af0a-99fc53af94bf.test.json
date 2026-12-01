@@ -1,0 +1,197 @@
+{
+  "card": "2707f9f4-2b80-47ac-af0a-99fc53af94bf",
+  "name": "Retraction Helix",
+  "tests": [
+    {
+      "name": "Retraction Helix: Grizzly Bears gains '{T}: return target nonland permanent'; it bounces seat 1's Trinket (seat 1's Mountain isn't offered)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Retraction Helix"
+            ],
+            "battlefield": [
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Hill Giant",
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Retraction Helix"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Grizzly Bears",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket",
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Mountain",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Retraction Helix on a summoning-sick Grizzly Bears: its {T} ability can't be activated",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Retraction Helix"
+            ],
+            "battlefield": [
+              "Island",
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Retraction Helix"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "activations": "Grizzly Bears",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "refused": {
+            "activate": "Grizzly Bears",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Retraction Helix: the gained ability is gone at end of turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Retraction Helix"
+            ],
+            "battlefield": [
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Retraction Helix"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "activations": "Grizzly Bears",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "activations": "Grizzly Bears",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

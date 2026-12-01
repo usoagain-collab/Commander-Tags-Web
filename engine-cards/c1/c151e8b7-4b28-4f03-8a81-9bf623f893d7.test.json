@@ -1,0 +1,204 @@
+{
+  "card": "c151e8b7-4b28-4f03-8a81-9bf623f893d7",
+  "name": "Sorin Markov",
+  "tests": [
+    {
+      "name": "Sorin Markov +2 at seat 1: 2 damage and you gain 2; loyalty 6",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sorin Markov"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sorin Markov",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            38
+          ]
+        },
+        {
+          "counters": "Sorin Markov",
+          "kind": "loyalty",
+          "is": 6
+        }
+      ]
+    },
+    {
+      "name": "Sorin Markov +2 kills seat 1's Grizzly Bears and you gain 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sorin Markov"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sorin Markov",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "life": [
+            42,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sorin Markov −3: target opponent's life becomes 10 (you can't target yourself); loyalty 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sorin Markov"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sorin Markov",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "player:1"
+              ],
+              "notChoices": [
+                "player:0"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            10
+          ]
+        },
+        {
+          "counters": "Sorin Markov",
+          "kind": "loyalty",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Sorin Markov −7: seat 0 controls seat 1 during seat 1's next turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Sorin Markov",
+                "counters": {
+                  "loyalty": 7
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sorin Markov",
+          "ability": 2
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Sorin Markov"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "turn": {
+            "seat": 1
+          }
+        },
+        {
+          "decision": "priority",
+          "seat": 0
+        }
+      ]
+    }
+  ]
+}

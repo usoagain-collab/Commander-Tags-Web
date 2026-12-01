@@ -1,0 +1,308 @@
+{
+  "card": "1831fe12-dbe0-437f-8fc8-f01bbb701fe1",
+  "name": "Deceptive Landscape",
+  "tests": [
+    {
+      "name": "Deceptive Landscape enters untapped and taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Deceptive Landscape"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Deceptive Landscape"
+        },
+        {
+          "mana": "Deceptive Landscape",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Deceptive Landscape"
+        }
+      ]
+    },
+    {
+      "name": "Deceptive Landscape {T}, sacrifice: a basic Plains, Swamp or Forest onto the battlefield tapped, then shuffle",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Deceptive Landscape"
+            ],
+            "library": [
+              "Island",
+              "Mountain",
+              "Grizzly Bears",
+              "Plains",
+              "Swamp",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Deceptive Landscape",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Deceptive Landscape"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "search"
+            },
+            {
+              "choices": [
+                "Plains",
+                "Swamp",
+                "Forest"
+              ],
+              "notChoices": [
+                "Island",
+                "Mountain",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Swamp"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Swamp"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Swamp"
+        },
+        {
+          "librarySize": 5
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Deceptive Landscape: with only Island and Mountain in the library it finds nothing but is still sacrificed",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Deceptive Landscape"
+            ],
+            "library": [
+              "Island",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Deceptive Landscape",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Deceptive Landscape"
+          ]
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Deceptive Landscape tapped: its sacrifice ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Deceptive Landscape",
+                "tapped": true
+              }
+            ],
+            "library": [
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Deceptive Landscape",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Deceptive Landscape"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Deceptive Landscape cycling {W}{B}{G} from hand: discard it, draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Deceptive Landscape"
+            ],
+            "battlefield": [
+              "Plains",
+              "Swamp",
+              "Forest"
+            ],
+            "library": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Deceptive Landscape",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Deceptive Landscape"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "tapped": "Swamp"
+        },
+        {
+          "tapped": "Forest"
+        }
+      ]
+    },
+    {
+      "name": "Deceptive Landscape cycling can't be paid without {G} (Plains, Swamp, Swamp): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Deceptive Landscape"
+            ],
+            "battlefield": [
+              "Plains",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Deceptive Landscape",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Deceptive Landscape"
+          ]
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

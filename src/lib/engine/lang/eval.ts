@@ -4,10 +4,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- scripts are checked by validate.ts before they get here */
 
 import { chars } from "../chars";
+import { printedFace } from "../cards";
 import { isCreatureType } from "../layers";
 import { manaAbilitiesOf } from "./abilities";
 import { pmapGet, pmapValues } from "../pmap";
-import { living, maybeObj } from "../state";
+import { living, maybeObj, pairedOf } from "../state";
 import { monarchOf } from "../monarch";
 import { attackedThisTurn, attackersThisTurn, timesAttacked } from "../turn-memory";
 import type { CardDef, Characteristics, ChosenValues, Color, GameState, ManaType, ObjectId, Seat } from "../types";
@@ -138,6 +139,12 @@ export function charsOf(s: GameState, id: ObjectId): Characteristics | null {
   return pmapGet(s.lki, id) ?? null;
 }
 
+/** engine 0.34.0: names held by a variable: strings as they are, objects by their current or last known name. */
+function namesIn(s: GameState, v: unknown): string[] {
+  return (Array.isArray(v) ? v : [v]).flatMap((x) => (typeof x === "string" ? [x] : x && typeof x === "object" && "o" in x ? [nameOfRef(s, (x as { o: ObjectId }).o)] : [])).filter((n): n is string => !!n);
+}
+const nameOfRef = (s: GameState, id: ObjectId): string | undefined => (maybeObj(s, id) ? chars(s, id).name : pmapGet(s.lastKnown, id) ? printedFace(pmapGet(s.lastKnown, id)!).name : undefined);
+
 const lower = (x: unknown): string[] => (Array.isArray(x) ? x : [x]).map((w) => String(w).toLowerCase());
 const COLOR_CODE: Record<string, string> = { white: "W", blue: "U", black: "B", red: "R", green: "G", W: "W", U: "U", B: "B", R: "R", G: "G" };
 
@@ -240,8 +247,8 @@ export function matches(s: GameState, ctx: EvalCtx, ref: Ref, sel: any): boolean
       case "kind":
         if (!kindMatches(o, v as string)) return false;
         break;
-      case "name":
-        if (!lower(v).includes(c.name.toLowerCase())) return false;
+      case "name": // the whole name, never part of it; engine 0.34.0: a $variable holding names (or a chosen card name)
+        if (!lower(typeof v === "string" && v.startsWith("$") ? namesIn(s, ctx.vars[v.slice(1)]) : v).includes(c.name.toLowerCase())) return false;
         break;
       case "manaValue":
         if (!compareNum(s, itCtx(ctx, ref), c.manaValue, v)) return false;
@@ -284,7 +291,10 @@ export function matches(s: GameState, ctx: EvalCtx, ref: Ref, sel: any): boolean
         break;
       case "with": {
         const w = v as { keyword?: string; counter?: string };
-        if (w.keyword && !c.keywords.some((x) => x.keyword === w.keyword)) return false;
+        // engine 0.30.0: "as though it had flash" isn't having flash
+        // engine 0.33.0: other fields name the keyword's parameters ({ keyword: "landwalk", of: { subtype: "Island" } } is islandwalk)
+        const params = Object.entries(w).filter(([k]) => k !== "keyword" && k !== "counter");
+        if (w.keyword && !c.keywords.some((x) => x.keyword === w.keyword && !(x as { asThough?: boolean }).asThough && params.every(([k, pv]) => JSON.stringify((x as Record<string, unknown>)[k]) === JSON.stringify(pv)))) return false;
         if (w.counter === "any" ? !Object.values(o.counters).some((n) => n > 0) : w.counter && !((o.counters[w.counter] ?? 0) > 0)) return false; // "any": with counters on it
         break;
       }
@@ -321,6 +331,31 @@ export function matches(s: GameState, ctx: EvalCtx, ref: Ref, sel: any): boolean
         if ((at < 0 ? casts : casts.slice(0, at)).some((r) => r.seat === seat && r.from !== undefined && zoneIn(r.from, v))) return false;
         break;
       }
+      case "paired":
+        // 702.95 (engine 0.30.0): paired with another creature by soulbond
+        if ((pairedOf(s, ref.o) !== null) !== v) return false;
+        break;
+      case "pairedWith": {
+        // 702.95 (engine 0.30.0): "the creature paired with this one"
+        const mate = pairedOf(s, ref.o);
+        if (mate === null || !objIds(refsOf(s, ctx, v as Json)).includes(mate)) return false;
+        break;
+      }
+      case "manaFrom":
+      case "firstManaFrom": {
+        // engine 0.30.0 (106.3, 601.2h): a spell whose cost was paid with mana from such a source (Rain of Riches,
+        // Tecutlan); firstManaFrom also needs it to be the first such spell its controller cast this turn
+        const m = v as { subtype?: string; source?: "self" };
+        const fits = (list: { source: ObjectId; subtypes: string[] }[] | undefined) =>
+          !!list?.some((x) => (m.subtype === undefined || x.subtypes.includes(m.subtype)) && (m.source === undefined || x.source === ctx.self));
+        if (o.zone !== "stack" || o.ability || !fits(o.castInfo?.manaFrom)) return false;
+        if (k === "firstManaFrom") {
+          const casts = s.turnMemory.casts ?? [];
+          const at = casts.findIndex((r) => r.object === o.id);
+          if ((at < 0 ? casts : casts.slice(0, at)).some((r) => r.seat === o.controller && fits(r.manaFrom))) return false;
+        }
+        break;
+      }
       case "attacking": {
         // 506.4, 508.1k: an attacking creature, or (with a player relation) one attacking that player or their planeswalker
         const a = s.combat?.attackers.find((x) => x.id === ref.o);
@@ -328,8 +363,13 @@ export function matches(s: GameState, ctx: EvalCtx, ref: Ref, sel: any): boolean
           if (!!a !== v) return false;
         } else {
           if (!a) return false;
-          const target = "p" in a.target ? a.target.p : maybeObj(s, a.target.o) ? chars(s, a.target.o).controller : -1;
-          if (!relation(s, ctx, target, v as string)) return false;
+          // engine 0.34.0 (506.3, 508.1b): "attacking you" means attacking that player directly; { player, orPermanents: true }
+          // also counts that player's planeswalkers and the battles they protect ("you or a planeswalker you control")
+          const spec = typeof v === "string" ? { player: v, orPermanents: false } : (v as { player: string; orPermanents?: boolean });
+          if (!("p" in a.target) && !spec.orPermanents) return false;
+          // engine 0.32.0 (310.9d): a creature attacking a battle attacks its protector
+          const target = "p" in a.target ? a.target.p : maybeObj(s, a.target.o) ? battleProtector(s, a.target.o) ?? chars(s, a.target.o).controller : -1;
+          if (!relation(s, ctx, target, spec.player)) return false;
         }
         break;
       }
@@ -484,8 +524,8 @@ function matchesLki(s: GameState, ctx: EvalCtx, id: ObjectId, sel: any): boolean
         if (!ok) return false;
         break;
       }
-      case "name":
-        if (!lower(v).includes(c.name.toLowerCase())) return false;
+      case "name": // the whole name, never part of it; engine 0.34.0: a $variable holding names (or a chosen card name)
+        if (!lower(typeof v === "string" && v.startsWith("$") ? namesIn(s, ctx.vars[v.slice(1)]) : v).includes(c.name.toLowerCase())) return false;
         break;
       case "manaValue":
         if (!compareNum(s, itCtx(ctx, { o: id }), c.manaValue, v)) return false;
@@ -512,6 +552,18 @@ function matchesLki(s: GameState, ctx: EvalCtx, id: ObjectId, sel: any): boolean
       case "allOf":
         if (!(v as any[]).every((x) => matchesLki(s, ctx, id, x))) return false;
         break;
+      case "withCounter":
+      case "with": {
+        // engine 0.34.0 (608.2h): counters a permanent had as it last existed on the battlefield
+        const kind = k === "withCounter" ? (v as string) : (v as { counter?: string; keyword?: string }).counter;
+        const kw = k === "with" ? (v as { keyword?: string }).keyword : undefined;
+        if (kw && !c.keywords.some((x) => x.keyword === kw)) return false;
+        if (kind) {
+          const counters = pmapGet(s.lastKnown, id)?.counters ?? {};
+          if (kind === "any" ? !Object.values(counters).some((n) => n > 0) : !((counters[kind] ?? 0) > 0)) return false;
+        }
+        break;
+      }
       default:
         return false;
     }
@@ -708,14 +760,21 @@ export function topOfLibrary(s: GameState, seat: Seat, n: number): ObjectId[] {
 
 // ---------------------------------------------------------------- players
 
+/** 310.9 (engine 0.32.0): a battle's protector, or undefined for anything else. */
+function battleProtector(s: GameState, id: ObjectId): Seat | undefined {
+  const o = maybeObj(s, id);
+  return o && o.zone === "battlefield" && o.protector !== undefined && chars(s, id).types.includes("Battle") ? o.protector : undefined;
+}
+
 export function seatOf(s: GameState, ctx: EvalCtx, expr: Json | undefined): Seat | null {
   if (expr === undefined || expr === "you") return ctx.controller;
   if (expr === "active") return s.turn.activeSeat;
   if (expr === "defending") {
     // 506.2: the player this object attacks, or the controller of the planeswalker it attacks
+    // engine 0.32.0 (310.9d, 508.5): or the protector of the battle it attacks
     const t = s.combat?.attackers.find((a) => a.id === ctx.self)?.target;
     if (!t) return null;
-    return "p" in t ? t.p : charsOf(s, t.o)?.controller ?? null;
+    return "p" in t ? t.p : battleProtector(s, t.o) ?? charsOf(s, t.o)?.controller ?? null;
   }
   if (typeof expr === "string" && expr.startsWith("$")) {
     const refs = valRefs(ctx.vars[expr.slice(1)]);
@@ -821,6 +880,9 @@ export function numberOf(s: GameState, ctx: EvalCtx, expr: Json | undefined): nu
     case "totalPower":
       // "the total power of creatures you control" (Ghalta): negative power counts as 0 here, as a sum of costs
       return objIds(objectsOf(s, ctx, arg)).reduce((n, id) => n + Math.max(0, charsOf(s, id)?.power ?? 0), 0);
+    case "totalToughness":
+      // engine 0.34.0: "the total toughness of creatures you control"
+      return objIds(objectsOf(s, ctx, arg)).reduce((n, id) => n + Math.max(0, charsOf(s, id)?.toughness ?? 0), 0);
     case "totalManaValue":
       // 202.3: "the total mana value of other permanents you control" (Summon: Bahamut)
       return objIds(objectsOf(s, ctx, arg)).reduce((n, id) => n + (charsOf(s, id)?.manaValue ?? 0), 0);
@@ -902,6 +964,12 @@ export function numberOf(s: GameState, ctx: EvalCtx, expr: Json | undefined): nu
     case "playersInGame":
       // engine 0.24.0 (102.1, 800.4a): the players still in the game
       return living(s).length;
+    case "opponentsAttacked": {
+      // engine 0.34.0 (702.121a, melee): opponents you attacked with a creature this combat
+      const seats = new Set<number>();
+      for (const a of s.combat?.attackers ?? []) if ("p" in a.target && a.target.p !== ctx.controller && maybeObj(s, a.id) && chars(s, a.id).controller === ctx.controller) seats.add(a.target.p);
+      return seats.size;
+    }
     case "castThisGame": {
       // engine 0.26.0 (601.2i): how many spells with this name you've cast this game (this one included while it's on the stack or resolving)
       const want = String(arg).toLowerCase();
@@ -975,6 +1043,14 @@ export function numberOf(s: GameState, ctx: EvalCtx, expr: Json | undefined): nu
       if (Array.isArray(arg.colors)) list = list.filter((c) => (arg.colors as string[]).some((x) => (c.colors as string[]).includes(x)));
       return arg.sum === "manaValue" ? list.reduce((n, c) => n + c.manaValue, 0) : list.length;
     }
+    case "enteredThisTurn": {
+      // engine 0.34.0: permanents that entered the battlefield this turn and fit the selector, counting ones that have
+      // since left (by their last known information)
+      const sel = (arg && typeof arg === "object" ? arg : {}) as JsonObject;
+      const { zone: _z, ...rest } = sel;
+      void _z;
+      return (s.turnMemory.entered ?? []).filter((id) => (maybeObj(s, id)?.zone === "battlefield" ? matches(s, ctx, { o: id }, rest) : matchesLki(s, ctx, id, { ...rest, lki: true }))).length;
+    }
     case "lifeGained":
     case "lifeLost":
     case "damageTaken":
@@ -1024,7 +1100,9 @@ function countOf(s: GameState, ctx: EvalCtx, arg: any): number {
 /** A count's argument: objects (a variable, a list, select / minus / union ...) or a bare selector. */
 function objectsOf(s: GameState, ctx: EvalCtx, arg: any): Ref[] {
   if (typeof arg === "string" || Array.isArray(arg)) return refsOf(s, ctx, arg);
-  if (arg && typeof arg === "object" && ["minus", "union", "select", "topOf", "follow", "attachedTo", "first"].some((k) => k in arg)) return refsOf(s, ctx, arg);
+  // engine 0.33.0: `attachedTo` beside selector fields ({ attachedTo: "self", subtype: "Aura" }) is a selector field
+  // ("Auras attached to it"); alone it is the object reference "what it is attached to"
+  if (arg && typeof arg === "object" && (["minus", "union", "select", "topOf", "follow", "first"].some((k) => k in arg) || ("attachedTo" in arg && Object.keys(arg).length === 1))) return refsOf(s, ctx, arg);
   return selectAll(s, ctx, arg);
 }
 
@@ -1124,6 +1202,11 @@ export function test(s: GameState, ctx: EvalCtx, cond: Json | undefined): boolea
       // 508.1: "if you attacked this turn" (raid): that player declared one or more attackers this turn
       const seat = seatOf(s, ctx, arg);
       return seat !== null && attackersThisTurn(s, seat).length > 0;
+    }
+    case "descended": {
+      // 700.11 (engine 0.30.0): "if you descended this turn": a permanent card was put into that player's graveyard
+      const seat = seatOf(s, ctx, arg);
+      return seat !== null && !!s.turnMemory.descended?.includes(seat);
     }
     case "exertedThisTurn": {
       // 701.43 (engine 0.23.0): "if this creature hasn't been exerted this turn" (with not)

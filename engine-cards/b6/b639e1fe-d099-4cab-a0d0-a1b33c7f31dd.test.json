@@ -1,0 +1,219 @@
+{
+  "card": "b639e1fe-d099-4cab-a0d0-a1b33c7f31dd",
+  "name": "Hidden Hideout",
+  "tests": [
+    {
+      "name": "Hidden Hideout enters tapped; next turn taps for {R} (commander Ancient Dragon is red)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hidden Hideout"
+            ],
+            "command": [
+              "Ancient Dragon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Hidden Hideout"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Hidden Hideout"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Hidden Hideout",
+          "ability": 0,
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hidden Hideout can't add {G} outside the commander's color identity (red)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hidden Hideout"
+            ],
+            "command": [
+              "Ancient Dragon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Hidden Hideout",
+            "ability": 0,
+            "color": "G"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "noEvent": "manaAdded"
+        },
+        {
+          "tapped": "Hidden Hideout",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Hidden Hideout {2}, {T}: your creature with a counter (Grizzly Bears) gains lifelink; Hill Giant (no counter) and the opponent's countered creature aren't targets",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hidden Hideout",
+              "Mountain",
+              "Mountain",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Hill Giant"
+            ],
+            "command": [
+              "Ancient Dragon"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Savannah Lions",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "mana": "Mountain"
+        },
+        {
+          "mana": "Mountain"
+        },
+        {
+          "activate": "Hidden Hideout",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Savannah Lions"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "lifelink"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "lifelink"
+          ]
+        },
+        {
+          "tapped": "Hidden Hideout"
+        }
+      ]
+    },
+    {
+      "name": "Hidden Hideout's {2}, {T} ability is refused while it is tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Hidden Hideout",
+                "tapped": true
+              },
+              "Mountain",
+              "Mountain",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ],
+            "command": [
+              "Ancient Dragon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Hidden Hideout",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "lifelink"
+          ]
+        }
+      ]
+    }
+  ]
+}

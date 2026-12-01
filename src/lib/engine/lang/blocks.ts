@@ -64,7 +64,7 @@ function block(
 export const BLOCKS: BlockDef[] = [
   // ---- cards
   block("draw", "cards", "121.1", "now", { amount: f("number", true), player: f("player"), ...AS }, { shorthand: "amount" }),
-  block("discard", "cards", "701.9", "now", { amount: f("number"), all: f("bool"), player: f("player"), random: f("bool"), ...OBJ, ...AS }, { shorthand: "amount" }),
+  block("discard", "cards", "701.9", "now", { amount: f("number"), all: f("bool"), upTo: f("bool"), player: f("player"), random: f("bool"), ...OBJ, ...AS }, { shorthand: "amount" }),
   block("mill", "cards", "701.17", "now", { amount: f("number", true), player: f("player"), ...AS }, { shorthand: "amount" }),
   block("reveal", "cards", "701.20", "now", { ...OBJ, player: f("player"), zone: f("zone"), top: f("number"), ...AS }, { oneOf: ["object", "objects", "top"] }),
   block("look", "cards", "701.20", "now", { ...OBJ, player: f("player"), zone: f("zone"), top: f("number"), ...AS }, { oneOf: ["object", "objects", "top"] }),
@@ -75,7 +75,8 @@ export const BLOCKS: BlockDef[] = [
     "now",
     // 701.23: the player whose library (`player`) searches it, unless `searcher` says who else does
     // engine 0.25.0: group: what the found cards must have together ("that share a land type", "with different names")
-    { player: f("player"), searcher: f("player"), zone: f("zone"), select: f("selector", true), min: f("number"), max: f("number"), count: f("count"), reveal: f("bool"), group: f("any"), ...AS },
+    // engine 0.32.0 (701.23): alsoGraveyard: "search your library and/or graveyard" (the library is shuffled if searched)
+    { player: f("player"), searcher: f("player"), zone: f("zone"), alsoGraveyard: f("bool"), select: f("selector", true), min: f("number"), max: f("number"), count: f("count"), reveal: f("bool"), group: f("any"), ...AS },
   ),
   block("shuffle", "cards", "701.24", "now", { player: f("player") }, { shorthand: "player" }),
   block("scry", "cards", "701.22", "now", { amount: f("number", true), player: f("player") }, { shorthand: "amount" }),
@@ -88,6 +89,15 @@ export const BLOCKS: BlockDef[] = [
   // engine 0.23.0, 701.54a: "the Ring tempts you": choose your Ring-bearer, and the Ring emblem gains its next ability
   block("ringTempts", "game", "701.54", "now", { player: f("player") }, { core: false }),
   block("becomeMonarch", "game", "726.3", "now", { player: f("player") }, { core: false }),
+  // engine 0.31.0: "Each player secretly chooses a number 0 or greater, then all players reveal those numbers
+  // simultaneously" (Wheel of Misfortune): binds the highest and lowest numbers and who revealed them
+  block("secretNumber", "game", "701.22", "now", { players: f("players"), min: f("number"), max: f("number"), highest: f("bind"), lowest: f("bind"), highestPlayers: f("bind"), notLowestPlayers: f("bind"), as: f("bind") }, { core: false }),
+  // engine 0.31.0, 723.3a-b: "this creature becomes prepared" / "becomes unprepared" (preparation cards)
+  block("prepare", "game", "723.3a", "now", { object: f("objects", true) }, { shorthand: "object", core: false }),
+  block("unprepare", "game", "723.3b", "now", { object: f("objects", true) }, { shorthand: "object", core: false }),
+  // engine 0.31.0, 724.1: "gain control of target opponent during that player's next turn" (Emrakul, the Promised End);
+  // `extraTurnAfter`: "After that turn, that player takes an extra turn"
+  block("controlPlayer", "game", "724.1", "now", { player: f("player", true), extraTurnAfter: f("bool") }, { core: false }),
   // engine 0.23.0, 701.40a: "manifest the top card of your library": face down as a 2/2 creature
   block("manifest", "moving", "701.40", "now", { player: f("player"), amount: f("number"), ...AS }, { core: false }),
   // engine 0.20.0, 701.47a: "amass Orcs N"
@@ -107,7 +117,7 @@ export const BLOCKS: BlockDef[] = [
     // attachTo (engine 0.19.0): an Aura or Equipment put onto the battlefield attached to that permanent (303.4i, 301.5e)
     // position (engine 0.26.0): "top", "bottom", or N: Nth from the top (401.7)
     // link (engine 0.28.0): the moved objects are noted on the source under this name in the same step (607.2a)
-    { ...OBJ, to: f("zone", true), tapped: f("bool"), faceDown: f("bool"), underControlOf: f("player"), position: f("any"), counters: f("any"), attachTo: f("objects"), link: f("string"), ...AS },
+    { ...OBJ, to: f("zone", true), tapped: f("bool"), faceDown: f("bool"), underControlOf: f("player"), position: f("any"), counters: f("any"), attachTo: f("objects"), link: f("string"), attacking: f("any"), ...AS },
     { oneOf: ["object", "objects", "select"] },
   ),
   block("destroy", "moving", "701.8, 701.19c", "now", { ...OBJ, noRegenerate: f("bool"), ...AS }, { shorthand: "object", oneOf: ["object", "objects", "select"] }),
@@ -139,7 +149,8 @@ export const BLOCKS: BlockDef[] = [
   // engine 0.19.0: excessTo: "excess damage is dealt to that creature's controller instead" (120.4a)
   block("dealDamage", "numbers", "120", "now", { amount: f("number"), divided: f("bool"), to: f("objects", true), source: f("objects"), excessTo: f("player"), ...AS }),
   // engine 0.27.0: divided: the amounts chosen for each target while casting (601.2d, "distribute two +1/+1 counters")
-  block("addCounters", "numbers", "122.1", "now", { kind: f("string", true), amount: f("number"), on: f("objects", true), divided: f("bool") }),
+  // engine 0.34.0: by: the player who puts them (122.6; "they put two +1/+1 counters on a creature they control"), default you
+  block("addCounters", "numbers", "122.1", "now", { kind: f("string", true), amount: f("number"), on: f("objects", true), divided: f("bool"), by: f("player") }),
   block("proliferate", "numbers", "701.34", "now", { ...AS }, { core: false }),
   // engine 0.19.0: kind "any" with upTo: "remove up to three counters from target permanent" (its controller picks the kinds)
   block("removeCounters", "numbers", "122.1", "now", { kind: f("string", true), amount: f("number"), on: f("objects", true), upTo: f("bool") }),
@@ -184,6 +195,10 @@ export const BLOCKS: BlockDef[] = [
   block("rollDie", "game", "706.1, 706.2", "now", { sides: f("number"), player: f("player"), ...AS }, { shorthand: "sides", core: false }),
   // engine 0.25.0: "choose 1, 2, or 3 at random" (a random number, not a die roll: 706 die-roll triggers don't see it)
   block("randomNumber", "game", "608.2d", "now", { from: f("number", true), to: f("number", true), ...AS }, { core: false }),
+  // engine 0.34.0 (705): "flip a coin": `as` binds true when the player wins the flip
+  block("flipCoin", "game", "705", "now", { player: f("player"), ...AS }, { core: false }),
+  // engine 0.34.0 (608.2d): "choose [N] at random" from objects or a selector, with no decision; `as` binds them
+  block("chooseRandom", "game", "608.2d", "now", { objects: f("objects"), select: f("selector"), count: f("number"), ...AS }, { core: false, oneOf: ["objects", "select"] }),
   block("additionalCombat", "game", "500.8, 505.1a", "now", { main: f("bool") }, { core: false }),
 
   // ---- choices
@@ -270,6 +285,7 @@ export const BLOCKS: BlockDef[] = [
     free: f("bool"),
     anyColor: f("bool"), // 609.4b (engine 0.18.0)
     anyType: f("bool"), // 609.4b (engine 0.26.0): "mana of any type can be spent to cast that spell" (colorless too)
+    exileAfter: f("bool"), // engine 0.34.0 (614.1a): "if that spell would be put into a graveyard, exile it instead"
     player: f("player"),
     duration: f("string", false, ["endOfTurn", "untilEndOfYourNextTurn", "untilYourNextTurn", "untilYourNextEndStep", "forever"]),
   }, { core: false }),
@@ -277,6 +293,9 @@ export const BLOCKS: BlockDef[] = [
   // engine 0.29.0 (701.65a): "airbend": exile it; its owner may cast it for {2} while it stays exiled (Avatar's Wrath)
   block("airbend", "cards", "701.65", "now", { objects: f("objects", true), ...AS }, { shorthand: "objects", core: false }),
   // engine 0.29.0 (702.170): "exile target spell. It becomes plotted" (Aven Interrupter)
+  // engine 0.33.0 (701.66a): "earthbend N": the land becomes a 0/0 land creature with haste, gets N +1/+1 counters, and
+  // returns to the battlefield tapped under your control when it dies or is put into exile
+  block("earthbend", "cards", "701.66", "now", { ...OBJ, amount: f("number", true), ...AS }, { oneOf: ["object", "objects"], core: false }),
   block("plot", "cards", "702.170", "now", { objects: f("objects", true), ...AS }, { shorthand: "objects", core: false }),
   block("castSpell", "cards", "608.2g, 118.9", "now", {
     objects: f("objects"),
@@ -289,6 +308,8 @@ export const BLOCKS: BlockDef[] = [
     via: f("string", false, ["miracle"]),
     lands: f("bool"), // engine 0.23.0 (305.2a): "play" rather than "cast": a land among them is played
     copy: f("bool"), // engine 0.29.0 (707.12): "cast a copy of it": the card stays, a copy made where it is is cast
+    transformed: f("bool"), // engine 0.32.0 (712.8a, 310.12b): "cast it transformed": a transforming card's back face is cast
+    exileAfter: f("bool"), // engine 0.34.0 (614.1a): "If that spell would be put into a graveyard, exile it instead"
     count: f("any"),
     player: f("player"),
     prompt: f("string"),
@@ -321,7 +342,8 @@ export const BLOCKS: BlockDef[] = [
   block("addTokens", "replace", "614.1a", "now", { token: f("token", true), count: f("number") }, { shorthand: "token", core: false }),
   block("instead", "replace", "614.1a, 616.2", "now", { do: f("steps", true) }, { shorthand: "do" }),
   // engine 0.15.0: thisTurn: "whenever [event] this turn": it triggers each time until the turn ends (603.7c)
-  block("delayed", "delayed", "603.7", "now", { when: f("any", true), effect: f("steps", true), thisTurn: f("bool") }, { core: false }),
+  // engine 0.33.0: once (with thisTurn): only the first time this turn ("when you next cast a spell this turn")
+  block("delayed", "delayed", "603.7", "now", { when: f("any", true), effect: f("steps", true), thisTurn: f("bool"), once: f("bool") }, { core: false }),
   // 603.12: "When you do, ...": `if` is the "if you do" condition, checked now
   block("reflexive", "delayed", "603.12", "now", { if: f("condition"), targets: f("any"), effect: f("steps", true) }, { core: false }),
   block("link", "delayed", "607", "now", { name: f("string", true), objects: f("objects", true) }, { core: false }),
@@ -347,7 +369,9 @@ const TARGETS = { targets: f("any"), resolvesWithoutTargets: f("bool") };
 export const ABILITY_KINDS: Record<string, AbilityKindDef> = {
   keyword: { rule: "702", runs: "now", fields: {} }, // fields depend on the keyword (KEYWORDS below)
   // engine 0.24.0 (107.3, 601.2b): maxX: "X can't be greater than ..." (Open the Way)
-  spell: { rule: "608", runs: "now", fields: { effect: f("steps"), modes: f("any"), maxX: f("number"), ...TARGETS } },
+  // engine 0.33.0 (601.3): castOnlyIf: "Cast this spell only during combat on your turn" (Savage Beating)
+  // engine 0.34.0 (107.3): minX: "X can't be 0" (minX 1)
+  spell: { rule: "608", runs: "now", fields: { effect: f("steps"), modes: f("any"), maxX: f("number"), minX: f("number"), castOnlyIf: f("condition"), ...TARGETS } },
   activated: {
     rule: "602",
     runs: "now",
@@ -357,6 +381,7 @@ export const ABILITY_KINDS: Record<string, AbilityKindDef> = {
       modes: f("any"), // 700.2: "Choose one —" (Koma)
       timing: f("string", false, ["sorcery", "instant"]),
       limit: f("string", false, ["oncePerTurn"]),
+      minX: f("number"), // engine 0.34.0 (107.3): "X can't be 0"
       if: f("condition"), // 602.5b: "Activate only if ..."
       reduce: f("number"), // 601.2f: costs this much generic mana less
       spendOnly: f("string", false, ["W", "U", "B", "R", "G", "chosen"]), // 106.6 (engine 0.28.0): "Spend only mana of the chosen color to activate this ability"
@@ -451,6 +476,10 @@ export const KEYWORDS: Record<string, KeywordDef> = {
   exalted: kw("702.83", "now", "a trigger: whenever a creature you control attacks alone, it gets +1/+1 until end of turn (702.83a)"),
   undying: kw("702.93", "now", "a dies trigger: if it had no +1/+1 counters, return it with a +1/+1 counter (702.93a)"),
   persist: kw("702.79", "now", "a dies trigger: if it had no -1/-1 counters, return it with a -1/-1 counter (702.79a)"),
+  // engine 0.30.0: "Splice onto Arcane {1}{R}": revealed from the hand as an Arcane spell is cast, its text added to that spell (702.47)
+  bestow: kw("702.103", "now", "alternative cost (cast with via \"bestow\"): the spell is an Aura with enchant creature, not a creature, and so is the permanent while attached; unattached it is a creature again (702.103a-f)", { cost: f("cost", true) }),
+  soulbond: kw("702.95", "now", "two enters triggers: as this or another creature you control enters while both are unpaired, you may pair them; selectors `paired` and `pairedWith` read the pair (702.95a)", {}),
+  splice: kw("702.47", "now", "as you cast a spell with the `onto` subtype, you may reveal this card from your hand and pay its splice cost; that spell gains this card's rules text (702.47a)", { onto: f("string", true), cost: f("cost", true) }),
   // engine 0.26.0
   // engine 0.29.0: both halves of a split card cast together from your hand, for both costs (702.102)
   fuse: kw("702.102", "now", "you may cast both halves of this split card from your hand (702.102a)", {}),
@@ -462,7 +491,10 @@ export const KEYWORDS: Record<string, KeywordDef> = {
   compleated: kw("702.150", "now", "a planeswalker whose caster paid life for Phyrexian symbols enters with two fewer loyalty counters for each (702.150a)"),
   indestructible: kw("702.12", "now", "destroy and lethal damage don't put it in the graveyard"),
   // engine 0.27.0 (601.3b, 601.3d): ifTargets: "as though it had flash if it targets a commander" (Timely Ward)
-  flash: kw("702.8", "now", "cast any time you could cast an instant (with `ifTargets`: only when its targets match)", { ifTargets: f("selector") }),
+  // engine 0.30.0: asThough: "You may cast this spell as though it had flash" (it doesn't have flash); cleanupSacrifice:
+  // "If you cast it any time a sorcery couldn't have been cast, the controller of the permanent it becomes sacrifices it
+  // at the beginning of the next cleanup step" (Necromancy)
+  flash: kw("702.8", "now", "cast any time you could cast an instant (with `ifTargets`: only when its targets match; `asThough`: the card only may be cast that way, it doesn't have flash)", { ifTargets: f("selector"), asThough: f("bool"), cleanupSacrifice: f("bool") }),
   "split second": kw("702.61", "now", "while it is on the stack, players can't cast other spells or activate abilities that aren't mana abilities (702.61a)"),
   defender: kw("702.3", "now", "can't attack (702.3b)"),
   ward: kw("702.21", "now", "a triggered counter-unless-pay", { cost: f("cost", true) }),
@@ -474,10 +506,22 @@ export const KEYWORDS: Record<string, KeywordDef> = {
   // engine 0.25.0: on a split card's half (709.3)
   aftermath: kw("702.127", "now", "this half is cast only from a graveyard (for its own cost), then exiled when it leaves the stack (702.127a)"),
   flashback: kw("702.34", "now", "cast from your graveyard for its flashback cost, then exile it", { cost: f("cost", true) }),
+  // engine 0.33.0: { keyword: "ninjutsu", cost, commander?: true } (commander ninjutsu also works from the command zone, 702.49d)
+  // engine 0.33.0: the plot keyword (702.170a): a special action from hand (116.2k, plot.ts)
+  plot: kw("702.170", "now", "pay and exile it from your hand, only as a sorcery: cast it free as a sorcery on a later turn (702.170a)", { cost: f("cost", true) }),
+  // engine 0.33.0: buyback (702.27a) and entwine (702.42a), optional additional costs
+  buyback: kw("702.27", "now", "an optional additional cost: paid, the spell goes to its owner's hand as it resolves; { castWith: \"buyback\" } reads it", { cost: f("cost", true) }),
+  entwine: kw("702.42", "now", "a modal spell may choose all its modes by paying the entwine cost too (702.42a)", { cost: f("cost", true) }),
+  exploit: kw("702.110", "now", "an enters trigger: you may sacrifice a creature; { event: \"exploits\" } triggers watch it (702.110)", {}),
+  ninjutsu: kw("702.49", "now", "pay and return an unblocked attacker you control to hand: put this from your hand onto the battlefield tapped and attacking what it attacked (702.49a, 702.49c)", { cost: f("cost", true), commander: f("bool") }),
   cycling: kw("702.29", "now", "pay and discard it from hand: draw a card, or search (typecycling)", { cost: f("cost", true), search: f("selector") }),
   kicker: kw("702.33", "now", "optional additional cost the effect can check", { cost: f("cost", true) }),
   suspend: kw("702.62", "now", "a special action from your hand: pay the cost and exile it with N time counters; one comes off each upkeep; with the last, you may cast it free (702.62a)", { count: f("number", true), cost: f("cost", true) }),
   rebound: kw("702.88", "now", "cast from your hand, it's exiled as it resolves and may be cast free at your next upkeep (702.88a)"),
+  madness: kw("702.35", "now", "discarded by exiling it instead; then its owner may cast it for its madness cost, or it goes to the graveyard (702.35a)", { cost: f("cost", true) }),
+  melee: kw("702.121", "now", "whenever it attacks, it gets +1/+1 until end of turn for each opponent you attacked with a creature this combat (702.121a)"),
+  // engine 0.34.0 (702.191a)
+  paradigm: kw("702.191", "now", "exiled as it resolves; after the first one of this name resolves, you may cast a copy of it free at the beginning of each of your first main phases (702.191a)"),
   multikicker: kw("702.33c", "now", "an additional cost paid any number of times; { timesKicked: true } counts them (702.33c)", { cost: f("cost", true) }),
   convoke: kw("702.51", "now", "creatures you tap help pay"),
   improvise: kw("702.126", "now", "each artifact you tap while casting it pays for {1} (702.126a)"),

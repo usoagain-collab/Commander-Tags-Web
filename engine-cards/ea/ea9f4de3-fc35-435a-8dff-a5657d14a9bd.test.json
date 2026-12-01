@@ -1,0 +1,301 @@
+{
+  "card": "ea9f4de3-fc35-435a-8dff-a5657d14a9bd",
+  "name": "Daretti, Scrap Savant",
+  "tests": [
+    {
+      "name": "Daretti +2: discard Forest and Mountain, draw two; loyalty 5",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest",
+              "Mountain"
+            ],
+            "battlefield": [
+              "Daretti, Scrap Savant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Daretti, Scrap Savant",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Forest",
+            "Mountain"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Mountain"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Island"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 8
+        },
+        {
+          "counters": "Daretti, Scrap Savant",
+          "kind": "loyalty",
+          "is": 5
+        }
+      ]
+    },
+    {
+      "name": "Daretti +2 is up to two: discard only Forest, draw only one",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest",
+              "Mountain"
+            ],
+            "battlefield": [
+              "Daretti, Scrap Savant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Daretti, Scrap Savant",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Mountain",
+            "Island"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 9
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Daretti −2: sacrifice Trinket, return Ruby Golem from the graveyard to the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Daretti, Scrap Savant",
+              "Trinket"
+            ],
+            "graveyard": [
+              "Ruby Golem"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Daretti, Scrap Savant",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ruby Golem"
+          ],
+          "lacks": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ],
+          "count": 1
+        },
+        {
+          "counters": "Daretti, Scrap Savant",
+          "kind": "loyalty",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Daretti −2 with no artifact to sacrifice: nothing is sacrificed, so Ruby Golem stays in the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Daretti, Scrap Savant",
+              "Grizzly Bears"
+            ],
+            "graveyard": [
+              "Ruby Golem"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Daretti, Scrap Savant",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "counters": "Daretti, Scrap Savant",
+          "kind": "loyalty",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Daretti −10 emblem: a sacrificed Treasure card returns to the battlefield at the beginning of the next end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Daretti, Scrap Savant",
+                "counters": {
+                  "loyalty": 10
+                }
+              },
+              "Treasure"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Daretti, Scrap Savant",
+          "ability": 2
+        },
+        {
+          "resolve": true
+        },
+        {
+          "mana": "Treasure",
+          "color": "R"
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Treasure"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Treasure"
+          ],
+          "has": [
+            "Daretti, Scrap Savant"
+          ]
+        }
+      ]
+    }
+  ]
+}

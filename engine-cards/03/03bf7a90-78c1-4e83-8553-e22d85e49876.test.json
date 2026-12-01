@@ -1,0 +1,294 @@
+{
+  "card": "03bf7a90-78c1-4e83-8553-e22d85e49876",
+  "name": "Spider-Punk",
+  "tests": [
+    {
+      "name": "Spider-Punk riot: choose the +1/+1 counter, a 3/2 without haste",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Spider-Punk"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Spider-Punk"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Spider-Punk",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Spider-Punk",
+          "power": 3,
+          "toughness": 2
+        },
+        {
+          "keywords": "Spider-Punk",
+          "lacks": [
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Spider-Punk riot: decline the counter, it has haste",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Spider-Punk"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Spider-Punk"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Spider-Punk",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "keywords": "Spider-Punk",
+          "has": [
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Spider-Punk gives another Spider (Twitching Doll) riot, not a non-Spider (Grizzly Bears)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Spider-Punk",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "hand": [
+              "Twitching Doll",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Twitching Doll"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Twitching Doll",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Spider-Punk: the opponent's Counterspell can't counter Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Spider-Punk",
+              "Forest",
+              "Forest"
+            ],
+            "hand": [
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island",
+              "Island"
+            ],
+            "hand": [
+              "Counterspell"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Counterspell"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "stack",
+              "has": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Counterspell"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Spider-Punk: damage can't be prevented, so its 2 combat damage goes through the opponent's Fog",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Spider-Punk"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest"
+            ],
+            "hand": [
+              "Fog"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Spider-Punk": "player:1"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Fog"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Fog"
+          ]
+        }
+      ]
+    }
+  ]
+}

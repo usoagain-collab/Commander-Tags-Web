@@ -1,0 +1,249 @@
+{
+  "card": "59925461-99f5-4217-8343-49c9b1ce24c1",
+  "name": "Rise and Shine",
+  "tests": [
+    {
+      "name": "Rise and Shine: your Trinket becomes a 0/0 artifact creature with four +1/+1 counters (4/4); Ornithopter and the opponent's Trinket can't be targeted",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rise and Shine"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Trinket",
+              "Ornithopter"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Rise and Shine"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket@0"
+              ],
+              "notChoices": [
+                "Ornithopter"
+              ],
+              "count": 1
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket@0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Trinket@0",
+          "power": 4,
+          "toughness": 4,
+          "types": [
+            "Artifact",
+            "Creature"
+          ]
+        },
+        {
+          "counters": "Trinket@0",
+          "kind": "+1/+1",
+          "is": 4
+        },
+        {
+          "chars": "Trinket@1",
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "counters": "Ornithopter",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Rise and Shine overloaded: each noncreature artifact you control (Trinket, Sol Ring) becomes 4/4; Ornithopter and the opponent's Trinket don't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rise and Shine"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Trinket",
+              "Sol Ring",
+              "Ornithopter"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Rise and Shine",
+          "via": "overload"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Trinket@0",
+          "power": 4,
+          "toughness": 4,
+          "types": [
+            "Creature"
+          ]
+        },
+        {
+          "chars": "Sol Ring",
+          "power": 4,
+          "toughness": 4,
+          "types": [
+            "Artifact",
+            "Creature"
+          ]
+        },
+        {
+          "counters": "Sol Ring",
+          "kind": "+1/+1",
+          "is": 4
+        },
+        {
+          "counters": "Ornithopter",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "chars": "Ornithopter",
+          "power": 0,
+          "toughness": 2
+        },
+        {
+          "chars": "Trinket@1",
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "counters": "Trinket@1",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Rise and Shine: the change lasts past the end of turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rise and Shine"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Rise and Shine"
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Trinket",
+          "power": 4,
+          "toughness": 4,
+          "types": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rise and Shine overload can't be paid with five Islands",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rise and Shine"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Rise and Shine",
+          "via": "overload"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "chars": "Trinket",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    }
+  ]
+}

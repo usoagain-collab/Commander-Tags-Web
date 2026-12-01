@@ -1,0 +1,84 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "ba7a46f1-c2a5-42d3-93eb-4dcea7186e5e",
+  "name": "Navigation Orb",
+  "oracleHash": "ffba76a57001c24e",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "activated",
+          "cost": [
+            "{2}",
+            "tap",
+            {
+              "sacrifice": {
+                "object": "self"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "search": {
+                "select": {
+                  "kind": "card",
+                  "anyOf": [
+                    {
+                      "type": "land",
+                      "supertype": "basic"
+                    },
+                    {
+                      "subtype": "Gate"
+                    }
+                  ]
+                },
+                "max": 2,
+                "reveal": true,
+                "as": "found"
+              }
+            },
+            {
+              "choose": {
+                "from": "$found",
+                "count": {
+                  "min": {
+                    "min": [
+                      1,
+                      {
+                        "count": "$found"
+                      }
+                    ]
+                  },
+                  "max": 1
+                },
+                "prompt": "Choose the card to put onto the battlefield tapped",
+                "as": "toField"
+              }
+            },
+            {
+              "move": {
+                "objects": "$toField",
+                "to": "battlefield",
+                "tapped": true
+              }
+            },
+            {
+              "move": {
+                "objects": {
+                  "minus": [
+                    "$found",
+                    "$toField"
+                  ]
+                },
+                "to": "hand"
+              }
+            },
+            {
+              "shuffle": "you"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

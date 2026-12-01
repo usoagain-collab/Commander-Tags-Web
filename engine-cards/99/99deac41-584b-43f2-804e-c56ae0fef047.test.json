@@ -1,0 +1,209 @@
+{
+  "card": "99deac41-584b-43f2-804e-c56ae0fef047",
+  "name": "Communal Brewing",
+  "tests": [
+    {
+      "name": "Communal Brewing targets both opponents: each draws, 3 ingredient counters; then Grizzly Bears cast enters with three +1/+1 counters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Communal Brewing",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Communal Brewing"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "player:1",
+            "player:2"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Communal Brewing",
+              "kind": "ingredient",
+              "is": 3
+            },
+            {
+              "zone": "hand",
+              "seat": 1,
+              "count": 1
+            },
+            {
+              "zone": "hand",
+              "seat": 2,
+              "count": 1
+            }
+          ]
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 3
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 5,
+          "toughness": 5
+        }
+      ]
+    },
+    {
+      "name": "Communal Brewing with no targets: one ingredient counter; Grizzly Bears enters with one +1/+1 counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Communal Brewing",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Communal Brewing"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Communal Brewing",
+              "kind": "ingredient",
+              "is": 1
+            },
+            {
+              "zone": "hand",
+              "seat": 1,
+              "count": 0
+            }
+          ]
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Communal Brewing: a noncreature spell (Trinket) gets no counters and doesn't trigger",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              {
+                "card": "Communal Brewing",
+                "counters": {
+                  "ingredient": 2
+                }
+              },
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Trinket",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

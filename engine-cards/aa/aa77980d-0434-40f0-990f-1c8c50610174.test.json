@@ -1,0 +1,163 @@
+{
+  "card": "aa77980d-0434-40f0-990f-1c8c50610174",
+  "name": "Rain of Filth",
+  "tests": [
+    {
+      "name": "Rain of Filth: sacrifice a Forest for {B}, and the tapped Swamp too (no {T} in the cost)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rain of Filth"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Rain of Filth"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "mana": "Forest",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "B": 1
+              }
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "mana": "Swamp",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 2
+          }
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Rain of Filth: the ability is gone in the next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rain of Filth"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Rain of Filth"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "mana": "Forest",
+            "ability": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rain of Filth: the opponent's lands don't gain it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rain of Filth"
+            ],
+            "battlefield": [
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Swamp"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Rain of Filth"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "mana": "Swamp",
+            "ability": 1,
+            "seat": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Swamp"
+          ]
+        }
+      ]
+    }
+  ]
+}

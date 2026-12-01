@@ -1,0 +1,193 @@
+{
+  "card": "7c5cd912-eddb-47c8-a31b-8ad2af46abd3",
+  "name": "Tavern Brawler",
+  "tests": [
+    {
+      "name": "Tavern Brawler: my commander Hill Giant exiles Grizzly Bears at upkeep, gets +2/+0, and I cast the Bears from exile",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tavern Brawler",
+              {
+                "card": "Hill Giant",
+                "commander": true
+              },
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Grizzly Bears"
+              ]
+            },
+            {
+              "chars": "Hill Giant",
+              "power": 5,
+              "toughness": 3
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 5
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Island"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Tavern Brawler: an exiled Forest (mana value 0) gives +0/+0 and can be played",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tavern Brawler",
+              {
+                "card": "Hill Giant",
+                "commander": true
+              }
+            ],
+            "library": [
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "play": "Forest"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Tavern Brawler: a Hill Giant that isn't a commander gets no upkeep trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tavern Brawler",
+              "Hill Giant"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 3
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,243 @@
+{
+  "card": "494b31b2-27ef-4ca1-ac72-c2fcfc8a23a1",
+  "name": "Weaver of Harmony",
+  "tests": [
+    {
+      "name": "Weaver of Harmony: other enchantment creatures get +1/+1 (two Weavers are 3/3 each), not itself or Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Weaver of Harmony",
+              "Weaver of Harmony",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Weaver of Harmony",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Weaver of Harmony alone is a 2/2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Weaver of Harmony"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Weaver of Harmony",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Weaver of Harmony copies Eidolon of Blossoms' constellation trigger (an enchantment source): two cards drawn; Eidolon is 3/3",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Charm Bauble"
+            ],
+            "battlefield": [
+              "Weaver of Harmony",
+              "Eidolon of Blossoms",
+              "Plains",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Eidolon of Blossoms",
+              "power": 3,
+              "toughness": 3
+            }
+          ]
+        },
+        {
+          "mana": "Plains"
+        },
+        {
+          "cast": "Charm Bauble",
+          "hold": true
+        },
+        {
+          "pay": "pool"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "activate": "Weaver of Harmony",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Eidolon of Blossoms"
+          ]
+        },
+        {
+          "check": [
+            {
+              "tapped": "Weaver of Harmony"
+            },
+            {
+              "tapped": "Forest"
+            },
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        },
+        {
+          "librarySize": 8
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Weaver of Harmony can't copy Mulldrifter's trigger (not an enchantment source): the activation rolls back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mulldrifter"
+            ],
+            "battlefield": [
+              "Weaver of Harmony",
+              "Forest",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mulldrifter"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "activate": "Weaver of Harmony",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "tapped": "Weaver of Harmony",
+              "is": false
+            },
+            {
+              "tapped": "Forest",
+              "is": false
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Weaver of Harmony's {G},{T} ability is refused while it is tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Weaver of Harmony",
+                "tapped": true
+              },
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Weaver of Harmony",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

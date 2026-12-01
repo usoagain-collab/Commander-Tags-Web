@@ -1,0 +1,213 @@
+{
+  "card": "8f1123dd-19b7-402b-8ecd-ab62494c9fd5",
+  "name": "Wand of Wonder",
+  "tests": [
+    {
+      "name": "Wand of Wonder: {4}, {T}: roll a d20; the opponent exiles Grizzly Bears then Lightning Bolt, Grizzly Bears is shuffled back; you cast Lightning Bolt free at the opponent",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wand of Wonder",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "library": [
+              "Grizzly Bears",
+              "Lightning Bolt",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Wand of Wonder",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "event": "dieRolled",
+              "times": 1
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "librarySize": 2,
+          "seat": 1
+        },
+        {
+          "zone": "library",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "tapped": "Wand of Wonder"
+        }
+      ]
+    },
+    {
+      "name": "Wand of Wonder: the opponent's library has no instant or sorcery, so every card is shuffled back and nothing is cast",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wand of Wonder",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "library": [
+              "Island",
+              "Grizzly Bears",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Wand of Wonder",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "dieRolled",
+          "times": 1
+        },
+        {
+          "librarySize": 3,
+          "seat": 1
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "stack": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wand of Wonder: tapped, the ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Wand of Wonder",
+                "tapped": true
+              },
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Wand of Wonder",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "noEvent": "dieRolled"
+        }
+      ]
+    },
+    {
+      "name": "Wand of Wonder: {4} can't be paid with three Islands, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wand of Wonder",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Wand of Wonder",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Wand of Wonder",
+          "is": false
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

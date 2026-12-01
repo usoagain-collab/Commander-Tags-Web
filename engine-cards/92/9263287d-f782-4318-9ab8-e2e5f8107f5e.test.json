@@ -1,0 +1,204 @@
+{
+  "card": "9263287d-f782-4318-9ab8-e2e5f8107f5e",
+  "name": "Resonating Lute",
+  "tests": [
+    {
+      "name": "Resonating Lute: an Island gains {T}: add two mana of one color (two {R})",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Resonating Lute",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island",
+          "ability": 1,
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 2
+          }
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Resonating Lute: the two {R} from a Mountain pay for Lightning Bolt (instant), one {R} left",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Resonating Lute",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Mountain",
+          "ability": 1,
+          "color": "R"
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "pool": {
+            "R": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Resonating Lute: the two {G} from a Forest can't be spent on Grizzly Bears (a creature spell)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Resonating Lute",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Forest",
+          "ability": 1,
+          "color": "G"
+        },
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Resonating Lute {T}: draw a card with seven cards in hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "battlefield": [
+              "Resonating Lute"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Resonating Lute",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 8
+        },
+        {
+          "librarySize": 9
+        },
+        {
+          "tapped": "Resonating Lute"
+        }
+      ]
+    },
+    {
+      "name": "Resonating Lute {T}: can't draw with six cards in hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "battlefield": [
+              "Resonating Lute"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Resonating Lute",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 6
+        },
+        {
+          "tapped": "Resonating Lute",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

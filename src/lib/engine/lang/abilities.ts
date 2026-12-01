@@ -209,7 +209,7 @@ export type Activatable = {
   face: number;
   index: number;
   kind: "activated" | "loyalty";
-  zone: "battlefield" | "hand" | "graveyard";
+  zone: "battlefield" | "hand" | "graveyard" | "command"; // engine 0.33.0: command (commander ninjutsu, 702.49d)
   parts: CostPart[];
   loyalty?: number;
   /** 606.4, 107.3: a "−X" loyalty cost: X is chosen as it is activated and that many loyalty counters are removed. */
@@ -261,6 +261,23 @@ function toActivatables(a: Ability, def: CardDef, face: number, index: number): 
       { ...base, targets: [{ id: "reconfigureTarget", select: { type: "creature", controller: "you", other: true } }], effect: [{ attach: { object: "self", to: "$reconfigureTarget" } }] },
       { ...base, part: 1, if: { exists: { is: { attachedTo: "self" }, type: "creature" } }, effect: [{ attach: { object: "self", to: "none" } }] },
     ];
+  }
+  if (a.kind === "keyword" && a.keyword === "ninjutsu") {
+    // 702.49a (engine 0.33.0): "[Cost], Return an unblocked attacker you control to hand: Put this card onto the
+    // battlefield from your hand tapped and attacking." 702.49d: commander ninjutsu works from the command zone too.
+    // 702.49c: it attacks the player or permanent the returned creature was attacking ($paidReturnedTarget).
+    const base = {
+      def,
+      face,
+      index,
+      kind: "activated" as const,
+      parts: [...costParts(a.cost), { returnToHand: { select: { type: "creature", controller: "you", attacking: true, unblocked: true }, count: 1 } }],
+      effect: [{ move: { object: "self", to: "battlefield", tapped: true, attacking: "$paidReturnedTarget" } }],
+      sorcery: false,
+      oncePerTurn: false,
+      from: "ninjutsu",
+    };
+    return a.commander ? [{ ...base, zone: "hand" as const }, { ...base, part: 1, zone: "command" as const }] : [{ ...base, zone: "hand" as const }];
   }
   const one = toActivatable(a, def, face, index);
   return one ? [one] : [];
@@ -480,6 +497,36 @@ function toTriggers(a: Ability, def: CardDef, face: number, index: number): Trig
       { ...base, part: 1, when: { event: "countersRemoved", object: "self", kind: "time", last: true }, if: { exists: { is: "self", zone: "exile" } }, effect: [{ castSpell: { objects: "self", free: true, gainsHaste: true } }] },
     ];
   }
+  if (a.kind === "keyword" && a.keyword === "soulbond") {
+    // 702.95a (engine 0.30.0): "When this creature enters, if you control both this creature and another creature and
+    // both are unpaired, you may pair this creature with another unpaired creature you control for as long as both
+    // remain creatures on the battlefield under your control" and "Whenever another creature you control enters, if
+    // you control both it and this creature and both are unpaired, you may pair this creature with it ..."
+    const base = { def, face, index, optional: false, zone: "battlefield", from: "soulbond" };
+    const mate = { type: "creature", controller: "you", other: true, paired: false };
+    return [
+      {
+        ...base,
+        when: { event: "enters", object: "self" },
+        if: { and: [{ exists: { is: "self", type: "creature", controller: "you", paired: false } }, { exists: mate }] },
+        effect: [
+          {
+            may: {
+              prompt: "Soulbond: pair this creature with another unpaired creature you control?",
+              do: [{ choose: { select: mate, count: 1, prompt: "Choose the creature to pair with", as: "__sbm" } }, { __pair: { with: "$__sbm" } }],
+            },
+          },
+        ],
+      },
+      {
+        ...base,
+        part: 1,
+        when: { event: "enters", object: { type: "creature", controller: "you", other: true }, as: { object: "__sbo" } },
+        if: { and: [{ exists: { is: "self", type: "creature", controller: "you", paired: false } }, { exists: { is: "$__sbo", type: "creature", controller: "you", paired: false } }] },
+        effect: [{ may: { prompt: "Soulbond: pair this creature with the creature that entered?", do: [{ __pair: { with: "$__sbo" } }] } }],
+      },
+    ];
+  }
   const one = toTrigger(a, def, face, index);
   return one ? [one] : [];
 }
@@ -614,6 +661,10 @@ function toTrigger(a: Ability, def: CardDef, face: number, index: number): Trigg
       const bigger = { or: [{ compare: [{ power: "$__evo" }, ">", { power: "self" }] }, { compare: [{ toughness: "$__evo" }, ">", { toughness: "self" }] }] };
       return { ...base, when: { event: "enters", object: { type: "creature", controller: "you", not: { is: "self" } }, as: { object: "__evo" } }, if: bigger, effect: [{ addCounters: { kind: "+1/+1", amount: 1, on: "self" } }], zone: "battlefield", from: "evolve" };
     }
+    case "exploit":
+      // 702.110a (engine 0.33.0): "When this creature enters, you may sacrifice a creature." 702.110b: it "exploits" the
+      // creature sacrificed this way (the internal __exploits step makes the event "exploits" triggers watch)
+      return { ...base, when: { event: "enters", object: "self" }, effect: [{ sacrifice: { select: { type: "creature" }, count: { min: 0, max: 1 }, as: "__exploited" } }, { __exploits: "$__exploited" }], zone: "battlefield", from: "exploit" };
     case "dethrone":
       // 702.105a (engine 0.24.0): "Whenever this creature attacks the player with the most life or tied for most
       // life, put a +1/+1 counter on this creature."
@@ -642,6 +693,31 @@ function toTrigger(a: Ability, def: CardDef, face: number, index: number): Trigg
       // 702.189a (engine 0.18.0): "Whenever this creature attacks, add N {R}. Until end of combat, you don't lose this
       // mana as steps and phases end."
       return { ...base, when: { event: "attacks", object: "self" }, effect: [{ addMana: { mana: { oneOf: ["R"], amount: a.amount as Json }, lasts: "endOfCombat" } }], zone: "battlefield", from: "firebending" };
+    case "madness":
+      // 702.35a (engine 0.34.0): "When this card is exiled this way, its owner may cast it by paying [cost] rather than
+      // paying its mana cost. If that player doesn't, they put this card into their graveyard." The exile is in
+      // discardObject (replace.ts); only a discard puts a card into exile this way.
+      return {
+        ...base,
+        when: { event: "discard", object: "self" },
+        effect: [
+          { may: { prompt: `Cast ${def.faces[face]?.name ?? "it"} for its madness cost? (otherwise it goes to your graveyard)`, do: [{ castSpell: { objects: "self", via: "madness", optional: false } }] } },
+          // cast: "self" (the exiled card) no longer exists, so this does nothing; not cast: into the graveyard
+          { move: { objects: "self", to: "graveyard" } },
+        ],
+        zone: "exile",
+        from: "madness",
+      };
+    case "melee":
+      // 702.121a (engine 0.34.0): "Whenever this creature attacks, it gets +1/+1 until end of turn for each opponent
+      // you attacked with a creature this combat."
+      return {
+        ...base,
+        when: { event: "attacks", object: "self" },
+        effect: [{ continuous: { layer: "7c", affects: "self", do: { modifyPT: [{ opponentsAttacked: true }, { opponentsAttacked: true }] }, duration: "endOfTurn" } }],
+        zone: "battlefield",
+        from: "melee",
+      };
     case "exalted":
       // 702.83a: "Whenever a creature you control attacks alone, that creature gets +1/+1 until end of turn."
       // Each instance triggers separately (702.83b).
@@ -690,7 +766,7 @@ function toTrigger(a: Ability, def: CardDef, face: number, index: number): Trigg
       return {
         ...base,
         when: { event: "zoneChange", from: "battlefield", to: "graveyard", object: "self", as: { object: "__modular" } },
-        targets: [{ id: "__modularT", select: { type: ["artifact", "creature"] } }],
+        targets: [{ id: "__modularT", select: { zone: "battlefield", allOf: [{ type: "artifact" }, { type: "creature" }] } }], // engine 0.34.0: an artifact creature
         effect: [{ addCounters: { kind: "+1/+1", amount: { counters: { on: "$__modular", kind: "+1/+1" } }, on: "$__modularT" } }],
         optional: true,
         zone: "battlefield",
@@ -743,6 +819,20 @@ function toTrigger(a: Ability, def: CardDef, face: number, index: number): Trigg
         zone: "battlefield",
         from: "echo",
       };
+    case "partner": {
+      // 702.124j (engine 0.34.0): "Partner with [name]" also means "When this permanent enters, target player may search
+      // their library for a card named [name], reveal it, put it into their hand, then shuffle."
+      if (a.variant !== "with" || typeof a.with !== "string") return null;
+      const name = a.with;
+      return {
+        ...base,
+        when: { event: "enters", object: "self" },
+        targets: [{ id: "__partnerP", select: { kind: "player" } }],
+        effect: [{ may: { player: "$__partnerP", prompt: `Search your library for a card named ${name}?`, do: [{ search: { player: "$__partnerP", select: { kind: "card", named: name }, reveal: true, as: "__partnerFound" } }, { move: { objects: "$__partnerFound", to: "hand" } }, { shuffle: "$__partnerP" }] } }],
+        zone: "battlefield",
+        from: "partner",
+      };
+    }
     case "storm":
       // 702.40a: "When you cast this spell, copy it for each other spell that was cast before it this turn."
       // Copying a spell (707.10) arrives with PR 4c; until then the copies are a notYet event.
