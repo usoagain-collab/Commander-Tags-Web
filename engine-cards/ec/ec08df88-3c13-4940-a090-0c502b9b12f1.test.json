@@ -1,0 +1,222 @@
+{
+  "card": "ec08df88-3c13-4940-a090-0c502b9b12f1",
+  "name": "Goblin Spymaster",
+  "tests": [
+    {
+      "name": "Goblin Spymaster: nothing at your own end step; at the opponent's end step they create a 1/1 red Goblin",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Goblin Spymaster"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Goblin"
+          ],
+          "count": 1
+        },
+        {
+          "chars": "Goblin",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "R"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Goblin"
+          ],
+          "controller": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Goblin Spymaster's Goblin token: the opponent's creatures must attack, so declaring no attackers is refused; Hill Giant and the Goblin deal 4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Goblin Spymaster"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "seat": 1,
+          "refused": {
+            "attack": {}
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0",
+            "Goblin": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            36,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Goblin Spymaster has first strike: blocked Grizzly Bears dies and Spymaster survives",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Goblin Spymaster"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Goblin Spymaster",
+              "Grizzly Bears@1"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Goblin Spymaster"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

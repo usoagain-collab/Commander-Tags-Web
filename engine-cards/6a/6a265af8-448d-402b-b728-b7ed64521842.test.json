@@ -1,0 +1,217 @@
+{
+  "card": "6a265af8-448d-402b-b728-b7ed64521842",
+  "name": "Thought Collapse",
+  "tests": [
+    {
+      "name": "Thought Collapse counters seat 1's Grizzly Bears and seat 1 (its controller) mills three",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Thought Collapse"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Forest",
+              "Plains",
+              "Swamp",
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Thought Collapse",
+          "seat": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "countered"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears",
+            "Forest",
+            "Plains",
+            "Swamp"
+          ],
+          "count": 4
+        },
+        {
+          "librarySize": 1,
+          "seat": 1
+        },
+        {
+          "top": [
+            "Mountain"
+          ],
+          "seat": 1
+        },
+        {
+          "librarySize": 2,
+          "seat": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Thought Collapse"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Thought Collapse targets spells only, not seat 1's Hill Giant on the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Thought Collapse"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island",
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Thought Collapse",
+          "seat": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Quick Thought"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "librarySize": 7,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Thought Collapse with no spell on the stack is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Thought Collapse"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Thought Collapse"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Thought Collapse"
+          ]
+        }
+      ]
+    }
+  ]
+}

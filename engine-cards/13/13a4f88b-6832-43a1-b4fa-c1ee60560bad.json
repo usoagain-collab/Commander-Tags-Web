@@ -1,0 +1,167 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "13a4f88b-6832-43a1-b4fa-c1ee60560bad",
+  "name": "Kaya the Inexorable",
+  "oracleHash": "9bdcad97ff301027",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "loyalty",
+          "loyalty": 1,
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "creature",
+                "kind": "nontoken"
+              },
+              "count": {
+                "min": 0,
+                "max": 1
+              }
+            }
+          ],
+          "effect": [
+            {
+              "addCounters": {
+                "kind": "ghostform",
+                "amount": 1,
+                "on": "$t"
+              }
+            },
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": "$t",
+                "do": {
+                  "gainAbility": [
+                    {
+                      "kind": "triggered",
+                      "when": {
+                        "event": "anyOf",
+                        "of": [
+                          {
+                            "event": "dies",
+                            "object": "self"
+                          },
+                          {
+                            "event": "zoneChange",
+                            "from": "battlefield",
+                            "to": "exile",
+                            "object": "self"
+                          }
+                        ]
+                      },
+                      "effect": [
+                        {
+                          "move": {
+                            "object": "self",
+                            "to": "hand"
+                          }
+                        },
+                        {
+                          "createToken": {
+                            "token": {
+                              "name": "Spirit",
+                              "types": [
+                                "creature"
+                              ],
+                              "subtypes": [
+                                "Spirit"
+                              ],
+                              "colors": [
+                                "white"
+                              ],
+                              "pt": [
+                                1,
+                                1
+                              ],
+                              "abilities": [
+                                {
+                                  "kind": "keyword",
+                                  "keyword": "flying"
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": -3,
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "kind": "permanent",
+                "not": {
+                  "type": "land"
+                }
+              }
+            }
+          ],
+          "effect": [
+            {
+              "exile": "$t"
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": -7,
+          "effect": [
+            {
+              "createEmblem": {
+                "abilities": [
+                  {
+                    "kind": "triggered",
+                    "when": {
+                      "event": "beginStep",
+                      "step": "upkeep",
+                      "player": "you"
+                    },
+                    "effect": [
+                      {
+                        "castSpell": {
+                          "objects": {
+                            "select": {
+                              "anyOf": [
+                                {
+                                  "zone": "hand",
+                                  "owner": "you"
+                                },
+                                {
+                                  "zone": "graveyard",
+                                  "owner": "you"
+                                },
+                                {
+                                  "zone": "exile",
+                                  "owner": "you"
+                                }
+                              ],
+                              "supertype": "legendary"
+                            }
+                          },
+                          "free": true,
+                          "prompt": "You may cast a legendary spell without paying its mana cost"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

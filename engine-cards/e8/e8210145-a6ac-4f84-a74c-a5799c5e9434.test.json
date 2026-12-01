@@ -1,0 +1,242 @@
+{
+  "card": "e8210145-a6ac-4f84-a74c-a5799c5e9434",
+  "name": "Obsessive Stitcher",
+  "tests": [
+    {
+      "name": "Obsessive Stitcher {T}: draw Grizzly Bears, then discard Forest",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              "Obsessive Stitcher"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Obsessive Stitcher",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "discard"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Obsessive Stitcher"
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Obsessive Stitcher's {T} loot is refused while it is tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              {
+                "card": "Obsessive Stitcher",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Obsessive Stitcher",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "Obsessive Stitcher {2}{U}{B}, {T}, sacrifice: returns Hill Giant from your graveyard; Quick Thought and the opponent's Grizzly Bears aren't targets",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Obsessive Stitcher",
+              "Island",
+              "Island",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Quick Thought"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Obsessive Stitcher",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Quick Thought",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "lacks": [
+            "Obsessive Stitcher"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Obsessive Stitcher"
+          ],
+          "lacks": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Obsessive Stitcher's return ability can't be paid with three lands: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Obsessive Stitcher",
+              "Island",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Obsessive Stitcher",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Obsessive Stitcher"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Obsessive Stitcher",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

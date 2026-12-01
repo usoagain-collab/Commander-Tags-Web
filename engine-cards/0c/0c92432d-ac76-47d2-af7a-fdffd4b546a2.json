@@ -1,0 +1,85 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "0c92432d-ac76-47d2-af7a-fdffd4b546a2",
+  "name": "Owlbear Cub",
+  "oracleHash": "65a045724910a024",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "attacks",
+            "object": "self",
+            "as": {
+              "target": "d"
+            },
+            "onlyIf": {
+              "and": [
+                {
+                  "exists": {
+                    "is": "self",
+                    "attacking": "$d"
+                  }
+                },
+                {
+                  "compare": [
+                    {
+                      "count": {
+                        "type": "land",
+                        "controller": "$d"
+                      }
+                    },
+                    ">=",
+                    8
+                  ]
+                }
+              ]
+            }
+          },
+          "effect": [
+            {
+              "look": {
+                "top": 8,
+                "as": "seen"
+              }
+            },
+            {
+              "choose": {
+                "from": "$seen",
+                "select": {
+                  "type": "creature"
+                },
+                "count": {
+                  "min": 0,
+                  "max": 1
+                },
+                "prompt": "You may put a creature card onto the battlefield tapped and attacking that player",
+                "as": "c"
+              }
+            },
+            {
+              "move": {
+                "objects": "$c",
+                "to": "battlefield",
+                "tapped": true,
+                "attacking": "$d"
+              }
+            },
+            {
+              "putOnBottom": {
+                "objects": {
+                  "minus": [
+                    "$seen",
+                    "$c"
+                  ]
+                },
+                "random": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

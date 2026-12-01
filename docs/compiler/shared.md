@@ -7,7 +7,7 @@ Pieces several card scripts write out by hand. Each is a candidate for one named
 None.
 
 
-## Same token defined in 2+ scripts (3)
+## Same token defined in 2+ scripts (4)
 
 - **Angel** in 2 cards: Angelic Accord, Speaker of the Heavens
   - `{"abilities":[{"keyword":"flying"}],"colors":["white"],"name":"Angel","pt":[4,4],"subtypes":["Angel"],"types":["creature"]}`
@@ -15,8 +15,10 @@ None.
   - `{"abilities":[{"add":"{C}","cost":[{"sacrifice":{"object":"self"}}],"kind":"mana"}],"colors":[],"name":"Eldrazi Spawn","pt":[0,1],"subtypes":["Eldrazi","Spawn"],"types":["creature"]}`
 - **Inkling** in 2 cards: Fain, the Broker, Inkshield
   - `{"abilities":[{"keyword":"flying"}],"colors":["white","black"],"name":"Inkling","pt":[2,1],"subtypes":["Inkling"],"types":["creature"]}`
+- **Spirit** in 2 cards: Kaya the Inexorable, Kaya, Geist Hunter
+  - `{"abilities":[{"keyword":"flying","kind":"keyword"}],"colors":["white"],"name":"Spirit","pt":[1,1],"subtypes":["Spirit"],"types":["creature"]}`
 
-## Same ability written in 3+ scripts (66)
+## Same ability written in 3+ scripts (69)
 
 - **{"add":"{C}","cost":"{T}","kind":"mana"}** in 5 cards: Field of the Dead, Muraganda Raceway, Secret Tunnel, Starting Town, Talon Gates of Madara
   - `{"add":"{C}","cost":"{T}","kind":"mana"}`
@@ -60,6 +62,8 @@ None.
   - `{"effect":[{"bounce":"self"}],"kind":"triggered","when":{"event":"enters","object":{"controller":"you","subtype":"Dragon"}}}`
 - **{"effect":[{"copy":{"as":"c","object":"$t"}},{"chooseNewTargets":{"object":"$c"}** in 3 cards: Flare of Duplication, Reiterate, Reverberate
   - `{"effect":[{"copy":{"as":"c","object":"$t"}},{"chooseNewTargets":{"object":"$c"}}],"kind":"spell","targets":[{"select":{"kind":"spell","type":["instant","sorcery"]}}]}`
+- **{"effect":[{"createToken":"soldier"}],"kind":"loyalty","loyalty":1}** in 3 cards: Archangel Elspeth, Elspeth, Knight-Errant, Elspeth, Storm Slayer
+  - `{"effect":[{"createToken":"soldier"}],"kind":"loyalty","loyalty":1}`
 - **{"effect":[{"createToken":"Treasure"}],"kind":"triggered","when":{"as":{"count":** in 3 cards: Knuckles the Echidna, Professional Face-Breaker, Storm the Vault // Vault of Catlacan
   - `{"effect":[{"createToken":"Treasure"}],"kind":"triggered","when":{"as":{"count":"n"},"combat":true,"event":"damage","perPlayer":true,"source":{"controller":"you","type":"creature"},"to":{"kind":"player"}}}`
 - **{"effect":[{"createToken":"Treasure"}],"kind":"triggered","when":{"event":"attac** in 3 cards: Captain Lannery Storm, Decadent Dragon // Expensive Taste, Goldspan Dragon
@@ -82,6 +86,8 @@ None.
   - `{"effect":[{"forEach":{"as":"p","do":[{"move":{"select":{"owner":"$p","zone":"hand"},"to":"library"}},{"move":{"select":{"owner":"$p","zone":"graveyard"},"to":"library"}},{"shuffle":"$p"}],"player":"each"}},{"forEach":{"as":"q","do":[{"draw":{"amount":7,"player":"$q"}}],"player":"each"}}],"kind":"sp`
 - **{"effect":[{"gainLife":"$n"}],"kind":"triggered","when":{"as":{"amount":"n"},"ev** in 3 cards: Armadillo Cloak, Spirit Link, Vampiric Link
   - `{"effect":[{"gainLife":"$n"}],"kind":"triggered","when":{"as":{"amount":"n"},"event":"damage","source":{"is":{"attachedTo":"self"}}}}`
+- **{"effect":[{"gainLife":1}],"kind":"triggered","when":{"event":"enters","object":** in 3 cards: Ajani's Welcome, Bogwater Lumaret, Case of the Uneaten Feast
+  - `{"effect":[{"gainLife":1}],"kind":"triggered","when":{"event":"enters","object":{"controller":"you","type":"creature"}}}`
 - **{"effect":[{"look":{"as":"seen","top":2}},{"exile":{"as":"ex","objects":"$seen"}** in 3 cards: Light Up the Stage, Reckless Impulse, Wrenn's Resolve
   - `{"effect":[{"look":{"as":"seen","top":2}},{"exile":{"as":"ex","objects":"$seen"}},{"grantPermission":{"duration":"untilEndOfYourNextTurn","objects":"$ex"}}],"kind":"spell"}`
 - **{"effect":[{"loseLife":{"amount":"$n","player":"$t"}}],"kind":"triggered","targe** in 3 cards: Enduring Tenacity, Sanguine Bond, Vito, Thorn of the Dusk Rose
@@ -138,6 +144,8 @@ None.
   - `{"kind":"replacement","replaces":{"change":"gain","event":"lifeChange","player":"you"},"with":{"addCount":1}}`
 - **{"kind":"replacement","replaces":{"controller":"opponent","event":"enters","obje** in 3 cards: Authority of the Consuls, Kinjalli's Sunwing, Urabrask the Hidden
   - `{"kind":"replacement","replaces":{"controller":"opponent","event":"enters","object":{"type":"creature"}},"with":{"enterTapped":true}}`
+- **{"kind":"replacement","replaces":{"event":"draw","exceptFirstInDrawStep":true,"p** in 3 cards: Alhammarret's Archive, Bard, King of Dale, Teferi's Ageless Insight
+  - `{"kind":"replacement","replaces":{"event":"draw","exceptFirstInDrawStep":true,"player":"you"},"with":{"instead":[{"draw":2}]}}`
 - **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 3 cards: Citadel Siege, Frontier Siege, Outpost Siege
   - `{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":[{"choose":{"as":"mode","option":["Khans","Dragons"],"prompt":"Choose Khans or Dragons"}}]}`
 - **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 3 cards: Clone, Naga Fleshcrafter, Stunt Double

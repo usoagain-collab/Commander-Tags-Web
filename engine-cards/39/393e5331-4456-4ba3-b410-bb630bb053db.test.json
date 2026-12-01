@@ -1,0 +1,220 @@
+{
+  "card": "393e5331-4456-4ba3-b410-bb630bb053db",
+  "name": "Knight of the Reliquary",
+  "tests": [
+    {
+      "name": "Knight of the Reliquary gets +1/+1 per land card in your graveyard (2 lands: 4/4); the opponent's don't count",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Knight of the Reliquary"
+            ],
+            "graveyard": [
+              "Forest",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "graveyard": [
+              "Mountain",
+              "Plains"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Knight of the Reliquary",
+          "power": 4,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "Knight of the Reliquary: tap, sacrifice a Forest (Island not offered), put Mountain onto the battlefield; Knight grows to 3/3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Knight of the Reliquary",
+              "Forest",
+              "Island",
+              "Plains"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Mountain",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Knight of the Reliquary",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Forest",
+                "Plains"
+              ],
+              "notChoices": [
+                "Island",
+                "Knight of the Reliquary"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "tapped": "Knight of the Reliquary"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Mountain",
+                "Swamp"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Mountain"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mountain",
+            "Plains",
+            "Island"
+          ],
+          "lacks": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "chars": "Knight of the Reliquary",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Knight of the Reliquary tapped: its ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Knight of the Reliquary",
+                "tapped": true
+              },
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Knight of the Reliquary",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Knight of the Reliquary with no Forest or Plains to sacrifice (only an Island): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Knight of the Reliquary",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Knight of the Reliquary",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Knight of the Reliquary",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Island"
+          ]
+        }
+      ]
+    }
+  ]
+}

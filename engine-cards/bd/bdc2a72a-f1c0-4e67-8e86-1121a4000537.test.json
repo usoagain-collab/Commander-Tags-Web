@@ -1,0 +1,241 @@
+{
+  "card": "bdc2a72a-f1c0-4e67-8e86-1121a4000537",
+  "name": "Cultist of the Absolute",
+  "tests": [
+    {
+      "name": "Cultist of the Absolute: your commander Lone Legend is 4/4 with flying, deathtouch and ward; Grizzly Bears and seat 1's commander aren't changed",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cultist of the Absolute",
+              {
+                "card": "Lone Legend",
+                "commander": true
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Ancient Dragon",
+                "commander": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Lone Legend",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "keywords": "Lone Legend",
+          "has": [
+            "flying",
+            "deathtouch",
+            "ward"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "flying",
+            "deathtouch"
+          ]
+        },
+        {
+          "chars": "Ancient Dragon",
+          "power": 6,
+          "toughness": 6
+        },
+        {
+          "keywords": "Ancient Dragon",
+          "lacks": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cultist of the Absolute: at your upkeep the commander's trigger makes you sacrifice a creature (Grizzly Bears)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cultist of the Absolute",
+              {
+                "card": "Lone Legend",
+                "commander": true
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Lone Legend"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cultist of the Absolute: no upkeep sacrifice without a commander on the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cultist of the Absolute",
+              "Lone Legend",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Lone Legend",
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cultist of the Absolute: seat 1 pays 3 life for ward; Lightning Bolt deals 3 to the 4/4 commander, which survives",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cultist of the Absolute",
+              {
+                "card": "Lone Legend",
+                "commander": true
+              }
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Lone Legend"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "damage": "Lone Legend",
+          "is": 3
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Lone Legend"
+          ]
+        }
+      ]
+    }
+  ]
+}

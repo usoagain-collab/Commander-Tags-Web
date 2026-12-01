@@ -1,0 +1,258 @@
+{
+  "card": "2c595ccb-6703-4670-a1e5-0e74d4b8d3c8",
+  "name": "Elvish Mariner",
+  "tests": [
+    {
+      "name": "Elvish Mariner attacks: scry 1, then tap up to one target nonland permanent (the opponent's Hill Giant; Forest isn't a target)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Elvish Mariner"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Elvish Mariner": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "arrange",
+              "purpose": "scry"
+            }
+          ]
+        },
+        {
+          "arrange": {
+            "top": [
+              "Island"
+            ]
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant"
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Elvish Mariner: Opt's scry 1 also taps one target (Hill Giant)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Opt"
+            ],
+            "battlefield": [
+              "Elvish Mariner",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Opt"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "arrange": {
+            "top": [
+              "Island"
+            ]
+          }
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant"
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Elvish Mariner: Preordain's scry 2 taps up to two targets (Hill Giant and Trinket)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Preordain"
+            ],
+            "battlefield": [
+              "Elvish Mariner",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Trinket",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Preordain"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "arrange": {
+            "top": [
+              "Island",
+              "Island"
+            ]
+          }
+        },
+        {
+          "targets": [
+            "Hill Giant",
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant"
+        },
+        {
+          "tapped": "Trinket"
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Elvish Mariner: up to X, so choosing no targets taps nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Opt"
+            ],
+            "battlefield": [
+              "Elvish Mariner",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Opt"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "arrange": {
+            "top": [
+              "Island"
+            ]
+          }
+        },
+        {
+          "targets": []
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

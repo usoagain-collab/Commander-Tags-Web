@@ -1,0 +1,195 @@
+{
+  "card": "2536750c-3c4f-4e00-b517-680ad4fd2ecc",
+  "name": "Skeleton Crew",
+  "tests": [
+    {
+      "name": "Skeleton Crew: other Skeletons and Pirates you control get +1/+1, not Grizzly Bears or itself",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Skeleton Crew",
+              "Reassembling Skeleton",
+              "Pitiless Plunderer",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Reassembling Skeleton",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "chars": "Pitiless Plunderer",
+          "power": 2,
+          "toughness": 5
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "chars": "Skeleton Crew",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Skeleton Crew {5}{B}: returns from your graveyard to the battlefield tapped",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Skeleton Crew"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Skeleton Crew",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Skeleton Crew"
+          ]
+        },
+        {
+          "tapped": "Skeleton Crew"
+        }
+      ]
+    },
+    {
+      "name": "Skeleton Crew's {5}{B} can't be paid with five lands: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Skeleton Crew"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Skeleton Crew",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Skeleton Crew"
+          ]
+        },
+        {
+          "tapped": "Swamp",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Skeleton Crew: Reanimate takes Grizzly Bears from your graveyard, you get a Skeleton Pirate token (3/3 with the bonus)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reanimate"
+            ],
+            "battlefield": [
+              "Skeleton Crew",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Reanimate"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "tokenCreated"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        },
+        {
+          "life": [
+            38,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

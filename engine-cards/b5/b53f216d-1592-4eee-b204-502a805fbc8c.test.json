@@ -1,0 +1,260 @@
+{
+  "card": "b53f216d-1592-4eee-b204-502a805fbc8c",
+  "name": "Treetop Village",
+  "tests": [
+    {
+      "name": "Treetop Village enters tapped; next turn it taps for {G}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Treetop Village"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Treetop Village"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Treetop Village"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Treetop Village"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "tapped": "Treetop Village"
+        }
+      ]
+    },
+    {
+      "name": "Treetop Village {1}{G}: a 3/3 green Ape with trample, still a land",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Treetop Village",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Forest"
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "activate": "Treetop Village",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Treetop Village",
+          "power": 3,
+          "toughness": 3,
+          "types": [
+            "Land",
+            "Creature"
+          ],
+          "subtypes": [
+            "Ape"
+          ],
+          "colors": [
+            "G"
+          ]
+        },
+        {
+          "keywords": "Treetop Village",
+          "has": [
+            "trample"
+          ]
+        },
+        {
+          "tapped": "Treetop Village",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Treetop Village animated attacks, blocked by Savannah Lions: tramples 2 over; a plain land next turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Treetop Village",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "mana": "Forest"
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "activate": "Treetop Village",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Treetop Village": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Savannah Lions",
+              "Treetop Village"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "decision": "assignCombatDamage"
+          }
+        },
+        {
+          "assign": [
+            1,
+            2
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                38
+              ]
+            },
+            {
+              "zone": "graveyard",
+              "seat": 1,
+              "has": [
+                "Savannah Lions"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Treetop Village",
+          "types": [
+            "Land"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Treetop Village's {1}{G} can't be paid by itself alone: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Treetop Village"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Treetop Village",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "chars": "Treetop Village",
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "tapped": "Treetop Village",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

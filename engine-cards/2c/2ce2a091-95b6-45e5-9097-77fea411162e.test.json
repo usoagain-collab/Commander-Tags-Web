@@ -1,0 +1,231 @@
+{
+  "card": "2ce2a091-95b6-45e5-9097-77fea411162e",
+  "name": "Fire Nation Turret",
+  "tests": [
+    {
+      "name": "Fire Nation Turret at your beginning of combat: Grizzly Bears gets +2/+0 and firebending 2, attacks, adds {R}{R}, and deals 4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fire Nation Turret",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat",
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 4,
+              "toughness": 2
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "firebending"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "R": 2
+              }
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 4
+        }
+      ]
+    },
+    {
+      "name": "Fire Nation Turret: no trigger at the opponent's beginning of combat; the +2/+0 is gone on their turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fire Nation Turret",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat",
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "beginCombat"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "firebending"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fire Nation Turret {R}: a charge counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fire Nation Turret",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Fire Nation Turret",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Fire Nation Turret",
+          "kind": "charge",
+          "is": 1
+        },
+        {
+          "tapped": "Mountain"
+        }
+      ]
+    },
+    {
+      "name": "Fire Nation Turret: remove fifty charge counters, 50 damage to the opponent, who loses",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Fire Nation Turret",
+                "counters": {
+                  "charge": 50
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Fire Nation Turret",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            -10
+          ]
+        },
+        {
+          "lost": [
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}

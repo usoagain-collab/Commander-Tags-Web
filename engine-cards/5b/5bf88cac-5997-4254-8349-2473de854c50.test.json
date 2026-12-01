@@ -1,0 +1,215 @@
+{
+  "card": "5bf88cac-5997-4254-8349-2473de854c50",
+  "name": "Firbolg Flutist",
+  "tests": [
+    {
+      "name": "Firbolg Flutist enters: steals the opponent's tapped Hill Giant, untaps it, haste and myriad; it attacks; back to seat 1 next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Firbolg Flutist"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Firbolg Flutist"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Hill Giant",
+              "controller": 0
+            },
+            {
+              "tapped": "Hill Giant",
+              "is": false
+            },
+            {
+              "keywords": "Hill Giant",
+              "has": [
+                "haste",
+                "myriad"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                37
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "controller": 1
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "haste",
+            "myriad"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Firbolg Flutist can't target a creature you control",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Firbolg Flutist"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Firbolg Flutist"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Hill Giant"
+          ],
+          "notChoices": [
+            "Grizzly Bears",
+            "Firbolg Flutist"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Firbolg Flutist with no creature you don't control: the trigger does nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Firbolg Flutist"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Firbolg Flutist"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Firbolg Flutist",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "controller": 0
+        }
+      ]
+    }
+  ]
+}

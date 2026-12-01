@@ -1,0 +1,284 @@
+{
+  "card": "15e3e226-0dd1-4c9b-a7ec-af67509cbfc5",
+  "name": "Nissa of Shadowed Boughs",
+  "tests": [
+    {
+      "name": "Nissa of Shadowed Boughs landfall: playing a Forest puts a loyalty counter on her (4 to 5)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              "Nissa of Shadowed Boughs"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Nissa of Shadowed Boughs",
+          "kind": "loyalty",
+          "is": 5
+        }
+      ]
+    },
+    {
+      "name": "Nissa of Shadowed Boughs +1: untap your tapped Forest and make it a 3/3 Elemental with haste and menace until end of turn; seat 1's land isn't a target",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nissa of Shadowed Boughs",
+              {
+                "card": "Forest",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Nissa of Shadowed Boughs",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest"
+              ],
+              "notChoices": [
+                "Mountain"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Forest",
+              "is": false
+            },
+            {
+              "chars": "Forest",
+              "power": 3,
+              "toughness": 3,
+              "types": [
+                "Land",
+                "Creature"
+              ],
+              "subtypes": [
+                "Elemental",
+                "Forest"
+              ]
+            },
+            {
+              "keywords": "Forest",
+              "has": [
+                "haste",
+                "menace"
+              ]
+            },
+            {
+              "counters": "Nissa of Shadowed Boughs",
+              "kind": "loyalty",
+              "is": 5
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Forest",
+          "types": [
+            "Land"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Nissa of Shadowed Boughs +1 declining the animation: the Forest only untaps",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nissa of Shadowed Boughs",
+              {
+                "card": "Forest",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Nissa of Shadowed Boughs",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Forest",
+          "is": false
+        },
+        {
+          "chars": "Forest",
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "counters": "Nissa of Shadowed Boughs",
+          "kind": "loyalty",
+          "is": 5
+        }
+      ]
+    },
+    {
+      "name": "Nissa of Shadowed Boughs −5 with 3 lands: Ruby Golem (MV 3) from the graveyard enters with two +1/+1 counters; Hill Giant (MV 4) isn't offered; Grizzly Bears in hand is",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ],
+            "graveyard": [
+              "Ruby Golem"
+            ],
+            "battlefield": [
+              {
+                "card": "Nissa of Shadowed Boughs",
+                "counters": {
+                  "loyalty": 5
+                }
+              },
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Nissa of Shadowed Boughs",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Ruby Golem",
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Ruby Golem"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "counters": "Ruby Golem",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Ruby Golem",
+          "power": 5,
+          "toughness": 5
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Nissa of Shadowed Boughs"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

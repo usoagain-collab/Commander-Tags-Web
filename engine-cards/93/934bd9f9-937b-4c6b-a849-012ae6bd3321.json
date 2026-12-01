@@ -1,0 +1,96 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "934bd9f9-937b-4c6b-a849-012ae6bd3321",
+  "name": "Incandescent Soulstoke",
+  "oracleHash": "569b4cc6293ef674",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "static",
+          "effects": [
+            {
+              "continuous": {
+                "layer": "7c",
+                "affects": {
+                  "type": "creature",
+                  "controller": "you",
+                  "other": true,
+                  "subtype": "Elemental"
+                },
+                "do": {
+                  "modifyPT": [
+                    1,
+                    1
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "activated",
+          "cost": [
+            "{1}{R}",
+            "tap"
+          ],
+          "effect": [
+            {
+              "choose": {
+                "select": {
+                  "zone": "hand",
+                  "owner": "you",
+                  "kind": "card",
+                  "type": "creature",
+                  "subtype": "Elemental"
+                },
+                "count": {
+                  "min": 0,
+                  "max": 1
+                },
+                "prompt": "You may put an Elemental creature card from your hand onto the battlefield",
+                "as": "c"
+              }
+            },
+            {
+              "move": {
+                "objects": "$c",
+                "to": "battlefield",
+                "as": "put"
+              }
+            },
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": "$put",
+                "do": {
+                  "gainAbility": [
+                    {
+                      "keyword": "haste"
+                    }
+                  ]
+                },
+                "duration": "endOfTurn"
+              }
+            },
+            {
+              "delayed": {
+                "when": {
+                  "event": "beginStep",
+                  "step": "end"
+                },
+                "effect": [
+                  {
+                    "sacrifice": {
+                      "object": "$put"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

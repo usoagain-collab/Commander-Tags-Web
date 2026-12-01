@@ -1,0 +1,94 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "67ab82de-1167-42f5-90bd-21c63edcc712",
+  "name": "Iron Man, Titan of Innovation",
+  "oracleHash": "951095b794b085d7",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "flying"
+        },
+        {
+          "kind": "keyword",
+          "keyword": "haste"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "attacks",
+            "object": "self"
+          },
+          "effect": [
+            {
+              "createToken": "Treasure"
+            },
+            {
+              "may": {
+                "prompt": "Sacrifice a noncreature artifact?",
+                "do": [
+                  {
+                    "sacrifice": {
+                      "select": {
+                        "type": "artifact",
+                        "not": {
+                          "type": "creature"
+                        },
+                        "controller": "you"
+                      },
+                      "as": "sac"
+                    }
+                  },
+                  {
+                    "if": {
+                      "compare": [
+                        {
+                          "count": "$sac"
+                        },
+                        ">",
+                        0
+                      ]
+                    },
+                    "then": [
+                      {
+                        "search": {
+                          "select": {
+                            "type": "artifact",
+                            "kind": "card",
+                            "manaValue": {
+                              "==": {
+                                "add": [
+                                  1,
+                                  {
+                                    "manaValue": "$sac"
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          "max": 1,
+                          "as": "found"
+                        }
+                      },
+                      {
+                        "move": {
+                          "objects": "$found",
+                          "to": "battlefield",
+                          "tapped": true
+                        }
+                      },
+                      {
+                        "shuffle": "you"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

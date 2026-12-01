@@ -1,0 +1,178 @@
+{
+  "card": "58916455-844c-4d97-908f-8205bdc117c0",
+  "name": "Exorcise",
+  "tests": [
+    {
+      "name": "Exorcise exiles seat 1's Ancient Dragon (power 6)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Exorcise"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ancient Dragon"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Exorcise"
+        },
+        {
+          "targets": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Exorcise"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Exorcise: artifacts and enchantments of any kind (Trinket, Charm Bauble, Ornithopter 0/2) and Big Colossus are targets; Hill Giant (power 3) and Grizzly Bears are not",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Exorcise"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Charm Bauble",
+              "Ornithopter",
+              "Big Colossus",
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Exorcise"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket",
+                "Charm Bauble",
+                "Ornithopter",
+                "Big Colossus"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket",
+            "Ornithopter",
+            "Big Colossus",
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Exorcise with only Hill Giant (power 3) on the battlefield has no target and is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Exorcise"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Exorcise"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Exorcise"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

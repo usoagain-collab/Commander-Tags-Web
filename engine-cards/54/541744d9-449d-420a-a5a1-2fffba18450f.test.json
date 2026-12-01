@@ -1,0 +1,187 @@
+{
+  "card": "541744d9-449d-420a-a5a1-2fffba18450f",
+  "name": "Primal Beyond",
+  "tests": [
+    {
+      "name": "Primal Beyond: revealing Smokebraider (an Elemental) it enters untapped; Grizzly Bears isn't offered",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Primal Beyond",
+              "Smokebraider",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Primal Beyond"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Smokebraider"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Smokebraider"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Primal Beyond",
+          "is": false
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Smokebraider",
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Primal Beyond not revealed enters tapped; next turn its first ability taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Primal Beyond",
+              "Smokebraider"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Primal Beyond"
+        },
+        {
+          "choose": []
+        },
+        {
+          "check": [
+            {
+              "tapped": "Primal Beyond"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Primal Beyond",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Primal Beyond's {R} casts Smokebraider (an Elemental spell)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Smokebraider"
+            ],
+            "battlefield": [
+              "Primal Beyond",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Primal Beyond",
+          "ability": 1,
+          "color": "R"
+        },
+        {
+          "cast": "Smokebraider"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Smokebraider"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Primal Beyond's colored mana can't pay for Grizzly Bears (not an Elemental): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Primal Beyond",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Primal Beyond",
+          "ability": 1,
+          "color": "G"
+        },
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}
