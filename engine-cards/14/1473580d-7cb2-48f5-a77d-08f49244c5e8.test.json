@@ -1,0 +1,211 @@
+{
+  "card": "1473580d-7cb2-48f5-a77d-08f49244c5e8",
+  "name": "Essence Channeler",
+  "tests": [
+    {
+      "name": "Essence Channeler without life lost this turn has no flying or vigilance; after seat 1's Lightning Bolt hits you it has both",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Essence Channeler"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Essence Channeler",
+              "lacks": [
+                "flying",
+                "vigilance"
+              ]
+            }
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            37,
+            40
+          ]
+        },
+        {
+          "keywords": "Essence Channeler",
+          "has": [
+            "flying",
+            "vigilance"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Essence Channeler: Lightning Helix gains you 3 life at once: one +1/+1 counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Helix"
+            ],
+            "battlefield": [
+              "Essence Channeler",
+              "Mountain",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Helix"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            43,
+            37
+          ]
+        },
+        {
+          "counters": "Essence Channeler",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Essence Channeler",
+          "power": 3,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Essence Channeler with two +1/+1 counters dies to Lightning Bolt: its counters go on your Grizzly Bears (not seat 1's Hill Giant)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              {
+                "card": "Essence Channeler",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Grizzly Bears",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Essence Channeler"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Essence Channeler"
+              ]
+            },
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

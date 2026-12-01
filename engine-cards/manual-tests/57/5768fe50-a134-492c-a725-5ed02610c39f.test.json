@@ -1,0 +1,267 @@
+{
+  "card": "5768fe50-a134-492c-a725-5ed02610c39f",
+  "name": "Mirrorhall Mimic // Ghastly Mimicry",
+  "tests": [
+    {
+      "name": "Mirrorhall Mimic enters as a copy of seat 1's Hill Giant, and is also a Spirit",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mirrorhall Mimic // Ghastly Mimicry"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mirrorhall Mimic"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hill Giant@0",
+          "power": 3,
+          "toughness": 3,
+          "name": "Hill Giant",
+          "subtypes": [
+            "Giant",
+            "Spirit"
+          ],
+          "controller": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "name": "Mirrorhall Mimic not copying anything is a 0/0 and dies",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mirrorhall Mimic // Ghastly Mimicry"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mirrorhall Mimic"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Mirrorhall Mimic"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mirrorhall Mimic disturbed from the graveyard as Ghastly Mimicry on seat 1's Hill Giant: at your upkeep you create a token copy of Hill Giant that's also a Spirit",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Mirrorhall Mimic // Ghastly Mimicry"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mirrorhall Mimic",
+          "face": 1
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "attached": "Ghastly Mimicry",
+              "to": "Hill Giant"
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "count": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 7
+        },
+        {
+          "chars": "Hill Giant@0",
+          "power": 3,
+          "toughness": 3,
+          "subtypes": [
+            "Giant",
+            "Spirit"
+          ]
+        },
+        {
+          "chars": "Hill Giant@1",
+          "notSubtypes": [
+            "Spirit"
+          ]
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "Ghastly Mimicry: when Grizzly Bears dies, the Aura is exiled instead of going to the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Mountain",
+              "Grizzly Bears"
+            ],
+            "graveyard": [
+              "Mirrorhall Mimic // Ghastly Mimicry"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mirrorhall Mimic",
+          "face": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Mirrorhall Mimic"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Mirrorhall Mimic"
+          ],
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

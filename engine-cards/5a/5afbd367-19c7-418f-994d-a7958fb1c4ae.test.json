@@ -1,0 +1,209 @@
+{
+  "card": "5afbd367-19c7-418f-994d-a7958fb1c4ae",
+  "name": "Karn's Temporal Sundering",
+  "tests": [
+    {
+      "name": "Karn's Temporal Sundering with Lone Legend: you take an extra turn, seat 1's Hill Giant returns to hand, Karn's is exiled",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Karn's Temporal Sundering"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Lone Legend"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Karn's Temporal Sundering"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "hand",
+              "seat": 1,
+              "has": [
+                "Hill Giant"
+              ]
+            },
+            {
+              "zone": "exile",
+              "has": [
+                "Karn's Temporal Sundering"
+              ]
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "count": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "turn": {
+            "seat": 0,
+            "number": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "Karn's Temporal Sundering can't be cast without a legendary creature or planeswalker",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Karn's Temporal Sundering"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ancient Dragon"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Karn's Temporal Sundering"
+              },
+              "is": false
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Karn's Temporal Sundering"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Karn's Temporal Sundering targeting seat 1 with no bounce: seat 1 takes two turns in a row",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Karn's Temporal Sundering"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Lone Legend"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Karn's Temporal Sundering"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "turn": {
+            "seat": 1,
+            "number": 3
+          }
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Karn's Temporal Sundering"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "0156c94b-e64c-49de-a46c-a203c5e05e98",
+  "name": "Kykar, Zephyr Awakener",
+  "oracleHash": "264bd365f6961208",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "flying"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "cast",
+            "by": "you",
+            "object": {
+              "not": {
+                "type": "creature"
+              }
+            }
+          },
+          "modes": {
+            "count": 1,
+            "options": [
+              {
+                "text": "Exile another target creature you control. Return that card to the battlefield under its owner's control at the beginning of the next end step.",
+                "targets": [
+                  {
+                    "id": "t",
+                    "select": {
+                      "type": "creature",
+                      "controller": "you",
+                      "other": true
+                    }
+                  }
+                ],
+                "effect": [
+                  {
+                    "exile": {
+                      "objects": "$t",
+                      "as": "ex"
+                    }
+                  },
+                  {
+                    "delayed": {
+                      "when": {
+                        "event": "beginStep",
+                        "step": "end"
+                      },
+                      "effect": [
+                        {
+                          "returnToBattlefield": {
+                            "objects": "$ex",
+                            "underControlOf": {
+                              "ownerOf": "$ex"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "text": "Create a 1/1 white Spirit creature token with flying.",
+                "effect": [
+                  {
+                    "createToken": "spirit"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "id": "spirit",
+      "name": "Spirit",
+      "types": [
+        "creature"
+      ],
+      "subtypes": [
+        "Spirit"
+      ],
+      "colors": [
+        "white"
+      ],
+      "pt": [
+        1,
+        1
+      ],
+      "abilities": [
+        {
+          "keyword": "flying"
+        }
+      ]
+    }
+  ]
+}

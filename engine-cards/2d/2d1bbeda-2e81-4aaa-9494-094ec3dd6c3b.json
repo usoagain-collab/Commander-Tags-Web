@@ -1,0 +1,82 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "2d1bbeda-2e81-4aaa-9494-094ec3dd6c3b",
+  "name": "Suplex",
+  "oracleHash": "f93cd47490e75467",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "spell",
+          "modes": {
+            "count": 1,
+            "options": [
+              {
+                "text": "Suplex deals 3 damage to target creature. If that creature would die this turn, exile it instead.",
+                "targets": [
+                  {
+                    "id": "t",
+                    "select": {
+                      "type": "creature"
+                    }
+                  }
+                ],
+                "effect": [
+                  {
+                    "dealDamage": {
+                      "amount": 3,
+                      "to": "$t"
+                    }
+                  },
+                  {
+                    "if": {
+                      "exists": {
+                        "is": "$t",
+                        "zone": "battlefield"
+                      }
+                    },
+                    "then": [
+                      {
+                        "addReplacement": {
+                          "replaces": {
+                            "event": "zoneChange",
+                            "from": "battlefield",
+                            "to": "graveyard",
+                            "object": {
+                              "is": "$t",
+                              "type": "creature"
+                            }
+                          },
+                          "with": {
+                            "moveTo": "exile"
+                          },
+                          "duration": "endOfTurn"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "text": "Exile target artifact.",
+                "targets": [
+                  {
+                    "id": "a",
+                    "select": {
+                      "type": "artifact"
+                    }
+                  }
+                ],
+                "effect": [
+                  {
+                    "exile": "$a"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

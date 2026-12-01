@@ -1,0 +1,169 @@
+{
+  "card": "8f504855-f3df-4284-a189-e799bcddf620",
+  "name": "Hydra Omnivore",
+  "tests": [
+    {
+      "name": "Hydra Omnivore deals 8 combat damage to seat 1, then 8 to seat 2 (each other opponent)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hydra Omnivore"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hydra Omnivore": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            32,
+            32
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hydra Omnivore blocked by Grizzly Bears deals no damage to a player, so no trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hydra Omnivore"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hydra Omnivore": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Grizzly Bears",
+              "Hydra Omnivore"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hydra Omnivore with two players: only the one opponent takes 8",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hydra Omnivore"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hydra Omnivore": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            32
+          ]
+        }
+      ]
+    }
+  ]
+}

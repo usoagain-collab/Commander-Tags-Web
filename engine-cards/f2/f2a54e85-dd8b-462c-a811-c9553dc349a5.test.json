@@ -1,0 +1,234 @@
+{
+  "card": "f2a54e85-dd8b-462c-a811-c9553dc349a5",
+  "name": "Bloodline Necromancer",
+  "tests": [
+    {
+      "name": "Bloodline Necromancer returns Vampire Nighthawk (a Vampire) from your graveyard; Grizzly Bears isn't a legal target",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bloodline Necromancer"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Vampire Nighthawk",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bloodline Necromancer"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Vampire Nighthawk"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Vampire Nighthawk"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Vampire Nighthawk",
+            "Bloodline Necromancer"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Bloodline Necromancer returns Arcanis the Omnipotent (a Wizard, not a Vampire)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bloodline Necromancer"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Arcanis the Omnipotent"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bloodline Necromancer"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Arcanis the Omnipotent"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Arcanis the Omnipotent"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Bloodline Necromancer: you may decline, Vampire Nighthawk stays in the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bloodline Necromancer"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Vampire Nighthawk"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bloodline Necromancer"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Vampire Nighthawk"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Vampire Nighthawk"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Vampire Nighthawk"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bloodline Necromancer has lifelink: attacking unblocked for 3, you gain 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bloodline Necromancer"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Bloodline Necromancer": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            43,
+            37
+          ]
+        }
+      ]
+    }
+  ]
+}

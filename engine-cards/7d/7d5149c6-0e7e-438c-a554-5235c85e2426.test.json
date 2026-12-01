@@ -1,0 +1,244 @@
+{
+  "card": "7d5149c6-0e7e-438c-a554-5235c85e2426",
+  "name": "Metallurgic Summonings",
+  "tests": [
+    {
+      "name": "Metallurgic Summonings: casting Slow Thought (mana value 2) creates a 2/2 colorless Construct artifact creature token",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Slow Thought"
+            ],
+            "battlefield": [
+              "Metallurgic Summonings",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Slow Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Construct"
+          ]
+        },
+        {
+          "chars": "Construct",
+          "power": 2,
+          "toughness": 2,
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "colors": []
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Metallurgic Summonings: Quick Thought (mana value 1) makes a 1/1 Construct; casting Grizzly Bears (a creature) makes none",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Metallurgic Summonings",
+              "Island",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Construct",
+          "power": 1,
+          "toughness": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 6
+        }
+      ]
+    },
+    {
+      "name": "Metallurgic Summonings: {3}{U}{U}, exile it with six artifacts: Quick Thought and Slow Thought return to hand, Grizzly Bears stays",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Quick Thought",
+              "Slow Thought",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Metallurgic Summonings",
+              "Trinket",
+              "Trinket",
+              "Trinket",
+              "Trinket",
+              "Trinket",
+              "Trinket",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Metallurgic Summonings",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Metallurgic Summonings"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Quick Thought",
+            "Slow Thought"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Metallurgic Summonings"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Metallurgic Summonings: with only five artifacts the exile ability can't be activated",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Metallurgic Summonings",
+              "Trinket",
+              "Trinket",
+              "Trinket",
+              "Trinket",
+              "Trinket",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Metallurgic Summonings",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Metallurgic Summonings"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,226 @@
+{
+  "card": "d9a24444-289f-473f-9985-8df275257555",
+  "name": "Jasmine Dragon Tea Shop",
+  "tests": [
+    {
+      "name": "Jasmine Dragon Tea Shop {T}: add {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Jasmine Dragon Tea Shop"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Jasmine Dragon Tea Shop",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Jasmine Dragon Tea Shop"
+        }
+      ]
+    },
+    {
+      "name": "Jasmine Dragon Tea Shop's {B} (any color) pays for Zulaport Cutthroat, an Ally spell",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Zulaport Cutthroat"
+            ],
+            "battlefield": [
+              "Jasmine Dragon Tea Shop",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Jasmine Dragon Tea Shop",
+          "ability": 1,
+          "color": "B"
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "B": 1
+              }
+            }
+          ]
+        },
+        {
+          "cast": "Zulaport Cutthroat"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Zulaport Cutthroat"
+          ]
+        },
+        {
+          "pool": {
+            "B": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Jasmine Dragon Tea Shop's {B} can't be spent on Zombie Thrall (not an Ally): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Zombie Thrall"
+            ],
+            "battlefield": [
+              "Jasmine Dragon Tea Shop",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Jasmine Dragon Tea Shop",
+          "ability": 1,
+          "color": "B"
+        },
+        {
+          "cast": "Zombie Thrall"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Zombie Thrall"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Jasmine Dragon Tea Shop {5},{T}: create a 1/1 white Ally creature token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Jasmine Dragon Tea Shop",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Jasmine Dragon Tea Shop",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "tapped": "Jasmine Dragon Tea Shop"
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ally"
+          ]
+        },
+        {
+          "chars": "Ally",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "W"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Ally"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Jasmine Dragon Tea Shop's token ability with only four Islands is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Jasmine Dragon Tea Shop",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Jasmine Dragon Tea Shop",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Jasmine Dragon Tea Shop",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Ally"
+          ]
+        }
+      ]
+    }
+  ]
+}

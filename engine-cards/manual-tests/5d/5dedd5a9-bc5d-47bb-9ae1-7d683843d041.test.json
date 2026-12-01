@@ -1,0 +1,323 @@
+{
+  "card": "5dedd5a9-bc5d-47bb-9ae1-7d683843d041",
+  "name": "Tezzeret, Betrayer of Flesh",
+  "tests": [
+    {
+      "name": "Tezzeret +1: draw two, then discard just Trinket (an artifact card)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              "Tezzeret, Betrayer of Flesh"
+            ],
+            "library": [
+              "Island",
+              "Forest",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tezzeret, Betrayer of Flesh",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Island",
+            "Forest"
+          ],
+          "count": 2
+        },
+        {
+          "counters": "Tezzeret, Betrayer of Flesh",
+          "kind": "loyalty",
+          "is": 5
+        }
+      ]
+    },
+    {
+      "name": "Tezzeret +1: draw two, then discard two cards with no artifact (Grizzly Bears and Island)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Tezzeret, Betrayer of Flesh"
+            ],
+            "library": [
+              "Island",
+              "Forest",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tezzeret, Betrayer of Flesh",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears",
+            "Island"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Island"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Tezzeret -2: Trinket becomes a 4/4 artifact creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tezzeret, Betrayer of Flesh",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tezzeret, Betrayer of Flesh",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Trinket",
+          "power": 4,
+          "toughness": 4,
+          "types": [
+            "Artifact",
+            "Creature"
+          ]
+        },
+        {
+          "counters": "Tezzeret, Betrayer of Flesh",
+          "kind": "loyalty",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "Tezzeret: the first Wayfarer's Bauble activation costs {2} less (free); the second that turn costs full and rolls back with no lands",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tezzeret, Betrayer of Flesh",
+              "Wayfarer's Bauble",
+              "Wayfarer's Bauble"
+            ],
+            "library": [
+              "Forest",
+              "Plains",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Wayfarer's Bauble",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Forest"
+              ]
+            },
+            {
+              "tapped": "Forest"
+            }
+          ]
+        },
+        {
+          "activate": "Wayfarer's Bauble",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Wayfarer's Bauble"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Wayfarer's Bauble"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Tezzeret -6 emblem: tapping Mind Stone for mana draws a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Tezzeret, Betrayer of Flesh",
+                "counters": {
+                  "loyalty": 6
+                }
+              },
+              "Mind Stone"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tezzeret, Betrayer of Flesh",
+          "ability": 2
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "event": "emblemCreated"
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Tezzeret, Betrayer of Flesh"
+              ]
+            }
+          ]
+        },
+        {
+          "mana": "Mind Stone",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    }
+  ]
+}

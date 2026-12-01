@@ -1,0 +1,148 @@
+{
+  "card": "add46292-470e-47fa-a261-4884d02e65fe",
+  "name": "Horizon Stone",
+  "tests": [
+    {
+      "name": "Horizon Stone: unspent {G} becomes {C} instead of emptying when main phase 1 ends",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Horizon Stone",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Forest"
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "G": 1
+              }
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1,
+            "G": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Horizon Stone: the kept colorless mana casts Trinket in main phase 2",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              "Horizon Stone",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Forest"
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "cast": "Trinket"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "pool": {
+            "C": 0,
+            "G": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Horizon Stone: the opponent's unspent mana still empties",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Horizon Stone"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "mana": "Forest",
+          "seat": 1
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "G": 1
+              },
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 0,
+            "C": 0
+          },
+          "seat": 1
+        }
+      ]
+    }
+  ]
+}

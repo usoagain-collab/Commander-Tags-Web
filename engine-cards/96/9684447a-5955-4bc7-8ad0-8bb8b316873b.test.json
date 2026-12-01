@@ -1,0 +1,131 @@
+{
+  "card": "9684447a-5955-4bc7-8ad0-8bb8b316873b",
+  "name": "Throne of the High City",
+  "tests": [
+    {
+      "name": "Throne of the High City {T}: add {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Throne of the High City"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Throne of the High City",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Throne of the High City"
+        }
+      ]
+    },
+    {
+      "name": "Throne of the High City {4},{T}, sacrifice: you become the monarch and draw at your end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Throne of the High City",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Throne of the High City",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Throne of the High City"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "event": "becameMonarch"
+            },
+            {
+              "handSize": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Throne of the High City's monarch ability with only three Islands is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Throne of the High City",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Throne of the High City",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Throne of the High City"
+          ]
+        },
+        {
+          "noEvent": "becameMonarch"
+        }
+      ]
+    }
+  ]
+}

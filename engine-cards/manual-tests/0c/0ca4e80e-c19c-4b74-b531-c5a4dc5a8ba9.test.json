@@ -1,0 +1,286 @@
+{
+  "card": "0ca4e80e-c19c-4b74-b531-c5a4dc5a8ba9",
+  "name": "Restless Spire",
+  "tests": [
+    {
+      "name": "Restless Spire enters tapped; next turn it taps for {U}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Restless Spire"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Restless Spire"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Restless Spire"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Restless Spire",
+          "ability": 0,
+          "color": "U"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1,
+            "R": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Restless Spire entered tapped; next turn it taps for {R}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Restless Spire"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Restless Spire"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Restless Spire",
+          "ability": 0,
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 0,
+            "R": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Restless Spire {U}{R}: a 2/1 blue and red Elemental land creature with first strike on your turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Restless Spire",
+              "Island",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Restless Spire",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Restless Spire",
+          "power": 2,
+          "toughness": 1,
+          "types": [
+            "Creature",
+            "Land"
+          ],
+          "subtypes": [
+            "Elemental"
+          ],
+          "colors": [
+            "U",
+            "R"
+          ]
+        },
+        {
+          "keywords": "Restless Spire",
+          "has": [
+            "first strike"
+          ]
+        },
+        {
+          "tapped": "Island"
+        },
+        {
+          "tapped": "Mountain"
+        }
+      ]
+    },
+    {
+      "name": "Restless Spire animated on the opponent's turn has no first strike",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Restless Spire",
+              "Island",
+              "Mountain"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "activate": "Restless Spire",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Restless Spire",
+          "power": 2,
+          "toughness": 1,
+          "types": [
+            "Creature",
+            "Land"
+          ]
+        },
+        {
+          "keywords": "Restless Spire",
+          "lacks": [
+            "first strike"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Restless Spire attacks: scry 1 puts Hill Giant on the bottom; 2 damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Restless Spire",
+              "Island",
+              "Mountain"
+            ],
+            "library": [
+              "Hill Giant",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Restless Spire",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Restless Spire": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "arrange",
+              "purpose": "scry"
+            }
+          ]
+        },
+        {
+          "arrange": {
+            "bottom": [
+              "Hill Giant"
+            ]
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "bottom": "Hill Giant"
+        },
+        {
+          "top": [
+            "Forest"
+          ]
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    }
+  ]
+}
