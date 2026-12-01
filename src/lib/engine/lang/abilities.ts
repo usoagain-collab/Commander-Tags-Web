@@ -81,6 +81,8 @@ export function costParts(cost: Json | undefined): CostPart[] {
     const [k] = Object.keys(cost);
     const v = (cost as JsonObject)[k];
     if (k === "life") return [{ payLife: v }];
+    // 701.67a (engine 0.35.0): "waterbend {N}": pay {N}, tapping any of your untapped artifacts and creatures for {1} each
+    if (k === "waterbend" && typeof v === "number") return [{ mana: `{${v}}` }, { tapUntapped: { select: { type: ["artifact", "creature"], controller: "you" }, count: v, upTo: true, reduceEach: 1 } } as CostPart];
     return [{ [k]: v } as CostPart];
   }
   return [];

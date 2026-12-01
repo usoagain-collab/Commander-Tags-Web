@@ -50,7 +50,7 @@ import {
   planFor,
   targetSpecsFor,
 } from "./play";
-import { answerResolution, leaveStack, newResolution, runResolution, setCastProvider, setManaSourceProvider, setTargetProvider } from "./lang/run";
+import { answerResolution, enterAttacking, leaveStack, newResolution, runResolution, setCastProvider, setManaSourceProvider, setTargetProvider } from "./lang/run";
 import { matches, numberOf, test } from "./lang/eval";
 import { faceKeyword } from "./lang/abilities";
 import { flushTriggers, stateTriggers } from "./triggers";
@@ -327,7 +327,7 @@ function priorityAction(
     case "cast": {
       const why = castRefusal(s, seat, action.object, action.face, action.via);
       if (why) return refuse(why);
-      return done(afterCasting(beginCast(s, ev, seat, action.object, resolveFace(s, action.object, action.face, "cast"), action.via), ev, seat));
+      return done(afterCasting(beginCast(s, ev, seat, action.object, action.via === "disturb" ? 1 : resolveFace(s, action.object, action.face, "cast"), action.via), ev, seat));
     }
     case "activateMana": {
       const r = activateManaAbility(s, ev, seat, action.object, action.ability, action.color, { mana: action.mana, sacrifice: action.sacrifice });
@@ -904,7 +904,7 @@ function resolveTop(s00: GameState, ev: GameEvent[]): GameState {
       const n = Math.max(0, numberOf(s0, { controller: r.controller, self: r.source, vars: { spell: [{ o: top }] }, x: 0, castWith: [] }, r.amount as Json));
       if (n > 0) riderCounters[r.kind] = (riderCounters[r.kind] ?? 0) + n;
     }
-    const moved = moveObject(s0, ev, top, "battlefield", { controller: o.controller, upFace: o.status.upFace, ...(o.status.faceDown ? { faceDown: o.status.faceDown } : {}), ...(haste.length ? { effects: haste } : {}), ...(Object.keys(riderCounters).length ? { counters: riderCounters } : {}) });
+    const moved = moveObject(s0, ev, top, "battlefield", { controller: o.controller, upFace: o.status.upFace, ...(info?.via === "sneak" ? { tapped: true } : {}), ...(o.status.faceDown ? { faceDown: o.status.faceDown } : {}), ...(haste.length ? { effects: haste } : {}), ...(Object.keys(riderCounters).length ? { counters: riderCounters } : {}) });
     let s = moved[0];
     const id = moved[1];
     // 303.4f: an Aura spell enters attached to the object it targeted.
@@ -919,6 +919,8 @@ function resolveTop(s00: GameState, ev: GameEvent[]): GameState {
     // 702.185a: "If this spell's warp cost was paid, exile the permanent this spell becomes at the beginning of the
     // next end step. Its owner may cast this card after the current turn has ended for as long as it remains exiled."
     if (info?.via === "warp") s = warpDelayed(s, ev, o, id);
+    // 702.190b (engine 0.35.0): a sneaked permanent enters tapped and attacking what the returned creature attacked
+    if (info?.via === "sneak" && maybeObj(s, id) && o.paid?.paidReturnedTarget) s = enterAttacking(s, { controller: o.controller, self: id, vars: { t: o.paid.paidReturnedTarget }, x: 0, castWith: [] }, [id], "$t");
     // 702.109a: "return the permanent this spell becomes to its owner's hand at the beginning of the next end step";
     // 702.152a: "sacrifice the permanent this spell becomes at the beginning of the next end step"
     // engine 0.30.0 (Necromancy): cast as though it had flash at a time a sorcery couldn't have been: sacrificed at the

@@ -349,7 +349,21 @@ export const commanderTax = (s: GameState, card: number): number => s.gameMemory
 /** 702.37c: a card with morph may be cast face down for {3}. */
 export const MORPH_CAST_COST = "{3}";
 
-export const ALT_KEYWORDS = ["evoke", "warp", "dash", "blitz", "impending", "bestow"] as const; // bestow: engine 0.30.0
+export const ALT_KEYWORDS = ["evoke", "warp", "dash", "blitz", "impending", "bestow", "freerunning", "sneak"] as const; // bestow: engine 0.30.0; freerunning: 0.35.0
+
+/**
+ * 702.173a (engine 0.35.0): freerunning may be paid only if this player dealt combat damage to a player this turn
+ * with an Assassin or a commander they controlled.
+ */
+function freerunningOk(s: GameState, seat: Seat): boolean {
+  return Object.entries(s.turnMemory.combatDamaged ?? {}).some(([k, seats]) => {
+    const id = Number(k);
+    const c = seats.length ? charsOf(s, id) : null;
+    if (!c || c.controller !== seat) return false;
+    const o = maybeObj(s, id) ?? pmapGet(s.lastKnown, id);
+    return c.subtypes.includes("Assassin") || !!o?.isCommander;
+  });
+}
 
 /** The ways a card can be cast now (601.3), as actions. Payment isn't checked: an unpayable cast rolls back. */
 export function castActions(s: GameState, seat: Seat): Action[] {
@@ -376,6 +390,8 @@ export function castActions(s: GameState, seat: Seat): Action[] {
     for (const face of castableFaces(o.def)) if (faceKeyword(o, face, "escape") || grantedEscape(s, id) !== null) tryCast(id, face, "escape");
     // 702.180a (engine 0.29.0): harmonize: cast from your graveyard for its harmonize cost
     for (const face of castableFaces(o.def)) if (faceKeyword(o, face, "harmonize")) tryCast(id, face, "harmonize");
+    // 702.146a (engine 0.35.0): disturb: cast this card transformed from your graveyard for its disturb cost
+    if (o.def.layout === "transform" && faceKeyword(o, 0, "disturb")) tryCast(id, 1, "disturb");
     // 702.187b (engine 0.26.0): mayhem: a card you discarded this turn, cast from your graveyard for its mayhem cost
     if ((s.turnMemory.discarded ?? []).includes(id)) for (const face of castableFaces(o.def)) if (faceKeyword(o, face, "mayhem")) tryCast(id, face, "mayhem");
     // 702.81a (engine 0.26.0): retrace: cast from your graveyard, discarding a land card as an additional cost
@@ -426,7 +442,19 @@ function escapeExileCount(o: GameObject, face: number): number | null {
 export function castRefusal(s: GameState, seat: Seat, id: ObjectId, face?: number, via?: string): string | null {
   const o = maybeObj(s, id);
   if (!o) return "no such card";
-  const faces = castableFaces(o.def);
+  // 702.146a (engine 0.35.0): disturb casts the card transformed, back face up (712.8a)
+  if (via === "disturb") {
+    if (o.def.layout !== "transform" || !faceKeyword(o, 0, "disturb")) return "that card has no disturb";
+    if (o.zone !== "graveyard" || o.owner !== seat) return "disturb casts a card from your graveyard";
+    if (face !== undefined && face !== 1) return "disturb casts the card transformed";
+    return castRefusalRest(s, seat, id, 1, via);
+  }
+  return castRefusalRest(s, seat, id, face, via);
+}
+
+function castRefusalRest(s: GameState, seat: Seat, id: ObjectId, face?: number, via?: string): string | null {
+  const o = obj(s, id);
+  const faces = via === "disturb" ? [1] : castableFaces(o.def);
   if (faces.length === 0) return "that card can't be cast";
   if (face !== undefined && !faces.includes(face)) return "that face can't be cast";
   // 702.102a (engine 0.29.0): a fused split spell is both halves at once (cast as face 0)
@@ -448,6 +476,8 @@ export function castRefusal(s: GameState, seat: Seat, id: ObjectId, face?: numbe
     // subtypes, and no mana cost by paying {3} rather than paying its mana cost." From your hand only here.
     if (o.zone !== "hand" || o.owner !== seat) return "a card is cast face down from your hand";
     if (!faceKeyword(o, 0, "morph")) return "that card has no morph";
+  } else if (via === "disturb") {
+    // 702.146a (engine 0.35.0): checked in castRefusal (from your graveyard, transformed)
   } else if (via === "foretell") {
     // 702.143a (engine 0.23.0): cast a card you foretold, after the turn you foretold it, for its foretell cost
     if (!castableForetold(s, seat, id)) return "foretell casts a card you foretold in an earlier turn from exile";
@@ -498,7 +528,9 @@ export function castRefusal(s: GameState, seat: Seat, id: ObjectId, face?: numbe
   // engine 0.21.0: 702.109a dash, 702.152a blitz (from your hand, like warp)
   if (via && (ALT_KEYWORDS as readonly string[]).includes(via) && !faceKeyword(o, fi, via)) return `that card has no ${via}`;
   if ((via === "warp" || via === "dash" || via === "blitz") && o.zone !== "hand") return `${via} casts a card from your hand`;
-  if (via && via !== "flashback" && via !== "escape" && via !== "retrace" && via !== "mayhem" && via !== "harmonize" && via !== "fuse" && via !== "overload" && via !== "lifeInstead" && via !== "foretell" && via !== "morph" && !(ALT_KEYWORDS as readonly string[]).includes(via) && !(via === "free" && !namedAlt)) {
+  if (via === "sneak" && (o.zone !== "hand" || s.turn.activeSeat !== seat || s.turn.step !== "declareBlockers")) return "sneak casts a card from your hand during your declare blockers step (702.190a)";
+  if (via === "freerunning" && !freerunningOk(s, seat)) return "freerunning needs combat damage to a player this turn from your Assassin or commander (702.173a)";
+  if (via && via !== "flashback" && via !== "escape" && via !== "retrace" && via !== "mayhem" && via !== "harmonize" && via !== "disturb" && via !== "fuse" && via !== "overload" && via !== "lifeInstead" && via !== "foretell" && via !== "morph" && !(ALT_KEYWORDS as readonly string[]).includes(via) && !(via === "free" && !namedAlt)) {
     const alt = costAbilities(o, fi).find((c) => c.name === via && c.alternative !== undefined);
     if (!alt) return `that card has no alternative cost "${via}"`;
     if (alt.if !== undefined && !test(s, { controller: seat, self: id, vars: {}, x: 0, castWith: [via] }, alt.if as Json)) return `you can't use "${via}" now`;
@@ -511,7 +543,8 @@ export function castRefusal(s: GameState, seat: Seat, id: ObjectId, face?: numbe
   // 702.8a, 601.3e: "as though it had flash" (Vedalken Orrery, Borne Upon a Wind)
   const flashKw = via !== "morph" ? faceKeyword(o, fi, "flash") : undefined;
   const flashIf = flashKw?.ifTargets as Json | undefined;
-  const instant = f.types.includes("Instant") || (!!flashKw && flashIf === undefined) || hasFlashPermission(s, seat, id);
+  // 702.190a (engine 0.35.0): sneak: "any time you could cast an instant during your declare blockers step"
+  const instant = f.types.includes("Instant") || (!!flashKw && flashIf === undefined) || hasFlashPermission(s, seat, id) || via === "sneak";
   // 307.1, 702.8a: sorcery timing unless it's an instant or has flash.
   // 601.3b, 601.3d (engine 0.27.0): "as though it had flash if it targets a commander": it may begin at instant
   // timing, and then only targets that make the condition true are offered
@@ -646,7 +679,7 @@ const crewCandidates = (s: GameState, seat: Seat, self: ObjectId) =>
 export function beginCast(s1: GameState, ev: GameEvent[], seat: Seat, id: ObjectId, face: number, via?: string, preset: Partial<CastInProgress> = {}): GameState {
   const o = obj(s1, id);
   // A cast by a permission uses it up for the turn ("once each turn"; rolled back with the cast).
-  const byPermission = via === "free" || via === "lifeInstead" ? o.zone !== "stack" : o.zone !== "hand" && !(o.zone === "exile" && o.onAdventure) && !(o.zone === "command" && o.isCommander) && via !== "flashback" && via !== "escape" && via !== "retrace" && via !== "mayhem" && via !== "harmonize" && via !== "foretell" && via !== "madness";
+  const byPermission = via === "free" || via === "lifeInstead" ? o.zone !== "stack" : o.zone !== "hand" && !(o.zone === "exile" && o.onAdventure) && !(o.zone === "command" && o.isCommander) && via !== "flashback" && via !== "escape" && via !== "retrace" && via !== "mayhem" && via !== "harmonize" && via !== "disturb" && via !== "foretell" && via !== "madness";
   const found = byPermission ? findPermission(s1, seat, id, "spell", via === "free", via === "lifeInstead" ? "payLife" : undefined) : null;
   // 107.3b (engine 0.22.0): an alternative cost without X (life equal to its mana value) makes X 0
   const pre: Partial<CastInProgress> = via === "lifeInstead" && preset.x === undefined ? { ...preset, x: 0 } : preset;
@@ -1230,6 +1263,8 @@ function costPartsOf(s: GameState, c: CastInProgress, o: GameObject): CostPart[]
   // 702.81a (engine 0.26.0): retrace is not an alternative cost: the mana cost, plus discarding a land card
   else if (c.via === "retrace") base = [...costParts(o.def.faces[f].manaCost ?? ""), { discard: { select: { kind: "card", type: "land" } } }];
   else if (c.via === "flashback" || c.via === "escape") base = costParts(faceKeyword(o, f, c.via)?.cost as Json);
+  // 702.146a (engine 0.35.0): disturb's cost is printed on the front face
+  else if (c.via === "disturb") base = costParts(faceKeyword(o, 0, "disturb")?.cost as Json);
   // 702.143a (engine 0.23.0): a foretold card is cast for its foretell cost
   else if (c.via === "foretell") base = costParts(faceKeyword(o, f, "foretell")?.cost as Json);
   // 702.102c (engine 0.29.0): a fused split spell's total cost is both halves' mana costs
@@ -1237,6 +1272,8 @@ function costPartsOf(s: GameState, c: CastInProgress, o: GameObject): CostPart[]
   // 702.180a-b (engine 0.29.0): harmonize's cost, and "you may tap an untapped creature you control" to reduce it
   // by that creature's power
   else if (c.via === "harmonize") base = [...costParts(faceKeyword(o, f, "harmonize")?.cost as Json), { tapUntapped: { select: { type: "creature", controller: "you" }, count: 1, upTo: true, reducePower: true } }];
+  // 702.190a (engine 0.35.0): sneak: its cost, and returning an unblocked creature you control to its owner's hand
+  else if (c.via === "sneak") base = [...costParts(faceKeyword(o, f, "sneak")?.cost as Json), { returnToHand: { select: { type: "creature", controller: "you", attacking: true, unblocked: true }, count: 1 } }];
   else if (c.via === "overload" || c.via === "miracle" || c.via === "madness" || c.via === "mayhem" || (ALT_KEYWORDS as readonly string[]).includes(c.via ?? "")) base = costParts(faceKeyword(o, f, c.via!)?.cost as Json);
   // 118.9 (engine 0.22.0): life equal to its mana value (202.3: X is 0 here, 107.3b), rather than its mana cost
   else if (c.via === "lifeInstead") base = manaValue(o.def.faces[f].manaCost) > 0 ? [{ payLife: manaValue(o.def.faces[f].manaCost) }] : [];

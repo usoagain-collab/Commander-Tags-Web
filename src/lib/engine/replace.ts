@@ -20,6 +20,7 @@
 // in the log, so replays and rewinds work as before.
 /* eslint-disable @typescript-eslint/no-explicit-any -- scripts are checked by validate.ts before they get here */
 
+import { becomePrepared } from "./prepare";
 import { chars, rulesInForce } from "./chars";
 import { addEffect } from "./effects";
 import { printedAbilities } from "./lang/abilities";
@@ -725,6 +726,8 @@ export function moveObject(s0: GameState, ev: GameEvent[], id: ObjectId, to: Zon
   for (const e of p.opts.effects ?? []) s1 = addEffect(s1, ev, { ...e, objects: [nid] });
   // 310.9a, 310.12a (engine 0.32.0): as a battle enters, its controller chooses its protector
   if (maybeObj(s1, nid) && chars(s1, nid).types.includes("Battle")) s1 = chooseProtector(s1, ev, nid);
+  // 723.3a (engine 0.35.0): "This creature enters prepared"
+  if (maybeObj(s1, nid) && chars(s1, nid).keywords.some((k) => k.keyword === "entersPrepared")) s1 = becomePrepared(s1, ev, nid);
   return [enterWithCounters(s1, ev, nid, p.counters), nid];
 }
 

@@ -1517,10 +1517,14 @@ class Checker {
       if (!MANA_STRING.test(v)) this.err(path, `"${v}" isn't a cost (a mana cost like "{2}{U}", or tap)`);
       return;
     }
-    if (!isObj(v) || Object.keys(v).length !== 1) return this.err(path, "a cost part is a mana string, tap, or one of { payLife }, { sacrifice }, { discard }, { removeCounters }, { exile }, { tapCreatures }, { tapUntapped }, { untapTapped }, { returnToHand }, { mill }, { putCounters }, { exert }, { energy }");
+    if (!isObj(v) || Object.keys(v).length !== 1) return this.err(path, "a cost part is a mana string, tap, or one of { payLife }, { sacrifice }, { discard }, { removeCounters }, { exile }, { tapCreatures }, { tapUntapped }, { untapTapped }, { returnToHand }, { mill }, { putCounters }, { exert }, { energy }, { waterbend }");
     const [k] = Object.keys(v);
     const arg = v[k];
     switch (k) {
+      case "waterbend":
+        // 701.67a (engine 0.35.0): { waterbend: N }
+        if (!Number.isInteger(arg) || (arg as number) < 1) this.err(`${path}.waterbend`, "waterbend is a whole number, 1 or more");
+        return;
       case "payLife":
       case "life":
         return this.number(`${path}.${k}`, arg, scope);
@@ -1564,7 +1568,8 @@ class Checker {
         // 701.26a: "Tap an untapped creature you control"
         if (!isObj(arg) || arg.select === undefined) return this.err(`${path}.tapUntapped`, "tapUntapped is { select, count? }");
         // engine 0.29.0: upTo (you may tap up to count of them), reducePower (the cost is that much less, 702.180b)
-        for (const x of Object.keys(arg)) if (!["select", "count", "upTo", "reducePower"].includes(x)) this.err(`${path}.tapUntapped.${x}`, `unknown field "${x}" (allowed: select, count, upTo, reducePower)`);
+        for (const x of Object.keys(arg)) if (!["select", "count", "upTo", "reducePower", "reduceEach"].includes(x)) this.err(`${path}.tapUntapped.${x}`, `unknown field "${x}" (allowed: select, count, upTo, reducePower, reduceEach)`);
+        if (arg.reduceEach !== undefined && !(Number.isInteger(arg.reduceEach) && (arg.reduceEach as number) > 0)) this.err(`${path}.tapUntapped.reduceEach`, "reduceEach is a whole number, 1 or more");
         for (const x of ["upTo", "reducePower"]) if (arg[x] !== undefined && arg[x] !== true) this.err(`${path}.tapUntapped.${x}`, `${x} is true`);
         this.selector(`${path}.tapUntapped.select`, arg.select, scope);
         if (arg.count !== undefined && !(Number.isInteger(arg.count) && (arg.count as number) > 0)) this.err(`${path}.tapUntapped.count`, "count is a whole number, 1 or more");

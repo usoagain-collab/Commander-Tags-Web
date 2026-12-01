@@ -1998,6 +1998,16 @@ HANDLERS.amass = (s, ev, ctx, a) => {
   return { s, push: push as unknown as Step[] };
 };
 
+// 701.53a (engine 0.35.0): "incubate N": create an Incubator token with N +1/+1 counters on it. `as` binds the token.
+HANDLERS.incubate = (s, _ev, _ctx, a) => {
+  const as = typeof a.as === "string" ? a.as : "__incubated";
+  const push = [
+    { createToken: { token: "Incubator", controller: a.player ?? "you", as } },
+    { addCounters: { kind: "+1/+1", amount: a.amount, on: "$" + as } },
+  ];
+  return { s, push: push as unknown as Step[] };
+};
+
 // 701.40a (engine 0.23.0): "manifest the top card of your library": that player puts it onto the battlefield face down
 // as a 2/2 creature with no text, no name, no subtypes and no mana cost; several are manifested one at a time (701.40f).
 // It can be turned face up for its mana cost if it's a creature card (701.40b, face-down.ts). `as` binds them.

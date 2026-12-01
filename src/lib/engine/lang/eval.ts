@@ -446,9 +446,8 @@ export function matches(s: GameState, ctx: EvalCtx, ref: Ref, sel: any): boolean
         break;
       }
       case "sharesCreatureType": {
-        // engine 0.15.0: shares at least one creature type with one of those objects (changeling counts as all);
-        // engine 0.35.0: an object with a creature type shares one with itself (Mana Echoes, Everything Comes to Dust)
-        const others = objIds(refsOf(s, ctx, v as Json));
+        // engine 0.15.0: shares at least one creature type with one of those objects (changeling counts as all)
+        const others = objIds(refsOf(s, ctx, v as Json)).filter((x) => x !== ref.o);
         if (!others.some((x) => { const oc = charsOf(s, x); return !!oc && sharesCreatureType(c, oc); })) return false;
         break;
       }
