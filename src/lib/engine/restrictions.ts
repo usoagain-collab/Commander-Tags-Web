@@ -161,9 +161,32 @@ export function noMaxHandSize(s: GameState, seat: Seat): boolean {
 export function cantLose(s: GameState, seat: Seat): boolean {
   return rulesInForce(s).some((r) => r.rule.cantLose !== undefined && ruleCovers(r.rule.cantLose, r.controller, seat));
 }
-/** 119.10 (engine 0.17.0): "your life total can't change" (Flare of Fortitude): no gain, no loss, no paying life. */
-export function lifeLocked(s: GameState, seat: Seat): boolean {
-  return rulesInForce(s).some((r) => r.rule.lifeCantChange !== undefined && ruleCovers(r.rule.lifeCantChange, r.controller, seat));
+/**
+ * 119.10 (engine 0.17.0): "your life total can't change" (Flare of Fortitude): no gain, no loss, no paying life.
+ * engine 0.33.0: with `dir`, also 119.7 "players can't gain life" (`cantGainLife`, Erebos) for "gain", and 119.8
+ * "players can't lose life" (`cantLoseLife`, Everybody Lives!; no paying life either) for "lose".
+ */
+export function lifeLocked(s: GameState, seat: Seat, dir?: "gain" | "lose"): boolean {
+  return rulesInForce(s).some((r) => {
+    if (r.rule.lifeCantChange !== undefined && ruleCovers(r.rule.lifeCantChange, r.controller, seat)) return true;
+    if (dir === "gain" && r.rule.cantGainLife !== undefined && ruleCovers(r.rule.cantGainLife, r.controller, seat)) return true;
+    return dir === "lose" && r.rule.cantLoseLife !== undefined && ruleCovers(r.rule.cantLoseLife, r.controller, seat);
+  });
+}
+
+/**
+ * 615.12 (engine 0.33.0): "damage can't be prevented" (Sunspine Lynx: `damageCantBePrevented: true`), or only some
+ * of it: `{ sources?: <objects>, combat?: true }` ("combat damage that would be dealt by creatures you control can't
+ * be prevented", Questing Beast).
+ */
+export function damageUnpreventable(s: GameState, source: ObjectId, combat: boolean): boolean {
+  return rulesInForce(s).some((r) => {
+    const v = r.rule.damageCantBePrevented;
+    if (v === undefined || v === false) return false;
+    if (!isObj(v)) return true;
+    if (v.combat === true && !combat) return false;
+    return v.sources === undefined || ruleObjects(s, r, v.sources as Json).includes(source);
+  });
 }
 /** 614.1a (engine 0.21.0): "damage that would reduce your life total to less than 1 reduces it to 1 instead" (Angel's Grace). */
 export function lifeFloor(s: GameState, seat: Seat): boolean {

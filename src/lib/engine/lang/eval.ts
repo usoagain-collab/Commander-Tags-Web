@@ -285,7 +285,9 @@ export function matches(s: GameState, ctx: EvalCtx, ref: Ref, sel: any): boolean
       case "with": {
         const w = v as { keyword?: string; counter?: string };
         // engine 0.30.0: "as though it had flash" isn't having flash
-        if (w.keyword && !c.keywords.some((x) => x.keyword === w.keyword && !(x as { asThough?: boolean }).asThough)) return false;
+        // engine 0.33.0: other fields name the keyword's parameters ({ keyword: "landwalk", of: { subtype: "Island" } } is islandwalk)
+        const params = Object.entries(w).filter(([k]) => k !== "keyword" && k !== "counter");
+        if (w.keyword && !c.keywords.some((x) => x.keyword === w.keyword && !(x as { asThough?: boolean }).asThough && params.every(([k, pv]) => JSON.stringify((x as Record<string, unknown>)[k]) === JSON.stringify(pv)))) return false;
         if (w.counter === "any" ? !Object.values(o.counters).some((n) => n > 0) : w.counter && !((o.counters[w.counter] ?? 0) > 0)) return false; // "any": with counters on it
         break;
       }
@@ -1058,7 +1060,9 @@ function countOf(s: GameState, ctx: EvalCtx, arg: any): number {
 /** A count's argument: objects (a variable, a list, select / minus / union ...) or a bare selector. */
 function objectsOf(s: GameState, ctx: EvalCtx, arg: any): Ref[] {
   if (typeof arg === "string" || Array.isArray(arg)) return refsOf(s, ctx, arg);
-  if (arg && typeof arg === "object" && ["minus", "union", "select", "topOf", "follow", "attachedTo", "first"].some((k) => k in arg)) return refsOf(s, ctx, arg);
+  // engine 0.33.0: `attachedTo` beside selector fields ({ attachedTo: "self", subtype: "Aura" }) is a selector field
+  // ("Auras attached to it"); alone it is the object reference "what it is attached to"
+  if (arg && typeof arg === "object" && (["minus", "union", "select", "topOf", "follow", "first"].some((k) => k in arg) || ("attachedTo" in arg && Object.keys(arg).length === 1))) return refsOf(s, ctx, arg);
   return selectAll(s, ctx, arg);
 }
 

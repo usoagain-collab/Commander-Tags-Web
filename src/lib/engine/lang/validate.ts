@@ -11,6 +11,7 @@
 import { ABILITY_COMMON, ABILITY_KINDS, BLOCK_BY_NAME, KEYWORDS, LAYER_OF_DO, ZONE_NAMES, type Field } from "./blocks";
 import { SUPPORTED_LANGUAGES, type CardScript, type Json, type JsonObject } from "./script-types";
 import { BUILT_IN_TOKENS } from "./tokens";
+import { expandPieces, hasPieces } from "./pieces";
 
 export type ScriptError = { path: string; message: string };
 export type ValidateResult = { ok: true; script: CardScript; errors: [] } | { ok: false; errors: ScriptError[] };
@@ -31,7 +32,7 @@ const COLORS_WORDS = ["white", "blue", "black", "red", "green", "W", "U", "B", "
 const KIND_WORDS = ["permanent", "card", "spell", "ability", "token", "player", "nontoken"];
 const PLAYER_REL = ["you", "opponent", "notYou", "any"];
 /** Bound in every spell, activated and loyalty ability: the objects its costs used (118.3). */
-export const PAID_VARS = ["paidTapped", "paidSacrificed", "paidDiscarded", "paidExiled", "paidConvoked"];
+export const PAID_VARS = ["paidTapped", "paidSacrificed", "paidDiscarded", "paidExiled", "paidConvoked", "paidReturned", "paidReturnedTarget"];
 
 const EVENTS = [
   "zoneChange",
@@ -60,6 +61,7 @@ const EVENTS = [
   "chapter",
   "levelUp",
   "cycled", // 702.29c (engine 0.14.0): "when you cycle this card"
+  "exploits", // 702.110b (engine 0.33.0): "when this creature exploits a creature" (object; as: { object } = the sacrificed one)
   "becomesTapped", // 701.26a (engine 0.14.0): "whenever [a permanent] becomes tapped", for any reason
   "becomesUntapped", // 701.26a (engine 0.15.0): "whenever [a permanent] becomes untapped"
   "countersRemoved", // 122.1 (engine 0.18.0): counters removed from an object (kind, last: the last one)
@@ -85,10 +87,17 @@ function tokenFilterOk(t: Json): boolean {
 }
 
 export function validateScript(input: unknown, printed?: PrintedFacts): ValidateResult {
+  // engine 0.33.0: shared pieces (pieces.ts) are expanded first, so the check and the engine see plain abilities
+  let script = input as Json;
+  if (hasPieces(script)) {
+    const pieceErrors: ScriptError[] = [];
+    script = expandPieces(script, pieceErrors);
+    if (pieceErrors.length) return { ok: false, errors: pieceErrors };
+  }
   const v = new Checker();
-  v.script(input, printed);
+  v.script(script, printed);
   if (v.errors.length) return { ok: false, errors: v.errors };
-  return { ok: true, script: input as CardScript, errors: [] };
+  return { ok: true, script: script as unknown as CardScript, errors: [] };
 }
 
 /** One readable line per error, for test output and the compiler's retry prompt. */
@@ -258,7 +267,7 @@ class Checker {
       else {
         this.selector(`${path}.rider.spells`, r.spells, scope);
         if (a.spend !== undefined) this.err(`${path}.rider`, "a rider's mana may be spent on anything, so it doesn't go with spend");
-        if (r.effect !== undefined) this.steps(`${path}.rider.effect`, r.effect, new Set(scope));
+        if (r.effect !== undefined) this.steps(`${path}.rider.effect`, r.effect, new Set([...scope, "spell"])); // engine 0.33.0: $spell is the spell the mana paid for
         if (r.counters !== undefined) {
           const c = r.counters;
           if (!isObj(c) || typeof c.kind !== "string" || c.amount === undefined || Object.keys(c).length !== 2) this.err(`${path}.rider.counters`, "counters is { kind, amount }");
@@ -449,7 +458,13 @@ class Checker {
     if (v.boastTwice !== undefined && v.boastTwice !== "you") this.err(`${path}.boastTwice`, 'boastTwice is "you"');
     if (v.sorceryTimingOnly !== undefined && !["you", "opponents", "each"].includes(v.sorceryTimingOnly as string)) this.err(`${path}.sorceryTimingOnly`, 'sorceryTimingOnly is "you", "opponents" or "each"');
     if (v.additionalLandsFor !== undefined && (v.additionalLands === undefined || !["you", "opponents", "each"].includes(v.additionalLandsFor as string))) this.err(`${path}.additionalLandsFor`, 'additionalLandsFor ("you", "opponents" or "each") goes with additionalLands');
-    for (const k of ["cantLose", "cantWin", "lifeCantChange", "lifeFloor", "skipExtraTurns"]) if (v[k] !== undefined && !["you", "opponents", "each"].includes(v[k] as string)) this.err(`${path}.${k}`, `${k} is "you", "opponents" or "each"`);
+    for (const k of ["cantLose", "cantWin", "lifeCantChange", "lifeFloor", "skipExtraTurns", "cantGainLife", "cantLoseLife"]) if (v[k] !== undefined && !["you", "opponents", "each"].includes(v[k] as string)) this.err(`${path}.${k}`, `${k} is "you", "opponents" or "each"`);
+    // 615.12 (engine 0.33.0): damageCantBePrevented: true, or { sources?: <objects>, combat?: true }
+    if (v.damageCantBePrevented !== undefined && v.damageCantBePrevented !== true) {
+      const d = v.damageCantBePrevented;
+      if (!isObj(d) || Object.keys(d).some((k) => !["sources", "combat"].includes(k)) || (d.combat !== undefined && d.combat !== true)) this.err(`${path}.damageCantBePrevented`, "damageCantBePrevented is true or { sources?, combat?: true }");
+      else if (d.sources !== undefined) this.objects(`${path}.damageCantBePrevented.sources`, d.sources, scope);
+    }
     // 402.2 (engine 0.15.0): { players, set?, add? }
     if (v.maxHandSize !== undefined) {
       const m = v.maxHandSize;
@@ -592,6 +607,10 @@ class Checker {
     const allowed = ["layer", "affects", "player", "do", "duration", "lockSet"];
     for (const k of Object.keys(v)) if (!allowed.includes(k)) this.err(`${path}.${k}`, `unknown field "${k}" in a continuous effect (allowed: ${allowed.join(", ")})`);
     if (!isObj(v.do)) return this.err(`${path}.do`, "a continuous effect needs do: { ... }");
+    // engine 0.33.0: an unknown duration used to be read as "forever"
+    const DURATIONS = ["endOfTurn", "thisTurn", "endOfCombat", "untilYourNextTurn", "yourNextTurn", "untilEndOfYourNextTurn", "endOfYourNextTurn", "nextUntapStep", "untilYourNextEndStep", "yourNextEndStep", "forever", "whileSource"];
+    if (v.duration !== undefined && !(typeof v.duration === "string" && DURATIONS.includes(v.duration)) && !(isObj(v.duration) && "untilLeaves" in v.duration && Object.keys(v.duration).length === 1))
+      this.err(`${path}.duration`, `duration is one of ${DURATIONS.join(", ")} or { untilLeaves: <object> }`);
     const layer = v.layer === undefined ? undefined : String(v.layer);
     for (const k of Object.keys(v.do)) {
       const layers = LAYER_OF_DO[k];
@@ -1333,7 +1352,7 @@ class Checker {
           else x.forEach((s, i) => this.selector(`${p}[${i}]`, s, scope));
           break;
         case "with":
-          if (!isObj(x) || !(typeof x.keyword === "string" || typeof x.counter === "string")) this.err(p, "with is { keyword } or { counter }");
+          if (!isObj(x) || !(typeof x.keyword === "string" || typeof x.counter === "string")) this.err(p, "with is { keyword, ...its parameters } or { counter }");
           else if (typeof x.keyword === "string" && !(x.keyword in KEYWORDS)) this.err(`${p}.keyword`, `"${x.keyword}" is not a keyword`);
           break;
         case "attachedTo":

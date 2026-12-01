@@ -17,11 +17,11 @@ import { copiableValues, isCreatureType } from "../layers";
 import { pmapGet, pmapSet } from "../pmap";
 import { planAutoPay, parseCost, payFromPool, addToPool, bundleOf, COLORS, type PayStep } from "../mana";
 import { eliminate } from "../players";
-import { cantBeSacrificed, cantLose, cantWin, landsPerTurn, lifeFloor, lifeLocked, manaMultiplier } from "../restrictions";
+import { cantBeSacrificed, cantLose, cantWin, damageUnpreventable, landsPerTurn, lifeFloor, lifeLocked, manaMultiplier } from "../restrictions";
 import { nextFloat, nextInt, shuffled } from "../rng";
 import { ceaseToExist, freshStatus, makeCardCopy, maybeObj, nextDecisionId, pairedOf, obj, setObj, setSeat, setTapped } from "../state";
 import { addRestricted, noteOrigins } from "../spend";
-import { addShield, createTokens, destroyObject, drawCard, sacrificeObject, gainLife, lifeLossAfterReplacement, millAfterReplacement, moveObject, putCounters, replaceEvent } from "../replace";
+import { addShield, createTokens, destroyObject, drawCard, sacrificeObject, gainLife, lifeLossAfterReplacement, millAfterReplacement, moveObject, putCounters, replaceEvent, simultaneously } from "../replace";
 import { flushTriggers, tapForManaTriggers } from "../triggers";
 import type { CardDef, ChosenValues, Choice, Decision, DelayedTrigger, GameEvent, GameObject, GameState, ManaType, NextSpell, ObjectId, PendingTrigger, PlayerControl, ProposedEvent, ReplacementInstance, Resolution, Seat, Step as TurnStep, Task } from "../types";
 import { BLOCK_BY_NAME } from "./blocks";
@@ -162,6 +162,8 @@ function finishResolution(s0: GameState, ev: GameEvent[]): GameState {
   // 715.4: an Adventure that resolves is exiled, and its owner may cast the creature later.
   if (o.def.layout === "adventure" && o.castInfo?.face === 1 && o.castInfo.via !== "flashback") return moveObject(s, ev, o.id, "exile", { onAdventure: true })[0];
   if (o.castInfo?.fromZone === "hand" && !o.isCopy && chars(s, o.id).keywords.some((k) => k.keyword === "rebound")) return rebound(s, ev, o);
+  // 702.27a (engine 0.33.0): a spell whose buyback cost was paid goes to its owner's hand as it resolves
+  if (o.castInfo?.boughtBack) return leaveStack(s, ev, o.id, "hand");
   return leaveStack(s, ev, o.id, "graveyard");
 }
 
@@ -228,6 +230,8 @@ function moveAll(s0: GameState, ev: GameEvent[], ids: ObjectId[], to: Parameters
       s = leaveStack(s, ev, id, to === "battlefield" || to === "command" || to === "stack" ? "exile" : (to as "graveyard" | "hand" | "exile" | "library"), { bottom: opts.bottom, fromTop: opts.fromTop });
       continue;
     }
+    const tok = obj(s, id);
+    if (tok.isToken && tok.zone !== "battlefield") continue; // 111.8 (engine 0.33.0)
     let nid: ObjectId;
     [s, nid] = moveObject(s, ev, id, to, opts);
     out.push(nid);
@@ -239,12 +243,14 @@ function moveAll(s0: GameState, ev: GameEvent[], ids: ObjectId[], to: Parameters
 function sacrificeAll(s0: GameState, ev: GameEvent[], ids: ObjectId[]): [GameState, ObjectId[]] {
   let s = s0;
   const out: ObjectId[] = [];
-  for (const id of ids) {
-    if (maybeObj(s, id)?.zone !== "battlefield") continue;
-    let nid: ObjectId;
-    [s, nid] = sacrificeObject(s, ev, id);
-    out.push(nid);
-  }
+  simultaneously(s0, () => {
+    for (const id of ids) {
+      if (maybeObj(s, id)?.zone !== "battlefield") continue;
+      let nid: ObjectId;
+      [s, nid] = sacrificeObject(s, ev, id);
+      out.push(nid);
+    }
+  });
   return [s, out];
 }
 
@@ -294,14 +300,15 @@ export function dealDamage(s0: GameState, ev: GameEvent[], source: ObjectId, to:
   if (amount <= 0) return [s0, 0];
   let s = s0;
   const src = charsOf(s, source);
+  const unpreventable = damageUnpreventable(s, source, !!opts.combat); // 615.12 (engine 0.33.0)
   if ("o" in to) {
     const o = maybeObj(s, to.o);
     if (!o || o.zone !== "battlefield") return [s, 0];
     const c = chars(s, to.o);
-    if (src && protectedFrom(c.keywords, src.colors, { s, id: source, holder: c.controller })) return [s, 0]; // 702.16e: damage is prevented
+    if (src && !unpreventable && protectedFrom(c.keywords, src.colors, { s, id: source, holder: c.controller })) return [s, 0]; // 702.16e: damage is prevented
   } else if (s.seats[to.p]?.lost) return [s, 0];
   // 702.16e (engine 0.20.0): damage to a player with protection from its source is prevented too
-  else if (src && protectedFrom(playerAbilities(s, to.p), src.colors, { s, id: source, holder: to.p })) return [s, 0];
+  else if (src && !unpreventable && protectedFrom(playerAbilities(s, to.p), src.colors, { s, id: source, holder: to.p })) return [s, 0];
   // 614, 615: replacement and prevention effects (doubling, "prevent the next 3", Fog) see the damage first.
   const [s1, p] = replaceEvent(s, ev, { kind: "damage", source, to, amount, combat: !!opts.combat });
   s = s1;
@@ -371,6 +378,52 @@ function attachOne(s: GameState, ev: GameEvent[], ctx: EvalCtx, what: ObjectId, 
   const { attachedPlayer: _gone, ...rest } = o;
   void _gone;
   return { ...setObj(s, { ...rest, attachedTo: to, timestamp: s.nextTimestamp }), nextTimestamp: s.nextTimestamp + 1 };
+}
+
+/**
+ * 303.4f (engine 0.33.0): an Aura put onto the battlefield by an effect that doesn't say what it will enchant: the
+ * player it enters under chooses a permanent it could legally enchant (not one entering at the same time). An Aura
+ * with nothing to enchant stays where it is. One question per Aura with a choice; picks ride in the step's data.
+ * Returns the Auras' hosts (null = stays) or a question.
+ */
+function chooseAuraHosts(s: GameState, ctx: EvalCtx, ids: ObjectId[], controllerOf: (id: ObjectId) => Seat, answer: Choice | undefined, data: Val | null): { hosts: Map<ObjectId, ObjectId | null> } | { ask: Ask } | string {
+  const auras = ids.filter((id) => charsOf(s, id)?.subtypes.includes("Aura"));
+  const hosts = new Map<ObjectId, ObjectId | null>();
+  if (!auras.length) return { hosts };
+  const picks: [ObjectId, ObjectId | null][] = typeof data === "string" && data.startsWith("aura:") ? JSON.parse(data.slice(5)) : [];
+  for (const [a, h] of picks) hosts.set(a, h);
+  let pending = answer;
+  for (const id of auras) {
+    if (hosts.has(id)) continue;
+    const seat = controllerOf(id);
+    const legal = s.zones.battlefield.filter((h) => h !== id && auraMayEnter(s, ctx, id, h, seat));
+    if (legal.length <= 1) {
+      hosts.set(id, legal[0] ?? null);
+      continue;
+    }
+    if (!pending) {
+      const name = obj(s, id).def.faces[obj(s, id).status.upFace ?? 0]?.name ?? "the Aura";
+      return { ask: { decision: decision({ seat, kind: "chooseObjects", purpose: "choose", prompt: `Choose what ${name} enchants as it enters`, candidates: legal, min: 1, max: 1, default: { objects: [legal[0]] } }), data: `aura:${JSON.stringify([...hosts])}` } };
+    }
+    if (!("objects" in pending) || pending.objects.length !== 1 || !legal.includes(pending.objects[0])) return "choose one permanent the Aura can enchant";
+    hosts.set(id, pending.objects[0]);
+    pending = undefined;
+  }
+  return { hosts };
+}
+
+/** 303.4f (engine 0.33.0): moves objects onto the battlefield, Auras attached to their chosen hosts (others never attach). */
+function enterWithAuras(s0: GameState, ev: GameEvent[], ids: ObjectId[], hosts: Map<ObjectId, ObjectId | null>, opts: Parameters<typeof moveObject>[4]): [GameState, ObjectId[]] {
+  const plain = ids.filter((id) => !hosts.has(id));
+  let [s, moved] = moveAll(s0, ev, plain, "battlefield", opts);
+  for (const [id, host] of hosts) {
+    if (host === null) continue;
+    let one: ObjectId[];
+    [s, one] = moveAll(s, ev, [id], "battlefield", opts);
+    s = attachOnEntry(s, ev, one, host);
+    moved = [...moved, ...one];
+  }
+  return [s, moved];
 }
 
 /** 303.4i, 301.5e (engine 0.19.0): Auras enter attached to the host; Equipment too when it could equip it; others unattached (303.4h). */
@@ -477,7 +530,7 @@ function dealDamageNow(s0: GameState, ev: GameEvent[], source: ObjectId, to: Ref
     if (s.seats[to.p]?.lost) return [s, 0];
     // 702.90b: damage from a source with infect is dealt to a player as poison counters, not life loss
     if (src?.keywords.some((k) => k.keyword === "infect")) s = putCounters(s, ev, to, "poison", amount, src.controller);
-    else if (!lifeLocked(s, to.p)) {
+    else if (!lifeLocked(s, to.p, "lose")) {
       // 119.3a: damage makes its player lose that much life (not while their life total can't change, 119.10)
       // engine 0.22.0: the life lost after replacement effects ("they lose twice that much life instead", Bloodletter)
       let loss: number;
@@ -963,13 +1016,23 @@ const HANDLERS: Record<string, Handler> = {
   },
 
   // ---- moving
-  move(s0, ev, ctx, a) {
+  move(s0, ev, ctx, a, answer, data) {
     const controller = a.underControlOf !== undefined ? seatOf(s0, ctx, a.underControlOf) ?? ctx.controller : undefined;
     const ids0 = liveIds(s0, objectsArg(s0, ctx, a));
     const host = a.attachTo !== undefined && a.to === "battlefield" ? onField(s0, refsOf(s0, ctx, a.attachTo))[0] ?? null : undefined;
     const ids = host === undefined ? ids0 : ids0.filter((id) => auraMayEnter(s0, ctx, id, host, controller ?? obj(s0, id).owner));
-    const [s1, moved] = moveAll(s0, ev, ids, a.to, { tapped: !!a.tapped, faceDown: !!a.faceDown, bottom: a.position === "bottom", ...(typeof a.position === "number" ? { fromTop: a.position } : {}), ...(controller !== undefined ? { controller } : {}), ...(a.counters ? { counters: countersArg(s0, ctx, a.counters) } : {}) });
+    const opts = { tapped: !!a.tapped, faceDown: !!a.faceDown, bottom: a.position === "bottom", ...(typeof a.position === "number" ? { fromTop: a.position } : {}), ...(controller !== undefined ? { controller } : {}), ...(a.counters ? { counters: countersArg(s0, ctx, a.counters) } : {}) };
+    let s1: GameState;
+    let moved: ObjectId[];
+    if (a.to === "battlefield" && host === undefined && !a.faceDown) {
+      const r = chooseAuraHosts(s0, ctx, ids.filter((id) => obj(s0, id).zone !== "battlefield"), (id) => controller ?? obj(s0, id).owner, answer, data);
+      if (typeof r === "string") return r;
+      if ("ask" in r) return { s: s0, ask: r.ask };
+      [s1, moved] = enterWithAuras(s0, ev, ids, r.hosts, opts);
+    } else [s1, moved] = moveAll(s0, ev, ids, a.to, opts);
     let s = host === undefined || host === null ? s1 : attachOnEntry(s1, ev, moved, host);
+    // 508.4 (engine 0.33.0): "onto the battlefield tapped and attacking" (ninjutsu, Ilharg)
+    if (a.attacking !== undefined && a.to === "battlefield") s = enterAttacking(s, ctx, moved, a.attacking);
     // 607.2a (engine 0.28.0): `link` notes the moved objects on the source in the same step, before abilities that
     // trigger on the move are checked ("if it wasn't put onto the battlefield with this ability", Kodama of the East Tree)
     const src = typeof a.link === "string" ? maybeObj(s, ctx.self) : undefined;
@@ -984,12 +1047,14 @@ const HANDLERS: Record<string, Handler> = {
     // 701.8a: "destroy all" destroys them at the same time, so who is indestructible is decided before any leave
     // (Wrath of God takes Bastion Protector, but the commander it made indestructible stays).
     const ids = onField(s0, objectsArg(s0, ctx, a)).filter((id) => !hasKeyword(s0, id, "indestructible"));
-    for (const id of ids) {
-      if (!maybeObj(s, id)) continue;
-      let nid: ObjectId | null;
-      [s, nid] = destroyObject(s, ev, id, !!a.noRegenerate);
-      if (nid !== null) moved.push(nid);
-    }
+    simultaneously(s0, () => {
+      for (const id of ids) {
+        if (!maybeObj(s, id)) continue;
+        let nid: ObjectId | null;
+        [s, nid] = destroyObject(s, ev, id, !!a.noRegenerate);
+        if (nid !== null) moved.push(nid);
+      }
+    });
     return { s, bind: bindAs(a, asRefs(moved)) };
   },
 
@@ -1016,12 +1081,15 @@ const HANDLERS: Record<string, Handler> = {
     const seat = seatOf(s, ctx, a.player) ?? ctx.controller;
     const candidates = s.zones.battlefield.filter((id) => chars(s, id).controller === seat && !cantBeSacrificed(s, id) && matches(s, { ...ctx, controller: seat }, { o: id }, a.select));
     const { min, max } = chooseCount(s, ctx, { count: a.count ?? 1 }, candidates.length);
-    if (candidates.length <= max) return finish(candidates);
+    // engine 0.33.0: with a choice of how many (min below max, "sacrifice up to N"), the player is asked even when
+    // there are N or fewer candidates
+    if (candidates.length <= max && min >= Math.min(max, candidates.length)) return finish(candidates);
+    if (!candidates.length) return finish([]);
     if (!answer) {
       return {
         s,
         ask: {
-          decision: decision({ seat, kind: "chooseObjects", purpose: "sacrifice", prompt: `Sacrifice ${max}`, candidates, min, max, default: { objects: candidates.slice(0, max) } }),
+          decision: decision({ seat, kind: "chooseObjects", purpose: "sacrifice", prompt: min < max ? `Sacrifice up to ${max}` : `Sacrifice ${max}`, candidates, min, max, default: { objects: candidates.slice(0, max) } }),
           data: idsData(candidates),
         },
       };
@@ -1068,13 +1136,22 @@ const HANDLERS: Record<string, Handler> = {
     return { s: moveAll(s0, ev, onField(s0, objectsArg(s0, ctx, a)), "hand")[0] };
   },
 
-  returnToBattlefield(s0, ev, ctx, a) {
+  returnToBattlefield(s0, ev, ctx, a, answer, data) {
     const controller = a.underControlOf !== undefined ? seatOf(s0, ctx, a.underControlOf) ?? undefined : undefined;
     const host = a.attachTo !== undefined ? onField(s0, refsOf(s0, ctx, a.attachTo))[0] ?? null : undefined;
     const ids = liveIds(s0, objectsArg(s0, ctx, a)).filter((id) => obj(s0, id).zone !== "battlefield" && obj(s0, id).zone !== "stack" && (host === undefined || auraMayEnter(s0, ctx, id, host, controller ?? obj(s0, id).owner)));
     // 614.1c, 611.2e: "It's an enchantment. (It's not a creature.)" (the Enduring cycle) applies as it enters
     const becomes = a.becomes !== undefined ? (({ objects: _o, ...rest }) => (void _o, rest))(continuousFrom(s0, ctx, { do: a.becomes, affects: [], duration: null }, effectName(s0, ctx))) : null;
-    const [s1, moved] = moveAll(s0, ev, ids, "battlefield", { tapped: !!a.tapped, ...(controller !== undefined ? { controller } : {}), ...(a.transformed ? { upFace: 1 } : {}), ...(becomes ? { effects: [becomes] } : {}), ...(a.counters ? { counters: countersArg(s0, ctx, a.counters) } : {}) });
+    const opts = { tapped: !!a.tapped, ...(controller !== undefined ? { controller } : {}), ...(a.transformed ? { upFace: 1 } : {}), ...(becomes ? { effects: [becomes] } : {}), ...(a.counters ? { counters: countersArg(s0, ctx, a.counters) } : {}) };
+    let s1: GameState;
+    let moved: ObjectId[];
+    // 303.4f (engine 0.33.0): an Aura returned with nothing named to enchant: its controller chooses as it enters
+    if (host === undefined && !a.transformed && !becomes) {
+      const r = chooseAuraHosts(s0, ctx, ids, (id) => controller ?? obj(s0, id).owner, answer, data);
+      if (typeof r === "string") return r;
+      if ("ask" in r) return { s: s0, ask: r.ask };
+      [s1, moved] = enterWithAuras(s0, ev, ids, r.hosts, opts);
+    } else [s1, moved] = moveAll(s0, ev, ids, "battlefield", opts);
     const s = host === undefined || host === null ? s1 : attachOnEntry(s1, ev, moved, host);
     return { s, bind: bindAs(a, asRefs(moved)) };
   },
@@ -1127,7 +1204,7 @@ const HANDLERS: Record<string, Handler> = {
     let total = 0;
     const seats = a.players !== undefined ? seatsOf(s, ctx, a.players) : [seatOf(s, ctx, a.player)].filter((x): x is Seat => x !== null);
     for (const seat of seats) {
-      if (n <= 0 || s.seats[seat].lost || lifeLocked(s, seat)) continue;
+      if (n <= 0 || s.seats[seat].lost || lifeLocked(s, seat, "lose")) continue;
       // engine 0.22.0: after replacement effects (614.1a: "they lose twice that much life instead")
       let lost: number;
       [s, lost] = lifeLossAfterReplacement(s, ev, seat, n);
@@ -1255,7 +1332,9 @@ const HANDLERS: Record<string, Handler> = {
     return { s };
   },
 
-  addMana(s, ev, ctx, a, asked, data) {
+  addMana(s, ev, ctx, a0, asked, data) {
+    // engine 0.33.0: a bare mana object (addMana: { oneOf: [...] }) is read as the mana, like the string shorthand
+    const a = a0.mana === undefined ? { mana: a0 } : a0;
     const seat = seatOf(s, ctx, a.player) ?? ctx.controller;
     let bundle: ManaType[];
     if (typeof a.mana === "string") bundle = bundleOf(a.mana);
@@ -1701,6 +1780,7 @@ HANDLERS.delayed = (s, ev, ctx, a) => {
     vars: { ...ctx.r.vars },
     moved: { ...ctx.r.moved },
     ...(a.thisTurn === true ? { thisTurn: s.turn.number } : {}),
+    ...(a.thisTurn === true && a.once === true ? { once: true } : {}),
   };
   ev.push({ type: "delayedCreated", seat: ctx.controller, source: ctx.self });
   return { s: { ...s, nextTimestamp: s.nextTimestamp + 1, delayedTriggers: [...s.delayedTriggers, d] } };
@@ -2064,15 +2144,21 @@ HANDLERS.plot = (s0, ev, ctx, a) => {
     [s, nid] = moveObject(s, ev, id, "exile");
     if (maybeObj(s, nid)?.zone === "exile") plotted.push(nid);
   }
-  for (const id of plotted) {
+  return { s: markPlotted(s, ev, ctx, plotted), bind: bindAs(a, asRefs(plotted)) };
+};
+
+/** 702.170a: cards in exile become plotted: their owner may cast them free, as a sorcery, on a later turn. */
+export function markPlotted(s0: GameState, ev: GameEvent[], ctx: EvalCtx, ids: ObjectId[]): GameState {
+  let s = s0;
+  for (const id of ids) {
     const o = obj(s, id);
     s = setObj(s, { ...o, plotted: true });
     ev.push({ type: "plotted", seat: o.owner, object: id });
     const permission: JsonObject = { objects: [id], what: "spells", player: o.owner, free: true, afterTurn: s.turn.number, asSorcery: true };
-    s = addEffect(s, ev, ruleEffectFrom(s, ctx, { permission }, "forever"));
+    s = addEffect(s, ev, { ...continuousFrom(s, ctx, { duration: "forever" }, "r" in ctx ? effectName(s, ctx as EvalCtx & { r: Resolution }) : chars(s, id).name), parts: [{ layer: "rule", op: "rule", arg: { permission } }] });
   }
-  return { s, bind: bindAs(a, asRefs(plotted)) };
-};
+  return s;
+}
 
 // engine 0.29.0 (701.65a): "airbend": exile the permanent or spell; while it stays exiled, its owner may cast it
 // for {2} rather than its mana cost (a permission with that alternative cost, for that card only). A copy or a token
@@ -2147,7 +2233,28 @@ HANDLERS.__speedUp = (s, ev, ctx) => ({ s: increaseSpeed(s, ev, ctx.controller, 
 BLOCK_BY_NAME.__speedUp = { name: "__speedUp", group: "structure", rule: "702.179d", runs: "now", core: false, fields: {} };
 BLOCK_BY_NAME.__pair = { name: "__pair", group: "structure", rule: "702.95a", runs: "now", core: false, fields: {} };
 BLOCK_BY_NAME.__setLevel = { name: "__setLevel", group: "structure", rule: "717.2a", runs: "now", core: false, fields: {} };
-for (const name of ["__cascade", "__castFree"]) BLOCK_BY_NAME[name] = { name, group: "structure", rule: "702.85a", runs: "now", core: false, fields: {} };
+// 702.110b (engine 0.33.0): exploit's sacrifice, as the event "exploits" triggers watch
+HANDLERS.__exploits = (s, ev, ctx, a) => {
+  for (const id of objIds(refsOf(s, ctx, a.objects ?? a.object ?? a))) ev.push({ type: "exploited", seat: ctx.controller, source: ctx.self, object: id });
+  return { s };
+};
+
+// 701.66a (engine 0.33.0): earthbend N
+HANDLERS.earthbend = (s0, ev, ctx, a) => {
+  const land = onField(s0, objectsArg(s0, ctx, a)).find((id) => chars(s0, id).types.includes("Land"));
+  if (land === undefined) return { s: s0, bind: bindAs(a, []) };
+  const n = numberOf(s0, ctx, a.amount ?? 1);
+  const back = (to: string) => ({ delayed: { when: { event: "zoneChange", from: "battlefield", to, object: "$__earthbent" }, effect: [{ returnToBattlefield: { object: { follow: "$__earthbent", to }, tapped: true, underControlOf: "you" } }] } });
+  const push: JsonObject[] = [
+    { continuous: { affects: "$__earthbent", do: { addTypes: ["creature"], setBasePT: [0, 0], gainAbility: [{ keyword: "haste" }] } } },
+    { addCounters: { kind: "+1/+1", amount: n, on: "$__earthbent" } },
+    back("graveyard"),
+    back("exile"),
+  ];
+  return { s: s0, push, bind: { __earthbent: [{ o: land }], ...(bindAs(a, [{ o: land }]) ?? {}) } };
+};
+
+for (const name of ["__cascade", "__castFree", "__exploits"]) BLOCK_BY_NAME[name] = { name, group: "structure", rule: "702.85a", runs: "now", core: false, fields: {} };
 
 // ---------------------------------------------------------------- replacement effects (614, 615)
 // These steps only mean something inside a replacement's `with`: they change the event being replaced,
@@ -2235,6 +2342,7 @@ HANDLERS.addTokens = (s, ev, ctx, a) =>
 HANDLERS.prevent = (s, ev, ctx, a) =>
   editEvent(s, ctx, (e, rep) => {
     if (e.kind !== "damage") return null;
+    if (damageUnpreventable(s, e.source, !!e.combat)) return null; // 615.12 (engine 0.33.0)
     let n = a.amount === undefined || a.amount === "all" ? e.amount : numberOf(s, ctx, a.amount);
     if (rep.shield !== undefined) n = Math.min(n, rep.shield);
     n = Math.max(0, Math.min(n, e.amount));
@@ -2570,7 +2678,9 @@ export function enterAttacking(s: GameState, ctx: EvalCtx, ids: ObjectId[], spec
   if (spec === true) target = attackerTarget(ctx.self);
   else {
     const r = refsOf(s, ctx, spec)[0];
-    if (r) target = "p" in r ? { p: r.p } : attackerTarget(r.o);
+    // engine 0.33.0: an object that isn't an attacker is a planeswalker or battle to attack (ninjutsu's returned
+    // creature's target, 702.49c)
+    if (r) target = "p" in r ? { p: r.p } : attackerTarget(r.o) ?? (maybeObj(s, r.o)?.zone === "battlefield" && s.combat?.attackers.every((x) => x.id !== r.o) && ["Planeswalker", "Battle"].some((t) => chars(s, r.o).types.includes(t as never)) ? { o: r.o } : undefined);
   }
   const controller = maybeObj(s, ids[0]) ? controllerOf(s, ids[0]) : ctx.controller;
   if (!target) {

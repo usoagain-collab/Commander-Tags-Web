@@ -19,6 +19,8 @@ export function addEffect(s: GameState, ev: GameEvent[], e: NewEffect): GameStat
 
 export function durationOf(d: Json | undefined): ContinuousEffect["until"] {
   if (d === "endOfTurn" || d === "thisTurn") return "endOfTurn";
+  // 511.3 (engine 0.33.0): "until end of combat" ends as the end of combat step ends
+  if (d === "endOfCombat" || d === "untilEndOfCombat") return "endOfCombat";
   if (d === "untilYourNextTurn" || d === "yourNextTurn") return "yourNextTurn";
   if (d === "untilEndOfYourNextTurn" || d === "endOfYourNextTurn") return "endOfYourNextTurn";
   // 502.3 (engine 0.17.0): "it doesn't untap during its controller's next untap step"
@@ -128,6 +130,7 @@ export function untapStepEffects(s: GameState, ev: GameEvent[], seat: Seat, cont
 }
 
 /** engine 0.20.0: "until your next end step" effects end as that player's end step begins (one made during it lasts to the next). */
+export const endCombatEffects = (s: GameState, ev: GameEvent[]) => endWhere(s, ev, (e) => e.until === "endOfCombat");
 export const endStepEffects = (s: GameState, ev: GameEvent[], seat: Seat) => endWhere(s, ev, (e) => e.until === "yourNextEndStep" && e.controller === seat);
 
 /** "Until your next turn" effects end as that player's next turn begins. */

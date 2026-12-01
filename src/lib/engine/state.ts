@@ -100,7 +100,7 @@ function zoneSeat(o: GameObject): Seat {
  * The words a script's `castWith` condition can check (601.2b-f): how it was cast and what was paid. Kicker,
  * and (engine 0.16.0) offspring (702.175a) and gift ("the gift was promised", 702.174k).
  */
-export function castWords(info: { via?: string; kicked?: boolean; kicks?: number; offspring?: boolean; bargained?: boolean; gift?: Seat | null; fromZone?: string; mainPhase?: boolean; sorceryTime?: boolean } | undefined, copy = false): string[] {
+export function castWords(info: { via?: string; kicked?: boolean; kicks?: number; offspring?: boolean; bargained?: boolean; boughtBack?: boolean; gift?: Seat | null; fromZone?: string; mainPhase?: boolean; sorceryTime?: boolean } | undefined, copy = false): string[] {
   const out: string[] = [];
   if (info?.via) out.push(info.via);
   // engine 0.17.0: where the spell was cast from, read by the castFrom condition (a copy wasn't cast, 707.10)
@@ -115,6 +115,7 @@ export function castWords(info: { via?: string; kicked?: boolean; kicks?: number
   if (info?.offspring) out.push("offspring");
   // 702.166b (engine 0.25.0): "if this spell was bargained"
   if (info?.bargained) out.push("bargained");
+  if (info?.boughtBack) out.push("buyback"); // 702.27 (engine 0.33.0)
   if (info?.gift !== undefined && info.gift !== null) out.push("gift");
   return out;
 }

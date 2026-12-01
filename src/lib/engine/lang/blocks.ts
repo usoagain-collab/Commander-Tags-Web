@@ -117,7 +117,7 @@ export const BLOCKS: BlockDef[] = [
     // attachTo (engine 0.19.0): an Aura or Equipment put onto the battlefield attached to that permanent (303.4i, 301.5e)
     // position (engine 0.26.0): "top", "bottom", or N: Nth from the top (401.7)
     // link (engine 0.28.0): the moved objects are noted on the source under this name in the same step (607.2a)
-    { ...OBJ, to: f("zone", true), tapped: f("bool"), faceDown: f("bool"), underControlOf: f("player"), position: f("any"), counters: f("any"), attachTo: f("objects"), link: f("string"), ...AS },
+    { ...OBJ, to: f("zone", true), tapped: f("bool"), faceDown: f("bool"), underControlOf: f("player"), position: f("any"), counters: f("any"), attachTo: f("objects"), link: f("string"), attacking: f("any"), ...AS },
     { oneOf: ["object", "objects", "select"] },
   ),
   block("destroy", "moving", "701.8, 701.19c", "now", { ...OBJ, noRegenerate: f("bool"), ...AS }, { shorthand: "object", oneOf: ["object", "objects", "select"] }),
@@ -287,6 +287,9 @@ export const BLOCKS: BlockDef[] = [
   // engine 0.29.0 (701.65a): "airbend": exile it; its owner may cast it for {2} while it stays exiled (Avatar's Wrath)
   block("airbend", "cards", "701.65", "now", { objects: f("objects", true), ...AS }, { shorthand: "objects", core: false }),
   // engine 0.29.0 (702.170): "exile target spell. It becomes plotted" (Aven Interrupter)
+  // engine 0.33.0 (701.66a): "earthbend N": the land becomes a 0/0 land creature with haste, gets N +1/+1 counters, and
+  // returns to the battlefield tapped under your control when it dies or is put into exile
+  block("earthbend", "cards", "701.66", "now", { ...OBJ, amount: f("number", true), ...AS }, { oneOf: ["object", "objects"], core: false }),
   block("plot", "cards", "702.170", "now", { objects: f("objects", true), ...AS }, { shorthand: "objects", core: false }),
   block("castSpell", "cards", "608.2g, 118.9", "now", {
     objects: f("objects"),
@@ -332,7 +335,8 @@ export const BLOCKS: BlockDef[] = [
   block("addTokens", "replace", "614.1a", "now", { token: f("token", true), count: f("number") }, { shorthand: "token", core: false }),
   block("instead", "replace", "614.1a, 616.2", "now", { do: f("steps", true) }, { shorthand: "do" }),
   // engine 0.15.0: thisTurn: "whenever [event] this turn": it triggers each time until the turn ends (603.7c)
-  block("delayed", "delayed", "603.7", "now", { when: f("any", true), effect: f("steps", true), thisTurn: f("bool") }, { core: false }),
+  // engine 0.33.0: once (with thisTurn): only the first time this turn ("when you next cast a spell this turn")
+  block("delayed", "delayed", "603.7", "now", { when: f("any", true), effect: f("steps", true), thisTurn: f("bool"), once: f("bool") }, { core: false }),
   // 603.12: "When you do, ...": `if` is the "if you do" condition, checked now
   block("reflexive", "delayed", "603.12", "now", { if: f("condition"), targets: f("any"), effect: f("steps", true) }, { core: false }),
   block("link", "delayed", "607", "now", { name: f("string", true), objects: f("objects", true) }, { core: false }),
@@ -358,7 +362,8 @@ const TARGETS = { targets: f("any"), resolvesWithoutTargets: f("bool") };
 export const ABILITY_KINDS: Record<string, AbilityKindDef> = {
   keyword: { rule: "702", runs: "now", fields: {} }, // fields depend on the keyword (KEYWORDS below)
   // engine 0.24.0 (107.3, 601.2b): maxX: "X can't be greater than ..." (Open the Way)
-  spell: { rule: "608", runs: "now", fields: { effect: f("steps"), modes: f("any"), maxX: f("number"), ...TARGETS } },
+  // engine 0.33.0 (601.3): castOnlyIf: "Cast this spell only during combat on your turn" (Savage Beating)
+  spell: { rule: "608", runs: "now", fields: { effect: f("steps"), modes: f("any"), maxX: f("number"), castOnlyIf: f("condition"), ...TARGETS } },
   activated: {
     rule: "602",
     runs: "now",
@@ -492,6 +497,14 @@ export const KEYWORDS: Record<string, KeywordDef> = {
   // engine 0.25.0: on a split card's half (709.3)
   aftermath: kw("702.127", "now", "this half is cast only from a graveyard (for its own cost), then exiled when it leaves the stack (702.127a)"),
   flashback: kw("702.34", "now", "cast from your graveyard for its flashback cost, then exile it", { cost: f("cost", true) }),
+  // engine 0.33.0: { keyword: "ninjutsu", cost, commander?: true } (commander ninjutsu also works from the command zone, 702.49d)
+  // engine 0.33.0: the plot keyword (702.170a): a special action from hand (116.2k, plot.ts)
+  plot: kw("702.170", "now", "pay and exile it from your hand, only as a sorcery: cast it free as a sorcery on a later turn (702.170a)", { cost: f("cost", true) }),
+  // engine 0.33.0: buyback (702.27a) and entwine (702.42a), optional additional costs
+  buyback: kw("702.27", "now", "an optional additional cost: paid, the spell goes to its owner's hand as it resolves; { castWith: \"buyback\" } reads it", { cost: f("cost", true) }),
+  entwine: kw("702.42", "now", "a modal spell may choose all its modes by paying the entwine cost too (702.42a)", { cost: f("cost", true) }),
+  exploit: kw("702.110", "now", "an enters trigger: you may sacrifice a creature; { event: \"exploits\" } triggers watch it (702.110)", {}),
+  ninjutsu: kw("702.49", "now", "pay and return an unblocked attacker you control to hand: put this from your hand onto the battlefield tapped and attacking what it attacked (702.49a, 702.49c)", { cost: f("cost", true), commander: f("bool") }),
   cycling: kw("702.29", "now", "pay and discard it from hand: draw a card, or search (typecycling)", { cost: f("cost", true), search: f("selector") }),
   kicker: kw("702.33", "now", "optional additional cost the effect can check", { cost: f("cost", true) }),
   suspend: kw("702.62", "now", "a special action from your hand: pay the cost and exile it with N time counters; one comes off each upkeep; with the last, you may cast it free (702.62a)", { count: f("number", true), cost: f("cost", true) }),

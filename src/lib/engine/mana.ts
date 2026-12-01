@@ -12,6 +12,8 @@ export type ParsedCost = {
   generic: number;
   symbols: Record<ManaType, number>; // colored and {C} symbols
   hybrid: ManaType[][]; // one entry per hybrid symbol: the colors that can pay it
+  /** 107.4e (engine 0.33.0): monocolored hybrid symbols ({2/B}): each is paid with one mana of its color or two generic. */
+  twoHybrid?: ManaType[];
   x: number; // how many {X} symbols (X is chosen while casting, 601.2b)
   unsupported: string[]; // symbols this engine can't pay yet
 };
@@ -33,6 +35,7 @@ export function parseCost(cost: string | null): ParsedCost {
     else if ((MANA_TYPES as string[]).includes(sym)) out.symbols[sym as ManaType] += 1;
     else if (sym === "X") out.x += 1;
     else if (/^[WUBRG]\/[WUBRG]$/.test(sym)) out.hybrid.push(sym.split("/") as ManaType[]);
+    else if (/^2\/[WUBRG]$/.test(sym)) out.twoHybrid = [...(out.twoHybrid ?? []), sym[2] as ManaType];
     // 107.4f: paid with mana, one of its color(s); the 2-life way is taken off the cost string first
     else if (/^[WUBRG](\/[WUBRG])?\/P$/.test(sym)) {
       const colors = sym.split("/").slice(0, -1) as ManaType[];
@@ -83,7 +86,8 @@ export function anyColorCost(p: ParsedCost): ParsedCost {
     symbols[c] = 0;
   }
   // hybrid symbols are all of colors ({W/U}, a Phyrexian {G/U/P}), so each becomes one generic too
-  return { ...p, generic: generic + p.hybrid.length, symbols, hybrid: [] };
+  const { twoHybrid: two, ...rest } = p;
+  return { ...rest, generic: generic + p.hybrid.length + (two?.length ?? 0), symbols, hybrid: [] };
 }
 
 /** 609.4b (engine 0.26.0): "mana of any type can be spent": every symbol, {C} included, can be paid by any mana. */
@@ -93,7 +97,7 @@ export function anyTypeCost(p: ParsedCost): ParsedCost {
 }
 
 export function isFreeCost(p: ParsedCost): boolean {
-  return p.generic === 0 && p.hybrid.length === 0 && Object.values(p.symbols).every((n) => n === 0);
+  return p.generic === 0 && p.hybrid.length === 0 && !p.twoHybrid?.length && Object.values(p.symbols).every((n) => n === 0);
 }
 
 /** Mana value (202.3): X counts 0, hybrid {2/W} counts its largest part. */
@@ -124,6 +128,28 @@ export function intrinsicMana(subtypes: string[]): ManaType[] {
  * payment is found whenever one exists), then generic from what's left ({C} first, then WUBRG).
  */
 export function payFromPool(pool: ManaPool, cost: ParsedCost): ManaPool | null {
+  for (const v of costVariants(cost)) {
+    const r = payFromPoolOne(pool, v);
+    if (r) return r;
+  }
+  return null;
+}
+
+/**
+ * 107.4e (engine 0.33.0): the plain costs a cost with monocolored hybrid symbols stands for, the colored way first
+ * ({2/B}{2/B}: {B}{B}, {2}{B}, {4}). A cost without them is its own only variant.
+ */
+export function costVariants(cost: ParsedCost): ParsedCost[] {
+  const two = cost.twoHybrid ?? [];
+  if (!two.length) return [cost];
+  const { twoHybrid: _t, ...base } = cost;
+  void _t;
+  let out: ParsedCost[] = [base];
+  for (const c of two) out = out.flatMap((v) => [{ ...v, symbols: { ...v.symbols, [c]: v.symbols[c] + 1 } }, { ...v, generic: v.generic + 2 }]);
+  return out;
+}
+
+function payFromPoolOne(pool: ManaPool, cost: ParsedCost): ManaPool | null {
   if (cost.unsupported.length) return null;
   const left = { ...pool };
   for (const t of MANA_TYPES) {
@@ -182,6 +208,14 @@ type Slot = { source: number; colors: ManaType[] };
  * Returns null when no choice of sources pays the cost.
  */
 export function planAutoPay(pool: ManaPool, cost: ParsedCost, sources: ManaSource[]): PayStep[] | null {
+  for (const v of costVariants(cost)) {
+    const r = planAutoPayOne(pool, v, sources);
+    if (r) return r;
+  }
+  return null;
+}
+
+function planAutoPayOne(pool: ManaPool, cost: ParsedCost, sources: ManaSource[]): PayStep[] | null {
   if (cost.unsupported.length) return null;
   const only = (keep: (o: ManaOption) => boolean) => sources.map((src) => ({ ...src, options: src.options.filter(keep) }));
   // Abilities that only add mana first; then ones that also do something (pain lands, Talismans); then mana
@@ -226,11 +260,13 @@ export function planAutoPay(pool: ManaPool, cost: ParsedCost, sources: ManaSourc
 export function sumCosts(a: ParsedCost, b: ParsedCost): ParsedCost {
   const symbols = { ...a.symbols };
   for (const t of MANA_TYPES) symbols[t] += b.symbols[t];
-  return { generic: a.generic + b.generic, symbols, hybrid: [...a.hybrid, ...b.hybrid], x: a.x + b.x, unsupported: [...a.unsupported, ...b.unsupported] };
+  const two = [...(a.twoHybrid ?? []), ...(b.twoHybrid ?? [])];
+  return { generic: a.generic + b.generic, symbols, hybrid: [...a.hybrid, ...b.hybrid], x: a.x + b.x, unsupported: [...a.unsupported, ...b.unsupported], ...(two.length ? { twoHybrid: two } : {}) };
 }
 
 /** Every pool that can be left after paying `cost` from `pool` (each different way to pay), deduplicated. */
 export function paymentsFrom(pool: ManaPool, cost: ParsedCost): ManaPool[] {
+  if (cost.twoHybrid?.length) return costVariants(cost).flatMap((v) => paymentsFrom(pool, v));
   if (cost.unsupported.length) return [];
   const left = { ...pool };
   for (const t of MANA_TYPES) {

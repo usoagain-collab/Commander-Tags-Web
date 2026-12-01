@@ -56,6 +56,7 @@ function tokensIn(x: Json, found: Json[]): void {
 /** Already one shared piece: a keyword ability, or a plain "{T}: Add one mana" ability. */
 function isPlainKeyword(a: Json): boolean {
   if (!a || typeof a !== "object" || Array.isArray(a)) return false;
+  if (a.kind === "piece") return true;
   if (a.kind === "keyword" || (a.keyword !== undefined && a.kind === undefined)) return true;
   const keys = Object.keys(a).filter((k) => k !== "text");
   return a.kind === "mana" && a.cost === "tap" && typeof a.add === "string" && keys.length === 3;

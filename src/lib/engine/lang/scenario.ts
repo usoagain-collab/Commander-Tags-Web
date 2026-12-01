@@ -280,7 +280,7 @@ function actionOf(s: GameState, m: Move, seat: Seat): Action | null {
     return { kind: "cast", object, ...(face !== undefined ? { face } : {}), ...(m.via ? { via: m.via } : {}) };
   }
   if ("play" in m) return { kind: "playLand", object: find(s, m.play, seat, ["hand", "graveyard", "exile", "library"], top), ...(m.face !== undefined ? { face: m.face } : {}) };
-  if ("activate" in m) return { kind: "activate", object: find(s, m.activate, seat, ["battlefield", "hand", "graveyard"]), ability: m.ability ?? 0 };
+  if ("activate" in m) return { kind: "activate", object: find(s, m.activate, seat, ["battlefield", "hand", "graveyard", "command"]), ability: m.ability ?? 0 };
   if ("mana" in m) {
     // { mana, bundle: "{R}{G}" } picks one mixed combination (106.1b); { sacrifice: [names] } pays a sacrifice cost at once
     const bundle = typeof m.bundle === "string" ? (m.bundle.match(/[WUBRGC]/g) as ManaType[]) : Array.isArray(m.bundle) ? (m.bundle as ManaType[]) : undefined;

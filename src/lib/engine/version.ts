@@ -28,4 +28,5 @@
 // 0.31.0: controlling another player (during their next turn, with an extra turn after, and while they search their library, with the cards they find exiled for the controller to play), secret simultaneous numbers, Rooms (doors locked and unlocked, unlocking as a special action, "when you unlock this door") and preparation cards (a prepared permanent's prepare spell copy in exile, cast by its controller).
 // 0.32.0: battles and Sieges (defense counters, a protector chosen as it enters, attacking and blocking, damage removing defense counters, the battle state-based actions, and the Siege's exile-then-cast-transformed trigger), casting a card transformed, a search of the library and/or graveyard, and assigning combat damage as though not blocked.
 // 0.32.1: 704.5p, a permanent that isn't an Aura, Equipment or Fortification becomes unattached.
-export const ENGINE_VERSION = "0.32.1";
+// 0.33.0: shared pieces, rule fixes from cards 2001-3000 (damage triggers per batch, changeling in every zone, Auras choosing a host, 111.8, forced divide, simultaneous deaths, {2/B}, X for enters-trigger targets, command zone activations), ninjutsu, plot, buyback, entwine, exploit, earthbend, can't gain or lose life, damage can't be prevented, tapped and attacking moves.
+export const ENGINE_VERSION = "0.33.0";

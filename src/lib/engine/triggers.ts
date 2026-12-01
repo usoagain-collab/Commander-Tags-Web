@@ -65,11 +65,13 @@ const WATCHED = new Set<GameEvent["type"]>([
   "countered", // engine 0.24.0: countersSpell (701.6a)
   "crime", // engine 0.25.0: commitsCrime (700.13)
   "becameMonarch", // engine 0.25.0: becomesMonarch (726)
+  "exploited", // engine 0.33.0: exploits (702.110b)
   "unlocked", // engine 0.31.0: unlocksDoor (709.5h)
 ]);
 
 /** 603.10a: events that took something off the battlefield, whose triggers look back in time. */
-const leavesField = (e: GameEvent): boolean => (e.type === "zoneChange" && e.from === "battlefield") || e.type === "sacrificed";
+// engine 0.33.0: "exploits" looks back too, so a creature that exploited itself still triggers (702.110b)
+const leavesField = (e: GameEvent): boolean => (e.type === "zoneChange" && e.from === "battlefield") || e.type === "sacrificed" || e.type === "exploited";
 
 /** What one event showed a trigger: the values its `as:` can bind, and objects that moved (old id -> new id). */
 type Seen = { bind: Record<string, Val>; moved: Record<number, number>; key: string; ev?: GameEvent };
@@ -91,6 +93,8 @@ export function flushTriggers(sIn: GameState, ev: GameEvent[]): GameState {
 
   // 603.10a: the permanents that left in these events, put back as they were, for looking back in time.
   const left = fresh.filter((e): e is Extract<GameEvent, { type: "zoneChange" }> => e.type === "zoneChange" && e.from === "battlefield").map((e) => e.oldId);
+  // engine 0.33.0 (702.110b): an exploiter that sacrificed itself looks back as it last was
+  for (const e of fresh) if (e.type === "exploited" && !maybeObj(s0, e.source)) left.push(e.source);
   const look = left.length ? lookBack(s0, left) : s0;
 
   const found: Omit<PendingTrigger, "id">[] = [];
@@ -141,7 +145,8 @@ export function flushTriggers(sIn: GameState, ev: GameEvent[]): GameState {
     }
     const all = group(d.when, hits);
     if (!all.length) continue;
-    if (d.thisTurn !== undefined) {
+    // engine 0.33.0: `once` with thisTurn ("when you next cast an instant or sorcery spell this turn"): the first time only
+    if (d.thisTurn !== undefined && !d.once) {
       for (const hit of all) found.push(fromDelayed(s0, d, hit));
       continue;
     }
@@ -445,6 +450,12 @@ function matchEvent(now: GameState, sx: GameState, ctx: EvalCtx, when: JsonObjec
       if (e.type !== "crime" || !playerIs(ctx, e.seat, w.player)) return null;
       return seen({ player: [{ p: e.seat }], spell: [{ o: e.object }] }, `cr${e.object}`);
     }
+    case "exploits": {
+      // 702.110b (engine 0.33.0): "when this creature exploits a creature": its exploit ability's controller sacrificed
+      // a creature as it resolved; `as: { object }` is the sacrificed creature (as it last existed)
+      if (e.type !== "exploited" || !objectIs(now, ctx, e.source, w.object ?? "self")) return null;
+      return seen({ object: [{ o: e.object }], player: [{ p: e.seat }] }, `ex${e.object}`);
+    }
     case "becomesMonarch": {
       // 726 (engine 0.25.0): "whenever [a player] becomes the monarch"
       if (e.type !== "becameMonarch" || !playerIs(ctx, e.seat, w.player)) return null;
@@ -653,6 +664,19 @@ export function isManaTrigger(t: Pick<TriggerDef, "when" | "effect"> & { targets
 function group(when: JsonObject, hits: Seen[]): Seen[] {
   if (!hits.length) return [];
   const as = (when.as ?? {}) as Record<string, string>;
+  // engine 0.33.0 (120.2, 510.2): "whenever [it] is dealt damage" (a damage pattern with no source) triggers once for
+  // each recipient of damage dealt at the same time, however many sources dealt it; amount is the total, source all
+  if (!("count" in as) && when.event === "damage" && when.source === undefined) {
+    const byTo = new Map<string, Seen[]>();
+    for (const h of hits) {
+      const r = (h.bind.target as Ref[])[0];
+      const k = "p" in r ? `p${r.p}` : `o${r.o}`;
+      byTo.set(k, [...(byTo.get(k) ?? []), h]);
+    }
+    return [...byTo.values()].map((hs) =>
+      hs.length === 1 ? hs[0] : { ...hs[0], key: `dmgTo${hs[0].key}`, bind: { ...hs[0].bind, amount: hs.reduce((n, h) => n + (h.bind.amount as number), 0), source: hs.flatMap((h) => h.bind.source as Ref[]) } },
+    );
+  }
   if (!("count" in as)) return hits;
   // engine 0.17.0 (603.2c): "one or more ... deal combat damage to a player" triggers once for each player dealt
   // damage (`perPlayer: true`); each batch binds that player as `target` and the sources together as `source`

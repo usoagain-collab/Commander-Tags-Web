@@ -18,7 +18,7 @@ import { phaseInFor } from "./phasing";
 import { sagaChapters, sagasToSacrifice } from "./saga";
 import { chars, hasKeyword, rulesInForce } from "./chars";
 import { cantLose, landsPerTurn, maxHandSize, noMaxHandSize, restricted, untapsForOthers } from "./restrictions";
-import { dropDeadEffects, endStepEffects, endTurnEffects, nextTurnEffects, spendRuleEffect, untapStepEffects } from "./effects";
+import { dropDeadEffects, endCombatEffects, endStepEffects, endTurnEffects, nextTurnEffects, spendRuleEffect, untapStepEffects } from "./effects";
 import { isBestowed, needsLayers as needsLayersCheck } from "./layers";
 import { answerAssignment, answerAttackers, answerBlockers, beginCombatDamage, beginDeclareAttackers, beginDeclareBlockers, resumeCombat, secondDamageStep } from "./combat";
 import { answerSbaChoice, companionRefusal, SBA_CHOICES, sbaChoice, takeCompanion } from "./commander";
@@ -63,9 +63,10 @@ import { noteUse, permissionFor, permittedCandidates } from "./permissions";
 import { preparedCopyKept } from "./prepare";
 import { unlockActions, unlockDoor, unlockRefusal } from "./room";
 import { faceUpActions, faceUpRefusal, foretellActions, foretellCard, foretellRefusal, turnFaceUp } from "./face-down";
+import { plotActions, plotCard, plotRefusal } from "./plot";
 import { applyManual, beginManualResolve, manualRefusal, resolvesByHand } from "./manual";
 import { noteKnowledge } from "./views";
-import { BadAnswer, chooseProtector, protectorChoices, destroyObject, drawCard, putCounters, sacrificeObject, dryRun, endTurnShields, moveObject, NeedChoice, nextTurnShields, withAnswers } from "./replace";
+import { BadAnswer, chooseProtector, protectorChoices, destroyObject, drawCard, putCounters, sacrificeObject, dryRun, endTurnShields, moveObject, NeedChoice, nextTurnShields, withAnswers, simultaneously } from "./replace";
 import { ceaseToExist, emptyPools, living, maybeObj, nextDecisionId, nextLiving, obj, pairedOf, setObj, setSeat, setTapped } from "./state";
 import type { Json, JsonObject } from "./lang/script-types";
 import type { Action, Characteristics, Choice, Decision, GameEvent, GameObject, GameState, MoveOptions, ObjectId, Seat, Step, StepResult } from "./types";
@@ -358,6 +359,12 @@ function priorityAction(
         if (why) return refuse(why);
         return done(givePriority(foretellCard(s, ev, seat, action.object!), ev, seat));
       }
+      if (action.special === "plot") {
+        // 116.2k, 702.170a (engine 0.33.0)
+        const why = plotRefusal(s, seat, action.object);
+        if (why) return refuse(why);
+        return done(givePriority(plotCard(s, ev, seat, action.object!), ev, seat));
+      }
       if (action.special === "unlockRoom") {
         // 116.2m, 709.5e (engine 0.31.0)
         const why = unlockRefusal(s, seat, action.object, action.door);
@@ -389,6 +396,7 @@ export function legalStartingActions(s: GameState, seat: Seat): Action[] {
   for (const object of suspendActions(s, seat)) out.push({ kind: "special", special: "suspend", object });
   for (const a of faceUpActions(s, seat)) out.push({ kind: "special", special: "turnFaceUp", object: a.object, via: a.via });
   for (const object of foretellActions(s, seat)) out.push({ kind: "special", special: "foretell", object });
+  for (const object of plotActions(s, seat)) out.push({ kind: "special", special: "plot", object });
   for (const a of unlockActions(s, seat)) out.push({ kind: "special", special: "unlockRoom", object: a.object, door: a.door });
   return out;
 }
@@ -694,7 +702,7 @@ export function advanceStep(s0: GameState, ev: GameEvent[]): GameState {
     return beginStep(s, ev);
   }
   // 511.3: when the end of combat step ends, everything is removed from combat.
-  if (current === "endCombat") s = { ...s, combat: null, turn: { ...s.turn, attackersDeclared: false } };
+  if (current === "endCombat") s = endCombatEffects({ ...s, combat: null, turn: { ...s.turn, attackersDeclared: false } }, ev);
   // 500.8: phases added "after this phase" begin when its last step ends, the most recently added first.
   let queue = s.turn.queue ?? [];
   let resume = s.turn.resume;
@@ -838,6 +846,18 @@ function playLand(s1: GameState, ev: GameEvent[], seat: Seat, id: ObjectId, face
 
 // ---------------------------------------------------------------- resolving (608)
 
+/**
+ * engine 0.33.0: an ability that says it still resolves when its targets are gone (`resolvesWithoutTargets`, Gilded
+ * Drake's "If you don't make an exchange, sacrifice Gilded Drake"): 608.2b doesn't remove it; it resolves without
+ * the illegal targets.
+ */
+function resolvesWithoutTargets(o: GameObject): boolean {
+  const script = o.def.script;
+  if (!script) return false;
+  if (o.ability) return o.ability.index >= 0 && script.faces[o.ability.face]?.abilities[o.ability.index]?.resolvesWithoutTargets === true;
+  return (script.faces[o.castInfo?.face ?? 0]?.abilities ?? []).some((a) => a.kind === "spell" && a.resolvesWithoutTargets === true);
+}
+
 function resolveTop(s00: GameState, ev: GameEvent[]): GameState {
   const top = s00.zones.stack[s00.zones.stack.length - 1];
   let s0 = s00;
@@ -849,7 +869,7 @@ function resolveTop(s00: GameState, ev: GameEvent[]): GameState {
   if (had && !anyLegal && isBestowed(o) && o.castInfo) {
     o = { ...o, castInfo: { ...o.castInfo, bestowFailed: true }, targets: {} };
     s0 = setObj(s0, o);
-  } else if (had && !anyLegal) {
+  } else if (had && !anyLegal && !resolvesWithoutTargets(o)) {
     ev.push({ type: "fizzle", object: top });
     return leaveStack(s0, ev, top, "graveyard");
   }
@@ -1061,8 +1081,11 @@ export function stateBasedActions(s0: GameState, ev: GameEvent[]): GameState {
     }
     const sagas = sagasToSacrifice(s); // 715.4
     if (losers.length === 0 && dying.length === 0 && destroyed.length === 0 && gone.length === 0 && unattach.length === 0 && annihilate.length === 0 && sagas.length === 0 && reprotect.length === 0) return s;
-    for (const id of sagas) if (maybeObj(s, id)?.zone === "battlefield" && !dying.includes(id)) [s] = sacrificeObject(s, ev, id);
-    for (const id of new Set(dying)) {
+    // engine 0.33.0: these happen at once (704.3), so a permanent leaving here still replaces the others' events
+    const before = s;
+    simultaneously(before, () => {
+      for (const id of sagas) if (maybeObj(s, id)?.zone === "battlefield" && !dying.includes(id)) [s] = sacrificeObject(s, ev, id);
+      for (const id of new Set(dying)) {
       if (maybeObj(s, id)?.zone !== "battlefield") continue;
       const aura = chars(s, id).subtypes.includes("Aura");
       let nid: ObjectId;
@@ -1072,7 +1095,8 @@ export function stateBasedActions(s0: GameState, ev: GameEvent[]): GameState {
       if (aura && maybeObj(s, nid)?.zone === "graveyard" && s.pendingTriggers.some((t) => t.source === id))
         s = { ...s, pendingTriggers: s.pendingTriggers.map((t) => (t.source === id ? { ...t, source: nid, trigger: { ...t.trigger, moved: { ...(t.trigger.moved ?? {}), [id]: nid } } } : t)) };
     }
-    for (const id of new Set(destroyed)) if (!dying.includes(id) && maybeObj(s, id)?.zone === "battlefield") [s] = destroyObject(s, ev, id);
+      for (const id of new Set(destroyed)) if (!dying.includes(id) && maybeObj(s, id)?.zone === "battlefield") [s] = destroyObject(s, ev, id);
+    });
     for (const id of gone) if (maybeObj(s, id)) s = ceaseToExist(s, ev, id);
     for (const id of unattach) if (maybeObj(s, id)) s = setObj(s, { ...obj(s, id), attachedTo: null });
     for (const id of annihilate) {

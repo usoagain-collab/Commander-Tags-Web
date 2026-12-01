@@ -24,7 +24,7 @@ import { chars, rulesInForce } from "./chars";
 import { addEffect } from "./effects";
 import { printedAbilities } from "./lang/abilities";
 import { tokenFits } from "./lang/tokens";
-import { matches, test, type EvalCtx } from "./lang/eval";
+import { matches, test, zoneIn, type EvalCtx } from "./lang/eval";
 import { execute } from "./lang/run";
 import type { Ability, Json, JsonObject, Step } from "./lang/script-types";
 import { castWords, createObject, freshStatus, maybeObj, obj, placeObject, setObj, setSeat } from "./state";
@@ -215,8 +215,11 @@ function matchEvent(s: GameState, ctx: EvalCtx, w: Record<string, any>, p: Propo
     case "zoneChange": {
       if (p.kind !== "move" || p.created) return null;
       const o = obj(s, p.object);
-      if (w.from !== undefined && w.from !== o.zone) return null;
+      // engine 0.33.0: from may be a list, owner (whose card it is) and notTo are read, as on triggers
+      if (w.from !== undefined && !zoneIn(o.zone, w.from)) return null;
       if (w.to !== undefined && w.to !== p.to) return null;
+      if (w.notTo !== undefined && w.notTo === p.to) return null;
+      if (w.owner !== undefined && !playerIs(ctx, o.owner, w.owner)) return null;
       if (!objectIs(s, ctx, p.object, w.object)) return null;
       return { object: [{ o: p.object }], player: [{ p: o.owner }] };
     }
@@ -399,6 +402,19 @@ function grantsReplacementAbility(def: CardDef): boolean {
   return v;
 }
 
+/** engine 0.33.0: the state before the batch of simultaneous events being applied now (innermost last). */
+const simultaneous: GameState[] = [];
+
+/** Runs `f` as one batch of simultaneous events starting from `s0` (see candidates). */
+export function simultaneously<T>(s0: GameState, f: () => T): T {
+  simultaneous.push(s0);
+  try {
+    return f();
+  } finally {
+    simultaneous.pop();
+  }
+}
+
 function candidates(s: GameState, p: ProposedEvent): Candidate[] {
   const out: Candidate[] = [];
   const subject = subjectOf(p);
@@ -409,14 +425,14 @@ function candidates(s: GameState, p: ProposedEvent): Candidate[] {
   // engine 0.28.0 (613.1f): a replacement ability granted by a layer 6 effect works like a printed one
   let grantedAbility: boolean | undefined;
   const anyGranted = () => (grantedAbility ??= s.zones.battlefield.some((id) => grantsReplacementAbility(obj(s, id).def)));
-  const consider = (o: GameObject, zone: ZoneName, asItEnters: boolean) => {
+  const consider = (o: GameObject, zone: ZoneName, asItEnters: boolean, cs: GameState = s) => {
     if (!mayReplace(o.def) && !(asItEnters && granted) && !((asItEnters || zone === "battlefield") && anyGranted())) return;
     // On the battlefield, the abilities it has after layers (Humility can take a replacement away); elsewhere, printed.
     // As it enters (614.12), the abilities it will have there, after other permanents' effects (Blood Moon, Humility).
     const list = asItEnters
       ? chars(onBattlefield(s, o), o.id).abilities
-      : zone === "battlefield" && maybeObj(s, o.id)
-        ? chars(s, o.id).abilities
+      : zone === "battlefield" && maybeObj(cs, o.id)
+        ? chars(cs, o.id).abilities
         : printedAbilities(o);
     for (const inst of list) {
       const { ability: printed, face, index } = inst;
@@ -433,7 +449,7 @@ function candidates(s: GameState, p: ProposedEvent): Candidate[] {
         if (entering && o.id === subject && o.zone !== "battlefield") continue;
         if (zone !== az && !(selfPattern && o.id === subject)) continue;
       }
-      const controller = zone === "battlefield" || zone === "stack" ? (asItEnters ? o.controller : chars(s, o.id).controller) : o.owner;
+      const controller = zone === "battlefield" || zone === "stack" ? (asItEnters ? o.controller : chars(cs, o.id).controller) : o.owner;
       // engine 0.25.0: a spell entering from the stack reads how it was cast ("if its impending cost was paid", 702.176a)
       const ctx: EvalCtx = { controller, self: o.id, vars: {}, x: 0, castWith: asItEnters && maybeObj(s, o.id)?.zone === "stack" ? castWords(o.castInfo, !!o.isCopy) : [], moved: {} };
       const hit = matchEvent(s, ctx, w, p);
@@ -457,6 +473,10 @@ function candidates(s: GameState, p: ProposedEvent): Candidate[] {
   };
 
   for (const id of s.zones.battlefield) consider(obj(s, id), "battlefield", false);
+  // engine 0.33.0 (614.12-style look-back, Kalitas and Liesa rulings): in a batch of simultaneous events (destroy all,
+  // state-based deaths, sacrifices), a permanent that already left in the same batch still replaces the others
+  const look = simultaneous[simultaneous.length - 1];
+  if (look && look !== s) for (const id of look.zones.battlefield) if (!maybeObj(s, id) && maybeObj(look, id)) consider(obj(look, id), "battlefield", false, look);
   const z = s.zones;
   const other: [ZoneName, ObjectId[]][] = [
     ["stack", z.stack],
@@ -661,6 +681,9 @@ function runWith(s0: GameState, ev: GameEvent[], c: Candidate, p: ProposedEvent)
  */
 export function moveObject(s0: GameState, ev: GameEvent[], id: ObjectId, to: ZoneName, opts: MoveOptions = {}): [GameState, ObjectId] {
   if (to === "stack") return placeObject(s0, ev, id, to, opts);
+  // 111.8 (engine 0.33.0): a token that has left the battlefield can't move to another zone or come back
+  const tok = maybeObj(s0, id);
+  if (tok?.isToken && tok.zone !== "battlefield" && tok.zone !== "stack") return [s0, id];
   const { counters: withCounters, ...rest } = opts;
   const [s, p] = replaceEvent(s0, ev, { kind: "move", object: id, to, opts: rest, counters: { ...(withCounters ?? {}) } });
   if (!p || p.kind !== "move" || !maybeObj(s, id)) return [s, id];
@@ -794,7 +817,7 @@ export function drawCard(s0: GameState, ev: GameEvent[], seat: Seat): GameState 
 
 /** 119.3: a player gains life (after replacement effects). */
 export function gainLife(s0: GameState, ev: GameEvent[], seat: Seat, amount: number): GameState {
-  if (amount <= 0 || s0.seats[seat]?.lost || lifeLocked(s0, seat)) return s0;
+  if (amount <= 0 || s0.seats[seat]?.lost || lifeLocked(s0, seat, "gain")) return s0;
   const [s, p] = replaceEvent(s0, ev, { kind: "gainLife", seat, amount });
   if (!p || p.kind !== "gainLife" || p.amount <= 0 || s.seats[p.seat]?.lost) return s;
   ev.push({ type: "lifeGain", seat: p.seat, amount: p.amount });
