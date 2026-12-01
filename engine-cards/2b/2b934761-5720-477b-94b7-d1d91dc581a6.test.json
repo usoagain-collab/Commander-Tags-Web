@@ -1,0 +1,257 @@
+{
+  "card": "2b934761-5720-477b-94b7-d1d91dc581a6",
+  "name": "Marrow-Gnawer",
+  "tests": [
+    {
+      "name": "Marrow-Gnawer: {T}, sacrifice Burglar Rat: two Rats left (Gnawer and the other Burglar Rat), so two 1/1 black Rat tokens",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Marrow-Gnawer",
+              "Burglar Rat",
+              "Burglar Rat"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Marrow-Gnawer",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Burglar Rat",
+                "Marrow-Gnawer"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Burglar Rat"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Marrow-Gnawer",
+            "Burglar Rat",
+            "Rat"
+          ],
+          "count": 4
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Burglar Rat"
+          ]
+        },
+        {
+          "chars": "Rat",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "B"
+          ]
+        },
+        {
+          "tapped": "Marrow-Gnawer"
+        }
+      ]
+    },
+    {
+      "name": "Marrow-Gnawer sacrificing itself: no Rats left on resolution, so no tokens",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Marrow-Gnawer"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Marrow-Gnawer",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Marrow-Gnawer"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Marrow-Gnawer"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Marrow-Gnawer: all Rats have fear (both players' Burglar Rats); a fear Rat can be blocked by Ornithopter but not by Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Marrow-Gnawer",
+              "Burglar Rat"
+            ]
+          },
+          {
+            "battlefield": [
+              "Burglar Rat",
+              "Grizzly Bears",
+              "Ornithopter"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Burglar Rat@0",
+              "has": [
+                "fear"
+              ]
+            },
+            {
+              "keywords": "Burglar Rat@1",
+              "has": [
+                "fear"
+              ]
+            },
+            {
+              "keywords": "Marrow-Gnawer",
+              "has": [
+                "fear"
+              ]
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "lacks": [
+                "fear"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Burglar Rat": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Grizzly Bears",
+                "Burglar Rat@0"
+              ]
+            ]
+          }
+        },
+        {
+          "block": [
+            [
+              "Ornithopter",
+              "Burglar Rat@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "damage": "Ornithopter",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Marrow-Gnawer's ability can't be activated while it's tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Marrow-Gnawer",
+                "tapped": true
+              },
+              "Burglar Rat"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Marrow-Gnawer",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        }
+      ]
+    }
+  ]
+}

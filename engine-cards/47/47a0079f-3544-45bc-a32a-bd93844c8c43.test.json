@@ -1,0 +1,269 @@
+{
+  "card": "47a0079f-3544-45bc-a32a-bd93844c8c43",
+  "name": "Endrek Sahr, Master Breeder",
+  "tests": [
+    {
+      "name": "Endrek Sahr: casting Hill Giant (mana value 4) creates four 1/1 black Thrull tokens",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Endrek Sahr, Master Breeder",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Thrull"
+              ],
+              "count": 9
+            },
+            {
+              "zone": "stack",
+              "has": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Endrek Sahr, Master Breeder",
+            "Thrull"
+          ],
+          "count": 10
+        },
+        {
+          "chars": "Thrull",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "B"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Endrek Sahr: casting Ornithopter (mana value 0) creates no Thrulls; a noncreature spell (Quick Thought) doesn't trigger",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ornithopter",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Endrek Sahr, Master Breeder",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ornithopter"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ornithopter",
+            "Endrek Sahr, Master Breeder",
+            "Island"
+          ],
+          "count": 3
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Endrek Sahr: three Blood Pets plus four new Thrulls make seven Thrulls, so Endrek is sacrificed",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Endrek Sahr, Master Breeder",
+              "Blood Pet",
+              "Blood Pet",
+              "Blood Pet",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Endrek Sahr, Master Breeder"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Endrek Sahr, Master Breeder"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Blood Pet",
+            "Thrull"
+          ],
+          "count": 12
+        }
+      ]
+    },
+    {
+      "name": "Endrek Sahr: an opponent casting a creature spell doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Endrek Sahr, Master Breeder"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

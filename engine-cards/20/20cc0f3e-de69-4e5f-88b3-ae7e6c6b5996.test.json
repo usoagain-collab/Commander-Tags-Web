@@ -1,0 +1,235 @@
+{
+  "card": "20cc0f3e-de69-4e5f-88b3-ae7e6c6b5996",
+  "name": "Naya Charm",
+  "tests": [
+    {
+      "name": "Naya Charm mode 1: 3 damage to Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Naya Charm"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Forest",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Naya Charm"
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Naya Charm mode 2: return a land card from seat 1's graveyard to seat 1's hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Naya Charm"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Forest",
+              "Plains"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "graveyard": [
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Naya Charm"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Naya Charm"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Naya Charm mode 3: tap all creatures seat 1 controls; my creature stays untapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Naya Charm"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Forest",
+              "Plains",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Naya Charm"
+        },
+        {
+          "modes": [
+            2
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears@1"
+        },
+        {
+          "tapped": "Hill Giant@1"
+        },
+        {
+          "tapped": "Forest@1",
+          "is": false
+        },
+        {
+          "tapped": "Savannah Lions",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Naya Charm: only one mode can be chosen",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Naya Charm"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Forest",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Naya Charm"
+        },
+        {
+          "refused": {
+            "modes": [
+              0,
+              2
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "decision": "chooseModes"
+        }
+      ]
+    }
+  ]
+}

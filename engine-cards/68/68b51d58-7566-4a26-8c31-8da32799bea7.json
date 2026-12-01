@@ -1,0 +1,73 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "68b51d58-7566-4a26-8c31-8da32799bea7",
+  "name": "Thief of Sanity",
+  "oracleHash": "ff9ef1e9a6cdb0ae",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "flying"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "damage",
+            "combat": true,
+            "source": "self",
+            "to": {
+              "kind": "player"
+            },
+            "as": {
+              "target": "p"
+            }
+          },
+          "effect": [
+            {
+              "look": {
+                "top": 3,
+                "player": "$p",
+                "as": "seen"
+              }
+            },
+            {
+              "choose": {
+                "from": "$seen",
+                "count": 1,
+                "prompt": "Choose a card to exile face down",
+                "as": "pick"
+              }
+            },
+            {
+              "exile": {
+                "objects": "$pick",
+                "faceDown": true,
+                "as": "ex"
+              }
+            },
+            {
+              "move": {
+                "objects": {
+                  "minus": [
+                    "$seen",
+                    "$pick"
+                  ]
+                },
+                "to": "graveyard"
+              }
+            },
+            {
+              "grantPermission": {
+                "objects": "$ex",
+                "what": "spells",
+                "anyType": true,
+                "duration": "forever"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

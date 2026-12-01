@@ -1,0 +1,225 @@
+{
+  "card": "1f499d39-b963-45c0-9604-d3cab98c9e05",
+  "name": "Temple Altisaur",
+  "tests": [
+    {
+      "name": "Temple Altisaur: Lightning Bolt on your other Dinosaur (Thrashing Brontodon) deals only 1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Temple Altisaur",
+              "Thrashing Brontodon",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Thrashing Brontodon"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Thrashing Brontodon",
+          "is": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Thrashing Brontodon"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Temple Altisaur doesn't protect itself: Lightning Bolt deals 3 to it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Temple Altisaur",
+              "Thrashing Brontodon",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Temple Altisaur"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Temple Altisaur",
+          "is": 3
+        }
+      ]
+    },
+    {
+      "name": "Temple Altisaur doesn't protect the opponent's Dinosaur (3 damage) or your non-Dinosaur Grizzly Bears (dies)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt",
+              "Shock"
+            ],
+            "battlefield": [
+              "Temple Altisaur",
+              "Grizzly Bears",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Thrashing Brontodon"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Thrashing Brontodon"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Shock"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Thrashing Brontodon",
+          "is": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Temple Altisaur: a blocked Big Colossus deals only 1 combat damage to your blocking Thrashing Brontodon",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Temple Altisaur",
+              "Thrashing Brontodon"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Big Colossus": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Thrashing Brontodon",
+              "Big Colossus"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Thrashing Brontodon",
+          "is": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Thrashing Brontodon"
+          ]
+        },
+        {
+          "damage": "Big Colossus",
+          "is": 3
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,216 @@
+{
+  "card": "bad6a5a9-7010-418d-b042-182926aa999d",
+  "name": "Norn's Choirmaster",
+  "tests": [
+    {
+      "name": "Norn's Choirmaster is a 5/4 with flying and first strike",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Norn's Choirmaster"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "keywords": "Norn's Choirmaster",
+          "has": [
+            "flying",
+            "first strike"
+          ]
+        },
+        {
+          "chars": "Norn's Choirmaster",
+          "power": 5,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "Norn's Choirmaster: casting your commander (Lone Legend) from the command zone, it enters: proliferate the Bears' +1/+1 counter",
+      "setup": {
+        "seats": [
+          {
+            "command": [
+              "Lone Legend"
+            ],
+            "battlefield": [
+              "Norn's Choirmaster",
+              "Plains",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lone Legend"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Norn's Choirmaster: a creature that isn't a commander (Lone Legend from the hand) entering doesn't proliferate",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lone Legend"
+            ],
+            "battlefield": [
+              "Norn's Choirmaster",
+              "Plains",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lone Legend"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Norn's Choirmaster: your commander Grizzly Bears attacks: proliferate its +1/+1 counter before damage (hits for 4)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Norn's Choirmaster",
+              {
+                "card": "Grizzly Bears",
+                "commander": true,
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "life": [
+            40,
+            36
+          ]
+        }
+      ]
+    }
+  ]
+}

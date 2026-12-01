@@ -1,0 +1,201 @@
+{
+  "card": "15fbb7b1-c62d-4f82-9f35-2c10299779f4",
+  "name": "Lurking Predators",
+  "tests": [
+    {
+      "name": "Lurking Predators: the opponent casts Quick Thought; your top card Hill Giant goes onto the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lurking Predators"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Lurking Predators: top card Forest isn't a creature; you put it on the bottom",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lurking Predators"
+            ],
+            "library": [
+              "Forest",
+              "Plains",
+              "Swamp"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "bottom": "Forest"
+        },
+        {
+          "top": [
+            "Plains"
+          ]
+        },
+        {
+          "event": "reveal"
+        }
+      ]
+    },
+    {
+      "name": "Lurking Predators: top card Forest; you choose to leave it on top",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lurking Predators"
+            ],
+            "library": [
+              "Forest",
+              "Plains",
+              "Swamp"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "top": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Lurking Predators: your own spell doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Lurking Predators",
+              "Island"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "top": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

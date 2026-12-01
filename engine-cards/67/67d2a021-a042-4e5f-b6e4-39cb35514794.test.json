@@ -1,0 +1,216 @@
+{
+  "card": "67d2a021-a042-4e5f-b6e4-39cb35514794",
+  "name": "Darkstar Augur",
+  "tests": [
+    {
+      "name": "Darkstar Augur with offspring {B} paid: a token copy when it enters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Darkstar Augur"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Darkstar Augur"
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Darkstar Augur"
+          ],
+          "count": 6
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        },
+        {
+          "keywords": "Darkstar Augur",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Darkstar Augur: offspring can't be paid with only three Swamps, the cast is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Darkstar Augur"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Darkstar Augur"
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Darkstar Augur"
+          ]
+        },
+        {
+          "tapped": "Swamp",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Darkstar Augur upkeep: reveal Hill Giant, put it into your hand, lose 4 life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Darkstar Augur"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            36,
+            40
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "top": [
+            "Island"
+          ]
+        },
+        {
+          "event": "reveal"
+        }
+      ]
+    },
+    {
+      "name": "Darkstar Augur upkeep: a revealed Forest (MV 0) goes to hand, no life lost",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Darkstar Augur"
+            ],
+            "library": [
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

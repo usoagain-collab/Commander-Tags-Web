@@ -1,0 +1,231 @@
+{
+  "card": "d097991c-41df-47de-a439-57a0693b9581",
+  "name": "Tezzeret, Master of the Bridge",
+  "tests": [
+    {
+      "name": "Tezzeret +2 with two artifacts (the opponent's Trinket doesn't count): 2 damage to each opponent, I gain 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tezzeret, Master of the Bridge",
+              "Trinket",
+              "Ruby Golem"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tezzeret, Master of the Bridge",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            38,
+            38
+          ]
+        },
+        {
+          "counters": "Tezzeret, Master of the Bridge",
+          "kind": "loyalty",
+          "is": 7
+        }
+      ]
+    },
+    {
+      "name": "Tezzeret -3: return Trinket from my graveyard to my hand; Hill Giant isn't a target",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tezzeret, Master of the Bridge"
+            ],
+            "graveyard": [
+              "Trinket",
+              "Hill Giant"
+            ]
+          },
+          {
+            "graveyard": [
+              "Ruby Golem"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tezzeret, Master of the Bridge",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Ruby Golem"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "counters": "Tezzeret, Master of the Bridge",
+          "kind": "loyalty",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "Tezzeret -8: exile my top ten, artifacts among them (Trinket, Ruby Golem) enter the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Tezzeret, Master of the Bridge",
+                "counters": {
+                  "loyalty": 8
+                }
+              }
+            ],
+            "library": [
+              "Trinket",
+              "Island",
+              "Ruby Golem",
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Big Colossus",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tezzeret, Master of the Bridge",
+          "ability": 2
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket",
+            "Ruby Golem"
+          ],
+          "lacks": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 8
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "top": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Tezzeret, Master of the Bridge"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tezzeret gives my creature spells affinity for artifacts: Hill Giant costs {R} with three artifacts",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Tezzeret, Master of the Bridge",
+              "Trinket",
+              "Trinket",
+              "Trinket",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Mountain"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,189 @@
+{
+  "card": "9dd674a7-becf-4106-b53f-bca88426d92d",
+  "name": "Zimone, Paradox Sculptor",
+  "tests": [
+    {
+      "name": "Zimone at the beginning of combat: a +1/+1 counter on each of two target creatures you control (Grizzly Bears, Zimone); the opponent's Hill Giant isn't a target",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Zimone, Paradox Sculptor",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Zimone, Paradox Sculptor"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears",
+            "Zimone, Paradox Sculptor"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Zimone, Paradox Sculptor",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Zimone, Paradox Sculptor",
+          "power": 2,
+          "toughness": 5
+        }
+      ]
+    },
+    {
+      "name": "Zimone {G}{U}, {T}: doubles each kind of counter on Grizzly Bears (+1/+1 2 to 4) and Trinket (charge 3 to 6)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Zimone, Paradox Sculptor",
+              "Forest",
+              "Island",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              {
+                "card": "Trinket",
+                "counters": {
+                  "charge": 3
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Zimone, Paradox Sculptor",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears",
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 4
+        },
+        {
+          "counters": "Trinket",
+          "kind": "charge",
+          "is": 6
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "tapped": "Zimone, Paradox Sculptor"
+        }
+      ]
+    },
+    {
+      "name": "Zimone's {G}{U}, {T} ability is refused while Zimone is tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Zimone, Paradox Sculptor",
+                "tapped": true
+              },
+              "Forest",
+              "Island",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 2
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Zimone, Paradox Sculptor",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 2
+        }
+      ]
+    }
+  ]
+}

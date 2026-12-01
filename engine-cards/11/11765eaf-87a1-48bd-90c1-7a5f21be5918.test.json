@@ -1,0 +1,212 @@
+{
+  "card": "11765eaf-87a1-48bd-90c1-7a5f21be5918",
+  "name": "Roxanne, Starfall Savant",
+  "tests": [
+    {
+      "name": "Roxanne enters: a tapped Meteorite token, whose enters trigger deals 2 damage to seat 1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Roxanne, Starfall Savant"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Roxanne, Starfall Savant"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Meteorite"
+            },
+            {
+              "decision": "chooseTargets"
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Meteorite",
+            "Roxanne, Starfall Savant"
+          ]
+        },
+        {
+          "chars": "Meteorite",
+          "types": [
+            "Artifact"
+          ],
+          "colors": []
+        },
+        {
+          "tapped": "Meteorite"
+        }
+      ]
+    },
+    {
+      "name": "Roxanne attacks: the new Meteorite deals 2 damage to seat 1's Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Roxanne, Starfall Savant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Roxanne, Starfall Savant": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Grizzly Bears@1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Meteorite"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Roxanne: tapping a Treasure token for black mana adds one more black",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Roxanne, Starfall Savant",
+              {
+                "card": "Treasure",
+                "token": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Treasure",
+          "color": "B"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 2
+          }
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Treasure"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Roxanne: tapping Sol Ring (not a token) adds no extra mana",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Roxanne, Starfall Savant",
+              "Sol Ring"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Sol Ring"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 2
+          }
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

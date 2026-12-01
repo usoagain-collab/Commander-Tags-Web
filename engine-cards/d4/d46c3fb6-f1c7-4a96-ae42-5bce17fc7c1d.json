@@ -1,0 +1,92 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "d46c3fb6-f1c7-4a96-ae42-5bce17fc7c1d",
+  "name": "Ziatora, the Incinerator",
+  "oracleHash": "788ee366828877d3",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "flying"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "end",
+            "turnOf": "you"
+          },
+          "effect": [
+            {
+              "may": {
+                "prompt": "Sacrifice another creature?",
+                "do": [
+                  {
+                    "choose": {
+                      "select": {
+                        "type": "creature",
+                        "controller": "you",
+                        "other": true
+                      },
+                      "count": 1,
+                      "as": "c",
+                      "prompt": "Choose another creature to sacrifice"
+                    }
+                  },
+                  {
+                    "sacrifice": {
+                      "object": "$c",
+                      "as": "sac"
+                    }
+                  },
+                  {
+                    "reflexive": {
+                      "if": "$sac",
+                      "targets": [
+                        {
+                          "id": "t",
+                          "select": {
+                            "anyOf": [
+                              {
+                                "type": [
+                                  "creature",
+                                  "planeswalker",
+                                  "battle"
+                                ]
+                              },
+                              {
+                                "kind": "player"
+                              }
+                            ]
+                          }
+                        }
+                      ],
+                      "effect": [
+                        {
+                          "dealDamage": {
+                            "amount": {
+                              "power": "$c",
+                              "lki": true
+                            },
+                            "to": "$t"
+                          }
+                        },
+                        {
+                          "createToken": {
+                            "token": "Treasure",
+                            "count": 3
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

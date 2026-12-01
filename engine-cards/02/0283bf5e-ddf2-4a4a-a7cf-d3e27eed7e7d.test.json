@@ -1,0 +1,188 @@
+{
+  "card": "0283bf5e-ddf2-4a4a-a7cf-d3e27eed7e7d",
+  "name": "Goblin Trashmaster",
+  "tests": [
+    {
+      "name": "Goblin Trashmaster: other Goblins you control get +1/+1 (your Goblin Raider, not seat 1's or itself)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Goblin Trashmaster",
+              "Goblin Raider"
+            ]
+          },
+          {
+            "battlefield": [
+              "Goblin Raider"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Goblin Raider@0",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "chars": "Goblin Raider@1",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "chars": "Goblin Trashmaster",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Goblin Trashmaster: sacrifice Goblin Raider to destroy seat 1's Trinket; Charm Bauble and Grizzly Bears aren't targets",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Goblin Trashmaster",
+              "Goblin Raider",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Charm Bauble",
+              "Ornithopter"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Goblin Trashmaster",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket",
+                "Ornithopter"
+              ],
+              "notChoices": [
+                "Charm Bauble",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket@1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Goblin Raider",
+                "Goblin Trashmaster"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Goblin Raider"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Goblin Raider"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Charm Bauble",
+            "Ornithopter"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Goblin Trashmaster can sacrifice itself to destroy Ornithopter (an artifact creature)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Goblin Trashmaster"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ornithopter"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Goblin Trashmaster",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Ornithopter@1"
+          ]
+        },
+        {
+          "choose": [
+            "Goblin Trashmaster"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Goblin Trashmaster"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,162 @@
+{
+  "card": "35922a30-6b84-44dd-a2f0-306554a1ae90",
+  "name": "Heap Gate",
+  "tests": [
+    {
+      "name": "Heap Gate {T}: adds {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Heap Gate"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Heap Gate",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Heap Gate"
+        }
+      ]
+    },
+    {
+      "name": "Heap Gate {1}, {T}: one mana of any color (black), the {1} paid by an Island",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Heap Gate",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Heap Gate",
+          "ability": 1,
+          "color": "B"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1,
+            "U": 0,
+            "C": 0
+          }
+        },
+        {
+          "tapped": "Heap Gate"
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Heap Gate {1}, {T}, tap an untapped Gate you control (Manor Gate): create a Treasure",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Heap Gate",
+              {
+                "card": "Manor Gate",
+                "chosenColor": "U"
+              },
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Forest"
+        },
+        {
+          "activate": "Heap Gate",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Manor Gate"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ]
+        },
+        {
+          "tapped": "Manor Gate"
+        },
+        {
+          "tapped": "Heap Gate"
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "Heap Gate: with no other untapped Gate, the Treasure ability is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Heap Gate",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Heap Gate",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Treasure"
+          ]
+        },
+        {
+          "tapped": "Heap Gate",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

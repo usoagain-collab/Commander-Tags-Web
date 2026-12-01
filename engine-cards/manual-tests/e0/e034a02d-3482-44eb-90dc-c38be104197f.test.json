@@ -1,0 +1,206 @@
+{
+  "card": "e034a02d-3482-44eb-90dc-c38be104197f",
+  "name": "Necrogoyf",
+  "tests": [
+    {
+      "name": "Necrogoyf's power counts creature cards in all graveyards (Grizzly Bears, Hill Giant; not Quick Thought): 2/4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Necrogoyf"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Quick Thought"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Necrogoyf",
+          "power": 2,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "Necrogoyf: at seat 1's upkeep seat 1 discards Hill Giant, and Necrogoyf becomes 1/4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Necrogoyf"
+            ]
+          },
+          {
+            "hand": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "handSize": 0,
+          "seat": 1
+        },
+        {
+          "chars": "Necrogoyf",
+          "power": 1
+        }
+      ]
+    },
+    {
+      "name": "Necrogoyf: at your own upkeep you discard too (seat 0 discards Grizzly Bears before its draw step)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Necrogoyf"
+            ],
+            "hand": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "chars": "Necrogoyf",
+          "power": 1
+        }
+      ]
+    },
+    {
+      "name": "Necrogoyf's madness: discarded by its own upkeep trigger, cast it from exile for {1}{B}{B}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Necrogoyf",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "hand": [
+              "Necrogoyf"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "decision": "yesNo"
+          }
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

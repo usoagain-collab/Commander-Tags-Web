@@ -1,0 +1,220 @@
+{
+  "card": "35807c14-4647-482f-9ba1-6d640fd5e8d8",
+  "name": "Forth Eorlingas!",
+  "tests": [
+    {
+      "name": "Forth Eorlingas! X=2: two 2/2 red Human Knight tokens with trample and haste",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forth Eorlingas!"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Plains",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Forth Eorlingas!"
+        },
+        {
+          "x": 2
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Human Knight"
+          ],
+          "count": 6
+        },
+        {
+          "chars": "Human Knight",
+          "power": 2,
+          "toughness": 2,
+          "colors": [
+            "R"
+          ],
+          "subtypes": [
+            "Human",
+            "Knight"
+          ]
+        },
+        {
+          "keywords": "Human Knight",
+          "has": [
+            "trample",
+            "haste"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forth Eorlingas!"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Forth Eorlingas! X=1: the hasty Knight hits seat 1, I become the monarch and draw at my end step",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forth Eorlingas!"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Plains",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Forth Eorlingas!"
+        },
+        {
+          "x": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Human Knight": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "event": "becameMonarch"
+        },
+        {
+          "handSize": 1,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Forth Eorlingas! X=1: the Knight is blocked by Hill Giant, no combat damage to a player, no monarch",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forth Eorlingas!"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Plains",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Forth Eorlingas!"
+        },
+        {
+          "x": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Human Knight": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Hill Giant",
+              "Human Knight"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "noEvent": "becameMonarch"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Human Knight"
+          ]
+        },
+        {
+          "handSize": 0,
+          "seat": 0
+        }
+      ]
+    }
+  ]
+}

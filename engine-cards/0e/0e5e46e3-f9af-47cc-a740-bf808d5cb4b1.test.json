@@ -1,0 +1,262 @@
+{
+  "card": "0e5e46e3-f9af-47cc-a740-bf808d5cb4b1",
+  "name": "Tectonic Giant",
+  "tests": [
+    {
+      "name": "Tectonic Giant attacks, mode 1: 3 damage to each opponent, then 3 combat damage to the defending player",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tectonic Giant"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Tectonic Giant": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseModes"
+            }
+          ]
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tectonic Giant targeted by the opponent's Shock: mode 1 deals 3 to the opponent; Shock still deals 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tectonic Giant"
+            ]
+          },
+          {
+            "hand": [
+              "Shock"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Shock"
+        },
+        {
+          "targets": [
+            "Tectonic Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseModes",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "damage": "Tectonic Giant",
+          "is": 2
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Tectonic Giant attacks, mode 2: exile the top two (Grizzly Bears, Forest), choose Grizzly Bears; you may cast it but not play the Forest",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tectonic Giant",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Tectonic Giant": "player:1"
+          }
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "passTo": {
+            "decision": "chooseObjects"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "refused": {
+            "play": "Forest"
+          }
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Tectonic Giant: your own Shock targeting it doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Shock"
+            ],
+            "battlefield": [
+              "Tectonic Giant",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Shock"
+        },
+        {
+          "targets": [
+            "Tectonic Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "decision": "priority"
+        }
+      ]
+    }
+  ]
+}

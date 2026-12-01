@@ -1,0 +1,180 @@
+{
+  "card": "4f8c4927-46c2-4c18-b5af-c6288dbaff6d",
+  "name": "Iridescent Vinelasher",
+  "tests": [
+    {
+      "name": "Iridescent Vinelasher landfall: your Swamp enters, 1 damage to target opponent",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Swamp"
+            ],
+            "battlefield": [
+              "Iridescent Vinelasher"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Swamp"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Iridescent Vinelasher: an opponent's land entering doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Iridescent Vinelasher"
+            ]
+          },
+          {
+            "hand": [
+              "Swamp"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "play": "Swamp"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Iridescent Vinelasher with offspring {2} paid: a token copy enters (no landfall: no land entered)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Iridescent Vinelasher"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Iridescent Vinelasher"
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        },
+        {
+          "stack": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Iridescent Vinelasher's offspring can't be paid with two Swamps: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Iridescent Vinelasher"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Iridescent Vinelasher"
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Iridescent Vinelasher"
+          ]
+        }
+      ]
+    }
+  ]
+}
