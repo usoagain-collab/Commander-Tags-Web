@@ -1,0 +1,267 @@
+{
+  "card": "b326ccd5-8ad2-441c-9d73-82ee6390dd36",
+  "name": "Champion of the Path",
+  "tests": [
+    {
+      "name": "Champion of the Path: behold an Elemental from the battlefield (Yargle and Multani) or hand (Tangled Florahedron); Grizzly Bears isn't offered; the beheld card is exiled",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Champion of the Path",
+              "Tangled Florahedron // Tangled Vale"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Yargle and Multani",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Champion of the Path"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Yargle and Multani",
+                "Tangled Florahedron"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Yargle and Multani"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Champion of the Path"
+          ],
+          "lacks": [
+            "Yargle and Multani"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Yargle and Multani"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Tangled Florahedron"
+          ]
+        },
+        {
+          "chars": "Champion of the Path",
+          "power": 7,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Champion of the Path with no Elemental to behold: the cast is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Champion of the Path"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Champion of the Path"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Champion of the Path"
+          ]
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Champion of the Path: another Elemental (Yargle and Multani, power 18) enters -> 18 damage to each opponent",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Yargle and Multani"
+            ],
+            "battlefield": [
+              "Champion of the Path",
+              "Swamp",
+              "Swamp",
+              "Forest",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Yargle and Multani"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            22,
+            22
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Champion of the Path leaves (Murder): the exiled Yargle and Multani returns to its owner's hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Champion of the Path",
+              "Murder"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Yargle and Multani"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Champion of the Path"
+        },
+        {
+          "choose": [
+            "Yargle and Multani"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Yargle and Multani"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Champion of the Path"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Yargle and Multani"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Champion of the Path"
+          ]
+        }
+      ]
+    }
+  ]
+}

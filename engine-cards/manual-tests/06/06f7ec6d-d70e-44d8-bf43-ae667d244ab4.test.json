@@ -1,0 +1,205 @@
+{
+  "card": "06f7ec6d-d70e-44d8-bf43-ae667d244ab4",
+  "name": "Espers to Magicite",
+  "tests": [
+    {
+      "name": "Espers to Magicite exiles the opponent's graveyard (not yours) and makes a token copy of Hill Giant that is an artifact, not a creature",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Espers to Magicite"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Espers to Magicite"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Hill Giant",
+                "Forest"
+              ]
+            },
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Forest",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "types": [
+            "Artifact"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Espers to Magicite"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Espers to Magicite: up to one target, so choosing none makes no token",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Espers to Magicite"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Espers to Magicite"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    },
+    {
+      "name": "Espers to Magicite: with no creature card exiled there's no token",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Espers to Magicite"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "graveyard": [
+              "Forest",
+              "Quick Thought"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Espers to Magicite"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Forest",
+            "Quick Thought"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        },
+        {
+          "noEvent": "tokenCreated"
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

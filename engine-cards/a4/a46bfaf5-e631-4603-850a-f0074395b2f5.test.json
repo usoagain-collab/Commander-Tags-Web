@@ -1,0 +1,191 @@
+{
+  "card": "a46bfaf5-e631-4603-850a-f0074395b2f5",
+  "name": "The Stasis Coffin",
+  "tests": [
+    {
+      "name": "The Stasis Coffin {2},{T}, exile it: protection from everything; the opponent's Lightning Bolt can't target you",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Stasis Coffin",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Stasis Coffin",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "The Stasis Coffin"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Lightning Bolt",
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "player:1"
+          ],
+          "notChoices": [
+            "player:0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Stasis Coffin: combat damage to you is prevented on the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Stasis Coffin",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Stasis Coffin",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Stasis Coffin's {2} can't be paid with one Island: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Stasis Coffin",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Stasis Coffin",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "The Stasis Coffin"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Stasis Coffin tapped: refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "The Stasis Coffin",
+                "tapped": true
+              },
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "The Stasis Coffin",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "The Stasis Coffin"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

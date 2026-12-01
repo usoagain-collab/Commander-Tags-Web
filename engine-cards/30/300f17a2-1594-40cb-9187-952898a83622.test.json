@@ -1,0 +1,218 @@
+{
+  "card": "300f17a2-1594-40cb-9187-952898a83622",
+  "name": "Earthshape",
+  "tests": [
+    {
+      "name": "Earthshape: earthbend 3 makes your Forest a 3/3 haste land creature; Grizzly Bears (2) and the Forest (3) gain hexproof and indestructible, Big Colossus (7) doesn't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Earthshape"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Forest",
+              "Grizzly Bears",
+              "Big Colossus"
+            ]
+          },
+          {
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Earthshape"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest"
+              ],
+              "notChoices": [
+                "Mountain",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Forest",
+          "kind": "+1/+1",
+          "is": 3
+        },
+        {
+          "chars": "Forest",
+          "power": 3,
+          "toughness": 3,
+          "types": [
+            "Creature",
+            "Land"
+          ]
+        },
+        {
+          "keywords": "Forest",
+          "has": [
+            "haste",
+            "hexproof",
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "hexproof",
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "Big Colossus",
+          "lacks": [
+            "hexproof",
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Earthshape: you gain hexproof, so the opponent's Lightning Bolt can't target you or the hexproof Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Earthshape"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Earthshape"
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt",
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "player:1"
+          ],
+          "notChoices": [
+            "player:0",
+            "Grizzly Bears",
+            "Forest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Earthshape: hexproof and indestructible end at end of turn; the Forest stays a 3/3 land creature",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Earthshape"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Earthshape"
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "hexproof",
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "Forest",
+          "lacks": [
+            "hexproof",
+            "indestructible"
+          ]
+        },
+        {
+          "chars": "Forest",
+          "power": 3,
+          "toughness": 3,
+          "types": [
+            "Creature",
+            "Land"
+          ]
+        }
+      ]
+    }
+  ]
+}

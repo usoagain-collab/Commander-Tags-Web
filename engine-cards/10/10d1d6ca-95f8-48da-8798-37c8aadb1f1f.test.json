@@ -1,0 +1,257 @@
+{
+  "card": "10d1d6ca-95f8-48da-8798-37c8aadb1f1f",
+  "name": "Detective of the Month",
+  "tests": [
+    {
+      "name": "Detective of the Month: Divination draws two; the second card makes a 2/2 white and blue Detective token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Detective of the Month",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "hand": [
+              "Divination"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Divination"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Detective",
+          "power": 2,
+          "toughness": 2,
+          "colors": [
+            "W",
+            "U"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Detective"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Detective"
+          ],
+          "count": 5
+        },
+        {
+          "handSize": 2
+        }
+      ]
+    },
+    {
+      "name": "Detective of the Month: Opt draws only your first card this turn, no token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Detective of the Month",
+              "Island"
+            ],
+            "hand": [
+              "Opt"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Opt"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "arrange": {
+            "top": [
+              "Island"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Detective"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Detective of the Month: draw step card first, then Opt draws the second: Detective token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Detective of the Month",
+              "Island"
+            ],
+            "hand": [
+              "Opt"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Opt"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "arrange": {
+            "top": [
+              "Island"
+            ]
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Detective"
+          ],
+          "count": 3
+        },
+        {
+          "handSize": 2
+        }
+      ]
+    },
+    {
+      "name": "Detective of the Month with ten permanents (city's blessing): seat 1's Grizzly Bears can't block it; it deals 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Detective of the Month",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Detective of the Month": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Grizzly Bears",
+                "Detective of the Month"
+              ]
+            ]
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

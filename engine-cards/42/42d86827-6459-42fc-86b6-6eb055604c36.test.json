@@ -1,0 +1,240 @@
+{
+  "card": "42d86827-6459-42fc-86b6-6eb055604c36",
+  "name": "Edge of Autumn",
+  "tests": [
+    {
+      "name": "Edge of Autumn with exactly four lands: Plains comes from the library onto the battlefield tapped (Hill Giant isn't offered)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Edge of Autumn"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Hill Giant",
+              "Plains",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Edge of Autumn"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Plains",
+                "Island"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ],
+          "count": 5
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Edge of Autumn"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Edge of Autumn with five lands does nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Edge of Autumn"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Hill Giant",
+              "Plains",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Edge of Autumn"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "decision": "priority"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Edge of Autumn"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Edge of Autumn cycling: sacrifice Forest, discard it, draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Edge of Autumn"
+            ],
+            "battlefield": [
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Edge of Autumn",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Island"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Edge of Autumn"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Edge of Autumn cycling with no land to sacrifice is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Edge of Autumn"
+            ],
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Edge of Autumn",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Edge of Autumn"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,157 @@
+{
+  "card": "ae19dce5-c9fc-4fbe-99b5-dc6a12124a68",
+  "name": "Akroma's Vengeance",
+  "tests": [
+    {
+      "name": "Akroma's Vengeance destroys all artifacts, creatures and enchantments; lands stay",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Akroma's Vengeance"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears",
+              "Trinket"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Charm Bauble",
+              "Ruby Golem",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Akroma's Vengeance"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 6
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Island"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant",
+            "Charm Bauble",
+            "Ruby Golem"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Trinket",
+            "Akroma's Vengeance"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Akroma's Vengeance cycling {3}: discard it and draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Akroma's Vengeance"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Akroma's Vengeance",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Island"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Akroma's Vengeance"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Akroma's Vengeance cycling with only two Plains is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Akroma's Vengeance"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Akroma's Vengeance",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Akroma's Vengeance"
+          ],
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

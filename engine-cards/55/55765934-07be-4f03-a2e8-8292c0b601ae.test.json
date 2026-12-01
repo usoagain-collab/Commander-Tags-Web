@@ -1,0 +1,224 @@
+{
+  "card": "55765934-07be-4f03-a2e8-8292c0b601ae",
+  "name": "Fatestitcher",
+  "tests": [
+    {
+      "name": "Fatestitcher {T}: tap seat 1's untapped Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fatestitcher"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Fatestitcher",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant"
+        },
+        {
+          "tapped": "Fatestitcher"
+        }
+      ]
+    },
+    {
+      "name": "Fatestitcher {T}: untap your tapped Forest; Fatestitcher itself isn't a target (another)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fatestitcher",
+              {
+                "card": "Forest",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Fatestitcher",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest"
+              ],
+              "notChoices": [
+                "Fatestitcher"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Forest",
+          "is": false
+        },
+        {
+          "tapped": "Fatestitcher"
+        }
+      ]
+    },
+    {
+      "name": "Fatestitcher unearth {U}: returns with haste (taps Hill Giant at once), exiled at the next end step",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Fatestitcher"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Fatestitcher",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Fatestitcher",
+              "has": [
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "activate": "Fatestitcher",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant"
+        },
+        {
+          "zone": "exile",
+          "seat": 0,
+          "has": [
+            "Fatestitcher"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Fatestitcher unearth can't be paid with a Mountain: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Fatestitcher"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Fatestitcher",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Fatestitcher"
+          ]
+        }
+      ]
+    }
+  ]
+}

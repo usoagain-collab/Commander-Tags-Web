@@ -1,0 +1,243 @@
+{
+  "card": "3807e6fe-0555-4b09-aef2-efd58abaf669",
+  "name": "Undead Alchemist",
+  "tests": [
+    {
+      "name": "Undead Alchemist: unblocked Zombie Thrall makes seat 1 mill 2 instead of dealing damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Undead Alchemist",
+              "Zombie Thrall"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Zombie Thrall": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "librarySize": 8,
+          "seat": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Island"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Undead Alchemist: a non-Zombie (Grizzly Bears) deals its damage normally",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Undead Alchemist",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "librarySize": 10,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Undead Alchemist: Thought Scour mills seat 1's Hill Giant: it's exiled and you get a 2/2 black Zombie",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Undead Alchemist",
+              "Island"
+            ],
+            "hand": [
+              "Thought Scour"
+            ]
+          },
+          {
+            "library": [
+              "Hill Giant",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Thought Scour"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Island"
+          ],
+          "count": 1
+        },
+        {
+          "chars": "Zombie",
+          "power": 2,
+          "toughness": 2,
+          "colors": [
+            "B"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Zombie"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Zombie"
+          ],
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Undead Alchemist: a creature card milled from your own library stays in your graveyard, no Zombie",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Undead Alchemist",
+              "Island"
+            ],
+            "hand": [
+              "Thought Scour"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Thought Scour"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Thought Scour"
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        }
+      ]
+    }
+  ]
+}

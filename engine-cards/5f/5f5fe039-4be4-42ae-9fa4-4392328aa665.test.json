@@ -1,0 +1,178 @@
+{
+  "card": "5f5fe039-4be4-42ae-9fa4-4392328aa665",
+  "name": "Topiary Lecturer",
+  "tests": [
+    {
+      "name": "Topiary Lecturer taps for {G} equal to its power: 1, and 3 with two +1/+1 counters",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Topiary Lecturer",
+              {
+                "card": "Topiary Lecturer",
+                "counters": {
+                  "+1/+1": 2
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Topiary Lecturer",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "G": 1
+              }
+            }
+          ]
+        },
+        {
+          "mana": "Topiary Lecturer",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 4
+          }
+        }
+      ]
+    },
+    {
+      "name": "Topiary Lecturer increment: Slow Thought (2 mana spent, more than its power 1) gives a +1/+1 counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Topiary Lecturer",
+              "Swamp",
+              "Swamp"
+            ],
+            "hand": [
+              "Slow Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Slow Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Topiary Lecturer",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Topiary Lecturer",
+          "power": 2,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Topiary Lecturer increment: Quick Thought (1 mana, not more than power 1 or toughness 2) gives nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Topiary Lecturer",
+              "Island"
+            ],
+            "hand": [
+              "Quick Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Topiary Lecturer",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "chars": "Topiary Lecturer",
+          "power": 1,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Topiary Lecturer: summoning sick, its {T} mana ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Topiary Lecturer",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Topiary Lecturer",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 0
+          }
+        },
+        {
+          "tapped": "Topiary Lecturer",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

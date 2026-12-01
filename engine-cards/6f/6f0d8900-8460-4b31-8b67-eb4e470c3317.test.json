@@ -1,0 +1,167 @@
+{
+  "card": "6f0d8900-8460-4b31-8b67-eb4e470c3317",
+  "name": "Winged Hive Tyrant",
+  "tests": [
+    {
+      "name": "Winged Hive Tyrant: your Grizzly Bears with a +1/+1 counter has flying and haste; your Hill Giant (no counter) and the opponent's Elvish Scout (with a counter) don't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Winged Hive Tyrant",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Elvish Scout",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "keywords": "Winged Hive Tyrant",
+          "has": [
+            "flying",
+            "haste"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "flying",
+            "haste"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "flying",
+            "haste"
+          ]
+        },
+        {
+          "keywords": "Elvish Scout",
+          "lacks": [
+            "flying",
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Winged Hive Tyrant has haste: cast this turn, it attacks for 4",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Winged Hive Tyrant"
+            ],
+            "battlefield": [
+              "Island",
+              "Mountain",
+              "Island",
+              "Mountain",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Winged Hive Tyrant"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Winged Hive Tyrant": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Winged Hive Tyrant: a summoning-sick Grizzly Bears with a -1/-1 counter (any counter) gains haste and attacks",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Winged Hive Tyrant",
+              {
+                "card": "Grizzly Bears",
+                "sick": true,
+                "counters": {
+                  "-1/-1": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        }
+      ]
+    }
+  ]
+}

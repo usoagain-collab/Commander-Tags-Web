@@ -1,0 +1,179 @@
+{
+  "card": "7f93a368-9568-456c-9bd6-20d5fe5ad2f1",
+  "name": "Sawtusk Demolisher",
+  "tests": [
+    {
+      "name": "Sawtusk Demolisher cast normally for {4}{G}{G}: a 6/6 trample; not mutating, so seat 1's Trinket isn't destroyed",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sawtusk Demolisher"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sawtusk Demolisher"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Sawtusk Demolisher"
+          ]
+        },
+        {
+          "chars": "Sawtusk Demolisher",
+          "power": 6,
+          "toughness": 6
+        },
+        {
+          "keywords": "Sawtusk Demolisher",
+          "has": [
+            "trample"
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    },
+    {
+      "name": "Sawtusk Demolisher with four Forests can't be cast normally: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sawtusk Demolisher"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sawtusk Demolisher"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Sawtusk Demolisher"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sawtusk Demolisher mutated onto Grizzly Bears for {3}{G}: destroys seat 1's Trinket, seat 1 gets a 3/3 green Beast",
+      "pending": "mutate (702.140) isn't in the engine yet; the via name for a mutate cast is a guess",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sawtusk Demolisher"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sawtusk Demolisher",
+          "via": "mutate"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Beast"
+          ]
+        },
+        {
+          "chars": "Beast",
+          "power": 3,
+          "toughness": 3,
+          "colors": [
+            "G"
+          ]
+        }
+      ]
+    }
+  ]
+}

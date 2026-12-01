@@ -22,7 +22,7 @@ None.
 - **Thopter** in 2 cards: Efficient Construction, Whirler Virtuoso
   - `{"abilities":[{"keyword":"flying"}],"colors":[],"name":"Thopter","pt":[1,1],"subtypes":["Thopter"],"types":["artifact","creature"]}`
 
-## Same ability written in 3+ scripts (85)
+## Same ability written in 3+ scripts (86)
 
 - **{"add":"{C}","cost":"{T}","kind":"mana"}** in 6 cards: Field of the Dead, Hanweir Battlements, Muraganda Raceway, Secret Tunnel, Starting Town, Talon Gates of Madara
   - `{"add":"{C}","cost":"{T}","kind":"mana"}`
@@ -34,6 +34,8 @@ None.
   - `{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":[{"choose":{"as":"mode","option":["Khans","Dragons"],"prompt":"Choose Khans or Dragons"}}]}`
 - **{"add":{"anyColor":1},"cost":"tap","kind":"mana","spend":{"spells":{"type":"crea** in 4 cards: Abundant Countryside, Ancient Ziggurat, Beastcaller Savant, Herd Heirloom
   - `{"add":{"anyColor":1},"cost":"tap","kind":"mana","spend":{"spells":{"type":"creature"}}}`
+- **{"cost":["{4}","tap"],"effect":[{"scry":1}],"kind":"activated"}** in 4 cards: Prismari Campus, Quandrix Campus, Silverquill Campus, Witherbloom Campus
+  - `{"cost":["{4}","tap"],"effect":[{"scry":1}],"kind":"activated"}`
 - **{"effect":[{"addReplacement":{"replaces":{"combat":true,"event":"damage"},"with"** in 4 cards: Constant Mists, Darkness, Fog, Moment's Peace
   - `{"effect":[{"addReplacement":{"replaces":{"combat":true,"event":"damage"},"with":{"prevent":"all"}}}],"kind":"spell"}`
 - **{"effect":[{"destroy":{"select":{"type":"creature"}}}],"kind":"spell"}** in 4 cards: Day of Judgment, Doomskar, Supreme Verdict, Vanquish the Horde
@@ -72,8 +74,6 @@ None.
   - `{"cost":["{1}",{"sacrifice":{"object":"self"}}],"effect":[{"destroy":"$t"}],"kind":"activated","targets":[{"select":{"type":["artifact","enchantment"]}}]}`
 - **{"cost":["{2}",{"sacrifice":{"object":"self"}}],"effect":[{"draw":1}],"kind":"ac** in 3 cards: Scene of the Crime, Tangletrove Kelp, Yavimaya Elder
   - `{"cost":["{2}",{"sacrifice":{"object":"self"}}],"effect":[{"draw":1}],"kind":"activated"}`
-- **{"cost":["{4}","tap"],"effect":[{"scry":1}],"kind":"activated"}** in 3 cards: Prismari Campus, Quandrix Campus, Silverquill Campus
-  - `{"cost":["{4}","tap"],"effect":[{"scry":1}],"kind":"activated"}`
 - **{"do":{"setBasePT":[{"count":{"controller":"you","type":"artifact"}},null]},"kin** in 3 cards: Bronze Guardian, Brotherhood Vertibird, Mendicant Core, Guidelight
   - `{"do":{"setBasePT":[{"count":{"controller":"you","type":"artifact"}},null]},"kind":"cda"}`
 - **{"do":{"setBasePT":[{"handSize":"you"},{"handSize":"you"}]},"kind":"cda"}** in 3 cards: Body of Knowledge, Psychosis Crawler, Tishana, Voice of Thunder
@@ -152,6 +152,8 @@ None.
   - `{"effect":[{"unless":{"pay":"{1}","player":{"controllerOf":"$t"},"then":[{"counter":"$t"}]}}],"kind":"spell","targets":[{"select":{"kind":"spell"}}]}`
 - **{"effects":[{"continuous":{"affects":"self","do":{"modifyPT":[{"count":{"owner":** in 3 cards: Fiend Artisan, Jarad, Golgari Lich Lord, Wight of the Reliquary
   - `{"effects":[{"continuous":{"affects":"self","do":{"modifyPT":[{"count":{"owner":"you","type":"creature","zone":"graveyard"}},{"count":{"owner":"you","type":"creature","zone":"graveyard"}}]},"layer":"7c"}}],"kind":"static"}`
+- **{"effects":[{"continuous":{"affects":{"attachedTo":"self"},"do":{"setController"** in 3 cards: Control Magic, Corrupted Conscience, Steal Enchantment
+  - `{"effects":[{"continuous":{"affects":{"attachedTo":"self"},"do":{"setController":"you"}}}],"kind":"static"}`
 - **{"effects":[{"continuous":{"affects":{"chosenType":true,"controller":"you","type** in 3 cards: Etchings of the Chosen, Radiant Destiny, Rally the Ranks
   - `{"effects":[{"continuous":{"affects":{"chosenType":true,"controller":"you","type":"creature"},"do":{"modifyPT":[1,1]},"layer":"7c"}}],"kind":"static"}`
 - **{"effects":[{"continuous":{"affects":{"controller":"you","other":true,"subtype":** in 3 cards: Merfolk Sovereign, Merrow Reejerey, Vodalian Hexcatcher

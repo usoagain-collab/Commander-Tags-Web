@@ -1,0 +1,305 @@
+{
+  "card": "3321c134-bf5b-4f63-8035-fca0bbdfa86b",
+  "name": "Jace, Multiverse Architect",
+  "tests": [
+    {
+      "name": "Jace, Multiverse Architect +1: draw two, put Hill Giant from hand on the bottom",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              {
+                "card": "Jace, Multiverse Architect",
+                "counters": {
+                  "loyalty": 4
+                }
+              }
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Jace, Multiverse Architect",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ],
+          "count": 2
+        },
+        {
+          "bottom": "Hill Giant"
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "counters": "Jace, Multiverse Architect",
+          "kind": "loyalty",
+          "is": 5
+        }
+      ]
+    },
+    {
+      "name": "Jace, Multiverse Architect -3: exile my Grizzly Bears, reveal until Hill Giant, it enters; Island and Trinket go to the bottom",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Jace, Multiverse Architect",
+                "counters": {
+                  "loyalty": 4
+                }
+              },
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Island",
+              "Trinket",
+              "Hill Giant",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Jace, Multiverse Architect",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Jace, Multiverse Architect"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "top": [
+            "Swamp"
+          ]
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "counters": "Jace, Multiverse Architect",
+          "kind": "loyalty",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Jace, Multiverse Architect: seat 1 declines to pay {2} at beginning of combat, so Grizzly Bears can't attack Jace (can attack me)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Jace, Multiverse Architect",
+                "counters": {
+                  "loyalty": 4
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Forest",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {
+              "Grizzly Bears": "Jace, Multiverse Architect"
+            }
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            38,
+            40
+          ]
+        },
+        {
+          "counters": "Jace, Multiverse Architect",
+          "kind": "loyalty",
+          "is": 4
+        }
+      ]
+    },
+    {
+      "name": "Jace, Multiverse Architect: seat 1 pays {2}, then Grizzly Bears attacks Jace (4 to 2 loyalty)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Jace, Multiverse Architect",
+                "counters": {
+                  "loyalty": 4
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Forest",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "Jace, Multiverse Architect"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Jace, Multiverse Architect",
+          "kind": "loyalty",
+          "is": 2
+        },
+        {
+          "tapped": "Forest"
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

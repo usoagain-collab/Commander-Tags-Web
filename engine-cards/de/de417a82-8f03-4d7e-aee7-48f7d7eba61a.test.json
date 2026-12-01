@@ -1,0 +1,217 @@
+{
+  "card": "de417a82-8f03-4d7e-aee7-48f7d7eba61a",
+  "name": "Sandstorm Verge",
+  "tests": [
+    {
+      "name": "Sandstorm Verge taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sandstorm Verge"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Sandstorm Verge",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Sandstorm Verge"
+        },
+        {
+          "chars": "Sandstorm Verge",
+          "types": [
+            "Land"
+          ],
+          "subtypes": [
+            "Desert"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sandstorm Verge {3},{T}: seat 1's Grizzly Bears can't block Hill Giant this turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sandstorm Verge",
+              "Island",
+              "Island",
+              "Island",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sandstorm Verge",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Sandstorm Verge"
+        }
+      ]
+    },
+    {
+      "name": "Sandstorm Verge's {3},{T} ability with only two other lands: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sandstorm Verge",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sandstorm Verge",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "event": "castRolledBack"
+            },
+            {
+              "tapped": "Sandstorm Verge",
+              "is": false
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Island",
+          "is": false
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Sandstorm Verge's can't-block ability on the opponent's turn: refused (activate only as a sorcery)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sandstorm Verge",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "Sandstorm Verge",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Sandstorm Verge",
+          "is": false
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

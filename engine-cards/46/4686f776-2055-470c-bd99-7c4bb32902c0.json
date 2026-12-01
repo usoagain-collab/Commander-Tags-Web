@@ -1,0 +1,157 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "4686f776-2055-470c-bd99-7c4bb32902c0",
+  "name": "Chandra, Dressed to Kill",
+  "oracleHash": "26652afcda274983",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "loyalty",
+          "loyalty": 1,
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "anyOf": [
+                  {
+                    "kind": "player"
+                  },
+                  {
+                    "type": "planeswalker"
+                  }
+                ]
+              },
+              "count": {
+                "min": 0,
+                "max": 1
+              }
+            }
+          ],
+          "effect": [
+            {
+              "addMana": "{R}"
+            },
+            {
+              "dealDamage": {
+                "amount": 1,
+                "to": "$t"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": 1,
+          "effect": [
+            {
+              "exile": {
+                "objects": {
+                  "topOf": {
+                    "library": "you",
+                    "count": 1
+                  }
+                },
+                "as": "ex"
+              }
+            },
+            {
+              "if": {
+                "exists": {
+                  "is": "$ex",
+                  "color": "R"
+                }
+              },
+              "then": [
+                {
+                  "grantPermission": {
+                    "objects": "$ex",
+                    "what": "spells",
+                    "duration": "endOfTurn"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": -7,
+          "effect": [
+            {
+              "exile": {
+                "objects": {
+                  "topOf": {
+                    "library": "you",
+                    "count": 5
+                  }
+                },
+                "as": "ex"
+              }
+            },
+            {
+              "grantPermission": {
+                "objects": {
+                  "select": {
+                    "is": "$ex",
+                    "color": "R"
+                  }
+                },
+                "what": "spells",
+                "duration": "endOfTurn"
+              }
+            },
+            {
+              "createEmblem": {
+                "abilities": [
+                  {
+                    "kind": "triggered",
+                    "when": {
+                      "event": "cast",
+                      "by": "you",
+                      "object": {
+                        "color": "R"
+                      },
+                      "as": {
+                        "spell": "sp"
+                      }
+                    },
+                    "targets": [
+                      {
+                        "id": "t",
+                        "select": {
+                          "anyOf": [
+                            {
+                              "type": [
+                                "creature",
+                                "planeswalker",
+                                "battle"
+                              ]
+                            },
+                            {
+                              "kind": "player"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "effect": [
+                      {
+                        "dealDamage": {
+                          "amount": {
+                            "manaSpent": "$sp"
+                          },
+                          "to": "$t"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
