@@ -32,7 +32,7 @@ const COLORS_WORDS = ["white", "blue", "black", "red", "green", "W", "U", "B", "
 const KIND_WORDS = ["permanent", "card", "spell", "ability", "token", "player", "nontoken"];
 const PLAYER_REL = ["you", "opponent", "notYou", "any"];
 /** Bound in every spell, activated and loyalty ability: the objects its costs used (118.3). */
-export const PAID_VARS = ["paidTapped", "paidSacrificed", "paidDiscarded", "paidExiled", "paidConvoked"];
+export const PAID_VARS = ["paidTapped", "paidSacrificed", "paidDiscarded", "paidExiled", "paidConvoked", "paidReturned", "paidReturnedTarget"];
 
 const EVENTS = [
   "zoneChange",
@@ -61,6 +61,7 @@ const EVENTS = [
   "chapter",
   "levelUp",
   "cycled", // 702.29c (engine 0.14.0): "when you cycle this card"
+  "exploits", // 702.110b (engine 0.33.0): "when this creature exploits a creature" (object; as: { object } = the sacrificed one)
   "becomesTapped", // 701.26a (engine 0.14.0): "whenever [a permanent] becomes tapped", for any reason
   "becomesUntapped", // 701.26a (engine 0.15.0): "whenever [a permanent] becomes untapped"
   "countersRemoved", // 122.1 (engine 0.18.0): counters removed from an object (kind, last: the last one)
@@ -457,7 +458,13 @@ class Checker {
     if (v.boastTwice !== undefined && v.boastTwice !== "you") this.err(`${path}.boastTwice`, 'boastTwice is "you"');
     if (v.sorceryTimingOnly !== undefined && !["you", "opponents", "each"].includes(v.sorceryTimingOnly as string)) this.err(`${path}.sorceryTimingOnly`, 'sorceryTimingOnly is "you", "opponents" or "each"');
     if (v.additionalLandsFor !== undefined && (v.additionalLands === undefined || !["you", "opponents", "each"].includes(v.additionalLandsFor as string))) this.err(`${path}.additionalLandsFor`, 'additionalLandsFor ("you", "opponents" or "each") goes with additionalLands');
-    for (const k of ["cantLose", "cantWin", "lifeCantChange", "lifeFloor", "skipExtraTurns"]) if (v[k] !== undefined && !["you", "opponents", "each"].includes(v[k] as string)) this.err(`${path}.${k}`, `${k} is "you", "opponents" or "each"`);
+    for (const k of ["cantLose", "cantWin", "lifeCantChange", "lifeFloor", "skipExtraTurns", "cantGainLife", "cantLoseLife"]) if (v[k] !== undefined && !["you", "opponents", "each"].includes(v[k] as string)) this.err(`${path}.${k}`, `${k} is "you", "opponents" or "each"`);
+    // 615.12 (engine 0.33.0): damageCantBePrevented: true, or { sources?: <objects>, combat?: true }
+    if (v.damageCantBePrevented !== undefined && v.damageCantBePrevented !== true) {
+      const d = v.damageCantBePrevented;
+      if (!isObj(d) || Object.keys(d).some((k) => !["sources", "combat"].includes(k)) || (d.combat !== undefined && d.combat !== true)) this.err(`${path}.damageCantBePrevented`, "damageCantBePrevented is true or { sources?, combat?: true }");
+      else if (d.sources !== undefined) this.objects(`${path}.damageCantBePrevented.sources`, d.sources, scope);
+    }
     // 402.2 (engine 0.15.0): { players, set?, add? }
     if (v.maxHandSize !== undefined) {
       const m = v.maxHandSize;

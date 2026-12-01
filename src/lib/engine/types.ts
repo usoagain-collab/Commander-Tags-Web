@@ -101,6 +101,8 @@ export type CastInfo = {
   offspring?: boolean;
   /** 702.166b (engine 0.25.0): it was bargained. */
   bargained?: boolean;
+  /** 702.27a (engine 0.33.0): its buyback cost was paid (it goes to its owner's hand as it resolves). */
+  boughtBack?: boolean;
   /** 702.174a (engine 0.16.0): the opponent chosen for its gift (the gift was promised, 702.174k). */
   gift?: Seat;
   /** 601.2b, 601.2f (engine 0.16.0): which of a cost ability's `choice` costs was chosen ("discard a card or pay 3 life"). */
@@ -656,6 +658,7 @@ export type CastInProgress = {
   kicks?: number; // 702.33c (engine 0.18.0): multikicker
   offspring?: boolean; // 702.175a (engine 0.16.0)
   bargained?: boolean; // 702.166b (engine 0.25.0)
+  boughtBack?: boolean; // 702.27a (engine 0.33.0)
   gift?: Seat | null; // 702.174a (engine 0.16.0): null = asked and not promised
   gainsHaste?: boolean; // 702.62a (engine 0.18.0): cast by suspend; the creature it becomes has haste
   anyColor?: boolean; // 609.4b (engine 0.18.0): cast by a permission that lets mana be spent as any color
@@ -894,7 +897,7 @@ export type Decision = {
   default?: Choice;
   hiddenFromOthers: boolean;
   /** chooseObjects / arrange / yesNo: what the choice is for. */
-  purpose?: "openingHand" | "openingHandExile" | "discard" | "sacrifice" | "search" | "choose" | "scry" | "surveil" | "kicker" | "multikicker" | "offspring" | "bargain" | "optionalCost" | "gift" | "may" | "crew" | "cost" | "unless" | "cast" | "option" | "splice" | "counters" | "secret" | "protector";
+  purpose?: "openingHand" | "openingHandExile" | "discard" | "sacrifice" | "search" | "choose" | "scry" | "surveil" | "kicker" | "multikicker" | "offspring" | "bargain" | "buyback" | "optionalCost" | "gift" | "may" | "crew" | "cost" | "unless" | "cast" | "option" | "splice" | "counters" | "secret" | "protector";
   candidates?: ObjectId[];
   /** chooseTargets: every legal target (objects and players). */
   refs?: Ref[];
@@ -987,6 +990,7 @@ export type GameEvent =
   | { type: "crime"; seat: Seat; object: ObjectId }
   /** 726.3 (engine 0.25.0): a player became the monarch. */
   | { type: "becameMonarch"; seat: Seat }
+  | { type: "exploited"; seat: Seat; source: ObjectId; object: ObjectId } // 702.110b (engine 0.33.0)
   /** 508.3d (engine 0.18.0): a player attacked: once with defender null for the whole declaration, then once per player attacked directly. */
   | { type: "attacksDeclared"; seat: Seat; defender: Seat | null; objects: ObjectId[] }
   | { type: "block"; object: ObjectId; attacker: ObjectId }

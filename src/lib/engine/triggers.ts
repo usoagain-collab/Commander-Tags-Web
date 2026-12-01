@@ -65,6 +65,7 @@ const WATCHED = new Set<GameEvent["type"]>([
   "countered", // engine 0.24.0: countersSpell (701.6a)
   "crime", // engine 0.25.0: commitsCrime (700.13)
   "becameMonarch", // engine 0.25.0: becomesMonarch (726)
+  "exploited", // engine 0.33.0: exploits (702.110b)
   "unlocked", // engine 0.31.0: unlocksDoor (709.5h)
 ]);
 
@@ -445,6 +446,12 @@ function matchEvent(now: GameState, sx: GameState, ctx: EvalCtx, when: JsonObjec
       // 700.13 (engine 0.25.0): "whenever [a player] commits a crime"
       if (e.type !== "crime" || !playerIs(ctx, e.seat, w.player)) return null;
       return seen({ player: [{ p: e.seat }], spell: [{ o: e.object }] }, `cr${e.object}`);
+    }
+    case "exploits": {
+      // 702.110b (engine 0.33.0): "when this creature exploits a creature": its exploit ability's controller sacrificed
+      // a creature as it resolved; `as: { object }` is the sacrificed creature (as it last existed)
+      if (e.type !== "exploited" || !objectIs(now, ctx, e.source, w.object ?? "self")) return null;
+      return seen({ object: [{ o: e.object }], player: [{ p: e.seat }] }, `ex${e.object}`);
     }
     case "becomesMonarch": {
       // 726 (engine 0.25.0): "whenever [a player] becomes the monarch"

@@ -817,7 +817,7 @@ export function drawCard(s0: GameState, ev: GameEvent[], seat: Seat): GameState 
 
 /** 119.3: a player gains life (after replacement effects). */
 export function gainLife(s0: GameState, ev: GameEvent[], seat: Seat, amount: number): GameState {
-  if (amount <= 0 || s0.seats[seat]?.lost || lifeLocked(s0, seat)) return s0;
+  if (amount <= 0 || s0.seats[seat]?.lost || lifeLocked(s0, seat, "gain")) return s0;
   const [s, p] = replaceEvent(s0, ev, { kind: "gainLife", seat, amount });
   if (!p || p.kind !== "gainLife" || p.amount <= 0 || s.seats[p.seat]?.lost) return s;
   ev.push({ type: "lifeGain", seat: p.seat, amount: p.amount });

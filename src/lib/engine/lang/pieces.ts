@@ -205,18 +205,18 @@ export function hasPieces(input: Json): boolean {
 
 const IGNORED = new Set(["text", "reminder", "comment", ...CARRIED]);
 
-function unify(t: Json, v: Json, args: JsonObject): boolean {
+function unify(t: Json, v: Json, args: Map<string, Json>): boolean {
   if (typeof t === "string" && t.startsWith("@")) {
     const k = t.slice(1);
-    if (k in args) return JSON.stringify(args[k]) === JSON.stringify(v);
-    args[k] = v;
+    if (args.has(k)) return JSON.stringify(args.get(k)) === JSON.stringify(v);
+    args.set(k, v);
     return true;
   }
   if (typeof t === "string" && t.startsWith("$@")) {
     if (typeof v !== "string" || !v.startsWith("$")) return false;
     const k = t.slice(2);
-    if (k in args) return args[k] === v.slice(1);
-    args[k] = v.slice(1);
+    if (args.has(k)) return args.get(k) === v.slice(1);
+    args.set(k, v.slice(1));
     return true;
   }
   if (Array.isArray(t)) return Array.isArray(v) && v.length === t.length && t.every((x, i) => unify(x, v[i], args));
@@ -236,9 +236,10 @@ export function matchPiece(ability: JsonObject): JsonObject | null {
   for (const [k, v] of Object.entries(ability)) if (!IGNORED.has(k)) core[k] = v;
   let best: { name: string; args: JsonObject; size: number } | null = null;
   for (const [name, def] of Object.entries(PIECES)) {
-    const args: JsonObject = {};
-    if (!unify(def.template, core, args)) continue;
-    const n = Object.keys(args).length;
+    const found = new Map<string, Json>();
+    if (!unify(def.template, core, found)) continue;
+    const args = Object.fromEntries(found) as JsonObject;
+    const n = found.size;
     const size = JSON.stringify(def.template).length;
     if (!best || n < Object.keys(best.args).length || (n === Object.keys(best.args).length && size > best.size)) best = { name, args, size };
   }

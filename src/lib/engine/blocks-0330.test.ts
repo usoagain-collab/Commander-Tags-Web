@@ -67,6 +67,21 @@ const TEST_CARDS: CardDef[] = [
   scripted("Test Liesa", "Creature — Angel", "{0}", [{ kind: "replacement", replaces: { event: "dies", object: { type: "creature", other: true } }, with: [{ moveTo: "exile" }] }], "1/1"),
   // activated ability in the command zone
   scripted("Test Derevi", "Legendary Creature — Bird", "{0}", [{ kind: "activated", zone: "command", cost: "{2}", effect: [{ move: { objects: "self", to: "battlefield" } }] }], "2/3"),
+  // engine 0.33.0 new blocks
+  scripted("Test Erebos", "Enchantment", "{0}", [stat([{ ruleEffect: { cantGainLife: "opponents" } }])]),
+  scripted("Test Everybody Lives", "Instant", "{0}", [spell([{ ruleEffect: { cantLoseLife: "each", duration: "endOfTurn" } }])]),
+  scripted("Test Heal", "Instant", "{0}", [spell([{ gainLife: { amount: 3, players: "each" } }])]),
+  scripted("Test Drain", "Instant", "{0}", [spell([{ loseLife: { amount: 3, players: "each" } }])]),
+  scripted("Test Lynx", "Creature — Cat", "{0}", [stat([{ ruleEffect: { damageCantBePrevented: true } }])], "5/4"),
+  scripted("Test Fog", "Instant", "{0}", [spell([{ addReplacement: { replaces: { event: "damage" }, with: { prevent: "all" }, duration: "endOfTurn" } }])]),
+  scripted("Test Shock", "Instant", "{0}", [spell([{ dealDamage: { amount: 2, to: "$t" } }], { targets: [creatureTarget] })]),
+  scripted("Test Ninja", "Creature — Human Ninja", "{3}{U}", [kw("ninjutsu", { cost: "{U}" })], "3/2"),
+  scripted("Test Commander Ninja", "Legendary Creature — Human Ninja", "{3}{U}", [kw("ninjutsu", { cost: "{U}", commander: true })], "3/3"),
+  scripted("Test Outlaw", "Creature — Human", "{3}{R}", [kw("plot", { cost: "{R}" })], "3/3"),
+  scripted("Test Constant", "Instant", "{1}", [spell([{ gainLife: 1 }]), kw("buyback", { cost: "{2}" })]),
+  scripted("Test Beating", "Instant", "{0}", [spell([], { modes: { count: 1, options: [{ effect: [{ draw: 1 }] }, { effect: [{ gainLife: 2 }] }] } }), kw("entwine", { cost: "{1}" })]),
+  scripted("Test Sidisi", "Creature — Zombie", "{0}", [kw("exploit"), trig({ event: "exploits", object: "self" }, [{ draw: 1 }])], "4/6"),
+  scripted("Test Toph", "Sorcery", "{0}", [spell([{ earthbend: { object: "$t", amount: 2 } }], { targets: [{ id: "t", select: { type: "land", controller: "you" } }] })]),
 ];
 
 const FILLER: CardDef[] = [TC.PLAINS, TC.ISLAND, TC.SWAMP, TC.MOUNTAIN, TC.FOREST, TC.BEARS, TC.HILL_GIANT, scripted("Elvish Scout", "Creature — Elf Scout", "{G}", [], "1/1"), scripted("Test Token Bear", "Creature — Bear", "{0}", [], "2/2")];
@@ -255,5 +270,127 @@ describe("shared pieces", () => {
     expect(bad({ kind: "piece", piece: "nope" }).ok).toBe(false);
     expect(bad({ kind: "piece", piece: "entersTapped", extra: 1 }).ok).toBe(false);
     expect(bad({ kind: "piece", piece: "manaOneOf" }).ok).toBe(false);
+  });
+});
+
+describe("119.7, 119.8, 615.12: life and prevention rules", () => {
+  run("players can't gain life: opponents only", {
+    setup: { seats: [{ hand: ["Test Heal"], battlefield: ["Test Erebos"] }, {}] },
+    do: [{ cast: "Test Heal" }, { resolve: true }],
+    expect: [{ life: [43, 40] }],
+  });
+  run("players can't lose life this turn", {
+    setup: { seats: [{ hand: ["Test Everybody Lives", "Test Drain"] }, {}] },
+    do: [{ cast: "Test Everybody Lives" }, { resolve: true }, { cast: "Test Drain" }, { resolve: true }],
+    expect: [{ life: [40, 40] }],
+  });
+  run("damage can't be prevented: a Fog does nothing", {
+    setup: { seats: [{ hand: ["Test Fog", "Test Shock"], battlefield: ["Test Lynx"] }, { battlefield: ["Grizzly Bears"] }] },
+    do: [{ cast: "Test Fog" }, { resolve: true }, { cast: "Test Shock" }, { targets: ["Grizzly Bears"] }, { resolve: true }],
+    expect: [{ zone: "graveyard", seat: 1, has: ["Grizzly Bears"] }],
+  });
+  run("without it, the Fog prevents the damage", {
+    setup: { seats: [{ hand: ["Test Fog", "Test Shock"] }, { battlefield: ["Grizzly Bears"] }] },
+    do: [{ cast: "Test Fog" }, { resolve: true }, { cast: "Test Shock" }, { targets: ["Grizzly Bears"] }, { resolve: true }],
+    expect: [{ zone: "battlefield", has: ["Grizzly Bears"] }],
+  });
+});
+
+describe("702.49: ninjutsu", () => {
+  run("an unblocked attacker goes back to hand and the ninja comes in tapped and attacking", {
+    setup: { seats: [{ hand: ["Test Ninja"], battlefield: ["Grizzly Bears", "Island"] }, { battlefield: ["Hill Giant"] }] },
+    do: [
+      { passTo: { seat: 0, step: "declareAttackers", decision: "declareAttackers" } },
+      { attack: { "Grizzly Bears": "player:1" } },
+      { passTo: { seat: 0, step: "declareBlockers", decision: "declareBlockers" } },
+      { block: [] },
+      { activate: "Test Ninja" },
+      { choose: ["Grizzly Bears"] },
+      { resolve: true },
+      { check: [{ zone: "hand", seat: 0, has: ["Grizzly Bears"] }, { tapped: "Test Ninja" }] },
+      { passTo: { seat: 0, step: "combatDamage" } },
+    ],
+    expect: [{ life: [40, 37] }],
+  });
+  run("commander ninjutsu works from the command zone", {
+    setup: { seats: [{ command: [{ card: "Test Commander Ninja", commander: true }], battlefield: ["Grizzly Bears", "Island"] }, {}] },
+    do: [
+      { passTo: { seat: 0, step: "declareAttackers", decision: "declareAttackers" } },
+      { attack: { "Grizzly Bears": "player:1" } },
+      { passTo: { seat: 0, step: "declareBlockers" } },
+      { activate: "Test Commander Ninja", ability: 1 },
+      { choose: ["Grizzly Bears"] },
+      { resolve: true },
+      { passTo: { seat: 0, step: "combatDamage" } },
+    ],
+    expect: [{ life: [40, 37] }, { zone: "battlefield", has: ["Test Commander Ninja"] }],
+  });
+  run("no unblocked attacker: it can't be activated", {
+    setup: { seats: [{ hand: ["Test Ninja"], battlefield: ["Grizzly Bears", "Island"] }, {}] },
+    do: [{ refused: { activate: "Test Ninja" } }],
+    expect: [{ zone: "hand", seat: 0, has: ["Test Ninja"] }],
+  });
+});
+
+describe("702.170a: plot from hand", () => {
+  run("plotted as a sorcery, cast free on a later turn", {
+    setup: { seats: [{ hand: ["Test Outlaw"], battlefield: ["Mountain"] }, {}] },
+    do: [
+      { special: "plot", card: "Test Outlaw" },
+      { check: [{ zone: "exile", has: ["Test Outlaw"] }] },
+      { refused: { cast: "Test Outlaw" } },
+      { passTo: { seat: 1, step: "main1" } },
+      { passTo: { seat: 0, step: "main1" } },
+      { cast: "Test Outlaw", via: "free" },
+      { resolve: true },
+    ],
+    expect: [{ zone: "battlefield", has: ["Test Outlaw"] }],
+  });
+});
+
+describe("702.27a, 702.42a: buyback and entwine", () => {
+  run("buyback paid: back to hand", {
+    setup: { seats: [{ hand: ["Test Constant"], battlefield: ["Plains", "Plains", "Plains"] }, {}] },
+    do: [{ cast: "Test Constant" }, { yes: true }, { resolve: true }],
+    expect: [{ zone: "hand", seat: 0, has: ["Test Constant"] }, { life: [41, 40] }],
+  });
+  run("buyback not paid: graveyard", {
+    setup: { seats: [{ hand: ["Test Constant"], battlefield: ["Plains"] }, {}] },
+    do: [{ cast: "Test Constant" }, { yes: false }, { resolve: true }],
+    expect: [{ zone: "graveyard", seat: 0, has: ["Test Constant"] }],
+  });
+  run("entwined: both modes, paying the entwine cost", {
+    setup: { seats: [{ hand: ["Test Beating"], battlefield: ["Plains"] }, {}] },
+    do: [{ cast: "Test Beating" }, { modes: [0, 1] }, { resolve: true }],
+    expect: [{ life: [42, 40] }, { tapped: "Plains" }],
+  });
+});
+
+describe("702.110, 701.66: exploit and earthbend", () => {
+  run("exploit sacrifices a creature and its exploits trigger fires", {
+    setup: { seats: [{ hand: ["Test Sidisi"], battlefield: ["Grizzly Bears"] }, {}] },
+    do: [{ cast: "Test Sidisi" }, { resolve: true }, { resolve: true }, { choose: ["Grizzly Bears"] }, { resolve: true }],
+    expect: [{ zone: "graveyard", seat: 0, has: ["Grizzly Bears"] }, { handSize: 1, seat: 0 }],
+  });
+  run("earthbend: a 2/2 hasty land creature that comes back when it dies", {
+    setup: { seats: [{ hand: ["Test Toph", "Test Shock"], battlefield: ["Forest"] }, {}] },
+    do: [{ cast: "Test Toph" }, { targets: ["Forest"] }, { resolve: true }, { check: [{ chars: "Forest", power: 2, toughness: 2 }] }, { cast: "Test Shock" }, { targets: ["Forest"] }, { resolve: true }, { resolve: true }],
+    expect: [{ zone: "battlefield", has: ["Forest"] }, { tapped: "Forest" }],
+  });
+});
+
+describe("engine 0.33.0 blocks pass the schema check", () => {
+  const ok = (abilities: unknown[]) => validateScript({ schema: "dg-card/1", oracleId: "00000000-0000-0000-0000-000000000000", name: "X", faces: [{ abilities }] }).errors;
+  it("new keywords, rules and blocks", () => {
+    expect(ok([kw("ninjutsu", { cost: "{1}{B}", commander: true })])).toEqual([]);
+    expect(ok([kw("plot", { cost: "{2}{R}" })])).toEqual([]);
+    expect(ok([kw("buyback", { cost: "{3}" })])).toEqual([]);
+    expect(ok([kw("entwine", { cost: "{2}" })])).toEqual([]);
+    expect(ok([kw("exploit"), trig({ event: "exploits", object: "self", as: { object: "x" } }, [{ draw: 1 }])])).toEqual([]);
+    expect(ok([spell([{ earthbend: { object: "$t", amount: 3 } }], { targets: [{ id: "t", select: { type: "land", controller: "you" } }] })])).toEqual([]);
+    expect(ok([stat([{ ruleEffect: { cantGainLife: "opponents" } }]), stat([{ ruleEffect: { damageCantBePrevented: { sources: { select: { type: "creature", controller: "you" } }, combat: true } } }])])).toEqual([]);
+    expect(ok([spell([{ ruleEffect: { cantLoseLife: "each", duration: "endOfTurn" } }])])).toEqual([]);
+    expect(ok([spell([{ move: { object: "$t", to: "battlefield", tapped: true, attacking: true } }], { targets: [{ id: "t", select: { kind: "card", zone: "hand", owner: "you", type: "creature" } }] })])).toEqual([]);
+    expect(ok([stat([{ ruleEffect: { damageCantBePrevented: { bogus: 1 } } }])]).length).toBeGreaterThan(0);
   });
 });

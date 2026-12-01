@@ -63,6 +63,7 @@ import { noteUse, permissionFor, permittedCandidates } from "./permissions";
 import { preparedCopyKept } from "./prepare";
 import { unlockActions, unlockDoor, unlockRefusal } from "./room";
 import { faceUpActions, faceUpRefusal, foretellActions, foretellCard, foretellRefusal, turnFaceUp } from "./face-down";
+import { plotActions, plotCard, plotRefusal } from "./plot";
 import { applyManual, beginManualResolve, manualRefusal, resolvesByHand } from "./manual";
 import { noteKnowledge } from "./views";
 import { BadAnswer, chooseProtector, protectorChoices, destroyObject, drawCard, putCounters, sacrificeObject, dryRun, endTurnShields, moveObject, NeedChoice, nextTurnShields, withAnswers, simultaneously } from "./replace";
@@ -358,6 +359,12 @@ function priorityAction(
         if (why) return refuse(why);
         return done(givePriority(foretellCard(s, ev, seat, action.object!), ev, seat));
       }
+      if (action.special === "plot") {
+        // 116.2k, 702.170a (engine 0.33.0)
+        const why = plotRefusal(s, seat, action.object);
+        if (why) return refuse(why);
+        return done(givePriority(plotCard(s, ev, seat, action.object!), ev, seat));
+      }
       if (action.special === "unlockRoom") {
         // 116.2m, 709.5e (engine 0.31.0)
         const why = unlockRefusal(s, seat, action.object, action.door);
@@ -389,6 +396,7 @@ export function legalStartingActions(s: GameState, seat: Seat): Action[] {
   for (const object of suspendActions(s, seat)) out.push({ kind: "special", special: "suspend", object });
   for (const a of faceUpActions(s, seat)) out.push({ kind: "special", special: "turnFaceUp", object: a.object, via: a.via });
   for (const object of foretellActions(s, seat)) out.push({ kind: "special", special: "foretell", object });
+  for (const object of plotActions(s, seat)) out.push({ kind: "special", special: "plot", object });
   for (const a of unlockActions(s, seat)) out.push({ kind: "special", special: "unlockRoom", object: a.object, door: a.door });
   return out;
 }

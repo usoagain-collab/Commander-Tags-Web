@@ -209,7 +209,7 @@ export type Activatable = {
   face: number;
   index: number;
   kind: "activated" | "loyalty";
-  zone: "battlefield" | "hand" | "graveyard";
+  zone: "battlefield" | "hand" | "graveyard" | "command"; // engine 0.33.0: command (commander ninjutsu, 702.49d)
   parts: CostPart[];
   loyalty?: number;
   /** 606.4, 107.3: a "−X" loyalty cost: X is chosen as it is activated and that many loyalty counters are removed. */
@@ -261,6 +261,23 @@ function toActivatables(a: Ability, def: CardDef, face: number, index: number): 
       { ...base, targets: [{ id: "reconfigureTarget", select: { type: "creature", controller: "you", other: true } }], effect: [{ attach: { object: "self", to: "$reconfigureTarget" } }] },
       { ...base, part: 1, if: { exists: { is: { attachedTo: "self" }, type: "creature" } }, effect: [{ attach: { object: "self", to: "none" } }] },
     ];
+  }
+  if (a.kind === "keyword" && a.keyword === "ninjutsu") {
+    // 702.49a (engine 0.33.0): "[Cost], Return an unblocked attacker you control to hand: Put this card onto the
+    // battlefield from your hand tapped and attacking." 702.49d: commander ninjutsu works from the command zone too.
+    // 702.49c: it attacks the player or permanent the returned creature was attacking ($paidReturnedTarget).
+    const base = {
+      def,
+      face,
+      index,
+      kind: "activated" as const,
+      parts: [...costParts(a.cost), { returnToHand: { select: { type: "creature", controller: "you", attacking: true, unblocked: true }, count: 1 } }],
+      effect: [{ move: { object: "self", to: "battlefield", tapped: true, attacking: "$paidReturnedTarget" } }],
+      sorcery: false,
+      oncePerTurn: false,
+      from: "ninjutsu",
+    };
+    return a.commander ? [{ ...base, zone: "hand" as const }, { ...base, part: 1, zone: "command" as const }] : [{ ...base, zone: "hand" as const }];
   }
   const one = toActivatable(a, def, face, index);
   return one ? [one] : [];
@@ -644,6 +661,10 @@ function toTrigger(a: Ability, def: CardDef, face: number, index: number): Trigg
       const bigger = { or: [{ compare: [{ power: "$__evo" }, ">", { power: "self" }] }, { compare: [{ toughness: "$__evo" }, ">", { toughness: "self" }] }] };
       return { ...base, when: { event: "enters", object: { type: "creature", controller: "you", not: { is: "self" } }, as: { object: "__evo" } }, if: bigger, effect: [{ addCounters: { kind: "+1/+1", amount: 1, on: "self" } }], zone: "battlefield", from: "evolve" };
     }
+    case "exploit":
+      // 702.110a (engine 0.33.0): "When this creature enters, you may sacrifice a creature." 702.110b: it "exploits" the
+      // creature sacrificed this way (the internal __exploits step makes the event "exploits" triggers watch)
+      return { ...base, when: { event: "enters", object: "self" }, effect: [{ sacrifice: { select: { type: "creature" }, count: { min: 0, max: 1 }, as: "__exploited" } }, { __exploits: "$__exploited" }], zone: "battlefield", from: "exploit" };
     case "dethrone":
       // 702.105a (engine 0.24.0): "Whenever this creature attacks the player with the most life or tied for most
       // life, put a +1/+1 counter on this creature."
