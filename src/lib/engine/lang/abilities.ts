@@ -701,8 +701,9 @@ function toTrigger(a: Ability, def: CardDef, face: number, index: number): Trigg
         ...base,
         when: { event: "discard", object: "self" },
         effect: [
-          { castSpell: { objects: "self", via: "madness", optional: true, prompt: `Cast ${def.faces[face]?.name ?? "it"} for its madness cost? (or put it into your graveyard)`, as: "__madCast" } },
-          { if: { not: "$__madCast" }, then: [{ move: { objects: "self", to: "graveyard" } }] },
+          { may: { prompt: `Cast ${def.faces[face]?.name ?? "it"} for its madness cost? (otherwise it goes to your graveyard)`, do: [{ castSpell: { objects: "self", via: "madness", optional: false } }] } },
+          // cast: "self" (the exiled card) no longer exists, so this does nothing; not cast: into the graveyard
+          { move: { objects: "self", to: "graveyard" } },
         ],
         zone: "exile",
         from: "madness",

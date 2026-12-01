@@ -1,0 +1,118 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "99deac41-584b-43f2-804e-c56ae0fef047",
+  "name": "Communal Brewing",
+  "oracleHash": "62e2263c4c9776b4",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": "self"
+          },
+          "targets": [
+            {
+              "id": "tp",
+              "select": {
+                "kind": "player",
+                "player": "opponent"
+              },
+              "count": {
+                "min": 0,
+                "max": {
+                  "minus": [
+                    {
+                      "playersInGame": true
+                    },
+                    1
+                  ]
+                }
+              }
+            }
+          ],
+          "effect": [
+            {
+              "forEach": {
+                "player": "$tp",
+                "as": "p",
+                "do": [
+                  {
+                    "draw": {
+                      "amount": 1,
+                      "player": "$p",
+                      "as": "d"
+                    }
+                  }
+                ],
+                "collect": {
+                  "d": "drawn"
+                }
+              }
+            },
+            {
+              "addCounters": {
+                "kind": "ingredient",
+                "amount": 1,
+                "on": "self"
+              }
+            },
+            {
+              "addCounters": {
+                "kind": "ingredient",
+                "amount": {
+                  "count": {
+                    "is": "$drawn"
+                  }
+                },
+                "on": "self"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "cast",
+            "by": "you",
+            "object": {
+              "type": "creature"
+            },
+            "as": {
+              "spell": "sp"
+            }
+          },
+          "effect": [
+            {
+              "let": {
+                "x": {
+                  "counters": {
+                    "on": "self",
+                    "kind": "ingredient"
+                  }
+                }
+              }
+            },
+            {
+              "addReplacement": {
+                "replaces": {
+                  "event": "enters",
+                  "object": "$sp"
+                },
+                "with": {
+                  "enterWithCounters": {
+                    "kind": "+1/+1",
+                    "amount": "$x"
+                  }
+                },
+                "uses": 1,
+                "duration": "forever"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

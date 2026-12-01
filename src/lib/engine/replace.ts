@@ -27,7 +27,7 @@ import { tokenFits } from "./lang/tokens";
 import { matches, test, zoneIn, type EvalCtx } from "./lang/eval";
 import { execute } from "./lang/run";
 import type { Ability, Json, JsonObject, Step } from "./lang/script-types";
-import { castWords, createObject, freshStatus, maybeObj, obj, placeObject, setObj, setSeat, useShield } from "./state";
+import { castWords, createObject, freshStatus, maybeObj, obj, placeObject, setObj, setSeat, spendShield } from "./state";
 import { sagaChapters } from "./saga";
 import { printedFace } from "./cards";
 import { cantBeSacrificed, lifeLocked, ruleCovers } from "./restrictions";
@@ -778,7 +778,7 @@ export function discardObject(s: GameState, ev: GameEvent[], seat: Seat, id: Obj
 export function destroyObject(s0: GameState, ev: GameEvent[], id: ObjectId, noRegenerate = false): [GameState, ObjectId | null] {
   const [s, p] = replaceEvent(s0, ev, noRegenerate ? { kind: "destroy", object: id, noRegenerate } : { kind: "destroy", object: id });
   if (!p || !maybeObj(s, id) || obj(s, id).zone !== "battlefield") return [s, null];
-  const shielded = useShield(s, ev, id); // 122.1c (engine 0.34.0)
+  const shielded = spendShield(s, ev, id); // 122.1c (engine 0.34.0)
   if (shielded) return [shielded, null];
   return moveObject(s, ev, id, "graveyard");
 }

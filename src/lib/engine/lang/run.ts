@@ -19,7 +19,7 @@ import { planAutoPay, parseCost, payFromPool, addToPool, bundleOf, COLORS, type 
 import { eliminate } from "../players";
 import { cantBeSacrificed, cantLose, cantWin, damageUnpreventable, landsPerTurn, lifeFloor, lifeLocked, manaMultiplier } from "../restrictions";
 import { nextFloat, nextInt, shuffled } from "../rng";
-import { ceaseToExist, freshStatus, makeCardCopy, maybeObj, nextDecisionId, pairedOf, obj, setObj, setSeat, setTapped, useShield } from "../state";
+import { ceaseToExist, freshStatus, makeCardCopy, maybeObj, nextDecisionId, pairedOf, obj, setObj, setSeat, setTapped, spendShield } from "../state";
 import { addRestricted, noteOrigins } from "../spend";
 import { addShield, createTokens, destroyObject, discardObject, drawCard, sacrificeObject, gainLife, lifeLossAfterReplacement, millAfterReplacement, moveObject, putCounters, replaceEvent, simultaneously } from "../replace";
 import { flushTriggers, tapForManaTriggers } from "../triggers";
@@ -343,7 +343,7 @@ export function dealDamage(s0: GameState, ev: GameEvent[], source: ObjectId, to:
   if (!p || p.kind !== "damage" || p.amount <= 0) return [s, 0];
   // 122.1c (engine 0.34.0): a shield counter is removed instead (unless the damage can't be prevented)
   if ("o" in p.to && !unpreventable) {
-    const shielded = useShield(s, ev, p.to.o);
+    const shielded = spendShield(s, ev, p.to.o);
     if (shielded) return [shielded, 0];
   }
   return dealDamageNow(s, ev, p.source, p.to, p.amount, opts);

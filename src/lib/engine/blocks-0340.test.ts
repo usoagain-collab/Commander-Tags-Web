@@ -165,12 +165,12 @@ describe("702.121a: melee", () => {
 describe("702.35a: madness", () => {
   run("discarded to exile, then cast for its madness cost", {
     setup: { seats: [{ hand: ["Test Loot", "Test Mad"], battlefield: ["Swamp"] }, {}] },
-    do: [{ cast: "Test Loot" }, { resolve: true }, { check: [{ zone: "exile", has: ["Test Mad"] }] }, { resolve: true }, { choose: ["Test Mad"] }, { resolve: true }],
+    do: [{ cast: "Test Loot" }, { resolve: true }, { check: [{ zone: "exile", has: ["Test Mad"] }] }, { resolve: true }, { yes: true }, { resolve: true }],
     expect: [{ zone: "battlefield", has: ["Test Mad"] }],
   });
   run("not cast: it goes to the graveyard", {
     setup: { seats: [{ hand: ["Test Loot", "Test Mad"] }, {}] },
-    do: [{ cast: "Test Loot" }, { resolve: true }, { resolve: true }, { choose: [] }],
+    do: [{ cast: "Test Loot" }, { resolve: true }, { resolve: true }, { yes: false }],
     expect: [{ zone: "graveyard", seat: 0, has: ["Test Mad"] }],
   });
 });

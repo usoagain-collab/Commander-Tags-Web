@@ -198,7 +198,7 @@ export function placeObject(s0: GameState, ev: GameEvent[], id: ObjectId, to: Zo
  * 122.1c (engine 0.34.0): "If a permanent with a shield counter on it would be dealt damage or destroyed, instead
  * remove a shield counter from it." Returns the state with one shield counter removed, or null when it has none.
  */
-export function useShield(s: GameState, ev: GameEvent[], id: ObjectId): GameState | null {
+export function spendShield(s: GameState, ev: GameEvent[], id: ObjectId): GameState | null {
   const o = maybeObj(s, id);
   const n = o?.zone === "battlefield" ? o.counters.shield ?? 0 : 0;
   if (!o || n <= 0) return null;
