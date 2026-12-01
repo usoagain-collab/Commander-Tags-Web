@@ -1,0 +1,241 @@
+{
+  "card": "e6a35729-edee-4a8c-9aa1-041114d66c69",
+  "name": "Ayli, Eternal Pilgrim",
+  "tests": [
+    {
+      "name": "Ayli {1}, sacrifice Hill Giant: gain 3 life (its toughness)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ayli, Eternal Pilgrim",
+              "Plains",
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ayli, Eternal Pilgrim",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Ayli, Eternal Pilgrim"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            43,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Ayli, Eternal Pilgrim"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ayli: sacrificed Grizzly Bears with two +1/+1 counters gives 4 life (last known toughness)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ayli, Eternal Pilgrim",
+              "Plains",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 2
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ayli, Eternal Pilgrim",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            44,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ayli's exile ability can't be activated at 49 life (needs 50, starting 40 + 10)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ayli, Eternal Pilgrim",
+              "Plains",
+              "Swamp",
+              "Island",
+              "Grizzly Bears"
+            ],
+            "life": 49
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Ayli, Eternal Pilgrim",
+            "ability": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ayli at 50 life: {1}{W}{B}, sacrifice Grizzly Bears, exile the opponent's Hill Giant (not their Forest)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ayli, Eternal Pilgrim",
+              "Plains",
+              "Swamp",
+              "Island",
+              "Grizzly Bears"
+            ],
+            "life": 50
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ayli, Eternal Pilgrim",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "life": [
+            50,
+            40
+          ]
+        },
+        {
+          "keywords": "Ayli, Eternal Pilgrim",
+          "has": [
+            "deathtouch"
+          ]
+        }
+      ]
+    }
+  ]
+}

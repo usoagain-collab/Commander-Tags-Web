@@ -1,0 +1,268 @@
+{
+  "card": "52826984-44cb-48dc-a737-bb02983ffea8",
+  "name": "Glamdring",
+  "tests": [
+    {
+      "name": "Glamdring: equipped Grizzly Bears has first strike and +1/+0 per instant and sorcery card in your graveyard (2; Hill Giant and seat 1's Shock don't count)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Glamdring",
+                "attachedTo": "Grizzly Bears"
+              }
+            ],
+            "graveyard": [
+              "Lightning Bolt",
+              "Slow Thought",
+              "Hill Giant"
+            ]
+          },
+          {
+            "graveyard": [
+              "Shock"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 2
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "first strike"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Glamdring: Grizzly Bears deals 2 combat damage; cast Lightning Bolt (mana value 1) from hand free; Hill Giant (4) isn't offered",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt",
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Glamdring",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "life": [
+                40,
+                38
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Lightning Bolt"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Glamdring's first strike: equipped Grizzly Bears (4/2) kills the blocking Hill Giant first and survives",
+      "setup": {
+        "seats": [
+          {
+            "hand": [],
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Glamdring",
+                "attachedTo": "Grizzly Bears"
+              }
+            ],
+            "graveyard": [
+              "Lightning Bolt",
+              "Slow Thought"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Hill Giant",
+              "Grizzly Bears@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "damage": "Grizzly Bears",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Glamdring equip {3} can't be paid with two Islands (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Glamdring",
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Glamdring",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Glamdring",
+          "to": null
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2
+        }
+      ]
+    }
+  ]
+}

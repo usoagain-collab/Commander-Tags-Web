@@ -1,0 +1,227 @@
+{
+  "card": "43abfce5-b1dd-4784-bb91-d57b2c28f6a6",
+  "name": "Roaring Earth",
+  "tests": [
+    {
+      "name": "Roaring Earth landfall: a +1/+1 counter on your Grizzly Bears (not seat 1's Hill Giant)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              "Roaring Earth",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Roaring Earth landfall with no creature you control: no counter anywhere",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              "Roaring Earth"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Roaring Earth channel X=2: discard it, Plains gets two +1/+1 counters and is a 2/2 green Spirit land creature with haste",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Roaring Earth"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Roaring Earth",
+          "ability": 0
+        },
+        {
+          "x": 2
+        },
+        {
+          "targets": [
+            "Plains"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Roaring Earth"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Plains",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Plains",
+          "power": 2,
+          "toughness": 2,
+          "types": [
+            "Land",
+            "Creature"
+          ],
+          "subtypes": [
+            "Spirit"
+          ],
+          "colors": [
+            "G"
+          ]
+        },
+        {
+          "keywords": "Plains",
+          "has": [
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Roaring Earth channel X=1 can't be paid with one Forest and one Plains (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Roaring Earth"
+            ],
+            "battlefield": [
+              "Forest",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Roaring Earth",
+          "ability": 0
+        },
+        {
+          "x": 1
+        },
+        {
+          "targets": [
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Roaring Earth"
+          ]
+        },
+        {
+          "counters": "Plains",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

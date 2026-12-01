@@ -1,0 +1,251 @@
+{
+  "card": "b713e49f-1b13-42d1-91f2-cc7a579e7614",
+  "name": "Nihil Spellbomb",
+  "tests": [
+    {
+      "name": "Nihil Spellbomb exiles seat 1's graveyard; its dies trigger, paid with {B}, draws a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nihil Spellbomb",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears",
+              "Quick Thought"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Nihil Spellbomb",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Nihil Spellbomb"
+              ]
+            },
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears",
+            "Quick Thought"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Nihil Spellbomb"
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "tapped": "Swamp"
+        }
+      ]
+    },
+    {
+      "name": "Nihil Spellbomb: declining to pay {B} draws nothing; the graveyard is still exiled",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nihil Spellbomb",
+              "Swamp"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Nihil Spellbomb",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "tapped": "Swamp",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Nihil Spellbomb destroyed by Naturalize still triggers: pay {B}, draw",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Naturalize"
+            ],
+            "battlefield": [
+              "Nihil Spellbomb",
+              "Forest",
+              "Forest",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Forest"
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "cast": "Naturalize"
+        },
+        {
+          "targets": [
+            "Nihil Spellbomb"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "tapped": "Swamp"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Nihil Spellbomb",
+            "Naturalize"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Nihil Spellbomb: a tapped one can't be activated",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Nihil Spellbomb",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Nihil Spellbomb",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

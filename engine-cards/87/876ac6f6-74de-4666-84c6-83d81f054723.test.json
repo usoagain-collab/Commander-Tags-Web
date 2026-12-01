@@ -1,0 +1,258 @@
+{
+  "card": "876ac6f6-74de-4666-84c6-83d81f054723",
+  "name": "Celestial Colonnade",
+  "tests": [
+    {
+      "name": "Celestial Colonnade enters tapped; on the next turn it taps for {W}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Celestial Colonnade"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Celestial Colonnade"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Celestial Colonnade"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Celestial Colonnade",
+          "ability": 0,
+          "color": "W"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "W": 1,
+            "U": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Celestial Colonnade entered tapped; on the next turn it taps for {U}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Celestial Colonnade"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Celestial Colonnade"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Celestial Colonnade",
+          "ability": 0,
+          "color": "U"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1,
+            "W": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Celestial Colonnade {3}{W}{U}: a 4/4 white and blue Elemental land with flying and vigilance; attacks without tapping for 4; a plain land on the next turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Celestial Colonnade",
+              "Plains",
+              "Island",
+              "Plains",
+              "Island",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Plains"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Plains"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Plains"
+        },
+        {
+          "activate": "Celestial Colonnade",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Celestial Colonnade",
+              "power": 4,
+              "toughness": 4,
+              "types": [
+                "Land",
+                "Creature"
+              ],
+              "subtypes": [
+                "Elemental"
+              ],
+              "colors": [
+                "W",
+                "U"
+              ]
+            },
+            {
+              "keywords": "Celestial Colonnade",
+              "has": [
+                "flying",
+                "vigilance"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Celestial Colonnade": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "tapped": "Celestial Colonnade",
+              "is": false
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                36
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Celestial Colonnade",
+          "types": [
+            "Land"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Celestial Colonnade's {3}{W}{U} can't be paid with three other lands: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Celestial Colonnade",
+              "Plains",
+              "Island",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Celestial Colonnade",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "chars": "Celestial Colonnade",
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

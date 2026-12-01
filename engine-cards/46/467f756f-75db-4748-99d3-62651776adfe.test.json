@@ -1,0 +1,312 @@
+{
+  "card": "467f756f-75db-4748-99d3-62651776adfe",
+  "name": "Lord Skitter's Butcher",
+  "tests": [
+    {
+      "name": "Lord Skitter's Butcher mode 1: a 1/1 black Rat token that can't block the opponent's Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lord Skitter's Butcher"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lord Skitter's Butcher"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Rat",
+              "power": 1,
+              "toughness": 1,
+              "colors": [
+                "B"
+              ],
+              "subtypes": [
+                "Rat"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Lord Skitter's Butcher"
+              ],
+              "notChoices": [
+                "Rat"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Lord Skitter's Butcher",
+            "Rat"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lord Skitter's Butcher mode 2: sacrifice Grizzly Bears, scry 2 (Hill Giant to the bottom), then draw the Forest",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lord Skitter's Butcher"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ],
+            "library": [
+              "Hill Giant",
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lord Skitter's Butcher"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "notChoices": [
+                "Lord Skitter's Butcher"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "arrange": {
+            "top": [
+              "Forest"
+            ],
+            "bottom": [
+              "Hill Giant"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Savannah Lions",
+            "Lord Skitter's Butcher"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "bottom": "Hill Giant"
+        },
+        {
+          "librarySize": 3
+        }
+      ]
+    },
+    {
+      "name": "Lord Skitter's Butcher mode 2 declined: nothing sacrificed, no scry, no card drawn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lord Skitter's Butcher"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lord Skitter's Butcher"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "Lord Skitter's Butcher mode 3: your creatures gain menace, the opponent's Hill Giant doesn't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lord Skitter's Butcher"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lord Skitter's Butcher"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "modes": [
+            2
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "menace"
+          ]
+        },
+        {
+          "keywords": "Lord Skitter's Butcher",
+          "has": [
+            "menace"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "menace"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,199 @@
+{
+  "card": "a3b8690e-ac47-444f-924e-ab2a12a85431",
+  "name": "Ramirez DePietro, Pillager",
+  "tests": [
+    {
+      "name": "Ramirez DePietro enters: you lose 2 life and create two Treasure tokens",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ramirez DePietro, Pillager"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ramirez DePietro, Pillager"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            38,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure",
+            "Ramirez DePietro, Pillager"
+          ],
+          "count": 7
+        }
+      ]
+    },
+    {
+      "name": "Ramirez (a Pirate) hits: exiles the opponent's top card Grizzly Bears, and you cast it with your Forests",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ramirez DePietro, Pillager",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "library": [
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Ramirez DePietro, Pillager": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Grizzly Bears"
+              ]
+            },
+            {
+              "librarySize": 2,
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "cast": "Grizzly Bears@1"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "controller": 0
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Ramirez: a non-Pirate (Grizzly Bears) dealing combat damage exiles nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Ramirez DePietro, Pillager",
+                "tapped": true
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "librarySize": 10,
+          "seat": 1
+        }
+      ]
+    }
+  ]
+}

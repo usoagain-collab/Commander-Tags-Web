@@ -1,0 +1,185 @@
+{
+  "card": "b0bc2d60-20d0-4ca2-be86-65b297226ac7",
+  "name": "Crypt Sliver",
+  "tests": [
+    {
+      "name": "Crypt Sliver: Galerider Sliver taps to regenerate Crypt Sliver; Murder then only taps it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Crypt Sliver",
+              "Galerider Sliver",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Galerider Sliver",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Crypt Sliver"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Crypt Sliver"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Crypt Sliver",
+            "Galerider Sliver"
+          ]
+        },
+        {
+          "tapped": "Crypt Sliver"
+        },
+        {
+          "tapped": "Galerider Sliver"
+        },
+        {
+          "event": "regenerated"
+        }
+      ]
+    },
+    {
+      "name": "Crypt Sliver's ability targets only Slivers (any player's), not Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Crypt Sliver",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Galerider Sliver"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Crypt Sliver",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Crypt Sliver",
+                "Galerider Sliver@1"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Galerider Sliver@1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Crypt Sliver"
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Crypt Sliver: all Slivers have the ability, seat 1's too; Grizzly Bears doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Crypt Sliver",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Galerider Sliver"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "activations": "Galerider Sliver@1",
+          "is": 1
+        },
+        {
+          "activations": "Crypt Sliver",
+          "is": 1
+        },
+        {
+          "activations": "Grizzly Bears",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "a tapped Crypt Sliver can't regenerate",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Crypt Sliver",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Crypt Sliver",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

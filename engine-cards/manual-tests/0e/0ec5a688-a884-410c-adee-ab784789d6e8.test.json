@@ -1,0 +1,284 @@
+{
+  "card": "0ec5a688-a884-410c-adee-ab784789d6e8",
+  "name": "Green Slime",
+  "tests": [
+    {
+      "name": "Green Slime flashed in counters the opponent's Altar of Dementia ability and destroys Altar; you mill nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Green Slime"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Altar of Dementia",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "activate": "Altar of Dementia",
+          "ability": 0,
+          "seat": 1
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Green Slime",
+          "seat": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Altar of Dementia"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 10,
+          "seat": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Altar of Dementia",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Green Slime"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Green Slime can't counter a creature's ability (Mother of Runes): its trigger has no target, Mother's ability stays",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Green Slime"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Mother of Runes",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "activate": "Mother of Runes",
+          "ability": 0,
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Green Slime",
+          "seat": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Mother of Runes"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Green Slime"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Green Slime foretold for {2}, cast next turn for its foretell cost {G} with one Forest",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Green Slime"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "special": "foretell",
+          "card": "Green Slime"
+        },
+        {
+          "check": [
+            {
+              "faceDown": "Green Slime",
+              "is": true
+            },
+            {
+              "zone": "exile",
+              "has": [
+                "Green Slime"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Green Slime",
+          "via": "foretell"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Green Slime"
+          ]
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Green Slime foretell cost {G} can't be paid with only Islands: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Green Slime"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "special": "foretell",
+          "card": "Green Slime"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Green Slime",
+          "via": "foretell"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Green Slime"
+          ]
+        }
+      ]
+    }
+  ]
+}

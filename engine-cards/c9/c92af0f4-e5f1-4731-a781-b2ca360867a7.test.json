@@ -1,0 +1,251 @@
+{
+  "card": "c92af0f4-e5f1-4731-a781-b2ca360867a7",
+  "name": "Electric Revelation",
+  "tests": [
+    {
+      "name": "Electric Revelation: discard Forest as the cost, draw two",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Electric Revelation",
+              "Forest",
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Electric Revelation"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            },
+            {
+              "choices": [
+                "Forest",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 3
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Island"
+          ],
+          "lacks": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Electric Revelation"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 8
+        }
+      ]
+    },
+    {
+      "name": "Electric Revelation flashback {3}{R} (discard Forest): draw two, then Electric Revelation is exiled",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "graveyard": [
+              "Electric Revelation"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Electric Revelation",
+          "via": "flashback"
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Electric Revelation"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "lacks": [
+            "Electric Revelation"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 8
+        }
+      ]
+    },
+    {
+      "name": "Electric Revelation with no other card in hand can't pay the discard: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Electric Revelation"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Electric Revelation"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Electric Revelation"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "Electric Revelation flashback with only three Mountains can't be paid: rolled back, Forest stays in hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "graveyard": [
+              "Electric Revelation"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Electric Revelation",
+          "via": "flashback"
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Electric Revelation"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

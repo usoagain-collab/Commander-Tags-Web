@@ -1,0 +1,171 @@
+{
+  "card": "487485a6-cf79-48c0-bea9-0ec6b3ee253c",
+  "name": "Magistrate's Scepter",
+  "tests": [
+    {
+      "name": "Magistrate's Scepter {4}, {T}: a charge counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Magistrate's Scepter",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Magistrate's Scepter",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Magistrate's Scepter",
+          "kind": "charge",
+          "is": 1
+        },
+        {
+          "tapped": "Magistrate's Scepter"
+        }
+      ]
+    },
+    {
+      "name": "Magistrate's Scepter with three charge counters: {T}, remove three: you take an extra turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Magistrate's Scepter",
+                "counters": {
+                  "charge": 3
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Magistrate's Scepter",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "counters": "Magistrate's Scepter",
+              "kind": "charge",
+              "is": 0
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "turn": {
+            "seat": 0,
+            "number": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "Magistrate's Scepter with two charge counters: the extra turn ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Magistrate's Scepter",
+                "counters": {
+                  "charge": 2
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Magistrate's Scepter",
+            "ability": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Magistrate's Scepter",
+          "kind": "charge",
+          "is": 2
+        },
+        {
+          "tapped": "Magistrate's Scepter",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Magistrate's Scepter's {4} can't be paid with three Islands: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Magistrate's Scepter",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Magistrate's Scepter",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "counters": "Magistrate's Scepter",
+          "kind": "charge",
+          "is": 0
+        },
+        {
+          "tapped": "Magistrate's Scepter",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

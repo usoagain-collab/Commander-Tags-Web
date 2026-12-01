@@ -1,0 +1,214 @@
+{
+  "card": "840de40b-590e-4bf0-8d16-22b0eff61202",
+  "name": "Kíli the Resourceful",
+  "tests": [
+    {
+      "name": "Kíli: Basilisk Collar (Equipment) entering draws a card; a second Equipment (Blade of the Bloodchief) this turn doesn't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Basilisk Collar",
+              "Blade of the Bloodchief"
+            ],
+            "battlefield": [
+              "Kíli the Resourceful",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Basilisk Collar"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "handSize": 2
+            }
+          ]
+        },
+        {
+          "cast": "Blade of the Bloodchief"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        }
+      ]
+    },
+    {
+      "name": "Kíli: Grizzly Bears (not a Dwarf) doesn't draw; Erebor Flamesmith (a Dwarf) does",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears",
+              "Erebor Flamesmith"
+            ],
+            "battlefield": [
+              "Kíli the Resourceful",
+              "Forest",
+              "Forest",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            },
+            {
+              "handSize": 1
+            }
+          ]
+        },
+        {
+          "cast": "Erebor Flamesmith"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        }
+      ]
+    },
+    {
+      "name": "Kíli with an enduring story (Kíli, Basilisk Collar, Trinket = 3): first equip costs {0}, the second is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kíli the Resourceful",
+              "Basilisk Collar",
+              "Trinket",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Basilisk Collar",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Kíli the Resourceful"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "attached": "Basilisk Collar",
+              "to": "Kíli the Resourceful"
+            }
+          ]
+        },
+        {
+          "activate": "Basilisk Collar",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Basilisk Collar",
+          "to": "Kíli the Resourceful"
+        }
+      ]
+    },
+    {
+      "name": "Kíli without an enduring story (only 2 artifacts/legendaries): equip with no mana is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kíli the Resourceful",
+              "Basilisk Collar"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Basilisk Collar",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Kíli the Resourceful"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Basilisk Collar",
+          "to": null
+        }
+      ]
+    }
+  ]
+}

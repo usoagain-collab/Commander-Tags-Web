@@ -1,0 +1,264 @@
+{
+  "card": "d92725de-ead0-4a6c-83db-55ec3acc7184",
+  "name": "Narset, Enlightened Exile",
+  "tests": [
+    {
+      "name": "Narset gives prowess: Quick Thought pumps both Narset (4/5) and Grizzly Bears (3/3)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Narset, Enlightened Exile",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "decision": "orderTriggers"
+            }
+          ]
+        },
+        {
+          "default": true
+        },
+        {
+          "check": [
+            {
+              "stack": 3
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Narset, Enlightened Exile",
+          "power": 4,
+          "toughness": 5
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Narset: a creature spell (Grizzly Bears) doesn't pump anything",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Narset, Enlightened Exile",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Narset, Enlightened Exile",
+          "power": 3,
+          "toughness": 4
+        },
+        {
+          "chars": "Grizzly Bears@0",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Narset's prowess is only for my creatures: Quick Thought pumps my Grizzly Bears, not seat 1's",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Narset, Enlightened Exile",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "default": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears@0",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "chars": "Grizzly Bears@1",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Narset attacks: exile seat 1's Lightning Bolt (MV 1 < 3) and cast the copy free at seat 1; prowess makes Narset hit for 4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Narset, Enlightened Exile"
+            ],
+            "graveyard": [
+              "Murder",
+              "Grizzly Bears",
+              "Forest"
+            ]
+          },
+          {
+            "graveyard": [
+              "Lightning Bolt"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Narset, Enlightened Exile": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Lightning Bolt@1"
+              ],
+              "notChoices": [
+                "Murder",
+                "Grizzly Bears",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Lightning Bolt@1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo"
+            }
+          ]
+        },
+        {
+          "yes": true
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            33
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 3
+        }
+      ]
+    }
+  ]
+}

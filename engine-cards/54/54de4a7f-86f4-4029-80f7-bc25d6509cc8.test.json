@@ -1,0 +1,233 @@
+{
+  "card": "54de4a7f-86f4-4029-80f7-bc25d6509cc8",
+  "name": "Deep-Sea Kraken",
+  "tests": [
+    {
+      "name": "Deep-Sea Kraken suspend 9 for {2}{U}: exiled with nine time counters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Deep-Sea Kraken"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "special": "suspend",
+          "card": "Deep-Sea Kraken"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Deep-Sea Kraken"
+          ]
+        },
+        {
+          "counters": "Deep-Sea Kraken",
+          "kind": "time",
+          "is": 9
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Deep-Sea Kraken suspend needs {U}: three Mountains are refused",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Deep-Sea Kraken"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "special": "suspend",
+            "card": "Deep-Sea Kraken"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Deep-Sea Kraken"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "suspended Deep-Sea Kraken: my own spell removes nothing, an opponent's spell removes a time counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island"
+            ],
+            "exile": [
+              {
+                "card": "Deep-Sea Kraken",
+                "counters": {
+                  "time": 9
+                }
+              }
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Deep-Sea Kraken",
+              "kind": "time",
+              "is": 9
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Deep-Sea Kraken",
+          "kind": "time",
+          "is": 8
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Deep-Sea Kraken"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Deep-Sea Kraken can't be blocked: seat 1's Tall Spider is refused, 6 damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Deep-Sea Kraken"
+            ]
+          },
+          {
+            "battlefield": [
+              "Tall Spider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Deep-Sea Kraken": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Tall Spider",
+                "Deep-Sea Kraken@0"
+              ]
+            ]
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        }
+      ]
+    }
+  ]
+}

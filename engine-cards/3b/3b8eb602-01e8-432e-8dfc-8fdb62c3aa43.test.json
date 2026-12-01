@@ -1,0 +1,203 @@
+{
+  "card": "3b8eb602-01e8-432e-8dfc-8fdb62c3aa43",
+  "name": "Mocking Doppelganger",
+  "tests": [
+    {
+      "name": "Mocking Doppelganger enters as a copy of seat 1's Hill Giant (3/3 named Hill Giant); seat 1's Hill Giant is goaded and must attack, Grizzly Bears needn't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mocking Doppelganger"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Elvish Scout"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mocking Doppelganger"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Elvish Scout"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "chars": "Mocking Doppelganger",
+              "name": "Hill Giant",
+              "power": 3,
+              "toughness": 3,
+              "controller": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {}
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant@1": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            37,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mocking Doppelganger has flash: cast on seat 1's turn; declining the copy leaves a 0/0 that dies",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mocking Doppelganger"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Mocking Doppelganger",
+          "seat": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Mocking Doppelganger"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "controller": 1
+        }
+      ]
+    },
+    {
+      "name": "Mocking Doppelganger: only creatures an opponent controls are offered (not your Hill Giant or Grizzly Bears)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mocking Doppelganger"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Elvish Scout",
+              "Ruby Golem"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mocking Doppelganger"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Elvish Scout",
+            "Ruby Golem"
+          ],
+          "notChoices": [
+            "Hill Giant",
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

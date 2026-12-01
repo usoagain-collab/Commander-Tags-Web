@@ -1,0 +1,259 @@
+{
+  "card": "09ab1278-811f-4b97-bd34-7493d6e081e9",
+  "name": "Karn, Living Legacy",
+  "tests": [
+    {
+      "name": "Karn, Living Legacy +1: a tapped Powerstone artifact token, loyalty 5; a second loyalty ability this turn is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Karn, Living Legacy"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Karn, Living Legacy",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "activate": "Karn, Living Legacy",
+            "ability": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Powerstone"
+          ]
+        },
+        {
+          "tapped": "Powerstone"
+        },
+        {
+          "chars": "Powerstone",
+          "types": [
+            "Artifact"
+          ]
+        },
+        {
+          "counters": "Karn, Living Legacy",
+          "kind": "loyalty",
+          "is": 5
+        }
+      ]
+    },
+    {
+      "name": "Karn's Powerstone taps for {C} next turn, but can't pay the {1} of Blue Drake (nonartifact; Island pays only {U}); Trinket can be cast",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket",
+              "Blue Drake"
+            ],
+            "battlefield": [
+              "Karn, Living Legacy",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Karn, Living Legacy",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Blue Drake"
+        },
+        {
+          "check": [
+            {
+              "event": "castRolledBack"
+            },
+            {
+              "zone": "hand",
+              "seat": 0,
+              "has": [
+                "Blue Drake"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Trinket"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket",
+            "Powerstone",
+            "Island"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Blue Drake"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Karn, Living Legacy −1 paying {2}: look at the top two, Grizzly Bears to hand, Hill Giant to the bottom; loyalty 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Karn, Living Legacy",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Hill Giant",
+              "Grizzly Bears",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Karn, Living Legacy",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "number": 2
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "top": [
+            "Forest"
+          ]
+        },
+        {
+          "bottom": "Hill Giant"
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "counters": "Karn, Living Legacy",
+          "kind": "loyalty",
+          "is": 3
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Karn, Living Legacy −7 at 7 loyalty: I get an emblem and Karn goes to the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Karn, Living Legacy",
+                "counters": {
+                  "loyalty": 7
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Karn, Living Legacy",
+          "ability": 2
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Karn, Living Legacy"
+          ]
+        },
+        {
+          "zone": "command",
+          "count": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

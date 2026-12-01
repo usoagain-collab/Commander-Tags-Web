@@ -16,7 +16,7 @@ None.
 - **Inkling** in 2 cards: Fain, the Broker, Inkshield
   - `{"abilities":[{"keyword":"flying"}],"colors":["white","black"],"name":"Inkling","pt":[2,1],"subtypes":["Inkling"],"types":["creature"]}`
 
-## Same ability written in 3+ scripts (55)
+## Same ability written in 3+ scripts (58)
 
 - **{"add":"{C}","cost":"{T}","kind":"mana"}** in 5 cards: Field of the Dead, Muraganda Raceway, Secret Tunnel, Starting Town, Talon Gates of Madara
   - `{"add":"{C}","cost":"{T}","kind":"mana"}`
@@ -44,6 +44,8 @@ None.
   - `{"cost":["{1}",{"sacrifice":{"object":"self"}}],"effect":[{"destroy":"$t"}],"kind":"activated","targets":[{"select":{"type":["artifact","enchantment"]}}]}`
 - **{"do":{"setBasePT":[{"count":{"controller":"you","type":"artifact"}},null]},"kin** in 3 cards: Bronze Guardian, Brotherhood Vertibird, Mendicant Core, Guidelight
   - `{"do":{"setBasePT":[{"count":{"controller":"you","type":"artifact"}},null]},"kind":"cda"}`
+- **{"do":{"setBasePT":[{"handSize":"you"},{"handSize":"you"}]},"kind":"cda"}** in 3 cards: Body of Knowledge, Psychosis Crawler, Tishana, Voice of Thunder
+  - `{"do":{"setBasePT":[{"handSize":"you"},{"handSize":"you"}]},"kind":"cda"}`
 - **{"effect":[{"addMana":"{R}{R}{R}"}],"kind":"spell"}** in 3 cards: Desperate Ritual, Infernal Plunge, Pyretic Ritual
   - `{"effect":[{"addMana":"{R}{R}{R}"}],"kind":"spell"}`
 - **{"effect":[{"addMana":{"mana":{"produced":true}}}],"kind":"triggered","when":{"e** in 3 cards: Mirari's Wake, Vorinclex, Voice of Hunger, Zendikar Resurgent
@@ -90,6 +92,8 @@ None.
   - `{"effect":[{"returnToBattlefield":{"object":{"follow":"$o","to":"graveyard"},"tapped":true,"transformed":true,"underControlOf":{"ownerOf":"$o"}}}],"kind":"triggered","when":{"as":{"object":"o"},"event":"dies","object":"self"}}`
 - **{"effect":[{"sacrifice":{"select":{"linked":"animated","zone":"battlefield"}}}],** in 3 cards: Animate Dead, Dance of the Dead, Necromancy
   - `{"effect":[{"sacrifice":{"select":{"linked":"animated","zone":"battlefield"}}}],"kind":"triggered","when":{"event":"zoneChange","from":"battlefield","object":"self"}}`
+- **{"effect":[{"search":{"as":"found","select":{"kind":"card"}}},{"shuffle":"you"},** in 3 cards: Cruel Tutor, Imperial Seal, Vampiric Tutor
+  - `{"effect":[{"search":{"as":"found","select":{"kind":"card"}}},{"shuffle":"you"},{"putOnTop":"$found"},{"loseLife":2}],"kind":"spell"}`
 - **{"effect":[{"search":{"as":"found","select":{"supertype":"basic","type":"land"}}** in 3 cards: Rampant Growth, Shared Roots, Studious First-Year // Rampant Growth
   - `{"effect":[{"search":{"as":"found","select":{"supertype":"basic","type":"land"}}},{"move":{"objects":"$found","tapped":true,"to":"battlefield"}},{"shuffle":"you"}],"kind":"spell"}`
 - **{"effect":[{"unless":{"pay":"{1}","player":{"controllerOf":"$t"},"then":[{"count** in 3 cards: Daze, Jwari Disruption // Jwari Ruins, Mana Tithe
@@ -100,6 +104,8 @@ None.
   - `{"effects":[{"continuous":{"affects":{"controller":"you","other":true,"subtype":"Merfolk","type":"creature"},"do":{"modifyPT":[1,1]},"layer":"7c"}}],"kind":"static"}`
 - **{"effects":[{"continuous":{"affects":{"controller":"you","other":true,"subtype":** in 3 cards: Canopy Tactician, Dwynen, Gilt-Leaf Daen, Imperious Perfect
   - `{"effects":[{"continuous":{"affects":{"controller":"you","other":true,"subtype":"Elf","type":"creature"},"do":{"modifyPT":[1,1]},"layer":"7c"}}],"kind":"static"}`
+- **{"effects":[{"continuous":{"affects":{"controller":"you","type":"creature","with** in 3 cards: Badgermole, Duskshell Crawler, Zegana, Utopian Speaker
+  - `{"effects":[{"continuous":{"affects":{"controller":"you","type":"creature","with":{"counter":"+1/+1"}},"do":{"gainAbility":[{"keyword":"trample"}]},"layer":"6"}}],"kind":"static"}`
 - **{"effects":[{"continuous":{"affects":{"controller":"you","type":"creature"},"do"** in 3 cards: Cryptolith Rite, Elven Chorus, Enduring Vitality
   - `{"effects":[{"continuous":{"affects":{"controller":"you","type":"creature"},"do":{"gainAbility":{"add":{"anyColor":1},"cost":"tap","kind":"mana"}},"layer":"6"}}],"kind":"static"}`
 - **{"effects":[{"continuous":{"affects":{"controller":"you","type":"creature"},"do"** in 3 cards: Marshal's Anthem, Mirari's Wake, The Arkenstone // Seek the Heart

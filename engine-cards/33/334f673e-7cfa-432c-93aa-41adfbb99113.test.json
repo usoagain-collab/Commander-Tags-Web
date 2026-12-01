@@ -1,0 +1,195 @@
+{
+  "card": "334f673e-7cfa-432c-93aa-41adfbb99113",
+  "name": "Lavabelly Sliver",
+  "tests": [
+    {
+      "name": "Lavabelly Sliver entering (itself a Sliver) deals 1 to target player and you gain 1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lavabelly Sliver"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lavabelly Sliver"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            41,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lavabelly Sliver gives Galerider Sliver the trigger; it targets a player, not the opponent's Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Galerider Sliver"
+            ],
+            "battlefield": [
+              "Lavabelly Sliver",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Galerider Sliver"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "player:1"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            41,
+            39
+          ]
+        },
+        {
+          "damage": "Grizzly Bears",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Lavabelly Sliver: a non-Sliver (Grizzly Bears) entering doesn't trigger",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Lavabelly Sliver",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lavabelly Sliver only grants to Slivers you control: the opponent's Lavabelly doesn't make your Galerider Sliver trigger",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Galerider Sliver"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Lavabelly Sliver"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Galerider Sliver"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,239 @@
+{
+  "card": "bd7867f4-4f58-49c2-9c24-a124dfdb506d",
+  "name": "Street Wraith",
+  "tests": [
+    {
+      "name": "Street Wraith cycling: pay 2 life (no mana), discard it, draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Street Wraith"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Street Wraith",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "life": [
+                38,
+                40
+              ]
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Street Wraith"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Island"
+          ]
+        },
+        {
+          "librarySize": 9
+        }
+      ]
+    },
+    {
+      "name": "Street Wraith cycling at 1 life can't pay 2 life (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Street Wraith"
+            ],
+            "life": 1
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Street Wraith",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Street Wraith"
+          ]
+        },
+        {
+          "life": [
+            1,
+            40
+          ]
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "Street Wraith swampwalk: seat 1 controls a Swamp, so its Grizzly Bears can't block; 3 damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Street Wraith"
+            ]
+          },
+          {
+            "battlefield": [
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Street Wraith": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Grizzly Bears",
+                "Street Wraith@0"
+              ]
+            ]
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Street Wraith without a Swamp on seat 1's side can be blocked by Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Street Wraith"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Street Wraith": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Grizzly Bears",
+              "Street Wraith@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "damage": "Street Wraith",
+          "is": 2
+        }
+      ]
+    }
+  ]
+}

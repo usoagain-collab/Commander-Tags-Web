@@ -1,0 +1,163 @@
+{
+  "card": "66bef5a7-79b7-4a9c-98dc-8670f867f04c",
+  "name": "Nethroi, Apex of Death",
+  "tests": [
+    {
+      "name": "Nethroi cast normally: a 5/5 with deathtouch and lifelink, and no mutate trigger",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Nethroi, Apex of Death"
+            ],
+            "battlefield": [
+              "Plains",
+              "Swamp",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Nethroi, Apex of Death"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "chars": "Nethroi, Apex of Death",
+          "power": 5,
+          "toughness": 5
+        },
+        {
+          "keywords": "Nethroi, Apex of Death",
+          "has": [
+            "deathtouch",
+            "lifelink"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Nethroi attacks unblocked: 5 damage and you gain 5 (lifelink)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nethroi, Apex of Death"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Nethroi, Apex of Death": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            45,
+            35
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Nethroi mutated onto Grizzly Bears returns Hill Giant and Savannah Lions (total power 5) from the graveyard",
+      "pending": "mutate (702.140) isn't in the engine yet",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Nethroi, Apex of Death"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Plains",
+              "Swamp",
+              "Swamp",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Nethroi, Apex of Death",
+          "via": "mutate"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Hill Giant",
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Savannah Lions"
+          ]
+        }
+      ]
+    }
+  ]
+}
