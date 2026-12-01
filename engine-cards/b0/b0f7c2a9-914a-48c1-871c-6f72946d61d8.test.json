@@ -1,0 +1,211 @@
+{
+  "card": "b0f7c2a9-914a-48c1-871c-6f72946d61d8",
+  "name": "Reaper's Scythe",
+  "tests": [
+    {
+      "name": "Reaper's Scythe job select: a 1/1 colorless Hero token, Scythe attached; it's also an Assassin",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reaper's Scythe"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Reaper's Scythe"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Reaper's Scythe",
+          "to": "Hero"
+        },
+        {
+          "chars": "Hero",
+          "power": 1,
+          "toughness": 1,
+          "colors": [],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Hero",
+            "Assassin"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Reaper's Scythe: seat 1 lost life this turn, so one soul counter at your end step; equipped Grizzly Bears becomes 3/3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Reaper's Scythe",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 2,
+              "toughness": 2,
+              "subtypes": [
+                "Bear",
+                "Assassin"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "counters": "Reaper's Scythe",
+          "kind": "soul",
+          "is": 1
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Reaper's Scythe: nobody lost life, no soul counters",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Reaper's Scythe",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Reaper's Scythe",
+          "kind": "soul",
+          "is": 0
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Reaper's Scythe Death Sickle equip {2} with one Swamp: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Reaper's Scythe",
+              "Grizzly Bears",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Reaper's Scythe",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Reaper's Scythe",
+          "to": null
+        }
+      ]
+    }
+  ]
+}

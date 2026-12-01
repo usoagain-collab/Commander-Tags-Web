@@ -1,0 +1,232 @@
+{
+  "card": "0c9e3e6a-0bab-4619-b135-d2dbe824b1f0",
+  "name": "Field-Tested Frying Pan",
+  "tests": [
+    {
+      "name": "Field-Tested Frying Pan enters: a Food, then a 1/1 white Halfling with the Pan attached",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Field-Tested Frying Pan"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Field-Tested Frying Pan"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Food",
+            "Halfling",
+            "Field-Tested Frying Pan"
+          ],
+          "count": 6
+        },
+        {
+          "attached": "Field-Tested Frying Pan",
+          "to": "Halfling"
+        },
+        {
+          "chars": "Halfling",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "W"
+          ],
+          "subtypes": [
+            "Halfling"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Field-Tested Frying Pan: sacrificing the Food (gain 3) makes the equipped Halfling 4/4 until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Field-Tested Frying Pan"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Field-Tested Frying Pan"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Food",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": 43,
+              "seat": 0
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Halfling",
+              "power": 4,
+              "toughness": 4
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Halfling",
+          "power": 1,
+          "toughness": 1
+        }
+      ]
+    },
+    {
+      "name": "Field-Tested Frying Pan: the opponent gaining life (Swords to Plowshares on their Hill Giant) doesn't pump your equipped Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Swords to Plowshares"
+            ],
+            "battlefield": [
+              {
+                "card": "Field-Tested Frying Pan",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Grizzly Bears",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Swords to Plowshares"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            43
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Field-Tested Frying Pan equip {2} with one Plains: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Field-Tested Frying Pan",
+              "Grizzly Bears",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Field-Tested Frying Pan",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Field-Tested Frying Pan",
+          "to": null
+        }
+      ]
+    }
+  ]
+}

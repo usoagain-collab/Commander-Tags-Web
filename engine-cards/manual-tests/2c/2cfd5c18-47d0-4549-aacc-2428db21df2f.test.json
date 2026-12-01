@@ -1,0 +1,253 @@
+{
+  "card": "2cfd5c18-47d0-4549-aacc-2428db21df2f",
+  "name": "Soul Partition",
+  "tests": [
+    {
+      "name": "Soul Partition exiles seat 1's Hill Giant; seat 1 casts it from exile for {3}{R} plus {2}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Soul Partition"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Soul Partition"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Soul Partition: seat 1 can't cast its exiled Hill Giant with 5 Mountains (the {2} more): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Soul Partition"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Soul Partition"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Hill Giant"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "name": "Soul Partition on your own Grizzly Bears: you recast it from exile for its normal {1}{G}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Soul Partition"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Plains"
+        },
+        {
+          "mana": "Plains"
+        },
+        {
+          "cast": "Soul Partition"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Soul Partition targets nonland permanents only",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Soul Partition"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest",
+              "Trinket",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Soul Partition"
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Trinket",
+            "Grizzly Bears"
+          ],
+          "notChoices": [
+            "Forest",
+            "Plains"
+          ]
+        }
+      ]
+    }
+  ]
+}

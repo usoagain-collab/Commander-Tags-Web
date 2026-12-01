@@ -1,0 +1,254 @@
+{
+  "card": "645a4dee-a4e0-4850-a781-522aa718827f",
+  "name": "Glistening Oil",
+  "tests": [
+    {
+      "name": "Glistening Oil on Hill Giant: infect, so its combat damage to seat 1 is poison counters, not life loss",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Glistening Oil"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Glistening Oil"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Hill Giant",
+              "has": [
+                "infect"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "event": "counters"
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "-1/-1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Glistening Oil at your upkeep puts a -1/-1 counter on enchanted Grizzly Bears (1/1)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Glistening Oil",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "counters": "Grizzly Bears",
+              "kind": "-1/-1",
+              "is": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "-1/-1",
+          "is": 1
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 1,
+          "toughness": 1
+        }
+      ]
+    },
+    {
+      "name": "Glistening Oil: the second counter kills Grizzly Bears, the Aura goes to the graveyard and returns to your hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Glistening Oil",
+                "attachedTo": "Grizzly Bears"
+              },
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "-1/-1": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "lacks": [
+            "Glistening Oil"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Glistening Oil"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Glistening Oil on seat 1's Hill Giant: the counter comes at your upkeep, not theirs",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Glistening Oil",
+                "attachedTo": "Hill Giant"
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "counters": "Hill Giant",
+              "kind": "-1/-1",
+              "is": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Hill Giant",
+          "kind": "-1/-1",
+          "is": 1
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "keywords": "Hill Giant",
+          "has": [
+            "infect"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,244 @@
+{
+  "card": "3e2034ee-adc5-4a24-9605-c9722bf813c1",
+  "name": "SOLDIER Military Program",
+  "tests": [
+    {
+      "name": "SOLDIER Military Program without a commander: both modes refused, one mode makes a 1/1 white Soldier",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "SOLDIER Military Program"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "decision": "chooseModes"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "beginCombat"
+              }
+            }
+          ]
+        },
+        {
+          "refused": {
+            "modes": [
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Soldier"
+          ],
+          "count": 2
+        },
+        {
+          "chars": "Soldier",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "W"
+          ],
+          "subtypes": [
+            "Soldier"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SOLDIER Military Program second mode: +1/+1 counters on two Human Squires (Soldiers), not Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "SOLDIER Military Program",
+              "Human Squire",
+              "Human Squire",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "decision": "chooseModes"
+          }
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Human Squire"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Human Squire",
+            "Human Squire"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Human Squire",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "chars": "Human Squire",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "SOLDIER Military Program with your commander (Ancient Dragon) out: both modes, the new Soldier and Human Squire get counters",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "SOLDIER Military Program",
+              {
+                "card": "Ancient Dragon",
+                "commander": true
+              },
+              "Human Squire"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "decision": "chooseModes"
+          }
+        },
+        {
+          "modes": [
+            0,
+            1
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Human Squire",
+                "Soldier"
+              ],
+              "notChoices": [
+                "Ancient Dragon"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Human Squire",
+            "Soldier"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Soldier",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Soldier",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "counters": "Human Squire",
+          "kind": "+1/+1",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "SOLDIER Military Program doesn't trigger at the opponent's beginning of combat",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "SOLDIER Military Program"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

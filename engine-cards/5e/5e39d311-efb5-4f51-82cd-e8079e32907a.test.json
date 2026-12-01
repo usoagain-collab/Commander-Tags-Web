@@ -1,0 +1,254 @@
+{
+  "card": "5e39d311-efb5-4f51-82cd-e8079e32907a",
+  "name": "Sanctum of Shattered Heights",
+  "tests": [
+    {
+      "name": "Sanctum of Shattered Heights: {1}, discard Forest: 1 damage (one Shrine) to seat 1's Hill Giant; players aren't targets",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              "Sanctum of Shattered Heights",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sanctum of Shattered Heights",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "player:1",
+                "player:0"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Hill Giant",
+          "is": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "tapped": "Mountain"
+        }
+      ]
+    },
+    {
+      "name": "Sanctum of Shattered Heights with Sanctum of Tranquil Light (two Shrines): 2 damage kills seat 1's Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              "Sanctum of Shattered Heights",
+              "Sanctum of Tranquil Light",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sanctum of Shattered Heights",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sanctum of Shattered Heights: a Shrine card (Sanctum of Tranquil Light) can be discarded, Grizzly Bears can't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sanctum of Tranquil Light",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Sanctum of Shattered Heights",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sanctum of Shattered Heights",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Sanctum of Tranquil Light"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Sanctum of Tranquil Light"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Hill Giant",
+          "is": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Sanctum of Tranquil Light"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sanctum of Shattered Heights with no land or Shrine card in hand: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Sanctum of Shattered Heights",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sanctum of Shattered Heights",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 0
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,226 @@
+{
+  "card": "10c0f814-e302-49ff-aded-1b8d8424fd60",
+  "name": "Foulmire Knight // Profane Insight",
+  "tests": [
+    {
+      "name": "Profane Insight (Foulmire Knight's adventure): draw a card and lose 1 life, then the card is exiled on an adventure",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Foulmire Knight // Profane Insight"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Profane Insight",
+          "face": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "life": [
+            39,
+            40
+          ]
+        },
+        {
+          "librarySize": 9
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Foulmire Knight"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Foulmire Knight cast from its adventure in exile: a 1/1 with deathtouch",
+      "setup": {
+        "seats": [
+          {
+            "exile": [
+              {
+                "card": "Foulmire Knight // Profane Insight",
+                "onAdventure": true
+              }
+            ],
+            "battlefield": [
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Foulmire Knight",
+          "face": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Foulmire Knight"
+          ]
+        },
+        {
+          "chars": "Foulmire Knight",
+          "power": 1,
+          "toughness": 1
+        },
+        {
+          "keywords": "Foulmire Knight",
+          "has": [
+            "deathtouch"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Foulmire Knight's deathtouch: blocking Hill Giant kills it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Foulmire Knight // Profane Insight"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Foulmire Knight",
+              "Hill Giant@1"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Foulmire Knight"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Profane Insight costs {2}{B}: with two Swamps it is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Foulmire Knight // Profane Insight"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Profane Insight",
+          "face": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Foulmire Knight"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

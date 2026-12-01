@@ -1,0 +1,230 @@
+{
+  "card": "b7ac6e89-941f-4ad9-a437-38ec38ec5263",
+  "name": "Narset of the Ancient Way",
+  "tests": [
+    {
+      "name": "Narset of the Ancient Way +1: gain 2 life and add {R}; loyalty 5",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Narset of the Ancient Way"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Narset of the Ancient Way",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            40
+          ]
+        },
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "counters": "Narset of the Ancient Way",
+          "kind": "loyalty",
+          "is": 5
+        }
+      ]
+    },
+    {
+      "name": "Narset of the Ancient Way +1 mana can't pay for Blue Drake (a creature) but casts Quick Thought",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Blue Drake",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Narset of the Ancient Way"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Narset of the Ancient Way",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "color": "U"
+        },
+        {
+          "cast": "Blue Drake"
+        },
+        {
+          "check": [
+            {
+              "event": "castRolledBack"
+            },
+            {
+              "zone": "hand",
+              "seat": 0,
+              "has": [
+                "Blue Drake"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Blue Drake"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Narset of the Ancient Way -2: draw Hill Giant, discard it, Narset deals 4 to seat 1's Big Colossus; loyalty 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Narset of the Ancient Way"
+            ],
+            "library": [
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Narset of the Ancient Way",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "targets": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Big Colossus",
+          "is": 4
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "counters": "Narset of the Ancient Way",
+          "kind": "loyalty",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "Narset of the Ancient Way -2 discarding a land (Forest): no damage trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Narset of the Ancient Way"
+            ],
+            "library": [
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Narset of the Ancient Way",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "damage": "Big Colossus",
+          "is": 0
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "card": "90c97fc4-597c-45cf-96c6-3ba9558ede0d",
+  "name": "To Arms!",
+  "tests": [
+    {
+      "name": "To Arms! untaps your Grizzly Bears and Savannah Lions (not your Forest or seat 1's Hill Giant) and draws a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "To Arms!"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island",
+              {
+                "card": "Forest",
+                "tapped": true
+              },
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              },
+              {
+                "card": "Savannah Lions",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "To Arms!"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "tapped": "Savannah Lions",
+          "is": false
+        },
+        {
+          "tapped": "Forest",
+          "is": true
+        },
+        {
+          "tapped": "Hill Giant",
+          "is": true
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "To Arms!"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "To Arms! after attacking: Grizzly Bears untaps; with no creatures it would still draw",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "To Arms!"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "tapped": "Grizzly Bears"
+            }
+          ]
+        },
+        {
+          "cast": "To Arms!"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    }
+  ]
+}

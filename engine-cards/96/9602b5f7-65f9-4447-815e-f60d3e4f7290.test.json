@@ -1,0 +1,242 @@
+{
+  "card": "9602b5f7-65f9-4447-815e-f60d3e4f7290",
+  "name": "Laser Screwdriver",
+  "tests": [
+    {
+      "name": "Laser Screwdriver taps for one mana of any color (red)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Laser Screwdriver"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Laser Screwdriver",
+          "ability": 0,
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "tapped": "Laser Screwdriver"
+        }
+      ]
+    },
+    {
+      "name": "Laser Screwdriver {1}, {T}: tap seat 1's Trinket (an artifact); Grizzly Bears isn't a target",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Laser Screwdriver",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Laser Screwdriver",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Trinket"
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "tapped": "Laser Screwdriver"
+        }
+      ]
+    },
+    {
+      "name": "Laser Screwdriver {2}, {T}: surveil 1 puts Grizzly Bears into the graveyard; tapped, it can't be used again",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Laser Screwdriver",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Mountain",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Laser Screwdriver",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "arrange",
+              "purpose": "surveil"
+            }
+          ]
+        },
+        {
+          "arrange": {
+            "bottom": [
+              "Grizzly Bears"
+            ]
+          }
+        },
+        {
+          "refused": {
+            "activate": "Laser Screwdriver",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "top": [
+            "Mountain"
+          ]
+        },
+        {
+          "librarySize": 9
+        }
+      ]
+    },
+    {
+      "name": "Laser Screwdriver {3}, {T}: goaded Hill Giant of seat 1 must attack, and must attack seat 2 rather than you",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Laser Screwdriver",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Laser Screwdriver",
+          "ability": 2
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {}
+          }
+        },
+        {
+          "refused": {
+            "attack": {
+              "Hill Giant": "player:0"
+            }
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:2"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40,
+            37
+          ]
+        }
+      ]
+    }
+  ]
+}

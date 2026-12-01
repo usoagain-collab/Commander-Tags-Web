@@ -1,0 +1,201 @@
+{
+  "card": "98f9b97b-4c15-4d24-895a-a9bebb68e79b",
+  "name": "Iroh, Dragon of the West",
+  "tests": [
+    {
+      "name": "Iroh has haste and mentor: attacking beside Grizzly Bears puts a +1/+1 counter on the Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Iroh, Dragon of the West",
+                "sick": true
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Iroh, Dragon of the West": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Iroh, Dragon of the West"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Grizzly Bears",
+              "kind": "+1/+1",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            33
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Iroh at beginning of combat: Grizzly Bears (with a counter) gains firebending 2 and adds {R}{R} when it attacks; Iroh (no counter) doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Iroh, Dragon of the West",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "firebending"
+              ]
+            },
+            {
+              "keywords": "Iroh, Dragon of the West",
+              "lacks": [
+                "firebending"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "Iroh's mentor can't target an attacker with greater power (Big Colossus) or a creature that isn't attacking",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Iroh, Dragon of the West",
+              "Big Colossus",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Iroh, Dragon of the West": "player:1",
+            "Big Colossus": "player:1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Big Colossus",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

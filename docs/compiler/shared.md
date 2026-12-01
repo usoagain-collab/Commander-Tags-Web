@@ -22,20 +22,24 @@ None.
 - **Thopter** in 2 cards: Efficient Construction, Whirler Virtuoso
   - `{"abilities":[{"keyword":"flying"}],"colors":[],"name":"Thopter","pt":[1,1],"subtypes":["Thopter"],"types":["artifact","creature"]}`
 
-## Same ability written in 3+ scripts (92)
+## Same ability written in 3+ scripts (94)
 
 - **{"add":"{C}","cost":"{T}","kind":"mana"}** in 6 cards: Field of the Dead, Hanweir Battlements, Muraganda Raceway, Secret Tunnel, Starting Town, Talon Gates of Madara
   - `{"add":"{C}","cost":"{T}","kind":"mana"}`
+- **{"cost":["{2}",{"sacrifice":{"object":"self"}}],"effect":[{"draw":1}],"kind":"ac** in 5 cards: Esoteric Duplicator, Five Hundred Year Diary, Scene of the Crime, Tangletrove Kelp, Yavimaya Elder
+  - `{"cost":["{2}",{"sacrifice":{"object":"self"}}],"effect":[{"draw":1}],"kind":"activated"}`
 - **{"effect":[{"draw":1}],"if":{"compare":[{"x":true},">=",5]},"kind":"triggered","** in 5 cards: Aberrant, Jacked Rabbit, Sporocyst, Tervigon, Tyrant Guard
   - `{"effect":[{"draw":1}],"if":{"compare":[{"x":true},">=",5]},"kind":"triggered","when":{"event":"enters","object":"self"}}`
 - **{"effect":[{"loseLife":{"amount":1,"players":"opponents"}}],"kind":"triggered","** in 5 cards: Cliffhaven Vampire, Dina, Soul Steeper, Marauding Blight-Priest, South Wind Avatar, Starscape Cleric
   - `{"effect":[{"loseLife":{"amount":1,"players":"opponents"}}],"kind":"triggered","when":{"change":"gain","event":"lifeChange","player":"you"}}`
+- **{"effect":[{"move":{"object":"self","to":"hand"}}],"kind":"triggered","when":{"e** in 5 cards: Eye of Nidhogg, Glistening Oil, Rancor, Spine of Ish Sah, Spirit Loop
+  - `{"effect":[{"move":{"object":"self","to":"hand"}}],"kind":"triggered","when":{"event":"zoneChange","from":"battlefield","object":"self","to":"graveyard"}}`
 - **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 5 cards: Citadel Siege, Frontier Siege, Monastery Siege, Outpost Siege, Palace Siege
   - `{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":[{"choose":{"as":"mode","option":["Khans","Dragons"],"prompt":"Choose Khans or Dragons"}}]}`
 - **{"add":{"anyColor":1},"cost":"tap","kind":"mana","spend":{"spells":{"type":"crea** in 4 cards: Abundant Countryside, Ancient Ziggurat, Beastcaller Savant, Herd Heirloom
   - `{"add":{"anyColor":1},"cost":"tap","kind":"mana","spend":{"spells":{"type":"creature"}}}`
-- **{"cost":["{2}",{"sacrifice":{"object":"self"}}],"effect":[{"draw":1}],"kind":"ac** in 4 cards: Five Hundred Year Diary, Scene of the Crime, Tangletrove Kelp, Yavimaya Elder
-  - `{"cost":["{2}",{"sacrifice":{"object":"self"}}],"effect":[{"draw":1}],"kind":"activated"}`
+- **{"add":{"anyColor":3},"cost":"tap","kind":"mana"}** in 4 cards: Coveted Jewel, Dowsing Dagger // Lost Vale, Lotus Field, Lotus Vale
+  - `{"add":{"anyColor":3},"cost":"tap","kind":"mana"}`
 - **{"cost":["{4}","tap"],"effect":[{"scry":1}],"kind":"activated"}** in 4 cards: Prismari Campus, Quandrix Campus, Silverquill Campus, Witherbloom Campus
   - `{"cost":["{4}","tap"],"effect":[{"scry":1}],"kind":"activated"}`
 - **{"effect":[{"addReplacement":{"replaces":{"combat":true,"event":"damage"},"with"** in 4 cards: Constant Mists, Darkness, Fog, Moment's Peace
@@ -50,10 +54,10 @@ None.
   - `{"effect":[{"extraTurn":"you"}],"kind":"spell"}`
 - **{"effect":[{"gainLife":"$n"}],"kind":"triggered","when":{"as":{"amount":"n"},"ev** in 4 cards: Armadillo Cloak, Spirit Link, Spirit Loop, Vampiric Link
   - `{"effect":[{"gainLife":"$n"}],"kind":"triggered","when":{"as":{"amount":"n"},"event":"damage","source":{"is":{"attachedTo":"self"}}}}`
+- **{"effect":[{"look":{"as":"seen","top":2}},{"exile":{"as":"ex","objects":"$seen"}** in 4 cards: Embrace the Unknown, Light Up the Stage, Reckless Impulse, Wrenn's Resolve
+  - `{"effect":[{"look":{"as":"seen","top":2}},{"exile":{"as":"ex","objects":"$seen"}},{"grantPermission":{"duration":"untilEndOfYourNextTurn","objects":"$ex"}}],"kind":"spell"}`
 - **{"effect":[{"loseLife":{"amount":"$n","player":"$t"}}],"kind":"triggered","targe** in 4 cards: Defiant Bloodlord, Enduring Tenacity, Sanguine Bond, Vito, Thorn of the Dusk Rose
   - `{"effect":[{"loseLife":{"amount":"$n","player":"$t"}}],"kind":"triggered","targets":[{"select":{"kind":"player","player":"opponent"}}],"when":{"as":{"amount":"n"},"change":"gain","event":"lifeChange","player":"you"}}`
-- **{"effect":[{"move":{"object":"self","to":"hand"}}],"kind":"triggered","when":{"e** in 4 cards: Eye of Nidhogg, Rancor, Spine of Ish Sah, Spirit Loop
-  - `{"effect":[{"move":{"object":"self","to":"hand"}}],"kind":"triggered","when":{"event":"zoneChange","from":"battlefield","object":"self","to":"graveyard"}}`
 - **{"effects":[{"continuous":{"affects":"self","do":{"addTypes":["artifact","creatu** in 4 cards: Entropic Battlecruiser, Exploration Broodship, Hearthhull, the Worldseed, Inspirit, Flagship Vessel
   - `{"effects":[{"continuous":{"affects":"self","do":{"addTypes":["artifact","creature"]}}}],"kind":"static","station":8}`
 - **{"effects":[{"continuous":{"affects":{"controller":"you","type":"creature","with** in 4 cards: Badgermole, Duskshell Crawler, Gnarlid Colony, Zegana, Utopian Speaker
@@ -74,8 +78,6 @@ None.
   - `{"add":{"amount":{"count":{"controller":"you","type":"creature"}},"oneOf":["G"]},"cost":"tap","kind":"mana"}`
 - **{"add":{"anyColor":{"power":"self"}},"cost":"tap","kind":"mana"}** in 3 cards: Heronblade Elite, Kami of Whispered Hopes, Mona Lisa, Science Geek
   - `{"add":{"anyColor":{"power":"self"}},"cost":"tap","kind":"mana"}`
-- **{"add":{"anyColor":3},"cost":"tap","kind":"mana"}** in 3 cards: Coveted Jewel, Dowsing Dagger // Lost Vale, Lotus Field
-  - `{"add":{"anyColor":3},"cost":"tap","kind":"mana"}`
 - **{"cost":"{R}","effect":[{"continuous":{"affects":"self","do":{"modifyPT":[1,0]},** in 3 cards: Akroma, Angel of Fury, Inferno Titan, Scourge of Valkas
   - `{"cost":"{R}","effect":[{"continuous":{"affects":"self","do":{"modifyPT":[1,0]},"duration":"endOfTurn","layer":"7c"}}],"kind":"activated"}`
 - **{"cost":"tap","effect":[{"addCounters":{"amount":1,"kind":"+1/+1","on":"self"}}]** in 3 cards: Crystalline Crawler, Mikaeus, the Lunarch, Tender Wildguide
@@ -90,6 +92,8 @@ None.
   - `{"effect":[{"addCounters":{"amount":1,"kind":"+1/+1","on":"$t"}}],"kind":"triggered","targets":[{"count":{"max":2,"min":0},"select":{"type":"creature"}}],"when":{"event":"enters","object":"self"}}`
 - **{"effect":[{"addCounters":{"amount":1,"kind":"+1/+1","on":"self"}}],"kind":"trig** in 3 cards: Chasm Skulker, Clinquant Skymage, Toothy, Imaginary Friend
   - `{"effect":[{"addCounters":{"amount":1,"kind":"+1/+1","on":"self"}}],"kind":"triggered","when":{"event":"draw","player":"you"}}`
+- **{"effect":[{"addCounters":{"amount":1,"kind":"+1/+1","on":"self"}}],"kind":"trig** in 3 cards: Boss's Chauffeur, Champion of Lambholt, Skyknight Squire
+  - `{"effect":[{"addCounters":{"amount":1,"kind":"+1/+1","on":"self"}}],"kind":"triggered","when":{"event":"enters","object":{"controller":"you","other":true,"type":"creature"}}}`
 - **{"effect":[{"addCounters":{"amount":1,"kind":"+1/+1","on":"self"}}],"kind":"trig** in 3 cards: Champion of the Parish, Kyler, Sigardian Emissary, Thalia's Lieutenant
   - `{"effect":[{"addCounters":{"amount":1,"kind":"+1/+1","on":"self"}}],"kind":"triggered","when":{"event":"enters","object":{"controller":"you","other":true,"subtype":"Human"}}}`
 - **{"effect":[{"addMana":"{R}{R}{R}"}],"kind":"spell"}** in 3 cards: Desperate Ritual, Infernal Plunge, Pyretic Ritual
@@ -138,8 +142,6 @@ None.
   - `{"effect":[{"gainLife":1}],"kind":"triggered","when":{"event":"enters","object":{"controller":"you","type":"creature"}}}`
 - **{"effect":[{"gainLife":1}],"kind":"triggered","when":{"event":"enters","object":** in 3 cards: Courser of Kruphix, Eumidian Terrabotanist, Kazandu Nectarpot
   - `{"effect":[{"gainLife":1}],"kind":"triggered","when":{"event":"enters","object":{"controller":"you","type":"land"}}}`
-- **{"effect":[{"look":{"as":"seen","top":2}},{"exile":{"as":"ex","objects":"$seen"}** in 3 cards: Light Up the Stage, Reckless Impulse, Wrenn's Resolve
-  - `{"effect":[{"look":{"as":"seen","top":2}},{"exile":{"as":"ex","objects":"$seen"}},{"grantPermission":{"duration":"untilEndOfYourNextTurn","objects":"$ex"}}],"kind":"spell"}`
 - **{"effect":[{"loseLife":{"amount":1,"players":"opponents"}},{"gainLife":{"amount"** in 3 cards: Cauldron of Essence, Grave Venerations, Zulaport Cutthroat
   - `{"effect":[{"loseLife":{"amount":1,"players":"opponents"}},{"gainLife":{"amount":1,"player":"you"}}],"kind":"triggered","when":{"event":"dies","object":{"controller":"you","type":"creature"}}}`
 - **{"effect":[{"loseLife":{"amount":2,"player":"$p"}}],"kind":"triggered","when":{"** in 3 cards: Fell Specter, Liliana's Caress, Raiders' Wake
@@ -184,6 +186,8 @@ None.
   - `{"effects":[{"ruleEffect":{"cantGainLife":"opponents"}}],"kind":"static"}`
 - **{"effects":[{"ruleEffect":{"flash":true}}],"kind":"static"}** in 3 cards: High Fae Trickster, Leyline of Anticipation, Vedalken Orrery
   - `{"effects":[{"ruleEffect":{"flash":true}}],"kind":"static"}`
+- **{"effects":[{"ruleEffect":{"grantRetrace":{"select":{"self":true}}}}],"kind":"st** in 3 cards: Embrace the Unknown, Formless Genesis, Throes of Chaos
+  - `{"effects":[{"ruleEffect":{"grantRetrace":{"select":{"self":true}}}}],"kind":"static","zone":"graveyard"}`
 - **{"effects":[{"ruleEffect":{"hasteForAbilities":{"controller":"you","type":"creat** in 3 cards: Shang-Chi, Master of Kung Fu, Thousand-Year Elixir, Tyvar, Jubilant Brawler
   - `{"effects":[{"ruleEffect":{"hasteForAbilities":{"controller":"you","type":"creature"}}}],"kind":"static"}`
 - **{"effects":[{"ruleEffect":{"keepMana":{"mana":["R"],"players":"you"}}}],"kind":"** in 3 cards: Ashling, Flame Dancer, Electro, Assaulting Battery, Leyline Tyrant

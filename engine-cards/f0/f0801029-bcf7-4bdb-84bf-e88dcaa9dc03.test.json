@@ -1,0 +1,161 @@
+{
+  "card": "f0801029-bcf7-4bdb-84bf-e88dcaa9dc03",
+  "name": "Seal of Removal",
+  "tests": [
+    {
+      "name": "Seal of Removal: sacrifice it to return seat 1's Hill Giant to its owner's hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Seal of Removal"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Seal of Removal",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Seal of Removal"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Seal of Removal targets creatures only (yours too): Grizzly Bears returns to your hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Seal of Removal",
+              "Grizzly Bears",
+              "Trinket"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Seal of Removal",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Trinket",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Seal of Removal"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Seal of Removal with no creature to target: rolled back, it stays",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Seal of Removal",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Seal of Removal",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Seal of Removal"
+          ]
+        }
+      ]
+    }
+  ]
+}

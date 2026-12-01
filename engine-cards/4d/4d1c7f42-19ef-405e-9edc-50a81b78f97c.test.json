@@ -1,0 +1,173 @@
+{
+  "card": "4d1c7f42-19ef-405e-9edc-50a81b78f97c",
+  "name": "Tanuki Transplanter",
+  "tests": [
+    {
+      "name": "Tanuki Transplanter attacks: adds {G}{G} (its power), kept into the second main phase",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tanuki Transplanter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Tanuki Transplanter": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "G": 2
+              }
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 2
+          }
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tanuki Transplanter reconfigure {3} onto Hill Giant: not a creature; Hill Giant attacking adds {G}{G}{G}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tanuki Transplanter",
+              "Hill Giant",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tanuki Transplanter",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "attached": "Tanuki Transplanter",
+              "to": "Hill Giant"
+            },
+            {
+              "chars": "Tanuki Transplanter",
+              "notTypes": [
+                "Creature"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 3
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tanuki Transplanter reconfigure with two Islands is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tanuki Transplanter",
+              "Hill Giant",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tanuki Transplanter",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Tanuki Transplanter",
+          "to": null
+        },
+        {
+          "chars": "Tanuki Transplanter",
+          "types": [
+            "Creature"
+          ]
+        }
+      ]
+    }
+  ]
+}
