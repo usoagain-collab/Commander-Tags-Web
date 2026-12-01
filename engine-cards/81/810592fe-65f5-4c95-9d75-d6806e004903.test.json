@@ -1,0 +1,305 @@
+{
+  "card": "810592fe-65f5-4c95-9d75-d6806e004903",
+  "name": "Hunter's Bow",
+  "tests": [
+    {
+      "name": "Hunter's Bow enters: attaches to my Hill Giant, which deals 3 damage to seat 1's Grizzly Bears; Hill Giant has reach",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hunter's Bow"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hunter's Bow"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Hunter's Bow",
+          "to": "Hill Giant"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 0
+        },
+        {
+          "keywords": "Hill Giant",
+          "has": [
+            "reach",
+            "ward"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hunter's Bow: 'up to one' second target, none chosen: it still attaches, no damage dealt",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hunter's Bow"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hunter's Bow"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Hunter's Bow",
+          "to": "Grizzly Bears"
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hunter's Bow ward {2}: seat 1's Swords to Plowshares on the equipped Grizzly Bears is countered when seat 1 declines to pay",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Hunter's Bow",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {
+            "hand": [
+              "Swords to Plowshares"
+            ],
+            "battlefield": [
+              "Plains"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Swords to Plowshares"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Swords to Plowshares"
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hunter's Bow equip {1}: moves from Grizzly Bears to Savannah Lions; with no land it can't be paid",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Forest",
+              "Grizzly Bears",
+              "Savannah Lions",
+              {
+                "card": "Hunter's Bow",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hunter's Bow",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "attached": "Hunter's Bow",
+              "to": "Savannah Lions"
+            },
+            {
+              "keywords": "Savannah Lions",
+              "has": [
+                "reach"
+              ]
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "lacks": [
+                "reach"
+              ]
+            },
+            {
+              "tapped": "Forest"
+            }
+          ]
+        },
+        {
+          "activate": "Hunter's Bow",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Hunter's Bow",
+          "to": "Savannah Lions"
+        }
+      ]
+    }
+  ]
+}

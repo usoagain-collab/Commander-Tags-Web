@@ -1,0 +1,203 @@
+{
+  "card": "1d37b453-f10c-42f2-8390-626a8a8eb27c",
+  "name": "Sarkhan Unbroken",
+  "tests": [
+    {
+      "name": "Sarkhan Unbroken +1: draw a card, then add one mana of any color (G); loyalty 5",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sarkhan Unbroken"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sarkhan Unbroken",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "counters": "Sarkhan Unbroken",
+          "kind": "loyalty",
+          "is": 5
+        }
+      ]
+    },
+    {
+      "name": "Sarkhan Unbroken -2: create a 4/4 red Dragon token with flying; loyalty 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sarkhan Unbroken"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sarkhan Unbroken",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Dragon",
+          "power": 4,
+          "toughness": 4,
+          "colors": [
+            "R"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Dragon"
+          ]
+        },
+        {
+          "keywords": "Dragon",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "counters": "Sarkhan Unbroken",
+          "kind": "loyalty",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "Sarkhan Unbroken -8 (at 8 loyalty): Ancient Dragon from the library onto the battlefield, not Hill Giant; Sarkhan dies",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Sarkhan Unbroken",
+                "counters": {
+                  "loyalty": 8
+                }
+              }
+            ],
+            "library": [
+              "Hill Giant",
+              "Ancient Dragon",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sarkhan Unbroken",
+          "ability": 2
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Ancient Dragon"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Ancient Dragon"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ancient Dragon"
+          ],
+          "lacks": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Sarkhan Unbroken"
+          ]
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Sarkhan Unbroken -8 is refused at 4 loyalty",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sarkhan Unbroken"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Sarkhan Unbroken",
+            "ability": 2
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Sarkhan Unbroken",
+          "kind": "loyalty",
+          "is": 4
+        }
+      ]
+    }
+  ]
+}

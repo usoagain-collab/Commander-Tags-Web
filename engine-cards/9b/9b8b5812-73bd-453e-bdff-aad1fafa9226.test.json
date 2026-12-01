@@ -1,0 +1,238 @@
+{
+  "card": "9b8b5812-73bd-453e-bdff-aad1fafa9226",
+  "name": "Samurai's Katana",
+  "tests": [
+    {
+      "name": "Samurai's Katana job select: a 1/1 Hero token with the Katana attached, now 3/3 Hero Samurai with trample and haste",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Samurai's Katana"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Samurai's Katana"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Samurai's Katana",
+          "to": "Hero"
+        },
+        {
+          "chars": "Hero",
+          "power": 3,
+          "toughness": 3,
+          "colors": [],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Hero",
+            "Samurai"
+          ]
+        },
+        {
+          "keywords": "Hero",
+          "has": [
+            "trample",
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Samurai's Katana: haste lets a summoning-sick equipped Grizzly Bears attack for 4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              },
+              {
+                "card": "Samurai's Katana",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Samurai's Katana equip {5}: moves to Hill Giant (5/5 trample); Grizzly Bears back to 2/2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Hill Giant",
+              {
+                "card": "Samurai's Katana",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 4,
+              "toughness": 4,
+              "subtypes": [
+                "Bear",
+                "Samurai"
+              ]
+            }
+          ]
+        },
+        {
+          "activate": "Samurai's Katana",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Samurai's Katana",
+          "to": "Hill Giant"
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 5,
+          "toughness": 5
+        },
+        {
+          "keywords": "Hill Giant",
+          "has": [
+            "trample",
+            "haste"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2,
+          "notSubtypes": [
+            "Samurai"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Samurai's Katana equip {5} can't be paid with four Mountains",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Hill Giant",
+              {
+                "card": "Samurai's Katana",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Samurai's Katana",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Samurai's Katana",
+          "to": "Grizzly Bears"
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

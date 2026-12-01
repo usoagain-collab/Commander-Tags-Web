@@ -1,0 +1,107 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "67158085-4807-4f0e-8599-c55ec7ec252e",
+  "name": "Skyfisher Spider",
+  "oracleHash": "d8fef8be92648384",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "reach"
+        },
+        {
+          "kind": "piece",
+          "piece": "whenThisEnters",
+          "effect": [
+            {
+              "may": {
+                "prompt": "Sacrifice another creature?",
+                "do": [
+                  {
+                    "sacrifice": {
+                      "select": {
+                        "type": "creature",
+                        "controller": "you",
+                        "other": true
+                      },
+                      "as": "sac"
+                    }
+                  },
+                  {
+                    "reflexive": {
+                      "if": {
+                        "compare": [
+                          {
+                            "count": "$sac"
+                          },
+                          ">",
+                          0
+                        ]
+                      },
+                      "targets": [
+                        {
+                          "id": "t",
+                          "select": {
+                            "kind": "permanent",
+                            "not": {
+                              "type": "land"
+                            }
+                          }
+                        }
+                      ],
+                      "effect": [
+                        {
+                          "destroy": "$t"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "dies",
+            "object": "self",
+            "as": {
+              "object": "o"
+            }
+          },
+          "effect": [
+            {
+              "may": {
+                "prompt": "Gain life and exile Skyfisher Spider from your graveyard?",
+                "do": [
+                  {
+                    "gainLife": {
+                      "amount": {
+                        "count": {
+                          "zone": "graveyard",
+                          "owner": "you",
+                          "kind": "card",
+                          "type": "creature"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "exile": {
+                      "object": {
+                        "follow": "$o",
+                        "to": "graveyard"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,307 @@
+{
+  "card": "8c4da760-8913-46ca-b00c-bba6d877d482",
+  "name": "World War Hulk",
+  "tests": [
+    {
+      "name": "World War Hulk chapter I: Hill Giant (red creature) is cast without paying its mana cost; Big Colossus (colorless) isn't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "World War Hulk",
+              "Hill Giant",
+              "Big Colossus"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "World War Hulk"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Hill Giant",
+                "via": "free"
+              }
+            },
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Big Colossus",
+                "via": "free"
+              },
+              "is": false
+            }
+          ]
+        },
+        {
+          "cast": "Hill Giant",
+          "via": "free"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "World War Hulk"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Big Colossus"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "World War Hulk chapter I applies to the next one only: after Grizzly Bears is cast free, Hill Giant isn't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "World War Hulk",
+              "Grizzly Bears",
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "World War Hulk"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Grizzly Bears",
+          "via": "free"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Hill Giant",
+                "via": "free"
+              },
+              "is": false
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "World War Hulk chapter II: three +1/+1 counters on my Grizzly Bears (seat 1's Hill Giant isn't a choice)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "World War Hulk",
+                "counters": {
+                  "lore": 1
+                }
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 3
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 5,
+          "toughness": 5
+        }
+      ]
+    },
+    {
+      "name": "World War Hulk chapter III: Hill Giant doubled to 6/6 with trample until end of turn; the Saga is sacrificed",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "World War Hulk",
+                "counters": {
+                  "lore": 2
+                }
+              },
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Hill Giant",
+              "power": 6,
+              "toughness": 6
+            },
+            {
+              "keywords": "Hill Giant",
+              "has": [
+                "trample"
+              ]
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "World War Hulk"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "trample"
+          ]
+        }
+      ]
+    }
+  ]
+}

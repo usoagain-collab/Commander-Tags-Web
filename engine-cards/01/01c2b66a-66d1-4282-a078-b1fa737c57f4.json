@@ -1,0 +1,97 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "01c2b66a-66d1-4282-a078-b1fa737c57f4",
+  "name": "Pir's Whim",
+  "oracleHash": "f6680c072405abc6",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "spell",
+          "effect": [
+            {
+              "forEach": {
+                "player": "each",
+                "as": "p",
+                "collect": {
+                  "isFriend": "friends",
+                  "isFoe": "foes"
+                },
+                "do": [
+                  {
+                    "choose": {
+                      "option": [
+                        "friend",
+                        "foe"
+                      ],
+                      "prompt": "Choose friend or foe for this player",
+                      "as": "c"
+                    }
+                  },
+                  {
+                    "let": {
+                      "isFriend": {
+                        "test": {
+                          "equals": [
+                            "$c",
+                            "friend"
+                          ]
+                        }
+                      },
+                      "isFoe": {
+                        "test": {
+                          "equals": [
+                            "$c",
+                            "foe"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "forEach": {
+                "player": "$friends",
+                "as": "q",
+                "do": [
+                  {
+                    "search": {
+                      "player": "$q",
+                      "select": {
+                        "type": "land"
+                      },
+                      "as": "found"
+                    }
+                  },
+                  {
+                    "move": {
+                      "objects": "$found",
+                      "to": "battlefield",
+                      "tapped": true
+                    }
+                  },
+                  {
+                    "shuffle": "$q"
+                  }
+                ]
+              }
+            },
+            {
+              "sacrifice": {
+                "players": "$foes",
+                "select": {
+                  "type": [
+                    "artifact",
+                    "enchantment"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

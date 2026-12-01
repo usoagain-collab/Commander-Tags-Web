@@ -22,7 +22,7 @@ None.
 - **Thopter** in 2 cards: Efficient Construction, Whirler Virtuoso
   - `{"abilities":[{"keyword":"flying"}],"colors":[],"name":"Thopter","pt":[1,1],"subtypes":["Thopter"],"types":["artifact","creature"]}`
 
-## Same ability written in 3+ scripts (84)
+## Same ability written in 3+ scripts (85)
 
 - **{"add":"{C}","cost":"{T}","kind":"mana"}** in 6 cards: Field of the Dead, Hanweir Battlements, Muraganda Raceway, Secret Tunnel, Starting Town, Talon Gates of Madara
   - `{"add":"{C}","cost":"{T}","kind":"mana"}`
@@ -48,8 +48,12 @@ None.
   - `{"effect":[{"loseLife":{"amount":"$n","player":"$t"}}],"kind":"triggered","targets":[{"select":{"kind":"player","player":"opponent"}}],"when":{"as":{"amount":"n"},"change":"gain","event":"lifeChange","player":"you"}}`
 - **{"effects":[{"continuous":{"affects":"self","do":{"addTypes":["artifact","creatu** in 4 cards: Entropic Battlecruiser, Exploration Broodship, Hearthhull, the Worldseed, Inspirit, Flagship Vessel
   - `{"effects":[{"continuous":{"affects":"self","do":{"addTypes":["artifact","creature"]}}}],"kind":"static","station":8}`
+- **{"effects":[{"continuous":{"affects":{"controller":"you","type":"creature","with** in 4 cards: Badgermole, Duskshell Crawler, Gnarlid Colony, Zegana, Utopian Speaker
+  - `{"effects":[{"continuous":{"affects":{"controller":"you","type":"creature","with":{"counter":"+1/+1"}},"do":{"gainAbility":[{"keyword":"trample"}]},"layer":"6"}}],"kind":"static"}`
 - **{"effects":[{"continuous":{"affects":{"controller":"you","type":"creature"},"do"** in 4 cards: Anthem of Champions, Marshal's Anthem, Mirari's Wake, The Arkenstone // Seek the Heart
   - `{"effects":[{"continuous":{"affects":{"controller":"you","type":"creature"},"do":{"modifyPT":[1,1]},"layer":"7c"}}],"kind":"static"}`
+- **{"effects":[{"ruleEffect":{"damageByToughness":{"select":{"controller":"you","ty** in 4 cards: Assault Formation, Felothar the Steadfast, High Alert, Huatli, the Sun's Heart
+  - `{"effects":[{"ruleEffect":{"damageByToughness":{"select":{"controller":"you","type":"creature"}}}}],"kind":"static"}`
 - **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 4 cards: Hickory Woodlot, Peat Bog, Sandstone Needle, Saprazzan Skerry
   - `{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":[{"enterTapped":true},{"enterWithCounters":{"amount":2,"kind":"depletion"}}]}`
 - **{"kind":"replacement","replaces":{"event":"zoneChange","object":"self","to":"gra** in 4 cards: Katilda, Dawnhart Martyr // Katilda's Rising Dawn, Lunarch Veteran // Luminous Phantom, Malevolent Hermit // Benevolent Geist, Mirrorhall Mimic // Ghastly Mimicry
@@ -122,6 +126,8 @@ None.
   - `{"effect":[{"gainLife":"$n"}],"kind":"triggered","when":{"as":{"amount":"n"},"event":"damage","source":{"is":{"attachedTo":"self"}}}}`
 - **{"effect":[{"gainLife":1}],"kind":"triggered","when":{"event":"enters","object":** in 3 cards: Ajani's Welcome, Bogwater Lumaret, Case of the Uneaten Feast
   - `{"effect":[{"gainLife":1}],"kind":"triggered","when":{"event":"enters","object":{"controller":"you","type":"creature"}}}`
+- **{"effect":[{"gainLife":1}],"kind":"triggered","when":{"event":"enters","object":** in 3 cards: Courser of Kruphix, Eumidian Terrabotanist, Kazandu Nectarpot
+  - `{"effect":[{"gainLife":1}],"kind":"triggered","when":{"event":"enters","object":{"controller":"you","type":"land"}}}`
 - **{"effect":[{"look":{"as":"seen","top":2}},{"exile":{"as":"ex","objects":"$seen"}** in 3 cards: Light Up the Stage, Reckless Impulse, Wrenn's Resolve
   - `{"effect":[{"look":{"as":"seen","top":2}},{"exile":{"as":"ex","objects":"$seen"}},{"grantPermission":{"duration":"untilEndOfYourNextTurn","objects":"$ex"}}],"kind":"spell"}`
 - **{"effect":[{"loseLife":{"amount":1,"players":"opponents"}},{"gainLife":{"amount"** in 3 cards: Cauldron of Essence, Grave Venerations, Zulaport Cutthroat
@@ -152,8 +158,6 @@ None.
   - `{"effects":[{"continuous":{"affects":{"controller":"you","other":true,"subtype":"Merfolk","type":"creature"},"do":{"modifyPT":[1,1]},"layer":"7c"}}],"kind":"static"}`
 - **{"effects":[{"continuous":{"affects":{"controller":"you","other":true,"subtype":** in 3 cards: Canopy Tactician, Dwynen, Gilt-Leaf Daen, Imperious Perfect
   - `{"effects":[{"continuous":{"affects":{"controller":"you","other":true,"subtype":"Elf","type":"creature"},"do":{"modifyPT":[1,1]},"layer":"7c"}}],"kind":"static"}`
-- **{"effects":[{"continuous":{"affects":{"controller":"you","type":"creature","with** in 3 cards: Badgermole, Duskshell Crawler, Zegana, Utopian Speaker
-  - `{"effects":[{"continuous":{"affects":{"controller":"you","type":"creature","with":{"counter":"+1/+1"}},"do":{"gainAbility":[{"keyword":"trample"}]},"layer":"6"}}],"kind":"static"}`
 - **{"effects":[{"continuous":{"affects":{"controller":"you","type":"creature"},"do"** in 3 cards: Cryptolith Rite, Elven Chorus, Enduring Vitality
   - `{"effects":[{"continuous":{"affects":{"controller":"you","type":"creature"},"do":{"gainAbility":{"add":{"anyColor":1},"cost":"tap","kind":"mana"}},"layer":"6"}}],"kind":"static"}`
 - **{"effects":[{"continuous":{"affects":{"controller":"you","type":"land"},"do":{"g** in 3 cards: Chromatic Lantern, Dune Chanter, Wrenn and Realmbreaker
@@ -164,8 +168,6 @@ None.
   - `{"effects":[{"permission":{"from":"library","what":"lands"}}],"kind":"static"}`
 - **{"effects":[{"ruleEffect":{"cantGainLife":"opponents"}}],"kind":"static"}** in 3 cards: Archfiend of Despair, Erebos, God of the Dead, The Lord of Pain
   - `{"effects":[{"ruleEffect":{"cantGainLife":"opponents"}}],"kind":"static"}`
-- **{"effects":[{"ruleEffect":{"damageByToughness":{"select":{"controller":"you","ty** in 3 cards: Assault Formation, Felothar the Steadfast, High Alert
-  - `{"effects":[{"ruleEffect":{"damageByToughness":{"select":{"controller":"you","type":"creature"}}}}],"kind":"static"}`
 - **{"effects":[{"ruleEffect":{"flash":true}}],"kind":"static"}** in 3 cards: High Fae Trickster, Leyline of Anticipation, Vedalken Orrery
   - `{"effects":[{"ruleEffect":{"flash":true}}],"kind":"static"}`
 - **{"effects":[{"ruleEffect":{"hasteForAbilities":{"controller":"you","type":"creat** in 3 cards: Shang-Chi, Master of Kung Fu, Thousand-Year Elixir, Tyvar, Jubilant Brawler

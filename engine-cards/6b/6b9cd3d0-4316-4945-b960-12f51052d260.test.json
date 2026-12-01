@@ -1,0 +1,210 @@
+{
+  "card": "6b9cd3d0-4316-4945-b960-12f51052d260",
+  "name": "Esper Panorama",
+  "tests": [
+    {
+      "name": "Esper Panorama taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Esper Panorama"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Esper Panorama",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Esper Panorama"
+        }
+      ]
+    },
+    {
+      "name": "Esper Panorama: {1},{T}, sacrifice finds a basic Plains, Island or Swamp (not Forest, Mountain or Scrubland), tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Esper Panorama",
+              "Forest"
+            ],
+            "library": [
+              "Forest",
+              "Mountain",
+              "Scrubland",
+              "Plains",
+              "Island",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Esper Panorama",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Esper Panorama"
+              ]
+            },
+            {
+              "tapped": "Forest"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "search"
+            },
+            {
+              "choices": [
+                "Plains",
+                "Island",
+                "Swamp"
+              ],
+              "notChoices": [
+                "Forest",
+                "Mountain",
+                "Scrubland"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Swamp"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Swamp",
+            "Forest"
+          ],
+          "lacks": [
+            "Esper Panorama"
+          ],
+          "count": 2
+        },
+        {
+          "tapped": "Swamp"
+        },
+        {
+          "librarySize": 5
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Esper Panorama's search can't be activated without {1}: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Esper Panorama"
+            ],
+            "library": [
+              "Plains",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Esper Panorama",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Esper Panorama"
+          ]
+        },
+        {
+          "tapped": "Esper Panorama",
+          "is": false
+        },
+        {
+          "stack": 0
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "a tapped Esper Panorama can't activate its search",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Esper Panorama",
+                "tapped": true
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Esper Panorama",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Esper Panorama"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,263 @@
+{
+  "card": "b2f3c27e-b646-4449-901a-8b809cdfa84e",
+  "name": "Get Out",
+  "tests": [
+    {
+      "name": "Get Out counters seat 1's Grizzly Bears spell",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Get Out"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Get Out",
+          "seat": 0
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Get Out can't counter an instant: with Quick Thought the only spell, the counter mode can't be cast",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Get Out"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Get Out",
+          "seat": 0
+        },
+        {
+          "modes": [
+            0
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Get Out"
+          ]
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Get Out returns my Grizzly Bears and Charm Bauble; Trinket (artifact), Island and seat 1's Hill Giant aren't choices",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Get Out"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Grizzly Bears",
+              "Charm Bauble",
+              "Trinket"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Get Out"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Charm Bauble"
+              ],
+              "notChoices": [
+                "Trinket",
+                "Hill Giant",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears",
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Charm Bauble"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Get Out returns just one target (Grizzly Bears)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Get Out"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Get Out"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Savannah Lions"
+          ]
+        }
+      ]
+    }
+  ]
+}

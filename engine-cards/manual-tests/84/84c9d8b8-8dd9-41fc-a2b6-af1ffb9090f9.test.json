@@ -1,0 +1,192 @@
+{
+  "card": "84c9d8b8-8dd9-41fc-a2b6-af1ffb9090f9",
+  "name": "Rattleclaw Mystic",
+  "tests": [
+    {
+      "name": "Rattleclaw Mystic taps for {U} (not {B})",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rattleclaw Mystic"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Rattleclaw Mystic",
+            "ability": 0,
+            "color": "B"
+          }
+        },
+        {
+          "mana": "Rattleclaw Mystic",
+          "ability": 0,
+          "color": "U"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1,
+            "B": 0
+          }
+        },
+        {
+          "tapped": "Rattleclaw Mystic"
+        }
+      ]
+    },
+    {
+      "name": "Rattleclaw Mystic can't tap for mana the turn it arrives",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Rattleclaw Mystic",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Rattleclaw Mystic",
+            "ability": 0,
+            "color": "G"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rattleclaw Mystic cast face down for {3}, turned face up for {2}: adds {G}{U}{R}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rattleclaw Mystic"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Rattleclaw Mystic",
+          "via": "morph"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "faceDown": "Rattleclaw Mystic",
+              "is": true
+            },
+            {
+              "chars": "Rattleclaw Mystic",
+              "power": 2,
+              "toughness": 2
+            }
+          ]
+        },
+        {
+          "special": "turnFaceUp",
+          "card": "Rattleclaw Mystic",
+          "via": "morph"
+        },
+        {
+          "check": [
+            {
+              "faceDown": "Rattleclaw Mystic",
+              "is": false
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1,
+            "U": 1,
+            "R": 1
+          }
+        },
+        {
+          "chars": "Rattleclaw Mystic",
+          "power": 2,
+          "toughness": 1
+        }
+      ]
+    },
+    {
+      "name": "Rattleclaw Mystic face down can't be turned up without {2}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rattleclaw Mystic"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Rattleclaw Mystic",
+          "via": "morph"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "special": "turnFaceUp",
+            "card": "Rattleclaw Mystic",
+            "via": "morph"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "faceDown": "Rattleclaw Mystic",
+          "is": true
+        }
+      ]
+    }
+  ]
+}

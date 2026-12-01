@@ -1,0 +1,297 @@
+{
+  "card": "0d59f010-9669-4ad2-9ae9-cd88b85f282c",
+  "name": "Sliver Gravemother",
+  "tests": [
+    {
+      "name": "Sliver Gravemother: a second Sliver Gravemother stays (the legend rule doesn't apply to your Slivers)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sliver Gravemother"
+            ],
+            "battlefield": [
+              "Sliver Gravemother",
+              "Plains",
+              "Island",
+              "Swamp",
+              "Mountain",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sliver Gravemother"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "decision": "priority"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Sliver Gravemother"
+          ],
+          "count": 7
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Sliver Gravemother: the legend rule still applies to non-Sliver Lone Legend",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lone Legend"
+            ],
+            "battlefield": [
+              "Sliver Gravemother",
+              "Lone Legend",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lone Legend"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "legendRule",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "default": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Lone Legend"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Sliver Gravemother"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sliver Gravemother gives Galerider Sliver in your graveyard encore {1}: a hasty flying token copy, the card exiled",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sliver Gravemother",
+              "Island"
+            ],
+            "graveyard": [
+              "Galerider Sliver",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "activations": "Galerider Sliver",
+              "is": 1
+            },
+            {
+              "activations": "Grizzly Bears",
+              "is": 0
+            }
+          ]
+        },
+        {
+          "activate": "Galerider Sliver",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Galerider Sliver"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Galerider Sliver"
+          ]
+        },
+        {
+          "keywords": "Galerider Sliver",
+          "has": [
+            "haste",
+            "flying"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Sliver Gravemother's own encore {5}: a hasty token copy, sacrificed at the next end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Sliver Gravemother"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sliver Gravemother",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Sliver Gravemother"
+              ]
+            },
+            {
+              "keywords": "Sliver Gravemother",
+              "has": [
+                "haste"
+              ]
+            },
+            {
+              "zone": "exile",
+              "has": [
+                "Sliver Gravemother"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Sliver Gravemother"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Sliver Gravemother"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sliver Gravemother's encore {5} can't be paid with four Islands: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Sliver Gravemother"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sliver Gravemother",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Sliver Gravemother"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,203 @@
+{
+  "card": "68e87559-7cae-4dcf-b7cd-a61f19bcd840",
+  "name": "Mass Manipulation",
+  "tests": [
+    {
+      "name": "Mass Manipulation X=2 gains control of seat 1's Hill Giant and Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mass Manipulation"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mass Manipulation"
+        },
+        {
+          "x": 2
+        },
+        {
+          "targets": [
+            "Hill Giant",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Savannah Lions"
+          ],
+          "count": 1
+        },
+        {
+          "chars": "Hill Giant",
+          "controller": 0
+        }
+      ]
+    },
+    {
+      "name": "Mass Manipulation X=1 can take a planeswalker (seat 1's Liliana of the Veil) but not an artifact",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mass Manipulation"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Liliana of the Veil",
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mass Manipulation"
+        },
+        {
+          "x": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Liliana of the Veil"
+              ],
+              "notChoices": [
+                "Trinket"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Liliana of the Veil"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Liliana of the Veil"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Mass Manipulation X=2 with only seven Islands can't be paid: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mass Manipulation"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mass Manipulation"
+        },
+        {
+          "x": 2
+        },
+        {
+          "targets": [
+            "Hill Giant",
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Mass Manipulation"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 2
+        }
+      ]
+    }
+  ]
+}

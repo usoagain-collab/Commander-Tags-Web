@@ -1,0 +1,221 @@
+{
+  "card": "35ae7b25-6d0f-49f8-a40d-dd2cf88e6f44",
+  "name": "Reidane, God of the Worthy // Valkmira, Protector's Shield",
+  "tests": [
+    {
+      "name": "Reidane (flying, vigilance): seat 1's Wrath of God (mana value 4) costs {2} more, five Plains aren't enough: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Reidane, God of the Worthy"
+            ]
+          },
+          {
+            "hand": [
+              "Wrath of God"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Wrath of God"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Wrath of God"
+          ]
+        },
+        {
+          "keywords": "Reidane, God of the Worthy",
+          "has": [
+            "flying",
+            "vigilance"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Reidane: seat 1's Hill Giant (a creature spell, mana value 4) isn't taxed: four Mountains cast it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Reidane, God of the Worthy"
+            ]
+          },
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Valkmira: seat 1's Lightning Bolt at you triggers it; seat 1 pays {1}, and 1 of the 3 damage is prevented",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Reidane, God of the Worthy",
+                "face": 1
+              }
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            38,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Valkmira: seat 1 declines to pay {1}, its Lightning Bolt at you is countered",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Reidane, God of the Worthy",
+                "face": 1
+              }
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        }
+      ]
+    }
+  ]
+}

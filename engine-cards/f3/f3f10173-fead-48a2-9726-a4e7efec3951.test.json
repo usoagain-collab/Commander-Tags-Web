@@ -1,0 +1,153 @@
+{
+  "card": "f3f10173-fead-48a2-9726-a4e7efec3951",
+  "name": "Noble's Purse",
+  "tests": [
+    {
+      "name": "Noble's Purse enters tapped with three coin counters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Noble's Purse"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Noble's Purse"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Noble's Purse"
+        },
+        {
+          "counters": "Noble's Purse",
+          "kind": "coin",
+          "is": 3
+        }
+      ]
+    },
+    {
+      "name": "Noble's Purse {T}, remove a coin counter: create a Treasure",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Noble's Purse",
+                "counters": {
+                  "coin": 3
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Noble's Purse",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ]
+        },
+        {
+          "counters": "Noble's Purse",
+          "kind": "coin",
+          "is": 2
+        },
+        {
+          "tapped": "Noble's Purse"
+        }
+      ]
+    },
+    {
+      "name": "Noble's Purse with no coin counters: its ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Noble's Purse"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Noble's Purse",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Treasure"
+          ]
+        },
+        {
+          "tapped": "Noble's Purse",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Noble's Purse tapped: its ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Noble's Purse",
+                "tapped": true,
+                "counters": {
+                  "coin": 3
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Noble's Purse",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Noble's Purse",
+          "kind": "coin",
+          "is": 3
+        }
+      ]
+    }
+  ]
+}

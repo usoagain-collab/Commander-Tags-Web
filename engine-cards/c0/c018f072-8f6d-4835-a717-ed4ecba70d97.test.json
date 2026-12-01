@@ -1,0 +1,232 @@
+{
+  "card": "c018f072-8f6d-4835-a717-ed4ecba70d97",
+  "name": "Oni-Cult Anvil",
+  "tests": [
+    {
+      "name": "Oni-Cult Anvil {T}, sacrifice Trinket: 1 damage to each opponent, I gain 1; Trinket leaving on my turn makes a Construct",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Oni-Cult Anvil",
+              "Trinket",
+              "Grizzly Bears"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Oni-Cult Anvil",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Trinket",
+                "Oni-Cult Anvil"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            },
+            {
+              "tapped": "Oni-Cult Anvil"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            41,
+            39,
+            39
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "chars": "Construct",
+          "power": 1,
+          "toughness": 1,
+          "types": [
+            "Artifact",
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Oni-Cult Anvil triggers only once each turn: two Treasures sacrificed one after the other make one Construct",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Oni-Cult Anvil",
+              {
+                "card": "Treasure",
+                "token": true
+              },
+              {
+                "card": "Treasure",
+                "token": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Treasure",
+          "color": "B"
+        },
+        {
+          "mana": "Treasure",
+          "color": "R"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Oni-Cult Anvil",
+            "Construct"
+          ],
+          "count": 2
+        },
+        {
+          "pool": {
+            "B": 1,
+            "R": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Oni-Cult Anvil: a Treasure sacrificed during the opponent's turn makes no Construct",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Oni-Cult Anvil",
+              {
+                "card": "Treasure",
+                "token": true
+              }
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "mana": "Treasure",
+          "color": "B"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Oni-Cult Anvil"
+          ],
+          "lacks": [
+            "Construct"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Oni-Cult Anvil: a tapped Anvil can't activate its {T} ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Oni-Cult Anvil",
+                "tapped": true
+              },
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Oni-Cult Anvil",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    }
+  ]
+}

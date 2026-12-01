@@ -1,0 +1,201 @@
+{
+  "card": "1cbfe1f2-776b-429d-9a60-8da32058a927",
+  "name": "Sojourner's Companion",
+  "tests": [
+    {
+      "name": "Sojourner's Companion artifact landcycling {2}: finds Seat of the Synod, not Forest or Island",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sojourner's Companion"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Seat of the Synod",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sojourner's Companion",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Sojourner's Companion"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Seat of the Synod"
+              ],
+              "notChoices": [
+                "Forest",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Seat of the Synod"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Seat of the Synod"
+          ]
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Sojourner's Companion landcycling with one Island: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sojourner's Companion"
+            ],
+            "battlefield": [
+              "Island"
+            ],
+            "library": [
+              "Seat of the Synod",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sojourner's Companion",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Sojourner's Companion"
+          ]
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Sojourner's Companion affinity: four Trinkets make it cost {3}, paid with three Islands",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sojourner's Companion"
+            ],
+            "battlefield": [
+              "Trinket",
+              "Trinket",
+              "Trinket",
+              "Trinket",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sojourner's Companion"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Sojourner's Companion"
+          ]
+        },
+        {
+          "chars": "Sojourner's Companion",
+          "power": 4,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "Sojourner's Companion with four Trinkets and only two Islands: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sojourner's Companion"
+            ],
+            "battlefield": [
+              "Trinket",
+              "Trinket",
+              "Trinket",
+              "Trinket",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sojourner's Companion"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Sojourner's Companion"
+          ]
+        }
+      ]
+    }
+  ]
+}

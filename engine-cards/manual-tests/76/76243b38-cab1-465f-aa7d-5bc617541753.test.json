@@ -1,0 +1,289 @@
+{
+  "card": "76243b38-cab1-465f-aa7d-5bc617541753",
+  "name": "Herigast, Erupting Nullkite",
+  "tests": [
+    {
+      "name": "Herigast hard cast for {9}: its cast trigger resolves first; exile the hand (Grizzly Bears, Hill Giant) and draw three",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Herigast, Erupting Nullkite",
+              "Grizzly Bears",
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Herigast, Erupting Nullkite"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "zone": "stack",
+              "has": [
+                "Herigast, Erupting Nullkite"
+              ]
+            },
+            {
+              "handSize": 3
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Herigast, Erupting Nullkite"
+          ]
+        },
+        {
+          "zone": "exile",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ]
+        },
+        {
+          "handSize": 3
+        },
+        {
+          "librarySize": 7
+        },
+        {
+          "keywords": "Herigast, Erupting Nullkite",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Herigast cast for emerge {6}{R}{R} sacrificing Hill Giant (mana value 4) costs {2}{R}{R}; decline to exile the hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Herigast, Erupting Nullkite",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Hill Giant",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Herigast, Erupting Nullkite",
+          "via": "emerge"
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Herigast, Erupting Nullkite"
+          ],
+          "lacks": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "Herigast emerge sacrificing Grizzly Bears (mana value 2) costs {4}{R}{R}: four Mountains aren't enough, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Herigast, Erupting Nullkite"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Herigast, Erupting Nullkite",
+          "via": "emerge"
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Herigast, Erupting Nullkite"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Herigast on the battlefield gives Big Colossus emerge {7}: sacrificing Hill Giant (mana value 4) it costs {3}; no hand-exile trigger for Colossus",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Big Colossus"
+            ],
+            "battlefield": [
+              "Herigast, Erupting Nullkite",
+              "Hill Giant",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Big Colossus",
+          "via": "emerge"
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Big Colossus",
+            "Herigast, Erupting Nullkite"
+          ],
+          "lacks": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

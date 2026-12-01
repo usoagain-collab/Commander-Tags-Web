@@ -1,0 +1,266 @@
+{
+  "card": "6969a7e2-6866-4001-a139-24b3be13deae",
+  "name": "Alesha, Who Smiles at Death",
+  "tests": [
+    {
+      "name": "Alesha attacks, pay {W/B}{W/B}: Savannah Lions returns tapped and attacking (3 + 2 damage)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Alesha, Who Smiles at Death",
+              "Plains",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Alesha, Who Smiles at Death": "player:1"
+          }
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Savannah Lions"
+              ]
+            },
+            {
+              "tapped": "Savannah Lions"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Alesha: Hill Giant (power 3) isn't a legal target, Savannah Lions is",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Alesha, Who Smiles at Death",
+              "Plains",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Savannah Lions",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Alesha, Who Smiles at Death": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Savannah Lions"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Alesha: declining to pay leaves Savannah Lions in the graveyard; Alesha deals 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Alesha, Who Smiles at Death",
+              "Plains",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Alesha, Who Smiles at Death": "player:1"
+          }
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Savannah Lions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Alesha has first strike: blocked by Savannah Lions, it kills the Lions and takes no damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Alesha, Who Smiles at Death"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Alesha, Who Smiles at Death": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Savannah Lions",
+              "Alesha, Who Smiles at Death"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Alesha, Who Smiles at Death",
+          "is": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Savannah Lions"
+          ]
+        }
+      ]
+    }
+  ]
+}

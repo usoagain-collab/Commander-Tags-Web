@@ -1,0 +1,211 @@
+{
+  "card": "620ff5f2-7d3f-467f-943d-3b62c2135023",
+  "name": "Oloro, Ageless Ascetic",
+  "tests": [
+    {
+      "name": "Oloro on the battlefield: upkeep gain 2, then pay {1}: draw a card and the opponent loses 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Oloro, Ageless Ascetic",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                42,
+                40
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            39
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Oloro: declining to pay {1} draws nothing and drains nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Oloro, Ageless Ascetic",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            40
+          ]
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Oloro in the command zone: upkeep gain 2 only (no pay trigger from the command zone)",
+      "setup": {
+        "seats": [
+          {
+            "command": [
+              "Oloro, Ageless Ascetic"
+            ],
+            "battlefield": [
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            40
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Oloro: three opponents each lose 1 when you pay",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Oloro, Ageless Ascetic",
+              "Plains"
+            ]
+          },
+          {},
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            39,
+            39,
+            39
+          ]
+        }
+      ]
+    }
+  ]
+}

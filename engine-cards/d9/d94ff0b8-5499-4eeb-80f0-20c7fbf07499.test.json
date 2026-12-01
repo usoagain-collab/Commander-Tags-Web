@@ -1,0 +1,231 @@
+{
+  "card": "d94ff0b8-5499-4eeb-80f0-20c7fbf07499",
+  "name": "Voja, Jaws of the Conclave",
+  "tests": [
+    {
+      "name": "Voja attacks with two Elvish Scouts in play: two +1/+1 counters on each creature you control, draw one (one Wolf)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Voja, Jaws of the Conclave",
+              "Elvish Scout",
+              "Elvish Scout"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Voja, Jaws of the Conclave": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Voja, Jaws of the Conclave",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "counters": "Elvish Scout",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "tapped": "Voja, Jaws of the Conclave",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Voja with no Elves: no counters, still draws one",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Voja, Jaws of the Conclave",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Voja, Jaws of the Conclave": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Voja, Jaws of the Conclave",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Voja's ward {3}: the opponent can't pay, so Lightning Bolt is countered",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Voja, Jaws of the Conclave"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Voja, Jaws of the Conclave"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Voja, Jaws of the Conclave",
+          "is": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Voja's ward {3}: the opponent pays {3}, Lightning Bolt resolves",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Voja, Jaws of the Conclave"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Voja, Jaws of the Conclave"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Voja, Jaws of the Conclave",
+          "is": 3
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}
