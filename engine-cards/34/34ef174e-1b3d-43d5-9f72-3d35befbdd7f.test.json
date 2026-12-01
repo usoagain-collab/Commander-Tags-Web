@@ -1,0 +1,393 @@
+{
+  "card": "34ef174e-1b3d-43d5-9f72-3d35befbdd7f",
+  "name": "Ojer Pakpatiq, Deepest Epoch // Temple of Cyclical Time",
+  "tests": [
+    {
+      "name": "Ojer Pakpatiq: Lightning Bolt cast from hand gains rebound, is exiled, and is cast again free next upkeep (then to the graveyard)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ojer Pakpatiq, Deepest Epoch",
+              "Mountain"
+            ],
+            "hand": [
+              "Lightning Bolt"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Lightning Bolt"
+              ]
+            },
+            {
+              "life": [
+                40,
+                37
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Ojer Pakpatiq: a sorcery (Slow Thought) cast from hand doesn't gain rebound",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ojer Pakpatiq, Deepest Epoch",
+              "Swamp",
+              "Swamp"
+            ],
+            "hand": [
+              "Slow Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Slow Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Slow Thought"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Ojer Pakpatiq dies to Murder (which gains rebound from Ojer): returns tapped and transformed (Temple of Cyclical Time) with three time counters",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ojer Pakpatiq, Deepest Epoch",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "hand": [
+              "Murder"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Ojer Pakpatiq, Deepest Epoch"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "zone": "exile",
+              "has": [
+                "Murder"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Temple of Cyclical Time"
+          ]
+        },
+        {
+          "face": "Temple of Cyclical Time",
+          "is": 1
+        },
+        {
+          "tapped": "Temple of Cyclical Time"
+        },
+        {
+          "counters": "Temple of Cyclical Time",
+          "kind": "time",
+          "is": 3
+        },
+        {
+          "chars": "Temple of Cyclical Time",
+          "name": "Temple of Cyclical Time",
+          "types": [
+            "Land"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Temple of Cyclical Time: {T} adds {U} and removes a time counter; with a counter left, transforming is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Ojer Pakpatiq, Deepest Epoch",
+                "face": 1,
+                "counters": {
+                  "time": 2
+                }
+              },
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Temple of Cyclical Time"
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "U": 1
+              }
+            },
+            {
+              "counters": "Temple of Cyclical Time",
+              "kind": "time",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "refused": {
+            "activate": "Temple of Cyclical Time",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "face": "Temple of Cyclical Time",
+          "is": 1
+        },
+        {
+          "counters": "Temple of Cyclical Time",
+          "kind": "time",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Temple of Cyclical Time with no time counters: {2}{U}, {T} transforms it back into Ojer Pakpatiq, a 4/3 flyer",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Ojer Pakpatiq, Deepest Epoch",
+                "face": 1
+              },
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "activate": "Temple of Cyclical Time",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "face": "Ojer Pakpatiq, Deepest Epoch",
+          "is": 0
+        },
+        {
+          "chars": "Ojer Pakpatiq, Deepest Epoch",
+          "name": "Ojer Pakpatiq, Deepest Epoch",
+          "power": 4,
+          "toughness": 3,
+          "types": [
+            "Creature"
+          ]
+        },
+        {
+          "keywords": "Ojer Pakpatiq, Deepest Epoch",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    }
+  ]
+}

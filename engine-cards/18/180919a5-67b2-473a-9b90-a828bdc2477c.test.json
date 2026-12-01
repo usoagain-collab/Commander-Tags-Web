@@ -1,0 +1,179 @@
+{
+  "card": "180919a5-67b2-473a-9b90-a828bdc2477c",
+  "name": "Shadowheart, Dark Justiciar",
+  "tests": [
+    {
+      "name": "Shadowheart: {1}{B}, {T}, sacrifice Hill Giant (power 3): draw three; Shadowheart itself isn't a choice",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shadowheart, Dark Justiciar",
+              "Hill Giant",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Shadowheart, Dark Justiciar",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "purpose": "cost",
+              "decision": "chooseObjects"
+            },
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Shadowheart, Dark Justiciar"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Shadowheart, Dark Justiciar"
+        }
+      ]
+    },
+    {
+      "name": "Shadowheart: Grizzly Bears with two +1/+1 counters had power 4: draw four",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shadowheart, Dark Justiciar",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Shadowheart, Dark Justiciar",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 4
+        }
+      ]
+    },
+    {
+      "name": "Shadowheart: a tapped Shadowheart can't activate",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Shadowheart, Dark Justiciar",
+                "tapped": true
+              },
+              "Hill Giant",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Shadowheart, Dark Justiciar",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Shadowheart with no other creature: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shadowheart, Dark Justiciar",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Shadowheart, Dark Justiciar",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "tapped": "Shadowheart, Dark Justiciar",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

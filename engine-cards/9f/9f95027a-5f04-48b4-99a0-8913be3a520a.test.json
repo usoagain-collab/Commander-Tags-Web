@@ -1,0 +1,194 @@
+{
+  "card": "9f95027a-5f04-48b4-99a0-8913be3a520a",
+  "name": "Selective Obliteration",
+  "tests": [
+    {
+      "name": "Selective Obliteration: you choose green, seat 1 red; Savannah Lions and Sky Drake are exiled, colorless permanents and the chosen colors stay",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Selective Obliteration"
+            ],
+            "battlefield": [
+              "Sol Ring",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Ornithopter"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Sky Drake",
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Selective Obliteration"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseColor",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "color": "G"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseColor",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Savannah Lions",
+            "Sky Drake"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Sol Ring",
+            "Island",
+            "Grizzly Bears",
+            "Ornithopter"
+          ],
+          "count": 6
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant",
+            "Mountain"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Selective Obliteration"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Selective Obliteration: you choose white, so your green Grizzly Bears is exiled and Savannah Lions stays",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Selective Obliteration"
+            ],
+            "battlefield": [
+              "Sol Ring",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Selective Obliteration"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "color": "W"
+        },
+        {
+          "color": "U"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Savannah Lions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Selective Obliteration needs {C}{C}: four Islands can't pay it (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Selective Obliteration"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Selective Obliteration"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Selective Obliteration"
+          ]
+        }
+      ]
+    }
+  ]
+}

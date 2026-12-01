@@ -1,0 +1,231 @@
+{
+  "card": "4ea488b2-5ba0-4565-b928-570c8e03b926",
+  "name": "Heliod, God of the Sun",
+  "tests": [
+    {
+      "name": "Heliod with devotion 1 isn't a creature; your Grizzly Bears has vigilance and attacks without tapping",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Heliod, God of the Sun",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Heliod, God of the Sun",
+              "types": [
+                "Enchantment"
+              ],
+              "notTypes": [
+                "Creature"
+              ]
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "vigilance"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "keywords": "Heliod, God of the Sun",
+          "has": [
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Heliod with four Human Squires (devotion 5) is a 5/6 creature; the Squires have vigilance",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Heliod, God of the Sun",
+              "Human Squire",
+              "Human Squire",
+              "Human Squire",
+              "Human Squire"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Heliod, God of the Sun",
+          "types": [
+            "Enchantment",
+            "Creature"
+          ],
+          "power": 5,
+          "toughness": 6
+        },
+        {
+          "keywords": "Human Squire",
+          "has": [
+            "vigilance"
+          ]
+        },
+        {
+          "keywords": "Heliod, God of the Sun",
+          "lacks": [
+            "vigilance"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Heliod with three Human Squires (devotion 4) still isn't a creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Heliod, God of the Sun",
+              "Human Squire",
+              "Human Squire",
+              "Human Squire"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Heliod, God of the Sun",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Heliod {2}{W}{W}: a 2/1 white Cleric enchantment creature token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Heliod, God of the Sun",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Heliod, God of the Sun",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Cleric"
+          ]
+        },
+        {
+          "chars": "Cleric",
+          "power": 2,
+          "toughness": 1,
+          "colors": [
+            "W"
+          ],
+          "types": [
+            "Enchantment",
+            "Creature"
+          ],
+          "subtypes": [
+            "Cleric"
+          ]
+        },
+        {
+          "keywords": "Cleric",
+          "has": [
+            "vigilance"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Heliod's token ability needs {2}{W}{W}: three Plains aren't enough, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Heliod, God of the Sun",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Heliod, God of the Sun",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Cleric"
+          ]
+        }
+      ]
+    }
+  ]
+}

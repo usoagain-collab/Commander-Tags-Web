@@ -1,0 +1,249 @@
+{
+  "card": "b38d1811-64d7-4a35-a86c-3291eecd8391",
+  "name": "Summon: Leviathan",
+  "tests": [
+    {
+      "name": "Summon: Leviathan chapter I returns each creature that isn't a Kraken, Leviathan, Merfolk, Octopus or Serpent (Grizzly Bears, Hill Giant); Kiora's Follower, Changeling Outcast and Leviathan stay",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Summon: Leviathan"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears",
+              "Kiora's Follower"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Changeling Outcast"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Summon: Leviathan"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "counters": "Summon: Leviathan",
+              "kind": "lore",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Summon: Leviathan",
+            "Kiora's Follower"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Changeling Outcast"
+          ]
+        },
+        {
+          "chars": "Summon: Leviathan",
+          "power": 6,
+          "toughness": 6,
+          "types": [
+            "Enchantment",
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Summon: Leviathan chapter II: this turn the attacking Leviathan draws a card; the attacking Grizzly Bears doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Summon: Leviathan",
+                "counters": {
+                  "lore": 1
+                }
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "counters": "Summon: Leviathan",
+              "kind": "lore",
+              "is": 2
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Summon: Leviathan": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Summon: Leviathan ward {2}: the opponent declines to pay, so Lightning Bolt is countered",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Summon: Leviathan",
+                "counters": {
+                  "lore": 1
+                }
+              }
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Summon: Leviathan"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Summon: Leviathan",
+          "is": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        }
+      ]
+    }
+  ]
+}

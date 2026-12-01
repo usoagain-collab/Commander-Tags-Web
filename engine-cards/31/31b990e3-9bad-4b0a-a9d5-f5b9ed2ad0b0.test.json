@@ -1,0 +1,286 @@
+{
+  "card": "31b990e3-9bad-4b0a-a9d5-f5b9ed2ad0b0",
+  "name": "Fain, the Broker",
+  "tests": [
+    {
+      "name": "Fain {T}, sacrifice Savannah Lions: two +1/+1 counters on target Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fain, the Broker",
+              "Savannah Lions",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Fain, the Broker",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "tapped": "Fain, the Broker"
+        }
+      ]
+    },
+    {
+      "name": "Fain {T}, remove a counter from a creature you control (Grizzly Bears, not Fain): create a Treasure",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Fain, the Broker",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Fain, the Broker",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseModes",
+              "purpose": "counters"
+            }
+          ]
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ]
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "counters": "Fain, the Broker",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "tapped": "Fain, the Broker"
+        }
+      ]
+    },
+    {
+      "name": "Fain {T}, sacrifice Trinket: a 2/1 white and black Inkling with flying",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fain, the Broker",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Fain, the Broker",
+          "ability": 2
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Inkling"
+          ],
+          "lacks": [
+            "Trinket"
+          ]
+        },
+        {
+          "chars": "Inkling",
+          "power": 2,
+          "toughness": 1,
+          "colors": [
+            "W",
+            "B"
+          ],
+          "subtypes": [
+            "Inkling"
+          ]
+        },
+        {
+          "keywords": "Inkling",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fain: {T} abilities refused while tapped; {3}{B} untaps Fain",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Fain, the Broker",
+                "tapped": true
+              },
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Fain, the Broker",
+            "ability": 0
+          }
+        },
+        {
+          "activate": "Fain, the Broker",
+          "ability": 3
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Fain, the Broker",
+          "is": false
+        },
+        {
+          "tapped": "Swamp"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fain's untap {3}{B} can't be paid with three Swamps: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Fain, the Broker",
+                "tapped": true
+              },
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Fain, the Broker",
+          "ability": 3
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Fain, the Broker"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,206 @@
+{
+  "card": "acca2128-6ebb-48a5-a6a2-1bc5e4aa86ce",
+  "name": "Mob Rule",
+  "tests": [
+    {
+      "name": "Mob Rule first mode: gain control of creatures with power 4 or greater (seat 1's tapped Big Colossus), untapped with haste; Hill Giant stays",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mob Rule"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Big Colossus",
+                "tapped": true
+              },
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mob Rule"
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Big Colossus",
+          "controller": 0
+        },
+        {
+          "tapped": "Big Colossus",
+          "is": false
+        },
+        {
+          "keywords": "Big Colossus",
+          "has": [
+            "haste"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "controller": 1
+        }
+      ]
+    },
+    {
+      "name": "Mob Rule second mode: gain control of creatures with power 3 or less (Hill Giant, Grizzly Bears); Big Colossus stays",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mob Rule"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus",
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mob Rule"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "controller": 0
+        },
+        {
+          "chars": "Grizzly Bears",
+          "controller": 0
+        },
+        {
+          "keywords": "Hill Giant",
+          "has": [
+            "haste"
+          ]
+        },
+        {
+          "chars": "Big Colossus",
+          "controller": 1
+        }
+      ]
+    },
+    {
+      "name": "Mob Rule: the stolen Big Colossus attacks its owner for 7, and goes back at end of turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mob Rule"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mob Rule"
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Big Colossus": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                33
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Big Colossus",
+          "controller": 1
+        }
+      ]
+    }
+  ]
+}

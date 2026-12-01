@@ -1,0 +1,188 @@
+{
+  "card": "984f92dd-cb9b-4421-a8e6-75bfe566be10",
+  "name": "Rite of the Raging Storm",
+  "tests": [
+    {
+      "name": "Rite of the Raging Storm: at seat 1's upkeep seat 1 creates Lightning Rager, a 5/1 red Elemental with trample and haste",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rite of the Raging Storm"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Lightning Rager"
+          ],
+          "count": 1
+        },
+        {
+          "chars": "Lightning Rager",
+          "power": 5,
+          "toughness": 1,
+          "colors": [
+            "R"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Elemental"
+          ]
+        },
+        {
+          "keywords": "Lightning Rager",
+          "has": [
+            "trample",
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rite of the Raging Storm: seat 1's Lightning Rager can't attack seat 0 (the Rite's controller) but attacks seat 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rite of the Raging Storm"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {
+              "Lightning Rager": "player:0"
+            }
+          }
+        },
+        {
+          "attack": {
+            "Lightning Rager": "player:2"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40,
+            35
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rite of the Raging Storm: the Lightning Rager is sacrificed at the end step; then seat 0 gets one at its own upkeep",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rite of the Raging Storm"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 1,
+              "lacks": [
+                "Lightning Rager"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Lightning Rager"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,308 @@
+{
+  "card": "a68e57f3-f138-4c26-b8d5-55d1adec44a8",
+  "name": "Transmutation Font",
+  "tests": [
+    {
+      "name": "Transmutation Font {T}: choose Food, you create a Food artifact token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Transmutation Font"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Transmutation Font",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "modes": [
+            2
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Food"
+          ],
+          "lacks": [
+            "Blood",
+            "Clue"
+          ],
+          "count": 2
+        },
+        {
+          "chars": "Food",
+          "types": [
+            "Artifact"
+          ],
+          "subtypes": [
+            "Food"
+          ]
+        },
+        {
+          "tapped": "Transmutation Font"
+        }
+      ]
+    },
+    {
+      "name": "Transmutation Font {T}: choose Blood, you create a Blood token (not Food or Clue)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Transmutation Font"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Transmutation Font",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "modes": [
+            0
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Blood"
+          ],
+          "lacks": [
+            "Food",
+            "Clue"
+          ],
+          "count": 2
+        },
+        {
+          "chars": "Blood",
+          "types": [
+            "Artifact"
+          ],
+          "subtypes": [
+            "Blood"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Transmutation Font: a tapped Font can't use its {T} token ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Transmutation Font",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Transmutation Font",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Transmutation Font {3}, {T}, sacrifice Trinket, Treasure and Ornithopter tokens (three names): Big Colossus from library onto the battlefield; Hill Giant isn't an artifact",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Transmutation Font",
+              "Island",
+              "Island",
+              "Island",
+              {
+                "card": "Trinket",
+                "token": true
+              },
+              {
+                "card": "Treasure",
+                "token": true
+              },
+              {
+                "card": "Ornithopter",
+                "token": true
+              }
+            ],
+            "library": [
+              "Hill Giant",
+              "Big Colossus",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Transmutation Font",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Trinket",
+            "Treasure",
+            "Ornithopter"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Big Colossus"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Big Colossus"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Big Colossus",
+            "Transmutation Font"
+          ],
+          "lacks": [
+            "Trinket",
+            "Treasure",
+            "Ornithopter"
+          ]
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "tapped": "Transmutation Font"
+        }
+      ]
+    },
+    {
+      "name": "Transmutation Font's search ability is sorcery speed: not in the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Transmutation Font",
+              "Island",
+              "Island",
+              "Island",
+              {
+                "card": "Trinket",
+                "token": true
+              },
+              {
+                "card": "Treasure",
+                "token": true
+              },
+              {
+                "card": "Ornithopter",
+                "token": true
+              }
+            ],
+            "library": [
+              "Big Colossus",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "check": [
+            {
+              "decision": "priority",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "refused": {
+            "activate": "Transmutation Font",
+            "ability": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket",
+            "Treasure",
+            "Ornithopter"
+          ]
+        },
+        {
+          "tapped": "Transmutation Font",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

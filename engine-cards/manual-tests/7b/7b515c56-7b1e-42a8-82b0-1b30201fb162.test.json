@@ -1,0 +1,203 @@
+{
+  "card": "7b515c56-7b1e-42a8-82b0-1b30201fb162",
+  "name": "Zirda, the Dawnwaker",
+  "tests": [
+    {
+      "name": "Zirda: {1}, {T}: target creature can't block (the {1} can't be reduced below one)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Zirda, the Dawnwaker",
+              "Island",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Zirda, the Dawnwaker",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Island"
+            },
+            {
+              "tapped": "Zirda, the Dawnwaker"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": 37,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Zirda: with no mana, its own {1} ability can't be activated",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Zirda, the Dawnwaker"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Zirda, the Dawnwaker",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Zirda, the Dawnwaker",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Zirda: Rogue's Passage's {4} costs {2}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Zirda, the Dawnwaker",
+              "Rogue's Passage",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Rogue's Passage",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Rogue's Passage"
+        },
+        {
+          "tapped": "Island"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        },
+        {
+          "stack": 0
+        },
+        {
+          "noEvent": "castRolledBack"
+        }
+      ]
+    },
+    {
+      "name": "Zirda doesn't reduce an opponent's abilities",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Zirda, the Dawnwaker"
+            ]
+          },
+          {
+            "battlefield": [
+              "Rogue's Passage",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "activate": "Rogue's Passage",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Rogue's Passage",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

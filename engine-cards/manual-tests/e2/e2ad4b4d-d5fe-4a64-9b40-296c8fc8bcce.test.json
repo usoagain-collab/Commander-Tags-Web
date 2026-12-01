@@ -1,0 +1,191 @@
+{
+  "card": "e2ad4b4d-d5fe-4a64-9b40-296c8fc8bcce",
+  "name": "Jeweled Amulet",
+  "tests": [
+    {
+      "name": "Jeweled Amulet: {1} paid with Forest, charge counter; next turn it taps for {G} and loses the counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Jeweled Amulet",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Jeweled Amulet",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Jeweled Amulet",
+              "kind": "charge",
+              "is": 1
+            },
+            {
+              "tapped": "Jeweled Amulet"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Jeweled Amulet"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1,
+            "U": 0,
+            "C": 0
+          }
+        },
+        {
+          "counters": "Jeweled Amulet",
+          "kind": "charge",
+          "is": 0
+        },
+        {
+          "tapped": "Jeweled Amulet"
+        }
+      ]
+    },
+    {
+      "name": "Jeweled Amulet: paid with Island, it later taps for {U}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Jeweled Amulet",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Jeweled Amulet",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Jeweled Amulet"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1,
+            "G": 0,
+            "C": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Jeweled Amulet with a charge counter can't put another one on",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Jeweled Amulet",
+                "counters": {
+                  "charge": 1
+                }
+              },
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Jeweled Amulet",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Jeweled Amulet",
+          "kind": "charge",
+          "is": 1
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Jeweled Amulet with no mana for {1}: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Jeweled Amulet"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Jeweled Amulet",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "counters": "Jeweled Amulet",
+          "kind": "charge",
+          "is": 0
+        },
+        {
+          "tapped": "Jeweled Amulet",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

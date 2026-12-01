@@ -1,0 +1,263 @@
+{
+  "card": "bc0da02c-2b85-4ddc-9ce0-63934dd14164",
+  "name": "Sozin's Comet",
+  "tests": [
+    {
+      "name": "Sozin's Comet: Grizzly Bears gains firebending 5, attacks and adds {R}{R}{R}{R}{R}, which empties at end of combat",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sozin's Comet"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sozin's Comet"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "firebending"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "R": 5
+              }
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 0
+          }
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sozin's Comet affects only creatures you control when it resolves: Hasty Runner cast later gets no firebending",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sozin's Comet",
+              "Hasty Runner"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sozin's Comet"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Hasty Runner"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Hasty Runner",
+          "lacks": [
+            "firebending"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "firebending"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "firebending"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sozin's Comet foretold for {2}, then cast from exile on a later turn for {2}{R}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sozin's Comet"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "special": "foretell",
+          "card": "Sozin's Comet"
+        },
+        {
+          "check": [
+            {
+              "faceDown": "Sozin's Comet",
+              "is": true
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Sozin's Comet",
+          "via": "foretell"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "firebending"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Sozin's Comet"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sozin's Comet: a foretold card can't be cast the same turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sozin's Comet"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "special": "foretell",
+          "card": "Sozin's Comet"
+        },
+        {
+          "refused": {
+            "cast": "Sozin's Comet",
+            "via": "foretell"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

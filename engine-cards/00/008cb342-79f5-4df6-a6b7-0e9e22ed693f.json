@@ -1,0 +1,73 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "008cb342-79f5-4df6-a6b7-0e9e22ed693f",
+  "name": "Coalition Relic",
+  "oracleHash": "32404a8940b4e060",
+  "notes": "'Your first main phase' is the precombat main phase (main1). Every charge counter is removed; the mana added is one of any color per counter removed (any combination).",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "piece",
+          "piece": "manaAnyColor"
+        },
+        {
+          "kind": "activated",
+          "cost": "tap",
+          "effect": [
+            {
+              "addCounters": {
+                "kind": "charge",
+                "amount": 1,
+                "on": "self"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "main1",
+            "turnOf": "you"
+          },
+          "effect": [
+            {
+              "if": {
+                "exists": {
+                  "is": "self"
+                }
+              },
+              "then": [
+                {
+                  "let": {
+                    "n": {
+                      "counters": {
+                        "on": "self",
+                        "kind": "charge"
+                      }
+                    }
+                  }
+                },
+                {
+                  "removeCounters": {
+                    "kind": "charge",
+                    "on": "self"
+                  }
+                },
+                {
+                  "addMana": {
+                    "mana": {
+                      "combination": "any",
+                      "amount": "$n"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
