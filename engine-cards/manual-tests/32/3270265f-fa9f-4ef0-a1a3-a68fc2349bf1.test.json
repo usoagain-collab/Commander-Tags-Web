@@ -1,0 +1,238 @@
+{
+  "card": "3270265f-fa9f-4ef0-a1a3-a68fc2349bf1",
+  "name": "Iridescent Hornbeetle",
+  "tests": [
+    {
+      "name": "Iridescent Hornbeetle: two +1/+1 counters put on your Bears and Lions this turn make two 1/1 green Insects at your end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Iridescent Hornbeetle",
+              "Forest",
+              "Forest",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ],
+            "hand": [
+              "Travel Preparations"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Travel Preparations"
+        },
+        {
+          "targets": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Insect"
+          ],
+          "count": 7
+        },
+        {
+          "chars": "Insect",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "G"
+          ],
+          "subtypes": [
+            "Insect"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Iridescent Hornbeetle: a counter put on the opponent's Hill Giant doesn't count; one Insect for the Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Iridescent Hornbeetle",
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ],
+            "hand": [
+              "Travel Preparations"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Travel Preparations"
+        },
+        {
+          "targets": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Insect"
+          ],
+          "count": 5
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "lacks": [
+            "Insect"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Iridescent Hornbeetle counts the counters actually put: Hardened Scales makes one counter two, so two Insects",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Iridescent Hornbeetle",
+              "Hardened Scales",
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ],
+            "hand": [
+              "Travel Preparations"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Travel Preparations"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Grizzly Bears",
+              "kind": "+1/+1",
+              "is": 2
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Insect"
+          ],
+          "count": 7
+        }
+      ]
+    },
+    {
+      "name": "Iridescent Hornbeetle: no counters put this turn, no Insects",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Iridescent Hornbeetle",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 2
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Insect"
+          ],
+          "count": 2
+        }
+      ]
+    }
+  ]
+}

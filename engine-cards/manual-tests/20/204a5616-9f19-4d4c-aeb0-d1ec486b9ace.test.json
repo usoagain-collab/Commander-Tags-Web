@@ -1,0 +1,235 @@
+{
+  "card": "204a5616-9f19-4d4c-aeb0-d1ec486b9ace",
+  "name": "Gavel of the Righteous",
+  "tests": [
+    {
+      "name": "Gavel of the Righteous: at your beginning of combat a charge counter; equipped Grizzly Bears 3/3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Gavel of the Righteous",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Gavel of the Righteous",
+          "kind": "charge",
+          "is": 1
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "double strike"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gavel of the Righteous: the fourth counter gives equipped Grizzly Bears 6/6 and double strike",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Gavel of the Righteous",
+                "attachedTo": "Grizzly Bears",
+                "counters": {
+                  "charge": 3
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "lacks": [
+                "double strike"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Gavel of the Righteous",
+          "kind": "charge",
+          "is": 4
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 6,
+          "toughness": 6
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "double strike"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gavel of the Righteous: no counter at seat 1's beginning of combat",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Gavel of the Righteous",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Gavel of the Righteous",
+          "kind": "charge",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Gavel of the Righteous equip by removing a counter (no lands): two counters become one, on Grizzly Bears (3/3)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Gavel of the Righteous",
+                "counters": {
+                  "charge": 2
+                }
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Gavel of the Righteous",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Gavel of the Righteous",
+          "to": "Grizzly Bears"
+        },
+        {
+          "counters": "Gavel of the Righteous",
+          "kind": "charge",
+          "is": 1
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Gavel of the Righteous equip with no counters and two Islands: can't pay {3}, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gavel of the Righteous",
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Gavel of the Righteous",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Gavel of the Righteous",
+          "to": null
+        }
+      ]
+    }
+  ]
+}

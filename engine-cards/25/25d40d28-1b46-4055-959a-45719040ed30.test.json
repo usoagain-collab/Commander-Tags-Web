@@ -1,0 +1,258 @@
+{
+  "card": "25d40d28-1b46-4055-959a-45719040ed30",
+  "name": "Terra, Herald of Hope",
+  "tests": [
+    {
+      "name": "Terra: at the beginning of combat, mill two and gain flying",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Terra, Herald of Hope"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "keywords": "Terra, Herald of Hope",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Terra deals combat damage, I pay {2}: return Hill Giant (power 3) tapped; Big Colossus (power 7) isn't offered",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Terra, Herald of Hope",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Big Colossus"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Terra, Herald of Hope": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Big Colossus"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Hill Giant"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Terra: declining to pay {2} returns nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Terra, Herald of Hope",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Terra, Herald of Hope": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Terra's mill trigger doesn't happen on seat 1's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Terra, Herald of Hope"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "keywords": "Terra, Herald of Hope",
+          "lacks": [
+            "flying"
+          ]
+        }
+      ]
+    }
+  ]
+}

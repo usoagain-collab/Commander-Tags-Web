@@ -1,0 +1,176 @@
+{
+  "card": "66155010-cc2c-449a-85d5-92c95aade514",
+  "name": "Pilgrim's Eye",
+  "tests": [
+    {
+      "name": "Pilgrim's Eye enters: may find a basic land (Forest, not Polluted Delta or Grizzly Bears) and put it into your hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Pilgrim's Eye"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Polluted Delta",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Pilgrim's Eye"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest"
+              ],
+              "notChoices": [
+                "Polluted Delta",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "reveal"
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Pilgrim's Eye: the search may be declined",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Pilgrim's Eye"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Pilgrim's Eye"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Pilgrim's Eye is a 1/1 flier; it can't be cast with two lands (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Pilgrim's Eye"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Pilgrim's Eye"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Pilgrim's Eye"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Pilgrim's Eye"
+          ]
+        },
+        {
+          "chars": "Pilgrim's Eye@0",
+          "power": 1,
+          "toughness": 1
+        },
+        {
+          "keywords": "Pilgrim's Eye",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    }
+  ]
+}

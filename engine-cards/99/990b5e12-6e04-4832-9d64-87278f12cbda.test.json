@@ -1,0 +1,287 @@
+{
+  "card": "990b5e12-6e04-4832-9d64-87278f12cbda",
+  "name": "Betor, Ancestor's Voice",
+  "tests": [
+    {
+      "name": "Betor: lifelink gains you 3 this turn, so the end step puts three +1/+1 counters on Grizzly Bears; Ornithopter (mana value 0) returns with no life lost, Hill Giant doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Betor, Ancestor's Voice",
+              "Grizzly Bears"
+            ],
+            "graveyard": [
+              "Ornithopter",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Betor, Ancestor's Voice": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "end"
+              }
+            },
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Betor, Ancestor's Voice",
+                "Savannah Lions"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Ornithopter"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 3
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 5,
+          "toughness": 5
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "life": [
+            43,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Betor: after losing 2 life to Night's Whisper, the end step returns Zombie Thrall (mana value 2) but not Hill Giant (4); no life gained, no counters",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Betor, Ancestor's Voice",
+              "Grizzly Bears",
+              "Swamp",
+              "Swamp"
+            ],
+            "hand": [
+              "Night's Whisper"
+            ],
+            "graveyard": [
+              "Zombie Thrall",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Night's Whisper"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                38,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Zombie Thrall"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Zombie Thrall"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Zombie Thrall"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Betor's end step trigger: both targets are up to one, choosing none does nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Betor, Ancestor's Voice",
+              "Grizzly Bears"
+            ],
+            "graveyard": [
+              "Ornithopter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Betor, Ancestor's Voice": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": []
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "life": [
+            43,
+            37
+          ]
+        },
+        {
+          "keywords": "Betor, Ancestor's Voice",
+          "has": [
+            "flying",
+            "lifelink"
+          ]
+        }
+      ]
+    }
+  ]
+}

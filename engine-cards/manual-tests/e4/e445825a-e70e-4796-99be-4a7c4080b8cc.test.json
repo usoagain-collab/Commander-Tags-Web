@@ -1,0 +1,179 @@
+{
+  "card": "e445825a-e70e-4796-99be-4a7c4080b8cc",
+  "name": "Rhet-Tomb Mystic",
+  "tests": [
+    {
+      "name": "Rhet-Tomb Mystic gives Grizzly Bears in hand cycling {1}{U}: discard it, draw Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Rhet-Tomb Mystic",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Grizzly Bears",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "tapped": "Island"
+        },
+        {
+          "keywords": "Rhet-Tomb Mystic",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rhet-Tomb Mystic: Lightning Bolt (not a creature card) gets no cycling",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Rhet-Tomb Mystic",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Lightning Bolt",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "Rhet-Tomb Mystic: the granted cycling can't be paid with no mana: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Rhet-Tomb Mystic"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Grizzly Bears",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "Without Rhet-Tomb Mystic, Grizzly Bears in hand has no cycling",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Grizzly Bears",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

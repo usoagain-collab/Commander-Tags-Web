@@ -1,0 +1,296 @@
+{
+  "card": "0c729806-3a23-491e-847f-23a394d27291",
+  "name": "Observed Stasis",
+  "tests": [
+    {
+      "name": "Observed Stasis flashed onto attacking Hill Giant: removed from combat, seat 0 draws 2 (Hill Giant and Grizzly Bears are tapped), only the Bears deal damage",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Observed Stasis"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0",
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Observed Stasis",
+          "seat": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "handSize": 2,
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            38,
+            40
+          ]
+        },
+        {
+          "attached": "Observed Stasis",
+          "to": "Hill Giant"
+        },
+        {
+          "handSize": 2,
+          "seat": 0
+        },
+        {
+          "tapped": "Hill Giant"
+        }
+      ]
+    },
+    {
+      "name": "Observed Stasis on seat 1's Sky Drake: it loses flying, seat 0 draws nothing (no tapped creatures), and it can't attack next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Observed Stasis"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Sky Drake",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Observed Stasis"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Sky Drake",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Sky Drake"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Sky Drake",
+              "lacks": [
+                "flying"
+              ]
+            },
+            {
+              "handSize": 0,
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Grizzly Bears"
+          ],
+          "notChoices": [
+            "Sky Drake"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Observed Stasis: enchanted Hill Giant can't block seat 0's Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Observed Stasis"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Observed Stasis"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Savannah Lions"
+          ],
+          "notChoices": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Observed Stasis can only enchant a creature an opponent controls: with only your Grizzly Bears it's rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Observed Stasis"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Observed Stasis"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Observed Stasis"
+          ]
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

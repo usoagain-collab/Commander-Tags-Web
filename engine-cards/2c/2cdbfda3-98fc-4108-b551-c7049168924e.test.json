@@ -1,0 +1,204 @@
+{
+  "card": "2cdbfda3-98fc-4108-b551-c7049168924e",
+  "name": "White Lotus Hideout",
+  "tests": [
+    {
+      "name": "White Lotus Hideout's restricted mana casts Octopus Form (a Lesson)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Octopus Form"
+            ],
+            "battlefield": [
+              "White Lotus Hideout",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "White Lotus Hideout",
+          "ability": 1,
+          "color": "U"
+        },
+        {
+          "cast": "Octopus Form"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Octopus Form"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "pool": {
+            "U": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "White Lotus Hideout's restricted mana can't pay for Quick Thought: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "White Lotus Hideout"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "White Lotus Hideout",
+          "ability": 1,
+          "color": "U"
+        },
+        {
+          "cast": "Quick Thought"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "White Lotus Hideout {1},{T}: one mana of any color (red), paid by a Swamp; it casts Goblin Raider",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Goblin Raider"
+            ],
+            "battlefield": [
+              "White Lotus Hideout",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "White Lotus Hideout",
+          "ability": 2,
+          "color": "R"
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "R": 1
+              }
+            },
+            {
+              "tapped": "White Lotus Hideout"
+            }
+          ]
+        },
+        {
+          "cast": "Goblin Raider"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Goblin Raider"
+          ]
+        },
+        {
+          "pool": {
+            "R": 0,
+            "B": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "White Lotus Hideout {1},{T} needs {1} from somewhere else: refused; it still taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "White Lotus Hideout"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "White Lotus Hideout",
+            "ability": 2,
+            "color": "R"
+          }
+        },
+        {
+          "check": [
+            {
+              "tapped": "White Lotus Hideout",
+              "is": false
+            }
+          ]
+        },
+        {
+          "mana": "White Lotus Hideout",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1,
+            "R": 0
+          }
+        },
+        {
+          "tapped": "White Lotus Hideout"
+        }
+      ]
+    }
+  ]
+}

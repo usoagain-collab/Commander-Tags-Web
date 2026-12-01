@@ -1,0 +1,264 @@
+{
+  "card": "3d794629-9014-460a-8d3b-785eadc1cdb5",
+  "name": "Wickerbough Elder",
+  "tests": [
+    {
+      "name": "Wickerbough Elder enters with a -1/-1 counter: a 3/3",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Wickerbough Elder"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Wickerbough Elder"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Wickerbough Elder",
+          "kind": "-1/-1",
+          "is": 1
+        },
+        {
+          "chars": "Wickerbough Elder",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Wickerbough Elder: {G}, remove its -1/-1 counter: destroys the opponent's Charm Bauble (enchantment); creatures and lands aren't targets",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Wickerbough Elder",
+                "counters": {
+                  "-1/-1": 1
+                }
+              },
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Charm Bauble",
+              "Trinket",
+              "Grizzly Bears",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Wickerbough Elder",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Charm Bauble",
+                "Trinket"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "counters": "Wickerbough Elder",
+          "kind": "-1/-1",
+          "is": 0
+        },
+        {
+          "chars": "Wickerbough Elder",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "tapped": "Forest"
+        }
+      ]
+    },
+    {
+      "name": "Wickerbough Elder destroys an artifact (Trinket) too",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Wickerbough Elder",
+                "counters": {
+                  "-1/-1": 1
+                }
+              },
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Wickerbough Elder",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wickerbough Elder with no -1/-1 counter: the ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wickerbough Elder",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Wickerbough Elder",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Wickerbough Elder with its counter but no green mana: rolled back, the counter stays",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Wickerbough Elder",
+                "counters": {
+                  "-1/-1": 1
+                }
+              },
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Wickerbough Elder",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "counters": "Wickerbough Elder",
+          "kind": "-1/-1",
+          "is": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    }
+  ]
+}

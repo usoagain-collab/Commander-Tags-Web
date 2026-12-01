@@ -1,0 +1,236 @@
+{
+  "card": "30b5b764-478a-46fa-8f95-a1f515925a2d",
+  "name": "Mistcutter Hydra",
+  "tests": [
+    {
+      "name": "Mistcutter Hydra X=3 enters with three +1/+1 counters and attacks at once (haste)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mistcutter Hydra"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mistcutter Hydra"
+        },
+        {
+          "x": 3
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Mistcutter Hydra",
+              "kind": "+1/+1",
+              "is": 3
+            },
+            {
+              "chars": "Mistcutter Hydra",
+              "power": 3,
+              "toughness": 3
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Mistcutter Hydra": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "keywords": "Mistcutter Hydra",
+          "has": [
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mistcutter Hydra can't be countered: seat 1's Counterspell does nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mistcutter Hydra"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "hand": [
+              "Counterspell"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mistcutter Hydra"
+        },
+        {
+          "x": 2
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Counterspell",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Mistcutter Hydra"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mistcutter Hydra"
+          ]
+        },
+        {
+          "counters": "Mistcutter Hydra",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Counterspell"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mistcutter Hydra has protection from blue: seat 1's Blue Drake can't block it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Mistcutter Hydra",
+                "counters": {
+                  "+1/+1": 2
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Blue Drake"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Mistcutter Hydra": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Blue Drake",
+                "Mistcutter Hydra"
+              ]
+            ]
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Blue Drake"
+          ]
+        }
+      ]
+    }
+  ]
+}

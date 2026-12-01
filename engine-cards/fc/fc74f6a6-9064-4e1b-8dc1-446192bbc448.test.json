@@ -1,0 +1,225 @@
+{
+  "card": "fc74f6a6-9064-4e1b-8dc1-446192bbc448",
+  "name": "Sage of the Beyond",
+  "tests": [
+    {
+      "name": "Sage of the Beyond foretold for {2}, cast two turns later for {4}{U} with five Islands",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sage of the Beyond"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "special": "foretell",
+          "card": "Sage of the Beyond"
+        },
+        {
+          "check": [
+            {
+              "faceDown": "Sage of the Beyond",
+              "is": true
+            },
+            {
+              "zone": "exile",
+              "has": [
+                "Sage of the Beyond"
+              ]
+            },
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Sage of the Beyond"
+              },
+              "is": false
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Sage of the Beyond",
+          "via": "foretell"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Sage of the Beyond"
+          ]
+        },
+        {
+          "chars": "Sage of the Beyond",
+          "power": 5,
+          "toughness": 5
+        },
+        {
+          "keywords": "Sage of the Beyond",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sage of the Beyond's foretell cost can't be paid with four Islands (its own reduction doesn't apply on the stack): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sage of the Beyond"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "special": "foretell",
+          "card": "Sage of the Beyond"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Sage of the Beyond",
+          "via": "foretell"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Sage of the Beyond"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Sage of the Beyond"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sage of the Beyond on the battlefield: Think Twice's flashback {2}{U} costs only {U}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sage of the Beyond",
+              "Island"
+            ],
+            "graveyard": [
+              "Think Twice"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Think Twice",
+          "via": "flashback"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Think Twice"
+          ]
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Sage of the Beyond doesn't reduce spells cast from your hand: Think Twice ({1}{U}) with one Island rolls back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sage of the Beyond",
+              "Island"
+            ],
+            "hand": [
+              "Think Twice"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Think Twice"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Think Twice"
+          ]
+        }
+      ]
+    }
+  ]
+}

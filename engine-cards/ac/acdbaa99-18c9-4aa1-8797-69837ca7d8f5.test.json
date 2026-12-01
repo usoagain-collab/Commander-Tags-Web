@@ -1,0 +1,170 @@
+{
+  "card": "acdbaa99-18c9-4aa1-8797-69837ca7d8f5",
+  "name": "Rotting Regisaur",
+  "tests": [
+    {
+      "name": "Rotting Regisaur: at your upkeep you discard a card (you choose Grizzly Bears, keep the Island)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rotting Regisaur"
+            ],
+            "hand": [
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "turn": {
+                "seat": 0,
+                "number": 3
+              }
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Island"
+          ],
+          "count": 1
+        },
+        {
+          "chars": "Rotting Regisaur",
+          "power": 7,
+          "toughness": 6
+        }
+      ]
+    },
+    {
+      "name": "Rotting Regisaur with an empty hand: the upkeep trigger discards nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rotting Regisaur"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Rotting Regisaur"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rotting Regisaur doesn't trigger at the opponent's upkeep",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rotting Regisaur"
+            ],
+            "hand": [
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Island"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,249 @@
+{
+  "card": "38ece0fa-2c94-4eae-b6ab-74b783862f3e",
+  "name": "Doomskar",
+  "tests": [
+    {
+      "name": "Doomskar destroys every creature on both sides; Trinket and lands stay",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Doomskar"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears",
+              "Trinket"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Ornithopter"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Doomskar"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Doomskar"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant",
+            "Ornithopter"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ],
+          "count": 6
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Doomskar foretold for {2}, then cast next turn for its foretell cost {1}{W}{W} with three Plains",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Doomskar"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "special": "foretell",
+          "card": "Doomskar"
+        },
+        {
+          "check": [
+            {
+              "faceDown": "Doomskar",
+              "is": true
+            },
+            {
+              "zone": "exile",
+              "has": [
+                "Doomskar"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Doomskar",
+          "via": "foretell"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Doomskar"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Doomskar foretold this turn can't be cast this turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Doomskar"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "special": "foretell",
+          "card": "Doomskar"
+        },
+        {
+          "check": [
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Doomskar"
+              },
+              "is": false
+            }
+          ]
+        },
+        {
+          "refused": {
+            "cast": "Doomskar",
+            "via": "foretell"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Doomskar"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Doomskar from hand needs {3}{W}{W}: with three Plains it's rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Doomskar"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Doomskar"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Doomskar"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

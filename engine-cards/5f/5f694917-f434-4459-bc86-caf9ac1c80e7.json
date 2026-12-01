@@ -1,0 +1,114 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "5f694917-f434-4459-bc86-caf9ac1c80e7",
+  "name": "Awaken the Honored Dead",
+  "oracleHash": "23a06fb9b85aa9a4",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "chapter",
+            "chapter": 1
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "kind": "permanent",
+                "not": {
+                  "type": "land"
+                }
+              }
+            }
+          ],
+          "effect": [
+            {
+              "destroy": "$t"
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "chapter",
+            "chapter": 2
+          },
+          "effect": [
+            {
+              "mill": 3
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "chapter",
+            "chapter": 3
+          },
+          "effect": [
+            {
+              "let": {
+                "d": 0
+              }
+            },
+            {
+              "may": {
+                "prompt": "Discard a card?",
+                "do": [
+                  {
+                    "discard": {
+                      "amount": 1,
+                      "as": "disc"
+                    }
+                  },
+                  {
+                    "let": {
+                      "d": {
+                        "count": "$disc"
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "reflexive": {
+                "if": {
+                  "compare": [
+                    "$d",
+                    ">",
+                    0
+                  ]
+                },
+                "targets": [
+                  {
+                    "id": "t",
+                    "select": {
+                      "zone": "graveyard",
+                      "owner": "you",
+                      "kind": "card",
+                      "type": [
+                        "creature",
+                        "land"
+                      ]
+                    }
+                  }
+                ],
+                "effect": [
+                  {
+                    "move": {
+                      "object": "$t",
+                      "to": "hand"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

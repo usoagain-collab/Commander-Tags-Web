@@ -1,0 +1,261 @@
+{
+  "card": "9cfac390-4638-4654-8b50-65c0f0886b18",
+  "name": "Ravenous Tyrannosaurus",
+  "tests": [
+    {
+      "name": "Ravenous Tyrannosaurus devours Grizzly Bears and Savannah Lions: six +1/+1 counters, a 12/12",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ravenous Tyrannosaurus"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ravenous Tyrannosaurus"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Ravenous Tyrannosaurus",
+          "kind": "+1/+1",
+          "is": 6
+        },
+        {
+          "chars": "Ravenous Tyrannosaurus",
+          "power": 12,
+          "toughness": 12
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ravenous Tyrannosaurus attacks: deals 6 to the opponent's Hill Giant (3/3), 3 excess to seat 1, then 6 combat damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ravenous Tyrannosaurus"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Ravenous Tyrannosaurus": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Ravenous Tyrannosaurus"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 1,
+              "has": [
+                "Hill Giant"
+              ]
+            },
+            {
+              "life": [
+                40,
+                37
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            31
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ravenous Tyrannosaurus attack trigger on your own Grizzly Bears: the 4 excess damage goes to you, its controller",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ravenous Tyrannosaurus",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Ravenous Tyrannosaurus": "player:1"
+          }
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "life": [
+            36,
+            34
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ravenous Tyrannosaurus attack trigger is up to one target: choosing none deals no damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ravenous Tyrannosaurus"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Ravenous Tyrannosaurus": "player:1"
+          }
+        },
+        {
+          "targets": []
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 0
+        },
+        {
+          "life": [
+            40,
+            34
+          ]
+        }
+      ]
+    }
+  ]
+}

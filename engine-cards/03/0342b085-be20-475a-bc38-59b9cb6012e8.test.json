@@ -1,0 +1,169 @@
+{
+  "card": "0342b085-be20-475a-bc38-59b9cb6012e8",
+  "name": "Goblin Chainwhirler",
+  "tests": [
+    {
+      "name": "Goblin Chainwhirler enters: 1 to each opponent and their creatures and planeswalkers; your Grizzly Bears is spared",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Goblin Chainwhirler"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Jace, the Mind Sculptor",
+                "counters": {
+                  "loyalty": 3
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Goblin Chainwhirler"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39,
+            39
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 1
+        },
+        {
+          "damage": "Grizzly Bears",
+          "is": 0
+        },
+        {
+          "damage": "Goblin Chainwhirler",
+          "is": 0
+        },
+        {
+          "counters": "Jace, the Mind Sculptor",
+          "kind": "loyalty",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "Goblin Chainwhirler has first strike: blocked by Hill Giant, it kills it and takes no damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Goblin Chainwhirler"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Goblin Chainwhirler": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Hill Giant",
+              "Goblin Chainwhirler"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Goblin Chainwhirler"
+          ]
+        },
+        {
+          "damage": "Goblin Chainwhirler",
+          "is": 0
+        },
+        {
+          "keywords": "Goblin Chainwhirler",
+          "has": [
+            "first strike"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,314 @@
+{
+  "card": "8372115d-c963-4a41-8759-72f7f6a8935a",
+  "name": "Shelob, Child of Ungoliant",
+  "tests": [
+    {
+      "name": "Shelob blocks seat 1's Grizzly Bears, which dies: you get a token copy of it that's a Food artifact, not a creature; it gains you 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shelob, Child of Ungoliant",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Shelob, Child of Ungoliant",
+              "Grizzly Bears@1"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "types": [
+                "Artifact"
+              ],
+              "notTypes": [
+                "Creature"
+              ],
+              "subtypes": [
+                "Food"
+              ],
+              "controller": 0
+            },
+            {
+              "zone": "graveyard",
+              "seat": 1,
+              "has": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "activate": "Grizzly Bears",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            43,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Forest"
+        }
+      ]
+    },
+    {
+      "name": "Shelob: a creature killed by your non-Spider Hill Giant gives no Food copy",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shelob, Child of Ungoliant",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Hill Giant",
+              "Grizzly Bears@1"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Shelob, Child of Ungoliant",
+            "Hill Giant"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Shelob gives your other Spider (Twitching Doll) deathtouch and ward; seat 1 declines ward {2}, Lightning Bolt is countered",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shelob, Child of Ungoliant",
+              "Twitching Doll"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Twitching Doll",
+              "has": [
+                "deathtouch",
+                "ward"
+              ]
+            },
+            {
+              "keywords": "Shelob, Child of Ungoliant",
+              "has": [
+                "deathtouch",
+                "ward"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Twitching Doll"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Twitching Doll",
+          "is": 0
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shelob's ward {2}: seat 1 pays it with two more Mountains and Lightning Bolt deals 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shelob, Child of Ungoliant"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Shelob, Child of Ungoliant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Shelob, Child of Ungoliant",
+          "is": 3
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

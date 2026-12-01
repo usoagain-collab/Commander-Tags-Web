@@ -1,0 +1,93 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "7404c078-228b-4296-bf1f-62f57bf832d9",
+  "name": "Relentless Dead",
+  "oracleHash": "f5905560a67f7958",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "menace"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "dies",
+            "object": "self",
+            "as": {
+              "object": "o"
+            }
+          },
+          "effect": [
+            {
+              "unless": {
+                "player": "you",
+                "pay": "{B}",
+                "then": [],
+                "as": "paid"
+              }
+            },
+            {
+              "if": "$paid",
+              "then": [
+                {
+                  "move": {
+                    "object": {
+                      "follow": "$o",
+                      "to": "graveyard"
+                    },
+                    "to": "hand"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "dies",
+            "object": "self"
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "zone": "graveyard",
+                "owner": "you",
+                "kind": "card",
+                "type": "creature",
+                "subtype": "Zombie",
+                "other": true
+              }
+            }
+          ],
+          "effect": [
+            {
+              "unless": {
+                "player": "you",
+                "payGeneric": {
+                  "manaValue": "$t"
+                },
+                "then": [],
+                "as": "paid"
+              }
+            },
+            {
+              "if": "$paid",
+              "then": [
+                {
+                  "returnToBattlefield": {
+                    "object": "$t",
+                    "underControlOf": "you"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

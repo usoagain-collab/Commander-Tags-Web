@@ -1,0 +1,265 @@
+{
+  "card": "e5152e8d-9f55-493d-a0fc-753cc72ee299",
+  "name": "Emeritus of Abundance // Regrowth",
+  "tests": [
+    {
+      "name": "Emeritus of Abundance enters prepared: cast the Regrowth copy from exile to return Hill Giant to hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Emeritus of Abundance // Regrowth"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Emeritus of Abundance"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Regrowth"
+              ]
+            },
+            {
+              "chars": "Emeritus of Abundance",
+              "power": 3,
+              "toughness": 4
+            }
+          ]
+        },
+        {
+          "cast": "Regrowth"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Emeritus of Abundance"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Emeritus of Abundance attacks with eight lands: it becomes prepared again (vigilance: stays untapped)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Emeritus of Abundance",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Emeritus of Abundance": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Regrowth"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Regrowth"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "tapped": "Emeritus of Abundance",
+          "is": false
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "keywords": "Emeritus of Abundance",
+          "has": [
+            "vigilance"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Emeritus of Abundance attacks with only seven lands: it doesn't become prepared",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Emeritus of Abundance",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Emeritus of Abundance": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "noEvent": "trigger"
+        }
+      ]
+    }
+  ]
+}

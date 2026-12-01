@@ -1,0 +1,88 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "25d40d28-1b46-4055-959a-45719040ed30",
+  "name": "Terra, Herald of Hope",
+  "oracleHash": "ab867a217795621f",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "beginCombat",
+            "turnOf": "you"
+          },
+          "effect": [
+            {
+              "mill": 2
+            },
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": "self",
+                "do": {
+                  "gainAbility": [
+                    {
+                      "keyword": "flying"
+                    }
+                  ]
+                },
+                "duration": "endOfTurn"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "damage",
+            "combat": true,
+            "source": "self",
+            "to": {
+              "kind": "player"
+            }
+          },
+          "effect": [
+            {
+              "unless": {
+                "player": "you",
+                "pay": "{2}",
+                "then": [],
+                "as": "paid"
+              }
+            },
+            {
+              "reflexive": {
+                "if": "$paid",
+                "targets": [
+                  {
+                    "id": "t",
+                    "select": {
+                      "zone": "graveyard",
+                      "owner": "you",
+                      "kind": "card",
+                      "type": "creature",
+                      "power": {
+                        "<=": 3
+                      }
+                    }
+                  }
+                ],
+                "effect": [
+                  {
+                    "move": {
+                      "objects": "$t",
+                      "to": "battlefield",
+                      "tapped": true
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

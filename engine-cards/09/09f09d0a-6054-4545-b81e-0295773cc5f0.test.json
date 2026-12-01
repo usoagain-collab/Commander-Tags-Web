@@ -1,0 +1,229 @@
+{
+  "card": "09f09d0a-6054-4545-b81e-0295773cc5f0",
+  "name": "The Arkenstone // Seek the Heart",
+  "tests": [
+    {
+      "name": "The Arkenstone: your Grizzly Bears are 3/3, seat 1's Hill Giant stays 3/3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Arkenstone // Seek the Heart",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "The Arkenstone: at your end step, draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Arkenstone // Seek the Heart"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        }
+      ]
+    },
+    {
+      "name": "Seek the Heart finds legendary Ancient Dragon (Lone Legend offered too, not Grizzly Bears); The Arkenstone goes on an adventure",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "The Arkenstone // Seek the Heart"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Ancient Dragon",
+              "Lone Legend",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Seek the Heart",
+          "face": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Ancient Dragon",
+                "Lone Legend"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Ancient Dragon"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Ancient Dragon"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "The Arkenstone"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Seek the Heart with no legendary creature finds nothing; then The Arkenstone is cast from exile for {5}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "The Arkenstone // Seek the Heart"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Seek the Heart",
+          "face": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "handSize": 0
+            },
+            {
+              "zone": "exile",
+              "has": [
+                "The Arkenstone"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "The Arkenstone",
+          "face": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "The Arkenstone"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    }
+  ]
+}

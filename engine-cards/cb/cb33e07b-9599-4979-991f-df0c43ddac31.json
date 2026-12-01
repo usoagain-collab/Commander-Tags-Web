@@ -1,0 +1,125 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "cb33e07b-9599-4979-991f-df0c43ddac31",
+  "name": "Nicol Bolas, God-Pharaoh",
+  "oracleHash": "ad1881907b2f94fe",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "loyalty",
+          "loyalty": 2,
+          "targets": [
+            {
+              "id": "o",
+              "select": {
+                "kind": "player",
+                "player": "opponent"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "revealUntil": {
+                "select": {
+                  "not": {
+                    "type": "land"
+                  }
+                },
+                "player": "$o",
+                "exile": true,
+                "as": "hit"
+              }
+            },
+            {
+              "grantPermission": {
+                "objects": "$hit",
+                "what": "spells",
+                "free": true,
+                "duration": "endOfTurn"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": 1,
+          "effect": [
+            {
+              "forEach": {
+                "player": "opponents",
+                "as": "p",
+                "do": [
+                  {
+                    "choose": {
+                      "select": {
+                        "zone": "hand",
+                        "owner": "$p"
+                      },
+                      "count": 2,
+                      "player": "$p",
+                      "prompt": "Exile two cards from your hand",
+                      "as": "ex"
+                    }
+                  },
+                  {
+                    "exile": "$ex"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": -4,
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "anyOf": [
+                  {
+                    "kind": "player",
+                    "player": "opponent"
+                  },
+                  {
+                    "type": [
+                      "creature",
+                      "planeswalker"
+                    ],
+                    "controller": "opponent"
+                  }
+                ]
+              }
+            }
+          ],
+          "effect": [
+            {
+              "dealDamage": {
+                "amount": 7,
+                "to": "$t"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": -12,
+          "effect": [
+            {
+              "exile": {
+                "select": {
+                  "kind": "permanent",
+                  "not": {
+                    "type": "land"
+                  },
+                  "controller": "opponent"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

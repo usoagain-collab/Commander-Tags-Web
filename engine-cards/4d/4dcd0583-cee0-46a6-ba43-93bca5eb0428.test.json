@@ -1,0 +1,276 @@
+{
+  "card": "4dcd0583-cee0-46a6-ba43-93bca5eb0428",
+  "name": "Astrologian's Planisphere",
+  "tests": [
+    {
+      "name": "Astrologian's Planisphere job select: a 1/1 colorless Hero token, a Wizard, with the Planisphere attached",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Astrologian's Planisphere"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Astrologian's Planisphere"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Astrologian's Planisphere",
+          "to": "Hero"
+        },
+        {
+          "chars": "Hero",
+          "power": 1,
+          "toughness": 1,
+          "colors": [],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Hero",
+            "Wizard"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Astrologian's Planisphere: casting Quick Thought (noncreature) puts a +1/+1 counter on equipped Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island",
+              "Grizzly Bears",
+              {
+                "card": "Astrologian's Planisphere",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3,
+          "subtypes": [
+            "Bear",
+            "Wizard"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Astrologian's Planisphere: casting Blue Drake (a creature spell) doesn't trigger",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Blue Drake"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Grizzly Bears",
+              {
+                "card": "Astrologian's Planisphere",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Blue Drake"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Astrologian's Planisphere: two Night's Whispers = two casts plus the third card drawn: three counters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Night's Whisper",
+              "Night's Whisper"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Grizzly Bears",
+              {
+                "card": "Astrologian's Planisphere",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Night's Whisper"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Grizzly Bears",
+              "kind": "+1/+1",
+              "is": 1
+            },
+            {
+              "handSize": 3
+            }
+          ]
+        },
+        {
+          "cast": "Night's Whisper"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 3
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 5,
+          "toughness": 5
+        },
+        {
+          "life": [
+            36,
+            40
+          ]
+        },
+        {
+          "handSize": 4
+        }
+      ]
+    },
+    {
+      "name": "Astrologian's Planisphere equip {2} with one Island: rolled back, it stays on Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Island",
+              "Grizzly Bears",
+              "Hill Giant",
+              {
+                "card": "Astrologian's Planisphere",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Astrologian's Planisphere",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Astrologian's Planisphere",
+          "to": "Grizzly Bears"
+        }
+      ]
+    }
+  ]
+}
