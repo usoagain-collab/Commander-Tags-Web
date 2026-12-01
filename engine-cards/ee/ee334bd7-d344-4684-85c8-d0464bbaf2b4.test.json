@@ -1,0 +1,169 @@
+{
+  "card": "ee334bd7-d344-4684-85c8-d0464bbaf2b4",
+  "name": "Tormented Soul",
+  "tests": [
+    {
+      "name": "Tormented Soul can't be blocked: Tall Spider gets no block, 1 damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tormented Soul"
+            ]
+          },
+          {
+            "battlefield": [
+              "Tall Spider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Tormented Soul": "player:1"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "step": "declareBlockers"
+              }
+            },
+            {
+              "decision": "priority"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tormented Soul can't block (Tall Spider can)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tormented Soul",
+              "Tall Spider"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Tall Spider"
+              ],
+              "notChoices": [
+                "Tormented Soul"
+              ]
+            }
+          ]
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Tormented Soul",
+                "Grizzly Bears"
+              ]
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "decision": "declareBlockers",
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Tormented Soul costs {B}: a 1/1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tormented Soul"
+            ],
+            "battlefield": [
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Tormented Soul"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Tormented Soul",
+          "power": 1,
+          "toughness": 1
+        },
+        {
+          "tapped": "Swamp"
+        }
+      ]
+    }
+  ]
+}

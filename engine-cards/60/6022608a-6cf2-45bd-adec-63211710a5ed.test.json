@@ -1,0 +1,223 @@
+{
+  "card": "6022608a-6cf2-45bd-adec-63211710a5ed",
+  "name": "White Auracite",
+  "tests": [
+    {
+      "name": "White Auracite exiles the opponent's Hill Giant until it leaves; Disenchant on the Auracite returns the Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "White Auracite",
+              "Disenchant"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "White Auracite"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Disenchant"
+        },
+        {
+          "targets": [
+            "White Auracite"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant",
+            "Forest"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "White Auracite",
+            "Disenchant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "White Auracite with no nonland permanent among the opponent's: its trigger does nothing, only the Forest is there",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "White Auracite"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "White Auracite"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "White Auracite",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "White Auracite taps for {W}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "White Auracite"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "White Auracite"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "W": 1
+          }
+        },
+        {
+          "tapped": "White Auracite"
+        }
+      ]
+    },
+    {
+      "name": "White Auracite's mana ability can't be used while it's tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "White Auracite",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "White Auracite"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "W": 0
+          }
+        }
+      ]
+    }
+  ]
+}

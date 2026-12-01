@@ -1,0 +1,171 @@
+{
+  "card": "506667b1-7922-4959-a5b3-0f8abe8c3615",
+  "name": "Deadbridge Chant",
+  "tests": [
+    {
+      "name": "Deadbridge Chant: when it enters, you mill ten cards",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Deadbridge Chant"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Forest",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Deadbridge Chant"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 10
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Deadbridge Chant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Deadbridge Chant: at your upkeep the random card is Grizzly Bears (a creature), so it goes onto the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Deadbridge Chant"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Deadbridge Chant: at your upkeep the random card is Slow Thought (not a creature), so it goes to your hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Deadbridge Chant"
+            ],
+            "graveyard": [
+              "Slow Thought"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Slow Thought"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

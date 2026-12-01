@@ -1,0 +1,179 @@
+{
+  "card": "d135c457-9be5-4a6e-a6fb-5b35cfb70cb0",
+  "name": "Master of Cruelties",
+  "tests": [
+    {
+      "name": "Master of Cruelties attacks unblocked: the opponent's life becomes 1 and it deals no combat damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Master of Cruelties"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Master of Cruelties": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            1
+          ]
+        },
+        {
+          "lost": []
+        }
+      ]
+    },
+    {
+      "name": "Master of Cruelties can only attack alone: attacking with Grizzly Bears too is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Master of Cruelties",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {
+              "Master of Cruelties": "player:1",
+              "Grizzly Bears": "player:1"
+            }
+          }
+        },
+        {
+          "attack": {
+            "Master of Cruelties": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Master of Cruelties blocked by Hill Giant: life unchanged, first strike deathtouch kills the Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Master of Cruelties"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Master of Cruelties": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Hill Giant",
+              "Master of Cruelties"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Master of Cruelties"
+          ]
+        },
+        {
+          "keywords": "Master of Cruelties",
+          "has": [
+            "first strike",
+            "deathtouch"
+          ]
+        }
+      ]
+    }
+  ]
+}

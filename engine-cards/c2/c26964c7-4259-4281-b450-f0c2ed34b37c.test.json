@@ -1,0 +1,183 @@
+{
+  "card": "c26964c7-4259-4281-b450-f0c2ed34b37c",
+  "name": "Forgotten Creation",
+  "tests": [
+    {
+      "name": "Forgotten Creation has skulk: Big Colossus (power 7) can't block it, Hill Giant (3) and Elvish Scout (1) can",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Forgotten Creation"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus",
+              "Hill Giant",
+              "Elvish Scout"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Forgotten Creation": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Hill Giant",
+            "Elvish Scout"
+          ],
+          "notChoices": [
+            "Big Colossus"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Forgotten Creation upkeep: discard Grizzly Bears and Lightning Bolt, draw two (Hill Giant, Trinket)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Forgotten Creation"
+            ],
+            "hand": [
+              "Grizzly Bears",
+              "Lightning Bolt"
+            ],
+            "library": [
+              "Hill Giant",
+              "Trinket",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "turn": {
+                "seat": 0,
+                "number": 3
+              }
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Trinket"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Lightning Bolt"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Forgotten Creation upkeep declined: the hand stays",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Forgotten Creation"
+            ],
+            "hand": [
+              "Grizzly Bears",
+              "Lightning Bolt"
+            ],
+            "library": [
+              "Hill Giant",
+              "Trinket",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Lightning Bolt"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

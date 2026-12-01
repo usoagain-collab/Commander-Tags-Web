@@ -1,0 +1,178 @@
+{
+  "card": "c017f54c-e4c0-411e-b8c1-eb20b1b86c56",
+  "name": "Karumonix, the Rat King",
+  "tests": [
+    {
+      "name": "Karumonix: toxic 1; your other Rat (Burglar Rat) has toxic 1; Grizzly Bears and the opponent's Burglar Rat don't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Karumonix, the Rat King",
+              "Burglar Rat",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Burglar Rat"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Karumonix, the Rat King",
+          "has": [
+            "toxic"
+          ]
+        },
+        {
+          "keywords": "Burglar Rat@0",
+          "has": [
+            "toxic"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "toxic"
+          ]
+        },
+        {
+          "keywords": "Burglar Rat@1",
+          "lacks": [
+            "toxic"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Karumonix enters: reveal both Rat cards among the top five and put them in hand, the rest on the bottom",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Karumonix, the Rat King"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "library": [
+              "Burglar Rat",
+              "Forest",
+              "Blightbelly Rat",
+              "Grizzly Bears",
+              "Island",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Karumonix, the Rat King"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "notChoices": [
+                "Grizzly Bears",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Burglar Rat",
+            "Blightbelly Rat"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Burglar Rat",
+            "Blightbelly Rat"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 4
+        },
+        {
+          "top": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Karumonix and Burglar Rat hit: 4 damage and two poison counters",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Karumonix, the Rat King",
+              "Burglar Rat"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Karumonix, the Rat King": "player:1",
+            "Burglar Rat": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "event": "counters",
+          "times": 2
+        }
+      ]
+    }
+  ]
+}

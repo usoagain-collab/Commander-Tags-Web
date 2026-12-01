@@ -1,0 +1,222 @@
+{
+  "card": "1787ac2f-762d-4f3a-b7e5-12db6d3d470d",
+  "name": "Repurposing Bay",
+  "tests": [
+    {
+      "name": "Repurposing Bay: sacrifice Ornithopter (mana value 0) to put a mana value 1 artifact (Trinket) from the library onto the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Repurposing Bay",
+              "Ornithopter",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Island",
+              "Ruby Golem",
+              "Trinket",
+              "Lone Legend",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Repurposing Bay",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket",
+                "Lone Legend"
+              ],
+              "notChoices": [
+                "Ruby Golem",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ],
+          "lacks": [
+            "Ornithopter",
+            "Lone Legend"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "tapped": "Repurposing Bay"
+        },
+        {
+          "librarySize": 4
+        }
+      ]
+    },
+    {
+      "name": "Repurposing Bay: sacrificing Trinket (mana value 1) finds nothing when the library has no mana value 2 artifact",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Repurposing Bay",
+              "Trinket",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Ruby Golem",
+              "Ornithopter",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Repurposing Bay",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3,
+          "lacks": [
+            "Ruby Golem",
+            "Ornithopter"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "librarySize": 3
+        }
+      ]
+    },
+    {
+      "name": "Repurposing Bay can't be activated on an opponent's turn (sorcery speed)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Repurposing Bay",
+              "Trinket",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "Repurposing Bay",
+            "ability": 0
+          },
+          "seat": 0
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "tapped": "Repurposing Bay",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Repurposing Bay can't be activated while tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Repurposing Bay",
+                "tapped": true
+              },
+              "Trinket",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Repurposing Bay",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    }
+  ]
+}

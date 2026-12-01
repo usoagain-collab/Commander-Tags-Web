@@ -1,0 +1,231 @@
+{
+  "card": "7903666e-7803-4cfc-9ed9-482a6b577c96",
+  "name": "Salvation Engine",
+  "tests": [
+    {
+      "name": "Salvation Engine: your other artifact creature Ornithopter gets +2/+2; Grizzly Bears and the opponent's Ruby Golem don't; the uncrewed Vehicle isn't a creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Salvation Engine",
+              "Ornithopter",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ruby Golem"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Ornithopter",
+          "power": 2,
+          "toughness": 4
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "chars": "Ruby Golem",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "chars": "Salvation Engine",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Salvation Engine crew 6 with Big Colossus (9/9 from the Engine): the Engine becomes a 6/10 artifact creature and doesn't pump itself",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Salvation Engine",
+              "Big Colossus"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Big Colossus",
+              "power": 9,
+              "toughness": 9
+            }
+          ]
+        },
+        {
+          "activate": "Salvation Engine",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Salvation Engine",
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "power": 6,
+          "toughness": 10
+        },
+        {
+          "tapped": "Big Colossus"
+        }
+      ]
+    },
+    {
+      "name": "Salvation Engine crew 6 can't be paid with Hill Giant (power 3)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Salvation Engine",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Salvation Engine",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        },
+        {
+          "chars": "Salvation Engine",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Salvation Engine attacks: returns target artifact card (Trinket, not Grizzly Bears) from your graveyard to the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Salvation Engine",
+              "Big Colossus"
+            ],
+            "graveyard": [
+              "Trinket",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Salvation Engine",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Salvation Engine": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "Trinket"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "lacks": [
+            "Trinket"
+          ]
+        },
+        {
+          "life": [
+            40,
+            34
+          ]
+        }
+      ]
+    }
+  ]
+}

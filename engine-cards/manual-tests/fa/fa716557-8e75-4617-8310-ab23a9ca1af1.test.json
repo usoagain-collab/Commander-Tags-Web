@@ -1,0 +1,254 @@
+{
+  "card": "fa716557-8e75-4617-8310-ab23a9ca1af1",
+  "name": "Slicer, Hired Muscle // Slicer, High-Speed Antagonist",
+  "tests": [
+    {
+      "name": "Slicer: at the opponent's upkeep you may give it to them: they control it, it untaps, and goaded it must attack (double strike, 6 damage); it comes back after the turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Slicer, Hired Muscle",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Slicer, Hired Muscle",
+              "controller": 1
+            },
+            {
+              "tapped": "Slicer, Hired Muscle",
+              "is": false
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {}
+          }
+        },
+        {
+          "attack": {
+            "Slicer, Hired Muscle": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                34,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Slicer, Hired Muscle",
+          "controller": 0
+        },
+        {
+          "face": "Slicer, Hired Muscle",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Slicer: declining at the opponent's upkeep converts it; the Vehicle isn't a creature on their turn, and living metal makes it a 3/2 first strike, haste creature on yours",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Slicer, Hired Muscle"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        },
+        {
+          "check": [
+            {
+              "face": "Slicer, Hired Muscle",
+              "is": 1
+            },
+            {
+              "chars": "Slicer, Hired Muscle",
+              "controller": 0,
+              "types": [
+                "Artifact"
+              ],
+              "notTypes": [
+                "Creature"
+              ],
+              "subtypes": [
+                "Vehicle"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "face": "Slicer, Hired Muscle",
+          "is": 1
+        },
+        {
+          "chars": "Slicer, Hired Muscle",
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "power": 3,
+          "toughness": 2
+        },
+        {
+          "keywords": "Slicer, Hired Muscle",
+          "has": [
+            "first strike",
+            "haste"
+          ],
+          "lacks": [
+            "double strike"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Slicer, High-Speed Antagonist deals combat damage to a player: it converts back to Slicer, Hired Muscle at end of combat",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Slicer, Hired Muscle",
+                "face": 1
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Slicer, Hired Muscle": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "face": "Slicer, Hired Muscle",
+          "is": 0
+        },
+        {
+          "chars": "Slicer, Hired Muscle",
+          "power": 3,
+          "toughness": 4,
+          "types": [
+            "Creature"
+          ]
+        },
+        {
+          "keywords": "Slicer, Hired Muscle",
+          "has": [
+            "double strike",
+            "haste"
+          ]
+        }
+      ]
+    }
+  ]
+}
