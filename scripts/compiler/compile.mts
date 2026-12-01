@@ -4,6 +4,7 @@
 //   npm run compiler -- export [N]        top N cards by EDHREC rank (default 500) from card_faces into
 //                                         engine-cards/queue.json and printed.json (needs SUPABASE_DB_URL)
 //   npm run compiler -- export --from F   the same from a JSON file of rows (see EXPORT_SQL), no database
+//   npm run compiler -- next --manual --split K   the cards in manual.json again (after an engine round), with what each was missing
 //   npm run compiler -- next [N] [--split K]  the next N queued cards as a work packet (engine-cards/work/next.json),
 //                                         or as packets of K (work/batch-01.json ...)
 //   npm run compiler -- check --batch F   checks only the cards in a work packet, with every problem in full
@@ -95,7 +96,10 @@ function next(args: string[]) {
   const { printed, queue, manual, scripts } = readAll();
   const byId = new Map(printed.map((p) => [p.oracleId, p]));
   const done = new Set([...scripts.keys(), ...manual.map((m) => m.oracleId)]);
-  const cards = queue.filter((q) => !done.has(q.oracleId)).slice(0, n).map((q) => ({ ...byId.get(q.oracleId)!, rank: q.rank, oracleHash: hash(oracleSource(byId.get(q.oracleId)!)) }));
+  // --manual (engine 0.33.0): the manual cards again, after an engine round, each with what it was missing
+  const again = args.includes("--manual") ? new Map(manual.map((m) => [m.oracleId, m])) : null;
+  const pick = again ? queue.filter((q) => again.has(q.oracleId) && !scripts.has(q.oracleId)) : queue.filter((q) => !done.has(q.oracleId)).slice(0, n);
+  const cards = pick.map((q) => ({ ...byId.get(q.oracleId)!, rank: q.rank, oracleHash: hash(oracleSource(byId.get(q.oracleId)!)), ...(again ? { wasManual: { missing: again.get(q.oracleId)!.missing, why: again.get(q.oracleId)!.why } } : {}) }));
   mkdirSync(join(ROOT, "work"), { recursive: true });
   // --split K: packets of K cards (batch-01.json, batch-02.json ...), one per writer and tester session
   const k = args.indexOf("--split");
