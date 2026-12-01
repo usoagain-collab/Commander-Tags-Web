@@ -1,0 +1,120 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "87c43776-dd98-4e12-9b95-82d2b8f4f1ab",
+  "name": "Duskwatch Recruiter // Krallenhorde Howler",
+  "oracleHash": "762a9af293375428",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "activated",
+          "cost": "{2}{G}",
+          "effect": [
+            {
+              "look": {
+                "top": 3,
+                "as": "seen"
+              }
+            },
+            {
+              "choose": {
+                "from": "$seen",
+                "select": {
+                  "type": "creature"
+                },
+                "count": {
+                  "min": 0,
+                  "max": 1
+                },
+                "prompt": "You may reveal a creature card and put it into your hand",
+                "as": "kept"
+              }
+            },
+            {
+              "reveal": {
+                "objects": "$kept"
+              }
+            },
+            {
+              "move": {
+                "objects": "$kept",
+                "to": "hand"
+              }
+            },
+            {
+              "putOnBottom": {
+                "objects": {
+                  "minus": [
+                    "$seen",
+                    "$kept"
+                  ]
+                },
+                "order": true
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "upkeep"
+          },
+          "if": {
+            "compare": [
+              {
+                "castLastTurn": true
+              },
+              "==",
+              0
+            ]
+          },
+          "effect": [
+            {
+              "transform": "self"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "abilities": [
+        {
+          "kind": "piece",
+          "piece": "costReduction",
+          "amount": 1,
+          "select": {
+            "type": "creature"
+          }
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "upkeep"
+          },
+          "if": {
+            "anyPlayer": {
+              "players": "each",
+              "as": "p",
+              "if": {
+                "compare": [
+                  {
+                    "castLastTurn": "$p"
+                  },
+                  ">=",
+                  2
+                ]
+              }
+            }
+          },
+          "effect": [
+            {
+              "transform": "self"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

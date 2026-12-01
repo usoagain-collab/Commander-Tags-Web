@@ -133,6 +133,7 @@ function manaCostRefusal(s: GameState, id: ObjectId, parts: CostPart[], cond?: J
   for (const p of parts) {
     if ("tap" in p && (o.status.tapped || !canTapForCost(s, id))) return o.status.tapped ? "it's already tapped" : "it arrived this turn (no haste)";
     if ("untap" in p && !o.status.tapped) return "it isn't tapped";
+    if ("untap" in p && !canTapForCost(s, id)) return "it arrived this turn (no haste; {Q} counts too, 302.6)";
     if ("mana" in p) {
       const c0 = parseCost(p.mana);
       if (c0.unsupported.length) return `not yet: costs with ${c0.unsupported.join(" ")}`;
@@ -638,6 +639,7 @@ export function activateRefusal(s: GameState, seat: Seat, id: ObjectId, ability:
   for (const p of a.parts) {
     if ("tap" in p && (o.status.tapped || !canTapForCost(s, id))) return o.status.tapped ? "it's already tapped" : "it arrived this turn (no haste)";
     if ("untap" in p && !o.status.tapped) return "it isn't tapped";
+    if ("untap" in p && !canTapForCost(s, id)) return "it arrived this turn (no haste; {Q} counts too, 302.6)";
     if ("removeCounters" in p && (p.removeCounters as any).from === undefined) {
       const r = p.removeCounters as any;
       if ((o.counters[r.kind] ?? 0) < (typeof r.amount === "number" ? r.amount : 1)) return `not enough ${r.kind} counters`;

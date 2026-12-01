@@ -89,6 +89,9 @@ export const BLOCKS: BlockDef[] = [
   // engine 0.23.0, 701.54a: "the Ring tempts you": choose your Ring-bearer, and the Ring emblem gains its next ability
   block("ringTempts", "game", "701.54", "now", { player: f("player") }, { core: false }),
   block("becomeMonarch", "game", "726.3", "now", { player: f("player") }, { core: false }),
+  // engine 0.36.0: "venture into the dungeon" (701.49; into: "Undercity" for 701.49d) and "take the initiative" (727)
+  block("venture", "game", "701.49", "now", { player: f("player"), into: f("string", false, ["Undercity"]) }, { core: false }),
+  block("takeInitiative", "game", "727.3", "now", { player: f("player") }, { core: false }),
   // engine 0.31.0: "Each player secretly chooses a number 0 or greater, then all players reveal those numbers
   // simultaneously" (Wheel of Misfortune): binds the highest and lowest numbers and who revealed them
   block("secretNumber", "game", "701.22", "now", { players: f("players"), min: f("number"), max: f("number"), highest: f("bind"), lowest: f("bind"), highestPlayers: f("bind"), notLowestPlayers: f("bind"), as: f("bind") }, { core: false }),
@@ -99,7 +102,13 @@ export const BLOCKS: BlockDef[] = [
   // `extraTurnAfter`: "After that turn, that player takes an extra turn"
   block("controlPlayer", "game", "724.1", "now", { player: f("player", true), extraTurnAfter: f("bool") }, { core: false }),
   // engine 0.23.0, 701.40a: "manifest the top card of your library": face down as a 2/2 creature
-  block("manifest", "moving", "701.40", "now", { player: f("player"), amount: f("number"), ...AS }, { core: false }),
+  // engine 0.36.0: library: whose library the cards come from (Thieving Amalgam manifests an opponent's top card under your control)
+  block("manifest", "moving", "701.40", "now", { player: f("player"), amount: f("number"), library: f("player"), ...AS }, { core: false }),
+  // engine 0.36.0, 701.42a, 712.4: "exile them, then meld them into <into>": both must be on the battlefield, owned
+  // and controlled by you; the melded permanent is the script's token entry named by into (its abilities, P/T, types)
+  block("meld", "moving", "701.42", "now", { object: f("objects"), with: f("objects", true), into: f("token", true), ...AS }, { core: false }),
+  // engine 0.36.0, 701.62a: "manifest dread": look at the top two, manifest one, the rest into the graveyard
+  block("manifestDread", "moving", "701.62", "now", { player: f("player"), ...AS }, { core: false }),
   // engine 0.20.0, 701.47a: "amass Orcs N"
   block("amass", "making", "701.47", "now", { subtype: f("string", true), amount: f("number", true), ...AS }, { core: false }),
   // engine 0.25.0: "[it] explores" (Map tokens)
@@ -510,8 +519,11 @@ export const KEYWORDS: Record<string, KeywordDef> = {
   "split second": kw("702.61", "now", "while it is on the stack, players can't cast other spells or activate abilities that aren't mana abilities (702.61a)"),
   defender: kw("702.3", "now", "can't attack (702.3b)"),
   ward: kw("702.21", "now", "a triggered counter-unless-pay", { cost: f("cost", true) }),
-  protection: kw("702.16", "now", "can't be targeted by, and damage is prevented from, what it has protection from and blocking (702.16f); enchanting and attaching: PR 4c", {
+  // engine 0.36.0: Auras and Equipment it has protection from fall off (704.5m-n); keepsAttached: "you" keeps its
+  // controller's own (Benevolent Blessing: "This effect doesn't remove auras and equipment you control")
+  protection: kw("702.16", "now", "can't be targeted by, damage is prevented from, can't be blocked by (702.16f) and can't be enchanted or equipped by what it has protection from (704.5m-n; keepsAttached: \"you\" keeps your own)", {
     from: f("any", true),
+    keepsAttached: f("string"),
   }),
   // engine 0.15.0: "escaped" is the cast word { castWith: "escape" } (702.138c: "escapes with", "unless it escaped")
   escape: kw("702.138", "now", "cast it from your graveyard for its escape cost (702.138a)", { cost: f("cost", true) }),

@@ -175,6 +175,9 @@ export function placeObject(s0: GameState, ev: GameEvent[], id: ObjectId, to: Zo
     // 723.3c (engine 0.31.0): a prepare spell's copy being cast stays tied to its permanent until it becomes cast
     ...(o.preparedFrom !== undefined && to === "stack" ? { preparedFrom: o.preparedFrom } : {}),
     ...(opts.keep ?? {}),
+    // 712.4 (engine 0.36.0): a melded permanent stays melded on the battlefield; leaving it, it is its first card again
+    ...(o.meldedFrom && to === "battlefield" ? { meldedFrom: o.meldedFrom } : {}),
+    ...(o.meldedFrom && to !== "battlefield" ? { def: o.meldedFrom[0].def, cardId: o.meldedFrom[0].cardId } : {}),
   };
   s = { ...s, nextObjectId: newId + 1, nextTimestamp: s.nextTimestamp + 1, objects: pmapSet(s.objects, newId, moved) };
 
@@ -189,7 +192,18 @@ export function placeObject(s0: GameState, ev: GameEvent[], id: ObjectId, to: Zo
   // 401.7 (engine 0.26.0): Nth from the top; a library with fewer than N - 1 cards gets it on the bottom
   const at = opts.fromTop !== undefined && to === "library" ? Math.max(0, list.length - (opts.fromTop - 1)) : opts.bottom ? 0 : list.length;
   s = withZoneList(s, to, toSeat, [...list.slice(0, at), newId, ...list.slice(at)]);
-  ev.push({ type: "zoneChange", card: o.cardId, oldId: id, newId, from: o.zone, to, owner: o.owner });
+  ev.push({ type: "zoneChange", card: moved.cardId, oldId: id, newId, from: o.zone, to, owner: o.owner });
+  // 712.4a, 701.42c (engine 0.36.0): the other card of a melded permanent goes to the same zone (its owner's)
+  if (o.meldedFrom && to !== "battlefield") {
+    for (const part of o.meldedFrom.slice(1)) {
+      const pid = s.nextObjectId;
+      const other: GameObject = { ...moved, id: pid, cardId: part.cardId, def: part.def, owner: part.owner, controller: part.owner, timestamp: s.nextTimestamp };
+      s = { ...s, nextObjectId: pid + 1, nextTimestamp: s.nextTimestamp + 1, objects: pmapSet(s.objects, pid, other) };
+      const seat2 = zoneSeat(other);
+      s = withZoneList(s, to, seat2, [...zoneList(s, to, seat2), pid]);
+      ev.push({ type: "zoneChange", card: part.cardId, oldId: id, newId: pid, from: o.zone, to, owner: part.owner });
+    }
+  }
   // 709.5h (engine 0.31.0): entering with a door unlocked is unlocking it ("When you unlock this door" triggers)
   if (moved.unlocked?.length) for (const door of moved.unlocked) ev.push({ type: "unlocked", object: newId, door, seat: moved.controller });
   return [s, newId];

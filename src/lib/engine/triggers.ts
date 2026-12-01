@@ -66,12 +66,46 @@ const WATCHED = new Set<GameEvent["type"]>([
   "countered", // engine 0.24.0: countersSpell (701.6a)
   "crime", // engine 0.25.0: commitsCrime (700.13)
   "becameMonarch", // engine 0.25.0: becomesMonarch (726)
+  "tookInitiative", // engine 0.36.0: takesInitiative (727)
+  "roomEntered", // engine 0.36.0: entersRoom (309.4c)
+  "dungeonCompleted", // engine 0.36.0: completesDungeon (309.7)
   "exploited", // engine 0.33.0: exploits (702.110b)
   "unlocked", // engine 0.31.0: unlocksDoor (709.5h)
   "keywordAction", // engine 0.34.0: scries, surveils, mills, proliferates, flipsCoin
   "dieRolled", // engine 0.34.0: rollsDie (706)
   "designated", // engine 0.35.0: becomes monstrous, suspected, saddled
 ]);
+
+/**
+ * engine 0.36.0 (603.2): is this the first event this turn that matches the pattern? "perPlayer" / "perObject" count
+ * only earlier events about the same player / object. Earlier events are matched against the state as it is now.
+ */
+function firstThisTurn(s: GameState, ctx: EvalCtx, when: JsonObject, e: GameEvent, before: GameEvent[]): boolean {
+  const mode = when.firstTimeEachTurn;
+  const subject = (x: GameEvent): string => {
+    const r = x as unknown as Record<string, unknown>;
+    if (mode === "perPlayer") return String(r.seat ?? (r.to && typeof r.to === "object" && "p" in (r.to as object) ? (r.to as { p: number }).p : ""));
+    return String(r.object ?? r.newId ?? r.target ?? (r.to && typeof r.to === "object" && "o" in (r.to as object) ? (r.to as { o: number }).o : ""));
+  };
+  const same = (x: GameEvent) => mode === true || subject(x) === subject(e);
+  // an earlier event's objects may have left since (a spell that resolved): read them as they last were (608.2h)
+  const asThen = (x: GameEvent): GameState => {
+    const r = x as unknown as Record<string, unknown>;
+    let objects = s.objects;
+    for (const k of ["object", "target", "spell", "source"]) {
+      const id = r[k];
+      if (typeof id !== "number" || pmapGet(objects, id)) continue;
+      const lki = pmapGet(s.lastKnown, id) ?? (s.lastKnownSpells ? pmapGet(s.lastKnownSpells, id) : undefined);
+      if (lki) objects = pmapSet(objects, id, lki);
+    }
+    return objects === s.objects ? s : { ...s, objects };
+  };
+  return !before.some((x) => {
+    if (x.type !== e.type || !same(x)) return false;
+    const sx = asThen(x);
+    return matchEvent(sx, sx, ctx, when, x) !== null;
+  });
+}
 
 /** 603.10a: events that took something off the battlefield, whose triggers look back in time. */
 // engine 0.33.0: "exploits" looks back too, so a creature that exploited itself still triggers (702.110b)
@@ -92,6 +126,8 @@ export function flushTriggers(sIn: GameState, ev: GameEvent[]): GameState {
     if (WATCHED.has(e.type)) fresh.push(e);
   }
   if (fresh.length === 0 || sIn.over) return sIn;
+  // engine 0.36.0: the events of this turn before this batch, for "for the first time each turn"
+  const earlier = sIn.turnMemory.events ?? [];
   // Engine 0.14.0: what happened this turn (life gained, attackers, deaths ...), before triggers read it.
   const s0 = noteTurnEvents(sIn, fresh);
 
@@ -120,6 +156,9 @@ export function flushTriggers(sIn: GameState, ev: GameEvent[]): GameState {
         const ctx = ctxFor(sx, holder.o);
         const seen = matchEvent(s0, sx, ctx, t.when, e);
         if (seen && holder.zone === "battlefield" && entering(e) && enteringSilenced(sx, chars(sx, holder.o.id).controller)) continue;
+        // engine 0.36.0 (603.2): "for the first time each turn": no earlier event this turn (or earlier in this batch)
+        // matched, whether or not this ability existed then (Rielle, Gourmand's Talent, Kira)
+        if (seen && t.when.firstTimeEachTurn !== undefined && !firstThisTurn(s0, ctx, t.when, e, [...earlier, ...fresh.slice(0, fresh.indexOf(e))])) continue;
         if (seen) hits.push({ ...seen, ev: e });
         // engine 0.24.0: "whenever a +1/+1 counter is put on [it]" (each: true) triggers once for each counter
         if (seen && t.when.each === true && e.type === "counters") for (let i = 1; i < e.amount; i++) hits.push({ ...seen, key: `${seen.key}#${i}`, ev: e });
@@ -463,6 +502,21 @@ function matchEvent(now: GameState, sx: GameState, ctx: EvalCtx, when: JsonObjec
       if (e.type !== "exploited" || !objectIs(now, ctx, e.source, w.object ?? "self")) return null;
       return seen({ object: [{ o: e.object }], player: [{ p: e.seat }] }, `ex${e.object}`);
     }
+    case "takesInitiative": {
+      // 727.2 (engine 0.36.0): "whenever [a player] takes the initiative"
+      if (e.type !== "tookInitiative" || !playerIs(ctx, e.seat, w.player)) return null;
+      return seen({ player: [{ p: e.seat }] }, `ini${e.seat}`);
+    }
+    case "entersRoom": {
+      // 309.4c (engine 0.36.0): a dungeon's room ability: the marker moved into this room of this dungeon
+      if (e.type !== "roomEntered" || e.object !== ctx.self || e.room !== w.room) return null;
+      return seen({ player: [{ p: e.seat }] }, `room${e.object}:${e.room}`);
+    }
+    case "completesDungeon": {
+      // 309.7 (engine 0.36.0): "whenever you complete a dungeon"
+      if (e.type !== "dungeonCompleted" || !playerIs(ctx, e.seat, w.player)) return null;
+      return seen({ player: [{ p: e.seat }] }, `dc${e.seat}:${e.name}`);
+    }
     case "becomesMonarch": {
       // 726 (engine 0.25.0): "whenever [a player] becomes the monarch"
       if (e.type !== "becameMonarch" || !playerIs(ctx, e.seat, w.player)) return null;
@@ -585,11 +639,12 @@ function matchEvent(now: GameState, sx: GameState, ctx: EvalCtx, when: JsonObjec
     case "surveils":
     case "mills":
     case "proliferates":
-    case "flipsCoin": {
+    case "flipsCoin":
+    case "manifestsDread": {
       // engine 0.34.0: "whenever you scry / surveil", "whenever one or more [creature] cards are milled" (cards: a
       // selector the milled cards must fit, as they are in the graveyard), "whenever you proliferate", "whenever you
       // win a coin flip" (won)
-      const action = { scries: "scry", surveils: "surveil", mills: "mill", proliferates: "proliferate", flipsCoin: "flipCoin" }[w.event as string];
+      const action = { scries: "scry", surveils: "surveil", mills: "mill", proliferates: "proliferate", flipsCoin: "flipCoin", manifestsDread: "manifestDread" }[w.event as string];
       if (e.type !== "keywordAction" || e.action !== action || !playerIs(ctx, e.seat, w.player)) return null;
       if (w.won !== undefined && e.won !== w.won) return null;
       const objs = (e.objects ?? []).filter((id) => w.cards === undefined || objectIs(now, ctx, id, w.cards));

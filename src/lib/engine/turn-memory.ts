@@ -11,7 +11,7 @@ import type { GameEvent, GameState, ObjectId, Seat, TurnMemory } from "./types";
 const PERMANENT_TYPES = ["Artifact", "Battle", "Creature", "Enchantment", "Land", "Planeswalker"];
 const add = (r: Record<Seat, number> | undefined, seat: Seat, n: number): Record<Seat, number> => ({ ...r, [seat]: (r?.[seat] ?? 0) + n });
 
-/** Notes these (fresh) events in the turn's memory. The same state when none of them is remembered. */
+/** Notes these (fresh) events in the turn's memory. */
 export function noteTurnEvents(s: GameState, fresh: GameEvent[]): GameState {
   let m: TurnMemory = s.turnMemory;
   for (const e of fresh) {
@@ -27,6 +27,7 @@ export function noteTurnEvents(s: GameState, fresh: GameEvent[]): GameState {
         // engine 0.29.0 (120.1): who dealt it, with what colors (the source as it is, or as it last existed)
         const c = e.amount > 0 ? (maybeObj(s, e.source) ? chars(s, e.source) : pmapGet(s.lki, e.source)) : undefined;
         if (c) m = { ...m, damageDealt: [...(m.damageDealt ?? []), { controller: c.controller, colors: [...c.colors], combat: !!e.combat, amount: e.amount }] };
+        if (c) m = { ...m, damageLog: [...(m.damageLog ?? []), { source: e.source, controller: c.controller, to: e.to, amount: e.amount, combat: !!e.combat, types: [...c.types], subtypes: [...c.subtypes] }] };
         // engine 0.24.0 (510.2): the players a creature dealt combat damage to this turn
         if ("p" in e.to && e.amount > 0 && e.combat) {
           const to = e.to.p;
@@ -56,6 +57,14 @@ export function noteTurnEvents(s: GameState, fresh: GameEvent[]): GameState {
           const now = maybeObj(s, e.newId);
           if (now && !now.isToken && chars(s, e.newId).types.some((t) => PERMANENT_TYPES.includes(t))) m = { ...m, descended: [...(m.descended ?? []), e.owner] };
         }
+        // engine 0.36.0: every move, with what the object was
+        {
+          const was = e.from === "battlefield" ? pmapGet(s.lki, e.oldId) : undefined;
+          const now = maybeObj(s, e.newId);
+          const c = was ?? (now ? chars(s, e.newId) : undefined);
+          const token = !!(pmapGet(s.lastKnown, e.oldId)?.isToken ?? now?.isToken);
+          m = { ...m, moves: [...(m.moves ?? []), { o: e.newId, old: e.oldId, from: e.from, to: e.to, owner: e.owner, controller: was ? was.controller : e.owner, types: [...(c?.types ?? [])], subtypes: [...(c?.subtypes ?? [])], token }] };
+        }
         // 700.4: "dies" = put into a graveyard from the battlefield
         if (e.from === "battlefield" && e.to === "graveyard") {
           const c = pmapGet(s.lki, e.oldId);
@@ -69,7 +78,23 @@ export function noteTurnEvents(s: GameState, fresh: GameEvent[]): GameState {
         m = { ...m, drawn: [...(m.drawn ?? []), e.object] };
         break;
       case "discard":
-        m = { ...m, discarded: [...(m.discarded ?? []), e.object] };
+        m = { ...m, discarded: [...(m.discarded ?? []), e.object], discards: add(m.discards, e.seat, 1) };
+        break;
+      // engine 0.36.0: mills, sacrifices, searches and counters this turn
+      case "keywordAction":
+        if (e.action === "mill" && e.objects?.length) m = { ...m, milled: [...(m.milled ?? []), ...e.objects] };
+        break;
+      case "sacrificed": {
+        const c = pmapGet(s.lki, e.oldId);
+        const token = !!pmapGet(s.lastKnown, e.oldId)?.isToken;
+        m = { ...m, sacrificed: [...(m.sacrificed ?? []), { seat: e.seat, types: [...(c?.types ?? [])], subtypes: [...(c?.subtypes ?? [])], token }] };
+        break;
+      }
+      case "searched":
+        m = { ...m, searched: [...(m.searched ?? []), { seat: e.seat, library: e.library }] };
+        break;
+      case "counters":
+        if (e.amount > 0) m = { ...m, countersPut: [...(m.countersPut ?? []), { o: e.object, ...(e.object === null && e.seat !== undefined ? { player: e.seat } : {}), kind: e.kind, amount: e.amount, ...(e.by !== undefined ? { by: e.by } : {}) }] };
         break;
       case "tokenCreated": {
         const o = maybeObj(s, e.object);
@@ -80,7 +105,9 @@ export function noteTurnEvents(s: GameState, fresh: GameEvent[]): GameState {
       }
     }
   }
-  return m === s.turnMemory ? s : { ...s, turnMemory: m };
+  // engine 0.36.0: the events themselves, for "for the first time each turn" (triggers.ts reads the ones before a batch)
+  m = { ...m, events: [...(m.events ?? []), ...fresh] };
+  return { ...s, turnMemory: m };
 }
 
 /** engine 0.24.0: how many times this creature was declared as an attacker this turn (Moraug, dethrone's "first time"). */

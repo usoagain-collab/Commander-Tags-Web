@@ -50,7 +50,8 @@ import {
   planFor,
   targetSpecsFor,
 } from "./play";
-import { answerResolution, enterAttacking, leaveStack, newResolution, runResolution, setCastProvider, setManaSourceProvider, setTargetProvider } from "./lang/run";
+import { completeDungeon, finishedDungeons } from "./dungeons";
+import { answerResolution, enterAttacking, leaveStack, newResolution, protectedFrom, runResolution, setCastProvider, setManaSourceProvider, setTargetProvider } from "./lang/run";
 import { matches, numberOf, test } from "./lang/eval";
 import { faceKeyword } from "./lang/abilities";
 import { flushTriggers, stateTriggers } from "./triggers";
@@ -538,6 +539,14 @@ function noticeControl(s0: GameState, ev: GameEvent[]): GameState {
   return s;
 }
 
+/** engine 0.36.0: last turn's memory as it is kept (no events, no nested last turn). */
+function lastTurnOf(m: GameState["turnMemory"]): GameState["turnMemory"] {
+  const { events: _e, lastTurn: _l, ...rest } = m;
+  void _e;
+  void _l;
+  return rest;
+}
+
 export function startTurn(s1: GameState, ev: GameEvent[], seat: Seat, extraTag?: number): GameState {
   // "Until your next turn" ends as that turn begins; for players who left, as their turn would have begun (800.4m).
   let s2 = flushTriggers(s1, ev);
@@ -555,7 +564,8 @@ export function startTurn(s1: GameState, ev: GameEvent[], seat: Seat, extraTag?:
     turn: { number, activeSeat: seat, step: "untap", attackersDeclared: false, ...(extraTag !== undefined ? { extraTag } : {}) },
     priority: { seat: null, passedInRow: [] },
     pendingDecision: null,
-    turnMemory: { landsPlayed: {}, spellsCast: {}, loyaltyUsed: [], activated: [] },
+    // engine 0.36.0: last turn's memory stays one turn (without its events or its own last turn)
+    turnMemory: { landsPlayed: {}, spellsCast: {}, loyaltyUsed: [], activated: [], ...(s0.turn.number > 0 ? { lastTurn: lastTurnOf(s0.turnMemory) } : {}) },
     lki: pmapEmpty(), // LKI is kept for the turn only (PR 1)
     loopGuard: { seen: [] },
     lastKnown: pmapEmpty(),
@@ -981,6 +991,13 @@ function warpDelayed(s: GameState, ev: GameEvent[], spell: GameObject, id: Objec
  * engine 0.30.0: things that stop being true without a state-based action. 702.95e: a soulbond pair ends once either creature leaves the battlefield, stops being a creature
  * or comes under another player's control. Not a state-based action; it just stops being true, so it is no event.
  */
+/** 702.16c-d, 704.5m-n (engine 0.36.0): does the permanent it's attached to have protection from this Aura or Equipment? */
+function attachmentProtected(s: GameState, id: ObjectId, c: { colors: string[]; controller: Seat }, host: ObjectId): boolean {
+  const hc = chars(s, host);
+  const kws = hc.keywords.filter((k) => !((k as { keepsAttached?: string }).keepsAttached === "you" && c.controller === hc.controller));
+  return protectedFrom(kws, c.colors, { s, id, holder: hc.controller });
+}
+
 /** 303.4, 704.5m (engine 0.30.0): an Aura whose enchant ability names a zone off the battlefield, legally on a card there. */
 function enchantsOutside(s: GameState, id: ObjectId, c: Characteristics, host: GameObject): boolean {
   return c.keywords.some((k) => {
@@ -1077,14 +1094,19 @@ export function stateBasedActions(s0: GameState, ev: GameEvent[]): GameState {
       const host = typeof o.attachedTo === "number" ? maybeObj(s, o.attachedTo) : undefined;
       // 704.5m; engine 0.30.0: an Aura attached to a player stays while that player is in the game
       // engine 0.30.0 (303.4, 704.5m): "enchant creature card in a graveyard" (Animate Dead) is legal on a card there
-      if (c.subtypes.includes("Aura") && (o.attachedPlayer !== undefined ? !!s.seats[o.attachedPlayer]?.lost : !host || (host.zone !== "battlefield" && !enchantsOutside(s, id, c, host)))) dying.push(id);
-      if (c.subtypes.includes("Equipment") && o.attachedTo !== null && (!host || host.zone !== "battlefield" || !chars(s, host.id).types.includes("Creature"))) unattach.push(id); // 704.5n
+      // engine 0.36.0 (702.16c-d, 704.5m-n): an Aura or Equipment the host has protection from falls off; protection
+      // with keepsAttached: "you" (Benevolent Blessing) doesn't remove its controller's own Auras and Equipment
+      const shielded = host?.zone === "battlefield" && attachmentProtected(s, id, c, host.id);
+      if (c.subtypes.includes("Aura") && (o.attachedPlayer !== undefined ? !!s.seats[o.attachedPlayer]?.lost : !host || (host.zone !== "battlefield" && !enchantsOutside(s, id, c, host)) || shielded)) dying.push(id);
+      if (c.subtypes.includes("Equipment") && o.attachedTo !== null && (!host || host.zone !== "battlefield" || !chars(s, host.id).types.includes("Creature") || shielded)) unattach.push(id); // 704.5n
       // engine 0.32.1: 704.5p, a permanent that isn't an Aura, Equipment or Fortification (a transformed Dowsing Dagger)
       else if (o.attachedTo !== null && o.attachedTo !== undefined && !c.subtypes.includes("Aura") && !c.subtypes.includes("Equipment") && !c.subtypes.includes("Fortification")) unattach.push(id);
       if ((o.counters["+1/+1"] ?? 0) > 0 && (o.counters["-1/-1"] ?? 0) > 0) annihilate.push(id); // 704.5q
     }
     const sagas = sagasToSacrifice(s); // 715.4
-    if (losers.length === 0 && dying.length === 0 && destroyed.length === 0 && gone.length === 0 && unattach.length === 0 && annihilate.length === 0 && sagas.length === 0 && reprotect.length === 0) return s;
+    const dungeons = finishedDungeons(s, (id) => waitingTriggerFrom(s, id)); // 704.5t (engine 0.36.0)
+    if (losers.length === 0 && dying.length === 0 && destroyed.length === 0 && gone.length === 0 && unattach.length === 0 && annihilate.length === 0 && sagas.length === 0 && reprotect.length === 0 && dungeons.length === 0) return s;
+    for (const d of dungeons) s = completeDungeon(s, ev, d);
     // engine 0.33.0: these happen at once (704.3), so a permanent leaving here still replaces the others' events
     const before = s;
     simultaneously(before, () => {

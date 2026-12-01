@@ -136,7 +136,25 @@ export function untapStepEffects(s: GameState, ev: GameEvent[], seat: Seat, cont
     ...(e.objects ?? []),
     ...e.parts.flatMap((p) => (p.layer === "rule" && p.arg && typeof p.arg === "object" ? Object.values(p.arg as Record<string, unknown>).flatMap((v) => (v && typeof v === "object" && Array.isArray((v as { ids?: unknown }).ids) ? ((v as { ids: ObjectId[] }).ids) : [])) : [])),
   ];
-  return endWhere(s, ev, (e) => e.until === "nextUntapStep" && fixed(e).every((id) => { const c = controllerOf(id); return c === null || c === seat; }));
+  // engine 0.36.0: objects with different controllers (Tangle: "each attacking creature doesn't untap during its
+  // controller's next untap step") are each released by their own controller's untap step; the effect ends when
+  // none is left
+  const released = (id: ObjectId) => { const c = controllerOf(id); return c === null || c === seat; };
+  const trim = (e: ContinuousEffect): ContinuousEffect => {
+    const keep = (ids: ObjectId[]) => ids.filter((id) => !released(id));
+    return {
+      ...e,
+      ...(e.objects ? { objects: keep(e.objects) } : {}),
+      parts: e.parts.map((p) => {
+        if (p.layer !== "rule" || !p.arg || typeof p.arg !== "object") return p;
+        const arg = Object.fromEntries(Object.entries(p.arg as Record<string, unknown>).map(([k, v]) => [k, v && typeof v === "object" && Array.isArray((v as { ids?: unknown }).ids) ? { ...(v as object), ids: keep((v as { ids: ObjectId[] }).ids) } : v]));
+        return { ...p, arg } as typeof p;
+      }),
+    };
+  };
+  const partly = s.effects.some((e) => e.until === "nextUntapStep" && fixed(e).some(released) && !fixed(e).every(released));
+  const s1 = partly ? { ...s, effects: s.effects.map((e) => (e.until === "nextUntapStep" && fixed(e).some(released) && !fixed(e).every(released) ? trim(e) : e)) } : s;
+  return endWhere(s1, ev, (e) => e.until === "nextUntapStep" && fixed(e).every(released));
 }
 
 /** engine 0.20.0: "until your next end step" effects end as that player's end step begins (one made during it lasts to the next). */

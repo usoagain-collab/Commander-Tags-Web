@@ -5,6 +5,7 @@ import { leaverEffects } from "./effects";
 import { pmapDelete } from "./pmap";
 import { ceaseToExist, living, maybeObj, obj, placeObject, setSeat } from "./state";
 import { passMonarchFrom } from "./monarch";
+import { passInitiativeFrom } from "./dungeons";
 import { dropTriggersOf } from "./triggers";
 import type { GameEvent, GameState, ObjectId, Seat } from "./types";
 
@@ -21,7 +22,7 @@ export function drawGame(s: GameState, ev: GameEvent[], reason: string): GameSta
  * anything they still control is exiled. A stolen creature goes back to its owner as the effect ends.
  */
 export function eliminate(s00: GameState, ev: GameEvent[], seat: Seat, reason: string): GameState {
-  const s0 = passMonarchFrom(s00, ev, seat); // 726.4 (engine 0.25.0): the monarch designation passes on first
+  const s0 = passInitiativeFrom(passMonarchFrom(s00, ev, seat), ev, seat); // 726.4 (engine 0.25.0), 727.4 (engine 0.36.0): the designations pass on first
   let s = dropTriggersOf(setSeat(s0, seat, { lost: true, lossReason: reason, drewFromEmpty: false }), seat);
   ev.push({ type: "lose", seat, reason });
   const owned = (id: ObjectId) => obj(s0, id).owner === seat;

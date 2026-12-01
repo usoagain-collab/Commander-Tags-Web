@@ -1,0 +1,29 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "7e7abb44-47b0-4d80-b8a1-36f0c1032aa3",
+  "name": "Obsessive Pursuit",
+  "oracleHash": "228b118b1e34d8ef",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": { "event": "anyOf", "of": [{ "event": "enters", "object": "self" }, { "event": "beginStep", "step": "upkeep", "turnOf": "you" }] },
+          "effect": [{ "loseLife": 1 }, { "createToken": "Clue" }]
+        },
+        {
+          "kind": "triggered",
+          "when": { "event": "playerAttacks", "player": "you" },
+          "targets": [{ "id": "t", "select": { "type": "creature", "attacking": true } }],
+          "effect": [
+            { "addCounters": { "kind": "+1/+1", "amount": { "turnCount": { "of": "sacrifices", "player": "you" } }, "on": "$t" } },
+            {
+              "if": { "compare": [{ "turnCount": { "of": "sacrifices", "player": "you" } }, ">=", 3] },
+              "then": [{ "continuous": { "affects": "$t", "do": { "gainAbility": [{ "keyword": "lifelink" }] }, "duration": "endOfTurn" } }]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

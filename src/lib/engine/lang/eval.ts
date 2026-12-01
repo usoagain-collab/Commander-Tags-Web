@@ -10,6 +10,7 @@ import { manaAbilitiesOf } from "./abilities";
 import { pmapGet, pmapValues } from "../pmap";
 import { living, maybeObj, pairedOf } from "../state";
 import { monarchOf } from "../monarch";
+import { initiativeOf } from "../dungeons";
 import { attackedThisTurn, attackersThisTurn, timesAttacked } from "../turn-memory";
 import type { CardDef, Characteristics, ChosenValues, Color, GameState, ManaType, ObjectId, Seat } from "../types";
 import type { Json, JsonObject, Ref, Val } from "./script-types";
@@ -22,6 +23,12 @@ export type EvalCtx = {
   castWith: string[];
   moved?: Record<number, number>;
 };
+
+/** engine 0.36.0: the object itself was cast (its cast record, not a copy) — for conditions read with no castWith words. */
+function wasCastSelf(s: GameState, id: ObjectId): boolean {
+  const o = maybeObj(s, id);
+  return !!o?.castInfo && !o.isCopy && !o.isToken;
+}
 
 export const refKey = (r: Ref) => ("o" in r ? `o${r.o}` : `p${r.p}`);
 export const isObjRef = (r: Ref): r is { o: number } => "o" in r;
@@ -236,7 +243,8 @@ export function matches(s: GameState, ctx: EvalCtx, ref: Ref, sel: any): boolean
       }
       case "controller": {
         const ctrl = o.zone === "battlefield" || o.zone === "stack" ? c.controller : o.owner;
-        if (!relation(s, ctx, ctrl, v as string)) return false;
+        // engine 0.36.0: a player expression too ({ controllerOf: "$t" }, Observed Stasis)
+        if (v !== null && typeof v === "object" ? seatOf(s, ctx, v as Json) !== ctrl : !relation(s, ctx, ctrl, v as string)) return false;
         break;
       }
       case "owner":
@@ -435,6 +443,31 @@ export function matches(s: GameState, ctx: EvalCtx, ref: Ref, sel: any): boolean
         // engine 0.26.0 (121.1): a card in a hand that was drawn this turn (Sylvan Library); it keeps its id while it stays there
         if ((o.zone === "hand" && !!s.turnMemory.drawn?.includes(ref.o)) !== v) return false;
         break;
+      case "movedThisTurn": {
+        // engine 0.36.0: it got where it is by a move this turn ({ from, to } narrow it; true: any move), so "a card put
+        // into a graveyard from the battlefield this turn" (Continue?, Samwise, Brought Back)
+        const spec = (v && typeof v === "object" ? v : {}) as JsonObject;
+        const hit = (s.turnMemory.moves ?? []).some((m) => m.o === ref.o && m.to === o.zone && (spec.from === undefined || zoneIn(m.from, spec.from)) && (spec.to === undefined || zoneIn(m.to, spec.to)));
+        if (hit !== (v !== false)) return false;
+        break;
+      }
+      case "milledThisTurn":
+        // engine 0.36.0 (701.17): a card milled this turn, still where it was milled to
+        if (!!s.turnMemory.milled?.includes(ref.o) !== v) return false;
+        break;
+      case "dealtDamageThisTurn": {
+        // engine 0.36.0: this object dealt damage this turn ({ to: you / opponent / $p, combat }; true: to anything)
+        const spec = (v && typeof v === "object" ? v : {}) as JsonObject;
+        const hit = (s.turnMemory.damageLog ?? []).some((d) => d.source === ref.o && (spec.combat === undefined || d.combat === spec.combat) && (spec.to === undefined || ("p" in d.to && relation(s, ctx, d.to.p, spec.to as string))));
+        if (hit !== (v !== false)) return false;
+        break;
+      }
+      case "countersPutThisTurn": {
+        // engine 0.36.0: a counter (of that kind, with a string) was put on it this turn (Wakka)
+        const hit = (s.turnMemory.countersPut ?? []).some((c) => c.o === ref.o && (typeof v !== "string" || c.kind === v));
+        if (hit !== (v !== false)) return false;
+        break;
+      }
       case "enteredThisTurn":
         // a permanent that entered the battlefield this turn
         if ((o.zone === "battlefield" && !!s.turnMemory.entered?.includes(ref.o)) !== v) return false;
@@ -1135,6 +1168,17 @@ export function numberOf(s: GameState, ctx: EvalCtx, expr: Json | undefined): nu
       const mvs = objIds(objectsOf(s, ctx, arg)).map((id) => charsOf(s, id)?.manaValue ?? 0);
       return mvs.length ? Math.max(...mvs) : 0;
     }
+    case "turnCount":
+      // engine 0.36.0: what happened this turn (or last turn) by turn memory (turnCount below)
+      return turnCount(s, ctx, arg as JsonObject);
+    case "castLastTurn": {
+      // engine 0.36.0: spells cast last turn ("if no spells were cast last turn", werewolves): by anyone, or one player
+      const m = s.turnMemory.lastTurn;
+      if (!m) return 0;
+      if (arg === true || arg === "anyone") return Object.values(m.spellsCast).reduce((a, b) => a + b, 0);
+      const seat = seatOf(s, ctx, arg);
+      return seat === null ? 0 : m.spellsCast[seat] ?? 0;
+    }
     case "stormCount": // 702.40a: spells cast before this one this turn, by anyone
       return Math.max(0, Object.values(s.turnMemory.spellsCast).reduce((a, b) => a + b, 0) - 1);
   }
@@ -1175,6 +1219,43 @@ export function devotion(s: GameState, seat: Seat, color: string | string[]): nu
 
 // ---------------------------------------------------------------- conditions
 
+/**
+ * engine 0.36.0: counts what happened this turn from turn memory. `of`:
+ * - "moves": zone changes ({ from, to, player: controller as it left the battlefield, else owner; owner; types; token })
+ * - "sacrifices" (player = who sacrificed; types; token), "discards" (player), "mills" (player = owner),
+ * - "searches" (player = who searched; library), "counters" (amount; player = who put them; kind; onPlayer: true),
+ * - "damage" (amount; player = source's controller; to: you / opponents / each / $p; combat; types),
+ *   with distinctTargets: true the number of different players dealt it (Tymna).
+ * lastTurn: true reads last turn instead.
+ */
+function turnCount(s: GameState, ctx: EvalCtx, a: JsonObject): number {
+  const m = a.lastTurn === true ? s.turnMemory.lastTurn : s.turnMemory;
+  if (!m) return 0;
+  const who = (seat: Seat, rel: Json | undefined) => rel === undefined || rel === "each" || rel === "anyone" || (rel === "opponents" ? seat !== ctx.controller : relation(s, ctx, seat, rel as string));
+  const typed = (types: string[], want: Json | undefined) => want === undefined || lower(want).some((t) => types.some((x) => x.toLowerCase() === t));
+  const tokenOk = (token: boolean) => a.token === undefined || a.token === token;
+  switch (a.of) {
+    case "moves":
+      return (m.moves ?? []).filter((x) => (a.from === undefined || zoneIn(x.from, a.from)) && (a.to === undefined || zoneIn(x.to, a.to)) && who(x.controller, a.player) && who(x.owner, a.owner) && typed(x.types, a.types) && (a.notTypes === undefined || !typed(x.types, a.notTypes)) && (a.subtypes === undefined || lower(a.subtypes).some((t) => x.subtypes.some((y) => y.toLowerCase() === t))) && tokenOk(x.token)).length;
+    case "sacrifices":
+      return (m.sacrificed ?? []).filter((x) => who(x.seat, a.player) && typed(x.types, a.types) && (a.subtypes === undefined || lower(a.subtypes).some((t) => x.subtypes.some((y) => y.toLowerCase() === t))) && tokenOk(x.token)).length;
+    case "discards":
+      return Object.entries(m.discards ?? {}).filter(([p]) => who(Number(p) as Seat, a.player)).reduce((n, [, k]) => n + k, 0);
+    case "mills":
+      return (m.moves ?? []).filter((x) => (m.milled ?? []).includes(x.o) && who(x.owner, a.player) && typed(x.types, a.types)).length;
+    case "searches":
+      return (m.searched ?? []).filter((x) => who(x.seat, a.player) && who(x.library, a.library)).length;
+    case "counters":
+      return (m.countersPut ?? []).filter((x) => (a.kind === undefined || x.kind === a.kind) && (a.onPlayer === undefined || (x.o === null) === a.onPlayer) && (a.player === undefined || (x.by !== undefined && who(x.by, a.player)))).reduce((n, x) => n + x.amount, 0);
+    case "damage": {
+      const list = (m.damageLog ?? []).filter((d) => who(d.controller, a.player) && (a.combat === undefined || d.combat === a.combat) && typed(d.types, a.types) && (a.subtypes === undefined || lower(a.subtypes).some((t) => d.subtypes.some((y) => y.toLowerCase() === t))) && (a.to === undefined || ("p" in d.to && who(d.to.p, a.to))) && (a.toPlayers !== true || "p" in d.to));
+      if (a.distinctTargets === true) return new Set(list.filter((d) => "p" in d.to).map((d) => (d.to as { p: Seat }).p)).size;
+      return list.reduce((n, d) => n + d.amount, 0);
+    }
+  }
+  return 0;
+}
+
 export function test(s: GameState, ctx: EvalCtx, cond: Json | undefined): boolean {
   if (cond === undefined) return true;
   if (typeof cond === "string") {
@@ -1210,7 +1291,8 @@ export function test(s: GameState, ctx: EvalCtx, cond: Json | undefined): boolea
       return chosenOf(s, ctx.self)?.option === arg;
     case "wasCast":
       // engine 0.20.0, 601.2: "if you cast it" (The One Ring): it was cast, from any zone (a copy never was, 707.10)
-      return ctx.castWith.some((w) => w.startsWith("from:")) === (arg !== false);
+      // engine 0.36.0: a static ability's `if` has no castWith words; it reads the permanent's own cast record
+      return (ctx.castWith.some((w) => w.startsWith("from:")) || (ctx.castWith.length === 0 && wasCastSelf(s, ctx.self))) === (arg !== false);
     case "castFrom": {
       // engine 0.17.0, 601.2a: cast from that zone (the castWith words carry "from:<zone>")
       const from = ctx.castWith.find((w) => w.startsWith("from:"))?.slice(5);
@@ -1260,6 +1342,21 @@ export function test(s: GameState, ctx: EvalCtx, cond: Json | undefined): boolea
       const seat = seatOf(s, ctx, arg);
       return seat !== null && attackersThisTurn(s, seat).length > 0;
     }
+    case "initiative": {
+      // 727.1 (engine 0.36.0): "if you have the initiative"
+      const seat = seatOf(s, ctx, arg);
+      return seat !== null && initiativeOf(s) === seat;
+    }
+    case "completedDungeon": {
+      // 309.7 (engine 0.36.0): "if you've completed a dungeon" / "if you haven't completed Tomb of Annihilation"
+      const spec: JsonObject = arg && typeof arg === "object" && !Array.isArray(arg) ? (arg as JsonObject) : { player: arg };
+      const seat = seatOf(s, ctx, spec.player ?? "you");
+      const done = seat === null ? [] : s.gameMemory.dungeonsCompleted?.[seat] ?? [];
+      return typeof spec.name === "string" ? done.includes(spec.name) : done.length > 0;
+    }
+    case "thisTurn":
+      // engine 0.36.0: something happened this turn ({ thisTurn: <turnCount spec> }: one or more)
+      return turnCount(s, ctx, arg as JsonObject) > 0;
     case "descended": {
       // 700.11 (engine 0.30.0): "if you descended this turn": a permanent card was put into that player's graveyard
       const seat = seatOf(s, ctx, arg);

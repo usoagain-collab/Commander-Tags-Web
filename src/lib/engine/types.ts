@@ -186,6 +186,12 @@ export type GameObject = {
   /** 310.9 (engine 0.32.0): a battle's protector, chosen as it enters (310.9a, 310.12a). */
   protector?: Seat;
   timestamp: number;
+  /** 309.4 (engine 0.36.0): a dungeon's venture marker: the index of the room it is on (dungeons.ts). */
+  ventureRoom?: number;
+  /** 712.4, 701.42 (engine 0.36.0): a melded permanent: the two cards it is made of (each goes to the zone it leaves to). */
+  meldedFrom?: { cardId: CardInstanceId; def: CardDef; owner: Seat }[];
+  /** 701.28f (engine 0.36.0): the timestamp it last transformed at, so an ability put on the stack before that doesn't transform it back. */
+  transformedAt?: number;
   castInfo?: CastInfo;
   isCommander?: boolean;
   isToken?: boolean;
@@ -470,12 +476,35 @@ export type TurnMemory = {
   attackLog?: { o: ObjectId; target: Ref }[];
   /** engine 0.24.0 (510.2): the players each creature dealt combat damage to this turn (Steel Hellkite). */
   combatDamaged?: Record<ObjectId, Seat[]>;
+  /** engine 0.36.0: every zone change this turn, with what the object was (as it left the battlefield, or as it arrived). */
+  moves?: MoveRecord[];
+  /** engine 0.36.0 (701.17): the cards milled this turn (their ids where they landed). */
+  milled?: ObjectId[];
+  /** engine 0.36.0 (701.21): permanents sacrificed this turn, by who sacrificed them. */
+  sacrificed?: { seat: Seat; types: string[]; subtypes: string[]; token: boolean }[];
+  /** engine 0.36.0 (701.23): library searches this turn. */
+  searched?: { seat: Seat; library: Seat }[];
+  /** engine 0.36.0 (122.6): counters put this turn (object null: on a player, `player`). */
+  countersPut?: { o: ObjectId | null; player?: Seat; kind: string; amount: number; by?: Seat }[];
+  /** engine 0.36.0 (701.9): cards each player discarded this turn. */
+  discards?: Record<Seat, number>;
+  /** engine 0.36.0: damage dealt this turn, by source object and to whom (Spear of Heliod, Tymna, Witch-king). */
+  damageLog?: { source: ObjectId; controller: Seat; to: Ref; amount: number; combat: boolean; types: string[]; subtypes: string[] }[];
+  /** engine 0.36.0: the events of this turn read so far, for "for the first time each turn" triggers (603.2). */
+  events?: GameEvent[];
+  /** engine 0.36.0: last turn's memory ("if no spells were cast last turn", Ephara). */
+  lastTurn?: TurnMemory;
 };
+
+/** engine 0.36.0: one zone change this turn. `controller` is the controller as it left the battlefield, else the owner. */
+export type MoveRecord = { o: ObjectId; old: ObjectId; from: ZoneName; to: ZoneName; owner: Seat; controller: Seat; types: string[]; subtypes: string[]; token: boolean };
 
 /** engine 0.22.0: one "next spell you cast this turn" effect (select read from the source's point of view). */
 export type NextSpell = { seat: Seat; source: ObjectId; select?: Json; uncounterable?: true; keyword?: "improvise" | "convoke"; counters?: { kind: string; amount: number } };
 
 export type GameMemory = {
+  /** 309.7 (engine 0.36.0): the dungeons each player has completed, by name. */
+  dungeonsCompleted?: Record<Seat, string[]>;
   /** 903.8: times each commander card has been cast from the command zone (the tax is {2} for each). */
   commanderCasts: Record<CardInstanceId, number>;
   /** 903.9a: commander objects in a graveyard or exile that were already offered the command zone. */
@@ -1007,6 +1036,12 @@ export type GameEvent =
   | { type: "crime"; seat: Seat; object: ObjectId }
   /** 726.3 (engine 0.25.0): a player became the monarch. */
   | { type: "becameMonarch"; seat: Seat }
+  /** 727.3 (engine 0.36.0): a player took the initiative. */
+  | { type: "tookInitiative"; seat: Seat }
+  /** 309.4c, 701.49 (engine 0.36.0): a player moved their venture marker into a room of a dungeon. */
+  | { type: "roomEntered"; seat: Seat; object: ObjectId; room: number }
+  /** 309.7 (engine 0.36.0): a player completed a dungeon. */
+  | { type: "dungeonCompleted"; seat: Seat; name: string }
   | { type: "exploited"; seat: Seat; source: ObjectId; object: ObjectId } // 702.110b (engine 0.33.0)
   /** 508.3d (engine 0.18.0): a player attacked: once with defender null for the whole declaration, then once per player attacked directly. */
   | { type: "attacksDeclared"; seat: Seat; defender: Seat | null; objects: ObjectId[] }
@@ -1040,7 +1075,7 @@ export type GameEvent =
   | { type: "dieRolled"; seat: Seat; sides: number; result: number } // 706.2
   // engine 0.34.0: a keyword action done by a player (scry 701.22, surveil 701.25, mill 701.17, proliferate 701.34,
   // flipping a coin 705), for "whenever you scry", "whenever one or more cards are milled" and their like
-  | { type: "keywordAction"; action: "scry" | "surveil" | "mill" | "proliferate" | "flipCoin"; seat: Seat; amount: number; objects?: ObjectId[]; won?: boolean }
+  | { type: "keywordAction"; action: "scry" | "surveil" | "mill" | "proliferate" | "flipCoin" | "manifestDread"; seat: Seat; amount: number; objects?: ObjectId[]; won?: boolean }
   | { type: "phaseAdded"; after: Step; steps: Step[] } // 500.8
   | { type: "ceased"; object: ObjectId } // a token off the battlefield (704.5d) or an ability leaving the stack
   | { type: "trigger"; object: ObjectId; source: ObjectId; seat: Seat } // a triggered ability put on the stack (603.3)
