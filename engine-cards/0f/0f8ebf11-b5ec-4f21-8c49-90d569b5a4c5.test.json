@@ -1,0 +1,183 @@
+{
+  "card": "0f8ebf11-b5ec-4f21-8c49-90d569b5a4c5",
+  "name": "Worthy Cost",
+  "tests": [
+    {
+      "name": "Worthy Cost: sacrifice Grizzly Bears as you cast it, exile seat 1's Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Worthy Cost"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Worthy Cost"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Worthy Cost"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Worthy Cost with no creature to sacrifice: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Worthy Cost"
+            ],
+            "battlefield": [
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Worthy Cost"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Worthy Cost"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Worthy Cost targets a creature or planeswalker (Nissa, Ascended Animist), not Trinket or Forest",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Worthy Cost"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Nissa, Ascended Animist",
+              "Trinket",
+              "Forest",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Worthy Cost"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Nissa, Ascended Animist",
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Trinket",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Nissa, Ascended Animist"
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Nissa, Ascended Animist"
+          ]
+        }
+      ]
+    }
+  ]
+}

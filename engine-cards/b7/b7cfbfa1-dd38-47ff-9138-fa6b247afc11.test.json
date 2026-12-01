@@ -1,0 +1,179 @@
+{
+  "card": "b7cfbfa1-dd38-47ff-9138-fa6b247afc11",
+  "name": "Mystic Retrieval",
+  "tests": [
+    {
+      "name": "Mystic Retrieval returns Quick Thought (instant) from my graveyard; Grizzly Bears isn't a choice",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mystic Retrieval"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Quick Thought",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "graveyard": [
+              "Slow Thought"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mystic Retrieval"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Quick Thought"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Slow Thought"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Mystic Retrieval",
+            "Grizzly Bears"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Mystic Retrieval flashback {2}{R} from the graveyard returns Slow Thought, then Mystic Retrieval is exiled",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Mystic Retrieval",
+              "Slow Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mystic Retrieval",
+          "via": "flashback"
+        },
+        {
+          "targets": [
+            "Slow Thought"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Slow Thought"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Mystic Retrieval"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Mystic Retrieval flashback needs {R}: three Islands can't pay it, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Mystic Retrieval",
+              "Slow Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mystic Retrieval",
+          "via": "flashback"
+        },
+        {
+          "targets": [
+            "Slow Thought"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Mystic Retrieval",
+            "Slow Thought"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

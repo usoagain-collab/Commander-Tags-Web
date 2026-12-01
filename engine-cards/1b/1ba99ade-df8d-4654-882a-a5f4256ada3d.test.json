@@ -1,0 +1,159 @@
+{
+  "card": "1ba99ade-df8d-4654-882a-a5f4256ada3d",
+  "name": "Grappling Kraken",
+  "tests": [
+    {
+      "name": "Grappling Kraken landfall: tap the opponent's Hill Giant and put a stun counter on it (your Grizzly Bears isn't offered)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Island"
+            ],
+            "battlefield": [
+              "Grappling Kraken",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Island"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Grappling Kraken"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant"
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "stun",
+          "is": 1
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Grappling Kraken: the stunned Hill Giant stays tapped through its controller's untap step, losing the stun counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Island"
+            ],
+            "battlefield": [
+              "Grappling Kraken"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Island"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant"
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "stun",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Grappling Kraken: a land the opponent plays doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grappling Kraken",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "play": "Forest"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

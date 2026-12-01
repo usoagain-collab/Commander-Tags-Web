@@ -1,0 +1,130 @@
+{
+  "card": "91e6fb47-59e4-4616-b8dd-3a7e30070074",
+  "name": "Bottomless Pit",
+  "tests": [
+    {
+      "name": "Bottomless Pit: on the opponent's upkeep they discard their only card (Hill Giant)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bottomless Pit"
+            ]
+          },
+          {
+            "hand": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "handSize": 0,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Bottomless Pit: on your own upkeep you discard one of two cards at random",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bottomless Pit"
+            ],
+            "hand": [
+              "Forest",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 1
+        },
+        {
+          "event": "discard",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "Bottomless Pit: an empty hand discards nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bottomless Pit"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "noEvent": "discard"
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

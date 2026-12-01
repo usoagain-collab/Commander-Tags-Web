@@ -1,0 +1,162 @@
+{
+  "card": "3f4521b4-1efd-4592-a50d-5ee9918df177",
+  "name": "Vampiric Link",
+  "tests": [
+    {
+      "name": "Vampiric Link on your Hill Giant: it deals 3 combat damage, you gain 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hill Giant",
+              {
+                "card": "Vampiric Link",
+                "attachedTo": "Hill Giant"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            43,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Vampiric Link cast on the opponent's Hill Giant: when it hits you, you (the Aura's controller) gain 3",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Vampiric Link"
+            ],
+            "battlefield": [
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Vampiric Link"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "event": "lifeGain"
+        }
+      ]
+    },
+    {
+      "name": "Vampiric Link: damage from another creature (Lightning Bolt-free Grizzly Bears) doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hill Giant",
+              {
+                "card": "Vampiric Link",
+                "attachedTo": "Hill Giant"
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "noEvent": "lifeGain"
+        }
+      ]
+    }
+  ]
+}

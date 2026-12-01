@@ -1,0 +1,184 @@
+{
+  "card": "eee99fdc-b116-4f06-9f9f-7b7dda5743c1",
+  "name": "Ironwill Forger",
+  "tests": [
+    {
+      "name": "Ironwill Forger: you control your commander, so at beginning of combat a nonlegendary creature you control (Grizzly Bears) gains myriad",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ironwill Forger",
+              {
+                "card": "Ancient Dragon",
+                "commander": true
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Ironwill Forger"
+              ],
+              "notChoices": [
+                "Ancient Dragon",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "myriad"
+          ]
+        },
+        {
+          "keywords": "Ironwill Forger",
+          "lacks": [
+            "myriad"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ironwill Forger: your commander isn't on the battlefield: no trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ironwill Forger",
+              "Grizzly Bears",
+              "Ancient Dragon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "myriad"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ironwill Forger: Grizzly Bears with myriad attacks seat 1 in a 3-player game; a token copy attacks seat 2; the token is exiled after combat",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ironwill Forger",
+              {
+                "card": "Ancient Dragon",
+                "commander": true
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38,
+            38
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3
+        }
+      ]
+    }
+  ]
+}

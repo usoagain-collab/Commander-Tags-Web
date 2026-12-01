@@ -1,0 +1,277 @@
+{
+  "card": "696e7ddb-bdc7-40ee-bc5c-59e98f4a7401",
+  "name": "Restless Vents",
+  "tests": [
+    {
+      "name": "Restless Vents enters tapped; on the next turn it taps for {B}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Restless Vents"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Restless Vents"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Restless Vents"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Restless Vents",
+          "ability": 0,
+          "color": "B"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1,
+            "R": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Restless Vents enters tapped; on the next turn it taps for {R}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Restless Vents"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Restless Vents"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Restless Vents",
+          "ability": 0,
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1,
+            "B": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Restless Vents {1}{B}{R}: becomes a 2/3 black and red Insect creature with menace, still a land",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Restless Vents",
+              "Swamp",
+              "Mountain",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Restless Vents",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Restless Vents",
+          "power": 2,
+          "toughness": 3,
+          "types": [
+            "Land",
+            "Creature"
+          ],
+          "subtypes": [
+            "Insect"
+          ],
+          "colors": [
+            "B",
+            "R"
+          ]
+        },
+        {
+          "keywords": "Restless Vents",
+          "has": [
+            "menace"
+          ]
+        },
+        {
+          "tapped": "Restless Vents",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Restless Vents attacks: you may discard Hill Giant, then draw Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Restless Vents",
+              "Swamp",
+              "Mountain",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Restless Vents",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Restless Vents": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "discard"
+            },
+            {
+              "choices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Restless Vents's animation can't be paid without {R} (Vents already tapped, so it can't make the {R} itself): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Restless Vents",
+                "tapped": true
+              },
+              "Swamp",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Restless Vents",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "chars": "Restless Vents",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    }
+  ]
+}

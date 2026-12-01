@@ -1,0 +1,300 @@
+{
+  "card": "f9085e55-2833-41b7-9100-a35dc04dee93",
+  "name": "Thaumatic Compass // Spires of Orazca",
+  "tests": [
+    {
+      "name": "Thaumatic Compass {3},{T}: a basic land (Forest) from the library to hand, not Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thaumatic Compass",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Forest",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Thaumatic Compass",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "tapped": "Thaumatic Compass"
+        },
+        {
+          "event": "reveal"
+        }
+      ]
+    },
+    {
+      "name": "Thaumatic Compass tapped can't be activated",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Thaumatic Compass",
+                "tapped": true
+              },
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Thaumatic Compass",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Thaumatic Compass transforms at your end step with seven lands; Spires of Orazca taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thaumatic Compass",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "face": "Thaumatic Compass",
+              "is": 1
+            },
+            {
+              "chars": "Thaumatic Compass",
+              "name": "Spires of Orazca",
+              "types": [
+                "Land"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Spires of Orazca",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Thaumatic Compass with six lands: no transform at the end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thaumatic Compass",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "face": "Thaumatic Compass",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Spires of Orazca: untap the opponent's attacking Grizzly Bears and remove it from combat (no damage)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Thaumatic Compass",
+                "face": 1
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "activate": "Thaumatic Compass",
+          "ability": 0,
+          "seat": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Grizzly Bears",
+              "is": false
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "tapped": "Thaumatic Compass"
+        }
+      ]
+    }
+  ]
+}

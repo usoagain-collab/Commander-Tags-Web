@@ -1,0 +1,263 @@
+{
+  "card": "97febf6b-302c-4c41-8838-eef7c7353bdc",
+  "name": "Glen Elendra Guardian",
+  "tests": [
+    {
+      "name": "Glen Elendra Guardian has flash: cast in the opponent's main phase, enters with a -1/-1 counter as a 2/3 flyer",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Glen Elendra Guardian"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Glen Elendra Guardian",
+          "seat": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Glen Elendra Guardian"
+          ]
+        },
+        {
+          "counters": "Glen Elendra Guardian",
+          "kind": "-1/-1",
+          "is": 1
+        },
+        {
+          "chars": "Glen Elendra Guardian",
+          "power": 2,
+          "toughness": 3
+        },
+        {
+          "keywords": "Glen Elendra Guardian",
+          "has": [
+            "flying",
+            "flash"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Glen Elendra Guardian {1}{U}, remove its -1/-1 counter: counters the opponent's Slow Thought, the opponent draws a card, the Guardian is 3/4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Glen Elendra Guardian",
+                "counters": {
+                  "-1/-1": 1
+                }
+              },
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Slow Thought"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Slow Thought"
+        },
+        {
+          "pass": true
+        },
+        {
+          "activate": "Glen Elendra Guardian",
+          "ability": 0,
+          "seat": 0
+        },
+        {
+          "targets": [
+            "Slow Thought"
+          ]
+        },
+        {
+          "check": [
+            {
+              "counters": "Glen Elendra Guardian",
+              "kind": "-1/-1",
+              "is": 0
+            },
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Slow Thought"
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 1,
+          "seat": 1
+        },
+        {
+          "handSize": 0,
+          "seat": 0
+        },
+        {
+          "chars": "Glen Elendra Guardian",
+          "power": 3,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "Glen Elendra Guardian can't counter a creature spell (Grizzly Bears): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Glen Elendra Guardian",
+                "counters": {
+                  "-1/-1": 1
+                }
+              },
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "pass": true
+        },
+        {
+          "activate": "Glen Elendra Guardian",
+          "ability": 0,
+          "seat": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "counters": "Glen Elendra Guardian",
+          "kind": "-1/-1",
+          "is": 1
+        },
+        {
+          "stack": 1
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Glen Elendra Guardian with no counter on it can't pay its cost: rolled back, Slow Thought stays on the stack",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Glen Elendra Guardian",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Slow Thought"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Slow Thought"
+        },
+        {
+          "pass": true
+        },
+        {
+          "activate": "Glen Elendra Guardian",
+          "ability": 0,
+          "seat": 0
+        },
+        {
+          "targets": [
+            "Slow Thought"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "stack": 1
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

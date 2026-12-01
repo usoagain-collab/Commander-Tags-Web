@@ -1,0 +1,189 @@
+{
+  "card": "cc33444e-da8c-4af5-b3ed-552e91b0e656",
+  "name": "Sword of the Paruns",
+  "tests": [
+    {
+      "name": "Sword of the Paruns on untapped Grizzly Bears: untapped creatures you control get +0/+2; tapped Hill Giant and the opponent's Savannah Lions don't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Sword of the Paruns",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Elvish Scout",
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 4
+        },
+        {
+          "chars": "Elvish Scout",
+          "power": 1,
+          "toughness": 3
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "chars": "Savannah Lions",
+          "power": 2,
+          "toughness": 1
+        }
+      ]
+    },
+    {
+      "name": "Sword of the Paruns on tapped Grizzly Bears: tapped creatures you control get +2/+0; untapped Elvish Scout doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              },
+              {
+                "card": "Sword of the Paruns",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Elvish Scout",
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 2
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 5,
+          "toughness": 3
+        },
+        {
+          "chars": "Elvish Scout",
+          "power": 1,
+          "toughness": 1
+        }
+      ]
+    },
+    {
+      "name": "Sword of the Paruns {3}: tap the equipped Grizzly Bears, which then gets +2/+0 instead",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Sword of the Paruns",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sword of the Paruns",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "modes": [
+            0
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Sword of the Paruns equip {3} with two Islands rolls back; with three it attaches",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sword of the Paruns",
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sword of the Paruns",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "event": "castRolledBack"
+            },
+            {
+              "attached": "Sword of the Paruns",
+              "to": null
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,194 @@
+{
+  "card": "124a5dd7-c4f8-479c-9eb0-669aca01d045",
+  "name": "Squee, Dubious Monarch",
+  "tests": [
+    {
+      "name": "Squee (haste, just arrived) attacks: a 1/1 red Goblin token tapped and attacking; 3 damage in all",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Squee, Dubious Monarch",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Squee, Dubious Monarch": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Goblin"
+            },
+            {
+              "chars": "Goblin",
+              "power": 1,
+              "toughness": 1,
+              "colors": [
+                "R"
+              ],
+              "subtypes": [
+                "Goblin"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Goblin",
+            "Squee, Dubious Monarch"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Squee cast from my graveyard for {3}{R} by exiling four other cards",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Squee, Dubious Monarch",
+              "Island",
+              "Island",
+              "Grizzly Bears",
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Squee, Dubious Monarch"
+        },
+        {
+          "choose": [
+            "Island",
+            "Island",
+            "Grizzly Bears",
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Squee, Dubious Monarch"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Island",
+            "Grizzly Bears",
+            "Hill Giant"
+          ],
+          "count": 4
+        }
+      ]
+    },
+    {
+      "name": "Squee from the graveyard with only three other cards there: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Squee, Dubious Monarch",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Squee, Dubious Monarch"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 4
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,158 @@
+{
+  "card": "39c10798-9dfc-47a2-9da3-b4038509aebe",
+  "name": "Underworld Connections",
+  "tests": [
+    {
+      "name": "Underworld Connections: the enchanted Swamp has {T}, pay 1 life: draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Swamp",
+              {
+                "card": "Underworld Connections",
+                "attachedTo": "Swamp"
+              }
+            ],
+            "library": [
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Swamp",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "life": [
+            39,
+            40
+          ]
+        },
+        {
+          "tapped": "Swamp"
+        }
+      ]
+    },
+    {
+      "name": "Underworld Connections: a tapped enchanted Swamp can't draw",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Swamp",
+                "tapped": true
+              },
+              {
+                "card": "Underworld Connections",
+                "attachedTo": "Swamp"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Swamp",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Underworld Connections cast on a land (not a creature); the unenchanted Forest has no draw ability",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Underworld Connections"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Underworld Connections"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest",
+                "Swamp"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "attached": "Underworld Connections",
+              "to": "Forest"
+            },
+            {
+              "activations": "Forest",
+              "is": 1
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "activations": "Swamp",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

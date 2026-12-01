@@ -16,7 +16,7 @@ None.
 - **Inkling** in 2 cards: Fain, the Broker, Inkshield
   - `{"abilities":[{"keyword":"flying"}],"colors":["white","black"],"name":"Inkling","pt":[2,1],"subtypes":["Inkling"],"types":["creature"]}`
 
-## Same ability written in 3+ scripts (54)
+## Same ability written in 3+ scripts (55)
 
 - **{"add":"{C}","cost":"{T}","kind":"mana"}** in 5 cards: Field of the Dead, Muraganda Raceway, Secret Tunnel, Starting Town, Talon Gates of Madara
   - `{"add":"{C}","cost":"{T}","kind":"mana"}`
@@ -34,6 +34,8 @@ None.
   - `{"add":"{B}","cost":"{T}","kind":"mana"}`
 - **{"add":{"amount":{"count":{"controller":"you","type":"creature"}},"oneOf":["G"]}** in 3 cards: Circle of Dreams Druid, Gaea's Cradle, Growing Rites of Itlimoc // Itlimoc, Cradle of the Sun
   - `{"add":{"amount":{"count":{"controller":"you","type":"creature"}},"oneOf":["G"]},"cost":"tap","kind":"mana"}`
+- **{"add":{"anyColor":{"power":"self"}},"cost":"tap","kind":"mana"}** in 3 cards: Heronblade Elite, Kami of Whispered Hopes, Mona Lisa, Science Geek
+  - `{"add":{"anyColor":{"power":"self"}},"cost":"tap","kind":"mana"}`
 - **{"add":{"anyColor":3},"cost":"tap","kind":"mana"}** in 3 cards: Coveted Jewel, Dowsing Dagger // Lost Vale, Lotus Field
   - `{"add":{"anyColor":3},"cost":"tap","kind":"mana"}`
 - **{"cost":"tap","effect":[{"addCounters":{"amount":1,"kind":"+1/+1","on":"self"}}]** in 3 cards: Crystalline Crawler, Mikaeus, the Lunarch, Tender Wildguide

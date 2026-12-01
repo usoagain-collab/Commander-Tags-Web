@@ -1,0 +1,171 @@
+{
+  "card": "f1e03d99-024a-430b-9342-ffd2268bd103",
+  "name": "Mariposa Military Base",
+  "tests": [
+    {
+      "name": "Mariposa Military Base: choosing to enter tapped, it is tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mariposa Military Base"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Mariposa Military Base"
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Mariposa Military Base"
+        }
+      ]
+    },
+    {
+      "name": "Mariposa Military Base: declining, it enters untapped and taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mariposa Military Base"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Mariposa Military Base"
+        },
+        {
+          "yes": false
+        },
+        {
+          "check": [
+            {
+              "tapped": "Mariposa Military Base",
+              "is": false
+            }
+          ]
+        },
+        {
+          "mana": "Mariposa Military Base",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1,
+            "U": 0
+          }
+        },
+        {
+          "tapped": "Mariposa Military Base"
+        }
+      ]
+    },
+    {
+      "name": "Mariposa Military Base: a second copy entering tapped gives two rad counters, so the first copy's draw ability costs {3}, {T} (three Islands pay it)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mariposa Military Base"
+            ],
+            "battlefield": [
+              "Mariposa Military Base",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Mariposa Military Base"
+        },
+        {
+          "yes": true
+        },
+        {
+          "activate": "Mariposa Military Base",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "tapped": "Island"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "name": "Mariposa Military Base with no rad counters: {5}, {T} can't be paid with four Islands (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mariposa Military Base",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mariposa Military Base",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Mariposa Military Base",
+          "is": false
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,277 @@
+{
+  "card": "31851cb6-0caf-4575-aa5e-41aeadccafc1",
+  "name": "Cait Sith, Fortune Teller",
+  "tests": [
+    {
+      "name": "Cait Sith at beginning of combat: scry 1 keeping Hill Giant on top, exile it, Cait Sith gets +4/+0; then Hill Giant is cast from exile",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cait Sith, Fortune Teller",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "arrange": {
+            "top": [
+              "Hill Giant"
+            ]
+          }
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Cait Sith, Fortune Teller"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Cait Sith, Fortune Teller",
+              "power": 7,
+              "toughness": 3
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Cait Sith: scry Hill Giant to the bottom, so Grizzly Bears is exiled: +2/+0",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cait Sith, Fortune Teller"
+            ],
+            "library": [
+              "Hill Giant",
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "arrange": {
+            "bottom": [
+              "Hill Giant"
+            ]
+          }
+        },
+        {
+          "targets": [
+            "Cait Sith, Fortune Teller"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears"
+          ],
+          "lacks": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "bottom": "Hill Giant"
+        },
+        {
+          "chars": "Cait Sith, Fortune Teller",
+          "power": 5,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Cait Sith exiles an Island (mana value 0): +0/+0, and the Island can be played from exile",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cait Sith, Fortune Teller",
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "arrange": {
+            "top": [
+              "Island"
+            ]
+          }
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "play": "Island"
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Island"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Cait Sith doesn't trigger at the opponent's beginning of combat",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cait Sith, Fortune Teller"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "beginCombat"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

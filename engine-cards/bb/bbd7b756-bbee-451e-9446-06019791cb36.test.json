@@ -1,0 +1,241 @@
+{
+  "card": "bbd7b756-bbee-451e-9446-06019791cb36",
+  "name": "The Pride of Hull Clade",
+  "tests": [
+    {
+      "name": "The Pride of Hull Clade costs {X} less, X = total toughness (Big Colossus 7 + Grizzly Bears 2 = 9): cast with two Forests",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "The Pride of Hull Clade"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Big Colossus",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "The Pride of Hull Clade"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "The Pride of Hull Clade"
+          ]
+        },
+        {
+          "chars": "The Pride of Hull Clade",
+          "power": 2,
+          "toughness": 15
+        },
+        {
+          "keywords": "The Pride of Hull Clade",
+          "has": [
+            "defender"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Pride of Hull Clade with only Grizzly Bears (toughness 2) costs {8}{G}: two Forests can't pay, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "The Pride of Hull Clade"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "The Pride of Hull Clade"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "The Pride of Hull Clade"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Pride of Hull Clade {2}{U}{U} on itself: 3/15, attacks despite defender, deals 3 and draws 15 (its toughness)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Pride of Hull Clade",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Pride of Hull Clade",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "The Pride of Hull Clade"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "The Pride of Hull Clade"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "The Pride of Hull Clade",
+              "power": 3,
+              "toughness": 15
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "The Pride of Hull Clade": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": []
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "handSize": 15
+        },
+        {
+          "librarySize": 5
+        }
+      ]
+    },
+    {
+      "name": "The Pride of Hull Clade has defender: it can't attack without its ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Pride of Hull Clade",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Grizzly Bears"
+          ],
+          "notChoices": [
+            "The Pride of Hull Clade"
+          ]
+        }
+      ]
+    }
+  ]
+}

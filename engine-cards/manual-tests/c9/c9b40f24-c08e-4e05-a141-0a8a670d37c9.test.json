@@ -1,0 +1,119 @@
+{
+  "card": "c9b40f24-c08e-4e05-a141-0a8a670d37c9",
+  "name": "Herald of Hoofbeats",
+  "tests": [
+    {
+      "name": "Herald of Hoofbeats has horsemanship and gives it to your other Knight (Legion Lieutenant), not to Grizzly Bears or the opponent's Legion Lieutenant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Herald of Hoofbeats",
+              "Legion Lieutenant",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Legion Lieutenant"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Herald of Hoofbeats",
+          "has": [
+            "horsemanship"
+          ]
+        },
+        {
+          "keywords": "Legion Lieutenant@0",
+          "has": [
+            "horsemanship"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "horsemanship"
+          ]
+        },
+        {
+          "keywords": "Legion Lieutenant@1",
+          "lacks": [
+            "horsemanship"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Herald of Hoofbeats attacking can't be blocked by the opponent's Grizzly Bears (Hasty Runner beside it can)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Herald of Hoofbeats",
+              "Hasty Runner"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Herald of Hoofbeats": "player:1",
+            "Hasty Runner": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Hasty Runner"
+              ],
+              "notChoices": [
+                "Herald of Hoofbeats"
+              ]
+            }
+          ]
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Grizzly Bears",
+                "Herald of Hoofbeats"
+              ]
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "decision": "declareBlockers",
+          "seat": 1
+        }
+      ]
+    }
+  ]
+}

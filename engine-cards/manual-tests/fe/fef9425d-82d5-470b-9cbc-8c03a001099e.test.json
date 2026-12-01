@@ -1,0 +1,198 @@
+{
+  "card": "fef9425d-82d5-470b-9cbc-8c03a001099e",
+  "name": "Suspend",
+  "tests": [
+    {
+      "name": "Suspend exiles seat 1's Hill Giant with two time counters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Suspend"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Suspend"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "time",
+          "is": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Suspend"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Suspend on seat 1's Grizzly Bears: a counter comes off each of seat 1's upkeeps; on turn 4 seat 1 casts it free and it has haste",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Suspend"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Suspend"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Grizzly Bears",
+              "kind": "time",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "decision": "chooseObjects"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 1,
+                "number": 4
+              }
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "haste"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Suspend targets creatures only (seat 1's Grizzly Bears or my Savannah Lions), not Trinket or Island",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Suspend"
+            ],
+            "battlefield": [
+              "Island",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Suspend"
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ],
+          "notChoices": [
+            "Trinket",
+            "Island"
+          ]
+        }
+      ]
+    }
+  ]
+}

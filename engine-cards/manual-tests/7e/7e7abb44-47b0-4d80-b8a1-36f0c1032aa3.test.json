@@ -1,0 +1,241 @@
+{
+  "card": "7e7abb44-47b0-4d80-b8a1-36f0c1032aa3",
+  "name": "Obsessive Pursuit",
+  "tests": [
+    {
+      "name": "Obsessive Pursuit enters: you lose 1 life and create a Clue",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Obsessive Pursuit"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Obsessive Pursuit"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            39,
+            40
+          ]
+        },
+        {
+          "chars": "Clue",
+          "types": [
+            "Artifact"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Obsessive Pursuit at your upkeep: lose 1 life and another Clue",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Obsessive Pursuit"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            39,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Clue"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Obsessive Pursuit: attack with nothing sacrificed this turn: X is 0, no counters",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Obsessive Pursuit",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "lifelink"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Obsessive Pursuit: three Treasures sacrificed this turn: attacking Grizzly Bears gets three +1/+1 counters and lifelink",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Obsessive Pursuit",
+              "Grizzly Bears",
+              {
+                "card": "Treasure",
+                "token": true
+              },
+              {
+                "card": "Treasure",
+                "token": true
+              },
+              {
+                "card": "Treasure",
+                "token": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Treasure",
+          "color": "G"
+        },
+        {
+          "mana": "Treasure",
+          "color": "G"
+        },
+        {
+          "mana": "Treasure",
+          "color": "G"
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Grizzly Bears",
+              "kind": "+1/+1",
+              "is": 3
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "lifelink"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            45,
+            35
+          ]
+        }
+      ]
+    }
+  ]
+}

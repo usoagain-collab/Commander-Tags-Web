@@ -1,0 +1,253 @@
+{
+  "card": "e7125493-febc-4e8e-abdc-5fc4f94a281c",
+  "name": "Kumena, Tyrant of Orazca",
+  "tests": [
+    {
+      "name": "Kumena, Tyrant of Orazca: tap another Merfolk (Triton Shorestalker; not Kumena, not Grizzly Bears): Kumena can't be blocked by Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kumena, Tyrant of Orazca",
+              "Triton Shorestalker",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Kumena, Tyrant of Orazca",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Triton Shorestalker"
+              ],
+              "notChoices": [
+                "Kumena, Tyrant of Orazca",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Triton Shorestalker"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Kumena, Tyrant of Orazca": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ],
+          "notChoices": [
+            "Kumena, Tyrant of Orazca"
+          ]
+        },
+        {
+          "tapped": "Triton Shorestalker"
+        }
+      ]
+    },
+    {
+      "name": "Kumena, Tyrant of Orazca: tap three Merfolk (Kumena and two others, one just arrived): draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kumena, Tyrant of Orazca",
+              "Triton Shorestalker",
+              {
+                "card": "Mist-Cloaked Herald",
+                "sick": true
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Kumena, Tyrant of Orazca",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Kumena, Tyrant of Orazca",
+            "Triton Shorestalker",
+            "Mist-Cloaked Herald"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "tapped": "Kumena, Tyrant of Orazca"
+        },
+        {
+          "tapped": "Mist-Cloaked Herald"
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Kumena, Tyrant of Orazca: tap five Merfolk: a +1/+1 counter on each Merfolk you control, not Grizzly Bears or the opponent's Merfolk Looter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kumena, Tyrant of Orazca",
+              "Triton Shorestalker",
+              "Triton Shorestalker",
+              "Mist-Cloaked Herald",
+              "Mist-Cloaked Herald",
+              "Merfolk Looter",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Merfolk Looter"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Kumena, Tyrant of Orazca",
+          "ability": 2
+        },
+        {
+          "choose": [
+            "Kumena, Tyrant of Orazca",
+            "Triton Shorestalker",
+            "Triton Shorestalker",
+            "Mist-Cloaked Herald",
+            "Mist-Cloaked Herald"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Kumena, Tyrant of Orazca",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Merfolk Looter@0",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Triton Shorestalker",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Mist-Cloaked Herald",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "counters": "Merfolk Looter@1",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "tapped": "Merfolk Looter@0",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Kumena, Tyrant of Orazca with only two Merfolk can't draw (needs three): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kumena, Tyrant of Orazca",
+              "Triton Shorestalker",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Kumena, Tyrant of Orazca",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "tapped": "Kumena, Tyrant of Orazca",
+          "is": false
+        }
+      ]
+    }
+  ]
+}
