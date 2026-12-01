@@ -1,0 +1,252 @@
+{
+  "card": "d215127b-5f1d-4d3c-935b-c228c9c7f874",
+  "name": "Dimir Infiltrator",
+  "tests": [
+    {
+      "name": "Dimir Infiltrator can't be blocked: Hill Giant may block Grizzly Bears but not the Infiltrator; 1 damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dimir Infiltrator",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Dimir Infiltrator": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Hill Giant",
+                "Dimir Infiltrator@0"
+              ]
+            ]
+          }
+        },
+        {
+          "block": [
+            [
+              "Hill Giant",
+              "Grizzly Bears@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dimir Infiltrator transmute {1}{U}{B}: discard it, find a card with mana value 2 (Grizzly Bears)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dimir Infiltrator"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Swamp"
+            ],
+            "library": [
+              "Hill Giant",
+              "Grizzly Bears",
+              "Dusk Imp",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Dimir Infiltrator",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Dimir Infiltrator"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Dusk Imp",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Dimir Infiltrator transmute can't be paid without {B} (three Islands): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dimir Infiltrator"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Dimir Infiltrator",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Dimir Infiltrator"
+          ]
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Dimir Infiltrator transmute only as a sorcery: refused while a spell is on the stack",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dimir Infiltrator",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "refused": {
+            "activate": "Dimir Infiltrator",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Dimir Infiltrator"
+          ]
+        },
+        {
+          "stack": 1
+        }
+      ]
+    }
+  ]
+}

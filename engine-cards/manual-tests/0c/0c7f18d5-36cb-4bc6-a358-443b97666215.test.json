@@ -1,0 +1,235 @@
+{
+  "card": "0c7f18d5-36cb-4bc6-a358-443b97666215",
+  "name": "The Wandering Emperor",
+  "tests": [
+    {
+      "name": "The Wandering Emperor has flash: cast on seat 1's turn, then her -1 the same turn makes a 2/2 Samurai with vigilance",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "The Wandering Emperor"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "The Wandering Emperor",
+          "seat": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "activate": "The Wandering Emperor",
+          "ability": 1,
+          "seat": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Samurai",
+          "power": 2,
+          "toughness": 2,
+          "colors": [
+            "W"
+          ]
+        },
+        {
+          "keywords": "Samurai",
+          "has": [
+            "vigilance"
+          ]
+        },
+        {
+          "counters": "The Wandering Emperor",
+          "kind": "loyalty",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "The Wandering Emperor didn't enter this turn: her loyalty abilities can't be activated on seat 1's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Wandering Emperor"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "The Wandering Emperor",
+            "ability": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "The Wandering Emperor",
+          "kind": "loyalty",
+          "is": 3
+        }
+      ]
+    },
+    {
+      "name": "The Wandering Emperor -2: exile seat 1's tapped Hill Giant (untapped Grizzly Bears isn't a choice) and gain 2 life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Wandering Emperor"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              },
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Wandering Emperor",
+          "ability": 2
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "life": [
+            42,
+            40
+          ]
+        },
+        {
+          "counters": "The Wandering Emperor",
+          "kind": "loyalty",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "The Wandering Emperor +1: a +1/+1 counter on Grizzly Bears and first strike until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Wandering Emperor",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Wandering Emperor",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 3,
+              "toughness": 3
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "first strike"
+              ]
+            },
+            {
+              "counters": "The Wandering Emperor",
+              "kind": "loyalty",
+              "is": 4
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "first strike"
+          ]
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        }
+      ]
+    }
+  ]
+}

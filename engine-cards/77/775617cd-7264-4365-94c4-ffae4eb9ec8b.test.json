@@ -1,0 +1,145 @@
+{
+  "card": "775617cd-7264-4365-94c4-ffae4eb9ec8b",
+  "name": "Aetherflux Conduit",
+  "tests": [
+    {
+      "name": "Aetherflux Conduit: casting Grizzly Bears with two mana gives energy, which Aether Hub spends for {G}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Aetherflux Conduit",
+              "Aether Hub",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Forest"
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "mana": "Aether Hub",
+          "ability": 1,
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Aetherflux Conduit: Ornithopter cast for no mana gives no energy",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ornithopter"
+            ],
+            "battlefield": [
+              "Aetherflux Conduit",
+              "Aether Hub"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ornithopter"
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "refused": {
+            "mana": "Aether Hub",
+            "ability": 1,
+            "color": "G"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Aetherflux Conduit can't be activated without fifty energy",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Aetherflux Conduit"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Aetherflux Conduit",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Aetherflux Conduit",
+          "is": false
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

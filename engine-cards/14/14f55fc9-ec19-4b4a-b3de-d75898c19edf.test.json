@@ -1,0 +1,236 @@
+{
+  "card": "14f55fc9-ec19-4b4a-b3de-d75898c19edf",
+  "name": "Prize Pig",
+  "tests": [
+    {
+      "name": "Prize Pig taps for one mana of any color ({G})",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Prize Pig"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Prize Pig",
+          "ability": 0,
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "tapped": "Prize Pig"
+        }
+      ]
+    },
+    {
+      "name": "Prize Pig: gaining 3 life (Swords to Plowshares on your Hill Giant) gives 3 ribbon counters, then they are removed and it untaps",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Swords to Plowshares"
+            ],
+            "battlefield": [
+              {
+                "card": "Prize Pig",
+                "tapped": true
+              },
+              "Plains",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Swords to Plowshares"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "life": [
+                43,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Prize Pig",
+          "is": false
+        },
+        {
+          "counters": "Prize Pig",
+          "kind": "ribbon",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Prize Pig: gaining 2 gives 2 ribbon counters and it stays tapped; gaining 2 more makes 4, removed, untapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Swords to Plowshares",
+              "Swords to Plowshares"
+            ],
+            "battlefield": [
+              {
+                "card": "Prize Pig",
+                "tapped": true
+              },
+              "Plains",
+              "Plains",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Swords to Plowshares"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Prize Pig",
+              "kind": "ribbon",
+              "is": 2
+            },
+            {
+              "tapped": "Prize Pig"
+            }
+          ]
+        },
+        {
+          "cast": "Swords to Plowshares"
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Prize Pig",
+          "kind": "ribbon",
+          "is": 0
+        },
+        {
+          "tapped": "Prize Pig",
+          "is": false
+        },
+        {
+          "life": [
+            44,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Prize Pig: an opponent gaining life gives no counters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Swords to Plowshares"
+            ],
+            "battlefield": [
+              {
+                "card": "Prize Pig",
+                "tapped": true
+              },
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Swords to Plowshares"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "life": [
+            40,
+            43
+          ]
+        },
+        {
+          "counters": "Prize Pig",
+          "kind": "ribbon",
+          "is": 0
+        },
+        {
+          "tapped": "Prize Pig"
+        }
+      ]
+    }
+  ]
+}

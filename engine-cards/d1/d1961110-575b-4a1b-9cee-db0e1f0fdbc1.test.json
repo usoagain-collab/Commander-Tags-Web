@@ -1,0 +1,261 @@
+{
+  "card": "d1961110-575b-4a1b-9cee-db0e1f0fdbc1",
+  "name": "Scryb Ranger",
+  "tests": [
+    {
+      "name": "Scryb Ranger: return a Forest to hand to untap tapped Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Scryb Ranger",
+              "Forest",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Scryb Ranger",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "hand",
+              "seat": 0,
+              "has": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Forest"
+          ]
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Scryb Ranger activates only once each turn: the second activation is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Scryb Ranger",
+              "Forest",
+              "Forest",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Scryb Ranger",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "activate": "Scryb Ranger",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Scryb Ranger (flying, protection from blue): Grizzly Bears (no flying) and Sky Drake (blue) can't block it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Scryb Ranger"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Sky Drake",
+              "Tall Spider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Scryb Ranger": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Sky Drake",
+                "Scryb Ranger@0"
+              ]
+            ]
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Grizzly Bears",
+                "Scryb Ranger@0"
+              ]
+            ]
+          }
+        },
+        {
+          "block": []
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "keywords": "Scryb Ranger",
+          "has": [
+            "flying",
+            "flash"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Scryb Ranger with flash: cast in the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Scryb Ranger"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Scryb Ranger",
+          "seat": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Scryb Ranger"
+          ]
+        },
+        {
+          "chars": "Scryb Ranger",
+          "power": 1,
+          "toughness": 1
+        }
+      ]
+    }
+  ]
+}

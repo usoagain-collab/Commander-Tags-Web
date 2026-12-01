@@ -1,0 +1,229 @@
+{
+  "card": "a08393b5-603b-41c4-aa03-2ae9c74884a7",
+  "name": "Rampant Frogantua",
+  "tests": [
+    {
+      "name": "Rampant Frogantua gets +10/+10 for the player who has lost (seat 2 at 0 life)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rampant Frogantua"
+            ]
+          },
+          {},
+          {
+            "life": 0
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "lost": [
+            2
+          ]
+        },
+        {
+          "chars": "Rampant Frogantua",
+          "power": 13,
+          "toughness": 13
+        }
+      ]
+    },
+    {
+      "name": "Rampant Frogantua with no player lost is a 3/3 with trample",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rampant Frogantua"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Rampant Frogantua",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "keywords": "Rampant Frogantua",
+          "has": [
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rampant Frogantua deals 3: mill three, put the Forest and Island onto the battlefield tapped, Grizzly Bears stays in the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rampant Frogantua"
+            ],
+            "library": [
+              "Forest",
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Rampant Frogantua": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest",
+                "Island"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest",
+            "Island"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Island"
+          ],
+          "count": 3
+        },
+        {
+          "tapped": "Forest"
+        },
+        {
+          "tapped": "Island"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Rampant Frogantua: declining the mill leaves the library alone",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rampant Frogantua"
+            ],
+            "library": [
+              "Forest",
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Rampant Frogantua": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 5
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

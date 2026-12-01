@@ -1,0 +1,256 @@
+{
+  "card": "317169b8-9014-48e6-862b-ca21b706846e",
+  "name": "Hopeful Initiate",
+  "tests": [
+    {
+      "name": "Hopeful Initiate training: attacking with Grizzly Bears (greater power) gives Hopeful Initiate a +1/+1 counter before damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hopeful Initiate",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hopeful Initiate": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Hopeful Initiate",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Hopeful Initiate",
+          "power": 2,
+          "toughness": 3
+        },
+        {
+          "life": [
+            40,
+            36
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hopeful Initiate training: Elvish Scout (power 1, not greater) gives no counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hopeful Initiate",
+              "Elvish Scout"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hopeful Initiate": "player:1",
+            "Elvish Scout": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Hopeful Initiate",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hopeful Initiate {2}{W}, remove two +1/+1 counters from Grizzly Bears: destroy the opponent's Charm Bauble (not Hill Giant)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hopeful Initiate",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Charm Bauble",
+              "Trinket",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hopeful Initiate",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Charm Bauble",
+                "Trinket"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Charm Bauble"
+          ],
+          "count": 1
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket",
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hopeful Initiate's ability with only one +1/+1 counter around: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Hopeful Initiate",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hopeful Initiate",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "counters": "Hopeful Initiate",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

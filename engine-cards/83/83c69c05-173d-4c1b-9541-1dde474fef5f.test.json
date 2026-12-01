@@ -1,0 +1,200 @@
+{
+  "card": "83c69c05-173d-4c1b-9541-1dde474fef5f",
+  "name": "Bonehoard",
+  "tests": [
+    {
+      "name": "Bonehoard living weapon: Germ token attached; X counts creature cards in all graveyards (Grizzly Bears, Hill Giant = 2/2; Forest doesn't count)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bonehoard"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Forest"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant",
+              "Lightning Bolt"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bonehoard"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Bonehoard",
+          "to": "Phyrexian Germ"
+        },
+        {
+          "chars": "Phyrexian Germ",
+          "power": 2,
+          "toughness": 2,
+          "colors": [
+            "B"
+          ],
+          "subtypes": [
+            "Phyrexian",
+            "Germ"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bonehoard with no creature cards in graveyards: the 0/0 Germ dies, Bonehoard stays unattached",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bonehoard"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bonehoard"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Bonehoard"
+          ],
+          "lacks": [
+            "Phyrexian Germ"
+          ]
+        },
+        {
+          "attached": "Bonehoard",
+          "to": null
+        }
+      ]
+    },
+    {
+      "name": "Bonehoard equip {2} onto Grizzly Bears: +1/+1 with one creature card in a graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bonehoard",
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Bonehoard",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Bonehoard",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Bonehoard equip {2} with one Island rolls back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bonehoard",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Bonehoard",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Bonehoard",
+          "to": null
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

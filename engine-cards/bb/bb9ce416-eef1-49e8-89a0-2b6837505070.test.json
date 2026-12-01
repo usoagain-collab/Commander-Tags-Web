@@ -1,0 +1,266 @@
+{
+  "card": "bb9ce416-eef1-49e8-89a0-2b6837505070",
+  "name": "Realm of Koh",
+  "tests": [
+    {
+      "name": "Realm of Koh with no basic land enters tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Realm of Koh"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Realm of Koh"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Realm of Koh"
+        }
+      ]
+    },
+    {
+      "name": "Realm of Koh with a Swamp enters untapped and taps for {B}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Realm of Koh"
+            ],
+            "battlefield": [
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Realm of Koh"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Realm of Koh",
+              "is": false
+            }
+          ]
+        },
+        {
+          "mana": "Realm of Koh",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1
+          }
+        },
+        {
+          "tapped": "Swamp",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Realm of Koh entered tapped; on the next turn it taps for {B}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Realm of Koh"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Realm of Koh"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Realm of Koh",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1
+          }
+        },
+        {
+          "tapped": "Realm of Koh"
+        }
+      ]
+    },
+    {
+      "name": "Realm of Koh: {3}{B}, {T}: a 1/1 colorless Spirit token that can't block the opponent's Grizzly Bears (a non-Spirit; Elvish Scout can)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Realm of Koh",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Elvish Scout"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Realm of Koh",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Spirit",
+              "power": 1,
+              "toughness": 1,
+              "colors": [],
+              "types": [
+                "Creature"
+              ],
+              "subtypes": [
+                "Spirit"
+              ],
+              "controller": 0
+            },
+            {
+              "tapped": "Realm of Koh"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Elvish Scout"
+              ],
+              "notChoices": [
+                "Spirit"
+              ]
+            }
+          ]
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Spirit",
+                "Grizzly Bears@1"
+              ]
+            ]
+          }
+        },
+        {
+          "block": []
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            38,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Spirit"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a tapped Realm of Koh can't make a Spirit",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Realm of Koh",
+                "tapped": true
+              },
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Realm of Koh",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        }
+      ]
+    }
+  ]
+}

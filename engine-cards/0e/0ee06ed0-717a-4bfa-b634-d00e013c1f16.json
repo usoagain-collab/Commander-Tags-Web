@@ -1,0 +1,112 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "0ee06ed0-717a-4bfa-b634-d00e013c1f16",
+  "name": "Lonis, Cryptozoologist",
+  "oracleHash": "95a0546282aa578d",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": {
+              "type": "creature",
+              "controller": "you",
+              "other": true,
+              "kind": "nontoken"
+            }
+          },
+          "effect": [
+            {
+              "createToken": "Clue"
+            }
+          ]
+        },
+        {
+          "kind": "activated",
+          "cost": [
+            "tap",
+            {
+              "sacrifice": {
+                "select": {
+                  "subtype": "Clue",
+                  "controller": "you"
+                },
+                "count": {
+                  "x": true
+                }
+              }
+            }
+          ],
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "kind": "player",
+                "player": "opponent"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "reveal": {
+                "top": {
+                  "x": true
+                },
+                "player": "$t",
+                "as": "seen"
+              }
+            },
+            {
+              "choose": {
+                "from": "$seen",
+                "select": {
+                  "type": [
+                    "artifact",
+                    "creature",
+                    "enchantment",
+                    "planeswalker",
+                    "battle"
+                  ],
+                  "manaValue": {
+                    "<=": {
+                      "x": true
+                    }
+                  },
+                  "not": {
+                    "type": "land"
+                  }
+                },
+                "count": {
+                  "min": 0,
+                  "max": 1
+                },
+                "prompt": "Put a nonland permanent card onto the battlefield under your control?",
+                "as": "c"
+              }
+            },
+            {
+              "move": {
+                "objects": "$c",
+                "to": "battlefield",
+                "underControlOf": "you"
+              }
+            },
+            {
+              "putOnBottom": {
+                "objects": {
+                  "minus": [
+                    "$seen",
+                    "$c"
+                  ]
+                },
+                "random": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

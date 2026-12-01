@@ -1,0 +1,229 @@
+{
+  "card": "bbd569cc-bc21-46df-b8eb-5b5bcd8fe762",
+  "name": "Rush of Inspiration // Crackling Falls",
+  "tests": [
+    {
+      "name": "Rush of Inspiration with no energy: draw two, then discard one at random (hand of two Islands keeps one)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rush of Inspiration // Crackling Falls"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Rush of Inspiration"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Rush of Inspiration",
+            "Island"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 8
+        }
+      ]
+    },
+    {
+      "name": "Rush of Inspiration with two energy (from Lightning Runner's attack): pay {E}{E} and keep both drawn cards",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rush of Inspiration // Crackling Falls"
+            ],
+            "battlefield": [
+              "Lightning Runner",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Lightning Runner": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "cast": "Rush of Inspiration"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "payOrNot"
+            }
+          ]
+        },
+        {
+          "pay": "auto"
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Rush of Inspiration"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 8
+        }
+      ]
+    },
+    {
+      "name": "Crackling Falls enters tapped; next turn it taps for {U}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rush of Inspiration // Crackling Falls"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Crackling Falls",
+          "face": 1
+        },
+        {
+          "check": [
+            {
+              "tapped": "Crackling Falls"
+            },
+            {
+              "chars": "Crackling Falls",
+              "types": [
+                "Land"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Crackling Falls",
+          "color": "U"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1,
+            "R": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Crackling Falls enters tapped; next turn it taps for {R}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rush of Inspiration // Crackling Falls"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Crackling Falls",
+          "face": 1
+        },
+        {
+          "check": [
+            {
+              "tapped": "Crackling Falls"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Crackling Falls",
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1,
+            "U": 0
+          }
+        }
+      ]
+    }
+  ]
+}

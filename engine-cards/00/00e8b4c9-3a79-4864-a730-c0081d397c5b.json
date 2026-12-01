@@ -1,0 +1,92 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "00e8b4c9-3a79-4864-a730-c0081d397c5b",
+  "name": "Dazzling Sphinx",
+  "oracleHash": "d4d1e8bf37479992",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "flying"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "damage",
+            "combat": true,
+            "source": "self",
+            "to": {
+              "kind": "player"
+            },
+            "as": {
+              "target": "p"
+            }
+          },
+          "effect": [
+            {
+              "revealUntil": {
+                "select": {
+                  "kind": "card",
+                  "type": [
+                    "instant",
+                    "sorcery"
+                  ]
+                },
+                "player": "$p",
+                "exile": true,
+                "as": "hit",
+                "rest": "others"
+              }
+            },
+            {
+              "if": {
+                "compare": [
+                  {
+                    "count": {
+                      "is": "$hit"
+                    }
+                  },
+                  ">",
+                  0
+                ]
+              },
+              "then": [
+                {
+                  "may": {
+                    "prompt": "Cast that card without paying its mana cost?",
+                    "do": [
+                      {
+                        "castSpell": {
+                          "objects": "$hit",
+                          "free": true,
+                          "optional": false
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "putOnBottom": {
+                "objects": {
+                  "union": [
+                    "$others",
+                    {
+                      "select": {
+                        "is": "$hit",
+                        "zone": "exile"
+                      }
+                    }
+                  ]
+                },
+                "random": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

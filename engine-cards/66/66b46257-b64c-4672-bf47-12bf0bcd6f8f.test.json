@@ -1,0 +1,174 @@
+{
+  "card": "66b46257-b64c-4672-bf47-12bf0bcd6f8f",
+  "name": "Sylvan Awakening",
+  "tests": [
+    {
+      "name": "Sylvan Awakening: my Forests become 2/2 Elemental creature lands with reach, indestructible and haste; seat 1's Mountain doesn't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sylvan Awakening"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sylvan Awakening"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Forest",
+          "power": 2,
+          "toughness": 2,
+          "types": [
+            "Creature",
+            "Land"
+          ],
+          "subtypes": [
+            "Elemental",
+            "Forest"
+          ]
+        },
+        {
+          "keywords": "Forest",
+          "has": [
+            "reach",
+            "indestructible",
+            "haste"
+          ]
+        },
+        {
+          "chars": "Mountain",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sylvan Awakening lasts through seat 1's turn and ends at my next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sylvan Awakening"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sylvan Awakening"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "chars": "Forest",
+              "types": [
+                "Creature"
+              ],
+              "power": 2
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Forest",
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "keywords": "Forest",
+          "lacks": [
+            "reach",
+            "indestructible",
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sylvan Awakening: a Plains played after it resolves isn't a creature (affected lands fixed on resolution)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sylvan Awakening",
+              "Plains"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sylvan Awakening"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "play": "Plains"
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Plains",
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "chars": "Forest",
+          "types": [
+            "Creature"
+          ]
+        }
+      ]
+    }
+  ]
+}

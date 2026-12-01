@@ -1,0 +1,189 @@
+{
+  "card": "ba4e4afb-24bb-47de-aba8-89d21b11d45c",
+  "name": "War's Toll",
+  "tests": [
+    {
+      "name": "War's Toll: the opponent taps Forest for mana, so all their lands (Island, Mountain) become tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "War's Toll",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest",
+              "Island",
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "mana": "Forest"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Island"
+        },
+        {
+          "tapped": "Mountain"
+        },
+        {
+          "pool": {
+            "G": 1
+          },
+          "seat": 1
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "War's Toll: you tapping your own Forest doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "War's Toll",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Forest"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "War's Toll: the opponent can't attack with only Grizzly Bears while Savannah Lions could attack",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "War's Toll"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {
+              "Grizzly Bears": "player:0"
+            }
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0",
+            "Savannah Lions": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            36,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "War's Toll: the opponent may still attack with no creatures",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "War's Toll"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {}
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

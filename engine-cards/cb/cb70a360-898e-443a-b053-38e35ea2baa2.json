@@ -1,0 +1,134 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "cb70a360-898e-443a-b053-38e35ea2baa2",
+  "name": "Emperor of Bones",
+  "oracleHash": "2e1a84aa9fd0b2a2",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "beginCombat",
+            "turnOf": "you"
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "zone": "graveyard",
+                "kind": "card"
+              },
+              "count": {
+                "min": 0,
+                "max": 1
+              }
+            }
+          ],
+          "effect": [
+            {
+              "move": {
+                "object": "$t",
+                "to": "exile",
+                "link": "bones"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "activated",
+          "cost": "{1}{B}",
+          "effect": [
+            {
+              "if": {
+                "compare": [
+                  {
+                    "counters": {
+                      "on": "self",
+                      "kind": "+1/+1"
+                    }
+                  },
+                  "==",
+                  0
+                ]
+              },
+              "then": [
+                {
+                  "addCounters": {
+                    "kind": "+1/+1",
+                    "amount": 2,
+                    "on": "self"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "putCounters",
+            "kind": "+1/+1",
+            "on": "self"
+          },
+          "effect": [
+            {
+              "choose": {
+                "select": {
+                  "linked": "bones",
+                  "zone": "exile",
+                  "type": "creature",
+                  "kind": "card"
+                },
+                "count": 1,
+                "prompt": "Choose a creature card exiled with Emperor of Bones",
+                "as": "c"
+              }
+            },
+            {
+              "returnToBattlefield": {
+                "objects": "$c",
+                "underControlOf": "you",
+                "counters": {
+                  "finality": 1
+                },
+                "as": "r"
+              }
+            },
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": "$r",
+                "do": {
+                  "gainAbility": [
+                    {
+                      "keyword": "haste"
+                    }
+                  ]
+                },
+                "duration": "forever"
+              }
+            },
+            {
+              "delayed": {
+                "when": {
+                  "event": "beginStep",
+                  "step": "end"
+                },
+                "effect": [
+                  {
+                    "sacrifice": {
+                      "objects": "$r"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": "Adapt 2 is written out (701.46a)."
+}
