@@ -2,22 +2,24 @@
 // Playtester alpha (David, Dec 1, 2026): you against bots on the rules engine. The engine runs here in the browser;
 // bots answer for their seats (src/lib/engine-table/bot.ts) and your priority is passed for you when you can do
 // nothing useful (driver.ts). The game survives a refresh: its seed and actions sit in session storage.
+// Look (Dec 1, 2026, after David found the first screen bare): a lamp-lit card table, opponents across the top,
+// the stack in the middle, your mat and a fanned hand at the bottom. Cards on the table answer questions too.
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { chars } from "@/lib/engine/chars";
-import { printedFace } from "@/lib/engine/cards";
-import { pmapGet } from "@/lib/engine/pmap";
 import { decider } from "@/lib/engine/player-control";
 import { bugReport, current, openSession, play, type Session } from "@/lib/engine/session";
 import { view, viewEvents, type ObjectView } from "@/lib/engine/views";
 import { ENGINE_VERSION } from "@/lib/engine/version";
 import type { GameSetup } from "@/lib/engine/setup";
-import type { Action, Choice, Decision, GameState, ObjectId, Ref, Seat } from "@/lib/engine/types";
+import type { Action, Choice, Decision, ObjectId, Seat } from "@/lib/engine/types";
 import { newMemo, type BotMemo } from "@/lib/engine-table/bot";
 import { deckDefs, type GameDeck } from "@/lib/engine-table/defs";
 import { advance, canAfford, type PassPrefs } from "@/lib/engine-table/driver";
-import { actionLabel, eventLine, nameOf, refName, STEP_NAMES } from "@/lib/engine-table/labels";
+import { actionLabel, eventLine, STEP_NAMES } from "@/lib/engine-table/labels";
+import { DecisionPanel } from "./decisions";
+import { CardFace, FloatingPreview, Medallion, PhaseTrack, Piles, TableCard, ZonePile, ZoneSheet, type CardSize, type CardState } from "./table-parts";
+import css from "./table.module.css";
 
 const HUMAN: Seat = 0;
 type Saved = { key: string; seed: number; actions: { seat: Seat; action: Action }[] };
@@ -54,6 +56,15 @@ export function EngineTable({ decks }: { decks: GameDeck[] }) {
   const [message, setMessage] = useState<string | null>(null);
   const [focus, setFocus] = useState<ObjectId | null>(null);
   const [hover, setHover] = useState<ObjectView | null>(null);
+  const [showLog, setShowLog] = useState(false);
+  const [sheet, setSheet] = useState<{ title: string; cards: ObjectView[] } | null>(null);
+  const [picked, setPicked] = useState<ObjectId[]>([]);
+  const pickRef = useRef<((id: ObjectId) => void) | null>(null);
+  const narrow = useNarrow();
+  const colors = useMemo(
+    () => decks.map((dk) => [...new Set(dk.commanders.flatMap(({ card }) => card.faces.flatMap((f) => f.colors ?? [])))].filter((c) => "WUBRG".includes(c))),
+    [decks],
+  );
   const affordCache = useRef<Map<string, boolean>>(new Map());
   const cacheFor = useRef<unknown>(null);
 
@@ -140,8 +151,24 @@ export function EngineTable({ decks }: { decks: GameDeck[] }) {
     URL.revokeObjectURL(a.href);
   };
 
+  const endTurn = () => {
+    const r0 = advance(game.session, game.memos, HUMAN, prefs, { kind: "pass" });
+    let r1 = r0;
+    const ev = [...r0.events];
+    for (let i = 0; i < 400 && !r1.error; i++) {
+      const st = current(r1.session);
+      const pd = st.pendingDecision;
+      if (st.turn.number !== s.turn.number || !pd || pd.kind !== "priority" || decider(pd) !== HUMAN || st.zones.stack.length) break;
+      r1 = advance(r1.session, r1.memos, HUMAN, prefs, { kind: "pass" });
+      ev.push(...r1.events);
+    }
+    setFocus(null);
+    if (r1.error) setMessage(r1.error);
+    setGame({ ...game, session: r1.session, memos: r1.memos, log: [...game.log, ...linesOf(ev)].slice(-300) });
+  };
+
   // Actions you can take with each object now (priority only).
-  const actionsFor = (id: ObjectId) => (d?.kind === "priority" ? d.options.filter((a) => "object" in a && a.object === id) : []);
+  const actionsFor = (id: ObjectId) => (d?.kind === "priority" ? d.options.filter((a) => "object" in a && a.object === id && a.kind !== "activateMana") : []);
   const affordable = (a: Action) => {
     const k = JSON.stringify(a);
     let ok = affordCache.current.get(k);
@@ -149,172 +176,343 @@ export function EngineTable({ decks }: { decks: GameDeck[] }) {
     return ok;
   };
   const selectable = selectableIds(d);
+  const pickedSet = new Set(d && d.kind !== "priority" ? picked : []);
+  const attackers = new Set(v.combat?.attackers.map((a) => a.id) ?? []);
+  const blockers = new Set(v.combat?.blockers.map((b) => b.id) ?? []);
 
-  const tile = (o: ObjectView, small = false) => (
-    <CardTile
-      key={o.id}
-      o={o}
-      image={o.name ? images.get(o.name) : undefined}
-      small={small}
-      glow={actionsFor(o.id).some((a) => a.kind !== "activateMana" && affordable(a)) || selectable.has(o.id)}
-      attacking={!!v.combat?.attackers.some((a) => a.id === o.id)}
-      onHover={setHover}
-      onClick={() => setFocus(focus === o.id ? null : o.id)}
-    />
+  const stateOf = (o: ObjectView): CardState => ({
+    playable: actionsFor(o.id).some(affordable) || (selectable.has(o.id) && !pickedSet.has(o.id)),
+    picked: pickedSet.has(o.id),
+    attacking: attackers.has(o.id),
+    blocking: blockers.has(o.id),
+  });
+
+  const clickCard = (o: ObjectView) => {
+    if (d && d.kind !== "priority" && selectable.has(o.id) && pickRef.current) return pickRef.current(o.id);
+    const acts = actionsFor(o.id).filter(affordable);
+    // A land in your hand plays with one tap; anything else opens its card first.
+    if (acts.length === 1 && acts[0].kind === "playLand" && actionsFor(o.id).length === 1) return send(acts[0]);
+    setFocus(focus === o.id ? null : o.id);
+  };
+
+  const card = (o: ObjectView, size: CardSize, label?: string) => (
+    <TableCard key={o.id} o={o} image={o.name ? images.get(o.name) : undefined} size={size} state={stateOf(o)} onHover={setHover} onClick={() => clickCard(o)} label={label} />
   );
+  const pileCard = (o: ObjectView, n: number, size: CardSize) => card(o, size, n > 1 ? `×${n}` : undefined);
 
-  const battlefieldOf = (seat: Seat) => v.battlefield.filter((o) => o.controller === seat && !o.attachedTo);
-  const lands = (os: ObjectView[]) => os.filter((o) => o.typeLine?.includes("Land") && !o.typeLine.includes("Creature"));
-  const nonLands = (os: ObjectView[]) => os.filter((o) => !(o.typeLine?.includes("Land") && !o.typeLine.includes("Creature")));
+  const isLand = (o: ObjectView) => !!o.typeLine?.includes("Land") && !o.typeLine.includes("Creature");
+  const boardOf = (seat: Seat) => v.battlefield.filter((o) => o.controller === seat && o.attachedTo === null);
   const me = v.seats[HUMAN];
   const focusObj = focus === null ? null : findView(v, focus);
+  const opponents = v.seats.filter((x) => x.seat !== HUMAN);
+  const lastLine = [...game.log].reverse().find((l) => !l.startsWith("—"));
+  const myTurn = v.turn.activeSeat === HUMAN;
+  const stackTop = v.stack[v.stack.length - 1];
+
+  const zones = (x: (typeof v.seats)[number]) => (
+    <>
+      <ZonePile label="Library" count={x.libraryCount} />
+      <ZonePile
+        label="Yard"
+        count={x.graveyard.length}
+        top={x.graveyard[x.graveyard.length - 1]}
+        image={images.get(x.graveyard[x.graveyard.length - 1]?.name ?? "")}
+        onOpen={x.graveyard.length ? () => setSheet({ title: `${names[x.seat]}: graveyard`, cards: x.graveyard }) : undefined}
+      />
+    </>
+  );
 
   return (
-    <div className="fixed inset-0 z-[45] flex flex-col gap-2 bg-background p-2 text-sm">
+    <div className={`${css.room} fixed inset-0 z-[45] flex flex-col gap-2 overflow-hidden p-2 text-sm text-white sm:p-3`}>
       {/* Top bar */}
-      <div className="flex flex-wrap items-center gap-2">
-        <Link href={`/decks/${decks[0].id}/table`} className="btn">
+      <header className={`${css.glass} relative flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl px-2 py-1.5`}>
+        <Link href={`/decks/${decks[0].id}/table`} className="rounded-md px-2 py-1 text-white/75 hover:bg-white/10 hover:text-white">
           ← Setup
         </Link>
-        <span className="rounded-md bg-foreground/10 px-3 py-1.5 font-semibold tabular-nums">
-          Turn {v.turn.number} · {v.turn.activeSeat === HUMAN ? "Your" : `${names[v.turn.activeSeat]}'s`} {STEP_NAMES[v.turn.step] ?? v.turn.step}
+        <span className="font-display text-base tabular-nums">
+          Turn {v.turn.number} <span className="text-white/50">·</span> <span className={myTurn ? "text-gold" : ""}>{myTurn ? "Your turn" : `${shortName(names[v.turn.activeSeat])}'s turn`}</span>
         </span>
-        <span className="rounded border border-gold/50 px-2 py-0.5 text-xs text-gold">Alpha · engine {ENGINE_VERSION}</span>
-        <div className="ml-auto flex flex-wrap items-center gap-2">
-          <label className="flex items-center gap-1 text-xs opacity-80" title="Off: your priority is passed when you can only pass or tap for mana, and outside your main phases when nothing is on the stack">
-            <input type="checkbox" checked={prefs.stopAlways} onChange={(e) => setPrefs({ stopAlways: e.target.checked })} /> Stop at every step
-          </label>
-          <button type="button" className="btn" onClick={undo} title="Back to before your last choice">
-            ↶ Undo
-          </button>
-          <button type="button" className="btn" onClick={saveReport} title="Download this game as a file that replays exactly, for a bug report">
-            ⚑ Bug report
-          </button>
-          <button type="button" className="btn" onClick={newGame}>
-            New game
-          </button>
+        <div className="hidden sm:block">
+          <PhaseTrack step={v.turn.step} mine={myTurn} />
         </div>
-      </div>
+        <span className="sm:hidden text-xs text-white/70">{STEP_NAMES[v.turn.step] ?? v.turn.step}</span>
+        {lastLine && <span className="hidden min-w-0 flex-1 truncate text-xs text-white/55 lg:block">{lastLine}</span>}
+        <div className="ml-auto flex flex-wrap items-center gap-1">
+          <label className="flex items-center gap-1 rounded-md px-2 py-1 text-xs text-white/70" title="Off: your priority is passed when you can only pass or tap for mana, and outside your main phases when nothing is on the stack">
+            <input type="checkbox" checked={prefs.stopAlways} onChange={(e) => setPrefs({ stopAlways: e.target.checked })} /> <span className="max-sm:hidden">Stop every step</span><span className="sm:hidden">Stop all</span>
+          </label>
+          <TopBtn onClick={undo} title="Back to before your last choice">↶ Undo</TopBtn>
+          <TopBtn onClick={() => setShowLog((x) => !x)} on={showLog} title="What happened so far">☰ Log</TopBtn>
+          <TopBtn onClick={saveReport} title="Download this game as a file that replays exactly, for a bug report">⚑ Bug</TopBtn>
+          <TopBtn onClick={newGame} title="Shuffle up a new game">New game</TopBtn>
+          <span className="hidden rounded-full border border-gold/40 px-2 py-0.5 text-[10px] text-gold/90 sm:inline">Alpha · {ENGINE_VERSION}</span>
+        </div>
+      </header>
 
       <div className="flex min-h-0 flex-1 gap-2">
-        {/* The table */}
-        <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
-          {v.seats
-            .filter((x) => x.seat !== HUMAN)
-            .map((x) => (
-              <section key={x.seat} className={`panel p-2 ${x.lost ? "opacity-40" : ""} ${v.turn.activeSeat === x.seat ? "ring-1 ring-gold/60" : ""}`}>
-                <SeatBar seat={x} name={names[x.seat]} command={v.command.filter((o) => o.owner === x.seat)} casts={v.commanderCasts} tile={tile} />
-                <div className="mt-1 flex flex-wrap gap-1">{nonLands(battlefieldOf(x.seat)).map((o) => tile(o, true))}</div>
-                <div className="mt-1 flex flex-wrap gap-1">{lands(battlefieldOf(x.seat)).map((o) => tile(o, true))}</div>
-              </section>
-            ))}
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 overflow-y-auto overflow-x-hidden pr-0.5 md:overflow-y-hidden">
+          {/* Opponents across the table */}
+          <div className="grid shrink-0 gap-2 md:max-h-[46%] md:shrink md:overflow-y-auto" style={{ gridTemplateColumns: `repeat(auto-fit, minmax(min(100%, 18rem), 1fr))` }}>
+            {opponents.map((x) => {
+              const board = boardOf(x.seat);
+              const cmd = v.command.filter((o) => o.owner === x.seat);
+              const choosing = v.decision && "choosing" in v.decision && v.decision.seat === x.seat;
+              return (
+                <section key={x.seat} className={`${css.mat} ${v.turn.activeSeat === x.seat ? css.matActive : ""} flex min-w-0 flex-col gap-2 rounded-2xl p-2 ${x.lost ? "opacity-40" : ""}`}>
+                  <div className="flex items-center gap-2">
+                    <Medallion life={x.life} poison={x.poison} colors={colors[x.seat] ?? []} active={v.turn.activeSeat === x.seat} lost={x.lost} />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-semibold">{names[x.seat]}</p>
+                      <p className="flex flex-wrap gap-x-2 text-xs text-white/60">
+                        <span title="Cards in hand">✋ {x.handCount}</span>
+                        <SeatNotes seat={x} casts={v.commanderCasts} />
+                        {choosing && <span className="text-gold">thinking…</span>}
+                        {x.lost && <span className="text-red-300">Out: {x.lossReason}</span>}
+                      </p>
+                    </div>
+                    {cmd.map((o) => card(o, "xs"))}
+                    {zones(x)}
+                  </div>
+                  <Row>{board.filter((o) => !isLand(o)).map((o, _, all) => card(o, narrow || all.length > 10 ? "xs" : "sm"))}</Row>
+                  <Row>
+                    <Piles cards={board.filter(isLand)} size="xs" render={pileCard} />
+                  </Row>
+                </section>
+              );
+            })}
+          </div>
 
-          {v.stack.length > 0 && (
-            <section className="panel border border-gold/40 p-2">
-              <h3 className="eyebrow mb-1">Stack (top first)</h3>
-              <div className="flex flex-wrap gap-1">{[...v.stack].reverse().map((o) => tile(o, true))}</div>
-            </section>
-          )}
+          {/* The middle of the table: the stack, or what is going on */}
+          <div className="flex shrink-0 justify-center">
+            {v.stack.length > 0 ? (
+              <div className={`${css.glass} flex max-w-full items-end gap-3 overflow-x-auto rounded-2xl px-3 py-2`}>
+                <span className="eyebrow self-center text-gold">On the stack</span>
+                <div className="flex items-end">
+                  {v.stack.map((o, i) => (
+                    <div key={o.id} className={i === v.stack.length - 1 ? css.stackTop : "-mr-8 opacity-70"} style={{ zIndex: i }}>
+                      {card(o, i === v.stack.length - 1 ? "md" : "sm")}
+                    </div>
+                  ))}
+                </div>
+                {stackTop && <span className="max-w-48 self-center text-xs text-white/70">{stackTop.abilityOf !== undefined ? "Ability: " : ""}{stackTop.name} resolves next{stackTop.controller !== HUMAN ? ` (${shortName(names[stackTop.controller])})` : ""}</span>}
+              </div>
+            ) : v.combat && v.combat.attackers.length > 0 ? (
+              <div className="rounded-full bg-red-950/70 px-4 py-1 text-xs text-red-100">
+                ⚔ {v.combat.attackers.length} attacking{v.combat.blockers.length ? ` · ${v.combat.blockers.length} blocking` : ""}
+              </div>
+            ) : (
+              <div className="h-1" />
+            )}
+          </div>
 
-          <section className={`panel p-2 ${v.turn.activeSeat === HUMAN ? "ring-1 ring-gold/60" : ""}`}>
-            <SeatBar seat={me} name="You" command={v.command.filter((o) => o.owner === HUMAN)} casts={v.commanderCasts} tile={tile} />
-            <div className="mt-1 flex min-h-24 flex-wrap gap-1">{nonLands(battlefieldOf(HUMAN)).map((o) => tile(o))}</div>
-            <div className="mt-1 flex flex-wrap gap-1">{lands(battlefieldOf(HUMAN)).map((o) => tile(o, true))}</div>
+          {/* Your mat */}
+          <section className={`${css.mat} ${myTurn ? css.matActive : ""} flex min-h-[13rem] flex-1 gap-3 rounded-2xl p-2 sm:p-3 md:min-h-0 md:overflow-y-auto`}>
+            <div className="flex shrink-0 flex-col items-center gap-1.5">
+              <Medallion big life={me.life} poison={me.poison} colors={colors[HUMAN] ?? []} active={myTurn} lost={me.lost} />
+              <span className="text-xs font-semibold">You</span>
+              <SeatNotes seat={me} casts={v.commanderCasts} column />
+            </div>
+            <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
+              <Row big>{boardOf(HUMAN).filter((o) => !isLand(o)).map((o, _, all) => card(o, narrow || all.length > 12 ? "sm" : "md"))}</Row>
+              <Row>
+                <Piles cards={boardOf(HUMAN).filter(isLand)} size="sm" render={pileCard} />
+              </Row>
+            </div>
+            <div className="grid shrink-0 grid-cols-2 content-start gap-x-2 gap-y-1.5">
+              {zones(me)}
+              <ZonePile label="Exile" count={v.exile.length} top={v.exile[v.exile.length - 1]} image={images.get(v.exile[v.exile.length - 1]?.name ?? "")} onOpen={v.exile.length ? () => setSheet({ title: "Exile", cards: v.exile }) : undefined} />
+              {v.command.filter((o) => o.owner === HUMAN).map((o) => (
+                <div key={o.id} className="flex flex-col items-center gap-0.5">
+                  {card(o, "xs")}
+                  <span className="text-[9px] uppercase tracking-wide text-white/55">Command</span>
+                </div>
+              ))}
+            </div>
           </section>
-
-          <ZoneLists v={v} names={names} tile={tile} />
         </div>
 
-        {/* Side: preview, the object's actions, the log */}
-        <aside className="hidden w-72 shrink-0 flex-col gap-2 md:flex">
-          <div className="panel flex min-h-0 flex-col p-2">
-            {(focusObj ?? hover) ? <ObjectDetail o={(focusObj ?? hover)!} image={images.get((focusObj ?? hover)!.name ?? "")} /> : <p className="opacity-60">Hover a card to see it. Click one for its actions.</p>}
-          </div>
-          <div className="panel min-h-0 flex-1 overflow-y-auto p-2 text-xs leading-relaxed">
-            <h3 className="eyebrow mb-1">Log</h3>
-            {game.errors.map((e) => (
-              <p key={e} className="text-amber-300">
-                {e}
-              </p>
-            ))}
-            {[...game.log].reverse().map((l, i) => (
-              <p key={i} className={l.startsWith("—") ? "mt-1 font-semibold" : ""}>
-                {l}
-              </p>
-            ))}
-          </div>
-        </aside>
+        {showLog && (
+          <aside className={`${css.glass} flex w-72 shrink-0 flex-col rounded-xl p-2 text-xs leading-relaxed max-md:fixed max-md:inset-x-2 max-md:bottom-2 max-md:top-14 max-md:z-50 max-md:w-auto`}>
+            <div className="mb-1 flex items-center justify-between">
+              <h3 className="eyebrow text-gold">Log</h3>
+              <button type="button" className="text-white/60 hover:text-white" onClick={() => setShowLog(false)} aria-label="Close log">
+                ✕
+              </button>
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              {game.errors.map((e) => (
+                <p key={e} className="text-amber-300">
+                  {e}
+                </p>
+              ))}
+              {[...game.log].reverse().map((l, i) => (
+                <p key={i} className={l.startsWith("—") ? "mt-1.5 font-semibold text-gold/90" : "text-white/80"}>
+                  {l}
+                </p>
+              ))}
+            </div>
+          </aside>
+        )}
       </div>
 
-      {/* Your hand stays in view */}
-      <section className="panel shrink-0 p-2">
-        <h3 className="eyebrow mb-1">Your hand ({me.hand.length})</h3>
-        <div className="flex gap-1 overflow-x-auto pb-1">{me.hand.map((o) => tile(o, true))}</div>
-      </section>
+      {/* Bottom: the question, your hand, the big button */}
+      <div className="flex shrink-0 flex-wrap items-end gap-2 md:flex-nowrap">
+        <div data-decision className={`${css.glass} order-1 max-h-[38vh] min-w-[13rem] flex-1 basis-0 overflow-y-auto rounded-xl p-3 md:order-none md:max-w-[26rem] md:basis-auto`}>
+          {message && <p className="mb-1 text-red-300">{message}</p>}
+          {v.over ? (
+            <p className="font-display text-base text-gold">{v.winner === null ? "Game over: a draw." : v.winner === HUMAN ? "You won!" : `${shortName(names[v.winner])} won.`}</p>
+          ) : d ? (
+            <DecisionPanel key={d.id} d={d} s={s} names={names} send={send} answer={answer} affordable={affordable} pickRef={pickRef} onPicked={setPicked} />
+          ) : (
+            <p className="text-white/70">Waiting for the bots…</p>
+          )}
+          {d && d.kind !== "priority" && selectable.size > 0 && <p className="mt-1 text-xs text-sky-200/80">Tip: tap the glowing cards on the table to pick them.</p>}
+        </div>
 
-      {/* Focused card's actions (also on phones, where the side column is hidden) */}
-      {focusObj && actionsFor(focusObj.id).length > 0 && (
-        <div className="panel flex flex-wrap items-center gap-2 p-2">
-          <span className="font-semibold">{focusObj.name}:</span>
-          {actionsFor(focusObj.id).map((a, i) => (
-            <button key={i} type="button" className={`btn ${affordable(a) ? "btn-gold" : "opacity-60"}`} onClick={() => send(a)}>
-              {actionLabel(s, a)}
-              {!affordable(a) && " (can't pay now)"}
-            </button>
-          ))}
-          <button type="button" className="btn" onClick={() => setFocus(null)}>
-            Close
-          </button>
+        <Hand cards={me.hand} render={(o) => (
+          <TableCard o={o} image={o.name ? images.get(o.name) : undefined} size="md" state={stateOf(o)} onHover={setHover} onClick={() => clickCard(o)} />
+        )} focus={focus} />
+
+        <div className="order-2 flex shrink-0 flex-col items-center gap-2 md:order-none md:ml-auto">
+          {v.over ? (
+            <BigBtn onClick={newGame}>New game</BigBtn>
+          ) : d?.kind === "priority" ? (
+            <>
+              {myTurn && !s.zones.stack.length && (
+                <button type="button" className="rounded-full border border-white/25 px-3 py-1 text-xs text-white/80 hover:bg-white/10" onClick={endTurn}>
+                  End turn ⏭
+                </button>
+              )}
+              <BigBtn onClick={() => send({ kind: "pass" })}>{s.zones.stack.length ? "Resolve" : myTurn && (v.turn.step === "main1" || v.turn.step === "main2") ? "Next" : "Pass"}</BigBtn>
+            </>
+          ) : null}
+        </div>
+      </div>
+
+      {/* A card you tapped: big, with what you can do with it */}
+      {focusObj && (
+        <div className="fixed inset-0 z-[52] flex items-end justify-center p-3 pb-44 md:items-center md:pb-3">
+          <button type="button" aria-label="Close card" className="absolute inset-0 cursor-default bg-black/40" onClick={() => setFocus(null)} />
+          <div role="dialog" aria-label={focusObj.name ?? "Card"} className={`${css.glass} relative flex w-full max-w-md gap-3 rounded-2xl p-3`}>
+            <div className="w-36 shrink-0">
+              <CardFace o={focusObj} image={images.get(focusObj.name ?? "")} size="lg" />
+            </div>
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+              <p className="font-display text-lg leading-tight">{focusObj.name ?? "Face-down card"}</p>
+              {focusObj.typeLine && <p className="text-xs text-white/60">{focusObj.typeLine}</p>}
+              {focusObj.text && <p className="max-h-32 overflow-y-auto whitespace-pre-line text-xs text-white/85">{focusObj.text}</p>}
+              {focusObj.manual && <p className="text-xs text-amber-300">By hand: {focusObj.manual}</p>}
+              <div className="mt-auto flex flex-wrap gap-2">
+                {actionsFor(focusObj.id).map((a, i) => (
+                  <button key={i} type="button" className={`btn ${affordable(a) ? "btn-gold" : "opacity-60"}`} onClick={() => send(a)}>
+                    {actionLabel(s, a)}
+                    {!affordable(a) && " (can't pay now)"}
+                  </button>
+                ))}
+                <button type="button" className="btn" onClick={() => setFocus(null)}>
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       )}
 
-      {/* What you're being asked */}
-      <div className="panel border border-gold/50 p-2">
-        {message && <p className="mb-1 text-red-400">{message}</p>}
-        {v.over ? (
-          <div className="flex items-center gap-3">
-            <strong className="text-gold">{v.winner === null ? "Game over: a draw." : v.winner === HUMAN ? "You won!" : `${names[v.winner]} won.`}</strong>
-            <button type="button" className="btn btn-gold" onClick={newGame}>
-              New game
-            </button>
+      {sheet && <ZoneSheet title={sheet.title} cards={sheet.cards} render={(o) => card(o, "md")} onClose={() => setSheet(null)} />}
+      {!focusObj && <FloatingPreview o={hover} image={hover?.name ? images.get(hover.name) : undefined} />}
+
+      {v.over && (
+        <div className="pointer-events-none fixed inset-x-0 top-1/3 z-[50] flex justify-center">
+          <div className={`${css.glass} ${css.enter} rounded-2xl px-8 py-5 text-center`}>
+            <p className="font-display text-3xl text-gold">{v.winner === HUMAN ? "Victory" : v.winner === null ? "Draw" : "Defeat"}</p>
+            <p className="mt-1 text-sm text-white/70">{v.winner === null ? "Nobody won this one." : v.winner === HUMAN ? "Every bot is out." : `${shortName(names[v.winner])} took the table.`}</p>
           </div>
-        ) : d ? (
-          <DecisionPanel
-            key={d.id}
-            d={d}
-            s={s}
-            names={names}
-            send={send}
-            answer={answer}
-            affordable={affordable}
-            onEndTurn={
-              d.kind === "priority" && s.turn.activeSeat === HUMAN && !s.zones.stack.length
-                ? () => {
-                    const r = (() => {
-                      const r0 = advance(game.session, game.memos, HUMAN, prefs, { kind: "pass" });
-                      let r1 = r0;
-                      const ev = [...r0.events];
-                      for (let i = 0; i < 400 && !r1.error; i++) {
-                        const st = current(r1.session);
-                        const pd = st.pendingDecision;
-                        if (st.turn.number !== s.turn.number || !pd || pd.kind !== "priority" || decider(pd) !== HUMAN || st.zones.stack.length) break;
-                        r1 = advance(r1.session, r1.memos, HUMAN, prefs, { kind: "pass" });
-                        ev.push(...r1.events);
-                      }
-                      return { ...r1, events: ev };
-                    })();
-                    if (r.error) setMessage(r.error);
-                    setGame({ ...game, session: r.session, memos: r.memos, log: [...game.log, ...linesOf(r.events)].slice(-300) });
-                  }
-                : undefined
-            }
-          />
-        ) : (
-          <p className="opacity-70">Waiting for the bots…</p>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
+}
+
+/** Phones and small windows get smaller cards on the table. */
+function useNarrow(): boolean {
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const m = window.matchMedia("(max-width: 767px)");
+    const on = () => setNarrow(m.matches);
+    on();
+    m.addEventListener("change", on);
+    return () => m.removeEventListener("change", on);
+  }, []);
+  return narrow;
+}
+
+const shortName = (n: string) => n.replace(/ \(.*\)$/, "");
+
+function TopBtn({ children, onClick, title, on }: { children: React.ReactNode; onClick: () => void; title: string; on?: boolean }) {
+  return (
+    <button type="button" title={title} aria-pressed={on} onClick={onClick} className={`rounded-md px-2 py-1 text-xs ${on ? "bg-gold text-gold-ink" : "text-white/75 hover:bg-white/10 hover:text-white"}`}>
+      {children}
+    </button>
+  );
+}
+
+function BigBtn({ children, onClick }: { children: React.ReactNode; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="grid size-20 place-items-center rounded-full border-2 border-gold-hover bg-[radial-gradient(circle_at_35%_30%,#f4cb74,#e8b54d_45%,#a87822)] font-display text-base font-semibold text-gold-ink shadow-[0_6px_24px_rgba(232,181,77,0.35)] transition-transform hover:scale-105 active:scale-95"
+    >
+      {children}
+    </button>
+  );
+}
+
+function Row({ children, big }: { children: React.ReactNode; big?: boolean }) {
+  return <div className={`flex flex-wrap items-end gap-1.5 ${big ? "min-h-[7.5rem] content-start" : "empty:hidden"}`}>{children}</div>;
+}
+
+/** Your hand, fanned like you're holding it. Scrolls sideways when it gets big. */
+function Hand({ cards, render, focus }: { cards: ObjectView[]; render: (o: ObjectView) => React.ReactNode; focus: ObjectId | null }) {
+  const n = cards.length;
+  const spread = Math.min(4, 24 / Math.max(n, 1));
+  return (
+    <div className="order-3 flex min-w-0 flex-[2] basis-full justify-center overflow-x-auto overflow-y-visible px-4 pb-3 pt-7 md:order-none md:basis-auto" aria-label={`Your hand, ${n} cards`}>
+      {n === 0 && <p className="self-center text-xs text-white/40">No cards in hand</p>}
+      {cards.map((o, i) => {
+        const mid = (n - 1) / 2;
+        return (
+          <div
+            key={o.id}
+            className={`${css.handCard} ${focus === o.id ? css.handCardOn : ""} relative ${i ? "-ml-6 sm:-ml-4" : ""}`}
+            style={{ "--fan": `${(i - mid) * spread}deg`, "--drop": `${Math.abs(i - mid) * Math.abs(i - mid) * 0.6}px`, zIndex: i } as React.CSSProperties}
+          >
+            {render(o)}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function SeatNotes({ seat, casts, column }: { seat: ReturnType<typeof view>["seats"][number]; casts: ReturnType<typeof view>["commanderCasts"]; column?: boolean }) {
+  const tax = casts.filter((c) => c.owner === seat.seat && c.casts > 0);
+  const pool = Object.entries(seat.pool).filter(([, n]) => typeof n === "number" && n > 0);
+  const notes = [
+    ...(pool.length ? [<span key="pool" className="rounded bg-white/10 px-1 text-white/85">Pool {pool.map(([k, n]) => `${n}${k}`).join(" ")}</span>] : []),
+    ...seat.commanderDamage.filter((c) => c.total > 0).map((c) => (
+      <span key={`d${c.commander}`} className="text-red-300" title={`Commander damage from ${c.commander}`}>
+        ♛ {c.total} {column ? "" : `from ${c.commander}`}
+      </span>
+    )),
+    ...tax.map((t) => (
+      <span key={`t${t.commander}`} title={`${t.commander}: commander tax`}>
+        Tax +{2 * t.casts}
+      </span>
+    )),
+  ];
+  if (!notes.length) return null;
+  return column ? <div className="flex max-w-20 flex-col items-center gap-0.5 text-center text-[10px] text-white/60">{notes}</div> : <>{notes}</>;
 }
 
 function findView(v: ReturnType<typeof view>, id: ObjectId): ObjectView | null {
@@ -323,573 +521,7 @@ function findView(v: ReturnType<typeof view>, id: ObjectId): ObjectView | null {
 }
 
 function selectableIds(d: Decision | null): Set<ObjectId> {
-  if (!d) return new Set();
+  if (!d || d.kind === "priority") return new Set();
   const ids = [...(d.candidates ?? []), ...(d.refs ?? []).flatMap((r) => ("o" in r ? [r.o] : [])), ...(d.blockOptions ?? []).map((b) => b.blocker)];
   return new Set(ids);
-}
-
-function CardTile({ o, image, small, glow, attacking, onHover, onClick }: { o: ObjectView; image?: string; small?: boolean; glow: boolean; attacking: boolean; onHover: (o: ObjectView | null) => void; onClick: () => void }) {
-  const w = small ? "w-[4.5rem]" : "w-24";
-  const counters = Object.entries(o.counters).filter(([, n]) => n);
-  return (
-    <button
-      type="button"
-      onMouseEnter={() => onHover(o)}
-      onMouseLeave={() => onHover(null)}
-      onClick={onClick}
-      className={`relative ${w} shrink-0 rounded-md text-left transition-transform ${o.tapped ? "rotate-12 opacity-75" : ""} ${glow ? "ring-2 ring-gold" : ""} ${attacking ? "-translate-y-2 ring-2 ring-red-400" : ""}`}
-      title={o.name ?? "Face-down card"}
-    >
-      {image && !o.faceDown ? (
-        <img src={image} alt={o.name ?? ""} className="aspect-[5/7] w-full rounded-md object-cover" draggable={false} />
-      ) : (
-        <div className="flex aspect-[5/7] w-full flex-col justify-between rounded-md border border-line bg-panel-raised p-1 text-[10px] leading-tight">
-          <span className="font-semibold">{o.name ?? "Face down"}</span>
-          <span className="opacity-70">{o.token ? "Token · " : ""}{o.typeLine}</span>
-        </div>
-      )}
-      {(o.power != null || counters.length > 0 || o.damage > 0) && (
-        <span className="absolute bottom-1 left-1 right-1 flex flex-wrap justify-end gap-0.5 text-[10px]">
-          {counters.map(([k, n]) => (
-            <span key={k} className="rounded bg-black/80 px-1 text-white">
-              {n} {k}
-            </span>
-          ))}
-          {o.damage > 0 && <span className="rounded bg-red-700 px-1 text-white">−{o.damage}</span>}
-          {o.power != null && (
-            <span className="rounded bg-black/85 px-1 font-bold text-white">
-              {o.power}/{o.toughness}
-            </span>
-          )}
-        </span>
-      )}
-      {o.commander && <span className="absolute left-1 top-1 rounded bg-black/80 px-1 text-[10px] text-gold">♛</span>}
-      {o.summoningSick && o.zone === "battlefield" && o.typeLine?.includes("Creature") && <span className="absolute right-1 top-1 rounded bg-black/80 px-1 text-[10px] text-white">zz</span>}
-    </button>
-  );
-}
-
-function SeatBar({ seat, name, command, casts, tile }: { seat: ReturnType<typeof view>["seats"][number]; name: string; command: ObjectView[]; casts: ReturnType<typeof view>["commanderCasts"]; tile: (o: ObjectView, small?: boolean) => React.ReactNode }) {
-  const tax = casts.filter((c) => c.owner === seat.seat && c.casts > 0);
-  const pool = Object.entries(seat.pool).filter(([, n]) => typeof n === "number" && n > 0);
-  return (
-    <div className="flex flex-wrap items-center gap-3">
-      <strong>{name}</strong>
-      <span className="display text-2xl text-gold tabular-nums">{seat.life}</span>
-      {seat.poison > 0 && <span className="text-green-300">☠ {seat.poison}</span>}
-      <span className="opacity-70">Hand {seat.handCount}</span>
-      <span className="opacity-70">Library {seat.libraryCount}</span>
-      <span className="opacity-70">Graveyard {seat.graveyard.length}</span>
-      {pool.length > 0 && <span className="rounded bg-foreground/10 px-1">Pool: {pool.map(([k, n]) => `${n}${k}`).join(" ")}</span>}
-      {seat.commanderDamage.filter((c) => c.total > 0).map((c) => (
-        <span key={c.commander} className="text-red-300">
-          {c.total} from {c.commander}
-        </span>
-      ))}
-      {tax.map((t) => (
-        <span key={t.commander} className="opacity-70">
-          {t.commander} tax {2 * t.casts}
-        </span>
-      ))}
-      {seat.lost && <span className="text-red-400">Out: {seat.lossReason}</span>}
-      {command.length > 0 && <div className="ml-auto flex gap-1">{command.map((o) => tile(o, true))}</div>}
-    </div>
-  );
-}
-
-function ZoneLists({ v, names, tile }: { v: ReturnType<typeof view>; names: string[]; tile: (o: ObjectView, small?: boolean) => React.ReactNode }) {
-  const zones = [...v.seats.map((x) => ({ label: `${names[x.seat]}'s graveyard`, cards: x.graveyard })), { label: "Exile", cards: v.exile }].filter((z) => z.cards.length);
-  if (!zones.length) return null;
-  return (
-    <section className="panel p-2">
-      {zones.map((z) => (
-        <details key={z.label} className="mb-1">
-          <summary className="cursor-pointer">
-            {z.label} ({z.cards.length})
-          </summary>
-          <div className="mt-1 flex flex-wrap gap-1">{z.cards.map((o) => tile(o, true))}</div>
-        </details>
-      ))}
-    </section>
-  );
-}
-
-function ObjectDetail({ o, image }: { o: ObjectView; image?: string }) {
-  return (
-    <div className="flex min-h-0 flex-col gap-1 overflow-y-auto">
-      {image && !o.faceDown && (
-        <img src={image} alt={o.name ?? ""} className="w-full rounded-lg" />
-      )}
-      <strong>{o.name ?? "Face-down card"}</strong>
-      {o.typeLine && <span className="opacity-70">{o.typeLine}</span>}
-      {o.text && <p className="whitespace-pre-line text-xs">{o.text}</p>}
-      {o.manual && <p className="text-xs text-amber-300">By hand: {o.manual}</p>}
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------- decisions
-
-type PanelProps = { d: Decision; s: GameState; names: string[]; send: (a: Action) => void; answer: (c: Choice) => void; affordable: (a: Action) => boolean; onEndTurn?: () => void };
-
-function DecisionPanel(p: PanelProps) {
-  const { d, s, answer } = p;
-  return (
-    <div className="flex flex-col gap-2">
-      <p className="font-semibold">{d.kind === "priority" ? priorityPrompt(s) : d.prompt}</p>
-      <DecisionBody {...p} />
-      <div className="flex flex-wrap gap-2 text-xs">
-        {d.kind !== "priority" && d.default && (
-          <button type="button" className="btn" onClick={() => answer(d.default!)}>
-            Use the suggested answer
-          </button>
-        )}
-        <RawAnswer d={d} answer={answer} />
-      </div>
-    </div>
-  );
-}
-
-function priorityPrompt(s: GameState): string {
-  const top = s.zones.stack[s.zones.stack.length - 1];
-  if (top !== undefined) return `${nameOf(s, top)} is on the stack. Respond, or pass to let it resolve.`;
-  return s.turn.activeSeat === HUMAN ? "Your move: play a land, cast a spell (click a glowing card), or pass." : "You have priority.";
-}
-
-function Btn({ children, onClick, gold, on }: { children: React.ReactNode; onClick: () => void; gold?: boolean; on?: boolean }) {
-  return (
-    <button type="button" className={`btn ${gold || on ? "btn-gold" : ""}`} aria-pressed={on} onClick={onClick}>
-      {children}
-    </button>
-  );
-}
-
-function objName(s: GameState, id: ObjectId) {
-  const o = pmapGet(s.objects, id);
-  return o ? nameOf(s, id) : `#${id}`;
-}
-
-function DecisionBody({ d, s, names, send, answer, affordable, onEndTurn }: PanelProps) {
-  const [sel, setSel] = useState<ObjectId[]>([]);
-  const [refs, setRefs] = useState<Ref[]>([]);
-  const [num, setNum] = useState<number>(() => (d.default && "number" in d.default ? d.default.number : (d.min ?? 0)));
-  const [amounts, setAmounts] = useState<number[]>(() => (d.default && "amounts" in d.default ? d.default.amounts : (d.refs ?? []).map(() => 0)));
-  const [modes, setModes] = useState<number[]>([]);
-  const [text, setText] = useState<string>(() => (d.default && "creatureType" in d.default ? d.default.creatureType : d.default && "cardName" in d.default ? d.default.cardName : ""));
-  const [order, setOrder] = useState<number[]>(() => (d.triggers ?? []).map((t) => t.id));
-  const [arr, setArr] = useState<Record<number, "top" | "bottom">>({});
-  const [atk, setAtk] = useState<Record<number, number>>({}); // attacker -> index into refs
-  const [blk, setBlk] = useState<Record<number, number | null>>({});
-  const toggle = (id: ObjectId) => setSel((x) => (x.includes(id) ? x.filter((y) => y !== id) : [...x, id]));
-  const refKey = (r: Ref) => ("p" in r ? `p${r.p}` : `o${r.o}`);
-  const toggleRef = (r: Ref) => setRefs((x) => (x.some((y) => refKey(y) === refKey(r)) ? x.filter((y) => refKey(y) !== refKey(r)) : [...x, r]));
-  const min = d.min ?? 0;
-  const max = d.max ?? 99;
-
-  switch (d.kind) {
-    case "priority": {
-      const useful = d.options.filter((a) => a.kind !== "pass" && a.kind !== "activateMana").sort((a, b) => Number(affordable(b)) - Number(affordable(a)));
-      return (
-        <div className="flex flex-wrap items-center gap-2">
-          <Btn gold onClick={() => send({ kind: "pass" })}>
-            {s.zones.stack.length ? "Pass (let it resolve)" : "Pass"}
-          </Btn>
-          {onEndTurn && <Btn onClick={onEndTurn}>End turn</Btn>}
-          {useful.length > 0 && (
-            <select className="rounded-md border border-line bg-panel-raised px-2 py-2" value="" onChange={(e) => e.target.value !== "" && send(useful[Number(e.target.value)])}>
-              <option value="">All actions ({useful.length})…</option>
-              {useful.map((a, i) => (
-                <option key={i} value={i}>
-                  {actionLabel(s, a)}
-                  {affordable(a) ? "" : " (can't pay now)"}
-                </option>
-              ))}
-            </select>
-          )}
-        </div>
-      );
-    }
-    case "mulligan":
-      return (
-        <div className="flex gap-2">
-          <Btn gold onClick={() => answer({ yes: false })}>
-            Keep
-          </Btn>
-          <Btn onClick={() => answer({ yes: true })}>Mulligan</Btn>
-        </div>
-      );
-    case "payCost": {
-      const taps = d.options.filter((a) => a.kind === "activateMana");
-      return (
-        <div className="flex flex-wrap gap-2">
-          <Btn gold onClick={() => answer({ pay: "auto" })}>
-            Auto pay
-          </Btn>
-          <Btn onClick={() => answer({ pay: "pool" })}>Pay from my pool</Btn>
-          <Btn onClick={() => answer({ cancel: true })}>Cancel</Btn>
-          {taps.map((a, i) => (
-            <Btn key={i} onClick={() => send(a)}>
-              {actionLabel(s, a)}
-            </Btn>
-          ))}
-        </div>
-      );
-    }
-    case "payOrNot":
-      return (
-        <div className="flex gap-2">
-          <Btn gold onClick={() => answer({ pay: "auto" })}>
-            Pay
-          </Btn>
-          <Btn onClick={() => answer({ pay: "decline" })}>Don&apos;t pay</Btn>
-        </div>
-      );
-    case "yesNo":
-    case "commanderToCommandZone":
-      return (
-        <div className="flex flex-wrap gap-2">
-          <Btn gold onClick={() => answer({ yes: true })}>
-            Yes
-          </Btn>
-          <Btn onClick={() => answer({ yes: false })}>No</Btn>
-          {d.kind === "commanderToCommandZone" && <Btn onClick={() => answer({ yes: true, always: true })}>Yes, always</Btn>}
-        </div>
-      );
-    case "chooseTargets": {
-      const all = d.refs ?? [];
-      return (
-        <div className="flex flex-wrap items-center gap-2">
-          {all.map((r) => (
-            <Btn key={refKey(r)} on={refs.some((y) => refKey(y) === refKey(r))} onClick={() => toggleRef(r)}>
-              {refName(s, r, names)}
-            </Btn>
-          ))}
-          <Btn gold onClick={() => answer({ targets: refs })}>
-            Confirm ({refs.length}
-            {d.max !== undefined ? ` of ${d.min === d.max ? d.max : `${min}-${max}`}` : ""})
-          </Btn>
-        </div>
-      );
-    }
-    case "divide":
-    case "assignCombatDamage":
-      return (
-        <div className="flex flex-wrap items-center gap-2">
-          {(d.refs ?? []).map((r, i) => (
-            <label key={refKey(r)} className="flex items-center gap-1">
-              {refName(s, r, names)}
-              <input type="number" min={0} className="w-16 rounded border border-line bg-panel-raised px-1 py-1" value={amounts[i] ?? 0} onChange={(e) => setAmounts((x) => x.map((y, j) => (j === i ? Number(e.target.value) : y)))} />
-            </label>
-          ))}
-          <span className="opacity-70">
-            {amounts.reduce((a, b) => a + b, 0)} of {d.total}
-          </span>
-          <Btn gold onClick={() => answer({ amounts })}>
-            Confirm
-          </Btn>
-        </div>
-      );
-    case "chooseObjects":
-    case "bottomCards":
-    case "legendRule":
-      return (
-        <div className="flex flex-wrap items-center gap-2">
-          {(d.candidates ?? []).map((id) => (
-            <Btn key={id} on={sel.includes(id)} onClick={() => toggle(id)}>
-              {d.ordered && sel.includes(id) ? `${sel.indexOf(id) + 1}. ` : ""}
-              {objName(s, id)}
-            </Btn>
-          ))}
-          <Btn gold onClick={() => answer({ objects: sel })}>
-            Confirm ({sel.length}
-            {d.min === d.max ? ` of ${min}` : ` · ${min}-${max}`})
-          </Btn>
-        </div>
-      );
-    case "chooseModes": {
-      const n = d.counterChoices?.length ?? modeCount(s, d);
-      return (
-        <div className="flex flex-wrap items-center gap-2">
-          {Array.from({ length: n }, (_, i) => (
-            <Btn key={i} on={modes.includes(i)} onClick={() => setModes((x) => (x.includes(i) ? x.filter((y) => y !== i) : [...x, i]))}>
-              {d.counterChoices ? `${d.counterChoices[i].kind} on ${objName(s, d.counterChoices[i].object)}` : `Mode ${i + 1}`}
-            </Btn>
-          ))}
-          <Btn gold onClick={() => answer({ modes })}>
-            Confirm
-          </Btn>
-          {d.source !== undefined && <span className="w-full whitespace-pre-line text-xs opacity-70">{textOf(s, d.source)}</span>}
-        </div>
-      );
-    }
-    case "chooseX":
-    case "chooseNumber":
-      return (
-        <div className="flex items-center gap-2">
-          <input type="number" min={min} max={max} className="w-20 rounded border border-line bg-panel-raised px-1 py-1" value={num} onChange={(e) => setNum(Number(e.target.value))} />
-          <Btn gold onClick={() => answer({ number: num })}>
-            Confirm
-          </Btn>
-        </div>
-      );
-    case "chooseColor":
-      return (
-        <div className="flex gap-2">
-          {(["W", "U", "B", "R", "G", "C"] as const).map((c) => (
-            <Btn key={c} onClick={() => answer({ color: c })}>
-              {c}
-            </Btn>
-          ))}
-        </div>
-      );
-    case "chooseCreatureType":
-    case "chooseCardName":
-      return (
-        <div className="flex items-center gap-2">
-          <input className="rounded border border-line bg-panel-raised px-2 py-1" value={text} onChange={(e) => setText(e.target.value)} />
-          <Btn gold onClick={() => answer(d.kind === "chooseCreatureType" ? { creatureType: text } : { cardName: text })}>
-            Confirm
-          </Btn>
-        </div>
-      );
-    case "chooseOpponent": {
-      const seats = d.refs?.length ? d.refs.flatMap((r) => ("p" in r ? [r.p] : [])) : s.seatOrder.filter((x) => x !== HUMAN && !s.seats[x].lost);
-      return (
-        <div className="flex flex-wrap gap-2">
-          {seats.map((x) => (
-            <Btn key={x} onClick={() => answer({ player: x })}>
-              {names[x]}
-            </Btn>
-          ))}
-        </div>
-      );
-    }
-    case "orderTriggers":
-      return (
-        <div className="flex flex-col gap-1">
-          <span className="text-xs opacity-70">The first goes on the stack first, so it resolves last.</span>
-          {order.map((id, i) => {
-            const t = d.triggers!.find((x) => x.id === id)!;
-            return (
-              <div key={id} className="flex items-center gap-2">
-                <span>
-                  {i + 1}. {t.name}
-                </span>
-                <Btn onClick={() => setOrder((x) => swap(x, i, i - 1))}>↑</Btn>
-                <Btn onClick={() => setOrder((x) => swap(x, i, i + 1))}>↓</Btn>
-              </div>
-            );
-          })}
-          <div>
-            <Btn gold onClick={() => answer({ order })}>
-              Confirm
-            </Btn>
-          </div>
-        </div>
-      );
-    case "orderReplacements":
-      return (
-        <div className="flex flex-wrap gap-2">
-          {(d.replacements ?? []).map((r, i) => (
-            <Btn key={i} onClick={() => answer({ replacement: i })}>
-              {r.name}
-            </Btn>
-          ))}
-        </div>
-      );
-    case "arrange": {
-      const ids = d.candidates ?? [];
-      const bottomWord = d.purpose === "surveil" ? "Graveyard" : "Bottom";
-      return (
-        <div className="flex flex-wrap items-center gap-2">
-          {ids.map((id) => (
-            <span key={id} className="flex items-center gap-1">
-              {objName(s, id)}
-              <Btn on={(arr[id] ?? "top") === "top"} onClick={() => setArr((x) => ({ ...x, [id]: "top" }))}>
-                Top
-              </Btn>
-              <Btn on={arr[id] === "bottom"} onClick={() => setArr((x) => ({ ...x, [id]: "bottom" }))}>
-                {bottomWord}
-              </Btn>
-            </span>
-          ))}
-          <Btn gold onClick={() => answer({ top: ids.filter((id) => (arr[id] ?? "top") === "top"), bottom: ids.filter((id) => arr[id] === "bottom") })}>
-            Confirm
-          </Btn>
-        </div>
-      );
-    }
-    case "declareAttackers": {
-      const targets = d.refs ?? [];
-      return (
-        <div className="flex flex-col gap-1">
-          {(d.candidates ?? []).map((id) => (
-            <div key={id} className="flex flex-wrap items-center gap-2">
-              <Btn on={atk[id] !== undefined} onClick={() => setAtk((x) => (x[id] !== undefined ? omit(x, id) : { ...x, [id]: 0 }))}>
-                {objName(s, id)}
-              </Btn>
-              {atk[id] !== undefined && targets.length > 1 && (
-                <select className="rounded border border-line bg-panel-raised px-1 py-1" value={atk[id]} onChange={(e) => setAtk((x) => ({ ...x, [id]: Number(e.target.value) }))}>
-                  {targets.map((r, i) => (
-                    <option key={refKey(r)} value={i}>
-                      → {refName(s, r, names)}
-                    </option>
-                  ))}
-                </select>
-              )}
-            </div>
-          ))}
-          <div className="flex gap-2">
-            <Btn gold onClick={() => answer({ attacks: Object.entries(atk).map(([a, t]) => ({ attacker: Number(a), target: targets[t] })) })}>
-              {Object.keys(atk).length ? `Attack with ${Object.keys(atk).length}` : "No attack"}
-            </Btn>
-            <Btn onClick={() => setAtk(Object.fromEntries((d.candidates ?? []).map((id) => [id, 0])))}>All</Btn>
-          </div>
-        </div>
-      );
-    }
-    case "declareBlockers":
-      return (
-        <div className="flex flex-col gap-1">
-          {(d.blockOptions ?? []).map((row) => (
-            <label key={row.blocker} className="flex flex-wrap items-center gap-2">
-              {objName(s, row.blocker)}
-              <select className="rounded border border-line bg-panel-raised px-1 py-1" value={blk[row.blocker] ?? ""} onChange={(e) => setBlk((x) => ({ ...x, [row.blocker]: e.target.value === "" ? null : Number(e.target.value) }))}>
-                <option value="">Don&apos;t block</option>
-                {row.attackers.map((a) => (
-                  <option key={a} value={a}>
-                    Block {objName(s, a)}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ))}
-          <div>
-            <Btn gold onClick={() => answer({ blocks: Object.entries(blk).flatMap(([b, a]) => (a === null || a === undefined ? [] : [{ blocker: Number(b), attacker: a }])) })}>
-              Confirm blocks
-            </Btn>
-          </div>
-        </div>
-      );
-    case "splitPiles": {
-      const ids = d.candidates ?? [];
-      return (
-        <div className="flex flex-wrap items-center gap-2">
-          {ids.map((id) => (
-            <Btn key={id} on={sel.includes(id)} onClick={() => toggle(id)}>
-              {objName(s, id)} {sel.includes(id) ? "(pile 2)" : "(pile 1)"}
-            </Btn>
-          ))}
-          <Btn gold onClick={() => answer({ piles: [ids.filter((x) => !sel.includes(x)), sel] })}>
-            Confirm
-          </Btn>
-        </div>
-      );
-    }
-    case "choosePile":
-      return (
-        <div className="flex gap-2">
-          <Btn onClick={() => answer({ pile: 0 })}>Pile 1</Btn>
-          <Btn onClick={() => answer({ pile: 1 })}>Pile 2</Btn>
-        </div>
-      );
-    case "manualResolve":
-      return (
-        <div className="flex flex-col gap-2">
-          {d.source !== undefined && <p className="whitespace-pre-line text-xs">{textOf(s, d.source)}</p>}
-          <p className="text-xs text-amber-300">This card has no script yet. Hand tools aren&apos;t on this screen yet: use Undo if it matters, or mark it done.</p>
-          <div>
-            <Btn gold onClick={() => answer({ done: true })}>
-              Done
-            </Btn>
-          </div>
-        </div>
-      );
-    default:
-      return null;
-  }
-}
-
-function swap<T>(xs: T[], i: number, j: number): T[] {
-  if (j < 0 || j >= xs.length) return xs;
-  const out = xs.slice();
-  [out[i], out[j]] = [out[j], out[i]];
-  return out;
-}
-
-function omit<T>(x: Record<number, T>, k: number): Record<number, T> {
-  const out = { ...x };
-  delete out[k];
-  return out;
-}
-
-function textOf(s: GameState, id: ObjectId): string {
-  const o = pmapGet(s.objects, id);
-  if (!o) return "";
-  const src = o.ability ? pmapGet(s.objects, o.ability.source) : o;
-  return src ? printedFace(src).oracleText : "";
-}
-
-/** How many modes the source's script offers (the engine's question doesn't list them). */
-function modeCount(s: GameState, d: Decision): number {
-  const fallback = Math.max(d.max ?? 1, 3);
-  if (d.source === undefined) return fallback;
-  const o = pmapGet(s.objects, d.source);
-  const src = o?.ability ? pmapGet(s.objects, o.ability.source) : o;
-  const find = (x: unknown): number | null => {
-    if (Array.isArray(x)) {
-      for (const y of x) {
-        const r = find(y);
-        if (r) return r;
-      }
-      return null;
-    }
-    if (x && typeof x === "object") {
-      const r = x as Record<string, unknown>;
-      if (Array.isArray(r.modes)) return r.modes.length;
-      if (r.modes && typeof r.modes === "object" && Array.isArray((r.modes as Record<string, unknown>).options)) return ((r.modes as Record<string, unknown>).options as unknown[]).length;
-      for (const v of Object.values(r)) {
-        const n = find(v);
-        if (n) return n;
-      }
-    }
-    return null;
-  };
-  try {
-    return find(src?.def.script) ?? find(src && chars(s, src.id).abilities.map((a) => a.ability)) ?? fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-/** Last resort for any question the screen doesn't draw well: type the answer as JSON. */
-function RawAnswer({ d, answer }: { d: Decision; answer: (c: Choice) => void }) {
-  const [open, setOpen] = useState(false);
-  const [text, setText] = useState(() => JSON.stringify(d.default ?? {}));
-  const ref = useRef<HTMLTextAreaElement>(null);
-  if (d.kind === "priority") return null;
-  if (!open)
-    return (
-      <button type="button" className="underline opacity-60" onClick={() => setOpen(true)}>
-        Answer by hand (JSON)
-      </button>
-    );
-  return (
-    <span className="flex w-full items-start gap-2">
-      <textarea ref={ref} className="h-16 flex-1 rounded border border-line bg-panel-raised p-1 font-mono text-xs" value={text} onChange={(e) => setText(e.target.value)} />
-      <button
-        type="button"
-        className="btn"
-        onClick={() => {
-          try {
-            answer(JSON.parse(text) as Choice);
-          } catch {
-            ref.current?.focus();
-          }
-        }}
-      >
-        Send
-      </button>
-    </span>
-  );
 }
