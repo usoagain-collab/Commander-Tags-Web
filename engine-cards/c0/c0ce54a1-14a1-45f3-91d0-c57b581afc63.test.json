@@ -1,0 +1,182 @@
+{
+  "card": "c0ce54a1-14a1-45f3-91d0-c57b581afc63",
+  "name": "Skyline Despot",
+  "tests": [
+    {
+      "name": "Skyline Despot enters: you become the monarch; it is a 5/5 flier",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Skyline Despot"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Skyline Despot"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "becameMonarch"
+        },
+        {
+          "keywords": "Skyline Despot",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "chars": "Skyline Despot",
+          "power": 5,
+          "toughness": 5
+        }
+      ]
+    },
+    {
+      "name": "Skyline Despot as monarch: draw at your end step, and at your next upkeep create a 5/5 red Dragon token with flying",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Skyline Despot"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Skyline Despot"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "handSize": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Dragon"
+          ]
+        },
+        {
+          "chars": "Dragon",
+          "power": 5,
+          "toughness": 5,
+          "colors": [
+            "R"
+          ]
+        },
+        {
+          "keywords": "Dragon",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Skyline Despot put onto the battlefield by the setup (you are not the monarch): no Dragon at your upkeep",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Skyline Despot"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Dragon"
+          ],
+          "count": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

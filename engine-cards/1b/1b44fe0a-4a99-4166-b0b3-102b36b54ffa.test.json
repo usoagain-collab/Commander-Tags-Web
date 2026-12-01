@@ -1,0 +1,223 @@
+{
+  "card": "1b44fe0a-4a99-4166-b0b3-102b36b54ffa",
+  "name": "Abzan Battle Priest",
+  "tests": [
+    {
+      "name": "Abzan Battle Priest outlast {W}: a +1/+1 counter, tapped, and now it has lifelink; Grizzly Bears without a counter doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Abzan Battle Priest",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Abzan Battle Priest",
+              "lacks": [
+                "lifelink"
+              ]
+            }
+          ]
+        },
+        {
+          "activate": "Abzan Battle Priest",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Abzan Battle Priest",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "tapped": "Abzan Battle Priest"
+        },
+        {
+          "chars": "Abzan Battle Priest",
+          "power": 4,
+          "toughness": 3
+        },
+        {
+          "keywords": "Abzan Battle Priest",
+          "has": [
+            "lifelink"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "lifelink"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Abzan Battle Priest: your Grizzly Bears with a +1/+1 counter has lifelink and gains you 3; the opponent's Hill Giant with a counter doesn't get it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Abzan Battle Priest",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "counters": {
+                  "+1/+1": 1
+                },
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Hill Giant",
+              "lacks": [
+                "lifelink"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            43,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Abzan Battle Priest outlast can't be paid with only an Island: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Abzan Battle Priest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Abzan Battle Priest",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Abzan Battle Priest",
+          "is": false
+        },
+        {
+          "counters": "Abzan Battle Priest",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Abzan Battle Priest outlast only as a sorcery: refused in the beginning of combat step, and refused when tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Abzan Battle Priest",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "refused": {
+            "activate": "Abzan Battle Priest",
+            "ability": 0
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "activate": "Abzan Battle Priest",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "activate": "Abzan Battle Priest",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Abzan Battle Priest",
+          "kind": "+1/+1",
+          "is": 1
+        }
+      ]
+    }
+  ]
+}

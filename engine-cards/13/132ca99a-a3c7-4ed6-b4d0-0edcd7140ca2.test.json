@@ -1,0 +1,125 @@
+{
+  "card": "132ca99a-a3c7-4ed6-b4d0-0edcd7140ca2",
+  "name": "Absorb",
+  "tests": [
+    {
+      "name": "Absorb counters seat 1's Hill Giant and you gain 3 life",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Absorb"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Absorb"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "lacks": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "life": [
+            43,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Absorb"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Absorb with no spell to target is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Absorb"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Absorb"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Absorb"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

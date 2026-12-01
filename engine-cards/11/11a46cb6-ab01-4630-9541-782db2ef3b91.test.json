@@ -1,0 +1,186 @@
+{
+  "card": "11a46cb6-ab01-4630-9541-782db2ef3b91",
+  "name": "Map the Frontier",
+  "tests": [
+    {
+      "name": "Map the Frontier: a basic land and a Desert onto the battlefield tapped (not Ash Barrens or Grizzly Bears), then shuffle",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Map the Frontier"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Plains",
+              "Desert of the True",
+              "Ash Barrens",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Map the Frontier"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Plains",
+                "Desert of the True"
+              ],
+              "notChoices": [
+                "Ash Barrens",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains",
+            "Desert of the True"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Plains",
+            "Desert of the True"
+          ],
+          "count": 6
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "tapped": "Desert of the True"
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Map the Frontier: up to two, so one basic land is fine",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Map the Frontier"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Plains",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Map the Frontier"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Mountain"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mountain"
+          ],
+          "lacks": [
+            "Plains"
+          ],
+          "count": 5
+        },
+        {
+          "tapped": "Mountain"
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Map the Frontier with no basic land or Desert in the library finds nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Map the Frontier"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Ash Barrens",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Map the Frontier"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Map the Frontier"
+          ]
+        }
+      ]
+    }
+  ]
+}

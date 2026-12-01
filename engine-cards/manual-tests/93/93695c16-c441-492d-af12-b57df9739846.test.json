@@ -1,0 +1,246 @@
+{
+  "card": "93695c16-c441-492d-af12-b57df9739846",
+  "name": "Detection Tower",
+  "tests": [
+    {
+      "name": "Detection Tower taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Detection Tower"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Detection Tower",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Without Detection Tower's ability, Lightning Bolt can't target the hexproof opponent (Shalai) or Invisible Stalker",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Detection Tower",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Shalai, Voice of Plenty",
+              "Invisible Stalker"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        }
+      ],
+      "expect": [
+        {
+          "decision": "chooseTargets"
+        },
+        {
+          "notChoices": [
+            "player:1",
+            "Invisible Stalker"
+          ]
+        },
+        {
+          "choices": [
+            "Shalai, Voice of Plenty",
+            "player:0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Detection Tower ({1}, {T}): Lightning Bolt can then target the hexproof opponent and kill Invisible Stalker",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Detection Tower",
+              "Island",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Shalai, Voice of Plenty",
+              "Invisible Stalker"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "activate": "Detection Tower",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Detection Tower"
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "player:1",
+                "Invisible Stalker"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Invisible Stalker"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Invisible Stalker"
+          ]
+        },
+        {
+          "tapped": "Island"
+        },
+        {
+          "tapped": "Mountain"
+        }
+      ]
+    },
+    {
+      "name": "Detection Tower's effect ends with the turn: next turn Invisible Stalker can't be targeted again",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Detection Tower",
+              "Island",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Shalai, Voice of Plenty",
+              "Invisible Stalker"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "activate": "Detection Tower",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Lightning Bolt"
+        }
+      ],
+      "expect": [
+        {
+          "notChoices": [
+            "player:1",
+            "Invisible Stalker"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Detection Tower tapped: its {1}, {T} ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Detection Tower",
+                "tapped": true
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Detection Tower",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

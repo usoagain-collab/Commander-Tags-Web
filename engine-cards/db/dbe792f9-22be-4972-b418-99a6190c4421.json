@@ -1,0 +1,117 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "dbe792f9-22be-4972-b418-99a6190c4421",
+  "name": "Transmute Artifact",
+  "oracleHash": "1df0b1374de7b84b",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "spell",
+          "effect": [
+            {
+              "choose": {
+                "select": {
+                  "type": "artifact",
+                  "controller": "you"
+                },
+                "count": 1,
+                "prompt": "Choose an artifact to sacrifice",
+                "as": "c"
+              }
+            },
+            {
+              "sacrifice": {
+                "objects": "$c",
+                "as": "sac"
+              }
+            },
+            {
+              "if": "$sac",
+              "then": [
+                {
+                  "search": {
+                    "select": {
+                      "kind": "card",
+                      "type": "artifact"
+                    },
+                    "max": 1,
+                    "as": "f"
+                  }
+                },
+                {
+                  "if": "$f",
+                  "then": [
+                    {
+                      "if": {
+                        "compare": [
+                          {
+                            "manaValue": "$f"
+                          },
+                          "<=",
+                          {
+                            "manaValue": "$c"
+                          }
+                        ]
+                      },
+                      "then": [
+                        {
+                          "move": {
+                            "objects": "$f",
+                            "to": "battlefield"
+                          }
+                        }
+                      ],
+                      "else": [
+                        {
+                          "unless": {
+                            "player": "you",
+                            "payGeneric": {
+                              "minus": [
+                                {
+                                  "manaValue": "$f"
+                                },
+                                {
+                                  "manaValue": "$c"
+                                }
+                              ]
+                            },
+                            "then": [],
+                            "as": "paid"
+                          }
+                        },
+                        {
+                          "if": "$paid",
+                          "then": [
+                            {
+                              "move": {
+                                "objects": "$f",
+                                "to": "battlefield"
+                              }
+                            }
+                          ],
+                          "else": [
+                            {
+                              "move": {
+                                "objects": "$f",
+                                "to": "graveyard"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "shuffle": "you"
+                }
+              ]
+            }
+          ],
+          "notes": "The artifact is chosen first and then sacrificed, so its mana value is read as it last existed on the battlefield."
+        }
+      ]
+    }
+  ]
+}

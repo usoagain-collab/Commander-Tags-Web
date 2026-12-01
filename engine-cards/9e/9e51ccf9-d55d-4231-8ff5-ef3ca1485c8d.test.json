@@ -1,0 +1,208 @@
+{
+  "card": "9e51ccf9-d55d-4231-8ff5-ef3ca1485c8d",
+  "name": "Dragonborn Champion",
+  "tests": [
+    {
+      "name": "Dragonborn Champion deals 5 combat damage to a player: draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dragonborn Champion"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Dragonborn Champion": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "keywords": "Dragonborn Champion",
+          "has": [
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dragonborn Champion: another source you control (Hill Giant with two +1/+1 counters, 5 power) dealing 5 also draws",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dragonborn Champion",
+              {
+                "card": "Hill Giant",
+                "counters": {
+                  "+1/+1": 2
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Dragonborn Champion trample blocked by Tall Spider: 3 to the Spider, 2 to the player, under 5 so no draw",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dragonborn Champion"
+            ]
+          },
+          {
+            "battlefield": [
+              "Tall Spider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Dragonborn Champion": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Tall Spider",
+              "Dragonborn Champion@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "decision": "assignCombatDamage"
+          }
+        },
+        {
+          "assign": [
+            3,
+            2
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Tall Spider"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,316 @@
+{
+  "card": "fcb811a8-c6e6-4bc4-b64b-8963a7183669",
+  "name": "Bonny Pall, Clearcutter",
+  "tests": [
+    {
+      "name": "Bonny Pall enters: creates Beau, a legendary blue Ox whose power and toughness equal your lands (6, then 7 after a land drop)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bonny Pall, Clearcutter",
+              "Plains"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bonny Pall, Clearcutter"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Beau",
+              "power": 6,
+              "toughness": 6,
+              "colors": [
+                "U"
+              ],
+              "subtypes": [
+                "Ox"
+              ],
+              "supertypes": [
+                "Legendary"
+              ]
+            }
+          ]
+        },
+        {
+          "play": "Plains"
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Beau",
+          "power": 7,
+          "toughness": 7
+        },
+        {
+          "keywords": "Bonny Pall, Clearcutter",
+          "has": [
+            "reach"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bonny Pall: when you attack (with two creatures, one trigger), draw a card, then put the Plains from your graveyard onto the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bonny Pall, Clearcutter",
+              "Grizzly Bears"
+            ],
+            "graveyard": [
+              "Plains"
+            ],
+            "library": [
+              "Swamp",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Bonny Pall, Clearcutter": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo"
+            }
+          ]
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            },
+            {
+              "choices": [
+                "Plains",
+                "Swamp"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Swamp"
+          ]
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Bonny Pall: when you attack, draw the Swamp, then put it from your hand onto the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bonny Pall, Clearcutter"
+            ],
+            "library": [
+              "Swamp",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Bonny Pall, Clearcutter": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo"
+            }
+          ]
+        },
+        {
+          "yes": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Swamp"
+          ]
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "life": [
+            40,
+            34
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bonny Pall: when you attack you may decline to put a land onto the battlefield; you still draw",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bonny Pall, Clearcutter"
+            ],
+            "library": [
+              "Swamp",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Bonny Pall, Clearcutter": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo"
+            }
+          ]
+        },
+        {
+          "yes": false
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Swamp"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Swamp"
+          ]
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    }
+  ]
+}

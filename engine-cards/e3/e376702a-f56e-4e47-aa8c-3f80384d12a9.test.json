@@ -1,0 +1,234 @@
+{
+  "card": "e376702a-f56e-4e47-aa8c-3f80384d12a9",
+  "name": "War of the Last Alliance",
+  "tests": [
+    {
+      "name": "War of the Last Alliance chapter I: search for a legendary creature card (Ancient Dragon); Grizzly Bears isn't offered",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "War of the Last Alliance"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Ancient Dragon",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "War of the Last Alliance"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "War of the Last Alliance",
+              "kind": "lore",
+              "is": 1
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "notChoices": [
+                "Grizzly Bears",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Ancient Dragon"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "War of the Last Alliance"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "War of the Last Alliance chapter I with no legendary creature card in the library finds nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "War of the Last Alliance"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "War of the Last Alliance"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "War of the Last Alliance chapter III: Grizzly Bears gains double strike and becomes the legendary Ring-bearer; the Saga is sacrificed; Bears deals 4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "War of the Last Alliance",
+                "counters": {
+                  "lore": 2
+                }
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "counters": "War of the Last Alliance",
+              "kind": "lore",
+              "is": 3
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "double strike"
+              ]
+            },
+            {
+              "chars": "Grizzly Bears",
+              "supertypes": [
+                "Legendary"
+              ]
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "War of the Last Alliance"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        }
+      ]
+    }
+  ]
+}

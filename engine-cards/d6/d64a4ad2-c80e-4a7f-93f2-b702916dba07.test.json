@@ -1,0 +1,230 @@
+{
+  "card": "d64a4ad2-c80e-4a7f-93f2-b702916dba07",
+  "name": "Thunderhawk Gunship",
+  "tests": [
+    {
+      "name": "Thunderhawk Gunship enters: two 2/2 white Astartes Warrior tokens with vigilance; uncrewed it isn't a creature",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Thunderhawk Gunship"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Thunderhawk Gunship"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Astartes Warrior",
+            "Thunderhawk Gunship"
+          ],
+          "count": 9
+        },
+        {
+          "chars": "Astartes Warrior",
+          "power": 2,
+          "toughness": 2,
+          "colors": [
+            "W"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Astartes",
+            "Warrior"
+          ]
+        },
+        {
+          "keywords": "Astartes Warrior",
+          "has": [
+            "vigilance"
+          ]
+        },
+        {
+          "chars": "Thunderhawk Gunship",
+          "types": [
+            "Artifact"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Thunderhawk Gunship crewed by Grizzly Bears attacks with Hill Giant: the Gunship's trigger gives Hill Giant flying, so seat 1's Savannah Lions can't block; 9 damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thunderhawk Gunship",
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Thunderhawk Gunship",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "crew"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Thunderhawk Gunship",
+              "types": [
+                "Artifact",
+                "Creature"
+              ],
+              "power": 6,
+              "toughness": 6
+            },
+            {
+              "keywords": "Thunderhawk Gunship",
+              "has": [
+                "flying"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Thunderhawk Gunship": "player:1",
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Hill Giant",
+              "has": [
+                "flying"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            31
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears"
+        }
+      ]
+    },
+    {
+      "name": "Thunderhawk Gunship: crew 2 can't be paid by Elvish Scout (power 1) alone",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thunderhawk Gunship",
+              "Elvish Scout"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Thunderhawk Gunship",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Elvish Scout",
+          "is": false
+        },
+        {
+          "chars": "Thunderhawk Gunship",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    }
+  ]
+}

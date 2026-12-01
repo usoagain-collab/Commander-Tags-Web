@@ -1,0 +1,203 @@
+{
+  "card": "62e7e7b1-9887-4d15-b0e5-a8ddc711bd88",
+  "name": "Arcbound Ravager",
+  "tests": [
+    {
+      "name": "Arcbound Ravager cast for {2}: modular 1, it enters with a +1/+1 counter as a 1/1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Arcbound Ravager"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Arcbound Ravager"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Arcbound Ravager",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Arcbound Ravager",
+          "power": 1,
+          "toughness": 1
+        }
+      ]
+    },
+    {
+      "name": "Arcbound Ravager sacrifices Trinket (not Grizzly Bears, not an artifact) for a second +1/+1 counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Arcbound Ravager",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Trinket",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Arcbound Ravager",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Trinket",
+                "Arcbound Ravager"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Trinket"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Arcbound Ravager",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Arcbound Ravager",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Arcbound Ravager sacrifices itself with two counters: modular puts both on Ornithopter (Grizzly Bears isn't an artifact creature)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Arcbound Ravager",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Ornithopter",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Arcbound Ravager",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Arcbound Ravager"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Arcbound Ravager"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "Ornithopter"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Arcbound Ravager"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Ornithopter",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Ornithopter",
+          "power": 2,
+          "toughness": 4
+        }
+      ]
+    }
+  ]
+}
