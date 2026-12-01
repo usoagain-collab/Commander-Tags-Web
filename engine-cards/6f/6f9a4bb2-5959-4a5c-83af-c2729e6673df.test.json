@@ -1,0 +1,229 @@
+{
+  "card": "6f9a4bb2-5959-4a5c-83af-c2729e6673df",
+  "name": "Omashu City",
+  "tests": [
+    {
+      "name": "Omashu City enters tapped; next turn it taps for {R}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Omashu City"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Omashu City"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Omashu City"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Omashu City",
+          "ability": 0,
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1,
+            "G": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Omashu City after entering tapped: taps for {G} next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Omashu City"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Omashu City"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Omashu City",
+          "ability": 0,
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1,
+            "R": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Omashu City {4}, {T}, sacrifice: draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Omashu City",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Omashu City",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Omashu City"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Omashu City"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Omashu City: {4} can't be paid with three Islands (rolled back); a tapped one is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Omashu City",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Omashu City",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "event": "castRolledBack"
+            },
+            {
+              "tapped": "Island",
+              "is": false
+            },
+            {
+              "tapped": "Omashu City",
+              "is": false
+            }
+          ]
+        },
+        {
+          "mana": "Omashu City",
+          "ability": 0,
+          "color": "R"
+        },
+        {
+          "refused": {
+            "activate": "Omashu City",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Omashu City"
+          ],
+          "count": 4
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "pool": {
+            "R": 1
+          }
+        }
+      ]
+    }
+  ]
+}

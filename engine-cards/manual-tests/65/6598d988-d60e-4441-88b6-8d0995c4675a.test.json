@@ -1,0 +1,186 @@
+{
+  "card": "6598d988-d60e-4441-88b6-8d0995c4675a",
+  "name": "Phyrexian Unlife",
+  "tests": [
+    {
+      "name": "Phyrexian Unlife: at 0 life you don't lose the game",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Phyrexian Unlife"
+            ],
+            "life": 0
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "lost": []
+        },
+        {
+          "turn": {
+            "seat": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Phyrexian Unlife at 0 life: seat 1's Hill Giant's damage comes as poison, life stays 0",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Phyrexian Unlife"
+            ],
+            "life": 0
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            0,
+            40
+          ]
+        },
+        {
+          "lost": []
+        }
+      ]
+    },
+    {
+      "name": "Phyrexian Unlife above 0 life: Hill Giant's 3 damage costs life normally (2 to -1) and you don't lose",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Phyrexian Unlife"
+            ],
+            "life": 2
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            -1,
+            40
+          ]
+        },
+        {
+          "lost": []
+        }
+      ]
+    },
+    {
+      "name": "Phyrexian Unlife at 0 life: Big Colossus and Hill Giant deal 10, ten poison counters and you lose",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Phyrexian Unlife"
+            ],
+            "life": 0
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0",
+            "Big Colossus": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "lost": [
+            0
+          ]
+        },
+        {
+          "winner": 1
+        }
+      ]
+    }
+  ]
+}

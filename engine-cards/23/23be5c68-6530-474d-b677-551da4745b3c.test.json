@@ -1,0 +1,187 @@
+{
+  "card": "23be5c68-6530-474d-b677-551da4745b3c",
+  "name": "Assassin Initiate",
+  "tests": [
+    {
+      "name": "Assassin Initiate: pay {1}, choose flying: it has flying, not deathtouch or lifelink",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Assassin Initiate",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Assassin Initiate",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "modes": [
+            0
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Assassin Initiate",
+          "has": [
+            "flying"
+          ],
+          "lacks": [
+            "deathtouch",
+            "lifelink"
+          ]
+        },
+        {
+          "tapped": "Swamp"
+        }
+      ]
+    },
+    {
+      "name": "Assassin Initiate: choose lifelink, attack: seat 0 gains 1, seat 1 loses 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Assassin Initiate",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Assassin Initiate",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "modes": [
+            2
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Assassin Initiate": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            41,
+            39
+          ]
+        },
+        {
+          "keywords": "Assassin Initiate",
+          "has": [
+            "lifelink"
+          ],
+          "lacks": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Assassin Initiate: choose deathtouch: only deathtouch",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Assassin Initiate",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Assassin Initiate",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "modes": [
+            1
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Assassin Initiate",
+          "has": [
+            "deathtouch"
+          ],
+          "lacks": [
+            "flying",
+            "lifelink"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Assassin Initiate: with no mana the {1} ability is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Assassin Initiate"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Assassin Initiate",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "keywords": "Assassin Initiate",
+          "lacks": [
+            "flying",
+            "deathtouch",
+            "lifelink"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

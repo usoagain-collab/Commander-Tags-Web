@@ -1,0 +1,211 @@
+{
+  "card": "fcf9ced2-867d-4bc5-b7b6-6153ed2cac97",
+  "name": "Bloodtracker",
+  "tests": [
+    {
+      "name": "Bloodtracker: {B}, pay 2 life twice: two +1/+1 counters, 4/4, life 36",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bloodtracker",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Bloodtracker",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Bloodtracker",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Bloodtracker",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Bloodtracker",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "life": [
+            36,
+            40
+          ]
+        },
+        {
+          "keywords": "Bloodtracker",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bloodtracker with three counters dies to Murder: draw three",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Bloodtracker",
+                "counters": {
+                  "+1/+1": 3
+                }
+              },
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "hand": [
+              "Murder"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Bloodtracker"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 3
+        },
+        {
+          "librarySize": 7
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Bloodtracker",
+            "Murder"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bloodtracker with no counters returned by Unsummon: draws nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bloodtracker",
+              "Island"
+            ],
+            "hand": [
+              "Unsummon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Unsummon"
+        },
+        {
+          "targets": [
+            "Bloodtracker"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Bloodtracker"
+          ]
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "Bloodtracker's {B} ability with only a Forest is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bloodtracker",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Bloodtracker",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "counters": "Bloodtracker",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

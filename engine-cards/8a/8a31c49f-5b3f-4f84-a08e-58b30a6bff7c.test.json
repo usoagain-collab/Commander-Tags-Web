@@ -1,0 +1,233 @@
+{
+  "card": "8a31c49f-5b3f-4f84-a08e-58b30a6bff7c",
+  "name": "Stormkeld Vanguard // Bear Down",
+  "tests": [
+    {
+      "name": "Bear Down destroys seat 1's Trinket (Charm Bauble also offered, Hill Giant not); Stormkeld Vanguard goes on an adventure in exile",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Stormkeld Vanguard // Bear Down"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Charm Bauble",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bear Down",
+          "face": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket",
+                "Charm Bauble"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Charm Bauble",
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Stormkeld Vanguard"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Bear Down with no artifact or enchantment to target is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Stormkeld Vanguard // Bear Down"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bear Down",
+          "face": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Stormkeld Vanguard"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Stormkeld Vanguard cast from its adventure in exile for {4}{G}{G}: a 6/7",
+      "setup": {
+        "seats": [
+          {
+            "exile": [
+              {
+                "card": "Stormkeld Vanguard // Bear Down",
+                "onAdventure": true
+              }
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Stormkeld Vanguard",
+          "face": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Stormkeld Vanguard",
+          "power": 6,
+          "toughness": 7,
+          "types": [
+            "Creature"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Stormkeld Vanguard can't be blocked by Grizzly Bears (power 2); Hill Giant (power 3) can block it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Stormkeld Vanguard"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Stormkeld Vanguard": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Grizzly Bears",
+                "Stormkeld Vanguard@0"
+              ]
+            ]
+          }
+        },
+        {
+          "block": [
+            [
+              "Hill Giant",
+              "Stormkeld Vanguard@0"
+            ]
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "decision": "priority"
+        }
+      ]
+    }
+  ]
+}

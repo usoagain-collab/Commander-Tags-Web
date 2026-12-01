@@ -1,0 +1,238 @@
+{
+ "card": "c4229cc8-11e5-4221-b00d-86969701e21b",
+ "name": "Alesha's Legacy",
+ "tests": [
+  {
+   "name": "Alesha's Legacy in response to seat 1's Lightning Bolt: your Grizzly Bears gains deathtouch and indestructible and survives 3 damage",
+   "setup": {
+    "seats": [
+     {
+      "hand": [
+       "Alesha's Legacy"
+      ],
+      "battlefield": [
+       "Swamp",
+       "Swamp",
+       "Grizzly Bears"
+      ]
+     },
+     {
+      "hand": [
+       "Lightning Bolt"
+      ],
+      "battlefield": [
+       "Mountain"
+      ]
+     }
+    ],
+    "active": 1
+   },
+   "do": [
+    {
+     "cast": "Lightning Bolt"
+    },
+    {
+     "targets": [
+      "Grizzly Bears"
+     ]
+    },
+    {
+     "pass": true
+    },
+    {
+     "cast": "Alesha's Legacy"
+    },
+    {
+     "targets": [
+      "Grizzly Bears"
+     ]
+    },
+    {
+     "resolve": true
+    },
+    {
+     "check": [
+      {
+       "keywords": "Grizzly Bears",
+       "has": [
+        "deathtouch",
+        "indestructible"
+       ]
+      }
+     ]
+    },
+    {
+     "resolve": true
+    }
+   ],
+   "expect": [
+    {
+     "zone": "battlefield",
+     "seat": 0,
+     "has": [
+      "Grizzly Bears"
+     ]
+    },
+    {
+     "damage": "Grizzly Bears",
+     "is": 3
+    },
+    {
+     "zone": "graveyard",
+     "seat": 1,
+     "has": [
+      "Lightning Bolt"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Alesha's Legacy targets only your creatures; your Grizzly Bears with deathtouch kills blocking Hill Giant and survives",
+   "setup": {
+    "seats": [
+     {
+      "hand": [
+       "Alesha's Legacy"
+      ],
+      "battlefield": [
+       "Swamp",
+       "Swamp",
+       "Grizzly Bears"
+      ]
+     },
+     {
+      "battlefield": [
+       "Hill Giant"
+      ]
+     }
+    ]
+   },
+   "do": [
+    {
+     "cast": "Alesha's Legacy"
+    },
+    {
+     "check": [
+      {
+       "choices": [
+        "Grizzly Bears"
+       ],
+       "notChoices": [
+        "Hill Giant"
+       ]
+      }
+     ]
+    },
+    {
+     "targets": [
+      "Grizzly Bears"
+     ]
+    },
+    {
+     "resolve": true
+    },
+    {
+     "passTo": {
+      "seat": 0,
+      "step": "declareAttackers",
+      "decision": "declareAttackers"
+     }
+    },
+    {
+     "attack": {
+      "Grizzly Bears": "player:1"
+     }
+    },
+    {
+     "passTo": {
+      "seat": 0,
+      "step": "declareBlockers",
+      "decision": "declareBlockers"
+     }
+    },
+    {
+     "block": [
+      [
+       "Hill Giant",
+       "Grizzly Bears@0"
+      ]
+     ]
+    },
+    {
+     "passTo": {
+      "seat": 0,
+      "step": "main2"
+     }
+    }
+   ],
+   "expect": [
+    {
+     "zone": "graveyard",
+     "seat": 1,
+     "has": [
+      "Hill Giant"
+     ]
+    },
+    {
+     "zone": "battlefield",
+     "seat": 0,
+     "has": [
+      "Grizzly Bears"
+     ]
+    },
+    {
+     "life": [
+      40,
+      40
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Alesha's Legacy ends at end of turn: Grizzly Bears has neither keyword on seat 1's turn",
+   "setup": {
+    "seats": [
+     {
+      "hand": [
+       "Alesha's Legacy"
+      ],
+      "battlefield": [
+       "Swamp",
+       "Swamp",
+       "Grizzly Bears"
+      ]
+     },
+     {}
+    ]
+   },
+   "do": [
+    {
+     "cast": "Alesha's Legacy"
+    },
+    {
+     "targets": [
+      "Grizzly Bears"
+     ]
+    },
+    {
+     "resolve": true
+    },
+    {
+     "passTo": {
+      "seat": 1,
+      "step": "main1"
+     }
+    }
+   ],
+   "expect": [
+    {
+     "keywords": "Grizzly Bears",
+     "lacks": [
+      "deathtouch",
+      "indestructible"
+     ]
+    }
+   ]
+  }
+ ]
+}

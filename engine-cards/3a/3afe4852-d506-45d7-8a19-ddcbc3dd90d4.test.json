@@ -1,0 +1,168 @@
+{
+  "card": "3afe4852-d506-45d7-8a19-ddcbc3dd90d4",
+  "name": "Oakhame Adversary",
+  "tests": [
+    {
+      "name": "Oakhame Adversary costs {1}{G} while seat 1 controls green Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ],
+            "hand": [
+              "Oakhame Adversary"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Oakhame Adversary"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Oakhame Adversary"
+          ]
+        },
+        {
+          "keywords": "Oakhame Adversary",
+          "has": [
+            "deathtouch"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Oakhame Adversary: no green permanent (a Forest and a red Hill Giant don't count), two lands aren't enough",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ],
+            "hand": [
+              "Oakhame Adversary"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Oakhame Adversary"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Oakhame Adversary"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Oakhame Adversary deals combat damage to seat 1: seat 0 draws a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Oakhame Adversary"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Oakhame Adversary": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Oakhame Adversary: its own green Grizzly Bears don't reduce the cost",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ],
+            "hand": [
+              "Oakhame Adversary"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Oakhame Adversary"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Oakhame Adversary"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,229 @@
+{
+  "card": "da81b78b-89fd-4fc1-9395-b5b01b96be70",
+  "name": "Kyoshi Village",
+  "tests": [
+    {
+      "name": "Kyoshi Village enters tapped; next turn it taps for {G}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Kyoshi Village"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Kyoshi Village"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Kyoshi Village"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Kyoshi Village",
+          "ability": 0,
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1,
+            "W": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Kyoshi Village after entering tapped: taps for {W} next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Kyoshi Village"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Kyoshi Village"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Kyoshi Village",
+          "ability": 0,
+          "color": "W"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "W": 1,
+            "G": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Kyoshi Village {4}, {T}, sacrifice: draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kyoshi Village",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Kyoshi Village",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Kyoshi Village"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Kyoshi Village"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kyoshi Village: {4} can't be paid with three Islands (rolled back); a tapped one is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kyoshi Village",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Kyoshi Village",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "event": "castRolledBack"
+            },
+            {
+              "tapped": "Island",
+              "is": false
+            },
+            {
+              "tapped": "Kyoshi Village",
+              "is": false
+            }
+          ]
+        },
+        {
+          "mana": "Kyoshi Village",
+          "ability": 0,
+          "color": "G"
+        },
+        {
+          "refused": {
+            "activate": "Kyoshi Village",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Kyoshi Village"
+          ],
+          "count": 4
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "pool": {
+            "G": 1
+          }
+        }
+      ]
+    }
+  ]
+}

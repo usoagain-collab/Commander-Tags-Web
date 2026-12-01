@@ -1,0 +1,214 @@
+{
+  "card": "ea9031de-6169-4b1c-9390-7fdaf876c7cd",
+  "name": "Chaos Channeler",
+  "tests": [
+    {
+      "name": "Chaos Channeler attacks: d20 rolls 13 (seed 1), exile the top two (Grizzly Bears, Forest); play both this turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chaos Channeler",
+              "Mountain"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Chaos Channeler": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Grizzly Bears",
+                "Forest"
+              ]
+            },
+            {
+              "librarySize": 2
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "play": "Forest"
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "dieRolled",
+          "times": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Forest"
+          ]
+        },
+        {
+          "life": [
+            40,
+            36
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chaos Channeler: the exiled cards can't be played on a later turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chaos Channeler",
+              "Mountain",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Chaos Channeler": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ]
+        },
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Grizzly Bears"
+          },
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Chaos Channeler blocked still rolls (attack trigger)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chaos Channeler"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Forest",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Chaos Channeler": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "dieRolled",
+          "times": 1
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    }
+  ]
+}

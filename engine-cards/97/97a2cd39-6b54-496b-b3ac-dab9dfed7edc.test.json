@@ -1,0 +1,293 @@
+{
+  "card": "97a2cd39-6b54-496b-b3ac-dab9dfed7edc",
+  "name": "Elven Passage",
+  "tests": [
+    {
+      "name": "Elven Passage: {T}, pay 1 life, sacrifice: Forest onto the battlefield tapped (no Elf to behold), then shuffle",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Elven Passage"
+            ],
+            "library": [
+              "Hill Giant",
+              "Forest",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Elven Passage",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "life": [
+                39,
+                40
+              ]
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Elven Passage"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "search"
+            },
+            {
+              "choices": [
+                "Forest",
+                "Swamp"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Forest"
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "shuffle"
+        },
+        {
+          "life": [
+            39,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Elven Passage: behold Elvish Scout (an Elf you control): the Forest is untapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Elven Passage",
+              "Elvish Scout"
+            ],
+            "library": [
+              "Forest",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Elven Passage",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            },
+            {
+              "choices": [
+                "Elvish Scout"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Elvish Scout"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Elvish Scout"
+          ],
+          "count": 2
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        },
+        {
+          "tapped": "Elvish Scout",
+          "is": false
+        },
+        {
+          "life": [
+            39,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Elven Passage: behold by revealing Elvish Scout from hand untaps the Swamp; the Scout stays in hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Elven Passage"
+            ],
+            "hand": [
+              "Elvish Scout"
+            ],
+            "library": [
+              "Swamp",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Elven Passage",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Swamp"
+          ]
+        },
+        {
+          "choose": [
+            "Elvish Scout"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Swamp",
+          "is": false
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Elvish Scout"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Elven Passage: decline to behold Elvish Scout: the Forest stays tapped; a tapped Elven Passage can't be activated",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Elven Passage",
+              "Elvish Scout",
+              {
+                "card": "Elven Passage",
+                "tapped": true
+              }
+            ],
+            "library": [
+              "Forest",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Elven Passage",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "choose": []
+        },
+        {
+          "refused": {
+            "activate": "Elven Passage",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Forest"
+        },
+        {
+          "life": [
+            39,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Elven Passage",
+            "Forest",
+            "Elvish Scout"
+          ],
+          "count": 3
+        }
+      ]
+    }
+  ]
+}

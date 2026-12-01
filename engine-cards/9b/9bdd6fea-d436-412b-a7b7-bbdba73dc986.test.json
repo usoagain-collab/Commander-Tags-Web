@@ -1,0 +1,152 @@
+{
+  "card": "9bdd6fea-d436-412b-a7b7-bbdba73dc986",
+  "name": "Five Hundred Year Diary",
+  "tests": [
+    {
+      "name": "Five Hundred Year Diary enters tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Five Hundred Year Diary"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Five Hundred Year Diary"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Five Hundred Year Diary"
+          ]
+        },
+        {
+          "tapped": "Five Hundred Year Diary"
+        }
+      ]
+    },
+    {
+      "name": "Five Hundred Year Diary taps for {U} per Clue you control: itself plus Scene of the Crime = {U}{U}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Five Hundred Year Diary",
+              "Scene of the Crime"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Five Hundred Year Diary"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 2
+          }
+        },
+        {
+          "tapped": "Five Hundred Year Diary"
+        }
+      ]
+    },
+    {
+      "name": "Five Hundred Year Diary: a tapped Diary can't tap for mana; {2}, sacrifice it: draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Five Hundred Year Diary",
+                "tapped": true
+              },
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Five Hundred Year Diary"
+          }
+        },
+        {
+          "activate": "Five Hundred Year Diary",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Five Hundred Year Diary"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Five Hundred Year Diary's {2} sacrifice ability with no mana is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Five Hundred Year Diary"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Five Hundred Year Diary",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Five Hundred Year Diary"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

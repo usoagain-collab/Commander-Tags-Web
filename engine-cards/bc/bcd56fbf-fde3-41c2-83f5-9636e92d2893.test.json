@@ -1,0 +1,181 @@
+{
+  "card": "bcd56fbf-fde3-41c2-83f5-9636e92d2893",
+  "name": "Bulwark Ox",
+  "tests": [
+    {
+      "name": "Bulwark Ox saddled by Human Squire attacks: a +1/+1 counter on target creature (the Ox)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bulwark Ox",
+              "Human Squire"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Bulwark Ox",
+          "ability": 1
+        },
+        {
+          "choose": [
+            "Human Squire"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Bulwark Ox": "player:1"
+          }
+        },
+        {
+          "targets": [
+            "Bulwark Ox"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Bulwark Ox",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "tapped": "Human Squire"
+        },
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bulwark Ox not saddled: attacking puts no counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bulwark Ox"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Bulwark Ox": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Bulwark Ox",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bulwark Ox sacrificed: Grizzly Bears (with a counter) gains hexproof and indestructible, Hill Giant (none) doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bulwark Ox",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Bulwark Ox",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Bulwark Ox"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "hexproof",
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "hexproof",
+            "indestructible"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,255 @@
+{
+ "card": "b623e61a-cdb9-46b0-a443-547be05db877",
+ "name": "Furnace Reins",
+ "tests": [
+  {
+   "name": "Furnace Reins: take seat 1's tapped Hill Giant, untap it, it has haste, hits seat 1 for 3 and makes you a Treasure",
+   "setup": {
+    "seats": [
+     {
+      "hand": [
+       "Furnace Reins"
+      ],
+      "battlefield": [
+       "Mountain",
+       "Mountain",
+       "Mountain"
+      ]
+     },
+     {
+      "battlefield": [
+       {
+        "card": "Hill Giant",
+        "tapped": true
+       }
+      ]
+     }
+    ]
+   },
+   "do": [
+    {
+     "cast": "Furnace Reins"
+    },
+    {
+     "targets": [
+      "Hill Giant"
+     ]
+    },
+    {
+     "resolve": true
+    },
+    {
+     "check": [
+      {
+       "chars": "Hill Giant",
+       "controller": 0
+      },
+      {
+       "tapped": "Hill Giant",
+       "is": false
+      },
+      {
+       "keywords": "Hill Giant",
+       "has": [
+        "haste"
+       ]
+      }
+     ]
+    },
+    {
+     "passTo": {
+      "seat": 0,
+      "step": "declareAttackers",
+      "decision": "declareAttackers"
+     }
+    },
+    {
+     "attack": {
+      "Hill Giant": "player:1"
+     }
+    },
+    {
+     "passTo": {
+      "seat": 0,
+      "step": "combatDamage"
+     }
+    },
+    {
+     "check": [
+      {
+       "stack": 1
+      }
+     ]
+    },
+    {
+     "resolve": true
+    }
+   ],
+   "expect": [
+    {
+     "life": [
+      40,
+      37
+     ]
+    },
+    {
+     "zone": "battlefield",
+     "seat": 0,
+     "has": [
+      "Treasure"
+     ]
+    },
+    {
+     "chars": "Treasure",
+     "types": [
+      "Artifact"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Furnace Reins: Hill Giant goes back to seat 1 at end of turn",
+   "setup": {
+    "seats": [
+     {
+      "hand": [
+       "Furnace Reins"
+      ],
+      "battlefield": [
+       "Mountain",
+       "Mountain",
+       "Mountain"
+      ]
+     },
+     {
+      "battlefield": [
+       "Hill Giant"
+      ]
+     }
+    ]
+   },
+   "do": [
+    {
+     "cast": "Furnace Reins"
+    },
+    {
+     "targets": [
+      "Hill Giant"
+     ]
+    },
+    {
+     "resolve": true
+    },
+    {
+     "passTo": {
+      "seat": 1,
+      "step": "main1"
+     }
+    }
+   ],
+   "expect": [
+    {
+     "chars": "Hill Giant",
+     "controller": 1
+    },
+    {
+     "keywords": "Hill Giant",
+     "lacks": [
+      "haste"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Furnace Reins: the stolen Hill Giant blocked by Ornithopter deals no damage to a player, so no Treasure",
+   "setup": {
+    "seats": [
+     {
+      "hand": [
+       "Furnace Reins"
+      ],
+      "battlefield": [
+       "Mountain",
+       "Mountain",
+       "Mountain"
+      ]
+     },
+     {
+      "battlefield": [
+       "Hill Giant",
+       "Ornithopter"
+      ]
+     }
+    ]
+   },
+   "do": [
+    {
+     "cast": "Furnace Reins"
+    },
+    {
+     "targets": [
+      "Hill Giant"
+     ]
+    },
+    {
+     "resolve": true
+    },
+    {
+     "passTo": {
+      "seat": 0,
+      "step": "declareAttackers",
+      "decision": "declareAttackers"
+     }
+    },
+    {
+     "attack": {
+      "Hill Giant": "player:1"
+     }
+    },
+    {
+     "passTo": {
+      "seat": 0,
+      "step": "declareBlockers",
+      "decision": "declareBlockers"
+     }
+    },
+    {
+     "block": [
+      [
+       "Ornithopter",
+       "Hill Giant"
+      ]
+     ]
+    },
+    {
+     "passTo": {
+      "seat": 0,
+      "step": "main2"
+     }
+    }
+   ],
+   "expect": [
+    {
+     "life": [
+      40,
+      40
+     ]
+    },
+    {
+     "zone": "battlefield",
+     "seat": 0,
+     "lacks": [
+      "Treasure"
+     ]
+    },
+    {
+     "zone": "graveyard",
+     "seat": 1,
+     "has": [
+      "Ornithopter"
+     ]
+    }
+   ]
+  }
+ ]
+}

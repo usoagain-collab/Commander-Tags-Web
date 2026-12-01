@@ -1,0 +1,113 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "ca405696-8c30-4c01-bf90-11cdf8837942",
+  "name": "Shaman of Forgotten Ways",
+  "oracleHash": "f26b1a34cf73408f",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "mana",
+          "cost": "tap",
+          "add": {
+            "combination": "any",
+            "amount": 2
+          },
+          "spend": {
+            "spells": {
+              "type": "creature"
+            }
+          }
+        },
+        {
+          "kind": "activated",
+          "cost": [
+            "{9}{G}{G}",
+            "tap"
+          ],
+          "if": {
+            "compare": [
+              {
+                "totalPower": {
+                  "type": "creature",
+                  "controller": "you"
+                }
+              },
+              ">=",
+              8
+            ]
+          },
+          "effect": [
+            {
+              "forEach": {
+                "player": "each",
+                "as": "p",
+                "do": [
+                  {
+                    "let": {
+                      "life": {
+                        "life": "$p"
+                      },
+                      "n": {
+                        "count": {
+                          "type": "creature",
+                          "controller": "$p"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "compare": [
+                        "$life",
+                        ">",
+                        "$n"
+                      ]
+                    },
+                    "then": [
+                      {
+                        "loseLife": {
+                          "amount": {
+                            "minus": [
+                              "$life",
+                              "$n"
+                            ]
+                          },
+                          "player": "$p"
+                        }
+                      }
+                    ],
+                    "else": [
+                      {
+                        "if": {
+                          "compare": [
+                            "$life",
+                            "<",
+                            "$n"
+                          ]
+                        },
+                        "then": [
+                          {
+                            "gainLife": {
+                              "amount": {
+                                "minus": [
+                                  "$n",
+                                  "$life"
+                                ]
+                              },
+                              "player": "$p"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

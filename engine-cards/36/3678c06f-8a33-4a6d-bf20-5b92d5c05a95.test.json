@@ -1,0 +1,211 @@
+{
+  "card": "3678c06f-8a33-4a6d-bf20-5b92d5c05a95",
+  "name": "The Lonely Mountain",
+  "tests": [
+    {
+      "name": "The Lonely Mountain without an Equipment enters tapped; next turn it taps for {R}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "The Lonely Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "The Lonely Mountain"
+        },
+        {
+          "check": [
+            {
+              "tapped": "The Lonely Mountain"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "The Lonely Mountain",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "chars": "The Lonely Mountain",
+          "subtypes": [
+            "Mountain"
+          ],
+          "types": [
+            "Land"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Lonely Mountain with Lightning Greaves (an Equipment) enters untapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "The Lonely Mountain"
+            ],
+            "battlefield": [
+              "Lightning Greaves"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "The Lonely Mountain"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "The Lonely Mountain",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "The Lonely Mountain with two Equipment: Dwarf costs {2}{R} (three Mountains); not while Quick Thought is on the stack",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "The Lonely Mountain",
+              "Lightning Greaves",
+              "Swiftfoot Boots",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "refused": {
+            "activate": "The Lonely Mountain",
+            "ability": 0
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "The Lonely Mountain",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "tapped": "The Lonely Mountain"
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Dwarf"
+          ]
+        },
+        {
+          "chars": "Dwarf",
+          "power": 2,
+          "toughness": 2,
+          "colors": [
+            "R"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Dwarf"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 8
+        }
+      ]
+    },
+    {
+      "name": "The Lonely Mountain with no Equipment: {4}{R} can't be paid with four Mountains (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Lonely Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Lonely Mountain",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "The Lonely Mountain",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Dwarf"
+          ],
+          "count": 5
+        }
+      ]
+    }
+  ]
+}

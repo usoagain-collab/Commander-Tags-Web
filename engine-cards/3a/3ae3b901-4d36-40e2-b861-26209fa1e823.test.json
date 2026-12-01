@@ -1,0 +1,217 @@
+{
+  "card": "3ae3b901-4d36-40e2-b861-26209fa1e823",
+  "name": "Drana, the Last Bloodchief",
+  "tests": [
+    {
+      "name": "Drana attacks: seat 1 chooses Hill Giant (Lone Legend and Forest not offered); it returns with a +1/+1 counter as a Vampire",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Drana, the Last Bloodchief"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Grizzly Bears",
+              "Lone Legend",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Drana, the Last Bloodchief": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 1
+            },
+            {
+              "choices": [
+                "Hill Giant",
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Lone Legend",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 4,
+          "toughness": 4,
+          "subtypes": [
+            "Giant",
+            "Vampire"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Lone Legend",
+            "Forest"
+          ],
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Drana attacks with only a legendary creature card in your graveyard: nothing returns",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Drana, the Last Bloodchief"
+            ],
+            "graveyard": [
+              "Lone Legend"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Drana, the Last Bloodchief": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Lone Legend"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        },
+        {
+          "life": [
+            40,
+            36
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Drana has flying: Grizzly Bears can't block it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Drana, the Last Bloodchief"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Drana, the Last Bloodchief": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Grizzly Bears",
+                "Drana, the Last Bloodchief@0"
+              ]
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Drana, the Last Bloodchief",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    }
+  ]
+}

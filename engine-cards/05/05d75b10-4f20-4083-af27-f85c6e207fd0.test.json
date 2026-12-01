@@ -1,0 +1,153 @@
+{
+  "card": "05d75b10-4f20-4083-af27-f85c6e207fd0",
+  "name": "Ghirapur Aether Grid",
+  "tests": [
+    {
+      "name": "Ghirapur Aether Grid: tap two Trinkets, 1 damage to seat 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ghirapur Aether Grid",
+              "Trinket",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ghirapur Aether Grid",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "choose": [
+            "Trinket",
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ghirapur Aether Grid"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ghirapur Aether Grid kills seat 1's Elvish Scout; a summoning-sick Ornithopter can be tapped for the cost",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ghirapur Aether Grid",
+              "Trinket",
+              {
+                "card": "Ornithopter",
+                "sick": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Elvish Scout"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ghirapur Aether Grid",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "choose": [
+            "Trinket",
+            "Ornithopter"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "tapped": "Ornithopter"
+        },
+        {
+          "tapped": "Trinket"
+        }
+      ]
+    },
+    {
+      "name": "Ghirapur Aether Grid with one untapped artifact (the other tapped) is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ghirapur Aether Grid",
+              "Trinket",
+              {
+                "card": "Trinket",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ghirapur Aether Grid",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}
