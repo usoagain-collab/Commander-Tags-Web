@@ -1,0 +1,256 @@
+{
+  "card": "76f5445a-5193-4794-8593-b44f961334b6",
+  "name": "Ragost, Deft Gastronaut",
+  "tests": [
+    {
+      "name": "Ragost: your Trinket is a Food with {2}, {T}, sacrifice: gain 3 life; seat 1's Trinket isn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ragost, Deft Gastronaut",
+              "Trinket",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Trinket@0",
+              "subtypes": [
+                "Food"
+              ],
+              "types": [
+                "Artifact"
+              ]
+            },
+            {
+              "chars": "Trinket@1",
+              "notSubtypes": [
+                "Food"
+              ]
+            },
+            {
+              "activations": "Trinket@1",
+              "is": 0
+            }
+          ]
+        },
+        {
+          "activate": "Trinket",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            43,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ragost: {1}, {T}, sacrifice Trinket (a Food, not Grizzly Bears): 3 damage to each opponent",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ragost, Deft Gastronaut",
+              "Trinket",
+              "Grizzly Bears",
+              "Mountain"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ragost, Deft Gastronaut",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Trinket"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37,
+            37
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "tapped": "Ragost, Deft Gastronaut"
+        }
+      ]
+    },
+    {
+      "name": "Ragost: you gained life (Ruby Golem's Food ability), so Ragost untaps at the end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ragost, Deft Gastronaut",
+              "Trinket",
+              "Ruby Golem",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ruby Golem",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Ragost, Deft Gastronaut",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Ragost, Deft Gastronaut"
+            },
+            {
+              "life": [
+                43,
+                37
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Ragost, Deft Gastronaut",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Ragost: no life gained this turn, it stays tapped through the end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ragost, Deft Gastronaut",
+              "Trinket",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ragost, Deft Gastronaut",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "tapped": "Ragost, Deft Gastronaut"
+        }
+      ]
+    }
+  ]
+}

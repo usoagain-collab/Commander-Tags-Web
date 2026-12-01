@@ -1,0 +1,228 @@
+{
+  "card": "cf75dbd8-b65a-48d9-b96b-4afb43f336d1",
+  "name": "Macabre Waltz",
+  "tests": [
+    {
+      "name": "Macabre Waltz returns Grizzly Bears and Hill Giant to hand, then discard Island",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Macabre Waltz",
+              "Island"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Macabre Waltz"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Island"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Island",
+            "Forest",
+            "Macabre Waltz"
+          ],
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Macabre Waltz with no targets (up to two) still makes you discard: Forest",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Macabre Waltz",
+              "Island",
+              "Forest"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Macabre Waltz"
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Island"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Grizzly Bears",
+            "Macabre Waltz"
+          ],
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Macabre Waltz: you may discard a creature card you just returned (Hill Giant)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Macabre Waltz",
+              "Island"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Macabre Waltz"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Island"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Macabre Waltz"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

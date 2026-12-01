@@ -1,0 +1,335 @@
+{
+  "card": "2d73a3bd-f052-4f48-9a72-12db03e27249",
+  "name": "Soul of Windgrace",
+  "tests": [
+    {
+      "name": "Soul of Windgrace enters: put the Island from the opponent's graveyard onto your battlefield tapped (Grizzly Bears not offered)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Soul of Windgrace"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Mountain",
+              "Forest",
+              "Plains"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "graveyard": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Soul of Windgrace"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo"
+            }
+          ]
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Island"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Island"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Island"
+          ]
+        },
+        {
+          "tapped": "Island"
+        },
+        {
+          "chars": "Island",
+          "controller": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Soul of Windgrace attacks: may put a land card from a graveyard onto the battlefield; declining leaves it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Soul of Windgrace"
+            ]
+          },
+          {
+            "graveyard": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Soul of Windgrace": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Island"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Soul of Windgrace: {G}, discard a land card (Plains, not Grizzly Bears): gain 3 life",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Plains",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Soul of Windgrace",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Soul of Windgrace",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Plains"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            43,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Soul of Windgrace: {1}{R}, discard a land: draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Plains"
+            ],
+            "battlefield": [
+              "Soul of Windgrace",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Soul of Windgrace",
+          "ability": 1
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Soul of Windgrace: {2}{B}, discard a land: indestructible and tapped; with no land card in hand it rolls back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Plains",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Soul of Windgrace",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Soul of Windgrace",
+          "ability": 2
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Soul of Windgrace",
+              "has": [
+                "indestructible"
+              ]
+            },
+            {
+              "tapped": "Soul of Windgrace"
+            }
+          ]
+        },
+        {
+          "activate": "Soul of Windgrace",
+          "ability": 2
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

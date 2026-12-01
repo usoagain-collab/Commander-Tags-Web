@@ -1,0 +1,258 @@
+{
+  "card": "e0c00a74-bdf8-4fee-8042-42c5878e9e3c",
+  "name": "Broadside Bombardiers",
+  "tests": [
+    {
+      "name": "Broadside Bombardiers has menace and haste: attacks the turn it arrives",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Broadside Bombardiers",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Broadside Bombardiers": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Broadside Bombardiers",
+          "has": [
+            "menace",
+            "haste"
+          ]
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Broadside Bombardiers' boast is refused before it attacked",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Broadside Bombardiers",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Broadside Bombardiers",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Broadside Bombardiers attacked: boast sacrificing Hill Giant (mana value 4) deals 6 to seat 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Broadside Bombardiers",
+              "Hill Giant",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Broadside Bombardiers": "player:1"
+          }
+        },
+        {
+          "activate": "Broadside Bombardiers",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Hill Giant",
+                "Trinket"
+              ],
+              "notChoices": [
+                "Broadside Bombardiers"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Broadside Bombardiers: sacrificing Trinket (mana value 1) deals 3 to seat 1's Hill Giant; a second boast that turn is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Broadside Bombardiers",
+              "Trinket",
+              "Ornithopter"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Broadside Bombardiers": "player:1"
+          }
+        },
+        {
+          "activate": "Broadside Bombardiers",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "activate": "Broadside Bombardiers",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ornithopter"
+          ]
+        }
+      ]
+    }
+  ]
+}

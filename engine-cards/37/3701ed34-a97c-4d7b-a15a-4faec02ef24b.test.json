@@ -1,0 +1,126 @@
+{
+  "card": "3701ed34-a97c-4d7b-a15a-4faec02ef24b",
+  "name": "Pack Leader",
+  "tests": [
+    {
+      "name": "Pack Leader: other Dogs you control (Goldhound) get +1/+1; itself, Grizzly Bears and the opponent's Goldhound don't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Pack Leader",
+              "Goldhound",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Goldhound"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Goldhound@0",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "chars": "Goldhound@1",
+          "power": 1,
+          "toughness": 1
+        },
+        {
+          "chars": "Pack Leader",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Pack Leader attacks: combat damage to Dogs you control is prevented (Hill Giant deals none to it), not to Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Pack Leader",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Tall Spider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Pack Leader": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Hill Giant",
+              "Pack Leader"
+            ],
+            [
+              "Tall Spider",
+              "Grizzly Bears"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Pack Leader"
+          ]
+        },
+        {
+          "damage": "Pack Leader",
+          "is": 0
+        },
+        {
+          "damage": "Grizzly Bears",
+          "is": 1
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 2
+        }
+      ]
+    }
+  ]
+}

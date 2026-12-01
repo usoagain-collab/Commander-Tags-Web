@@ -1,0 +1,197 @@
+{
+  "card": "ee82947d-1cf0-4c53-84d4-81f81c6201ee",
+  "name": "Shredder, Shadow Master",
+  "tests": [
+    {
+      "name": "Shredder deals 5 combat damage to seat 1: seat 1 then loses half its life rounded up (35 -> 17)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shredder, Shadow Master"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Shredder, Shadow Master": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            17
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Shredder in a 3-player game: a nonlegendary token copy attacks seat 2; both deal damage and halve; the token is sacrificed at end of combat",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shredder, Shadow Master"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Shredder, Shadow Master": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Shredder, Shadow Master"
+              ],
+              "count": 2
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "decision": "orderTriggers"
+          }
+        },
+        {
+          "default": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            17,
+            17
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Shredder blocked by Big Colossus: no damage to the player, no life loss",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shredder, Shadow Master"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Shredder, Shadow Master": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Big Colossus",
+              "Shredder, Shadow Master"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Shredder, Shadow Master"
+          ]
+        }
+      ]
+    }
+  ]
+}

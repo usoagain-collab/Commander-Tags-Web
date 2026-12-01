@@ -1,0 +1,283 @@
+{
+  "card": "d9f01177-2237-475e-ad91-114bfae077ce",
+  "name": "Calix, Destiny's Hand",
+  "tests": [
+    {
+      "name": "Calix +1: of the top four, reveal Charm Bauble (an enchantment) to hand, the rest to the bottom; Calix goes to 5",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Calix, Destiny's Hand"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Charm Bauble",
+              "Forest",
+              "Hill Giant",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Calix, Destiny's Hand",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Charm Bauble"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Forest",
+                "Hill Giant",
+                "Plains"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Charm Bauble"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Charm Bauble"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 4
+        },
+        {
+          "top": [
+            "Plains"
+          ]
+        },
+        {
+          "counters": "Calix, Destiny's Hand",
+          "kind": "loyalty",
+          "is": 5
+        }
+      ]
+    },
+    {
+      "name": "Calix +1 with no enchantment among the top four: nothing to hand, all four to the bottom",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Calix, Destiny's Hand"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Forest",
+              "Hill Giant",
+              "Island",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Calix, Destiny's Hand",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 5
+        },
+        {
+          "top": [
+            "Plains"
+          ]
+        },
+        {
+          "counters": "Calix, Destiny's Hand",
+          "kind": "loyalty",
+          "is": 5
+        }
+      ]
+    },
+    {
+      "name": "Calix -3: exile seat 1's Hill Giant until Charm Bauble leaves; Disenchant on Charm Bauble brings Hill Giant back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Disenchant"
+            ],
+            "battlefield": [
+              "Calix, Destiny's Hand",
+              "Charm Bauble",
+              "Grizzly Bears",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Calix, Destiny's Hand",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Charm Bauble"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Hill Giant"
+              ]
+            },
+            {
+              "counters": "Calix, Destiny's Hand",
+              "kind": "loyalty",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "cast": "Disenchant"
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "zone": "exile",
+          "lacks": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Calix -7: return all enchantment cards (Charm Bauble), not Trinket or Grizzly Bears; Calix dies",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Calix, Destiny's Hand",
+                "counters": {
+                  "loyalty": 7
+                }
+              }
+            ],
+            "graveyard": [
+              "Charm Bauble",
+              "Trinket",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Calix, Destiny's Hand",
+          "ability": 2
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Charm Bauble"
+          ],
+          "lacks": [
+            "Trinket",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket",
+            "Grizzly Bears",
+            "Calix, Destiny's Hand"
+          ]
+        }
+      ]
+    }
+  ]
+}

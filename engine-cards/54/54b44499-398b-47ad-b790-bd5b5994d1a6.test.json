@@ -1,0 +1,223 @@
+{
+  "card": "54b44499-398b-47ad-b790-bd5b5994d1a6",
+  "name": "Village Pillagers",
+  "tests": [
+    {
+      "name": "Village Pillagers enters: 1 damage with wither to seat 1's creatures as -1/-1 counters; Savannah Lions dies with a counter: a tapped Treasure",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Village Pillagers"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Village Pillagers"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "-1/-1",
+          "is": 1
+        },
+        {
+          "damage": "Grizzly Bears",
+          "is": 0
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 1,
+          "toughness": 1
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "-1/-1",
+          "is": 0
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ]
+        },
+        {
+          "tapped": "Treasure"
+        }
+      ]
+    },
+    {
+      "name": "Village Pillagers: seat 1's Grizzly Bears with no counter dies, no Treasure",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Village Pillagers",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Treasure"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Village Pillagers' wither in combat: Big Colossus blocks and gets five -1/-1 counters, no damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Village Pillagers"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Village Pillagers": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Big Colossus",
+              "Village Pillagers"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Big Colossus",
+          "kind": "-1/-1",
+          "is": 5
+        },
+        {
+          "damage": "Big Colossus",
+          "is": 0
+        },
+        {
+          "chars": "Big Colossus",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Village Pillagers"
+          ]
+        }
+      ]
+    }
+  ]
+}

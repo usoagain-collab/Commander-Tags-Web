@@ -1,0 +1,114 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "12bd2051-297b-4bab-ac64-6eb26a42e3e2",
+  "name": "Nahiri's Resolve",
+  "oracleHash": "d8620369b406fa33",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "static",
+          "effects": [
+            {
+              "continuous": {
+                "affects": {
+                  "select": {
+                    "type": "creature",
+                    "controller": "you"
+                  }
+                },
+                "do": {
+                  "modifyPT": [
+                    1,
+                    0
+                  ]
+                },
+                "layer": "7c"
+              }
+            },
+            {
+              "continuous": {
+                "affects": {
+                  "select": {
+                    "type": "creature",
+                    "controller": "you"
+                  }
+                },
+                "do": {
+                  "gainAbility": [
+                    {
+                      "keyword": "haste"
+                    }
+                  ]
+                },
+                "layer": "6"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "end",
+            "turnOf": "you"
+          },
+          "effect": [
+            {
+              "choose": {
+                "select": {
+                  "kind": "nontoken",
+                  "type": [
+                    "artifact",
+                    "creature"
+                  ],
+                  "controller": "you"
+                },
+                "count": {
+                  "min": 0,
+                  "max": {
+                    "count": {
+                      "kind": "nontoken",
+                      "type": [
+                        "artifact",
+                        "creature"
+                      ],
+                      "controller": "you"
+                    }
+                  }
+                },
+                "prompt": "Exile any number of nontoken artifacts and/or creatures you control",
+                "as": "ch"
+              }
+            },
+            {
+              "exile": {
+                "objects": "$ch",
+                "as": "ex"
+              }
+            },
+            {
+              "delayed": {
+                "when": {
+                  "event": "beginStep",
+                  "step": "upkeep",
+                  "turnOf": "you"
+                },
+                "effect": [
+                  {
+                    "returnToBattlefield": {
+                      "objects": "$ex",
+                      "underControlOf": {
+                        "ownerOf": "$ex"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

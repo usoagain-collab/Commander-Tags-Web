@@ -1,0 +1,166 @@
+{
+  "card": "d64d69bd-1815-4647-90bc-767fad5c7da7",
+  "name": "Haystack",
+  "tests": [
+    {
+      "name": "Haystack {2},{T}: your Grizzly Bears phases out (not the opponent's Hill Giant as target) and phases back in on your next turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Haystack",
+              "Grizzly Bears",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Haystack",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "phasedOut": "Grizzly Bears"
+            },
+            {
+              "tapped": "Haystack"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "phasedOut": "Grizzly Bears"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "phasedOut": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Haystack's ability is refused while it is tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Haystack",
+                "tapped": true
+              },
+              "Grizzly Bears",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Haystack",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "phasedOut": "Grizzly Bears",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Haystack's {2} can't be paid with one Plains: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Haystack",
+              "Grizzly Bears",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Haystack",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "phasedOut": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "tapped": "Haystack",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

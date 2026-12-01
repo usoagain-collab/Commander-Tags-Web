@@ -1,0 +1,175 @@
+{
+  "card": "e28227eb-b3b5-42fa-b597-1fefd2a70186",
+  "name": "Beastcaller Savant",
+  "tests": [
+    {
+      "name": "Beastcaller Savant (haste, just entered) taps for {G} that pays Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              {
+                "card": "Beastcaller Savant",
+                "sick": true
+              },
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Beastcaller Savant",
+          "color": "G"
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "G": 1
+              }
+            }
+          ]
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "pool": {
+            "G": 0
+          }
+        },
+        {
+          "tapped": "Forest"
+        }
+      ]
+    },
+    {
+      "name": "Beastcaller Savant's mana can't pay for Slow Thought (not a creature spell): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Slow Thought"
+            ],
+            "battlefield": [
+              "Beastcaller Savant",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Beastcaller Savant",
+          "color": "B"
+        },
+        {
+          "cast": "Slow Thought"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Slow Thought"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Beastcaller Savant cast this turn can tap for {R} at once (haste)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Beastcaller Savant"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Beastcaller Savant"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "mana": "Beastcaller Savant",
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "keywords": "Beastcaller Savant",
+          "has": [
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Beastcaller Savant: tapped, it can't tap for mana",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Beastcaller Savant",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Beastcaller Savant",
+            "color": "G"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 0
+          }
+        }
+      ]
+    }
+  ]
+}

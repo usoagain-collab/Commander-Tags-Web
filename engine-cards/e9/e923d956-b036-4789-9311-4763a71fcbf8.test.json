@@ -1,0 +1,195 @@
+{
+  "card": "e923d956-b036-4789-9311-4763a71fcbf8",
+  "name": "King Darien XLVIII",
+  "tests": [
+    {
+      "name": "King Darien: your other creatures get +1/+1, not itself or seat 1's",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "King Darien XLVIII",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Grizzly Bears@0",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "chars": "King Darien XLVIII",
+          "power": 2,
+          "toughness": 3
+        },
+        {
+          "chars": "Grizzly Bears@1",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "King Darien {3}{G}{W}: a +1/+1 counter on it and a 1/1 white Soldier (2/2 with the anthem)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "King Darien XLVIII",
+              "Forest",
+              "Plains",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "King Darien XLVIII",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "King Darien XLVIII",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "King Darien XLVIII",
+          "power": 3,
+          "toughness": 4
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Soldier"
+          ]
+        },
+        {
+          "chars": "Soldier",
+          "power": 2,
+          "toughness": 2,
+          "colors": [
+            "W"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "King Darien {3}{G}{W} can't be paid with four lands (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "King Darien XLVIII",
+              "Forest",
+              "Plains",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "King Darien XLVIII",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "counters": "King Darien XLVIII",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Soldier"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sacrifice King Darien: your creature tokens gain hexproof and indestructible, your nontoken Hill Giant doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "King Darien XLVIII",
+              {
+                "card": "Grizzly Bears",
+                "token": true
+              },
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "King Darien XLVIII",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "King Darien XLVIII"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "hexproof",
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "hexproof",
+            "indestructible"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    }
+  ]
+}

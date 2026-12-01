@@ -1,0 +1,215 @@
+{
+  "card": "2c0fc559-857f-4239-97fa-379ced3dfc1f",
+  "name": "Xolatoyac, the Smiling Flood",
+  "tests": [
+    {
+      "name": "Xolatoyac enters: flood counter on tapped Mountain, which becomes an Island too; at your end step it untaps (it has a counter) and taps for {U}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Xolatoyac, the Smiling Flood"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Island",
+              {
+                "card": "Mountain",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Xolatoyac, the Smiling Flood"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Mountain"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Mountain",
+              "kind": "flood",
+              "is": 1
+            },
+            {
+              "chars": "Mountain",
+              "subtypes": [
+                "Mountain",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Mountain",
+              "is": false
+            },
+            {
+              "tapped": "Forest"
+            }
+          ]
+        },
+        {
+          "mana": "Mountain",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1,
+            "R": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Xolatoyac attacks: flood counter on the opponent's Plains, now an Island too; 6 damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Xolatoyac, the Smiling Flood"
+            ]
+          },
+          {
+            "battlefield": [
+              "Plains"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Xolatoyac, the Smiling Flood": "player:1"
+          }
+        },
+        {
+          "targets": [
+            "Plains"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Plains",
+              "kind": "flood",
+              "is": 1
+            },
+            {
+              "chars": "Plains",
+              "subtypes": [
+                "Plains",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Xolatoyac end step: untaps each permanent you control with any counter (Trinket with a charge counter), not tapped Island without one",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Xolatoyac, the Smiling Flood",
+              {
+                "card": "Trinket",
+                "tapped": true,
+                "counters": {
+                  "charge": 1
+                }
+              },
+              {
+                "card": "Island",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Trinket",
+          "is": false
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    }
+  ]
+}

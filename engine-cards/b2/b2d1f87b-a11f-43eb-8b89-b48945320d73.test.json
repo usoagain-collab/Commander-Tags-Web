@@ -1,0 +1,188 @@
+{
+  "card": "b2d1f87b-a11f-43eb-8b89-b48945320d73",
+  "name": "Life of the Party",
+  "tests": [
+    {
+      "name": "Life of the Party enters (not a token): the opponent gets a token copy; the token's own trigger makes nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Life of the Party"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Life of the Party"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Life of the Party"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Life of the Party"
+          ],
+          "count": 5
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Life of the Party attacks with Grizzly Bears and Hill Giant beside it: +3/+0, 3 damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Life of the Party",
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Life of the Party": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Life of the Party",
+              "power": 3,
+              "toughness": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "keywords": "Life of the Party",
+          "has": [
+            "first strike",
+            "trample",
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Life of the Party: the opponent's goaded token must attack on their turn (attacks seat 0 as a 1/1)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Life of the Party"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Life of the Party"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {}
+          }
+        },
+        {
+          "attack": {
+            "Life of the Party": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            39,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

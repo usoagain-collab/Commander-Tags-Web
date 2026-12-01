@@ -1,0 +1,100 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "abaddcce-9039-4b4e-baf8-fdab304b5c52",
+  "name": "Sword of Hours",
+  "oracleHash": "989150a0654f9e2f",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "attacks",
+            "object": {
+              "is": {
+                "attachedTo": "self"
+              }
+            },
+            "as": {
+              "object": "a"
+            }
+          },
+          "effect": [
+            {
+              "addCounters": {
+                "kind": "+1/+1",
+                "amount": 1,
+                "on": "$a"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "damage",
+            "combat": true,
+            "source": {
+              "is": {
+                "attachedTo": "self"
+              }
+            },
+            "as": {
+              "source": "src",
+              "count": "k",
+              "amount": "d"
+            }
+          },
+          "effect": [
+            {
+              "rollDie": {
+                "sides": 12,
+                "as": "r"
+              }
+            },
+            {
+              "if": {
+                "or": [
+                  {
+                    "compare": [
+                      "$r",
+                      ">",
+                      "$d"
+                    ]
+                  },
+                  {
+                    "compare": [
+                      "$r",
+                      "==",
+                      12
+                    ]
+                  }
+                ]
+              },
+              "then": [
+                {
+                  "addCounters": {
+                    "kind": "+1/+1",
+                    "amount": {
+                      "counters": {
+                        "on": "$src",
+                        "kind": "+1/+1"
+                      }
+                    },
+                    "on": "$src"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "keyword",
+          "keyword": "equip",
+          "cost": "{2}"
+        }
+      ]
+    }
+  ],
+  "notes": "Doubling +1/+1 counters puts as many more as it already has."
+}

@@ -1,0 +1,169 @@
+{
+  "card": "b2c30683-cc7f-4341-add1-b08cb9b93eeb",
+  "name": "Morcant's Loyalist",
+  "tests": [
+    {
+      "name": "Morcant's Loyalist: your other Elves get +1/+1 (Elvish Scout 2/2); itself, Grizzly Bears and seat 1's Elvish Scout don't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Morcant's Loyalist",
+              "Elvish Scout",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Elvish Scout"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Elvish Scout@0",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "chars": "Morcant's Loyalist",
+          "power": 3,
+          "toughness": 2
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "chars": "Elvish Scout@1",
+          "power": 1,
+          "toughness": 1
+        }
+      ]
+    },
+    {
+      "name": "Morcant's Loyalist dies: return Elvish Scout from your graveyard to hand (not itself, not Grizzly Bears)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Morcant's Loyalist",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Elvish Scout",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Morcant's Loyalist"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Elvish Scout"
+              ],
+              "notChoices": [
+                "Morcant's Loyalist",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Morcant's Loyalist",
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Morcant's Loyalist dies with no other Elf card in your graveyard: nothing returns",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Morcant's Loyalist",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Morcant's Loyalist"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Morcant's Loyalist",
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

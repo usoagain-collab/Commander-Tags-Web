@@ -1,0 +1,170 @@
+{
+  "card": "5a8630a8-804e-4789-b9a3-96d9ede5e188",
+  "name": "Brass Knuckles",
+  "tests": [
+    {
+      "name": "Brass Knuckles: casting it copies it, so two Brass Knuckles (one a token) enter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Brass Knuckles"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Brass Knuckles"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Brass Knuckles"
+          ],
+          "count": 6
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Brass Knuckles: Grizzly Bears with one Brass Knuckles has no double strike; equipping the second ({1}) gives it double strike",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Brass Knuckles",
+              "Grizzly Bears",
+              {
+                "card": "Brass Knuckles",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "lacks": [
+                "double strike"
+              ]
+            }
+          ]
+        },
+        {
+          "activate": "Brass Knuckles",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "double strike"
+          ]
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Brass Knuckles equip {1} with no mana: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Brass Knuckles",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Brass Knuckles",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Brass Knuckles",
+          "to": null
+        }
+      ]
+    }
+  ]
+}

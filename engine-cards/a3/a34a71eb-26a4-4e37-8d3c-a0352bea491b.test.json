@@ -1,0 +1,243 @@
+{
+  "card": "a34a71eb-26a4-4e37-8d3c-a0352bea491b",
+  "name": "Cloudsteel Kirin",
+  "tests": [
+    {
+      "name": "Cloudsteel Kirin is a 3/2 flying creature; reconfigure {5} attaches it to Grizzly Bears, which gains flying, and the Kirin stops being a creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cloudsteel Kirin",
+              "Grizzly Bears",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Cloudsteel Kirin",
+              "power": 3,
+              "toughness": 2,
+              "types": [
+                "Creature",
+                "Artifact"
+              ]
+            },
+            {
+              "keywords": "Cloudsteel Kirin",
+              "has": [
+                "flying"
+              ]
+            }
+          ]
+        },
+        {
+          "activate": "Cloudsteel Kirin",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Cloudsteel Kirin",
+          "to": "Grizzly Bears"
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "chars": "Cloudsteel Kirin",
+          "types": [
+            "Artifact"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "tapped": "Plains"
+        }
+      ]
+    },
+    {
+      "name": "Cloudsteel Kirin reconfigure {5} with four Plains can't be paid: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cloudsteel Kirin",
+              "Grizzly Bears",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Cloudsteel Kirin",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Cloudsteel Kirin",
+          "to": null
+        },
+        {
+          "chars": "Cloudsteel Kirin",
+          "types": [
+            "Creature"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cloudsteel Kirin attached: Grizzly Bears' controller (seat 0, at 3 life) takes Lightning Bolt to 0 and doesn't lose",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cloudsteel Kirin",
+              "Grizzly Bears",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "life": 3
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Cloudsteel Kirin",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            0,
+            40
+          ]
+        },
+        {
+          "lost": []
+        }
+      ]
+    },
+    {
+      "name": "Cloudsteel Kirin unattached (a creature itself) gives no protection: seat 0 at 3 life loses to Lightning Bolt",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cloudsteel Kirin",
+              "Grizzly Bears"
+            ],
+            "life": 3
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "lost": [
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

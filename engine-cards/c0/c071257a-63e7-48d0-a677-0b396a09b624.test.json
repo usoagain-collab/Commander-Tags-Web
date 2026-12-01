@@ -1,0 +1,288 @@
+{
+  "card": "c071257a-63e7-48d0-a677-0b396a09b624",
+  "name": "Restless Prairie",
+  "tests": [
+    {
+      "name": "Restless Prairie enters tapped; next turn taps for {G}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Restless Prairie"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Restless Prairie"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Restless Prairie"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Restless Prairie",
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Restless Prairie: entered tapped; next turn taps for {W}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Restless Prairie"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Restless Prairie"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Restless Prairie",
+          "color": "W"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "W": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Restless Prairie: {2}{G}{W} makes it a 3/3 green and white Llama land creature until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Restless Prairie",
+              "Forest",
+              "Forest",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Forest"
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "mana": "Plains"
+        },
+        {
+          "mana": "Plains"
+        },
+        {
+          "activate": "Restless Prairie",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Restless Prairie",
+              "power": 3,
+              "toughness": 3,
+              "types": [
+                "Land",
+                "Creature"
+              ],
+              "subtypes": [
+                "Llama"
+              ],
+              "colors": [
+                "G",
+                "W"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Restless Prairie",
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Restless Prairie"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Restless Prairie attacks as a Llama: other creatures you control (Grizzly Bears) get +1/+1, not the Prairie",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Restless Prairie",
+              "Grizzly Bears",
+              "Forest",
+              "Forest",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "mana": "Forest"
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "mana": "Plains"
+        },
+        {
+          "mana": "Plains"
+        },
+        {
+          "activate": "Restless Prairie",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Restless Prairie": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "chars": "Restless Prairie",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Restless Prairie: the Llama ability can't be paid with one Forest (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Restless Prairie",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Restless Prairie",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "chars": "Restless Prairie",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    }
+  ]
+}

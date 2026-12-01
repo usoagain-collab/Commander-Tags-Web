@@ -1,0 +1,266 @@
+{
+  "card": "9cc69ea5-42a2-4306-ac6d-cff5adb20bcb",
+  "name": "Ashcoat of the Shadow Swarm",
+  "tests": [
+    {
+      "name": "Ashcoat attacks with 3 Rats: Burglar Rat gets +3/+3, Ashcoat doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ashcoat of the Shadow Swarm",
+              "Burglar Rat",
+              "Nezumi Informant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Ashcoat of the Shadow Swarm": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Burglar Rat",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "chars": "Nezumi Informant",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "chars": "Ashcoat of the Shadow Swarm",
+          "power": 3,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "Ashcoat blocks with 2 Rats: Burglar Rat gets +2/+2; Grizzly Bears (not a Rat) doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ashcoat of the Shadow Swarm",
+              "Burglar Rat",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Ashcoat of the Shadow Swarm",
+              "Hill Giant"
+            ]
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Burglar Rat",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "chars": "Grizzly Bears@0",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Ashcoat end step: mill four, return up to two Rat creature cards (Nezumi Informant and Rat Colony) to hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ashcoat of the Shadow Swarm"
+            ],
+            "graveyard": [
+              "Rat Colony"
+            ],
+            "library": [
+              "Burglar Rat",
+              "Island",
+              "Nezumi Informant",
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Burglar Rat",
+                "Nezumi Informant",
+                "Rat Colony"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Nezumi Informant",
+            "Rat Colony"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Nezumi Informant",
+            "Rat Colony"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Burglar Rat",
+            "Grizzly Bears",
+            "Island"
+          ],
+          "count": 3
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Ashcoat end step: decline to mill, nothing happens",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ashcoat of the Shadow Swarm"
+            ],
+            "graveyard": [
+              "Rat Colony"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 10
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Rat Colony"
+          ]
+        }
+      ]
+    }
+  ]
+}

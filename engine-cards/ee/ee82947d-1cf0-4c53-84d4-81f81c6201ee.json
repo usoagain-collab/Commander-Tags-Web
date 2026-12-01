@@ -1,0 +1,105 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "ee82947d-1cf0-4c53-84d4-81f81c6201ee",
+  "name": "Shredder, Shadow Master",
+  "oracleHash": "9cda52e212505369",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "attacks",
+            "object": "self",
+            "as": {
+              "target": "d"
+            },
+            "onlyIf": {
+              "exists": {
+                "is": "$d",
+                "kind": "player"
+              }
+            }
+          },
+          "effect": [
+            {
+              "forEach": {
+                "player": "opponents",
+                "as": "p",
+                "collect": {
+                  "tok": "all"
+                },
+                "do": [
+                  {
+                    "if": {
+                      "not": {
+                        "samePlayer": [
+                          "$p",
+                          "$d"
+                        ]
+                      }
+                    },
+                    "then": [
+                      {
+                        "copy": {
+                          "object": "self",
+                          "tapped": true,
+                          "attacking": "$p",
+                          "except": {
+                            "legendary": false
+                          },
+                          "as": "tok"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "delayed": {
+                "when": {
+                  "event": "beginStep",
+                  "step": "endCombat"
+                },
+                "effect": [
+                  {
+                    "sacrifice": {
+                      "objects": "$all"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "damage",
+            "combat": true,
+            "source": "self",
+            "to": {
+              "kind": "player"
+            },
+            "as": {
+              "target": "p"
+            }
+          },
+          "effect": [
+            {
+              "loseLife": {
+                "amount": {
+                  "halfUp": {
+                    "life": "$p"
+                  }
+                },
+                "player": "$p"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
