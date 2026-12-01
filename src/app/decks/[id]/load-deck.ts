@@ -58,7 +58,7 @@ export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{1
 
 export const loadDeck = cache(async (id: string, kind: "editor" | "playtest") => {
   const supabase = await createClient();
-  const [user, res, builderRes, cobuildRes] = await Promise.all([
+  const [user, res, builderRes, cobuildRes, treeRes] = await Promise.all([
     getCurrentUser(),
     supabase.rpc("deck_bundle", { p_id: id, p_tags: kind === "editor", p_tokens: kind === "playtest" }),
     // Who built it (migration 0035), asked alongside so it costs no extra wait. A failure only hides the name.
@@ -66,11 +66,18 @@ export const loadDeck = cache(async (id: string, kind: "editor" | "playtest") =>
     // Co-build (V3, migration 0064): are you building this deck with its owner? Signed out, or before the
     // migration runs, this fails and the answer is no.
     supabase.rpc("is_deck_cobuilder", { p_deck: id }),
+    // The tag tree's build time (refactor M1, migration 0069), so the editor fetches it under a versioned address
+    // the browser keeps. Before the migration this fails and the tree loads unversioned, as before.
+    kind === "editor"
+      ? supabase.from("prepared_json").select("built_at").eq("key", "oracle_tag_tree").maybeSingle()
+      : Promise.resolve({ data: null, error: null }),
   ]);
   if (res.error) throw new Error(`Couldn't load the deck: ${res.error.message}`);
   const b = res.data as Bundle | null;
   if (!b) return { user, deck: null } as const;
-  const tags: InitialTags | undefined = b.tags ? { ...b.tags, ids: b.cards.map((c) => c.oracle_id) } : undefined;
+  const builtAt = (treeRes.data as { built_at?: string } | null)?.built_at;
+  const treeVersion = builtAt ? String(Math.floor(Date.parse(builtAt) / 1000)) : undefined;
+  const tags: InitialTags | undefined = b.tags ? { ...b.tags, ids: b.cards.map((c) => c.oracle_id), treeVersion } : undefined;
   const raw = builderRes.data as { name: string | null; avatar_url: string | null; precon?: PreconInfo | null } | null;
   const builder: Builder | null = raw ? { name: raw.name, avatarUrl: raw.avatar_url, precon: raw.precon ?? null } : null;
   const cobuilder = !cobuildRes.error && cobuildRes.data === true;

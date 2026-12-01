@@ -5,11 +5,18 @@
 // their tags fetched as soon as they appear.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { TagTree, type TagTreePayload } from "./tree";
+import { TagTree, tagTreeUrl, type TagTreePayload } from "./tree";
 
 export type ArtTag = [slug: string, label: string, size: number];
 /** What card_tags_for returns, plus the ids it was asked about. */
-export type InitialTags = { o: Record<string, string[]>; a: Record<string, ArtTag[]>; ids: string[] };
+export type InitialTags = {
+  o: Record<string, string[]>;
+  a: Record<string, ArtTag[]>;
+  ids: string[];
+  /** When the tag tree was last built (refactor M1): the tree is fetched under this version and kept for good. */
+  treeVersion?: string;
+};
+
 export type TagData = {
   tree: TagTree | null;
   oracleTags: Record<string, string[]>;
@@ -20,8 +27,8 @@ export type TagData = {
 };
 
 let treePromise: Promise<TagTree> | null = null;
-function loadTree(): Promise<TagTree> {
-  treePromise ??= fetch("/api/tag-tree")
+function loadTree(version?: string): Promise<TagTree> {
+  treePromise ??= fetch(tagTreeUrl(version))
     .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`Tag tree: HTTP ${r.status}`))))
     .then((p: TagTreePayload) => new TagTree(p))
     .catch((e) => {
@@ -41,9 +48,11 @@ export function useTagData(oracleIds: string[], initial?: InitialTags): TagData 
   const requested = useRef(new Set<string>(initial?.ids ?? []));
 
   useEffect(() => {
-    loadTree()
+    loadTree(initial?.treeVersion)
       .then(setTree)
       .catch((e: Error) => setError(e.message));
+    // The version only matters for the first fetch on the page.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Fetch tags for any card we haven't asked about yet (the whole deck at first, then each new card).
