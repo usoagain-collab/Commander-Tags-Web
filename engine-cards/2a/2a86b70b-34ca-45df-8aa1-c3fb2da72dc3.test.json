@@ -1,0 +1,244 @@
+{
+  "card": "2a86b70b-34ca-45df-8aa1-c3fb2da72dc3",
+  "name": "Ranging Raptors",
+  "tests": [
+    {
+      "name": "Ranging Raptors blocks Grizzly Bears and is dealt 2: may search for a basic land (Forest; not Reliquary Tower or Grizzly Bears), onto the battlefield tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ranging Raptors"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Forest",
+              "Reliquary Tower"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Ranging Raptors",
+              "Grizzly Bears@1"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "damage": "Ranging Raptors",
+              "is": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest"
+              ],
+              "notChoices": [
+                "Reliquary Tower",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Ranging Raptors"
+          ]
+        },
+        {
+          "tapped": "Forest"
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Ranging Raptors dealt lethal damage by Lightning Bolt: enrage still triggers; Plains onto the battlefield tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Ranging Raptors",
+              "Mountain"
+            ],
+            "library": [
+              "Plains",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Ranging Raptors"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Ranging Raptors"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ]
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Ranging Raptors: the search may be declined",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Ranging Raptors",
+              "Mountain"
+            ],
+            "library": [
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Ranging Raptors"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

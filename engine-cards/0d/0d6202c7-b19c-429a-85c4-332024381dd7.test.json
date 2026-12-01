@@ -1,0 +1,160 @@
+{
+  "card": "0d6202c7-b19c-429a-85c4-332024381dd7",
+  "name": "Stonybrook Banneret",
+  "tests": [
+    {
+      "name": "Stonybrook Banneret: a Wizard spell (Drannith Magistrate, {1}{W}) costs {1} less: cast with one Plains",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Drannith Magistrate"
+            ],
+            "battlefield": [
+              "Stonybrook Banneret",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Drannith Magistrate"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Drannith Magistrate"
+          ]
+        },
+        {
+          "tapped": "Plains"
+        }
+      ]
+    },
+    {
+      "name": "Stonybrook Banneret: a Merfolk spell (Herald of Secret Streams, {3}{U}) costs {1} less: cast with three Islands",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Herald of Secret Streams"
+            ],
+            "battlefield": [
+              "Stonybrook Banneret",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Herald of Secret Streams"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Herald of Secret Streams"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Stonybrook Banneret doesn't reduce a non-Merfolk, non-Wizard spell (Grizzly Bears with one Forest: rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Stonybrook Banneret",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Stonybrook Banneret has islandwalk: seat 1 controls an Island, so neither its Tall Spider nor its Grizzly Bears can block the Banneret: 1 damage gets through",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Stonybrook Banneret"
+            ]
+          },
+          {
+            "battlefield": [
+              "Tall Spider",
+              "Grizzly Bears",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Stonybrook Banneret": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        }
+      ]
+    }
+  ]
+}

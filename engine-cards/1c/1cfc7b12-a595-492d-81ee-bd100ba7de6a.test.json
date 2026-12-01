@@ -1,0 +1,150 @@
+{
+  "card": "1cfc7b12-a595-492d-81ee-bd100ba7de6a",
+  "name": "Erebos, God of the Dead",
+  "tests": [
+    {
+      "name": "Erebos with devotion to black 1 isn't a creature; it is an indestructible enchantment",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Erebos, God of the Dead"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Erebos, God of the Dead",
+          "types": [
+            "Enchantment"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "keywords": "Erebos, God of the Dead",
+          "has": [
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Erebos with devotion to black 5 (Erebos 1, Vampire Nighthawk 2, Zombie Thrall 1, Dusk Imp 1) is a 5/7 creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Erebos, God of the Dead",
+              "Vampire Nighthawk",
+              "Zombie Thrall",
+              "Dusk Imp"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Erebos, God of the Dead",
+          "types": [
+            "Creature",
+            "Enchantment"
+          ],
+          "power": 5,
+          "toughness": 7
+        }
+      ]
+    },
+    {
+      "name": "Erebos: your opponents can't gain life (seat 1's Vampire Nighthawk hits you, lifelink gains nothing)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Erebos, God of the Dead"
+            ]
+          },
+          {
+            "battlefield": [
+              "Vampire Nighthawk"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Vampire Nighthawk": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            38,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Erebos {1}{B}, pay 2 life: draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Erebos, God of the Dead",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Erebos, God of the Dead",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "life": [
+            38,
+            40
+          ]
+        },
+        {
+          "librarySize": 9
+        },
+        {
+          "tapped": "Swamp"
+        }
+      ]
+    }
+  ]
+}

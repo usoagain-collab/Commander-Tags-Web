@@ -1,0 +1,74 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "343460ea-7999-4d9e-b425-97fa1621f9d6",
+  "name": "Flameshadow Conjuring",
+  "oracleHash": "b75dba2ca1799d2f",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": {
+              "type": "creature",
+              "kind": "nontoken",
+              "controller": "you"
+            },
+            "as": {
+              "object": "o"
+            }
+          },
+          "effect": [
+            {
+              "unless": {
+                "player": "you",
+                "pay": "{R}",
+                "then": [],
+                "as": "paid"
+              }
+            },
+            {
+              "if": "$paid",
+              "then": [
+                {
+                  "copy": {
+                    "object": "$o",
+                    "as": "tok"
+                  }
+                },
+                {
+                  "continuous": {
+                    "layer": "6",
+                    "affects": "$tok",
+                    "do": {
+                      "gainAbility": [
+                        {
+                          "keyword": "haste"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "delayed": {
+                    "when": {
+                      "event": "beginStep",
+                      "step": "end"
+                    },
+                    "effect": [
+                      {
+                        "exile": "$tok"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": "\"You may pay {R}. If you do\" is an unless step the controller pays or declines; $paid is true only when paid."
+}

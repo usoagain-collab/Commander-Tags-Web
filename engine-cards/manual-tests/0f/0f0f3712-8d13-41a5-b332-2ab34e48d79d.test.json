@@ -1,0 +1,251 @@
+{
+  "card": "0f0f3712-8d13-41a5-b332-2ab34e48d79d",
+  "name": "Xantcha, Sleeper Agent",
+  "tests": [
+    {
+      "name": "Xantcha enters under the control of the opponent you choose (seat 2); you still own it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Xantcha, Sleeper Agent"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Mountain",
+              "Swamp"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Xantcha, Sleeper Agent"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "player": 2
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Xantcha, Sleeper Agent",
+          "controller": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 2,
+          "has": [
+            "Xantcha, Sleeper Agent"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Xantcha, Sleeper Agent"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Xantcha {3}: its owner pays; Xantcha's controller (seat 1) loses 2 life and the activating player draws",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Xantcha, Sleeper Agent"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Mountain",
+              "Swamp",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Xantcha, Sleeper Agent"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Xantcha, Sleeper Agent",
+              "controller": 1
+            }
+          ]
+        },
+        {
+          "activate": "Xantcha, Sleeper Agent@1",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "handSize": 0,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Xantcha {3}: any player may activate it; seat 2 pays, seat 1 (controller) loses 2, seat 2 draws",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Xantcha, Sleeper Agent"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Mountain",
+              "Swamp"
+            ]
+          },
+          {},
+          {
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Xantcha, Sleeper Agent"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "player": 1
+        },
+        {
+          "pass": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "activate": "Xantcha, Sleeper Agent@1",
+          "ability": 0,
+          "seat": 2
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38,
+            40
+          ]
+        },
+        {
+          "handSize": 1,
+          "seat": 2
+        },
+        {
+          "handSize": 0,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Xantcha under seat 1 must attack, and can't attack its owner (seat 0); it attacks seat 2",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Xantcha, Sleeper Agent"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Mountain",
+              "Swamp"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Xantcha, Sleeper Agent"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "player": 1
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {}
+          }
+        },
+        {
+          "refused": {
+            "attack": {
+              "Xantcha, Sleeper Agent": "player:0"
+            }
+          }
+        },
+        {
+          "attack": {
+            "Xantcha, Sleeper Agent": "player:2"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40,
+            35
+          ]
+        }
+      ]
+    }
+  ]
+}

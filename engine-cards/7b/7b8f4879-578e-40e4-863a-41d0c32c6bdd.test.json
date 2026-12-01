@@ -1,0 +1,255 @@
+{
+  "card": "7b8f4879-578e-40e4-863a-41d0c32c6bdd",
+  "name": "Mogg War Marshal",
+  "tests": [
+    {
+      "name": "Mogg War Marshal enters: a 1/1 red Goblin token",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mogg War Marshal"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mogg War Marshal"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mogg War Marshal",
+            "Goblin"
+          ],
+          "count": 4
+        },
+        {
+          "chars": "Goblin",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "R"
+          ],
+          "types": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mogg War Marshal echo not paid: sacrificed at your next upkeep, and dying makes a second Goblin",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mogg War Marshal"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mogg War Marshal"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "decision": "payOrNot"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "number": 3,
+                "step": "upkeep"
+              }
+            }
+          ]
+        },
+        {
+          "pay": "decline"
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Mogg War Marshal"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Mogg War Marshal"
+          ],
+          "count": 4
+        },
+        {
+          "event": "tokenCreated",
+          "times": 2
+        }
+      ]
+    },
+    {
+      "name": "Mogg War Marshal echo {1}{R} paid: it stays, one Goblin only",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mogg War Marshal"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mogg War Marshal"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "decision": "payOrNot"
+          }
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mogg War Marshal",
+            "Goblin"
+          ],
+          "count": 4
+        },
+        {
+          "tapped": "Mountain"
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "Mogg War Marshal dies to Shock: a Goblin token",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Shock"
+            ],
+            "battlefield": [
+              "Mogg War Marshal",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Shock"
+        },
+        {
+          "targets": [
+            "Mogg War Marshal"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Mogg War Marshal",
+            "Shock"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Goblin"
+          ],
+          "count": 2
+        }
+      ]
+    }
+  ]
+}

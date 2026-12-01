@@ -1,0 +1,247 @@
+{
+  "card": "df0b5995-117b-4ba8-964d-ea3c592621ef",
+  "name": "The Warring Triad",
+  "tests": [
+    {
+      "name": "The Warring Triad isn't a creature with 7 cards in your graveyard (the opponent's graveyard card doesn't count)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Warring Triad"
+            ],
+            "graveyard": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "graveyard": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "The Warring Triad",
+          "types": [
+            "Artifact"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Warring Triad with 8 cards in your graveyard: a 5/5 artifact creature with flying, trample, haste",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Warring Triad"
+            ],
+            "graveyard": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "The Warring Triad",
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "power": 5,
+          "toughness": 5
+        },
+        {
+          "keywords": "The Warring Triad",
+          "has": [
+            "flying",
+            "trample",
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Warring Triad {T}, mill a card: you add one mana of your chosen color; the milled card is the 8th, so it becomes a creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Warring Triad"
+            ],
+            "graveyard": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Warring Triad",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "player:0",
+                "player:1"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "librarySize": 9
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 8
+        },
+        {
+          "tapped": "The Warring Triad"
+        },
+        {
+          "chars": "The Warring Triad",
+          "types": [
+            "Creature"
+          ],
+          "power": 5
+        }
+      ]
+    },
+    {
+      "name": "The Warring Triad on the opponent's turn (instant speed): the target opponent adds the mana of their chosen color",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Warring Triad"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "activate": "The Warring Triad",
+          "ability": 0,
+          "seat": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          },
+          "seat": 1
+        },
+        {
+          "pool": {
+            "R": 0
+          },
+          "seat": 0
+        },
+        {
+          "librarySize": 9
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "The Warring Triad: tapped, its ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "The Warring Triad",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "The Warring Triad",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 10
+        }
+      ]
+    }
+  ]
+}

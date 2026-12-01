@@ -1,0 +1,215 @@
+{
+  "card": "c396db03-bf11-4e20-b630-4f9aa8fd78da",
+  "name": "The Mightstone and Weakstone",
+  "tests": [
+    {
+      "name": "The Mightstone and Weakstone enters, mode draw two cards",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "The Mightstone and Weakstone"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "The Mightstone and Weakstone"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "The Mightstone and Weakstone enters, mode -5/-5 on the opponent's Hill Giant: it dies, the untargeted Big Colossus stays 7/7",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "The Mightstone and Weakstone"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "The Mightstone and Weakstone"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "chars": "Big Colossus",
+          "power": 7,
+          "toughness": 7
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "The Mightstone and Weakstone taps for {C}{C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Mightstone and Weakstone"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "The Mightstone and Weakstone"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 2
+          }
+        },
+        {
+          "tapped": "The Mightstone and Weakstone"
+        }
+      ]
+    },
+    {
+      "name": "The Mightstone and Weakstone's mana can't pay for Grizzly Bears (rolled back) but pays for Ruby Golem, an artifact",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears",
+              "Ruby Golem"
+            ],
+            "battlefield": [
+              "The Mightstone and Weakstone",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "event": "castRolledBack"
+            },
+            {
+              "zone": "hand",
+              "seat": 0,
+              "has": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Ruby Golem"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "The Mightstone and Weakstone"
+        }
+      ]
+    }
+  ]
+}

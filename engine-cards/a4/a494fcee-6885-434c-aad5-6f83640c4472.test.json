@@ -1,0 +1,255 @@
+{
+  "card": "a494fcee-6885-434c-aad5-6f83640c4472",
+  "name": "Stonespeaker Crystal",
+  "tests": [
+    {
+      "name": "Stonespeaker Crystal taps for {C}{C}; once tapped, its {2},{T} ability is refused even with {C}{C} in the pool",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Stonespeaker Crystal"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Stonespeaker Crystal"
+        },
+        {
+          "refused": {
+            "activate": "Stonespeaker Crystal",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 2
+          }
+        },
+        {
+          "tapped": "Stonespeaker Crystal"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Stonespeaker Crystal"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Stonespeaker Crystal targeting both players: both graveyards exiled (the sacrificed Crystal too), then draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Stonespeaker Crystal",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Forest",
+              "Island"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant",
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Stonespeaker Crystal",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:0",
+            "player:1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Stonespeaker Crystal"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant",
+            "Savannah Lions",
+            "Stonespeaker Crystal"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Stonespeaker Crystal targeting only the opponent: their graveyard is exiled, yours (Grizzly Bears, the Crystal) stays",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Stonespeaker Crystal",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Stonespeaker Crystal",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ],
+          "lacks": [
+            "Grizzly Bears",
+            "Stonespeaker Crystal"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Stonespeaker Crystal"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Stonespeaker Crystal: {2} can't be paid with one Island (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Stonespeaker Crystal",
+              "Island"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Stonespeaker Crystal",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Stonespeaker Crystal"
+          ]
+        },
+        {
+          "tapped": "Stonespeaker Crystal",
+          "is": false
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

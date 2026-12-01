@@ -12,7 +12,7 @@ None.
 None.
 
 
-## Same ability written in 3+ scripts (48)
+## Same ability written in 3+ scripts (52)
 
 - **{"cost":["{1}","tap",{"sacrifice":{"object":"self"}}],"effect":[{"draw":1}],"kin** in 10 cards: Fiery Islet, Horizon Canopy, Horizon of Progress, Mind Stone, Nurturing Peatland, Silent Clearing, Soul-Guide Lantern, Sunbaked Canyon, Vexing Bauble, Waterlogged Grove
   - `{"cost":["{1}","tap",{"sacrifice":{"object":"self"}}],"effect":[{"draw":1}],"kind":"activated"}`
@@ -32,6 +32,8 @@ None.
   - `{"effect":[{"returnToBattlefield":{"becomes":{"setTypes":["enchantment"]},"object":"self","underControlOf":{"ownerOf":"self"}}}],"kind":"triggered","when":{"event":"dies","object":{"self":true,"type":"creature"}}}`
 - **{"add":{"anyColor":1},"cost":["{1}","tap"],"kind":"mana"}** in 4 cards: Conduit Pylons, Crystal Grotto, Planar Nexus, The Mycosynth Gardens
   - `{"add":{"anyColor":1},"cost":["{1}","tap"],"kind":"mana"}`
+- **{"add":{"anyColor":1},"cost":["tap",{"tapUntapped":{"select":{"type":"creature"}** in 4 cards: Holdout Settlement, Scene of the Crime, Springleaf Drum, Survivors' Encampment
+  - `{"add":{"anyColor":1},"cost":["tap",{"tapUntapped":{"select":{"type":"creature"}}}],"kind":"mana"}`
 - **{"effect":[{"addCounters":{"amount":1,"kind":"+1/+1","on":"self"}}],"kind":"trig** in 4 cards: Aerith Gainsborough, Ajani's Pridemate, Elenda's Hierophant, Voice of the Blessed
   - `{"effect":[{"addCounters":{"amount":1,"kind":"+1/+1","on":"self"}}],"kind":"triggered","when":{"change":"gain","event":"lifeChange","player":"you"}}`
 - **{"effect":[{"counter":"$t"}],"kind":"spell","targets":[{"select":{"kind":"spell"** in 4 cards: Cancel, Counterspell, Flare of Denial, Force of Will
@@ -56,12 +58,12 @@ None.
   - `{"add":{"amount":{"count":{"controller":"you","type":"creature"}},"oneOf":["G"]},"cost":"tap","kind":"mana"}`
 - **{"add":{"anyColor":1},"cost":"tap","kind":"mana","spend":{"spells":{"type":"crea** in 3 cards: Abundant Countryside, Ancient Ziggurat, Herd Heirloom
   - `{"add":{"anyColor":1},"cost":"tap","kind":"mana","spend":{"spells":{"type":"creature"}}}`
-- **{"add":{"anyColor":1},"cost":["tap",{"tapUntapped":{"select":{"type":"creature"}** in 3 cards: Scene of the Crime, Springleaf Drum, Survivors' Encampment
-  - `{"add":{"anyColor":1},"cost":["tap",{"tapUntapped":{"select":{"type":"creature"}}}],"kind":"mana"}`
 - **{"add":{"anyColor":3},"cost":"tap","kind":"mana"}** in 3 cards: Coveted Jewel, Dowsing Dagger // Lost Vale, Lotus Field
   - `{"add":{"anyColor":3},"cost":"tap","kind":"mana"}`
 - **{"add":{"commanderColors":true},"cost":"tap","kind":"mana"}** in 3 cards: Arcane Signet, Command Tower, Commander's Sphere
   - `{"add":{"commanderColors":true},"cost":"tap","kind":"mana"}`
+- **{"effect":[{"addMana":"{R}{R}{R}"}],"kind":"spell"}** in 3 cards: Desperate Ritual, Infernal Plunge, Pyretic Ritual
+  - `{"effect":[{"addMana":"{R}{R}{R}"}],"kind":"spell"}`
 - **{"effect":[{"addMana":{"mana":{"produced":true}}}],"kind":"triggered","when":{"e** in 3 cards: Mirari's Wake, Vorinclex, Voice of Hunger, Zendikar Resurgent
   - `{"effect":[{"addMana":{"mana":{"produced":true}}}],"kind":"triggered","when":{"event":"tapForMana","object":{"controller":"you","type":"land"}}}`
 - **{"effect":[{"addReplacement":{"replaces":{"combat":true,"event":"damage"},"with"** in 3 cards: Constant Mists, Darkness, Fog
@@ -74,6 +76,8 @@ None.
   - `{"effect":[{"createToken":{"count":2,"token":"goblin"}}],"kind":"spell"}`
 - **{"effect":[{"dealDamage":{"amount":1,"to":"$p"}}],"kind":"triggered","when":{"as** in 3 cards: Fate Unraveler, Razorkin Needlehead, Underworld Dreams
   - `{"effect":[{"dealDamage":{"amount":1,"to":"$p"}}],"kind":"triggered","when":{"as":{"player":"p"},"event":"draw","player":"opponent"}}`
+- **{"effect":[{"destroy":"$t"}],"kind":"spell","targets":[{"select":{"type":"creatu** in 3 cards: Fell, Hagra Mauling // Hagra Broodpit, Murder
+  - `{"effect":[{"destroy":"$t"}],"kind":"spell","targets":[{"select":{"type":"creature"}}]}`
 - **{"effect":[{"destroy":"$t"}],"kind":"spell","targets":[{"select":{"type":["artif** in 3 cards: Disenchant, Krosan Grip, Naturalize
   - `{"effect":[{"destroy":"$t"}],"kind":"spell","targets":[{"select":{"type":["artifact","enchantment"]}}]}`
 - **{"effect":[{"destroy":{"select":{"type":"creature"}}}],"kind":"spell"}** in 3 cards: Day of Judgment, Supreme Verdict, Vanquish the Horde
@@ -100,8 +104,12 @@ None.
   - `{"effects":[{"continuous":{"affects":{"attachedTo":"self"},"do":{"gainAbility":[{"keyword":"double strike"}]},"layer":"6"}}],"kind":"static"}`
 - **{"effects":[{"continuous":{"affects":{"controller":"you","type":"creature"},"do"** in 3 cards: Cryptolith Rite, Elven Chorus, Enduring Vitality
   - `{"effects":[{"continuous":{"affects":{"controller":"you","type":"creature"},"do":{"gainAbility":{"add":{"anyColor":1},"cost":"tap","kind":"mana"}},"layer":"6"}}],"kind":"static"}`
+- **{"effects":[{"continuous":{"affects":{"controller":"you","type":"creature"},"do"** in 3 cards: Hammer of Purphoros, Maelstrom Wanderer, Urabrask the Hidden
+  - `{"effects":[{"continuous":{"affects":{"controller":"you","type":"creature"},"do":{"gainAbility":[{"keyword":"haste"}]},"layer":"6"}}],"kind":"static"}`
 - **{"effects":[{"permission":{"from":"library","what":"lands"}}],"kind":"static"}** in 3 cards: Augur of Autumn, Courser of Kruphix, Oracle of Mul Daya
   - `{"effects":[{"permission":{"from":"library","what":"lands"}}],"kind":"static"}`
+- **{"effects":[{"ruleEffect":{"cantGainLife":"opponents"}}],"kind":"static"}** in 3 cards: Archfiend of Despair, Erebos, God of the Dead, The Lord of Pain
+  - `{"effects":[{"ruleEffect":{"cantGainLife":"opponents"}}],"kind":"static"}`
 - **{"effects":[{"ruleEffect":{"flash":true}}],"kind":"static"}** in 3 cards: High Fae Trickster, Leyline of Anticipation, Vedalken Orrery
   - `{"effects":[{"ruleEffect":{"flash":true}}],"kind":"static"}`
 - **{"effects":[{"ruleEffect":{"keepMana":{"mana":["R"],"players":"you"}}}],"kind":"** in 3 cards: Ashling, Flame Dancer, Electro, Assaulting Battery, Leyline Tyrant

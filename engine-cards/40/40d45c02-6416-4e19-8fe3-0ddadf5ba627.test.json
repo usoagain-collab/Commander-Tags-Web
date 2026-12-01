@@ -1,0 +1,206 @@
+{
+  "card": "40d45c02-6416-4e19-8fe3-0ddadf5ba627",
+  "name": "Blinkmoth Nexus",
+  "tests": [
+    {
+      "name": "Blinkmoth Nexus taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Blinkmoth Nexus"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Blinkmoth Nexus",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Blinkmoth Nexus"
+        }
+      ]
+    },
+    {
+      "name": "Blinkmoth Nexus {1}: a 1/1 flying Blinkmoth artifact creature land until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Blinkmoth Nexus",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "activate": "Blinkmoth Nexus",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Blinkmoth Nexus",
+              "power": 1,
+              "toughness": 1,
+              "types": [
+                "Artifact",
+                "Creature",
+                "Land"
+              ],
+              "subtypes": [
+                "Blinkmoth"
+              ],
+              "colors": []
+            },
+            {
+              "keywords": "Blinkmoth Nexus",
+              "has": [
+                "flying"
+              ]
+            },
+            {
+              "tapped": "Island"
+            },
+            {
+              "tapped": "Blinkmoth Nexus",
+              "is": false
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Blinkmoth Nexus",
+          "types": [
+            "Land"
+          ],
+          "notTypes": [
+            "Creature",
+            "Artifact"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Blinkmoth Nexus animated can pump itself with {1}, {T}: 2/2 and tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Blinkmoth Nexus",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "activate": "Blinkmoth Nexus",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "activate": "Blinkmoth Nexus",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Blinkmoth Nexus"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Blinkmoth Nexus"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Blinkmoth Nexus",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "tapped": "Blinkmoth Nexus"
+        }
+      ]
+    },
+    {
+      "name": "Blinkmoth Nexus pump with no Blinkmoth creature (only Grizzly Bears, Nexus not animated): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Blinkmoth Nexus",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Blinkmoth Nexus",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Blinkmoth Nexus",
+          "is": false
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    }
+  ]
+}

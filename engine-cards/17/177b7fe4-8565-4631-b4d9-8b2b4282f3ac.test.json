@@ -1,0 +1,231 @@
+{
+  "card": "177b7fe4-8565-4631-b4d9-8b2b4282f3ac",
+  "name": "Oakhollow Village",
+  "tests": [
+    {
+      "name": "Oakhollow Village: {T} adds {C}; once tapped, its {G}, {T} ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Oakhollow Village",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Oakhollow Village",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "C": 1,
+                "G": 0
+              }
+            }
+          ]
+        },
+        {
+          "refused": {
+            "activate": "Oakhollow Village",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Forest",
+          "is": false
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Oakhollow Village: its restricted {G} pays for Grizzly Bears (a creature spell)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Oakhollow Village",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Oakhollow Village",
+          "ability": 1
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Oakhollow Village: its restricted {G} can't pay for Charm Bauble (not a creature): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Charm Bauble"
+            ],
+            "battlefield": [
+              "Oakhollow Village"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Oakhollow Village",
+          "ability": 1
+        },
+        {
+          "cast": "Charm Bauble"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Charm Bauble"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Oakhollow Village: the Rabbit cast this turn (Hinterland Sanctifier) gets a +1/+1 counter; an older Rabbit (Claim Jumper) and new Grizzly Bears don't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hinterland Sanctifier",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Oakhollow Village",
+              "Plains",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Claim Jumper"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Hinterland Sanctifier"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Oakhollow Village",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Hinterland Sanctifier",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Hinterland Sanctifier",
+          "power": 2,
+          "toughness": 3
+        },
+        {
+          "counters": "Claim Jumper",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "tapped": "Oakhollow Village"
+        },
+        {
+          "life": [
+            41,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

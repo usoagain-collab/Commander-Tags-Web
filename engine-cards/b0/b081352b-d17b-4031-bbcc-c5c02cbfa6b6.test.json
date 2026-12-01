@@ -1,0 +1,279 @@
+{
+  "card": "b081352b-d17b-4031-bbcc-c5c02cbfa6b6",
+  "name": "Otharri, Suns' Glory",
+  "tests": [
+    {
+      "name": "Otharri attacks: an experience counter, then one 2/2 red Rebel token tapped and attacking; 5 damage and 3 lifelink",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Otharri, Suns' Glory"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Otharri, Suns' Glory": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Rebel"
+              ],
+              "count": 2
+            },
+            {
+              "tapped": "Rebel"
+            },
+            {
+              "chars": "Rebel",
+              "power": 2,
+              "toughness": 2,
+              "colors": [
+                "R"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            43,
+            35
+          ]
+        },
+        {
+          "keywords": "Otharri, Suns' Glory",
+          "has": [
+            "flying",
+            "lifelink",
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Otharri's second attack (2 experience counters) makes two more Rebels",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Otharri, Suns' Glory"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Otharri, Suns' Glory": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Otharri, Suns' Glory": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Rebel"
+              ],
+              "count": 4
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            46,
+            28
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Otharri {2}{R}{W}, tap your untapped Rebel (Longshot): returns from the graveyard to the battlefield tapped",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Otharri, Suns' Glory"
+            ],
+            "battlefield": [
+              "Longshot, Rebel Bowman",
+              "Mountain",
+              "Mountain",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Otharri, Suns' Glory",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            },
+            {
+              "choices": [
+                "Longshot, Rebel Bowman"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Longshot, Rebel Bowman"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Otharri, Suns' Glory"
+          ]
+        },
+        {
+          "tapped": "Otharri, Suns' Glory"
+        },
+        {
+          "tapped": "Longshot, Rebel Bowman"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Otharri's return needs an untapped Rebel: with only Grizzly Bears it's rolled back",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Otharri, Suns' Glory"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Mountain",
+              "Mountain",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Otharri, Suns' Glory",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Otharri, Suns' Glory"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

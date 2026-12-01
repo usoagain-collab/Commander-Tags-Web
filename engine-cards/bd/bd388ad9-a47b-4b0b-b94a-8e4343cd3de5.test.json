@@ -1,0 +1,231 @@
+{
+  "card": "bd388ad9-a47b-4b0b-b94a-8e4343cd3de5",
+  "name": "Unholy Annex // Ritual Chamber",
+  "tests": [
+    {
+      "name": "Unholy Annex cast, no Demon: at your end step draw a card and lose 2 life",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Unholy Annex // Ritual Chamber"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Unholy Annex"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            38,
+            40
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Ritual Chamber cast: its door unlocks as it enters, so a 6/6 black flying Demon; Unholy Annex stays locked (no end step trigger)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Unholy Annex // Ritual Chamber"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ritual Chamber"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Demon",
+              "power": 6,
+              "toughness": 6,
+              "colors": [
+                "B"
+              ],
+              "types": [
+                "Creature"
+              ],
+              "subtypes": [
+                "Demon"
+              ]
+            },
+            {
+              "keywords": "Demon",
+              "has": [
+                "flying"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Demon"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Unholy Annex cast, then Ritual Chamber unlocked for {3}{B}{B}: a Demon, so at your end step draw, the opponent loses 2 and you gain 2",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Unholy Annex // Ritual Chamber"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Unholy Annex"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "special": "unlockRoom",
+          "card": "Unholy Annex",
+          "door": 1
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Demon"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            38
+          ]
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    }
+  ]
+}

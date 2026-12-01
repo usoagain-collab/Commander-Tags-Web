@@ -1,0 +1,159 @@
+{
+  "card": "c1eb530c-dd36-40ae-8617-6bb6969565e1",
+  "name": "Cultivator's Caravan",
+  "tests": [
+    {
+      "name": "Cultivator's Caravan {T}: add one mana of any color (green)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cultivator's Caravan"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Cultivator's Caravan",
+          "ability": 0,
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "tapped": "Cultivator's Caravan"
+        },
+        {
+          "chars": "Cultivator's Caravan",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cultivator's Caravan crew 3 with Hill Giant: a 5/5 artifact creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cultivator's Caravan",
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Cultivator's Caravan",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "tapped": "Hill Giant"
+            },
+            {
+              "tapped": "Grizzly Bears",
+              "is": false
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Cultivator's Caravan",
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "power": 5,
+          "toughness": 5
+        }
+      ]
+    },
+    {
+      "name": "Cultivator's Caravan crew 3 can't be paid with only Grizzly Bears (power 2): refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cultivator's Caravan",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Cultivator's Caravan",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Cultivator's Caravan",
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Cultivator's Caravan's {T} mana ability is refused while it is tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Cultivator's Caravan",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Cultivator's Caravan",
+            "ability": 0,
+            "color": "R"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 0
+          }
+        }
+      ]
+    }
+  ]
+}

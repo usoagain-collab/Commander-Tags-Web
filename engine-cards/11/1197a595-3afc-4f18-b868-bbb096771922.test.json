@@ -1,0 +1,167 @@
+{
+  "card": "1197a595-3afc-4f18-b868-bbb096771922",
+  "name": "Leyline of Abundance",
+  "tests": [
+    {
+      "name": "Leyline of Abundance: tapping Llanowar Elves for mana adds an additional {G}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Leyline of Abundance",
+              "Llanowar Elves"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Llanowar Elves"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 2
+          }
+        },
+        {
+          "tapped": "Llanowar Elves"
+        }
+      ]
+    },
+    {
+      "name": "Leyline of Abundance: tapping a Forest adds no extra mana (only creatures); then Llanowar Elves makes 2 more",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Leyline of Abundance",
+              "Forest",
+              "Llanowar Elves"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Forest"
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "G": 1
+              }
+            }
+          ]
+        },
+        {
+          "mana": "Llanowar Elves"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 3
+          }
+        }
+      ]
+    },
+    {
+      "name": "Leyline of Abundance {6}{G}{G}: a +1/+1 counter on each creature you control, not the opponent's",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Leyline of Abundance",
+              "Grizzly Bears",
+              "Hill Giant",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Leyline of Abundance",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears@0",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Hill Giant@0",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Hill Giant@1",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Leyline of Abundance {6}{G}{G} can't be paid with seven Forests (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Leyline of Abundance",
+              "Grizzly Bears",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Leyline of Abundance",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

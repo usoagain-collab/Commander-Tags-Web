@@ -1,0 +1,184 @@
+{
+  "card": "b3fe2f61-c58e-4ebc-a5e3-99d6b6f62caf",
+  "name": "Marauding Raptor",
+  "tests": [
+    {
+      "name": "Marauding Raptor: Grizzly Bears costs only {G}, then the Raptor deals 2 damage to it and it dies; the Raptor gets no bonus",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Marauding Raptor",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "chars": "Marauding Raptor",
+          "power": 2,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Marauding Raptor damages a Dinosaur (Gold-Forged Thopteryx survives with 2 damage): the Raptor gets +2/+0 until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gold-Forged Thopteryx"
+            ],
+            "battlefield": [
+              "Marauding Raptor",
+              "Plains",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Gold-Forged Thopteryx"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "damage": "Gold-Forged Thopteryx",
+              "is": 2
+            },
+            {
+              "chars": "Marauding Raptor",
+              "power": 4,
+              "toughness": 3
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Marauding Raptor",
+          "power": 2,
+          "toughness": 3
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Gold-Forged Thopteryx"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Marauding Raptor entering doesn't damage itself",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Marauding Raptor"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Marauding Raptor"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "damage": "Marauding Raptor",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Marauding Raptor doesn't reduce noncreature spells: Trinket {1} with no mana is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              "Marauding Raptor"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    }
+  ]
+}

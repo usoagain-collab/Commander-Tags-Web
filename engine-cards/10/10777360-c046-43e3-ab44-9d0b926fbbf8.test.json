@@ -1,0 +1,243 @@
+{
+  "card": "10777360-c046-43e3-ab44-9d0b926fbbf8",
+  "name": "Peter Parker's Camera",
+  "tests": [
+    {
+      "name": "Peter Parker's Camera enters with three film counters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Peter Parker's Camera"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Peter Parker's Camera"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Peter Parker's Camera",
+          "kind": "film",
+          "is": 3
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Peter Parker's Camera"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Peter Parker's Camera copies your Soul Warden's trigger: gain 2, one film counter removed",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              {
+                "card": "Peter Parker's Camera",
+                "counters": {
+                  "film": 3
+                }
+              },
+              "Soul Warden",
+              "Forest",
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "activate": "Peter Parker's Camera",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Soul Warden"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            40
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "tapped": "Peter Parker's Camera"
+        },
+        {
+          "counters": "Peter Parker's Camera",
+          "kind": "film",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "Peter Parker's Camera with no film counters can't pay its cost (refused)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              {
+                "card": "Peter Parker's Camera",
+                "counters": {
+                  "film": 0
+                }
+              },
+              "Soul Warden",
+              "Forest",
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "activate": "Peter Parker's Camera",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Peter Parker's Camera",
+          "is": false
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Peter Parker's Camera can't copy a triggered ability an opponent controls (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              {
+                "card": "Peter Parker's Camera",
+                "counters": {
+                  "film": 3
+                }
+              },
+              "Forest",
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Soul Warden"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "activate": "Peter Parker's Camera",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Peter Parker's Camera",
+          "is": false
+        },
+        {
+          "counters": "Peter Parker's Camera",
+          "kind": "film",
+          "is": 3
+        },
+        {
+          "stack": 1
+        }
+      ]
+    }
+  ]
+}

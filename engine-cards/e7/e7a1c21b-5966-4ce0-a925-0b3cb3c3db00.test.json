@@ -1,0 +1,278 @@
+{
+  "card": "e7a1c21b-5966-4ce0-a925-0b3cb3c3db00",
+  "name": "Mirror Room // Fractured Realm",
+  "tests": [
+    {
+      "name": "Mirror Room cast: its door unlocks, a token copy of your Hill Giant (not the opponent's Big Colossus)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mirror Room // Fractured Realm"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mirror Room"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Big Colossus"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 6
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Mirror Room cast with no creature of yours: no copy (the opponent's Big Colossus can't be the target)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mirror Room // Fractured Realm"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mirror Room"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 1
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    },
+    {
+      "name": "Fractured Realm cast: Soul Warden's trigger triggers an additional time when Ornithopter enters: gain 2",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mirror Room // Fractured Realm",
+              "Ornithopter"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Soul Warden"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Fractured Realm"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Ornithopter"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "orderTriggers"
+            }
+          ]
+        },
+        {
+          "default": true
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fractured Realm cast, then Mirror Room unlocked: its unlock trigger triggers twice, two token copies of Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mirror Room // Fractured Realm"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Fractured Realm"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "special": "unlockRoom",
+          "card": "Fractured Realm",
+          "door": 0
+        },
+        {
+          "default": true
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 14
+        },
+        {
+          "event": "tokenCreated",
+          "times": 2
+        }
+      ]
+    }
+  ]
+}
